@@ -88,7 +88,7 @@ The app adds a warm-up and cool-down stretches to every session; don't include t
 - Only the days I said I can train.
 
 3. MY LINK
-Show a short summary: the days, each exercise by its name (never the id), sets and reps, and one line on why. Ask if I want changes. When I'm happy, reply with one line of encouragement, then the link on its own line as a Markdown link whose text is the whole address, like [https://…](https://…), not in a code block.
+Show a short summary: the days, each exercise by its name (never the id), sets and reps, and one line on why. Then how to progress: once every set reaches the top of its range, add a little weight (or reps, then the harder version); in 4-6 weeks, come back with my link. Ask if I want changes. When I'm happy, reply with one line of encouragement, then the link on its own line as a Markdown link whose text is the whole address, like [https://…](https://…), not in a code block.
 Format: ${SITE}#v1/t:TITLE/DAY:NAME:ITEMS/DAY:NAME:ITEMS
 - TITLE and NAME: short, words joined with hyphens. DAY: mon, tue, wed, thu, fri, sat or sun.
 - ITEMS, comma-separated: id.SETSxREPS (or id.SETSxLOW-HIGH), id.SETSxSECONDSs for holds, id.SETSxMETRES for carries. An activity day has one item: activity.MINUTESm
@@ -96,6 +96,6 @@ Format: ${SITE}#v1/t:TITLE/DAY:NAME:ITEMS/DAY:NAME:ITEMS
 Example: ${example}
 
 ${current
-    ? `This is my current plan: ${SITE}#${current}\nRead it, tell me briefly what's in it, and ask what I'd like to change. Then give me a new link in the same format.`
+    ? `This is my current plan: ${SITE}#${current}\nRead it, tell me briefly what's in it, and ask what I'd like to change. If I've done it 4+ weeks, offer the next step. Then give me a new link in the same format.`
     : `If I come back later with my link and want changes, read the plan from the link, ask what I'd like to change, and give me a new link.\n\nLet's start: ask me your first question.`}`;
 }
