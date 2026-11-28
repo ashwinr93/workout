@@ -1,14 +1,19 @@
 // Real-browser checks with the real YouTube player and real (trusted) clicks.
 //   cd tests/e2e && npm install && npx playwright install chromium firefox webkit
+// All three browsers launch on this Mac. If one doesn't, the cause is an old Playwright, not the browser:
+// Playwright 1.63's Firefox 155 fails on macOS 27 ("Could not find profile folder"); 1.65 works. Update
+// Playwright (npm install playwright@latest, then npx playwright install); never note a browser as unsupported.
 //   node real-browsers.mjs [--quick]     (--quick: fewer videos timed)
 // Browsers use their normal "no sound without a user gesture" autoplay rules.
 import { chromium, firefox, webkit } from "playwright";
 import http from "node:http";
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const QUICK = process.argv.includes("--quick");
+const PW_VERSION = createRequire(import.meta.url)("playwright/package.json").version;
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".m4a": "audio/mp4" };
 
 // tiny static server for the site folder
@@ -37,7 +42,11 @@ async function runBrowser(name, launcher, opts) {
   const lines = [], fail = (m) => lines.push("  ✗ " + m), pass = (m) => lines.push("  ✓ " + m);
   let browser;
   try { browser = await launcher.launch(opts); }
-  catch (e) { return `✗ ${name}\n  ✗ browser didn't launch: ${e.message.split("\n")[0]}`; }
+  catch (e) {
+    const why = e.message.split("\n").find((l) => /error|could not|cannot|failed/i.test(l) && !l.includes("browserType.launch")) || "";
+    return `✗ ${name}\n  ✗ browser didn't launch: ${e.message.split("\n")[0]}\n${why ? "    " + why.trim() + "\n" : ""}` +
+      `    Playwright ${PW_VERSION} may be too old for this macOS: npm install playwright@latest && npx playwright install (see the note at the top)`;
+  }
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
   page.on("pageerror", (e) => { if (!/doubleclick|googleads|youtube/i.test(e.message)) errors.push(e.message); });
