@@ -294,11 +294,12 @@ const Video = {
     if (!this.active) return;
     if (!this.ready) { this.pending = v; return; }
     $("video-fallback").hidden = true;
-    this.yt.loadVideoById({ videoId: v.id, startSeconds: v.start || 0, endSeconds: v.end || undefined });
+    this.cue(v);
     this.applySound();
     if (!this.blocked) this.hint(null);
     this.watchStall();
   },
+  cue(v) { this.clip = v; this.yt.loadVideoById({ videoId: v.id, startSeconds: v.start || 0, endSeconds: v.end || undefined }); },
   restart() { const v = this.current(); if (this.ready && v) { this.yt.seekTo(v.start || 0, true); this.yt.playVideo(); } },
   onError() {
     const untried = this.list.findIndex((_, i) => !this.tried.has(i));
@@ -340,12 +341,15 @@ const Video = {
       }
     }, 2500);
   },
-  // A clip that hasn't started: nudge it, then ask for a tap
+  // A clip that hasn't started: nudge it, then ask for a tap. Stuck loading, it's loaded again: a
+  // stream that stalls (seen in WebKit, a different demo each time) plays at once when reloaded,
+  // while play() on it does nothing. Not started (autoplay held back): play() it.
   watchStall() {
     clearTimeout(this.stallTimer);
     this.stallTimer = setTimeout(() => {
       if (!this.active || this.yt.getPlayerState() === YT.PlayerState.PLAYING) return;
-      this.yt.playVideo();
+      if (this.yt.getPlayerState() === YT.PlayerState.BUFFERING && this.clip) { this.cue(this.clip); log("video reloaded"); }
+      else this.yt.playVideo();
       this.stallTimer = setTimeout(() => {
         if (this.active && this.yt.getPlayerState() !== YT.PlayerState.PLAYING) { this.hint("Tap the video to play it"); log("video stalled"); }
       }, 5000);

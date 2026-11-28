@@ -54,12 +54,16 @@
   //  - FY.policy "block": unMute() is ignored (like iPhones / Firefox) until the user taps the
   //    video's own speaker (FY.userUnmute); after that the iframe may play sound for later clips
   window.YT = { PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 } };
-  const FY = { policy: "allow", delay: 300, state: -1, muted: true, activated: false, timer: null };
+  //  - FY.stall: that many loads get stuck buffering for good (as a real stream sometimes does)
+  const FY = { policy: "allow", delay: 300, state: -1, muted: true, activated: false, timer: null, stall: 0, loads: 0 };
   const setState = (s) => { FY.state = s; Video.onState(s); };
   FY.userUnmute = () => { FY.activated = true; FY.muted = false; };
   FY.reset = (o = {}) => Object.assign(FY, { policy: "allow", delay: 300, muted: true, activated: false }, o);
   Video.yt = {
-    loadVideoById() { clearTimeout(FY.timer); setState(-1); FY.timer = setTimeout(() => setState(1), FY.delay); },
+    loadVideoById() {
+      clearTimeout(FY.timer); setState(-1); FY.loads++;
+      if (FY.stall > 0) { FY.stall--; setState(3); } else FY.timer = setTimeout(() => setState(1), FY.delay);
+    },
     mute() { FY.muted = true; }, unMute() { if (FY.policy === "allow" || FY.activated) FY.muted = false; },
     isMuted: () => FY.muted, getPlayerState: () => FY.state,
     playVideo() { if (FY.state !== 1) { clearTimeout(FY.timer); FY.timer = setTimeout(() => setState(1), FY.delay); } },
@@ -398,6 +402,14 @@
     check($("player").hidden && $("exit-sheet").hidden, "Leave workout didn't leave");
     Workout.startPreview("catcow"); await settle(1);
     check(!$("c-skipwarm"), "a preview offers Skip warm-up");
+    Workout.exit(); await settle(0.5);
+    // a demo stuck loading is loaded again, and plays without asking for a tap
+    FY.stall = 1; FY.loads = 0; Workout.startPreview("catcow"); await settle(6);
+    check(FY.state === 1 && FY.loads === 2 && $("video-hint").hidden, `a demo stuck loading wasn't loaded again (state ${FY.state}, ${FY.loads} loads)`);
+    Workout.exit(); await settle(0.5);
+    // a demo whose start was held back (autoplay) is nudged to play, not loaded again
+    FY.loads = 0; Workout.startPreview("catcow"); clearTimeout(FY.timer); FY.state = -1; await settle(6);
+    check(FY.state === 1 && FY.loads === 1, `a demo whose start was held back wasn't nudged to play (state ${FY.state}, ${FY.loads} loads)`);
     Workout.exit(); await settle(0.5);
     // switches and the figure swap change the day screen in place: its rows (and their thumbnails) stay loaded
     openDay(0);
