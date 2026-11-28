@@ -49,7 +49,7 @@ async function runBrowser(name, launcher, opts) {
   }
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
-  page.on("pageerror", (e) => { if (!/doubleclick|googleads|youtube/i.test(e.message)) errors.push(e.message); });
+  page.on("pageerror", (e) => { if (!/doubleclick|googleads|pagead|youtube/i.test(e.message)) errors.push(e.message); });
   try {
     await page.goto(BASE);
     // a returning user on the owner's week (a newcomer would land on Plans)
