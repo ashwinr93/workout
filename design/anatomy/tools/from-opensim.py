@@ -337,3 +337,204 @@ with open(BONES_OUT, 'w') as fo:
     fo.write('export const PIECES = [\n  %s,\n];\n' % ',\n  '.join(rows))
     fo.write('export const DATA = "%s";\n' % base64.b64encode(bytes(blob)).decode())
 print('// bones.mjs: %d pieces, %d triangles' % (len(out), tris))
+
+# ---- tsm.mjs: the thoracoscapular shoulder model's back-of-shoulder paths and wraps (only when its file is given) ----
+# python3 -I tools/from-opensim.py gait2392.osim arm26.osim Geometry bones.mjs TSM.osim TSM-Geometry tsm.mjs > gait2392.mjs
+#   curl -o TSM.osim https://raw.githubusercontent.com/ComputationalBiomechanicsLab/rmr-solver-py/main/Input/shoulder_model/TSM_Ajay2019_noWeight.osim
+#   mkdir TSM-Geometry; for f in thorax scapula humerus; do
+#     curl -o TSM-Geometry/$f.vtp https://raw.githubusercontent.com/ComputationalBiomechanicsLab/rmr-solver-py/main/Input/shoulder_model/Geometry/$f.vtp; done
+# No landmark fit is needed to put the TSM on this skeleton: its bones ARE the two OpenSim models' bones. Its thorax mesh is
+# Gait 2392's rib mesh shifted, its humerus mesh is Arm26's humerus vertex for vertex, and its scapula mesh is Arm26's
+# scapula turned and moved (found below by a closest-point fit, then checked vertex by vertex). So each TSM body's frame
+# is tied to a frame this skeleton already uses, through the mesh both are drawn with, and its points take exactly the
+# transform those bones take. The file is a subject-scaled copy (OpenSim's Scale tool, per-axis factors on every body,
+# recorded as the meshes' scale_factors); dividing them back out gives the generic model, whose points were placed on
+# these very meshes. OpenSim scales a point and a wrap centre per axis, and an ellipsoid's radius i by |axis_i * factors|
+# (opensim-core WrapObject.cpp, WrapEllipsoid.cpp extendScale); both are undone exactly.
+if len(sys.argv) > 7:
+    tsm = open(sys.argv[5]).read(); TG = sys.argv[6]
+    def tvtp(name):
+        t = open('%s/%s' % (TG, name)).read()
+        pts = [float(v) for v in re.search(r'<Points>.*?<DataArray[^>]*>(.*?)</DataArray>', t, re.S).group(1).split()]
+        return [pts[k:k + 3] for k in range(0, len(pts), 3)]
+    vsub = lambda a, b: [a[k] - b[k] for k in range(3)]; vdot = lambda a, b: sum(a[k] * b[k] for k in range(3))
+    vlen = lambda a: math.sqrt(vdot(a, a)); col = lambda R, j: [R[0][j], R[1][j], R[2][j]]
+    mm3 = lambda A, B: [[sum(A[r][m] * B[m][c] for m in range(3)) for c in range(3)] for r in range(3)]
+    def body(name): return re.search(r'<Body name="%s">(.*?)</Body>' % name, tsm, re.S).group(1)
+    def scale_of(name):              # the subject's scale factors on this body, read from its meshes (all must agree)
+        ks = {tuple(float(v) for v in re.search(r'<scale_factors>([^<]+)<', m).group(1).split()) for m in re.findall(r'<Mesh name="[^"]*">(.*?)</Mesh>', body(name), re.S)}
+        if len(ks) != 1: raise SystemExit('%s: meshes scaled differently' % name)
+        return list(ks.pop())
+    K = {b: scale_of(b) for b in ('thorax', 'scapula', 'humerus')}
+    unscale = lambda b, p: [p[k] / K[b][k] for k in range(3)]
+    def nearest_pairs(X, Y, cell):   # for each x, the nearest y (a grid of cells `cell` wide; None if no y within one cell)
+        grid = {}
+        for i, p in enumerate(Y): grid.setdefault(tuple(int(math.floor(v / cell)) for v in p), []).append(i)
+        out = []
+        for p in X:
+            g = tuple(int(math.floor(v / cell)) for v in p); best = (cell * cell, None)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for i in grid.get((g[0] + dx, g[1] + dy, g[2] + dz), []):
+                            d = sum((Y[i][k] - p[k]) ** 2 for k in range(3))
+                            if d < best[0]: best = (d, i)
+            out.append(best[1])
+        return out
+    def jacobi(A):                   # eigenvalues and eigenvectors (columns) of a small symmetric matrix
+        n = len(A); A = [r[:] for r in A]; V = [[float(i == j) for j in range(n)] for i in range(n)]
+        for _ in range(100):
+            if sum(A[i][j] ** 2 for i in range(n) for j in range(n) if i != j) < 1e-30: break
+            for p in range(n):
+                for q in range(p + 1, n):
+                    if abs(A[p][q]) < 1e-300: continue
+                    th = (A[q][q] - A[p][p]) / (2 * A[p][q]); t = (1 if th >= 0 else -1) / (abs(th) + math.sqrt(th * th + 1)); c = 1 / math.sqrt(t * t + 1); s_ = t * c
+                    for k in range(n): A[k][p], A[k][q] = c * A[k][p] - s_ * A[k][q], s_ * A[k][p] + c * A[k][q]
+                    for k in range(n): A[p][k], A[q][k] = c * A[p][k] - s_ * A[q][k], s_ * A[p][k] + c * A[q][k]
+                    for k in range(n): V[k][p], V[k][q] = c * V[k][p] - s_ * V[k][q], s_ * V[k][p] + c * V[k][q]
+        return [A[i][i] for i in range(n)], V
+    def horn(X, Y):                  # the rotation R and shift t that best take points X onto Y (Horn 1987, unit quaternions)
+        n = len(X); cx = [sum(p[k] for p in X) / n for k in range(3)]; cy = [sum(p[k] for p in Y) / n for k in range(3)]
+        S = [[sum((a[i] - cx[i]) * (b[j] - cy[j]) for a, b in zip(X, Y)) for j in range(3)] for i in range(3)]
+        (xx, xy, xz), (yx, yy, yz), (zx, zy, zz) = S
+        N4 = [[xx + yy + zz, yz - zy, zx - xz, xy - yx], [yz - zy, xx - yy - zz, xy + yx, zx + xz],
+              [zx - xz, xy + yx, -xx + yy - zz, yz + zy], [xy - yx, zx + xz, yz + zy, -xx - yy + zz]]
+        vals, V = jacobi(N4); i = max(range(4), key=lambda k: vals[k]); w, x, y, z = [V[r][i] for r in range(4)]
+        R = [[w*w + x*x - y*y - z*z, 2 * (x*y - w*z), 2 * (x*z + w*y)], [2 * (y*x + w*z), w*w - x*x + y*y - z*z, 2 * (y*z - w*x)],
+             [2 * (z*x - w*y), 2 * (z*y + w*x), w*w - x*x - y*y + z*z]]
+        return R, [cy[k] - sum(R[k][c] * cx[c] for c in range(3)) for k in range(3)]
+    def pca_frame(P):                # centre and principal axes (rows, largest spread first, right-handed)
+        n = len(P); c = [sum(p[k] for p in P) / n for k in range(3)]
+        vals, V = jacobi([[sum((p[i] - c[i]) * (p[j] - c[j]) for p in P) / n for j in range(3)] for i in range(3)])
+        o = sorted(range(3), key=lambda k: -vals[k]); e = [[V[r][k] for r in range(3)] for k in o[:2]]
+        e.append([e[0][1] * e[1][2] - e[0][2] * e[1][1], e[0][2] * e[1][0] - e[0][0] * e[1][2], e[0][0] * e[1][1] - e[0][1] * e[1][0]])
+        return c, e
+
+    # thorax: the TSM thorax mesh against Gait 2392's ribs (hat_ribs.vtp); the shift is the mean over the vertices that match
+    TT, HR = tvtp('thorax.vtp'), vtp('hat_ribs.vtp')[0]
+    sh_t = [sum(p[k] for p in HR) / len(HR) - sum(p[k] for p in TT) / len(TT) for k in range(3)]
+    for tol in (2e-3, 1e-4, 1e-5):
+        nn = nearest_pairs([[p[k] + sh_t[k] for k in range(3)] for p in TT], HR, 0.004)
+        pairs = [(p, HR[i]) for p, i in zip(TT, nn) if i is not None and vlen(vsub(HR[i], [p[k] + sh_t[k] for k in range(3)])) < tol]
+        sh_t = [sum(b[k] - a[k] for a, b in pairs) / len(pairs) for k in range(3)]
+    res_t = max(vlen(vsub(b, [a[k] + sh_t[k] for k in range(3)])) for a, b in pairs)
+    REG = {'thorax': 'the TSM thorax mesh is Gait 2392\'s rib mesh shifted by %s m: %d of its %d vertices match one within %.4f mm' % (js([round(v, 5) for v in sh_t]), len(pairs), len(TT), 1000 * res_t)}
+    thorax_to = lambda g: [r2(v) for v in torso([g[k] + sh_t[k] for k in range(3)])]
+
+    # humerus: the same mesh file, vertex for vertex
+    TH, AH = tvtp('humerus.vtp'), vtp('arm_r_humerus.vtp')[0]
+    res_h = max(vlen(vsub(a, b)) for a, b in zip(TH, AH)) if len(TH) == len(AH) else 1
+    if res_h > 1e-5: raise SystemExit('the TSM humerus mesh is not Arm26\'s')
+    REG['humerus'] = 'the TSM humerus mesh is Arm26\'s, all %d vertices within %.4f mm' % (len(TH), 1000 * res_h)
+    hum_to = lambda g: arm_global('r_humerus', g)[1:]
+
+    # scapula: Arm26's mesh, turned and moved. Start from the principal axes (four ways round), refine by closest points
+    # (ICP, Besl & McKay 1992), then fit the rotation to the vertices that coincide
+    TS, AS_ = tvtp('scapula.vtp'), vtp('ground_r_scapula.vtp')[0]
+    ca, ea = pca_frame(AS_); ct, et = pca_frame(TS); best = None
+    for s1, s2 in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        e = [[v * s1 for v in et[0]], [v * s2 for v in et[1]], [v * s1 * s2 for v in et[2]]]
+        R = [[sum(ea[k][i] * e[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+        t = [ca[i] - sum(R[i][j] * ct[j] for j in range(3)) for i in range(3)]
+        for it in range(30):
+            X = [mv3(R, p) for p in TS]; X = [[x[k] + t[k] for k in range(3)] for x in X]
+            nn = [min(range(len(AS_)), key=lambda i: sum((AS_[i][k] - x[k]) ** 2 for k in range(3))) for x in X[::5]] if it < 20 else nearest_pairs(X, AS_, 0.003)
+            src = TS[::5] if it < 20 else TS
+            pr = [(a, AS_[i]) for a, i in zip(src, nn) if i is not None]
+            R, t = horn([a for a, _ in pr], [b for _, b in pr])
+        X = [[sum(R[k][c] * p[c] for c in range(3)) + t[k] for k in range(3)] for p in TS]
+        d = sorted(min(sum((q[k] - x[k]) ** 2 for k in range(3)) for q in AS_) for x in X)
+        if best is None or d[len(d) // 2] < best[0]: best = (d[len(d) // 2], R, t)
+    _, R, t = best
+    nn = nearest_pairs([[sum(R[k][c] * p[c] for c in range(3)) + t[k] for k in range(3)] for p in TS], AS_, 0.003)
+    pairs = [(p, AS_[i]) for p, i in zip(TS, nn) if i is not None and vlen(vsub(AS_[i], [sum(R[k][c] * p[c] for c in range(3)) + t[k] for k in range(3)])) < 2e-5]
+    Rs, ts_ = horn([a for a, _ in pairs], [b for _, b in pairs])
+    on = lambda p: [sum(Rs[k][c] * p[c] for c in range(3)) + ts_[k] for k in range(3)]
+    res_s = sorted(vlen(vsub(on(a), b)) for a, b in pairs); far = sorted(min(vlen(vsub(on(p), q)) for q in AS_) for p in TS)
+    REG['scapula'] = 'the TSM scapula mesh is Arm26\'s turned %.1f degrees and moved: %d of its %d vertices land on one within %.4f mm, the rest within %.2f mm' % (
+        math.degrees(math.acos(max(-1, min(1, (Rs[0][0] + Rs[1][1] + Rs[2][2] - 1) / 2)))), len(pairs), len(TS), 1000 * res_s[-1], 1000 * far[-1])
+    scap_to = lambda g: arm_global('base', on(g))[1:]
+    TO = {'thorax': thorax_to, 'scapula': scap_to, 'humerus': hum_to}
+    TURN = {'thorax': [[1, 0, 0], [0, 1, 0], [0, 0, 1]], 'scapula': Rs, 'humerus': Rh}       # how each frame's directions turn
+    SIZE = {'thorax': 100, 'scapula': 100 * sa, 'humerus': 100 * sa}                           # m -> cm, and this skeleton's scale
+
+    def fixedXYZ(a):                  # OpenSim's xyz_body_rotation: body-fixed X, then Y, then Z
+        c_, s_ = [math.cos(v) for v in a], [math.sin(v) for v in a]
+        Rx = [[1, 0, 0], [0, c_[0], -s_[0]], [0, s_[0], c_[0]]]; Ry = [[c_[1], 0, s_[1]], [0, 1, 0], [-s_[1], 0, c_[1]]]; Rz = [[c_[2], -s_[2], 0], [s_[2], c_[2], 0], [0, 0, 1]]
+        return mm3(mm3(Rx, Ry), Rz)
+    def wrap(bname, name):
+        w = re.search(r'<WrapEllipsoid name="%s">(.*?)</WrapEllipsoid>' % name, body(bname), re.S).group(1)
+        if re.search(r'<quadrant>([^<]+)<', w).group(1).strip() != 'all': raise SystemExit('only unconstrained wraps are read')
+        Rw = fixedXYZ([float(v) for v in re.search(r'<xyz_body_rotation>([^<]+)<', w).group(1).split()])
+        c = unscale(bname, [float(v) for v in re.search(r'<translation>([^<]+)<', w).group(1).split()])
+        dims = [float(v) for v in re.search(r'<dimensions>([^<]+)<', w).group(1).split()]
+        r = [dims[i] / vlen([col(Rw, i)[k] * K[bname][k] for k in range(3)]) for i in range(3)]
+        axes = [mv3(TURN[bname], col(Rw, i)) for i in range(3)]
+        return {'seg': bname, 'c': TO[bname](c), 'r': [r2(SIZE[bname] * v) for v in r], 'axes': [[round(v, 5) for v in a] for a in axes]}
+    WRAPS = {'thorax': wrap('thorax', 'Thorax'), 'deltsca': wrap('scapula', 'deltsca')}
+
+    # the glenohumeral joint: where the TSM puts its centre in the scapula, and its elevation angle (shoulder_elv). The joint
+    # turns plane_elv about the scapula's Y, then shoulder_elv about -X, then axial_rot about an axis `a` fixed in the
+    # humerus; so (humerus->scapula rotation . a)_y = a_y cos(elv) + a_z sin(elv), whatever the other two angles are.
+    gh = re.search(r'<CustomJoint name="GlenoHumeral">(.*?)</CustomJoint>', tsm, re.S).group(1)
+    gh_at = unscale('scapula', [float(v) for v in re.search(r'<PhysicalOffsetFrame name="[^"]*">.*?<socket_parent>/bodyset/scapula</socket_parent>.*?<translation>([^<]+)<', gh, re.S).group(1).split()])
+    axs = {re.search(r'<coordinates>([^<]*)<', ta).group(1).strip(): [float(v) for v in re.search(r'<axis>([^<]+)<', ta).group(1).split()] for ta in re.findall(r'<TransformAxis name="rotation\d">(.*?)</TransformAxis>', gh, re.S)}
+    if axs['plane_elv'] != [0, 1, 0] or axs['shoulder_elv'] != [-1, 0, 0]: raise SystemExit('unexpected glenohumeral axes')
+    a = axs['axial_rot']; a = [v / vlen(a) for v in a]
+    ELV = {'scapulaY': [round(v, 5) for v in mv3(Rs, [0, 1, 0])], 'axis': [round(v, 5) for v in mv3(Rh, a)], 'ay': round(a[1], 5), 'az': round(a[2], 5)}
+
+    # the paths. A moving point (MovingPathPoint, driven by shoulder_elv) is linear in the angle here (a two-knot spline,
+    # which OpenSim also extrapolates linearly): written [segment, x, y, z, { elv: [dx, dy, dz] }], its place at elv = 0
+    # and how far it moves per radian.
+    def path(mname):
+        b = re.search(r'<Millard2012EquilibriumMuscle name="%s">(.*?)</Millard2012EquilibriumMuscle>' % mname, tsm, re.S).group(1)
+        pts = []
+        for kind, _, pb in re.findall(r'<(PathPoint|ConditionalPathPoint|MovingPathPoint) name="([^"]+)">(.*?)</\1>', b, re.S):
+            bn = re.search(r'<socket_parent_frame>([^<]+)<', pb).group(1).split('/')[-1]
+            if kind == 'PathPoint':
+                pts.append([bn] + TO[bn](unscale(bn, [float(v) for v in re.search(r'<location>([^<]+)<', pb).group(1).split()]))); continue
+            if kind != 'MovingPathPoint': raise SystemExit('unexpected point in ' + mname)
+            p0, rate = [], []
+            for k, ax_ in enumerate('xyz'):
+                q = re.search(r'<%s_location>(.*?)</%s_location>' % (ax_, ax_), pb, re.S).group(1)
+                if not re.search(r'<socket_%s_coordinate>[^<]*shoulder_elv<' % ax_, pb): raise SystemExit('moving point not on shoulder_elv')
+                xs = [float(v) for v in re.search(r'<x>([^<]+)<', q).group(1).split()]; ys = [float(v) for v in re.search(r'<y>([^<]+)<', q).group(1).split()]
+                if len(xs) != 2 or abs(float(re.search(r'<scale>([^<]+)<', q).group(1)) - K[bn][k]) > 1e-4: raise SystemExit('moving point not as expected')
+                rate.append((ys[1] - ys[0]) / (xs[1] - xs[0])); p0.append(ys[0] - xs[0] * rate[-1])
+            pts.append([bn] + TO[bn](p0) + [{'elv': [r2(SIZE[bn] * v) for v in mv3(TURN[bn], rate)]}])
+        prm = {k: float(re.search(r'<%s>([^<]+)<' % k, b).group(1)) for k in ('optimal_fiber_length', 'tendon_slack_length')}
+        return pts, prm
+    NAMES = ['DeltoideusScapula_P', 'LatissimusDorsi_S', 'LatissimusDorsi_M', 'LatissimusDorsi_I', 'Rhomboideus_S', 'Rhomboideus_I',
+             'TrapeziusScapula_S', 'TrapeziusScapula_M', 'TrapeziusScapula_I']
+    P_ = {m: path(m) for m in NAMES}
+    marks = {}
+    for name, mb in re.findall(r'<Marker name="([^"]+)">(.*?)</Marker>', tsm, re.S):
+        bn = re.search(r'<socket_parent_frame>([^<]+)<', mb).group(1).split('/')[-1]
+        if bn in TO and name in ('ij', 'px', 'c7', 't8', 'ac', 'aa', 'ts', 'ai', 'EpL', 'EpM'):
+            marks[name] = [bn] + TO[bn](unscale(bn, [float(v) for v in re.search(r'<location>([^<]+)<', mb).group(1).split()]))
+    jsd = lambda v: js(v).replace('"elv"', 'elv').replace('True', 'true')
+    with open(sys.argv[7], 'w') as fo:
+        w_ = fo.write
+        w_('// GENERATED by tools/from-opensim.py from the thoracoscapular shoulder model (TSM). Do not edit by hand.\n')
+        w_('// Model: Seth A, Dong M, Matias R, Delp S (2019), "Muscle contributions to upper-extremity movement and work from a\n')
+        w_('// musculoskeletal model of the human shoulder", Front Neurorobot 13:90 (credits in the file: Ajay Seth, Meilin Dong,\n')
+        w_('// Ricardo Matias, Scott Delp; parameters from van der Helm and Klein Breteler). File: TSM_Ajay2019_noWeight.osim from\n')
+        w_('// github.com/ComputationalBiomechanicsLab/rmr-solver-py, byte-identical to TSM_subject_noWeight.osim in\n')
+        w_('// github.com/ComputationalBiomechanicsLab/rmr-solver (Belli I et al. 2023, PLOS ONE 18(11):e0295003), whose LICENSE_data\n')
+        w_('// puts its models under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes made here: the subject\'s\n')
+        w_('// scale factors divided back out (thorax %s, scapula %s, humerus %s), then each body moved onto\n' % (js([round(v, 4) for v in K['thorax']]), js([round(v, 4) for v in K['scapula']]), js([round(v, 4) for v in K['humerus']])))
+        w_('// this skeleton by the bone mesh it shares with Gait 2392 or Arm26 (TSM_REGISTRATION), converted to cm and scaled as\n')
+        w_('// those bones are (scapula and humerus x%.4f). Right side; mirror Z for the left.\n' % sa)
+        w_('export const TSM_REGISTRATION = {\n%s\n};\n' % '\n'.join('  %s: "%s",' % (k, v) for k, v in REG.items()))
+        w_('// The TSM\'s glenohumeral centre, in the scapula; this skeleton turns the arm about Arm26\'s (gait2392.mjs SHOULDER)\n')
+        w_('export const TSM_GH = %s;\n' % js(['scapula'] + scap_to(gh_at)))
+        w_('// The TSM\'s own landmarks (ISB names), placed on this skeleton the same way, for the check to compare with ours\n')
+        w_('export const TSM_LANDMARKS = { %s };\n' % ', '.join('%s: %s' % (k, js(v)) for k, v in marks.items()))
+        w_('// Ellipsoid wrapping surfaces: centre, radii (cm) and the ellipsoid\'s own x, y, z axes, in neutral coordinates\n')
+        w_('export const TSM_WRAPS = {\n%s\n};\n' % '\n'.join('  %s: %s,' % (k, js(v).replace('"seg"', 'seg').replace('"c"', 'c').replace('"r"', 'r').replace('"axes"', 'axes')) for k, v in WRAPS.items()))
+        w_('// The elevation angle the moving points follow: the scapula\'s Y axis and the humerus\'s axial-rotation axis, neutral\n')
+        w_('export const TSM_ELEVATION = { scapulaY: %s, axis: %s, ay: %s, az: %s };\n' % (js(ELV['scapulaY']), js(ELV['axis']), ELV['ay'], ELV['az']))
+        w_('// Each muscle\'s path, origin first, as engine.mjs reads it; [optimal fibre length, tendon slack length] in m (subject)\n')
+        w_('export const TSM_PATHS = {\n%s\n};\n' % '\n'.join('  %s: %s,' % (m, jsd(P_[m][0])) for m in NAMES))
+        w_('export const TSM_LENGTHS = { %s };\n' % ', '.join('%s: [%s, %s]' % (m, round(P_[m][1]['optimal_fiber_length'], 4), round(P_[m][1]['tendon_slack_length'], 4)) for m in NAMES))
+    print('// tsm.mjs: %s' % '; '.join(REG.values()), file=sys.stderr)
