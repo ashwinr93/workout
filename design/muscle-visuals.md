@@ -180,6 +180,24 @@ Each animates one rep and shows on the rest screen at 852×320 and 402×700.
 3. The other exercises: each needs keyframes and, for upper-body work, more modelled muscles (chest, front and side deltoid, triceps, abdominals, calves). An open shoulder model with measured paths would replace the `[m]` coordinates.
 4. A second body (the female figure), and a real-phone check of smoothness.
 
+### Closer to an anatomy illustration (owner asked, 2026-11-29; not built)
+The owner pointed at one AnatoBase clip (biceps brachii, 9 seconds) and asked how to get closer to it. Looked at that clip only; the rule stands: never trace or copy it, never browse its library.
+
+**What makes that clip read as anatomy, and ours as a diagram**
+1. **Real bone shapes.** Its close-up has a ribcage, shoulder blade, humerus and radius you would recognise, shaded flat grey with a dark outline. Ours are simple hulls.
+2. **A muscle with volume.** One belly that gets shorter and fatter as it contracts, with fibre lines along it and pale tendons at each end. Ours are flat strands of constant width.
+3. **One idea a screen.** One muscle, one joint, one sentence, a small relaxed/contracted pair, and the bone it starts on tinted one colour and the bone it ends on another. Ours shows up to ten muscles and a table of percentages.
+4. **A whole-body figure with every surface muscle outlined** and only the working one coloured, moving with the action. Ours has a skeleton inside a silhouette.
+
+**Finding: the bones already exist in our coordinates.** The two OpenSim models the prototype reads its muscle paths from ship the bone surfaces those paths were measured on: `Geometry/*.vtp` in github.com/opensim-org/opensim-models (femur 908 triangles, shoulder blade 1,541, ribs 5,442, spine 9,510, skull 3,779; the whole skeleton is about 30,000 triangles and 1.5 MB as text, far less packed). Each mesh is in its bone's own frame, the same frame `tools/from-opensim.py` already converts the paths from, so the same shift, unit and scale puts every bone under its muscles with nothing placed by hand. Licence: each model file states CC BY 3.0 in its credits; the mesh folder and the repository carry no licence line of their own (credit the model authors; if this ships, ask OpenSim to confirm the meshes are covered).
+
+**Stages**
+1. **The close-up, with real bones** (covers 1 and 2). Extend `tools/from-opensim.py` to write the bone meshes; draw them with WebGL (flat two-tone shading plus an outline) in place of the hulls; give each muscle a cross-section along its path whose belly widens as it shortens so volume holds; fibre lines, pale tendons. New check: every attachment point lies on its bone's surface (within about 1 cm), which tests the hand-placed back and shoulder sites for the first time. The trunk meshes are one rigid piece in OpenSim; ours bends at the lumbar joint, so the spine mesh is split by height.
+2. **One idea a screen** (covers 3). For each exercise pick the one or two prime movers, give the close-up to those, say what they do in a sentence, and show relaxed beside contracted. Tint the origin bone and the insertion bone in hues of our own (the muscle map's green already means "main muscle"). Keep the muscle-map badge as the locator.
+3. **A moving whole-body muscle figure** (covers 4). Needs every surface muscle, about 45 a side; 17 are modelled. Either model the rest or buy a rigged figure (the CGTrader one above, licence question still open). Decide after stage 1 shows whether the generated look is good enough.
+
+**Not examined:** how AnatoBase makes its clips (the lines hold steady as the figure moves, which suggests a 3D model with a line render; not confirmed); WebGL smoothness on the phone and over AirPlay; whether a line render of 300-triangle bones (tibia, pelvis) looks coarse close up (finer `*_rv.vtp` versions exist in the same folder).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
