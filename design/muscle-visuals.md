@@ -181,22 +181,34 @@ Each animates one rep and shows on the rest screen at 852×320 and 402×700.
 4. A second body (the female figure), and a real-phone check of smoothness.
 
 ### Closer to an anatomy illustration (owner asked, 2026-11-29; not built)
-The owner pointed at one AnatoBase clip (biceps brachii, 9 seconds) and asked how to get closer to it. Looked at that clip only; the rule stands: never trace or copy it, never browse its library.
+The owner pointed at one AnatoBase clip on X (biceps brachii, 9 seconds), then said to go through everything the handle has posted: 12 posts, all from 2026-11-20. Their site and library were not opened, and no link was followed. The rule stands: never trace or copy, never browse the library.
 
-**What makes that clip read as anatomy, and ours as a diagram**
-1. **Real bone shapes.** Its close-up has a ribcage, shoulder blade, humerus and radius you would recognise, shaded flat grey with a dark outline. Ours are simple hulls.
-2. **A muscle with volume.** One belly that gets shorter and fatter as it contracts, with fibre lines along it and pale tendons at each end. Ours are flat strands of constant width.
-3. **One idea a screen.** One muscle, one joint, one sentence, a small relaxed/contracted pair, and the bone it starts on tinted one colour and the bone it ends on another. Ours shows up to ten muscles and a table of percentages.
-4. **A whole-body figure with every surface muscle outlined** and only the working one coloured, moving with the action. Ours has a skeleton inside a silhouette.
+**What makes their work read as anatomy, and ours as a diagram**
+1. **Real bone shapes.** A ribcage, shoulder blade, humerus and radius you would recognise, shaded flat grey with a dark outline. Ours are simple hulls.
+2. **A muscle drawn as what it is.** A spindle muscle (biceps) is one belly that gets shorter and fatter, with fibre lines and pale tendons. A sheet muscle (latissimus dorsi, pectoralis major) is a surface lying on the ribcage whose fibre lines converge on the tendon, with a large pale area where it is tendon, not muscle; it shows contraction by its outline changing and its fibres gathering, not by bulging. Ours are flat strands of constant width either way.
+3. **Where it attaches is painted on the bone.** The patch of bone a muscle starts from is one colour (for the lats: patches on the vertebrae, the iliac crest, the lowest ribs and the tip of the shoulder blade) and the bone it ends on another.
+4. **One idea a card.** One muscle, one sentence, and a small relaxed/contracted pair with arrows for the direction of pull.
+5. **A whole-body figure with every surface muscle outlined** and only the working one coloured, moving with the action.
+
+**They use three registers and pick by what is being explained**
+- *Schematic:* flat colours, no fibre lines, simplified bones. Used for mechanics: every relaxed/contracted pair, the three parts of the chest muscle, the forearm turning.
+- *Plate:* fibre lines and shaded bones, for the one close-up that shows the muscle itself.
+- *Figure:* the whole body doing something, including two gym exercises (a bent-over barbell row and a pull-up). The row card is exactly our case: the figure rowing with the lats coloured, beside a trunk-only close-up (ribcage, pelvis, the muscle) relaxed and contracted. The pull-up card colours four muscles at once, each in its own flat colour.
+
+Our prototype sits between the schematic and the plate: more detail than one, less convincing than the other. The lesson is to do each on purpose.
+
+**Their audience is not ours.** Their posts are tagged for artists learning to draw the figure, and a card carries five panels and several paragraphs. Ours is someone resting between sets, glancing at a phone or a TV: one panel pair, one sentence.
+
+**How it is made (corrected).** The first clip suggested a 3D model with a line render. The other posts say otherwise: one plate has ink hatching, the cards are drawn by an illustrator and animated by moving and reshaping the drawn pieces, and one clip is a film of a real person with the muscle drawn over it. So a generated picture will not match an illustrator's line; what it can match is the content and the structure above.
 
 **Finding: the bones already exist in our coordinates.** The two OpenSim models the prototype reads its muscle paths from ship the bone surfaces those paths were measured on: `Geometry/*.vtp` in github.com/opensim-org/opensim-models (femur 908 triangles, shoulder blade 1,541, ribs 5,442, spine 9,510, skull 3,779; the whole skeleton is about 30,000 triangles and 1.5 MB as text, far less packed). Each mesh is in its bone's own frame, the same frame `tools/from-opensim.py` already converts the paths from, so the same shift, unit and scale puts every bone under its muscles with nothing placed by hand. Licence: each model file states CC BY 3.0 in its credits; the mesh folder and the repository carry no licence line of their own (credit the model authors; if this ships, ask OpenSim to confirm the meshes are covered).
 
 **Stages**
-1. **The close-up, with real bones** (covers 1 and 2). Extend `tools/from-opensim.py` to write the bone meshes; draw them with WebGL (flat two-tone shading plus an outline) in place of the hulls; give each muscle a cross-section along its path whose belly widens as it shortens so volume holds; fibre lines, pale tendons. New check: every attachment point lies on its bone's surface (within about 1 cm), which tests the hand-placed back and shoulder sites for the first time. The trunk meshes are one rigid piece in OpenSim; ours bends at the lumbar joint, so the spine mesh is split by height.
-2. **One idea a screen** (covers 3). For each exercise pick the one or two prime movers, give the close-up to those, say what they do in a sentence, and show relaxed beside contracted. Tint the origin bone and the insertion bone in hues of our own (the muscle map's green already means "main muscle"). Keep the muscle-map badge as the locator.
-3. **A moving whole-body muscle figure** (covers 4). Needs every surface muscle, about 45 a side; 17 are modelled. Either model the rest or buy a rigged figure (the CGTrader one above, licence question still open). Decide after stage 1 shows whether the generated look is good enough.
+1. **The close-up, with real bones** (covers 1 to 3). Extend `tools/from-opensim.py` to write the bone meshes; draw them with WebGL (flat two-tone shading plus an outline) in place of the hulls. Spindle muscles get a cross-section along the path whose belly widens as it shortens so volume holds. Sheet muscles are a surface laid over the ribcage between their fibres, with fibre lines and a pale tendon area set per fibre in the data. Paint the bone within about a centimetre of each attachment point as the origin or insertion patch, in hues of our own (the muscle map's green already means "main muscle"). New check: every attachment point lies on its bone's surface (within about 1 cm), which tests the hand-placed back and shoulder sites for the first time. Show it in two registers side by side, schematic and plate. The trunk meshes are one rigid piece in OpenSim; ours bends at the lumbar joint, so the spine mesh is split by height.
+2. **One idea a card** (covers 4). For each exercise: the body doing the move with the prime mover coloured, beside the close-up of that muscle relaxed and contracted, and one sentence saying what it does. The schematic register is the candidate for the relaxed/contracted pair; it is the easiest to read small.
+3. **A moving whole-body muscle figure** (covers 5). Theirs is an illustrator's drawing. Ours would need every surface muscle, about 45 a side (17 are modelled), or a bought rigged figure (the CGTrader one above, licence question still open). The app's muscle map is already this figure standing still. Decide after stage 1.
 
-**Not examined:** how AnatoBase makes its clips (the lines hold steady as the figure moves, which suggests a 3D model with a line render; not confirmed); WebGL smoothness on the phone and over AirPlay; whether a line render of 300-triangle bones (tibia, pelvis) looks coarse close up (finer `*_rv.vtp` versions exist in the same folder).
+**Not examined:** their site and library (by rule); WebGL smoothness on the phone and over AirPlay; whether a line render of 300-triangle bones (tibia, pelvis) looks coarse close up (finer `*_rv.vtp` versions exist in the same folder); none of the 12 posts shows a squat or a two-joint muscle such as rectus femoris, so how to show "this muscle is working but not shortening" is still ours to design.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
