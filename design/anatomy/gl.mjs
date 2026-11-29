@@ -4,10 +4,11 @@
 //
 // Outlines come from a second pass over the picture: every object writes an id with its colour, and a pixel whose
 // neighbour is a different object (or the same one much further back) behind it is drawn in ink.
-// The camera and the fit are engine.mjs's, so the close-up frames the same muscles the SVG options do.
-import { BONES3D, muscleMesh, patchPoints, drawnLength } from "./mesh.mjs";
+// The camera is engine.mjs's. The framing is the close-up's own: the working region (some muscles and the bone pieces
+// they attach to), over the whole rep, centred in the room the caption leaves, with a camera that never moves.
+import { BONES3D, muscleMesh, patchPoints, drawnLength, attachments, nearestBone } from "./mesh.mjs";
 import { MUSCLES } from "./muscles.mjs";
-import { solve, camera, fit, study, at } from "./engine.mjs";
+import { solve, camera, study, at } from "./engine.mjs";
 
 // ---------------------------------------------------------------- looks
 // light: a plate on paper; dark: the app's colours (main muscles green, helping ones striped like the muscle map).
@@ -76,7 +77,7 @@ in vec2 aXy; out vec2 vT;
 void main() { vT = aXy * 0.5 + 0.5; gl_Position = vec4(aXy, 0.0, 1.0); }`;
 const EDGE_FS = `#version 300 es
 precision highp float;
-in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump; uniform vec3 uInk, uBg;
+in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost; uniform vec3 uInk, uBg;
 out vec4 o;
 void main() {
   vec2 px = 1.0 / vec2(textureSize(uCol, 0));
@@ -89,7 +90,9 @@ void main() {
     vec4 c2 = texture(uCol, t); float d2 = texture(uDep, t).r;
     if (d2 > d && (abs(c2.a - c.a) > 0.5 / 255.0 || d2 - d > uJump)) edge = 1.0;
   }
-  o = vec4(mix(c.rgb, uInk, edge), 1.0);
+  float id = c.a * 255.0;                                   // ids 128 to 247 are context bones, drawn quieter
+  vec3 ink = uGhost > 0.5 && id > 127.5 && id < 247.5 ? mix(uInk, uBg, 0.62) : uInk;
+  o = vec4(mix(c.rgb, ink, edge), 1.0);
 }`;
 
 // ---------------------------------------------------------------- the renderer
@@ -182,11 +185,17 @@ export function createRenderer() {
     gl.bindVertexArray(boneVao); gl.uniform1i(U.uKind, 0); gl.uniform1f(U.uFibres, 0); gl.uniform1f(U.uStripes, 0);
     gl.uniform3fv(U.uLit, rgb(L.bone)); gl.uniform3fv(U.uShade, rgb(L.boneShade));
     gl.vertexAttrib4f(scene.a("aUv"), 0, 0, 0, 0);
-    let drawn = 0;
+    let drawn = 0, ghostId = 0;
+    const lit = rgb(L.bone), shade = rgb(L.boneShade), quiet = (c) => c.map((v, i) => v + (bg[i] - v) * 0.55);
     for (const pc of pieces) for (const side of pc.pair ? ["R", "L"] : ["R"]) {
+      if (sc.drawSegs && !sc.drawSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.drawSegs, pc.seg))) continue;
       const M = fr.model(pc.seg, side), c = [M[0] * pc.c[0] + M[4] * pc.c[1] + M[8] * pc.c[2] + M[12], M[1] * pc.c[0] + M[5] * pc.c[1] + M[9] * pc.c[2] + M[13], M[2] * pc.c[0] + M[6] * pc.c[1] + M[10] * pc.c[2] + M[14]];
       const q = sc.C.to(c), r = pc.r * sc.fit.scale;
-      const pid = pc.part === "hand" ? (side === "R" ? 250 : 251) : pc.part === "disc" ? 252 : id++;
+      // a bone outside the region the panel frames is context: lighter, with a lighter outline
+      const ghost = !!sc.focusSegs && !sc.focusSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.focusSegs, pc.seg));
+      const pid = ghost ? (pc.part === "hand" ? (side === "R" ? 240 : 241) : pc.part === "disc" ? 242 : 128 + (ghostId++ % 110))
+        : pc.part === "hand" ? (side === "R" ? 250 : 251) : pc.part === "disc" ? 252 : id++;
+      gl.uniform3fv(U.uLit, ghost ? quiet(lit) : lit); gl.uniform3fv(U.uShade, ghost ? quiet(shade) : shade);
       if (q[0] < -r || q[0] > sc.W + r || q[1] < -r || q[1] > sc.H + r) continue;     // off the panel
       const P = sc.patches[pc.seg + side] || [];
       gl.uniform4fv(U.uPatch, P.length ? P : new Float32Array(4)); gl.uniform1i(U.uPatches, P.length / 4);
@@ -213,7 +222,7 @@ export function createRenderer() {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.col); gl.uniform1i(edge.u.uCol, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.dep); gl.uniform1i(edge.u.uDep, 1);
     gl.uniform1f(edge.u.uR, 1.1 * k); gl.uniform1f(edge.u.uJump, 2.0 * 0.5 / DEPTH);
-    gl.uniform3fv(edge.u.uInk, rgb(L.ink)); gl.uniform3fv(edge.u.uBg, bg);
+    gl.uniform3fv(edge.u.uInk, rgb(L.ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
     const ctx = out.getContext("2d");
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -226,11 +235,28 @@ export function createRenderer() {
 }
 
 // ---------------------------------------------------------------- a scene: one exercise, one camera, one panel size
-// opts: { cam, focus, zoom, pad, fit (a ready { scale, ox, oy } instead), keys (muscles to draw; default every muscle the exercise works), W, H, k (render pixels per CSS pixel) }
+// The working region of some muscles: the bone pieces their ends lie on (a kneecap end counts as the tibia, where the
+// patellar ligament inserts), each with the side it is drawn on. [{ piece, seg, side }]
+export function regionOf(keys, sides) {
+  const out = new Map();
+  const add = (piece, side) => { const s = piece.pair ? side : "R"; out.set(BONES3D.indexOf(piece) + s, { piece, seg: piece.seg, side: s }); };
+  for (const key of keys) {
+    for (const a of attachments(key)) { const r = nearestBone(a.ref[0], a.ref.slice(1)); if (r.piece) for (const side of sides) add(r.piece, side); }
+    if (MUSCLES[key].fibres.some((f) => f.some((p) => p[1] === "patella"))) for (const b of BONES3D) if (b.part === "tibia") for (const side of sides) add(b, side);
+  }
+  return [...out.values()];
+}
+// opts: { cam, W, H, k (render pixels per CSS pixel),
+//   keys (muscles to draw; default every muscle the exercise works),
+//   region (muscle keys whose muscles and bones must be in frame, every moment of the rep),
+//   pad (px at the sides and top), bottom (px kept clear for the caption),
+//   anchor ({ seg, side }: draw everything in that bone's frame, the bone held where it is most upright in the rep),
+//   follow ({ seg, side }: slide everything so that bone stays put; nothing turns or scales, so the camera only travels),
+//   fitAt (the moments the fit covers; default the whole rep),
+//   regionBones (false: frame the region's muscles only, letting their bones run off the edge),
+//   onlyRegion (draw only the bones the region's muscles attach to and those between them: one muscle on its own bones, as in an atlas) }
 export function prepare(ex, opts) {
   const info = study(ex), W = opts.W, H = opts.H;
-  const fitted = opts.fit || fit(ex, opts.cam, W, H, { focus: opts.focus, pad: opts.pad ?? 14, zoom: opts.zoom ?? 1 });
-  const C = camera(opts.cam, fitted.scale, fitted.ox, fitted.oy), V = C.V;
   const list = info.muscles.filter((m) => !MUSCLES[m.key].hidden && (!opts.keys || opts.keys.includes(m.key)));
   const F0 = info.F0, F1 = info.F1;
   // the drawn lengths at the two ends of the lift: the stretched length shapes a spindle, the span sets the colour
@@ -242,29 +268,94 @@ export function prepare(ex, opts) {
     for (const p of arr) if (have.length < 64 * 4) have.push(...p);
   }
   for (const k of Object.keys(patches)) patches[k] = new Float32Array(patches[k]);
+  // the anchor: T = (the bone at its most upright) x (the bone now)^-1, applied to everything
+  let Tref = null; const hold = opts.anchor || opts.follow;
+  if (opts.follow) { const M = modelOfF(solve(ex.pose(0)), hold.seg, hold.side); Tref = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, M[12], M[13], M[14], 1]); }
+  if (opts.anchor) {
+    let best = -2;
+    for (let i = 0; i <= 10; i++) { const M = modelOfF(solve(ex.pose(i / 10)), opts.anchor.seg, opts.anchor.side), up = M[5] / Math.hypot(M[4], M[5], M[6]); if (up > best + 1e-6) { best = up; Tref = M; } }
+  }
   const frames = new Map();
   const frame = (u) => {
     const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;
     const F = solve(ex.pose(u)), models = new Map();
-    const model = (seg, side) => { const n = seg + side; let M = models.get(n); if (!M) models.set(n, M = modelOfF(F, seg, side)); return M; };
+    let T = null;
+    if (opts.anchor) T = mul4(Tref, rigidInverse(modelOfF(F, hold.seg, hold.side)));
+    if (opts.follow) { const M = modelOfF(F, hold.seg, hold.side); T = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, Tref[12] - M[12], Tref[13] - M[13], Tref[14] - M[14], 1]); }
+    const model = (seg, side) => { const n = seg + side; let M = models.get(n); if (!M) models.set(n, M = T ? mul4(T, modelOfF(F, seg, side)) : modelOfF(F, seg, side)); return M; };
     // every muscle's triangles in one buffer
     const meshes = list.map((m, i) => ({ m, i, g: muscleMesh(F, m.key, m.side, ends[i].L0) }));
     let nv = 0, ni = 0; for (const { g } of meshes) { nv += g.pos.length / 3; ni += g.idx.length; }
     const vb = new Float32Array(nv * 10), ib = new Uint32Array(ni); let vo = 0, io = 0; const out = [];
     for (const { m, i, g } of meshes) {
       const n = g.pos.length / 3;
-      for (let v = 0; v < n; v++) vb.set([g.pos[3 * v], g.pos[3 * v + 1], g.pos[3 * v + 2], g.nrm[3 * v], g.nrm[3 * v + 1], g.nrm[3 * v + 2], g.uv[4 * v], g.uv[4 * v + 1], g.uv[4 * v + 2], g.uv[4 * v + 3]], (vo + v) * 10);
+      for (let v = 0; v < n; v++) {
+        let p = [g.pos[3 * v], g.pos[3 * v + 1], g.pos[3 * v + 2]], q = [g.nrm[3 * v], g.nrm[3 * v + 1], g.nrm[3 * v + 2]];
+        if (T) { p = xform(T, p, 1); q = xform(T, q, 0); }
+        vb.set([...p, ...q, g.uv[4 * v], g.uv[4 * v + 1], g.uv[4 * v + 2], g.uv[4 * v + 3]], (vo + v) * 10);
+      }
       for (let t = 0; t < g.idx.length; t++) ib[io + t] = g.idx[t] + vo;
       const e = ends[i], span = Math.abs(e.b - e.a) || 1, c = Math.max(0, Math.min(1, (e.L0 - g.L) / span));
       const mu = MUSCLES[m.key], fibres = g.sheet ? Math.max(2, (g.strands.length - 1) * 2) : 8;
-      out.push({ key: m.key, side: m.side, role: m.role, c, L: g.L, first: io * 4, count: g.idx.length, fibres, sheet: g.sheet, name: mu.name });
+      out.push({ key: m.key, side: m.side, role: m.role, c, L: g.L, first: io * 4, count: g.idx.length, v0: vo, nv: n, fibres, sheet: g.sheet, name: mu.name });
       vo += n; io += g.idx.length;
     }
     f = { model, muscles: { vb, ib, list: out } }; frames.set(key, f); return f;
   };
+  // the fit: the region's extent on screen over the whole rep, scaled to the room left and centred in it
+  const pad = opts.pad ?? 12, bottom = opts.bottom ?? 34, region = opts.region || list.map((m) => m.key);
+  const bones = opts.regionBones === false ? [] : regionOf(region, ex.sides), sc0 = { frame, bones, region, C: camera(opts.cam) }, box = [1e9, 1e9, -1e9, -1e9];
+  for (const u of opts.fitAt || [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => i / 8)) {
+    const b = regionBox(sc0, u); box[0] = Math.min(box[0], b[0]); box[1] = Math.min(box[1], b[1]); box[2] = Math.max(box[2], b[2]); box[3] = Math.max(box[3], b[3]);
+  }
+  const bw = box[2] - box[0], bh = box[3] - box[1], roomW = W - 2 * pad, roomH = H - pad - bottom, scale = Math.min(roomW / bw, roomH / bh);
+  const fitted = { scale, ox: pad + roomW / 2 - (box[0] + box[2]) / 2 * scale, oy: pad + roomH / 2 - (box[1] + box[3]) / 2 * scale, room: [pad, pad, W - pad, H - bottom] };
+  const C = camera(opts.cam, fitted.scale, fitted.ox, fitted.oy), V = C.V;
   const view3 = new Float32Array([V[0][0], V[1][0], V[2][0], V[0][1], V[1][1], V[2][1], V[0][2], V[1][2], V[2][2]]);
-  return { ex, info, W, H, k: opts.k || 2, fit: fitted, C, view3, frame, patches, list, ends };
+  const drawSegs = opts.onlyRegion ? new Set(ex.sides.flatMap((side) => [...between(regionOf(region, [side]).map((b) => b.seg))].map((seg) => seg + side))) : null;
+  // the region's whole segments are drawn in full; the other bones, when asked (quiet), as context
+  const focusSegs = opts.quiet ? new Set(regionOf(region, ex.sides).map((b) => b.seg + b.side).concat(regionOf(region, ex.sides).filter((b) => !b.piece.pair).flatMap((b) => ex.sides.map((s) => b.seg + s)))) : null;
+  return { ex, info, W, H, k: opts.k || 2, fit: fitted, C, view3, frame, patches, list, ends, bones, region, drawSegs, focusSegs };
 }
+const anySide = (set, seg) => [...set].some((k) => k.startsWith(seg) && k.length === seg.length + 1);
+// Where the region is on screen at moment u: [x0, y0, x1, y1] in the scene's camera (panel px once fitted)
+export function regionBox(sc, u) {
+  const fr = sc.frame(u), box = [1e9, 1e9, -1e9, -1e9];
+  const grow = (w) => { const q = sc.C.to(w); box[0] = Math.min(box[0], q[0]); box[1] = Math.min(box[1], q[1]); box[2] = Math.max(box[2], q[0]); box[3] = Math.max(box[3], q[1]); };
+  for (const b of sc.bones) { const M = fr.model(b.seg, b.side), P = b.piece.pos; for (let v = 0; v < P.length; v += 6) grow(xform(M, [P[v], P[v + 1], P[v + 2]], 1)); }
+  for (const m of fr.muscles.list) if (sc.region.includes(m.key)) for (let v = m.v0; v < m.v0 + m.nv; v++) grow([fr.muscles.vb[v * 10], fr.muscles.vb[v * 10 + 1], fr.muscles.vb[v * 10 + 2]]);
+  return box;
+}
+// The close-up's scenes for one exercise at one panel size, shared by the page and check.mjs:
+//   A, the working region (every muscle of the main groups and the bones it attaches to), the camera never moving;
+//   B, the first main group's muscles alone, bones allowed off the edge;
+//   pair, the prime mover on its own bones, in the frame of the bone it starts on, fitted to its two stills.
+export function closeupScenes(ex, W, H, k = 2) {
+  const info = study(ex), shown = (m) => !MUSCLES[m.key].hidden, keys = (f) => [...new Set(info.muscles.filter((m) => shown(m) && f(m)).map((m) => m.key))];
+  const prime = info.muscles.filter((m) => m.group === ex.muscles.main[0] && shown(m) && m.side === "R").sort((a, b) => a.change - b.change)[0];
+  const working = keys((m) => m.role === "active"), group = keys((m) => m.group === prime.group);
+  const originSeg = attachments(prime.key).find((a) => a.end === "origin").ref[0], base = { cam: ex.closeUp.cam, W, H, k, quiet: true };
+  return { info, prime, working, group, originSeg,
+    A: prepare(ex, { ...base, region: working }),
+    B: prepare(ex, { ...base, region: group, regionBones: false }),
+    pair: prepare(ex, { ...base, keys: [prime.key], region: [prime.key], anchor: { seg: originSeg, side: "R" }, fitAt: [0, 1], onlyRegion: true, quiet: false }) };
+}
+// The skeleton's tree (engine.mjs's solve sets each segment from its parent), and the segments that join a set of them
+const PARENT = { lumbar: "pelvis", thorax: "lumbar", neck: "thorax", head: "neck", clavicle: "thorax", scapula: "clavicle", humerus: "scapula", forearm: "humerus", hand: "forearm", femur: "pelvis", tibia: "femur", foot: "tibia" };
+function between(segs) {
+  const up = (s) => { const out = [s]; while (PARENT[out[out.length - 1]]) out.push(PARENT[out[out.length - 1]]); return out; };
+  const chains = [...new Set(segs)].map(up), common = chains[0].find((s) => chains.every((c) => c.includes(s)));
+  return new Set(chains.flatMap((c) => c.slice(0, c.indexOf(common) + 1)));
+}
+// column-major 4x4 helpers
+const mul4 = (A, B) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += A[k * 4 + r] * B[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+const rigidInverse = (M) => {                  // a rotation (or a mirrored one) and a shift: the inverse is the transpose and the shift undone
+  const o = new Float32Array(16);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) o[c * 4 + r] = M[r * 4 + c];
+  for (let r = 0; r < 3; r++) o[12 + r] = -(o[r] * M[12] + o[4 + r] * M[13] + o[8 + r] * M[14]);
+  o[15] = 1; return o;
+};
+const xform = (M, p, w) => [0, 1, 2].map((r) => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + w * M[12 + r]);
 // A segment's neutral-to-world matrix in frame F (column-major mat4); the left side's mirror is in it
 function modelOfF(F, seg, side) {
   const o = at(F, [seg, 0, 0, 0], side), x = at(F, [seg, 1, 0, 0], side), y = at(F, [seg, 0, 1, 0], side), z = at(F, [seg, 0, 0, 1], side);

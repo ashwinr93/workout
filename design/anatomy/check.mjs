@@ -8,6 +8,7 @@ import { BODY, LANDMARK, JOINT, FLOOR, SPINOUS, RIBCAGE, SOURCES as BONES_SRC } 
 import { HJC, ASIS_MID, PATELLAR_LIGAMENT, SHOULDER, ELBOW } from "./gait2392.mjs";
 import { TSM_REGISTRATION, TSM_LANDMARKS, TSM_GH } from "./tsm.mjs";
 import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFrame } from "./mesh.mjs";
+import { closeupScenes, regionBox } from "./gl.mjs";
 
 let failed = 0;
 const n1 = (v) => (v >= 0 ? " " : "") + v.toFixed(1);
@@ -139,6 +140,25 @@ console.log("\nThe muscles on the bones");
   }
   note(`  tsm epicondyles' midpoint ${d3(mid(TSM_LANDMARKS.EpL, TSM_LANDMARKS.EpM), ["humerus", ...ELBOW]).toFixed(2)} cm from the elbow centre (Arm26); glenohumeral centre ${d3(TSM_GH, ["scapula", ...SHOULDER]).toFixed(2)} cm from Arm26's`);
   note(`bones: ${BONES3D.length} pieces, ${BONES3D.reduce((t, b) => t + b.idx.length / 3, 0)} triangles, from Gait 2392 and Arm26 (bones.mjs)`);
+}
+
+{
+  // The close-up's framing (gl.mjs closeupScenes): what each panel frames stays inside it, clear of the caption strip,
+  // at every moment of the rep; the camera never moves; the pair holds the bone the muscle starts on in one place
+  console.log("\nThe close-up's framing");
+  const PANELS = { landscape: [450, 280], portrait: [402, 226] };       // index.html's SIZES[...].panel
+  for (const ex of EXERCISES) for (const [size, [W, H]] of Object.entries(PANELS)) {
+    const S = closeupScenes(ex, W, H, 1);
+    for (const [name, sc, at] of [["A", S.A, null], ["B", S.B, null], ["the pair", S.pair, [0, 1]]]) {
+      let worst = 0; const [x0, y0, x1, y1] = sc.fit.room;
+      for (const u of at || Array.from({ length: STEPS + 1 }, (_, i) => i / STEPS)) {
+        const b = regionBox(sc, u); worst = Math.max(worst, x0 - b[0], y0 - b[1], b[2] - x1, b[3] - y1);
+      }
+      ok(worst <= 2, `${ex.name}, ${size}, ${name}: the framed region stays inside the panel and clear of the caption`, worst > 0 ? `at most ${worst.toFixed(1)} px into the margin` : "");
+    }
+    const bone = (u) => { const M = S.pair.frame(u).model(S.originSeg, "R"); return S.pair.C.to([M[12], M[13], M[14]]); }, a = bone(0), b = bone(1);
+    ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5, `${ex.name}, ${size}: the pair holds the ${S.originSeg} in one place`, `moves ${Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2)} px`);
+  }
 }
 
 for (const ex of EXERCISES) {

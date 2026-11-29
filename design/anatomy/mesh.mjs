@@ -57,7 +57,7 @@ export function nearestBone(seg, p, parts, keep) {
       const A = v(I[t]), B = v(I[t + 1]), C = v(I[t + 2]);
       if (keep && !keep(mul(add(add(A, B), C), 1 / 3))) continue;
       const q = triDist(p, A, B, C), d = len(sub(p, q));
-      if (d < best.d) best = { d, q, part: b.part };
+      if (d < best.d) best = { d, q, part: b.part, piece: b };
     }
   }
   return best;

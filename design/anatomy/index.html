@@ -88,12 +88,10 @@
   .cu figcaption b { color: var(--text); font-size: 14px; margin-right: 6px; }
   .cu .pane { position: relative; width: 100%; max-width: var(--pw); border-radius: 6px; overflow: hidden; outline: 1px solid var(--line); }
   .cu canvas { display: block; width: 100%; height: auto; }
-  .cu .phase, .cu .key { position: absolute; z-index: 1; font-size: 12.5px; font-weight: 700; }
-  .cu .phase, .cu .key { background: var(--paper); border-radius: 7px; padding: 3px 7px; }
-  .cu .phase { left: 8px; bottom: 6px; }
+  .cu .phase { position: absolute; z-index: 1; left: 8px; bottom: 6px; font-size: 12.5px; font-weight: 700; background: var(--paper); border-radius: 7px; padding: 3px 7px; }
   .cu .phase:empty { display: none; }
-  .cu .key { right: 8px; top: 6px; font-weight: 650; font-size: 11.5px; display: flex; gap: 10px; }
-  .cu .key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .cu .key { margin-left: 10px; font-size: 12px; white-space: nowrap; }
+  .cu .key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: -1px; }
   .nogl { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
   h2.older { max-width: 960px; margin: 18px auto 0; padding: 0 14px; }
 </style>
@@ -119,6 +117,10 @@
 <section class="closeup">
   <h2>Stage 1: the close-up from the bone meshes</h2>
   <p>The same rep, drawn with WebGL from the bone meshes of the two OpenSim models (Delp's Gait 2392 and Arm26, CC BY 3.0). Spindle muscles thicken as they shorten, keeping their volume; sheet muscles change outline and show their fibres converging on the tendon. Patches on the bones mark where each drawn muscle starts (blue) and ends (amber). Each picture is the rest screen's panel at the chosen size.</p>
+  <h3>Framing: how tight?</h3>
+  <p>Both hold one camera through the whole rep and keep the bottom strip clear for the caption. Bones outside the framed region are drawn lighter, as context. <b>A</b> frames the working region: every main muscle and the bones it attaches to. <b>B</b> frames only the muscles of the first main group (the quads in the squat, the lat in the row), so their bones and everything else may run off the edge. In a squat the hips travel about 40 cm, and a camera that never moves has to take in that whole range, so the squat stays small in A.</p>
+  <div id="cu-frame" class="cu-grid"></div>
+  <h3>Looks, in framing A</h3>
   <div id="cu-live" class="cu-grid"></div>
   <h2>The prime mover, relaxed and contracted</h2>
   <p id="cu-pair-note"></p>
@@ -150,7 +152,7 @@
 import { EXERCISES } from "./exercises.mjs";
 import { study, fit, draw, repAt, STYLES } from "./engine.mjs";
 import { MUSCLES as ANATOMY } from "./muscles.mjs";
-import { createRenderer, prepare, LOOKS } from "./gl.mjs";
+import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -239,34 +241,33 @@ const CU_LOOKS = [["light", "schematic", "Schematic", "flat colours, no fibre li
 function pane(look, label, note, w, h) {
   const L = LOOKS[look], ink = look === "light" ? L.ink : "#eef1f5", dpr = Math.min(3, window.devicePixelRatio || 1);
   const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-  fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${L.bg};--paper:${L.bg}d9;color:${ink}"><canvas width="${Math.round(w * dpr)}" height="${Math.round(h * dpr)}"></canvas>
-    <span class="key"><span><i style="background:${L.origin}"></i>Origin</span><span><i style="background:${L.insertion}"></i>Insertion</span></span><span class="phase"></span></div>`;
+  fig.innerHTML = `<figcaption><b>${label}</b>${note}<span class="key"><i style="background:${L.origin}"></i>origin<i style="background:${L.insertion}"></i>insertion</span></figcaption>
+    <div class="pane" style="background:${L.bg};--paper:${L.bg}d9;color:${ink}"><canvas width="${Math.round(w * dpr)}" height="${Math.round(h * dpr)}"></canvas><span class="phase"></span></div>`;
   return { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".phase"), k: Math.max(2, dpr) };
 }
 function buildCloseup(info) {
-  const live = document.getElementById("cu-live"), pair = document.getElementById("cu-pair"), ex = state.ex, [W, H] = SIZES[state.size].panel;
-  live.innerHTML = ""; pair.innerHTML = ""; closeups = [];
-  for (const g of [live, pair]) g.style.setProperty("--pw", W + "px");
+  const live = document.getElementById("cu-live"), framing = document.getElementById("cu-frame"), pair = document.getElementById("cu-pair"), ex = state.ex, [W, H] = SIZES[state.size].panel;
+  live.innerHTML = ""; framing.innerHTML = ""; pair.innerHTML = ""; closeups = [];
+  for (const g of [live, framing, pair]) g.style.setProperty("--pw", W + "px");
   if (!GL) { live.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the close-up can't be drawn here. The SVG options below still work.</p>`; return; }
-  const opts = { cam: ex.closeUp.cam, focus: ex.closeUp.focus, zoom: ex.closeUp.zoom, W, H, pad: 14 };
-  let scene = null;
+  const k = Math.max(2, Math.min(3, devicePixelRatio || 1)), { prime, working, originSeg, A, B, pair: still } = closeupScenes(ex, W, H, k);
+  const names = working.map((key) => ANATOMY[key].name.split(",")[0]).filter((v, i, a) => a.indexOf(v) === i).join(", ").toLowerCase();
+  for (const [scene, label, note] of [[A, "A · Working region", `${names} and their bones; the camera never moves`], [B, "B · Prime movers", `${NAMES[prime.group].toLowerCase()} alone; the camera never moves`]]) {
+    const p = pane("light", label, " · " + note, W, H); framing.append(p.fig);
+    closeups.push({ ...p, scene, look: "light", reg: "plate", shown: -1, phase: "", visible: true });
+  }
   for (const [look, reg, label, note] of CU_LOOKS) {
     const p = pane(look, label, note, W, H); live.append(p.fig);
-    scene ||= prepare(ex, { ...opts, k: p.k });
-    closeups.push({ ...p, scene, look, reg, shown: -1, phase: "", visible: true });
+    closeups.push({ ...p, scene: A, look, reg, shown: -1, phase: "", visible: true });
   }
-  // the prime mover: in the exercise's first main group, the muscle that shortens most
-  const prime = info.muscles.filter((m) => m.group === ex.muscles.main[0] && !ANATOMY[m.key].hidden && m.side === "R").sort((a, b) => a.change - b.change)[0];
-  // each still is centred on the muscle in its own pose, both at one scale so their sizes compare
-  const at1 = (u) => ({ ...ex, pose: () => ex.pose(u) }), fits = [0, 1].map((u) => fit(at1(u), ex.closeUp.cam, W, H, { focus: [prime.key], pad: 28 }));
-  const s = Math.min(...fits.map((f) => f.scale)), recentre = (f) => ({ scale: s, ox: W / 2 - (W / 2 - f.ox) / f.scale * s, oy: H / 2 - (H / 2 - f.oy) / f.scale * s });
-  const pm = ANATOMY[prime.key], k = Math.max(2, Math.min(3, devicePixelRatio || 1));
-  const stills = fits.map((f) => prepare(ex, { cam: ex.closeUp.cam, W, H, keys: [prime.key], k, fit: recentre(f) })), one = stills[0];
-  const e = one.ends[one.list.findIndex((m) => m.key === prime.key && m.side === "R")];
-  document.getElementById("cu-pair-note").textContent = `${pm.name}, drawn as a ${pm.kind}: ${pm.kind === "spindle" ? "the belly thickens as it shortens and its volume holds" : "its outline changes, it doesn't bulge"}. Measured length ${prime.L0.toFixed(1)} cm at the start of the lift and ${prime.L1.toFixed(1)} cm at the end (${(prime.change * 100).toFixed(0)}%).`;
+  // the pair: one scene, so one camera, drawn in the frame of the bone the muscle starts on (held at its most
+  // upright in the rep); only the muscle and the bone it moves change between the two
+  const pm = ANATOMY[prime.key];
+  const e = still.ends[still.list.findIndex((m) => m.key === prime.key && m.side === "R")];
+  document.getElementById("cu-pair-note").textContent = `${pm.name}, drawn as a ${pm.kind}: ${pm.kind === "spindle" ? "the belly thickens as it shortens and its volume holds" : "its outline changes, it doesn't bulge"}. Both pictures use one camera and hold the ${originSeg === "thorax" ? "ribcage" : originSeg} still, and they show only the bones the muscle joins, as an atlas plate does. Between the two, only the muscle and the bone it pulls on change. Measured length ${prime.L0.toFixed(1)} cm at the start of the lift and ${prime.L1.toFixed(1)} cm at the end (${(prime.change * 100).toFixed(0)}%).`;
   for (const [u, label, note] of [[0, "Relaxed", `start of the lift, drawn ${e.a.toFixed(1)} cm`], [1, "Contracted", `end of the lift, drawn ${e.b.toFixed(1)} cm`]]) {
     const p = pane("light", label, " · " + note, W, H); pair.append(p.fig); p.cap.textContent = pm.name;
-    GL.render(p.canvas, stills[u], u, "light", "plate");
+    GL.render(p.canvas, still, u, "light", "plate");
   }
 }
 function paintCloseups(step, phase) {

@@ -331,6 +331,18 @@ Its own landmarks, compared with this skeleton's:
 - Headless Chromium on its software renderer: 5 to 11 ms a render, still mostly 60 fps.
 - No page errors in Chromium, Firefox or WebKit at 852×320 or 402×700.
 
+**Framing (2026-11-30).** The first build fitted each panel to a few muscles' fibres, with a zoom per exercise. The result was neither a whole body nor a close-up: in the squat the head and feet were cut by chance, the figure sat small and to the right, and the caption covered the legs. Each still of the pair was also re-centred on its own, so the thigh turned and changed size between them. Now (`gl.mjs`: `regionOf`, `regionBox`, `closeupScenes`):
+- **The framed region:** a set of muscles plus the bone pieces their ends lie on. A kneecap end counts as the tibia, where the patellar ligament inserts. The fit covers this region over the whole rep with one camera, centred in the room left once the caption strip (34 px at the bottom) and a 12 px margin are taken. Anything outside the region may be cropped. The origin/insertion key moved out of the picture, into the panel's title line.
+- **Two framings are on the page for the owner to choose between:**
+  - **A, the working region:** every main muscle and its bones.
+  - **B, the first main group only:** its bones may run off the edge.
+
+  In the squat the hips travel about 40 cm, and a camera that never moves has to take in that range, so the squat is small in A and fills the panel in B. In the row the trunk stays still, and both framings work.
+- **Bones outside the framed region are drawn lighter, as context:** fill 55% of the way to the paper, outline lighter. This answers the spidery arms and hands. At 2–3 px per cm a finger bone is a pixel wide, so the hand's 27 meshes can only read as lines. They are context in both exercises, so they recede now instead of competing. Making them read as hands would need a coarser hand shape that we don't have from data.
+- **The relaxed/contracted pair:** one scene, so one camera and one scale. It is drawn in the frame of the bone the muscle starts on, holding that bone where it is most upright during the rep (femur for the vastus medialis, ribcage for the lat). It shows only the bones the muscle joins and those between them, as an atlas plate does. Between the two stills, only the muscle and the bone it pulls on change.
+- **`check.mjs` checks the framing:** each panel's region stays inside its room at all 21 moments of the rep (at most 0.1 px into the margin), for both exercises, both sizes, A, B and the pair. The pair's fixed bone moves 0.00 px between the stills.
+- **Performance:** no page errors in Chromium, Firefox or WebKit at either size. Every browser still runs at its display rate. A render in headless Chromium now takes 5–6 ms, because the page has two more live panels and builds each scene's frames on first use.
+
 **Not built or not checked**
 - **Not checked on a real device:** smoothness on the phone, and over AirPlay.
 - Stage 2's one-idea card and stage 3's whole-body figure.
