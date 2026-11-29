@@ -211,6 +211,8 @@ Our prototype sits between the schematic and the plate: more detail than one, le
 ### Stage 1 as built (2026-11-29)
 On staging at `/staging/design/anatomy/`, above the earlier SVG options: the close-up for both exercises at the rest screen's panel sizes, schematic and plate side by side on a light ground and again in the app's colours on dark, then a still pair of the prime mover (vastus medialis; latissimus dorsi) relaxed and contracted. `node design/anatomy/check.mjs` passes.
 
+**Owner's pick (2026-11-29): the plate register on a light ground.** Fibre lines and shaded bones on paper. The schematic and the dark versions stay on the page only for comparison until stage 2 settles the card.
+
 **Built**
 - **Bones from the models' own meshes.** `tools/from-opensim.py` now also reads the 55 `.vtp` meshes the two models reference (downloaded by hand, not committed) and writes `bones.mjs`: 114 pieces, 22,812 triangles, positions quantised to 0.1 mm, 282 KB (137 KB gzipped). Same shift, unit and scale as the muscle paths; credits in its header.
   - Arm26's ribcage is Gait 2392's ribcage shifted 37.9 cm down and 2.1 cm back, exactly, so it ties the two models' frames together. The shoulder centre moved to where the meshes put it, 2.5 cm from the old modelled one; the lean of the row went from 82° to 84° so the supporting hand still reaches the bench.
@@ -237,7 +239,7 @@ On staging at `/staging/design/anatomy/`, above the earlier SVG options: the clo
 | Lat insertions → floor of the humerus's groove (six) | 0.87 to 1.08 cm |
 | Lat crest origin → back third of the iliac crest | 2.42 cm |
 | Lat rib origin → rib 11 | 1.68 cm |
-| Rear deltoid, outer origin → spine of the shoulder blade | 1.30 cm |
+| Rear deltoid, three origins → lower lip of the shoulder blade's spine (Wheeless) | 1.74, 1.66, 2.34 cm |
 | Brachioradialis origin → lateral supracondylar ridge | 1.42 cm |
 
 One measured point misses: Delp's biceps femoris insertion is 1.14 cm from the tibia and fibula meshes of his own file. It is kept as published (moving it would change a measured length); the check names it and fails if it drifts further.
@@ -251,11 +253,30 @@ One measured point misses: Delp's biceps femoris insertion is 1.14 cm from the t
 | Latissimus dorsi | −26% | −24% |
 | Rhomboids | −38% | −54% |
 | Middle trapezius | −28% | −27% |
-| Rear deltoid | −14% | −4% |
+| Rear deltoid | −14% | −14% |
 | Brachioradialis | −17% | −18% |
 | Biceps (long, short) | −15%, −26% | −14%, −25% |
 
-The rear deltoid now barely shortens, because its outer fibre starts on the bone instead of in the air beside it. It is a helping muscle, so no check needs it to shorten; is it right? A cited rear-deltoid path would settle it.
+The first fix snapped the rear deltoid's outer origin to the nearest bone, which was the top of the acromion (the middle deltoid's origin), and the row shortening fell to 4%. All three origins now sit on the lower lip of the spine, where the posterior fibres arise (Wikipedia, citing Wheeless), found on the mesh as the edge just below the spine's dorsal ridge. The old points were 1.8 to 2.4 cm in front of the ridge.
+
+**What the moment arms show** (settled from published data, not by feel). Ackland et al. 2008 measured the shoulder flexion moment arms of every muscle crossing the shoulder in eight cadaver arms, with the scapula fixed, from 2.5° to 120°. The model's [m] paths were measured the same way, with the scapula still. `check.mjs` prints both, in mm, with + meaning it extends:
+
+| Flexion | 0° | 30° | 60° | 90° | 120° |
+|---|---|---|---|---|---|
+| Rear deltoid, model | 35 | 27 | −9 | −23 | −33 |
+| Rear deltoid, Ackland | 31 | 33 | 30 | 23 | 16 |
+| Lat, thoracic fibres, model | 61 | 77 | 68 | 41 | 8 |
+| Lat, thoracic fibres, Ackland | 13 | 20 | 20 | 8 | 0 |
+| Lat, lumbar fibres, model | 31 | 59 | 66 | 54 | 29 |
+| Lat, lumbar fibres, Ackland | 4 | 8 | 5 | 1 | 1 |
+| Lat, iliac fibres, model | −10 | 23 | 48 | 57 | 50 |
+| Lat, iliac fibres, Ackland | 3 | 9 | 10 | 6 | 3 |
+
+Ackland's per-angle values are read from the paper's Fig. 3 (±2 mm); the peaks are from its Table 1. Holzbaur 2005 and Kuechle 1997 at the hanging arm give the rear deltoid 48 and 18 mm and the lat 31 to 42 and 28 mm, so the sources differ by up to two times. The model is still well outside all of them:
+- **The rear deltoid** is right near the hanging arm. Beyond about 45° its fibres slip over the top of the humeral head sphere, and it turns into a flexor. In every source it extends right up to 120°. A row starts at about 80° of flexion, so the shortening it shows (14%) is too small. Ackland's arm would make it about 25%. This is an estimate, not a measurement.
+- **The lat** pulls three to ten times harder on the shoulder than measured. Its row shortening (−24%) is too large.
+
+These are the [m] paths (no open model with these muscles had been found when stage 1 was planned). That has changed: the thoracoscapular shoulder model (Seth et al. 2019, CC BY 4.0, downloadable from github.com/ComputationalBiomechanicsLab/rmr-solver-py) has the posterior deltoid, three lat compartments, rhomboids and trapezius, and its paths "were adjusted to produce moment arms bounded by" Ackland's measurements. **The next step is to read its paths and wrap surfaces into this skeleton, as Delp's were for the leg, rather than tune ours.** After that, the moment-arm printout becomes a check against Ackland's ranges.
 
 **Measured**
 - Download: 490 KB, 216 KB gzipped (bones 137 KB of that).

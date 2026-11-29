@@ -21,6 +21,8 @@ import { PATHS, ARM_PATHS } from "./gait2392.mjs";
 import { SPINOUS, GH, EJC, WJC } from "./skeleton.mjs";
 
 export const SOURCES = {
+  ackland: "Ackland DC et al. (2008), Moment arms of the muscles crossing the anatomical shoulder, J Anat 213:383-390, https://pmc.ncbi.nlm.nih.gov/articles/PMC2644775/ : eight cadaver arms, tendon excursion, scapula fixed, flexion 2.5 to 120 degrees. Table 1: posterior deltoid largest extensor arm 33.0 mm at 30 degrees, 16.3 at 120; latissimus superior 22.1 at 45 (0.1 at 120), middle 7.8 at 30, inferior 10.8 at 53. Curves read from Fig. 3 (+/-2 mm).",
+  wheeless: "Deltoid muscle, Wikipedia (https://en.wikipedia.org/wiki/Deltoid_muscle, citing Wheeless' Textbook of Orthopaedics): posterior fibres arise from the lower lip of the posterior border of the spine of the scapula.",
   openstax: "Betts JG et al., Anatomy and Physiology 2e, OpenStax 2022, sections 11.5 (pectoral girdle and upper limbs) and 11.6 (pelvic girdle and lower limbs). Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction. Licence at the time of reading (2026-11-29): CC BY-NC-SA 4.0, changed from CC BY 4.0 in March 2026.",
   goldberg: "Goldberg BA et al. (2009), Latissimus dorsi tendon: an anatomic study, Am J Orthop 38(3):E64-E67, https://cdn.mdedge.com/files/s3fs-public/Document/September-2017/038030064E.pdf : the insertion tendon is 7.3 cm long on average (12 cadavers).",
   gerling: "Gerling ME, Brown SHM (2013), Architectural analysis and predicted functional capability of the human latissimus dorsi muscle, J Anat 223(2):112-122, https://pmc.ncbi.nlm.nih.gov/articles/PMC3724205 : Table 1 fascicle lengths, thoracic part 19.9 to 29.6 cm, lumbar-pelvic-costal part 25.7 to 32.9 cm.",
@@ -165,8 +167,13 @@ export const MUSCLES = {
   reardelt: {
     name: "Deltoid, posterior fibres", group: "reardelts", src: "m", kind: "sheet", wrap: ["humeralHead"],
     attach: "From the lower lip of the shoulder blade's spine, running forward and out to the deltoid tuberosity half-way down the outside of the humerus (Gray). Draws the arm back.",
-    // [M] the outer fibre's origin, on the spine's lower lip near the acromion (was -3.5, 54.7, 18.3; moved 1.30 cm)
-    fibres: [[["scapula", -6.6, 53.5, 10.8], deltoidTuberosity(-0.5)], [["scapula", -5.0, 54.2, 14.6], deltoidTuberosity(0)], [["scapula", -3.46, 55.14, 17.08], deltoidTuberosity(0.4)]], strands: 7, belly: 0.9, tendon: [0.03, 0.14],
+    // [M] origins on the lower lip of the spine of the scapula ("Posterior or spinal fibers arise from the
+    // lower lip of the posterior border of the spine of the scapula", Wikipedia citing Wheeless). The lip
+    // was found on the Arm26 mesh as the edge just below the spine's dorsal ridge, keeping the old
+    // medial-to-lateral spread. The earlier points sat 1.8–2.4 cm in front of the ridge, and one had been
+    // snapped onto the top of the acromion (the middle deltoid's origin). Old → new: (-6.6, 53.5, 10.8) →
+    // moved 1.74 cm; (-5.0, 54.2, 14.6) → moved 1.66 cm; (-3.46, 55.14, 17.08) → moved 2.34 cm.
+    fibres: [[["scapula", -8.18, 54.21, 10.66], deltoidTuberosity(-0.5)], [["scapula", -6.62, 54.02, 14.27], deltoidTuberosity(0)], [["scapula", -5.72, 54.69, 16.68], deltoidTuberosity(0.4)]], strands: 7, belly: 0.9, tendon: [0.03, 0.14],
     // a plain attachment on the spine, "a thick tendon" at the tuberosity (Gray): the tsm's
     // DeltoideusScapula_P share (44%) at the insertion
     tendonFibres: [[0, 0.44], [0, 0.44], [0, 0.44]],
