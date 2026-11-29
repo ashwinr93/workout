@@ -76,6 +76,20 @@ console.log("\nThe muscles on the bones");
   const sheets = Object.values(MUSCLES).filter((m) => m.kind === "sheet");
   ok(Object.values(MUSCLES).every((m) => m.kind === "sheet" || m.kind === "spindle"), "every muscle is drawn as a spindle or a sheet", `${sheets.length} sheets`);
   ok(sheets.every((m) => m.tendonFibres?.length === m.fibres.length && m.tendonFibres.every(([a, b]) => a >= 0 && b >= 0 && a + b < 0.9)), "every sheet's fibre has its tendon fractions, and some belly left");
+  // Shoulder flexion moment arms of the [m] back-of-shoulder paths against Ackland 2008 (cadavers, scapula fixed,
+  // as here: the scapula does not move with the arm in this pose). Printed, not yet a check: the paths miss, and
+  // the fix is measured paths, not tuning (see design/muscle-visuals.md, "What the moment arms show").
+  const ACK = { reardelt: { f: [0, 1, 2], at: [31, 33, 30, 23, 16] }, "lat, superior": { f: [0, 1], at: [13, 20, 20, 8, 0] },
+    "lat, middle": { f: [2, 3], at: [4, 8, 5, 1, 1] }, "lat, inferior": { f: [4], at: [3, 9, 10, 6, 3] } };
+  const pose = (fl) => solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 }, R: { shoulder: [fl, 0, 0] } }), ANG = [0, 30, 60, 90, 120];
+  note("not a pass/fail: shoulder extension moment arms (mm, + extends) at flexion 0, 30, 60, 90, 120 degrees, model vs Ackland 2008");
+  for (const [what, a] of Object.entries(ACK)) {
+    const key = what.split(",")[0], m = MUSCLES[key], all = m.fibres;
+    m.fibres = a.f.map((i) => all[i]);
+    const arm = ANG.map((fl) => Math.round((muscleLength(pose(fl + 1), key) - muscleLength(pose(fl - 1), key)) / 2 * 1800 / Math.PI));
+    m.fibres = all;
+    note(`  ${what.padEnd(15)} model ${arm.map((v) => String(v).padStart(4)).join("")}   Ackland ${a.at.map((v) => String(v).padStart(4)).join("")}`);
+  }
   note(`bones: ${BONES3D.length} pieces, ${BONES3D.reduce((t, b) => t + b.idx.length / 3, 0)} triangles, from Gait 2392 and Arm26 (bones.mjs)`);
 }
 
