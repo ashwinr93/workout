@@ -54,10 +54,10 @@ Two exercises, Goblet Squat (side view, glutes and quads) and Single-Arm Row (la
 Each animates one rep and shows on the rest screen at 852×320 and 402×700.
 
 ## Prototype plan (owner said go, 2026-11-29; handoff for the session that builds it)
-Nothing is built yet. Everything below was worked out in the research session. **Check every number against its source before relying on it**: they were recalled, not looked up.
+**Built 2026-11-29** as `design/anatomy/` (staging: https://workout.ashwinraghavan.com/staging/design/anatomy/). The plan below is kept as written, with its wrong numbers corrected in place and marked. What was built, what changed and what's left: see "Prototype as built" at the end of this section.
 
 ### Where it shows
-- **Rest screen:** the left panel (the video area) already shows the next exercise as a dimmed still with "Tap to watch the demo" (`rest-cover`, `index.html`, around line 211). The animation goes there, with the tap-to-watch text kept. That panel is about 450×265 CSS px in landscape (852×393).
+- **Rest screen:** the left panel (the video area) already shows the next exercise as a dimmed still with "Tap to watch the demo" (`rest-cover`, `index.html`, around line 211). The animation goes there, with the tap-to-watch text kept. That panel measures 450×280 CSS px at 852×320 and 402×226 at 402×700 (measured in the app; the plan said about 450×265).
 - **Exercise preview:** later, the same animation.
 - The prototype is a standalone page, `design/anatomy/index.html`. It doesn't touch the app, and it goes to staging so the owner can open it on the phone.
 
@@ -86,8 +86,8 @@ Nothing is built yet. Everything below was worked out in the research session. *
 - Keep the spine in **at least lumbar, thorax and neck**, so cat-cow and curl-ups are possible later.
 
 ### Body size and landmarks (right side; mirror Z for left)
-- **Segment lengths, de Leva 1996 (male):** thigh 42.2, shank 43.4, foot 25.8, upper arm 28.2, forearm 26.9, hand 8.6, MIDH to C7 53.2. Masses as % of body: trunk 43.5, thigh 14.2, shank 4.3, foot 1.4, upper arm 2.7, forearm 1.6, hand 0.6, head 6.9.
-- Hip joint centres (HJC) at (0,0,±8.75). From Bell 1990: ASIS (3.4,7.2,12); AIIS (3,4,10.5).
+- **Segment lengths, de Leva 1996 (male):** thigh 42.22, shank 44.03 (corrected: 43.4 is knee to lateral malleolus), foot 25.81, upper arm 28.17, forearm 26.89, hand 8.62, MIDH to C7 60.33 (corrected: 53.19 is MIDH to the suprasternale). Read from the paper's Table 4. Masses as % of body: trunk 43.5, thigh 14.2, shank 4.3, foot 1.4, upper arm 2.7, forearm 1.6, hand 0.6, head 6.9.
+- Hip joint centres (HJC) at (0,0,±8.35), ASIS 7.07 ahead, 6.61 above and 12.6 out: Delp 1990's pelvis, read from the OpenSim Gait 2392 file. (Corrected: the plan's "ASIS (3.4,7.2,12) from Bell 1990" used Bell's 14% medial fraction for the distance back; Bell's is 19 to 22% of the ASIS width, 4.9 to 5.6 cm. Bell 1990 is paywalled and was read only as quoted by Kirkwood 1999 and Yousefi 2014; `check.mjs` prints both.)
 - Iliac crest, posterior (−8,9,9); PSIS (−9.5,6,4.5); sacrum (−11,2,1.5); coccyx (−9,−3,1); ischial tuberosity (−5,−5.5,6); inferior pubic ramus (0,−6,3.5).
 - Femur: greater trochanter (−1,−1.5,14); gluteal tuberosity (−2.5,−9,12.5); KJC (0,−42.2,9); adductor tubercle (−1,−39,5.5); patella at standing (5,−40,9); tibial tuberosity (3.5,−49,9).
 - Ankle joint centre (0,−85.6,9.5); floor at y −92.6; heel x −5; toe tip x +20.
@@ -135,16 +135,16 @@ Nothing is built yet. Everything below was worked out in the research session. *
 ### Keyframes
 - **Goblet squat:**
   - Top: ankle 0, knee 3, lean 3, hip abduction 10, hip external rotation 15.
-  - Bottom: ankle dorsiflexion 32, knee 115, lean 30, so hip flexion = knee − ankle + lean = 113. That's within the bodyweight and back-squat ranges (hip about 110°; Schoenfeld 2010, [PubMed 20182386](https://pubmed.ncbi.nlm.nih.gov/20182386/); [PMC8439674](https://pmc.ncbi.nlm.nih.gov/articles/PMC8439674)). No goblet-specific kinematics study was found.
+  - Bottom: ankle dorsiflexion 32, knee 115, lean 30, so hip flexion = knee − ankle + lean = 113. (Corrected: 113 is too deep for the sources. Schoenfeld 2010, [PubMed 20182386](https://pubmed.ncbi.nlm.nih.gov/20182386/), is a review whose hip figure is 95 ± 27°; [PMC8439674](https://pmc.ncbi.nlm.nih.gov/articles/PMC8439674) is Mata 2021, where about 110° of hip flexion is where the pelvis starts to tuck, not the bottom. Built with ankle 36, knee 115, lean 31, hip 110, inside Zawadka 2020's deep-squat ranges for men, [PMC7429430](https://pmc.ncbi.nlm.nih.gov/articles/PMC7429430/).) No goblet-specific kinematics study was found.
   - Arms: shoulder flexion 20, elbow 145, internal rotation about 40, so the hands meet at the chest holding an upright dumbbell.
 - **Single-arm row:**
   - Left knee and left hand on a 45 cm bench, right foot on the floor. Lean about 78°: the shoulders sit a little higher than the hips because the arm is longer than the thigh.
   - Right arm, start: shoulder flexion 85 (hanging), elbow 10, scapula protracted 10°.
   - Right arm, top: flexion −15, abduction 15, elbow 95, retraction 18. At the top the forearm is vertical and the elbow travels toward the hip.
-  - No EMG study of the one-arm dumbbell row specifically was found. The lats and rhomboids are the prime movers by anatomy (shoulder extension and retraction), and one row reached 79% of maximum middle-trapezius activity (secondhand, [PMC449729](https://pmc.ncbi.nlm.nih.gov/articles/PMC449729)). Let the length check confirm it.
+  - No EMG study of the one-arm dumbbell row specifically was found. The lats and rhomboids are the prime movers by anatomy (shoulder extension and retraction), and one row reached 79% of maximum middle-trapezius activity (Ekstrom 2003 as reported by Lehman 2004, [PMC449729](https://pmc.ncbi.nlm.nih.gov/articles/PMC449729), which itself studied seated rows and pulldowns; unverified). Let the length check confirm it.
 
 ### Checks (`check.mjs`; later in the self-test)
-- **Main muscles shorten while lifting.** Expected: rectus femoris barely changes in the squat (it crosses both the hip and the knee). That matches its lower activity than the vasti in squats (Escamilla 2001), and it's a good proof the model is right.
+- **Main muscles shorten while lifting.** Expected: rectus femoris barely changes in the squat (it crosses both the hip and the knee). That matches its lower activity than the vasti in squats (Escamilla 1998, PMID 9565938; corrected from "2001"), and it's a good proof the model is right.
 - **Balance:** the centre of mass, with de Leva masses plus the dumbbell, stays over the feet.
 - **Contacts:** feet, knee and hand stay within 3 cm of the floor or bench. Feet stay flat in the squat.
 - **Joint angles** stay inside the cited ranges.
@@ -155,6 +155,30 @@ Nothing is built yet. Everything below was worked out in the research session. *
 - (c) the muscle-map badge with an animated anatomical close-up beside it
 - Plus a **form-only view**: the solid body outline with the dumbbell and bench, no anatomy. It tests whether this could one day be the demo itself.
 - Show each at 852×320 and 402×700.
+
+### Prototype as built (2026-11-29)
+`node design/anatomy/check.mjs` passes. It prints every muscle's length change, the balance margin, the contact gaps and each joint angle beside its cited range.
+
+**What the model says.** Squat: the vasti shorten 25 to 28% and gluteus maximus 23% while standing up; rectus femoris changes 1% (it shortens at the knee and lengthens at the hip), so it is drawn as a main muscle that isn't doing the shortening. Row: latissimus dorsi shortens 26%, rhomboids 38%, middle trapezius 28%.
+
+**Changed from the plan, and why**
+- **The leg and pelvis are Delp's measured data, not the plan's recalled coordinates.** `tools/from-opensim.py` reads the OpenSim Gait 2392 and Arm26 files (CC BY 3.0) and writes `gait2392.mjs`: joint centres, muscle paths with their knee-angle via points, the kneecap's track and the sliding knee. Scaled to de Leva's thigh and shank. No lower-limb coordinate is typed by hand.
+- **Back and shoulder muscles are modelled.** No open model file with the lats, rhomboids, trapezius or rear deltoid was found. Their attachment sites are sourced; where those sites sit on this skeleton is the model's own (marked `[m]`).
+- **Feet and hands are planted by solving the limb to its contact** instead of pure joint-angle keyframes, so nothing slides.
+- **The squat stops a little above thighs-level.** On this body, going deeper with the weight over the middle of the foot needs more than 110° at the hip.
+- **OpenStax changed licence** (CC BY 4.0 to CC BY-NC-SA 4.0, March 2026, with a clause against feeding it to language models). Attachment facts are restated, never quoted; where a quotation is needed it is Gray's Anatomy 1918 (public domain).
+- **No joint-angle study exists** for a goblet squat or a one-arm dumbbell row. Each is held inside ranges measured on the nearest studied movement, and the data files say which.
+- Muscles are drawn on the near side only. The vasti are drawn from the top of the femur although Delp's measured path starts mid-thigh (drawing only; lengths use the measured path).
+
+**Not reconciled, kept as published**
+- de Leva's lengths stacked stand 177.7 cm; his sample's mean height was 174.1.
+- Clavicle and shoulder-extension limits are from secondary sources (Physiopedia quoting AAOS).
+
+**What's left**
+1. The owner picks a style (or none) on staging.
+2. If it goes ahead: wire the chosen style into the rest screen's panel, add `check.mjs` to the self-test, and cut the frame size (about 110 to 140 KB of SVG a frame; fine on a Mac, not yet measured on the phone).
+3. The other exercises: each needs keyframes and, for upper-body work, more modelled muscles (chest, front and side deltoid, triceps, abdominals, calves). An open shoulder model with measured paths would replace the `[m]` coordinates.
+4. A second body (the female figure), and a real-phone check of smoothness.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

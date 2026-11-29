@@ -1,0 +1,187 @@
+// The two exercises of the prototype: how the body moves through one rep, what it holds and touches,
+// and the published ranges the movement has to stay inside (check.mjs enforces them).
+//
+// A pose is joint angles in degrees plus "reach" targets: a limb with a reach target is placed so that its
+// foot or hand is exactly there, which is how a planted foot stays planted. u runs from 0 (the start of the
+// lift: the bottom of the squat, the arm hanging in the row) to 1 (the end of the lift).
+//
+// Nobody has published joint angles for a goblet squat or a one-arm dumbbell row (searched 2026-11-29), so the
+// end positions [m] are set from the coaching description and then held to the ranges measured for the nearest
+// studied movement. Each range says which movement it was measured on.
+import { solve, at, angles, add, sub, mix } from "./engine.mjs";
+import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
+
+const RAD = Math.PI / 180;
+const lerp = (a, b, t) => a + (b - a) * t;
+const landmark = (F, name, side) => at(F, LANDMARK[name], side);
+
+export const SOURCES = {
+  zawadka: "Zawadka M et al. (2020), https://pmc.ncbi.nlm.nih.gov/articles/PMC7429430/ : deep bodyweight squat, men, range of motion mean (SD): hip 99.58 (11.03), knee 124.80 (15.50), ankle 30.27 (6.36) degrees.",
+  mata: "Mata et al. (2021), https://pmc.ncbi.nlm.nih.gov/articles/PMC8439674/ : flat-footed bodyweight squat, 28 adults; the pelvis starts to tuck under at about 110 degrees of hip flexion and 100 of knee flexion. This is where the tuck begins, not the bottom of the squat.",
+  konor: "Konor MM et al. (2012), Reliability of three measures of ankle dorsiflexion range of motion, Int J Sports Phys Ther 7(3):279-287, https://pmc.ncbi.nlm.nih.gov/articles/PMC3362988/ : weight-bearing lunge, 38.8 (5.2) degrees.",
+  schoenfeld: "Schoenfeld BJ (2010), Squatting kinematics and kinetics and their application to exercise performance, J Strength Cond Res 24(12):3497-3506 (PubMed 20182386): a narrative review; its hip (95 +/- 27) and ankle (38.5 +/- 5.9) figures are Hemmerich et al. 2006's.",
+  straub: "Straub RK, Powers CM (2024), A biomechanical review of the squat exercise, Int J Sports Phys Ther 19(4), https://pmc.ncbi.nlm.nih.gov/articles/PMC10987311/ : a load held in front keeps the trunk more upright (no angles given).",
+  escamilla: "Escamilla RF et al. (1998), Biomechanics of the knee during closed kinetic chain and open kinetic chain exercises, Med Sci Sports Exerc 30(4):556-569 (PMID 9565938): squats and leg presses work the vasti more, knee extensions the rectus femoris more.",
+  soucie: "Soucie JM et al. (2011), Range of motion measurements: reference values and a database for comparison studies, Haemophilia 17(3):500-507 (the CDC normal joint range of motion study), men aged 20-44, passive: hip flexion 130.4, knee flexion 137.7, elbow flexion 144.6, shoulder flexion 168.8 degrees.",
+  aaos: "Shoulder extension 40-60 degrees: American Academy of Orthopaedic Surgeons norms as given by Physiopedia (secondary source; the AAOS text was not read).",
+  clavicle: "Clavicle protraction and retraction, 15-30 degrees each: Physiopedia, sternoclavicular joint (secondary source). Ludewig PM et al. (2009), J Bone Joint Surg Am 91(2):378-389, https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/ : the collarbone rests about 19 degrees retracted, and retracts further as the arm is raised.",
+  lehman: "Lehman GJ et al. (2004), Variations in muscle activation levels during traditional latissimus dorsi weight training exercises, Dyn Med 3:4, https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/ : seated rows and pulldowns; pulling the shoulder blades back raised middle trapezius/rhomboid activity (35.5% against 29.8% of maximum). No joint angles.",
+};
+
+// ---------------------------------------------------------------- shared pieces
+// A hex dumbbell (about 10 kg: 29 cm long, heads 10 across) on a segment: centre c, handle along `axis`
+const AXES = { x: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], y: [[0, 1, 0], [0, 0, 1], [1, 0, 0]], z: [[0, 0, 1], [1, 0, 0], [0, 1, 0]] };
+export const DUMBBELL = { handle: 12.5, head: 8.5, across: 10.2, kg: 10 };
+function dumbbell(seg, c, axis, side) {
+  const [A, B, C] = AXES[axis], h = DUMBBELL.handle / 2, r = 1.1, R = DUMBBELL.across / 2 - r;
+  const p = (a, b, cc, rad) => [seg, c[0] + A[0] * a + B[0] * b + C[0] * cc, c[1] + A[1] * a + B[1] * b + C[1] * cc, c[2] + A[2] * a + B[2] * b + C[2] * cc, rad];
+  const head = (s) => { const pts = []; for (const a of [h + r, h + DUMBBELL.head - r]) for (let i = 0; i < 6; i++) pts.push(p(s * a, R * Math.cos(i * Math.PI / 3), R * Math.sin(i * Math.PI / 3), r)); return { pts, side, lift: 0.5 }; };
+  return [{ pts: [p(-h - 1, 0, 0, 1.6), p(h + 1, 0, 0, 1.6)], side, lift: 0.5 }, head(-1), head(1)];
+}
+// Newton's method for one or two unknowns, used once per exercise to seat the pelvis
+export function settle(f, x) {
+  const size = (r) => Math.max(...r.map(Math.abs));
+  let r = f(x);
+  for (let it = 0; it < 60 && size(r) > 1e-7; it++) {
+    const J = x.map((_, j) => { const xh = x.slice(); xh[j] += 0.01; return f(xh).map((v, i) => (v - r[i]) / 0.01); });      // J[j][i] = d r_i / d x_j
+    let dx;
+    if (x.length === 1) dx = [-r[0] / J[0][0]];
+    else { const det = J[0][0] * J[1][1] - J[1][0] * J[0][1]; dx = [(-r[0] * J[1][1] + r[1] * J[1][0]) / det, (-r[1] * J[0][0] + r[0] * J[0][1]) / det]; }
+    let k = Math.min(1, 3 / size(dx)), next, rn;              // never more than 3 cm at a time, and only downhill
+    for (let tries = 0; tries < 12; tries++, k /= 2) { next = x.map((v, i) => v + dx[i] * k); rn = f(next); if (size(rn) < size(r)) break; }
+    if (!(size(rn) < size(r))) break;
+    x = next; r = rn;
+  }
+  if (!(size(r) < 1e-4)) throw new Error("settle: no pose found, residual " + r);
+  return x;
+}
+
+// ---------------------------------------------------------------- Goblet Squat
+// library.js: "Chest tall; elbows inside your knees". Feet a little wider than the hips and turned out; the
+// dumbbell stands on end against the chest, cupped under its top head.
+const squat = (() => {
+  const STANCE = { z: 17, toeOut: 15 };                                    // [m] library.js: "feet a little wider than your hips, toes slightly out" (hip breadth 34.3 [A])
+  // [m], inside `ranges` below. The bottom is a little above thighs-level on purpose: on this body, going deeper with
+  // the weight still over the middle of the foot takes the hips past 110 degrees, where Mata saw the pelvis start to tuck.
+  const TOP = { knee: 5, ankle: 1, lean: 4 }, BOTTOM = { knee: 115, ankle: 36, lean: 31 };
+  const bell = [17.4, 39.5, 0];                                             // on the thorax: against the breastbone, top under the chin
+  const cup = (s) => ["thorax", bell[0], bell[1] + DUMBBELL.handle / 2 + 1.5, s * (DUMBBELL.across / 2 - 0.4)];      // the heel of the hand under the top head, fingers up its sides
+  const toe = (s) => [Math.cos(STANCE.toeOut * RAD), 0, s * Math.sin(STANCE.toeOut * RAD)];
+  let wrists = { R: cup(1), L: cup(-1) };
+  const make = (pelvis, lean) => ({
+    pelvis: { x: pelvis[0], y: pelvis[1], lean },
+    spine: { lumbar: 0, thorax: -lean * 0.12, neck: -lean * 0.3, head: -lean * 0.45 },      // chest tall, eyes ahead
+    R: { pron: 80 }, L: { pron: 80 },
+    reach: {
+      legR: { ankle: [0, BODY.ankleHeight, STANCE.z], pole: toe(1), foot: { yaw: STANCE.toeOut } },
+      legL: { ankle: [0, BODY.ankleHeight, -STANCE.z], pole: toe(-1), foot: { yaw: STANCE.toeOut } },
+      armR: { wrist: wrists.R, pole: ["thorax", -0.25, -1, 0.42] },        // elbows down, a little out
+      armL: { wrist: wrists.L, pole: ["thorax", -0.25, -1, -0.42] },
+    },
+  });
+  // Seat the pelvis so the knee and ankle are at the angles asked for (the feet stay where they are)
+  const seat = (want) => {
+    const k = want.knee * RAD, d = want.ankle * RAD;
+    const guess = [BODY.shank * Math.sin(d) - BODY.thigh * Math.sin(k - d), BODY.ankleHeight + BODY.shank * Math.cos(d) + BODY.thigh * Math.cos(k - d) - 2];     // the side view's answer, a little low so the leg can reach
+    return settle((x) => { const a = angles(solve(make(x, want.lean)), "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - want.knee, a.ankle - want.ankle]; }, guess);     // a leg pulled straight is out of reach: step back
+  };
+  const top = seat(TOP), bottom = seat(BOTTOM);
+  // Seat the hands: move each wrist until the palm is on the dumbbell's top head. The arms ride on the chest,
+  // so this is done once and holds for the whole rep.
+  for (let i = 0; i < 8; i++) {
+    const F = solve(make(bottom, BOTTOM.lean)), next = {};
+    for (const side of SIDES) {
+      const s = side === "L" ? -1 : 1, miss = sub(at(F, cup(s)), landmark(F, "palm", side));
+      const local = [0, 1, 2].map((j) => miss[0] * F.R.thorax[0][j] + miss[1] * F.R.thorax[1][j] + miss[2] * F.R.thorax[2][j]);
+      next[side] = ["thorax", ...add(wrists[side].slice(1), local)];
+    }
+    wrists = next;
+  }
+  const pose = (u) => make(mix(bottom, top, u), lerp(BOTTOM.lean, TOP.lean, u));
+  const bellAt = (F) => at(F, ["thorax", ...bell]);
+  return {
+    id: "gobletsquat", name: "Goblet Squat", focus: "Chest tall; elbows inside your knees", facts: "Beginner · One dumbbell · Loads knees",
+    muscles: { main: ["quads", "glutes"], help: ["adductors", "hams"] },    // library.js; its third helper, the upper back, holds still here and isn't drawn
+    sides: ["R"], hands: { R: "open", L: "open" },      // muscles are drawn on the near leg only; the far leg's would hide behind it
+    pose, props: dumbbell("thorax", bell, "y"),
+    tempo: { lower: 2.0, bottom: 0.3, lift: 1.4, top: 0.7 },
+    cam: { yaw: -22, pitch: 5 }, closeUp: { focus: ["glutmax", "vaslat", "rectfem"], cam: { yaw: -22, pitch: 5 }, zoom: 0.9 },
+    say: { lift: "Standing up: quads and glutes shorten", lower: "Lowering: quads and glutes lengthen under load" },
+    load: (F) => [{ kg: DUMBBELL.kg, at: bellAt(F) }],
+    // what must touch what: [name, gap in cm]
+    contacts: (F) => SIDES.flatMap((side) => [
+      [`${side} heel on the floor`, landmark(F, "heel", side)[1]], [`${side} ball of the foot on the floor`, landmark(F, "ballIn", side)[1]],
+      [`${side} palm on the dumbbell`, Math.hypot(...sub(landmark(F, "palm", side), at(F, cup(side === "L" ? -1 : 1))))],
+    ]),
+    // the ground under the body: the centre of mass must stay over it. [x, z] points
+    support: (F) => SIDES.flatMap((side) => ["heelIn", "heelOut", "ballIn", "ballOut", "toe"].map((n) => { const p = landmark(F, n, side); return [p[0], p[2]]; })),
+    feetFlat: ["R", "L"],
+    // [what, value at frame F, low, high, where the range comes from]
+    ranges: (F) => { const a = angles(F, "R"); return [
+      ["knee flexion at the bottom", a.knee, 109.3, 140.3, "zawadka (mean +/- 1 SD, deep bodyweight squat, men)"],
+      ["ankle dorsiflexion at the bottom", a.ankle, 23.9, 36.6, "zawadka (mean +/- 1 SD)"],
+      ["ankle dorsiflexion against what the ankle can do", a.ankle, 0, 44.0, "konor (weight-bearing lunge, mean + 1 SD)"],
+      ["hip flexion at the bottom", a.hip.flex, 88.6, 110.6, "zawadka (mean +/- 1 SD); mata: the pelvis starts to tuck at about 110"],
+    ]; },
+  };
+})();
+
+// ---------------------------------------------------------------- Single-Arm Row
+// The usual bench version: one knee and the same-side hand on a flat bench, the other foot on the floor, back
+// flat and close to level; the dumbbell is pulled from a straight arm up toward the hip until the elbow is
+// just above the back, the shoulder blade drawing back as it goes.
+const BENCH = { top: 43, pad: 7, z: [-23, 5], x: [-42, 76] };               // [m] a flat gym bench
+const row = (() => {
+  const LEAN = 82;                                                          // [m] trunk close to level
+  const ARM = { flex: [LEAN - 4, -28], abd: [6, 16], sc: [-10, 12], twist: [0, 0] };       // library.js: "Lower slowly without twisting"     // [m] start -> end of the lift
+  const foot = { ankle: [-4, BODY.ankleHeight, 16], pole: [1, 0, 0.12], foot: { yaw: 8 } };
+  const hand = [0, BENCH.top + (LANDMARK.palm[1] - GH[0]), -15.5];          // the wrist stands the palm's thickness above the pad
+  const make = (y, u) => {
+    const flex = lerp(ARM.flex[0], ARM.flex[1], u);
+    return {
+      pelvis: { x: 0, y, lean: LEAN },
+      spine: { lumbar: 0, thorax: 0, neck: -6, head: -8, twist: lerp(ARM.twist[0], ARM.twist[1], u) },
+      R: { sc: [lerp(ARM.sc[0], ARM.sc[1], u), 0], shoulder: [flex, lerp(ARM.abd[0], ARM.abd[1], u), 0], elbow: LEAN - flex + lerp(4, 2, u), pron: 90 },   // the forearm hangs straight down throughout
+      L: { hip: [LEAN, 0, 0], knee: 90, ankle: -35 },
+      reach: { legR: foot, armL: { wrist: hand, pole: [-1, 0, -0.35], flat: 0 } },
+    };
+  };
+  // Seat the pelvis so the left knee rests on the bench, and put the left hand under its shoulder
+  const [y] = settle((x) => [landmark(solve(make(x[0], 0)), "kneeFront", "L")[1] - BENCH.top], [BENCH.top + BODY.thigh + 5]);
+  hand[0] = solve(make(y, 0.5)).P.humerusL[0];
+  const pose = (u) => make(y, u);
+  const grip = LANDMARK.grip.slice(1);
+  const z0 = BENCH.z[0] + 2.5, z1 = BENCH.z[1] - 2.5, x0 = BENCH.x[0] + 2.5, x1 = BENCH.x[1] - 2.5, yt = BENCH.top - 2.5, yb = BENCH.top - BENCH.pad + 2.5;
+  const leg = (x) => ({ backdrop: true, pts: [[x, BENCH.top - BENCH.pad, -9, 2.2], [x, 2, -9, 2.2], [x, 2, z0 - 3, 2], [x, 2, z1 + 3, 2]] });
+  return {
+    id: "sarow", name: "Single-Arm Row", focus: "Pull toward your hip, not your chest", facts: "Beginner · Dumbbell, bench · Easy on lower back, shoulders",
+    muscles: { main: ["lats", "upperback"], help: ["biceps", "reardelts", "forearms"] },     // library.js
+    sides: ["R"], hands: { R: "fist", L: "open" },
+    pose,
+    props: [leg(BENCH.x[0] + 16), leg(BENCH.x[1] - 16),
+      { backdrop: true, pts: [x0, x1].flatMap((x) => [z0, z1].flatMap((z) => [yt, yb].map((yy) => [x, yy, z, 2.5]))) },
+      ...dumbbell("hand", grip, "z", "R")],
+    tempo: { lower: 2.0, bottom: 0.3, lift: 1.3, top: 1.0 },      // library.js: "Pause for 1 second at the top"
+    cam: { yaw: 38, pitch: 22 }, closeUp: { focus: ["lat", "rhomboids", "midtrap"], cam: { yaw: 46, pitch: 30 }, zoom: 0.7 },
+    say: { lift: "Pulling: lats and upper back shorten", lower: "Lowering: lats and upper back lengthen under load" },
+    load: (F) => [{ kg: DUMBBELL.kg, at: landmark(F, "grip", "R") }],
+    contacts: (F) => [
+      ["R heel on the floor", landmark(F, "heel", "R")[1]], ["R ball of the foot on the floor", landmark(F, "ballIn", "R")[1]],
+      ["L knee on the bench", landmark(F, "kneeFront", "L")[1] - BENCH.top], ["L palm on the bench", landmark(F, "palm", "L")[1] - BENCH.top],
+    ],
+    support: (F) => [...["heelIn", "heelOut", "ballIn", "ballOut", "toe"].map((n) => landmark(F, n, "R")), landmark(F, "kneeFront", "L"), landmark(F, "shinFront", "L"), landmark(F, "palm", "L")].map((p) => [p[0], p[2]]),
+    feetFlat: ["R"],
+    ranges: (F) => { const a = angles(F, "R"), l = angles(F, "L"), sc = pose(1).R.sc[0], sc0 = pose(0).R.sc[0]; return [
+      ["shoulder extension at the top", -a.shoulder.flex, 0, 40, "aaos (40-60; the lower figure is used)"],
+      ["elbow flexion at the top", a.elbow, 0, 144.6, "soucie"],
+      ["shoulder blade drawn back at the top", sc, 0, 30, "clavicle (15-30)"],
+      ["shoulder blade let forward at the start", -sc0, 0, 30, "clavicle (15-30)"],
+      ["supporting hip flexion", l.hip.flex, 0, 130.4, "soucie"],
+      ["supporting elbow flexion", l.elbow, 0, 40, "[m] a nearly straight supporting arm"],
+    ]; },
+    rangesAt: 1,
+  };
+})();
+
+export const EXERCISES = [squat, row];
+export { BENCH };

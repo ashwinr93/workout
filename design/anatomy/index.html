@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Anatomy animation prototype · Workout Coach</title>
+<style>
+  :root { --bg: #0d1015; --panel: #161a21; --panel-2: #1e242d; --line: #2a313c; --text: #eef1f5; --muted: #98a2b0; --faint: #5d6776; --accent: #3ddc97; --rest: #5aa9ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #07090c; color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  header, footer { max-width: 880px; margin: 0 auto; padding: 20px 14px 8px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; color: var(--muted); }
+  .bar { position: sticky; top: 0; z-index: 5; background: rgba(7, 9, 12, .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar > div { max-width: 880px; margin: 0 auto; padding: 8px 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 2px; }
+  .seg button, .play { font: inherit; font-weight: 650; font-size: 13px; color: var(--muted); background: none; border: 0; border-radius: 8px; padding: 7px 11px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel-2); color: var(--text); }
+  .play { background: var(--panel); border: 1px solid var(--line); color: var(--text); }
+  button:focus-visible { outline: 2px solid var(--rest); outline-offset: 1px; }
+  main { display: flex; flex-wrap: wrap; gap: 26px 22px; justify-content: center; padding: 18px 14px 30px; }
+  .option { margin: 0; }
+  .option figcaption { margin: 0 0 8px; }
+  .option figcaption b { font-size: 15px; }
+  .option figcaption span { color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .fitbox { position: relative; }
+  /* ---- a stand-in for the app's rest screen, at the phone's size in CSS pixels ---- */
+  .phone { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: var(--bg); border-radius: 6px; overflow: hidden; outline: 1px solid var(--line); display: grid; }
+  .phone.land { width: 852px; height: 320px; grid-template: 40px 280px / 450px 402px; }
+  .phone.port { width: 402px; height: 700px; grid-template: 58px 226px 1fr / 402px; }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 8px; color: var(--muted); font-size: 13px; }
+  .top i { font-style: normal; background: var(--panel-2); border-radius: 9px; padding: 6px 12px; color: var(--text); font-weight: 600; }
+  .top .where { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; }
+  .top .where u { display: block; height: 3px; margin-top: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 4%, var(--line) 4%); }
+  .top .coach { background: #12372a; color: var(--accent); }
+  .port .top i { padding: 11px 13px; }
+  .panel { position: relative; overflow: hidden; background: #000; }
+  .panel svg.anim { display: block; }
+  .panel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(transparent, var(--paper) 60%); pointer-events: none; }
+  .phase { position: absolute; z-index: 1; left: 12px; right: 12px; bottom: 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+  .hint { position: absolute; z-index: 1; left: 12px; top: 9px; font-size: 11.5px; opacity: .7; }
+  .panel text { font: 650 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+  .split { display: flex; height: 100%; }
+  .map { flex: none; width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 0 6px 22px 12px; text-align: center; }
+  .port .map { width: 128px; }
+  .map .big { width: 112px; height: 112px; border-radius: 50%; overflow: hidden; background: var(--panel-2); }
+  .port .map .big { width: 98px; height: 98px; }
+  .map b { font-size: 13.5px; line-height: 1.2; }
+  .map small { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+  .fig svg { width: 100%; height: 100%; display: block; }
+  .info { display: flex; flex-direction: column; padding: 8px 14px 12px; min-width: 0; }
+  .port .info { padding: 14px 16px 16px; }
+  .info .rest { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--rest); }
+  .info .main { flex: 1; display: flex; align-items: center; gap: 16px; min-height: 0; }
+  .ring { position: relative; flex: none; width: 104px; aspect-ratio: 1; }
+  .port .ring { width: 118px; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 750; }
+  .next { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+  .next small { grid-column: 1; font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--accent); }
+  .next strong { grid-column: 1; font-size: 18px; line-height: 1.15; }
+  .next .fig { grid-column: 2; grid-row: 1 / span 2; width: 46px; height: 46px; border-radius: 50%; overflow: hidden; background: var(--panel-2); }
+  .port .next strong { font-size: 21px; }
+  .port .next .fig { width: 64px; height: 64px; }
+  .focus { grid-column: 1 / -1; margin-top: 6px; border-left: 3px solid var(--accent); padding-left: 10px; font-weight: 700; font-size: 14px; line-height: 1.2; }
+  .focus em { display: block; font-style: normal; font-size: 10.5px; letter-spacing: .12em; color: var(--muted); }
+  .facts { grid-column: 1 / -1; margin-top: 5px; font-size: 12px; color: var(--muted); line-height: 1.25; }
+  .btns { display: flex; gap: 10px; }
+  .btns i { font-style: normal; background: var(--panel-2); border-radius: 12px; padding: 11px 16px; font-weight: 700; }
+  .btns .skip { flex: 1; text-align: center; background: var(--rest); color: #06121f; }
+  .port .btns i { padding: 15px 18px; }
+  /* ---- the notes under the options ---- */
+  details { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; background: var(--panel); }
+  summary { cursor: pointer; font-weight: 650; }
+  table { border-collapse: collapse; margin: 10px 0 4px; font-size: 13.5px; width: 100%; }
+  th, td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  footer li { color: var(--muted); margin-bottom: 4px; }
+  footer ul { padding-left: 18px; margin: 8px 0; }
+  code { font-size: 12.5px; color: var(--text); }
+  a { color: var(--rest); }
+</style>
+</head>
+<body>
+<!-- Stripes for helping muscles: the muscle map's own pattern (index.html of the app), and the same stripes at drawing scale -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="fig-help" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(45)"><rect width="16" height="16" fill="#4b5260"/><rect width="7" height="16" fill="#3ddc97"/></pattern>
+  <pattern id="help-stripes" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#4b5260"/><rect width="2.2" height="5" fill="#3ddc97"/></pattern>
+</defs></svg>
+
+<header>
+  <h1>Anatomy animation: a prototype</h1>
+  <p>One rep of two exercises, drawn from a skeleton and muscle attachments rather than from video. Each option below sits where the rest screen now shows a dimmed still of the next exercise. Nothing here is wired into the app.</p>
+</header>
+<div class="bar"><div>
+  <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
+  <span class="seg" id="pick-size" role="group" aria-label="Screen">
+    <button data-size="land" aria-pressed="true">Landscape 852×320</button><button data-size="port" aria-pressed="false">Portrait 402×700</button>
+  </span>
+  <button class="play" id="play" aria-pressed="true">Pause</button>
+</div></div>
+<main id="stage"></main>
+<footer>
+  <details open>
+    <summary>What the model says about this exercise</summary>
+    <p style="margin-top:8px">Each muscle's length is measured along its path from origin to insertion, at the start and the end of the lift. A main muscle that shortens by 5% or more is drawn in full colour.</p>
+    <table id="lengths"></table>
+  </details>
+  <details>
+    <summary>What is measured and what is modelled</summary>
+    <ul>
+      <li><b>Segment lengths and masses:</b> de Leva 1996, Table 4, men.</li>
+      <li><b>Pelvis, thigh and shin, their muscle paths, the kneecap's track:</b> Delp 1990, read from the OpenSim Gait 2392 model (CC BY 3.0). The biceps is from OpenSim's Arm26.</li>
+      <li><b>Outline of the body:</b> girths and breadths from the ANSUR II survey, men of the same height.</li>
+      <li><b>Modelled, not measured:</b> the back and shoulder muscles' coordinates (their attachment sites are from anatomy texts; where on this skeleton those sites sit is this model's own), the shapes of the bones, and the two movements themselves: nobody has published joint angles for a goblet squat or a one-arm dumbbell row, so each is held inside ranges measured on the nearest studied movement.</li>
+      <li>The checks (<code>node design/anatomy/check.mjs</code>) confirm that main muscles shorten through the lift, the body balances over its support, hands and feet stay planted, and joints stay inside the cited ranges. Sources are cited in the data files.</li>
+    </ul>
+  </details>
+</footer>
+
+<script type="module">
+import { EXERCISES } from "./exercises.mjs";
+import { study, fit, draw, repAt, STYLES } from "./engine.mjs";
+import { MUSCLES as ANATOMY } from "./muscles.mjs";
+
+// The app's names for the groups (library.js MUSCLES)
+const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
+const SIZES = { land: { W: 852, H: 320, panel: [450, 280], map: 150 }, port: { W: 402, H: 700, panel: [402, 226], map: 128 } };
+const OPTIONS = [
+  { id: "plate", style: "plate", title: "A · Anatomy plate", note: "Red-brown fibres over pale bone, as in an atlas" },
+  { id: "app", style: "app", title: "B · The app's colours", note: "Green on dark; helping muscles striped, as on the muscle map" },
+  { id: "badge", style: "app", title: "C · Muscle map with a close-up", note: "The figure you already know, with the working muscles up close" },
+  { id: "form", style: "form", title: "D · Form only", note: "No anatomy: could this one day be the demo itself?" },
+];
+const STEPS = 36;                         // drawn positions between the bottom and the top of a rep
+const state = { ex: EXERCISES[0], size: "land", playing: !matchMedia("(prefers-reduced-motion: reduce)").matches, t: 0, last: 0 };
+let figure = null, panels = [];
+const list = (groups) => groups.map((g) => NAMES[g]).join(", ").replace(/^(.)(.*)$/, (m, a, b) => a + b.toLowerCase());
+
+// The muscle map's badge, as app.js draws it (Figure.badge): a square round the main muscles on the view where they take up most room
+function badge(m) {
+  if (!figure) return "";
+  const COLORS = { body: "#4b5260", main: "#3ddc97", help: "url(#fig-help)" };
+  const role = (n) => (m.main.includes(n) ? "main" : m.help.includes(n) ? "help" : "body");
+  const main = (v) => figure[v].parts.filter(([n]) => m.main.includes(n)).map((p) => p[2]);
+  const area = (v) => main(v).reduce((a, [, , w, h]) => a + w * h, 0);
+  const view = area("f") >= area("b") ? "f" : "b", boxes = main(view);
+  const x0 = Math.min(...boxes.map((b) => b[0])), y0 = Math.min(...boxes.map((b) => b[1])), x1 = Math.max(...boxes.map((b) => b[0] + b[2])), y1 = Math.max(...boxes.map((b) => b[1] + b[3]));
+  const side = Math.max(420, 1.6 * Math.max(x1 - x0, y1 - y0)), box = [(x0 + x1 - side) / 2, (y0 + y1 - side) / 2, side, side];
+  return `<svg viewBox="${box.map(Math.round).join(" ")}" aria-hidden="true">${figure[view].parts.map(([n, d]) => `<path d="${d}" fill="${COLORS[role(n)]}"/>`).join("")}</svg>`;
+}
+
+function build() {
+  const ex = state.ex, size = SIZES[state.size], [PW, PH] = size.panel, info = study(ex), m = ex.muscles;
+  const stage = document.getElementById("stage"); stage.innerHTML = ""; panels = [];
+  for (const opt of OPTIONS) {
+    const S = STYLES[opt.style], split = opt.id === "badge", W = split ? PW - size.map : PW, room = PH - 30;      // the caption has the bottom 30 px
+    const cam = split ? ex.closeUp.cam : ex.cam;
+    const view = { cam, ...fit(ex, cam, W, room, split ? { focus: ex.closeUp.focus, pad: 16, zoom: ex.closeUp.zoom } : { pad: 12 }), style: opt.style, W, H: PH };
+    const ink = opt.style === "plate" ? S.text : "#eef1f5";
+    const fig = document.createElement("figure"); fig.className = "option";
+    const svg = `<svg class="anim" viewBox="0 0 ${W} ${PH}" width="${W}" height="${PH}" role="img" aria-label="${ex.name}: one rep, ${opt.note.toLowerCase()}"><g class="frame"></g><g class="labels"></g></svg>`;
+    fig.innerHTML = `<figcaption><b>${opt.title}</b><span>${opt.note}</span></figcaption>
+      <div class="fitbox"><div class="phone ${state.size}" aria-hidden="false">
+        <div class="top" aria-hidden="true"><i>✕</i><span class="where">${state.size === "land" ? "Monday · Session · 2/15 · 0:03" : ""}<u></u></span>${state.size === "land" ? "<i>‹</i><span>Demo 1/2</span>" : "<i>‹</i>"}<i>›</i>${state.size === "land" ? "<i>↺</i>" : ""}<i>Video</i><i class="coach">Coach</i></div>
+        <div class="panel" style="background:${S.bg};--paper:${S.bg};color:${ink}">
+          ${split ? `<div class="split"><div class="map"><span class="fig big">${badge(m)}</span><b>${list(m.main)}</b><small>Helping: ${list(m.help).toLowerCase()}</small></div>${svg}</div>` : svg}
+          <span class="hint">▶ Tap to watch the demo</span><span class="phase"></span>
+        </div>
+        <div class="info" aria-hidden="true">
+          <span class="rest">REST</span>
+          <div class="main">
+            <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#2a313c" stroke-width="7"/><circle cx="50" cy="50" r="44" fill="none" stroke="#5aa9ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="268 276"/></svg><span>87</span></div>
+            <div class="next"><small>NEXT: SET 2 OF 3</small><strong>${ex.name}</strong><span class="fig">${badge(m)}</span>
+              <div class="focus"><em>FOCUS</em>${ex.focus}</div><div class="facts">${ex.facts}</div></div>
+          </div>
+          <div class="btns"><i>‹</i><i>+15s</i><i class="skip">Skip rest ›</i></div>
+        </div>
+      </div></div>`;
+    stage.append(fig);
+    const el = fig.querySelector(".panel");
+    // labels: the main groups, each at the edge of the panel nearer its muscle, with a line to it
+    const mid = draw(ex, info, 0.5, view).anchors, labels = [];
+    if (opt.style !== "form" && !split) {
+      const taken = { L: [], R: [] };
+      for (const g of m.main) {
+        if (!mid[g]) continue;
+        const side = mid[g][0] < W / 2 ? "L" : "R"; let y = Math.min(room - 14, Math.max(16, mid[g][1]));
+        while (taken[side].some((q) => Math.abs(q - y) < 16)) y += 16;
+        taken[side].push(y); labels.push({ g, x: side === "L" ? Math.max(10, mid[g][0] - 150) : Math.min(W - 10, mid[g][0] + 150), y, side });
+      }
+      el.querySelector(".labels").innerHTML = labels.map((l) => `<path data-g="${l.g}" fill="none" stroke="${S.leader}" stroke-width="1"/><circle data-g="${l.g}" r="2" fill="${S.leader}"/><text data-t="${l.g}" x="${l.x}" y="${l.y + 4}" text-anchor="${l.side === "L" ? "start" : "end"}" fill="${ink}">${NAMES[l.g]}</text>`).join("");
+      for (const l of labels) l.w = el.querySelector(`text[data-t="${l.g}"]`).getComputedTextLength() + 5;
+    }
+    panels.push({ el, fig, view, info, labels, frames: new Map(), shown: -1, phase: "", visible: true, frame: el.querySelector(".frame"), cap: el.querySelector(".phase") });
+  }
+  // the table of lengths
+  const rows = info.muscles.filter((x) => x.side === "R").map((x) => `<tr><td>${ANATOMY[x.key].name}</td><td>${NAMES[x.group]}${x.role === "help" ? " (helping)" : ""}</td><td class="n">${x.L0.toFixed(1)} → ${x.L1.toFixed(1)} cm</td><td class="n">${x.change > 0 ? "+" : ""}${(x.change * 100).toFixed(0)}%</td></tr>`);
+  document.getElementById("lengths").innerHTML = `<tr><th>Muscle</th><th>On screen as</th><th class="n">Start → end of the lift</th><th class="n">Change</th></tr>` + rows.join("");
+  watch(); scale(); paint(true);
+}
+
+// Draw the current moment of the rep in every option that is on screen
+function paint(force) {
+  const { u, phase } = repAt(state.ex, state.t), step = Math.round(u * STEPS);
+  for (const p of panels) {
+    if (!p.visible && !force) continue;
+    if (p.shown !== step) {
+      let f = p.frames.get(step);
+      if (!f) { f = draw(state.ex, p.info, step / STEPS, p.view); p.frames.set(step, f); }
+      p.frame.innerHTML = f.svg; p.shown = step;
+      for (const l of p.labels) {
+        const a = f.anchors[l.g], from = l.side === "L" ? l.x + l.w : l.x - l.w, [line, dot] = p.el.querySelectorAll(`[data-g="${l.g}"]`);
+        line.setAttribute("d", `M${from} ${l.y}L${a[0].toFixed(1)} ${a[1].toFixed(1)}`); dot.setAttribute("cx", a[0].toFixed(1)); dot.setAttribute("cy", a[1].toFixed(1));
+      }
+    }
+    if (p.phase !== phase) { p.cap.textContent = state.ex.say[phase]; p.phase = phase; }
+  }
+}
+function tick(now) {
+  if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
+  state.last = now; requestAnimationFrame(tick);
+}
+// Only the options in view are animated
+let seen;
+function watch() {
+  seen?.disconnect();
+  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
+  panels.forEach((p) => seen.observe(p.fig));
+}
+// The stand-in screen is the phone's real size; on a narrower window it is scaled down whole
+function scale() {
+  const size = SIZES[state.size], k = Math.min(1, (document.documentElement.clientWidth - 28) / size.W);
+  for (const box of document.querySelectorAll(".fitbox")) { box.style.width = size.W * k + "px"; box.style.height = size.H * k + "px"; box.firstElementChild.style.transform = `scale(${k})`; }
+}
+addEventListener("resize", scale);
+
+const pick = document.getElementById("pick-exercise");
+pick.innerHTML = EXERCISES.map((e, i) => `<button data-ex="${i}" aria-pressed="${i === 0}">${e.name}</button>`).join("");
+const choose = (group, attr, apply) => group.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  for (const o of group.children) o.setAttribute("aria-pressed", o === b);
+  apply(b.dataset[attr]); state.t = 0; build();
+});
+choose(pick, "ex", (i) => { state.ex = EXERCISES[i]; });
+choose(document.getElementById("pick-size"), "size", (s) => { state.size = s; });
+const play = document.getElementById("play");
+const showPlay = () => { play.textContent = state.playing ? "Pause" : "Play"; play.setAttribute("aria-pressed", state.playing); };
+play.addEventListener("click", () => { state.playing = !state.playing; showPlay(); });
+showPlay();
+
+build();
+requestAnimationFrame(tick);
+fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; build(); }).catch(() => {});
+window.PROTOTYPE = { state, paint, build, panels: () => panels };      // for the screenshot script
+</script>
+</body>
+</html>
