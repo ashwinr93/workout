@@ -7,6 +7,7 @@
 import { JOINT, PARENT, AXIAL, SIDES, RIBCAGE, BONES, FLESH, HAND, MASS, OBSTACLE, BODY } from "./skeleton.mjs";
 import { KNEE_SLIDE, PATELLA, TUBEROSITY } from "./gait2392.mjs";
 import { MUSCLES, GROUPS } from "./muscles.mjs";
+import { TSM_ELEVATION } from "./tsm.mjs";
 
 // ---------------------------------------------------------------- vectors and rotations
 const RAD = Math.PI / 180;
@@ -92,7 +93,7 @@ const target = (F, t) => (typeof t[0] === "string" ? at(F, t, "R") : t);     // 
 const heading = (F, d) => (typeof d[0] === "string" ? mv(F.R[d[0]], d.slice(1)) : d);   // a direction: world, or turning with a segment
 
 export function solve(pose) {
-  const F = { R: { world: I3 }, P: { world: [0, 0, 0] }, knee: {}, elbow: {}, patella: {}, scapYaw: {}, paths: new Map() };
+  const F = { R: { world: I3 }, P: { world: [0, 0, 0] }, knee: {}, elbow: {}, patella: {}, scapYaw: {}, elv: {}, paths: new Map() };
   const set = (name, parent, side, R) => {
     const n = segName(name, side), p = segName(parent, side);
     F.P[n] = add(F.P[p], mv(F.R[p], sub(jointOf(name, side), jointOf(parent, side)))); F.R[n] = R;
@@ -194,42 +195,86 @@ const resample = (pts, n) => {
   out.push(pts[pts.length - 1]);
   return out;
 };
-function pushOut(F, p, ob, side) {             // a point inside an obstacle (|x/rx|^e + |y/ry|^e + |z/rz|^e < 1) goes back out to its surface, along the line from its centre
-  const n = segName(ob.seg, side), c = flip(ob.c, ob.pair ? side : "R");
-  const q = add(mv(mt(F.R[n]), sub(p, F.P[n])), jointOf(ob.seg, side));
-  const e = ob.power || 2, d = [0, 1, 2].map((i) => (q[i] - c[i]) / ob.r[i]), s = Math.pow(d.reduce((t, v) => t + Math.abs(v) ** e, 0), 1 / e);
-  if (s >= 1 || s < 1e-9) return p;
-  return add(F.P[n], mv(F.R[n], sub([0, 1, 2].map((i) => c[i] + d[i] / s * ob.r[i]), jointOf(ob.seg, side))));
+// Wrapping, as OpenSim does it (opensim-core GeometryPath::applyWrapObjects): each wrapping surface acts on the first
+// segment of the path, between two consecutive points, whose straight line passes through it, provided neither end lies
+// inside; that segment is pulled taut over the surface and every other segment stays straight. The surfaces are the
+// thoracoscapular model's ellipsoids (tsm.mjs), each with its own axes. The taut path is found by relaxation: points
+// along the segment are moved to the midpoint of their neighbours and pushed back out of the surface, first a few
+// points, then twice as many, and so on, until nothing moves (a coarse-to-fine scheme, so it settles in a few sweeps).
+function obstacleFrame(F, ob, side) {          // the surface's centre and axes in the world, frame F
+  const n = segName(ob.seg, side), fl = (v) => flip(v, ob.pair === false ? "R" : side);
+  const c = add(F.P[n], mv(F.R[n], sub(fl(ob.c), jointOf(ob.seg, side))));
+  return { c, ax: ob.axes.map((a) => mv(F.R[n], fl(a))), r: ob.r, e: ob.power || 2 };
 }
-// One fibre in the world: the path points that are active at this knee angle, pulled taut over any obstacles
-function fibre(F, pts, m, side) {
-  const k = F.knee[side], world = [];
-  for (const p of pts) {
-    if (p[1] === "patella") world.push(F.patella[side][m.patella]);
-    else if (p.length > 4 && !(k >= p[4] && k <= p[5])) continue;
-    else world.push(at(F, p, side));
+const level = (o, p) => { const d = sub(p, o.c); return Math.pow(o.ax.reduce((t, a, i) => t + Math.abs(dot(a, d) / o.r[i]) ** o.e, 0), 1 / o.e); };
+function pushOut(o, p) {                       // a point inside goes out to the surface along the line from the centre
+  const s = level(o, p); if (s >= 1 || s < 1e-9) return p;
+  return add(o.c, mul(sub(p, o.c), 1 / s));
+}
+function crosses(o, a, b) {                    // does the straight segment a-b pass through the surface's inside?
+  if (level(o, a) <= 1 || level(o, b) <= 1) return false;     // an end inside: OpenSim does not wrap this segment
+  if (o.e === 2) {                             // an ellipsoid: solve |A(a + t(b - a) - c)|^2 = 1 in its own scaled axes
+    const u = o.ax.map((x, i) => dot(x, sub(a, o.c)) / o.r[i]), w = o.ax.map((x, i) => dot(x, sub(b, a)) / o.r[i]);
+    const A = dot(w, w), B = 2 * dot(u, w), C = dot(u, u) - 1, D = B * B - 4 * A * C;
+    if (D <= 0) return false;
+    const t1 = (-B - Math.sqrt(D)) / (2 * A), t2 = (-B + Math.sqrt(D)) / (2 * A);
+    return t2 > 0 && t1 < 1;
   }
-  if (!m.wrap) return world;
-  const obs = m.wrap.map((w) => OBSTACLE[w]), N = 32, pinned = new Set(), line = [];
-  const total = pathLength(world);
-  for (let i = 0; i < world.length - 1; i++) {   // subdivide, keeping the path's own points fixed
-    const steps = Math.max(1, Math.round(N * len(sub(world[i + 1], world[i])) / total));
-    pinned.add(line.length);
-    for (let j = 0; j < steps; j++) line.push(mix(world[i], world[i + 1], j / steps));
-  }
-  pinned.add(line.length); line.push(world[world.length - 1]);
-  for (let it = 0; it < 60; it++) for (let i = 1; i < line.length - 1; i++) {
-    if (pinned.has(i)) continue;
-    let q = mix(line[i - 1], line[i + 1], 0.5);
-    for (const ob of obs) q = pushOut(F, q, ob, side);
-    line[i] = q;
+  for (let k = 1; k < 64; k++) if (level(o, mix(a, b, k / 64)) < 1) return true;
+  return false;
+}
+function taut(o, a, b) {                       // the shortest path from a to b round the outside of the surface
+  let line = [a, mix(a, b, 0.5), b];
+  for (let n = 2; n <= 128; n *= 2) {
+    if (n > 2) { const fine = [line[0]]; for (let i = 1; i < line.length; i++) fine.push(mix(line[i - 1], line[i], 0.5), line[i]); line = fine; }
+    for (let it = 0; it < 400; it++) {
+      let moved = 0;
+      for (let i = 1; i < line.length - 1; i++) { const q = pushOut(o, mix(line[i - 1], line[i + 1], 0.5)); moved = Math.max(moved, len(sub(q, line[i]))); line[i] = q; }
+      if (moved < 1e-5) break;
+    }
   }
   return line;
 }
-const strand = (m, i, n) => {                  // fibre i of n, filled in between the muscle's own fibres
-  const K = m.fibres.length; if (K === 1 || n === 1) return m.fibres[n === 1 ? Math.floor(K / 2) : 0];
+// The shoulder's elevation angle as the thoracoscapular model defines it (its GlenoHumeral shoulder_elv), radians: what
+// the lat's moving points follow
+function elevation(F, side) {
+  if (F.elv[side] !== undefined) return F.elv[side];
+  const { scapulaY, axis, ay, az } = TSM_ELEVATION, A = Math.hypot(ay, az);
+  const vy = dot(mv(F.R["scapula" + side], flip(scapulaY, side)), mv(F.R["humerus" + side], flip(axis, side)));
+  return (F.elv[side] = Math.atan2(az, ay) + Math.acos(clamp(vy / A, -1, 1)));
+}
+const isMoving = (p) => p.length > 4 && typeof p[4] === "object";
+// One fibre in the world: the path points that are active at this knee angle (a moving point where the shoulder's
+// elevation puts it), pulled taut over any wrapping surface
+function fibre(F, pts, m, side) {
+  const k = F.knee[side];
+  let world = [];
+  for (const p of pts) {
+    if (p[1] === "patella") world.push(F.patella[side][m.patella]);
+    else if (isMoving(p)) { const e = elevation(F, side); world.push(at(F, [p[0], p[1] + p[4].elv[0] * e, p[2] + p[4].elv[1] * e, p[3] + p[4].elv[2] * e], side)); }
+    else if (p.length > 4 && !(k >= p[4] && k <= p[5])) continue;
+    else world.push(at(F, p, side));
+  }
+  for (const w of m.wrap || []) {
+    const o = obstacleFrame(F, OBSTACLE[w], side);
+    for (let i = 0; i < world.length - 1; i++) if (crosses(o, world[i], world[i + 1])) {
+      world = [...world.slice(0, i), ...taut(o, world[i], world[i + 1]), ...world.slice(i + 2)];
+      break;
+    }
+  }
+  return world;
+}
+// Strand i of n, filled in between the muscle's drawn fibres (`draw`, else its own fibres), point by point; a moving
+// point's movement is filled in too
+const strand = (m, i, n) => {
+  const D = m.draw || m.fibres, K = D.length; if (K === 1 || n === 1) return D[n === 1 ? Math.floor(K / 2) : 0];
   const u = i / (n - 1) * (K - 1), j = Math.min(K - 2, Math.floor(u)), t = u - j;
-  return m.fibres[j].map((p, idx) => [p[0], ...mix(p.slice(1, 4), m.fibres[j + 1][idx].slice(1, 4), t), ...p.slice(4)]);
+  return D[j].map((p, idx) => {
+    const q = D[j + 1][idx], pos = [p[0], ...mix(p.slice(1, 4), q.slice(1, 4), t)];
+    if (!isMoving(p) && !isMoving(q)) return [...pos, ...p.slice(4)];
+    const ev = (r) => (isMoving(r) ? r[4].elv : [0, 0, 0]);
+    return [...pos, { elv: mix(ev(p), ev(q), t) }];
+  });
 };
 // A muscle's length: the mean of its own fibres (origin to insertion, over its wraps), cm
 export function muscleLength(F, key, side = "R") {
@@ -475,4 +520,4 @@ export function repAt(ex, t) {
 }
 
 // For mesh.mjs: one fibre's path in the world, and strand i of n filled in between a muscle's fibres
-export { fibre as fibreWorld, strand as strandOf };
+export { fibre as fibreWorld, strand as strandOf, obstacleFrame, pushOut };

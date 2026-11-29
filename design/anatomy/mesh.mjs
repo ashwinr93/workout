@@ -10,7 +10,8 @@
 // Lengths always come from engine.muscleLength; nothing here changes them.
 import { PIECES, DATA, Q } from "./bones.mjs";
 import { MUSCLES } from "./muscles.mjs";
-import { at, fibreWorld, strandOf, sub, add, mul, len, unit, cross, dot, mix } from "./engine.mjs";
+import { at, fibreWorld, strandOf, obstacleFrame, pushOut, sub, add, mul, len, unit, cross, dot, mix } from "./engine.mjs";
+import { DRAWN_OVER } from "./skeleton.mjs";
 
 // ---------------------------------------------------------------- unpacking
 const bytes = (() => {
@@ -71,6 +72,8 @@ export function attachments(key) {
     const ends = [[f[0], "origin"], [f[f.length - 1], "insertion"]];
     for (const [p, end] of ends) if (p[1] !== "patella") out.push({ key, fibre: i, end, ref: p.slice(0, 4) });
   });
+  // a muscle drawn wider than its measured fibres (`draw`): the drawn edges' ends too
+  (m.draw || []).forEach((f, i) => { if (!m.fibres.includes(f)) out.push({ key, fibre: -1, end: "origin", ref: f[0].slice(0, 4), drawn: true }, { key, fibre: -1, end: "insertion", ref: f[f.length - 1].slice(0, 4), drawn: true }); });
   if (m.drawFrom) out.push({ key, fibre: -1, end: "origin", ref: m.drawFrom.slice(0, 4), drawn: true });
   return out;
 }
@@ -106,19 +109,22 @@ export function spindleRadius(m, L, L0, t) {
 
 // The muscle in the world: strands (each N points), its length now, and per-point tendon flags for drawing.
 export function muscleFrame(F, key, side) {
-  const m = MUSCLES[key], n = m.kind === "sheet" ? (m.strands || m.fibres.length) : 1, strands = [];
+  const m = MUSCLES[key], n = m.kind === "sheet" ? (m.strands || (m.draw || m.fibres).length) : 1, strands = [];
   for (let i = 0; i < n; i++) {
     const id = key + side + "s" + i; let line = F.paths.get(id);
     if (!line) F.paths.set(id, line = fibreWorld(F, strandOf(m, i, n), m, side));
     const pts = m.drawFrom && m.kind !== "sheet" ? [at(F, m.drawFrom, side), ...line] : line;
-    strands.push(resample(pts, N));
+    const s = resample(pts, N);
+    // drawn over the ribs (`drawOver`): every point but the two ends lifted out onto the surface; drawing only
+    for (const w of m.drawOver || []) { const o = obstacleFrame(F, DRAWN_OVER[w], side); for (let k = 1; k < N - 1; k++) s[k] = pushOut(o, s[k]); }
+    strands.push(s);
   }
   return strands;
 }
 
 // Tendon fractions across a sheet: each fibre carries its own [origin, insertion] fraction; strands in between interpolate
 export function sheetTendon(m, i, n) {
-  const K = m.fibres.length, T = m.tendonFibres || m.fibres.map(() => m.tendon);
+  const D = m.draw || m.fibres, K = D.length, T = m.tendonFibres || D.map(() => m.tendon);
   if (n === 1 || K === 1) return T[0];
   const u = i / (n - 1) * (K - 1), j = Math.min(K - 2, Math.floor(u)), t = u - j;
   return [T[j][0] + (T[j + 1][0] - T[j][0]) * t, T[j][1] + (T[j + 1][1] - T[j][1]) * t];
@@ -185,7 +191,7 @@ export function drawnLength(F, key, side) {
 export function patchPoints(keys) {
   const out = {};
   for (const key of keys) {
-    const m = MUSCLES[key], n = m.kind === "sheet" ? (m.strands || m.fibres.length) : 1;
+    const m = MUSCLES[key], n = m.kind === "sheet" ? (m.strands || (m.draw || m.fibres).length) : 1;
     for (let i = 0; i < n; i++) {
       const f = n === 1 ? m.fibres[Math.floor(m.fibres.length / 2)] : strandOf(m, i, n);
       const a = m.drawFrom && m.kind !== "sheet" ? m.drawFrom : f[0], b = f[f.length - 1];

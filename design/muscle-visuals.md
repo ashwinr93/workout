@@ -157,13 +157,13 @@ Each animates one rep and shows on the rest screen at 852×320 and 402×700.
 - Show each at 852×320 and 402×700.
 
 ### Prototype as built (2026-11-29)
-`node design/anatomy/check.mjs` passes. It prints every muscle's length change, the balance margin, the contact gaps and each joint angle beside its cited range.
+`node design/anatomy/check.mjs` passes. Three moment arms of the thoracoscapular model's published paths miss Ackland 2008 and are kept, not tuned (see "What the moment arms show"). It prints every muscle's length change, the balance margin, the contact gaps and each joint angle beside its cited range.
 
-**What the model says.** Squat: the vasti shorten 25 to 28% and gluteus maximus 23% while standing up; rectus femoris changes 1% (it shortens at the knee and lengthens at the hip), so it is drawn as a main muscle that isn't doing the shortening. Row: latissimus dorsi shortens 26%, rhomboids 38%, middle trapezius 28%.
+**What the model says.** Squat: the vasti shorten 25 to 28% and gluteus maximus 23% while standing up; rectus femoris changes 1% (it shortens at the knee and lengthens at the hip), so it is drawn as a main muscle that isn't doing the shortening. Row: latissimus dorsi shortens 26%, rhomboids 32%, middle trapezius 30%, rear deltoid 29% (the back-of-shoulder muscles are the thoracoscapular model's paths since 2026-11-29).
 
 **Changed from the plan, and why**
 - **The leg and pelvis are Delp's measured data, not the plan's recalled coordinates.** `tools/from-opensim.py` reads the OpenSim Gait 2392 and Arm26 files (CC BY 3.0) and writes `gait2392.mjs`: joint centres, muscle paths with their knee-angle via points, the kneecap's track and the sliding knee. Scaled to de Leva's thigh and shank. No lower-limb coordinate is typed by hand.
-- **Back and shoulder muscles are modelled.** No open model file with the lats, rhomboids, trapezius or rear deltoid was found. Their attachment sites are sourced; where those sites sit on this skeleton is the model's own (marked `[m]`).
+- **The back-of-shoulder muscles are measured paths** (since 2026-11-29; marked `[T]`). The lat, rhomboids, middle trapezius and rear deltoid come from the thoracoscapular shoulder model, with its wrapping ellipsoids (Seth et al. 2019, CC BY 4.0). `tools/from-opensim.py` reads them into `tsm.mjs`, as Delp's were for the leg. Its bones are the Gait 2392 and Arm26 meshes this skeleton already uses, so each point lands on the bone it was placed on. Until then they were modelled (`[m]`): no open model file with them had been found.
 - **Feet and hands are planted by solving the limb to its contact** instead of pure joint-angle keyframes, so nothing slides.
 - **The squat stops a little above thighs-level.** On this body, going deeper with the weight over the middle of the foot needs more than 110° at the hip.
 - **OpenStax changed licence** (CC BY 4.0 to CC BY-NC-SA 4.0, March 2026, with a clause against feeding it to language models). Attachment facts are restated, never quoted; where a quotation is needed it is Gray's Anatomy 1918 (public domain).
@@ -177,7 +177,7 @@ Each animates one rep and shows on the rest screen at 852×320 and 402×700.
 **What's left**
 1. The owner picks a style (or none) on staging.
 2. If it goes ahead: wire the chosen style into the rest screen's panel, add `check.mjs` to the self-test, and cut the frame size (about 110 to 140 KB of SVG a frame; fine on a Mac, not yet measured on the phone).
-3. The other exercises: each needs keyframes and, for upper-body work, more modelled muscles (chest, front and side deltoid, triceps, abdominals, calves). An open shoulder model with measured paths would replace the `[m]` coordinates.
+3. The other exercises: each needs keyframes and, for upper-body work, more modelled muscles (chest, front and side deltoid, triceps, abdominals, calves). The thoracoscapular model also has the chest, the front and side deltoid and the rotator cuff, read the same way.
 4. A second body (the female figure), and a real-phone check of smoothness.
 
 ### Closer to an anatomy illustration (owner asked, 2026-11-29; stage 1 built, below)
@@ -223,7 +223,7 @@ On staging at `/staging/design/anatomy/`, above the earlier SVG options: the clo
   - Sheets: lat, gluteus maximus and medius, adductor magnus, middle trapezius, rhomboids and the rear deltoid (its posterior fibres fan along the shoulder blade's spine to one tendon). Fibre lines run along the strands and converge on the tendon; the pale area is set per fibre (`tendonFibres`) with a source for each.
   - Origin patches are blue and insertion patches amber, within 1 cm of each drawn strand's ends.
   - Muscle lengths still come from `muscleLength`, unchanged.
-- **Tendon fractions.** No source read splits a fibre's tendon between its ends, so Gray gives which end is tendinous, and a measured tendon or a model's tendon share gives how much: Goldberg 2009's 7.3 cm lat tendon; Delp's shares for the gluteals and adductor magnus; the thoracoscapular model's for the trapezius, rhomboids and rear deltoid (split evenly where Gray names no end). A model's tendon share includes aponeurosis (Charles 2016), so it overstates the pale area seen. The lat's lumbar aponeurosis has not been found measured: from Gerling 2013's fascicle lengths it comes out at 1% and 10% of the lumbar fibres here, not the long pale area expected.
+- **Tendon fractions.** No source read splits a fibre's tendon between its ends, so Gray gives which end is tendinous, and a measured tendon or a model's tendon share gives how much: Goldberg 2009's 7.3 cm lat tendon; Delp's shares for the gluteals and adductor magnus; the thoracoscapular model's for the trapezius, rhomboids and rear deltoid (split evenly where Gray names no end). A model's tendon share includes aponeurosis (Charles 2016), so it overstates the pale area seen. The lat's tendon is now 28%, 25% and 32% of its three tsm parts at the insertion, and nothing at the origin. Both thoracic parts are shorter than Gerling 2013's fascicle plus the tendon, and the rib part is fleshy. The tsm has no lumbar fibres, and the lumbar aponeurosis has not been found measured.
 - **New checks:**
   - Every attachment point lies within 1 cm of its bone's surface.
   - Every spindle holds its volume.
@@ -242,41 +242,81 @@ On staging at `/staging/design/anatomy/`, above the earlier SVG options: the clo
 | Rear deltoid, three origins → lower lip of the shoulder blade's spine (Wheeless) | 1.74, 1.66, 2.34 cm |
 | Brachioradialis origin → lateral supracondylar ridge | 1.42 cm |
 
+Since the thoracoscapular paths came in (2026-11-29), only the brachioradialis row and the rear deltoid's two outer origins are still used. The outer origins now draw the rear deltoid's fan either side of its one measured path; drawing only. Three tsm points missed the bone by more than 1 cm:
+- The lat's rib origin was 1.11 cm off the rib mesh. It moved 1.11 cm onto rib 11 ("the three or four lower ribs", Gray).
+- The rhomboid minor's and upper middle trapezius's origins were 1.75 and 2.03 cm from the thorax's bones. They lie on C7, 0.09 and 0.57 cm from its mesh. The tsm's thorax carries the neck vertebrae; this skeleton has C7 on the neck, so they ride on the neck. They did not move.
+
 One measured point misses: Delp's biceps femoris insertion is 1.14 cm from the tibia and fibula meshes of his own file. It is kept as published (moving it would change a measured length); the check names it and fails if it drifts further.
 
-**The ribcage obstacle.** The lat wrapped round the modelled ellipsoid, and a fifth of the rib mesh's vertices lay outside it, so ribs poked through the muscle. It is now squarer (power 3, same centre and radii), which puts every rib vertex inside. The rhomboids now wrap it too.
+**The ribcage obstacle.** The lat wrapped round the modelled ellipsoid, and a fifth of the rib mesh's vertices lay outside it, so ribs poked through the muscle. It is now squarer (power 3, same centre and radii), which puts every rib vertex inside. Since 2026-11-29 the lengths wrap the thoracoscapular model's own ellipsoids instead ("Thorax" for the lat, rhomboids and trapezius; "deltsca" for the rear deltoid), the way OpenSim does it. The squarer ribcage is kept for drawing only. The tsm's thorax ellipsoid is smaller than the rib mesh, and without it the lat dipped 1.1 cm and the rhomboids 1.7 cm under the ribs. The middle trapezius, which never wrapped, had dipped 2.8 cm. `check.mjs` now checks that none of the three passes under a rib, standing or at either end of the row.
 
 **Lengths that changed** (the leg muscles are Delp's and didn't):
 
-| Muscle | Before | Now |
-|---|---|---|
-| Latissimus dorsi | −26% | −24% |
-| Rhomboids | −38% | −54% |
-| Middle trapezius | −28% | −27% |
-| Rear deltoid | −14% | −14% |
-| Brachioradialis | −17% | −18% |
-| Biceps (long, short) | −15%, −26% | −14%, −25% |
+| Muscle | Before | Bone fixes | Thoracoscapular paths (now) |
+|---|---|---|---|
+| Latissimus dorsi | −26% | −24% | −26% (32.3 → 23.9 cm) |
+| Rhomboids | −38% | −54% | −32% (10.5 → 7.1 cm) |
+| Middle trapezius | −28% | −27% | −30% (15.8 → 11.1 cm) |
+| Rear deltoid | −14% | −14% | −29% (16.8 → 12.0 cm) |
+| Brachioradialis | −17% | −18% | −18% |
+| Biceps (long, short) | −15%, −26% | −14%, −25% | −14%, −25% |
 
 The first fix snapped the rear deltoid's outer origin to the nearest bone, which was the top of the acromion (the middle deltoid's origin), and the row shortening fell to 4%. All three origins now sit on the lower lip of the spine, where the posterior fibres arise (Wikipedia, citing Wheeless), found on the mesh as the edge just below the spine's dorsal ridge. The old points were 1.8 to 2.4 cm in front of the ridge.
 
-**What the moment arms show** (settled from published data, not by feel). Ackland et al. 2008 measured the shoulder flexion moment arms of every muscle crossing the shoulder in eight cadaver arms, with the scapula fixed, from 2.5° to 120°. The model's [m] paths were measured the same way, with the scapula still. `check.mjs` prints both, in mm, with + meaning it extends:
+**What the moment arms show** (settled from published data, not by feel). Ackland et al. 2008 measured the shoulder flexion moment arms of every muscle crossing the shoulder in eight cadaver arms, with the scapula fixed, from 2.5° to 120° (the lat from 10°). The model is measured the same way, with the scapula still. Since 2026-11-29 the back-of-shoulder muscles are the thoracoscapular model's measured paths (below), and `check.mjs` checks them against Ackland, in mm, with + meaning it extends.
+
+**The tolerance.** Ackland's curves are read from his Fig. 3 to ±2 mm, and published moment arms for the same muscle differ by up to two times between studies (Holzbaur 2005 and Kuechle 1997 at the hanging arm give the rear deltoid 48 and 18 mm, the lat 31 to 42 and 28 mm). So a value passes if it lies within [Ackland ÷ 2 − 2, 2 × Ackland + 2] mm. The lat is checked from 30°.
+
+**Only like with like.** Ackland's superior lat is the fibres from the thoracic spines, compared with the tsm's _S (from T6–T7). His middle and inferior parts arise from the lumbar spine and the iliac crest. This model no longer has such fibres: the tsm's trunk is the thorax alone, and the old [m] lumbar and crest fibres went with the [m] paths. So those two are not compared, and `check.mjs` says so.
 
 | Flexion | 0° | 30° | 60° | 90° | 120° |
 |---|---|---|---|---|---|
-| Rear deltoid, model | 35 | 27 | −9 | −23 | −33 |
-| Rear deltoid, Ackland | 31 | 33 | 30 | 23 | 16 |
-| Lat, thoracic fibres, model | 61 | 77 | 68 | 41 | 8 |
-| Lat, thoracic fibres, Ackland | 13 | 20 | 20 | 8 | 0 |
-| Lat, lumbar fibres, model | 31 | 59 | 66 | 54 | 29 |
-| Lat, lumbar fibres, Ackland | 4 | 8 | 5 | 1 | 1 |
-| Lat, iliac fibres, model | −10 | 23 | 48 | 57 | 50 |
-| Lat, iliac fibres, Ackland | 3 | 9 | 10 | 6 | 3 |
+| Rear deltoid, tsm | 39 | 29 | 16 | 1 (kept) | −14 (kept) |
+| Rear deltoid, [m] paths before | 35 | 27 | −9 | −23 | −33 |
+| Rear deltoid, Ackland (allowed) | 31 (14–64) | 33 (15–68) | 30 (13–62) | 23 (10–48) | 16 (6–34) |
+| Lat, tsm _S (from T6–T7) | 20 | 22 | 18 | 12 | 4 (kept) |
+| Lat, [m] thoracic fibres before | 61 | 77 | 68 | 41 | 8 |
+| Lat, thoracic fibres, Ackland (allowed) | 13 | 20 (8–42) | 20 (8–42) | 8 (2–18) | 0 (−2–2) |
 
-Ackland's per-angle values are read from the paper's Fig. 3 (±2 mm); the peaks are from its Table 1. Holzbaur 2005 and Kuechle 1997 at the hanging arm give the rear deltoid 48 and 18 mm and the lat 31 to 42 and 28 mm, so the sources differ by up to two times. The model is still well outside all of them:
-- **The rear deltoid** is right near the hanging arm. Beyond about 45° its fibres slip over the top of the humeral head sphere, and it turns into a flexor. In every source it extends right up to 120°. A row starts at about 80° of flexion, so the shortening it shows (14%) is too small. Ackland's arm would make it about 25%. This is an estimate, not a measurement.
-- **The lat** pulls three to ten times harder on the shoulder than measured. Its row shortening (−24%) is too large.
+**Kept misses.** These are published data that miss, handled like Delp's biceps femoris insertion. `check.mjs` reports each one as kept, with its reason, and fails if it drifts more than 1 mm further out.
 
-These are the [m] paths (no open model with these muscles had been found when stage 1 was planned). That has changed: the thoracoscapular shoulder model (Seth et al. 2019, CC BY 4.0, downloadable from github.com/ComputationalBiomechanicsLab/rmr-solver-py) has the posterior deltoid, three lat compartments, rhomboids and trapezius, and its paths "were adjusted to produce moment arms bounded by" Ackland's measurements. **The next step is to read its paths and wrap surfaces into this skeleton, as Delp's were for the leg, rather than tune ours.** After that, the moment-arm printout becomes a check against Ackland's ranges.
+| Miss | Model | Outside the range by | Why |
+|---|---|---|---|
+| Rear deltoid, 90° | 1.2 mm | 8.3 mm | See below |
+| Rear deltoid, 120° | −13.7 mm (flexes) | 19.7 mm | See below |
+| Lat _S, 120° | 3.7 mm | 1.7 mm | Ackland's Table 1 gives 0.1 mm here |
+
+- **Why the rear deltoid misses.** It is now right up to 60° (the [m] path flexed from 45°), but its arm falls to nothing by 90°. In the tsm's file, the path's first stretch, between two points on the shoulder blade, grazes its own "deltsca" ellipsoid. The line comes within 0.998 of the surface in the file's units, 0.983 here. OpenSim wraps only the first stretch a line crosses, so that stretch takes the wrap and the stretch to the humerus never does: past 60° it cuts straight through the ellipsoid. This model follows OpenSim's rule exactly (`engine.mjs`, from opensim-core's `GeometryPath::applyWrapObjects`). The wrap is not patched.
+- **Printed, not compared:**
+  - The tsm's _M (from T10, thoracic too) extends 31, 40, 37, 28, 14 mm.
+  - Its _I (from the lowest ribs) extends 20, 43, 46, 39, 26 mm.
+  - Ackland has no separate curve for either.
+  - The lat never touches the tsm's thorax ellipsoid in these poses, so these come straight from the paper's point positions.
+- **Not the frames.** Placing the shoulder blade where the tsm's own scapulothoracic joint puts it by default (below) changes the lat's arms by 0 to 5 mm.
+
+The tsm's paper says its paths "were adjusted to produce moment arms bounded by" Ackland's. Presumably that was with its own moving shoulder blade, not this test. That has not been checked: OpenSim was not run here.
+
+**Where the tsm landed** (`tools/from-opensim.py`; `check.mjs` prints this). Its bones are this skeleton's own meshes, so each body is registered by the mesh it shares rather than by a landmark fit:
+- Its thorax mesh is Gait 2392's rib mesh, moved (2,680 of 2,771 vertices match to 0.0000 mm).
+- Its humerus is Arm26's (all 309 within 0.0014 mm).
+- Its scapula is Arm26's, moved (764 of 770 within 0.0014 mm, the rest within 1.27 mm).
+- The file is scaled to a subject. Its scale factors (from its mesh scales) are divided back out first.
+- Its glenohumeral centre lands exactly on Arm26's (0.00 cm).
+
+Its own landmarks, compared with this skeleton's:
+
+| Landmark | Off its bone mesh | From this skeleton's |
+|---|---|---|
+| C7 | 2.11 cm (its C7 is on the neck here) | 0.55 cm from C7's spinous tip |
+| T8 | 0.37 cm | 0.37 cm from T8's tip |
+| Incisura jugularis | 0.04 cm | 6.54 cm from `suprasternale` [m] |
+| Xiphoid | 0.61 cm | 3.25 cm from `xiphion` [m] |
+| Acromion angle (ac) | 0.62 cm | 6.69 cm from `acromion` [dL] |
+| Inferior angle | 0.82 cm | 1.99 cm from the mesh's lowest point |
+| Root of the spine | 0.71 cm | 1.43 cm from the [M] site used before |
+| Epicondyles' midpoint | 0.24 and 0.23 cm | 0.79 cm from Arm26's elbow centre |
+
+**Where the tsm puts the shoulder blade.** Its scapulothoracic joint, at the file's default angles (abduction −0.31, elevation −0.05, upward rotation 0.21, winging 0.27 rad), seats the shoulder blade 4.4 to 6.2 cm from where Arm26 puts it on this skeleton. That is a 13° turn and a shift, with residuals under 0.84 cm once fitted. The glenohumeral centre is 4.4 cm further back, 2.4 cm lower and 3.0 cm nearer the midline. The default is the subject's own posture, with the medial border about 4 cm off the ribs. So this skeleton keeps Arm26's shoulder blade and takes the tsm's points bone by bone. In that pose the rhomboid and mid-trapezius lengths come closer to the tsm's own optimal plus slack lengths: 10.1 against 11.8 cm, and 10.9 against 11.9 cm. Here they are 7.6 and 13.2. The joint maths was taken from opensim-core's `ScapulothoracicJoint.cpp` and has not been checked against OpenSim itself.
 
 **Measured**
 - Download: 490 KB, 216 KB gzipped (bones 137 KB of that).

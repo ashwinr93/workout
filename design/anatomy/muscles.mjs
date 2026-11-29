@@ -7,7 +7,11 @@
 //   [D]  hip and thigh muscles: Delp 1990's measured paths, read from the OpenSim Gait 2392 file (gait2392.mjs).
 //        Nothing changed but the origin, the units and the scale.
 //   [H]  biceps: the OpenSim Arm26 file (after Holzbaur), the same way.
-//   [m]  back and shoulder muscles: no open model file with these was found, so the points are placed on this
+//   [T]  back-of-shoulder muscles: the thoracoscapular shoulder model's measured paths and wrapping surfaces (Seth et al.
+//        2019, CC BY 4.0), read from its file into tsm.mjs. Its bones are Arm26's and Gait 2392's own meshes, so the
+//        paths land on this skeleton through the bones they were placed on; nothing changed but the subject's scaling,
+//        the origin, the units and the scale.
+//   [m]  modelled: no open model file with the muscle was found, so the points are placed on this
 //        skeleton's bones where the anatomy texts say the muscle attaches. The attachment SITES are sourced
 //        (`attach`); the coordinates of those sites are this model's own. check.mjs is the test of whether
 //        they behave like the real muscle.
@@ -18,7 +22,8 @@
 // (facts restated, not quoted: the book is now CC BY-NC-SA), with Gray's Anatomy 1918 (public domain) where
 // OpenStax doesn't split a muscle into its parts.
 import { PATHS, ARM_PATHS } from "./gait2392.mjs";
-import { SPINOUS, GH, EJC, WJC } from "./skeleton.mjs";
+import { EJC, WJC } from "./skeleton.mjs";
+import { TSM_PATHS } from "./tsm.mjs";
 
 export const SOURCES = {
   ackland: "Ackland DC et al. (2008), Moment arms of the muscles crossing the anatomical shoulder, J Anat 213:383-390, https://pmc.ncbi.nlm.nih.gov/articles/PMC2644775/ : eight cadaver arms, tendon excursion, scapula fixed, flexion 2.5 to 120 degrees. Table 1: posterior deltoid largest extensor arm 33.0 mm at 30 degrees, 16.3 at 120; latissimus superior 22.1 at 45 (0.1 at 120), middle 7.8 at 30, inferior 10.8 at 53. Curves read from Fig. 3 (+/-2 mm).",
@@ -26,26 +31,28 @@ export const SOURCES = {
   openstax: "Betts JG et al., Anatomy and Physiology 2e, OpenStax 2022, sections 11.5 (pectoral girdle and upper limbs) and 11.6 (pelvic girdle and lower limbs). Access for free at https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction. Licence at the time of reading (2026-11-29): CC BY-NC-SA 4.0, changed from CC BY 4.0 in March 2026.",
   goldberg: "Goldberg BA et al. (2009), Latissimus dorsi tendon: an anatomic study, Am J Orthop 38(3):E64-E67, https://cdn.mdedge.com/files/s3fs-public/Document/September-2017/038030064E.pdf : the insertion tendon is 7.3 cm long on average (12 cadavers).",
   gerling: "Gerling ME, Brown SHM (2013), Architectural analysis and predicted functional capability of the human latissimus dorsi muscle, J Anat 223(2):112-122, https://pmc.ncbi.nlm.nih.gov/articles/PMC3724205 : Table 1 fascicle lengths, thoracic part 19.9 to 29.6 cm, lumbar-pelvic-costal part 25.7 to 32.9 cm.",
-  tsm: "The thoracoscapular shoulder model (TSM_Ajay2019_noWeight.osim, github.com/ComputationalBiomechanicsLab/rmr-solver-py; parameters from van der Helm and Klein Breteler), optimal fibre length / tendon slack length, m: TrapeziusScapula_M 0.086/0.033, Rhomboideus_S 0.103/0.016, Rhomboideus_I 0.117/0.028, DeltoideusScapula_P 0.084/0.067.",
+  tsm: "Seth A, Dong M, Matias R, Delp S (2019), Muscle contributions to upper-extremity movement and work from a musculoskeletal model of the human shoulder, Front Neurorobot 13:90 (parameters from van der Helm and Klein Breteler). File TSM_Ajay2019_noWeight.osim (github.com/ComputationalBiomechanicsLab/rmr-solver-py), byte-identical to TSM_subject_noWeight.osim in github.com/ComputationalBiomechanicsLab/rmr-solver, whose LICENSE_data puts the models under CC BY 4.0. Read by tools/from-opensim.py into tsm.mjs: the paths and wrapping ellipsoids of DeltoideusScapula_P, LatissimusDorsi_S/_M/_I, Rhomboideus_S/_I and TrapeziusScapula_S/_M. Optimal fibre length / tendon slack length, m: TrapeziusScapula_S 0.102/0.025, _M 0.086/0.033, Rhomboideus_S 0.103/0.016, _I 0.117/0.028, DeltoideusScapula_P 0.084/0.067, LatissimusDorsi_S 0.225/0.086, _M 0.282/0.100, _I 0.326/0.066.",
   charles: "Charles JP et al. (2016), Musculoskeletal geometry, muscle architecture and functional specialisations of the mouse hindlimb, J Anat 229(4):514-535, https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5013061/fullTextXML : a Hill-type model's tendon slack length stands for all the in-series elastic tissue, aponeurosis included, so even a muscle with no external tendon has one.",
   gray: "Gray H (1918), Anatomy of the Human Body, 20th ed. (public domain): the trapezius, latissimus dorsi and rhomboids (https://web.archive.org/web/20210410173450/https://www.bartleby.com/107/121.html) the deltoid (https://web.archive.org/web/20210108125221/https://www.bartleby.com/107/123.html), and the gluteals and adductor magnus (https://web.archive.org/web/2021/https://www.bartleby.com/107/128.html).",
 };
 
-const S = SPINOUS;
-// Shoulder blade sites [M], on the Arm26 scapula mesh. The root of the spine: the medial border at the height where
-// the spine's ridge meets it (was -7.2, 53.5, 7.6 on the drawn plate, 2.9 cm off the mesh; moved 2.88 cm). The
-// inferior angle: the mesh's lowest point (was -10.2, 43.2, 9.0; moved 1.78 cm).
-const rootOfSpine = ["scapula", -9.85, 53.88, 6.54], inferiorAngle = ["scapula", -11.97, 43.09, 8.84];
-// Humerus sites [m]: the floor of the groove between the tubercles, on the front of the shaft below the head;
-// the tendon reaches it round the inner side of the shaft
-// (`groove` is now only the guess the lat's insertions were moved from; see the lat)
-const groove = (dy) => ["humerus", GH[0] + 1.3, GH[1] - 5.6 + dy, GH[2] - 1.2];
-const innerShaft = (dy) => ["humerus", GH[0] - 1.1, GH[1] - 6.6 + dy, GH[2] - 1.9];
-const deltoidTuberosity = (dx) => ["humerus", GH[0] + 0.2 + dx, GH[1] - 14.0, GH[2] + 1.6];   // "the middle of the lateral side of the body of the humerus" (Gray)
+// pad a path to n points by writing its point i twice (adds no length): sheets fill strands in point by point
+const padTo = (f, n, i) => (f.length >= n ? f : padTo([...f.slice(0, i + 1), f[i], ...f.slice(i + 1)], n, i));
+const DELT = TSM_PATHS.DeltoideusScapula_P;
+// The tsm's thorax carries the neck vertebrae; this skeleton has C7 on the neck. An origin that lies on C7's mesh rides
+// on the neck here: the same place, on the bone it is on.
+const onC7 = (f) => [["neck", ...f[0].slice(1)], ...f.slice(1)];
+// The lat's pale areas, [origin, insertion] per part. Insertion: the 7.3 cm tendon (goldberg) over each part's length
+// here in the anatomical position (25.8, 28.8, 22.9 cm). Origin: the thoracic fibres arise "by tendinous fibers"
+// through the lumbodorsal fascia and the rib slips are fleshy (Gray); for _S and _M, what is left once the measured
+// fascicle (gerling, the middle of the thoracic range, 24.75 cm) and the insertion tendon are taken off: nothing for
+// either, as both parts are shorter than the two together (32 cm); the rib part _I has none.
+const LAT_TENDON = [[0, 0.28], [0, 0.25], [0, 0.32]];
 
 // group: the app's name for it (library.js MUSCLES). belly: half-width of a drawn strand at its thickest, cm.
 // tendon: the pale part at the origin end and the insertion end, as fractions of the length.
 // drawFrom: where the drawn belly starts when the measured path starts part-way along a long origin.
+// wrap: the surfaces its length wraps over (skeleton.mjs OBSTACLE); drawOver: the surfaces it is drawn over, drawing only.
 // kind: how it is drawn (mesh.mjs). "spindle": one belly round its path, thicker as it shortens. "sheet": a surface
 // between its fibres, with fibre lines converging on the tendon; it changes outline, it doesn't bulge.
 //   The vasti are spindles: Delp gives each one path, not a spread of fibres, so there is nothing measured to span a
@@ -122,60 +129,54 @@ export const MUSCLES = {
     fibres: [PATHS.semimem], belly: 1.8, tendon: [0.15, 0.1],
   },
   lat: {
-    name: "Latissimus dorsi", group: "lats", src: "m", kind: "sheet", wrap: ["ribs"],
+    name: "Latissimus dorsi", group: "lats", src: "T", kind: "sheet", wrap: ["thorax"], drawOver: ["ribs"],
     attach: "From the spines of T7 to T12 and the lumbar vertebrae, the back of the iliac crest and the lowest three or four ribs, to the floor of the groove between the humerus's tubercles. Draws the arm down and back and turns it inward.",
-    // top edge first; the upper fibres end lowest on the humerus (the tendon twists). Insertions [M]: the floor of the
-    // groove, the nearest point of the humerus mesh to the old guess `groove(dy)` (0.9 to 1.1 cm in front of the bone;
-    // moved 1.08, 1.03, 0.97, 0.93, 0.89, 0.87 cm)
-    fibres: [
-      [S.T7, innerShaft(-1.2), ["humerus", -1.97, 45.21, 16.7]],
-      [S.T10, innerShaft(-0.6), ["humerus", -1.94, 45.8, 16.66]],
-      [S.L1, innerShaft(0), ["humerus", -1.91, 46.4, 16.61]],
-      [S.L4, innerShaft(0.5), ["humerus", -1.89, 46.89, 16.57]],
-      // [M] the back third of the iliac crest's outer lip, on the hip bone mesh (was -3.6, 13.6, 9.6; moved 2.42 cm)
-      [["pelvis", -3.64, 14.01, 7.22], innerShaft(0.9), ["humerus", -1.9, 47.29, 16.52]],
-      // [M] the slips from the lowest ribs: on rib 11 (was -3.2, 26.5, 12.6, in the air beside it; moved 1.68 cm)
-      [["thorax", -3.29, 26.86, 10.96], innerShaft(1.2), ["humerus", -1.91, 47.58, 16.48]],
-    ], strands: 11, belly: 0.9, tendon: [0.1, 0.12],
-    // Insertion: the 7.3 cm tendon (goldberg) over each fibre's length here in the anatomical position (21.6, 27.0,
-    // 37.0, 40.8, 36.2, 25.1 cm). Origin: the thoracic and lumbar fibres arise "by tendinous fibers" through the
-    // lumbodorsal fascia, the outer crest and rib slips are fleshy (Gray); what is left of each fibre once the
-    // measured fascicle (gerling, the middle of each range: 24.75 cm thoracic, 29.3 cm lumbar) and the insertion
-    // tendon are taken off: nothing for the thoracic fibres, 1% and 10% for the lumbar ones. The length of the lumbar
-    // aponeurosis itself was not found measured. The thoracic fibres here are shorter than the measured fascicles plus
-    // tendon (21.6 and 27.0 against 32 cm): the [m] paths, not the data, are the likelier fault.
-    tendonFibres: [[0, 0.34], [0, 0.27], [0.01, 0.20], [0.10, 0.18], [0, 0.20], [0, 0.29]],
+    // [T] the thoracoscapular model's three parts, top edge first: _S from the spine at T6-T7, _M at T10, _I from the
+    // lowest ribs; each passes two points on the back of the ribcage, then one or two near the armpit that move a little
+    // as the arm rises (they ride on the shoulder's elevation, as in the model), to the floor of the groove. The model
+    // has no lumbar or iliac fibres: its trunk is the thorax alone. _I has one moving point where the others have two; it
+    // is written twice (no length) so the strands in between can be filled in point by point.
+    // [M] _I's origin, 1.11 cm off the rib mesh, moved onto rib 11 at its nearest point ("the three or four lower ribs",
+    // Gray; was -7.2, 27.13, 9.06; moved 1.11 cm)
+    fibres: [TSM_PATHS.LatissimusDorsi_S, TSM_PATHS.LatissimusDorsi_M, padTo([["thorax", -6.98, 28.08, 9.59], ...TSM_PATHS.LatissimusDorsi_I.slice(1)], 5, 2)],
+    strands: 9, belly: 0.9, tendon: [0.1, 0.12],
+    tendonFibres: LAT_TENDON,
   },
   rhomboids: {
-    name: "Rhomboids", group: "upperback", src: "m", kind: "sheet", wrap: ["ribs"],
+    name: "Rhomboids", group: "upperback", src: "T", kind: "sheet", wrap: ["thorax"], drawOver: ["ribs"],
     attach: "Minor: from the spines of C7 and T1 to the shoulder blade's inner border at the root of its spine. Major: from the spines of T2 to T5 to the inner border below that, down to the lower angle. They pull the shoulder blade back toward the spine.",
-    // [M] major's upper insertion: the medial border, the same fraction of the way from the root to the angle as before
-    // (was -8.0, 50.6, 7.9; moved 3.24 cm)
-    fibres: [[S.C7, rootOfSpine], [S.T2, ["scapula", -10.65, 51.31, 6.18]], [S.T5, inferiorAngle]], strands: 7, belly: 0.7, tendon: [0.05, 0.05],
+    // [T] Rhomboideus_S (C7 to the root of the spine) and Rhomboideus_I (T2 to the lower angle)
+    fibres: [onC7(TSM_PATHS.Rhomboideus_S), TSM_PATHS.Rhomboideus_I], strands: 7, belly: 0.7, tendon: [0.05, 0.05],
     // Minor: the tsm's Rhomboideus_S share (13%), split evenly (Gray names no tendinous end). Major: tendinous at the
     // spines and into "a narrow tendinous arch" at the border (Gray); Rhomboideus_I's share (19%), split evenly
-    tendonFibres: [[0.07, 0.07], [0.10, 0.10], [0.10, 0.10]],
+    tendonFibres: [[0.07, 0.07], [0.10, 0.10]],
   },
   midtrap: {
-    name: "Trapezius, middle fibres", group: "upperback", src: "m", kind: "sheet",
+    name: "Trapezius, middle fibres", group: "upperback", src: "T", kind: "sheet", wrap: ["thorax"], drawOver: ["ribs"],
     attach: "From the spines of C7 and the upper thoracic vertebrae, running straight out to the inner edge of the acromion and the upper lip of the shoulder blade's spine (Gray). Pulls the shoulder blade back.",
-    fibres: [[S.C7, ["scapula", -2.6, 55.5, 17.6]], [S.T1, ["scapula", -4.6, 55.1, 15.0]], [S.T3, ["scapula", -6.4, 54.4, 10.6]]], strands: 7, belly: 0.7, tendon: [0.12, 0.08],
-    // from "a broad semi-elliptical aponeurosis" over C6 to T3, no tendon at the acromion (Gray): all of the tsm's
-    // TrapeziusScapula_M share (28%) at the origin
-    tendonFibres: [[0.28, 0], [0.28, 0], [0.28, 0]],
+    // [T] TrapeziusScapula_S (from C7) and TrapeziusScapula_M (from T1-T2), the model's parts that run out to the
+    // acromion and spine: Gray's middle fibres. (Its TrapeziusClavicle_S, to the collarbone, is the upper fibres; its
+    // TrapeziusScapula_I, from T7 to the root of the spine, the lower.)
+    fibres: [onC7(TSM_PATHS.TrapeziusScapula_S), TSM_PATHS.TrapeziusScapula_M], strands: 7, belly: 0.7, tendon: [0.12, 0.08],
+    // from "a broad semi-elliptical aponeurosis" over C6 to T3, no tendon at the acromion (Gray): all of each part's tsm
+    // tendon share at the origin (TrapeziusScapula_S 19%, _M 28%)
+    tendonFibres: [[0.19, 0], [0.28, 0]],
   },
   reardelt: {
-    name: "Deltoid, posterior fibres", group: "reardelts", src: "m", kind: "sheet", wrap: ["humeralHead"],
+    name: "Deltoid, posterior fibres", group: "reardelts", src: "T", kind: "sheet", wrap: ["deltsca"],
     attach: "From the lower lip of the shoulder blade's spine, running forward and out to the deltoid tuberosity half-way down the outside of the humerus (Gray). Draws the arm back.",
-    // [M] origins on the lower lip of the spine of the scapula ("Posterior or spinal fibers arise from the
-    // lower lip of the posterior border of the spine of the scapula", Wikipedia citing Wheeless). The lip
-    // was found on the Arm26 mesh as the edge just below the spine's dorsal ridge, keeping the old
-    // medial-to-lateral spread. The earlier points sat 1.8–2.4 cm in front of the ridge, and one had been
-    // snapped onto the top of the acromion (the middle deltoid's origin). Old → new: (-6.6, 53.5, 10.8) →
-    // moved 1.74 cm; (-5.0, 54.2, 14.6) → moved 1.66 cm; (-3.46, 55.14, 17.08) → moved 2.34 cm.
-    fibres: [[["scapula", -8.18, 54.21, 10.66], deltoidTuberosity(-0.5)], [["scapula", -6.62, 54.02, 14.27], deltoidTuberosity(0)], [["scapula", -5.72, 54.69, 16.68], deltoidTuberosity(0.4)]], strands: 7, belly: 0.9, tendon: [0.03, 0.14],
-    // a plain attachment on the spine, "a thick tendon" at the tuberosity (Gray): the tsm's
-    // DeltoideusScapula_P share (44%) at the insertion
+    // [T] its length is the thoracoscapular model's one path, DeltoideusScapula_P: from the spine, past a point on the
+    // back of the shoulder blade, over the "deltsca" ellipsoid to the humerus.
+    fibres: [TSM_PATHS.DeltoideusScapula_P],
+    // Drawn as a fan (for drawing only; its length is the path above): the measured path in the middle, and either side
+    // the medial and lateral ends of the posterior fibres' origin on the lower lip of the spine ("Posterior or spinal
+    // fibers arise from the lower lip of the posterior border of the spine of the scapula", Wikipedia citing Wheeless;
+    // [M], found on the Arm26 mesh as the edge just below the spine's dorsal ridge), joining the path at its point on
+    // the shoulder blade and running with it to the one tendon.
+    draw: [[["scapula", -8.18, 54.21, 10.66], ...DELT.slice(1)], DELT, [["scapula", -5.72, 54.69, 16.68], ...DELT.slice(1)]],
+    strands: 7, belly: 0.9, tendon: [0.03, 0.14],
+    // a plain attachment on the spine, "a thick tendon" at the tuberosity (Gray): the tsm's DeltoideusScapula_P share
+    // (44%) at the insertion
     tendonFibres: [[0, 0.44], [0, 0.44], [0, 0.44]],
   },
   bicepsLong: {

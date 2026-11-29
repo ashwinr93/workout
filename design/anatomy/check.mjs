@@ -4,9 +4,10 @@
 import { solve, at, angles, centreOfMass, muscleLength, study, fit, draw, STYLES, sub, len } from "./engine.mjs";
 import { EXERCISES, SOURCES as MOVES } from "./exercises.mjs";
 import { MUSCLES, GROUPS } from "./muscles.mjs";
-import { BODY, LANDMARK, JOINT, FLOOR, SOURCES as BONES_SRC } from "./skeleton.mjs";
-import { HJC, ASIS_MID, PATELLAR_LIGAMENT } from "./gait2392.mjs";
-import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume } from "./mesh.mjs";
+import { BODY, LANDMARK, JOINT, FLOOR, SPINOUS, RIBCAGE, SOURCES as BONES_SRC } from "./skeleton.mjs";
+import { HJC, ASIS_MID, PATELLAR_LIGAMENT, SHOULDER, ELBOW } from "./gait2392.mjs";
+import { TSM_REGISTRATION, TSM_LANDMARKS, TSM_GH } from "./tsm.mjs";
+import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFrame } from "./mesh.mjs";
 
 let failed = 0;
 const n1 = (v) => (v >= 0 ? " " : "") + v.toFixed(1);
@@ -75,21 +76,68 @@ console.log("\nThe muscles on the bones");
   ok(drift < 0.005, "every spindle muscle keeps its volume through the rep (its belly thickens as it shortens)", `within ${(drift * 100).toFixed(2)}% (${which})`);
   const sheets = Object.values(MUSCLES).filter((m) => m.kind === "sheet");
   ok(Object.values(MUSCLES).every((m) => m.kind === "sheet" || m.kind === "spindle"), "every muscle is drawn as a spindle or a sheet", `${sheets.length} sheets`);
-  ok(sheets.every((m) => m.tendonFibres?.length === m.fibres.length && m.tendonFibres.every(([a, b]) => a >= 0 && b >= 0 && a + b < 0.9)), "every sheet's fibre has its tendon fractions, and some belly left");
-  // Shoulder flexion moment arms of the [m] back-of-shoulder paths against Ackland 2008 (cadavers, scapula fixed,
-  // as here: the scapula does not move with the arm in this pose). Printed, not yet a check: the paths miss, and
-  // the fix is measured paths, not tuning (see design/muscle-visuals.md, "What the moment arms show").
-  const ACK = { reardelt: { f: [0, 1, 2], at: [31, 33, 30, 23, 16] }, "lat, superior": { f: [0, 1], at: [13, 20, 20, 8, 0] },
-    "lat, middle": { f: [2, 3], at: [4, 8, 5, 1, 1] }, "lat, inferior": { f: [4], at: [3, 9, 10, 6, 3] } };
-  const pose = (fl) => solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 }, R: { shoulder: [fl, 0, 0] } }), ANG = [0, 30, 60, 90, 120];
-  note("not a pass/fail: shoulder extension moment arms (mm, + extends) at flexion 0, 30, 60, 90, 120 degrees, model vs Ackland 2008");
-  for (const [what, a] of Object.entries(ACK)) {
-    const key = what.split(",")[0], m = MUSCLES[key], all = m.fibres;
-    m.fibres = a.f.map((i) => all[i]);
-    const arm = ANG.map((fl) => Math.round((muscleLength(pose(fl + 1), key) - muscleLength(pose(fl - 1), key)) / 2 * 1800 / Math.PI));
-    m.fibres = all;
-    note(`  ${what.padEnd(15)} model ${arm.map((v) => String(v).padStart(4)).join("")}   Ackland ${a.at.map((v) => String(v).padStart(4)).join("")}`);
+  ok(sheets.every((m) => m.tendonFibres?.length === (m.draw || m.fibres).length && m.tendonFibres.every(([a, b]) => a >= 0 && b >= 0 && a + b < 0.9)), "every sheet's fibre has its tendon fractions, and some belly left");
+  // the drawn back sheets lie on the ribs, not through them: no strand point has rib mesh more than 2 mm farther out along
+  // the ray from the ribcage's centre (2 degree cone), at the row's start and end and standing
+  {
+    const ribs = []; for (const b of BONES3D) if (b.seg === "thorax" && /rib/.test(b.part)) for (let k = 0; k < b.pos.length; k += 3) ribs.push([b.pos[k], b.pos[k + 1], b.pos[k + 2]]);
+    const row = EXERCISES.find((e) => e.id !== "gobletsquat"), cos2 = Math.cos(2 * Math.PI / 180);
+    let worst = 0, where = "";
+    for (const [label, F] of [["standing", solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 } })], [row.name + " start", solve(row.pose(0))], [row.name + " end", solve(row.pose(1))]])
+      for (const key of ["lat", "rhomboids", "midtrap"]) for (const s of muscleFrame(F, key, "R")) for (const p of s.slice(1, -1)) {
+        const d = sub(p, F.P.thorax), R = F.R.thorax, g = [0, 1, 2].map((j) => JOINT.thorax[j] + R[0][j] * d[0] + R[1][j] * d[1] + R[2][j] * d[2]);
+        const c = RIBCAGE.c, gr = sub(g, c), r = len(gr);
+        for (const v of ribs) { const w = sub(v, c), l = len(w); if (l - r > worst && (w[0] * gr[0] + w[1] * gr[1] + w[2] * gr[2]) / (l * r) > cos2) { worst = l - r; where = `${MUSCLES[key].name}, ${label}`; } }
+      }
+    ok(worst <= 0.2, "the lat, rhomboids and middle trapezius are drawn over the ribs, not through them", worst > 0 ? `deepest ${worst.toFixed(2)} cm (${where})` : "");
   }
+  // Shoulder flexion moment arms of the [T] back-of-shoulder paths against Ackland 2008 (cadavers, scapula fixed, as
+  // here: the scapula does not move with the arm in this pose). Arm = dL/d(flexion), mm: + extends (an extensor
+  // lengthens as the arm rises). Tolerance: Ackland's curves are read from his Fig. 3 to +/-2 mm, and published moment
+  // arms for the same muscle differ by up to 2x between studies, so a value passes if it lies within
+  // [Ackland / 2 - 2, 2 x Ackland + 2] mm. The lat is checked from 30 degrees: Ackland measured it from 10 degrees only.
+  // Only like with like: Ackland's superior lat is the fibres from the thoracic spines, the tsm's _S (T6-T7). His middle
+  // and inferior parts arise from the lumbar spine and the iliac crest; this model has no such fibres (the tsm's trunk is
+  // the thorax alone), so they are not compared. The tsm's _M (T10, thoracic too) and _I (the ribs) are printed only.
+  const ACK = { reardelt: { f: [0], at: [31, 33, 30, 23, 16], from: 0 }, "lat, superior": { f: [0], at: [13, 20, 20, 8, 0], from: 30 } };
+  // Published data that misses is kept, not tuned, as with MEASURED_MISS: each entry is how far outside the allowed range
+  // the tsm's path lies (mm), and the check fails if it drifts more than 1 mm further.
+  const ACK_KEPT = {
+    "reardelt 90": [8.3, "the tsm as published: its path's first stretch, between two points on the shoulder blade, grazes its deltsca ellipsoid, so by OpenSim's rule (only the first stretch a line crosses is wrapped) the stretch to the humerus never wraps"],
+    "reardelt 120": [19.7, "the same: past 60 degrees the stretch to the humerus runs straight through deltsca, and the arm turns flexor"],
+    "lat, superior 120": [1.7, "the tsm as published: 3.7 mm where Ackland's Table 1 gives 0.1, 1.7 mm beyond the allowed range"],
+  };
+  const pose = (fl) => solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 }, R: { shoulder: [fl, 0, 0] } }), ANG = [0, 30, 60, 90, 120];
+  const band = (v) => [v / 2 - 2, 2 * v + 2];
+  const armsOf = (key, f) => { const m = MUSCLES[key], all = m.fibres; m.fibres = f; const r = ANG.map((fl) => (muscleLength(pose(fl + 1), key) - muscleLength(pose(fl - 1), key)) / 2 * 1800 / Math.PI); m.fibres = all; return r; };
+  const row = (v) => v.map((x) => x.toFixed(0).padStart(4)).join("");
+  note("shoulder extension moment arms (mm, + extends) at flexion 0, 30, 60, 90, 120 degrees, model vs Ackland 2008 [allowed]");
+  for (const [what, a] of Object.entries(ACK)) {
+    const key = what.split(",")[0], arm = armsOf(key, a.f.map((i) => MUSCLES[key].fibres[i])), bad = [];
+    ANG.forEach((fl, i) => {
+      if (fl < a.from) return;
+      const [lo, hi] = band(a.at[i]), out = Math.max(lo - arm[i], arm[i] - hi, 0), kept = ACK_KEPT[`${what} ${fl}`];
+      if (kept) { console.log(`  kept  ${what} at ${fl} degrees: ${arm[i].toFixed(1)} mm, ${out.toFixed(1)} outside ${lo.toFixed(0)}..${hi.toFixed(0)} (${kept[1]}; not tuned)`); ok(out <= kept[0] + 1, "  ...and it has not drifted further", `${out.toFixed(1)} mm out, kept at ${kept[0]}`); }
+      else if (out > 0) bad.push(fl);
+    });
+    ok(!bad.length, `${what}: shoulder extension moment arm within the allowed range of Ackland's${a.from ? ` from ${a.from} degrees` : ""}${Object.keys(ACK_KEPT).some((k) => k.startsWith(what + " ")) ? " (apart from the kept angles)" : ""}`, bad.length ? `out at ${bad.join(", ")} degrees` : "");
+    note(`  model ${row(arm)}   Ackland ${a.at.map((v) => String(v).padStart(4)).join("")}   [${a.at.map((v) => band(v).map((x) => x.toFixed(0)).join("..")).join(" ")}]`);
+  }
+  note("not compared: Ackland's middle (lumbar) and inferior (iliac) lat; this model has no lumbar or iliac lat fibres. Printed only:");
+  note(`  lat _M (T10, thoracic)  ${row(armsOf("lat", [MUSCLES.lat.fibres[1]]))}`);
+  note(`  lat _I (lowest ribs)    ${row(armsOf("lat", [MUSCLES.lat.fibres[2]]))}`);
+  // Where the thoracoscapular model's bones landed: by the meshes it shares with this skeleton's (tools/from-opensim.py)
+  for (const [seg, how] of Object.entries(TSM_REGISTRATION)) note(`tsm ${seg}: ${how}`);
+  // and its own landmarks against this skeleton's, for information: different sources, so no pass/fail
+  const mid = (a, b) => a.map((v, i) => (i ? (v + b[i]) / 2 : v));
+  const OURS = { c7: [SPINOUS.C7, "C7's spinous tip"], t8: [SPINOUS.T8, "T8's spinous tip"], ij: [LANDMARK.suprasternale, "suprasternale"], px: [LANDMARK.xiphion, "xiphion"],
+    ac: [LANDMARK.acromion, "the acromion [dL]"], ts: [["scapula", -9.85, 53.88, 6.54], "the root of the spine, as placed before"], ai: [["scapula", -11.97, 43.09, 8.84], "the inferior angle (the mesh's lowest point)"] };
+  const d3 = (p, q) => len(sub(p.slice(1, 4), q.slice(1, 4)));
+  for (const [k, p] of Object.entries(TSM_LANDMARKS)) {
+    const r = nearestBone(p[0], p.slice(1)), o = OURS[k];
+    note(`  tsm ${k.padEnd(3)} ${r.d.toFixed(2)} cm off the ${r.part}${o ? `; ${d3(p, o[0]).toFixed(2)} cm from ${o[1]}` : ""}`);
+  }
+  note(`  tsm epicondyles' midpoint ${d3(mid(TSM_LANDMARKS.EpL, TSM_LANDMARKS.EpM), ["humerus", ...ELBOW]).toFixed(2)} cm from the elbow centre (Arm26); glenohumeral centre ${d3(TSM_GH, ["scapula", ...SHOULDER]).toFixed(2)} cm from Arm26's`);
   note(`bones: ${BONES3D.length} pieces, ${BONES3D.reduce((t, b) => t + b.idx.length / 3, 0)} triangles, from Gait 2392 and Arm26 (bones.mjs)`);
 }
 

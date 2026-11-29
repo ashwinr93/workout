@@ -14,6 +14,7 @@
 //         No measured coordinate exists for these; they shape the drawing, and the checks don't lean on them
 //         except where muscles.mjs says so.
 import { HJC, KNEE0, AJC, ASIS_MID, TUBEROSITY, SHOULDER, ELBOW, SPINE_JOINTS, VERTEBRAE as SPINE_MESH } from "./gait2392.mjs";
+import { TSM_WRAPS } from "./tsm.mjs";
 
 export const SOURCES = {
   deLeva: 'de Leva P (1996), "Adjustments to Zatsiorsky-Seluyanov\'s segment inertia parameters", J Biomech 29(9):1223-1230, Table 4, males (73.0 kg, 1.741 m). Read at https://ebm.ufabc.edu.br/wp-content/uploads/2013/12/Leva-1996.pdf; masses and centres of mass cross-checked against https://github.com/BMClab/BMC/blob/master/data/BSPmale_ZdeLeva.txt',
@@ -72,7 +73,7 @@ export const PARENT = {
 export const AXIAL = new Set(["pelvis", "lumbar", "thorax", "neck", "head"]);
 export const SIDES = ["R", "L"];
 
-// The ribcage as an ellipsoid on the thorax: where the shoulder blade glides and what the lats wrap round.
+// The ribcage as an ellipsoid on the thorax: where the shoulder blade glides, and (squarer) what sheets are drawn over.
 // Top at the first rib (y 59), back 12 behind the hips, 13.5 to each side (chest breadth 28.8, depth 25.2 with flesh [A]).
 export const RIBCAGE = { c: [-1.5, 36, 0], r: [10.5, 23, 13.5] };   // [m]
 
@@ -214,13 +215,17 @@ export const FLESH = [
   { part: "foot", group: "leg", pair: true, pts: [["foot", ax - 0.3, ay + 1, hz, 3.6], ["foot", ax - 2.6, FLOOR + 2.8, hz, 2.8], ["foot", ax + 13.0, FLOOR + 1.7, hz - 3.3, 1.7], ["foot", ax + 11.6, FLOOR + 1.5, hz + 3.4, 1.5], ["foot", ax - 5.3 + BODY.foot - 1.1, FLOOR + 1.1, hz - 2.6, 1.1], ["foot", ax + 16.2, FLOOR + 1.0, hz + 2.8, 1.0], ["foot", ax + 5, FLOOR + 4.2, hz, 2.6]] },
 ];
 
-// Wrapping surfaces for muscles.mjs
-export const OBSTACLE = {
-  // the ribcage, plus the serratus over it. Squarer than an ellipsoid (power 3): as an ellipsoid (power 2), a fifth of
-  // the rib mesh's vertices (bones.mjs) lay outside it, at the angles of the ribs, and the lat ran through them; at
-  // power 3 every one lies inside (they would at 1.047 times the radii)
-  ribs: { seg: "thorax", c: RIBCAGE.c, r: RIBCAGE.r.map((v) => v * 1.07), power: 3 },
-  humeralHead: { seg: "humerus", pair: true, c: GH, r: [3.3, 3.3, 3.3] },      // head (2.5) plus the cuff tendons
-};
+// Wrapping surfaces for muscles.mjs: the thoracoscapular model's own ellipsoids, read with its paths (tsm.mjs).
+//   thorax:  "Thorax", on the thorax: the back of the ribcage that the lat, rhomboids and trapezius run over
+//   deltsca: "deltsca", on the shoulder blade: what the posterior deltoid wraps over behind the shoulder
+// They replace the modelled ribcage (power 3) and humeral-head sphere used until 2026-11-29: with those, the rear
+// deltoid slid over the top of the head past 45 degrees of flexion and turned into a flexor (check.mjs, moment arms).
+export const OBSTACLE = { thorax: TSM_WRAPS.thorax, deltsca: TSM_WRAPS.deltsca };
+// Drawing only (muscles' `drawOver`; lengths never see it): the ribcage plus the serratus over it, so a drawn sheet lies
+// on the ribs rather than through them. The tsm's "Thorax" ellipsoid is smaller than the rib mesh (the lat never touches
+// it in these poses), so without this the lat and rhomboids dip up to 1.1 and 1.7 cm under the ribs. Squarer than an
+// ellipsoid (power 3): as an ellipsoid a fifth of the rib mesh's vertices (bones.mjs) lay outside it, at the angles of
+// the ribs; at power 3 every one lies inside (they would at 1.047 times the radii). [m]
+export const DRAWN_OVER = { ribs: { seg: "thorax", c: RIBCAGE.c, r: RIBCAGE.r.map((v) => v * 1.07), axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], power: 3 } };
 
 export { GH, EJC, WJC, Y as LEVEL };
