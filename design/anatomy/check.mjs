@@ -1,0 +1,118 @@
+// node design/anatomy/check.mjs
+// Checks the model against what it claims: main muscles shorten while lifting, the body balances, what should
+// touch touches, the joints stay inside published ranges, and every frame draws. Exits 1 if anything fails.
+import { solve, at, angles, centreOfMass, muscleLength, study, fit, draw, STYLES, sub, len } from "./engine.mjs";
+import { EXERCISES, SOURCES as MOVES } from "./exercises.mjs";
+import { MUSCLES, GROUPS } from "./muscles.mjs";
+import { BODY, LANDMARK, JOINT, FLOOR, SOURCES as BONES_SRC } from "./skeleton.mjs";
+import { HJC, ASIS_MID, PATELLAR_LIGAMENT } from "./gait2392.mjs";
+
+let failed = 0;
+const n1 = (v) => (v >= 0 ? " " : "") + v.toFixed(1);
+const ok = (pass, what, detail = "") => { if (!pass) failed++; console.log(`  ${pass ? "ok  " : "FAIL"}  ${what}${detail ? "  " + detail : ""}`); };
+const note = (s) => console.log("        " + s);
+const STEPS = 20;
+
+// --- the convex hull of [x, z] points, and how far inside it a point is (negative = outside)
+function inside(pts, p) {
+  const s = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), turn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of s) { while (lo.length > 1 && turn(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of s.reverse()) { while (up.length > 1 && turn(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  const h = lo.slice(0, -1).concat(up.slice(0, -1)); let d = Infinity;
+  for (let i = 0; i < h.length; i++) { const a = h[i], b = h[(i + 1) % h.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); d = Math.min(d, turn(a, b, p) / l); }
+  return d;
+}
+
+console.log("\nThe skeleton");
+{
+  const stand = solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 } });
+  const top = at(stand, LANDMARK.vertex)[1], heel = at(stand, LANDMARK.heel)[1];
+  ok(Math.abs(heel) < 0.01, "standing, the heel is on the floor", `${heel.toFixed(2)} cm`);
+  ok(Math.abs(top - 177.7) < 0.5, "standing height is de Leva's lengths stacked", `${top.toFixed(1)} cm (his sample stood ${BODY.stature}; the published lengths are kept, not stretched)`);
+  ok(Math.abs(len(sub(JOINT.tibia, JOINT.femur)) - BODY.thigh) < 0.05 && Math.abs(JOINT.tibia[1] - JOINT.foot[1] - BODY.shank) < 0.05, "thigh and shank are de Leva's", `${len(sub(JOINT.tibia, JOINT.femur)).toFixed(2)} and ${(JOINT.tibia[1] - JOINT.foot[1]).toFixed(2)} cm`);
+  const a = angles(stand);
+  ok(Math.abs(a.knee) < 0.01 && Math.abs(a.hip.flex) < 0.01 && Math.abs(a.ankle) < 0.01 && Math.abs(a.shoulder.flex) < 0.01, "the anatomical position reads zero at every joint");
+  const com = centreOfMass(stand), heelX = at(stand, LANDMARK.heel)[0], toeX = at(stand, LANDMARK.toe)[0];
+  ok(com[0] > heelX && com[0] < toeX, "standing, the centre of mass is over the feet", `${(com[0] - heelX).toFixed(1)} cm ahead of the heel, ${(com[1] / top * 100).toFixed(1)}% of height (de Leva: 56-57%)`);
+  const quad = solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 }, R: { knee: 90 } });
+  const lig = len(sub(quad.P.patellaR, quad.tuberosity.R));
+  ok(Math.abs(lig - PATELLAR_LIGAMENT) < 0.3, "the patellar ligament keeps its length as the knee bends", `${lig.toFixed(2)} cm at 90 degrees, ${PATELLAR_LIGAMENT} fitted`);
+  // Bell's regression against the pelvis used here, for information: the pelvis is Delp's, not Bell's
+  const w = BODY.asisWidth, asisZ = LANDMARK.asis[3];
+  note(`hip joint centre from the ASIS, cm (back, down, in): this model (Delp) ${ASIS_MID[0].toFixed(1)}, ${ASIS_MID[1].toFixed(1)}, ${(asisZ - HJC[2]).toFixed(1)}`);
+  note(`  Bell et al. as quoted (22% / 30% / 14% of ASIS width ${w}): ${(0.22 * w).toFixed(1)}, ${(0.30 * w).toFixed(1)}, ${(0.14 * w).toFixed(1)}; or 19.3% back: ${(0.193 * w).toFixed(1)}`);
+  note(`  not a pass/fail: Bell 1990 could not be read directly (${BONES_SRC.bell.split(".")[0].slice(0, 44)}...), and Delp's pelvis is one digitised specimen`);
+}
+
+for (const ex of EXERCISES) {
+  console.log(`\n${ex.name}`);
+  const frames = []; for (let i = 0; i <= STEPS; i++) frames.push(solve(ex.pose(i / STEPS)));
+
+  // 1. main muscles shorten while lifting
+  const info = study(ex), seen = new Set();
+  console.log("  muscle lengths, start of the lift -> end (cm), right side");
+  for (const m of info.muscles) {
+    if (m.side !== "R") continue;
+    console.log(`        ${m.role.padEnd(8)}${MUSCLES[m.key].name.padEnd(28)}${m.L0.toFixed(1).padStart(6)} -> ${m.L1.toFixed(1).padStart(5)}  ${n1(m.change * 100).padStart(6)}%  [${MUSCLES[m.key].src}]`);
+  }
+  for (const g of ex.muscles.main) {
+    const ms = info.muscles.filter((m) => m.group === g && m.side === "R");
+    ok(ms.some((m) => m.change <= -0.05), `${g}: a muscle of the group shortens by 5% or more during the lift`, ms.filter((m) => m.change <= -0.05).map((m) => MUSCLES[m.key].name).join(", "));
+    for (const m of ms) if (!(m.key === "rectfem")) ok(m.change < 0.01, `${MUSCLES[m.key].name} does not lengthen during the lift`, `${n1(m.change * 100)}%`);
+    // and it shortens all the way: no frame where it is longer than the frame before
+    for (const m of ms.filter((q) => q.change <= -0.05)) {
+      const L = frames.map((F) => muscleLength(F, m.key, "R"));
+      const rise = Math.max(...L.map((v, i) => (i ? (v - L[i - 1]) / L[0] : 0))), over = Math.max(...L) / L[0] - 1;
+      ok(rise < 0.005 && over < 0.01, `${MUSCLES[m.key].name} shortens through the lift, never lengthening on the way`, over > 0.001 ? `(holds within ${(over * 100).toFixed(1)}% of its starting length before it shortens)` : "");
+    }
+    seen.add(g);
+  }
+  if (ex.id === "gobletsquat") {
+    const by = Object.fromEntries(info.muscles.filter((m) => m.side === "R").map((m) => [m.key, m]));
+    const vasti = (by.vaslat.change + by.vasmed.change + by.vasint.change) / 3;
+    ok(Math.abs(by.rectfem.change) < 0.05 && Math.abs(by.rectfem.change) < Math.abs(vasti) / 3, "rectus femoris barely changes length: it shortens at the knee and lengthens at the hip",
+      `${n1(by.rectfem.change * 100)}% against the vasti's ${n1(vasti * 100)}% (escamilla: squats work the vasti more)`);
+  }
+  ok(info.muscles.every((m) => Number.isFinite(m.L0) && Number.isFinite(m.L1) && m.L0 > 1), "every muscle has a length on every side drawn");
+
+  // 2. balance: the centre of mass over what the body stands on, through the whole rep
+  let worst = Infinity, where = 0;
+  frames.forEach((F, i) => { const c = centreOfMass(F, ex.load(F)), d = inside(ex.support(F), [c[0], c[2]]); if (d < worst) { worst = d; where = i / STEPS; } });
+  ok(worst > 0 && Number.isFinite(worst), "the centre of mass (with the dumbbell) stays over the support", `at least ${worst.toFixed(1)} cm inside its edge (closest at ${Math.round(where * 100)}% of the lift)`);
+  if (ex.id === "gobletsquat") for (const [label, F] of [["bottom", frames[0]], ["top", frames[STEPS]]]) {
+    const c = centreOfMass(F, ex.load(F)), heel = at(F, LANDMARK.heel)[0], toe = at(F, LANDMARK.toe)[0];
+    note(`${label}: centre of mass ${(c[0] - heel).toFixed(1)} cm ahead of the heel on a ${(toe - heel).toFixed(1)} cm foot (${Math.round((c[0] - heel) / (toe - heel) * 100)}%)`);
+  }
+
+  // 3. contacts
+  const gaps = {};
+  for (const F of frames) for (const [name, gap] of ex.contacts(F)) gaps[name] = Math.max(gaps[name] || 0, Math.abs(gap));
+  for (const [name, gap] of Object.entries(gaps)) ok(gap <= 3, name, `within ${gap.toFixed(2)} cm through the rep (limit 3)`);
+  for (const side of ex.feetFlat) { const t = Math.max(...frames.map((F) => angles(F, side).footTilt)); ok(t < 0.5, `${side} foot flat on the floor`, `${t.toFixed(2)} degrees`); }
+  // the planted limbs reached their targets (a target out of reach would leave the limb short)
+  const short = new Set();
+  for (const F of frames) for (const side of ["R", "L"]) { const k = F.knee[side], e = F.elbow[side]; if (!(k > 0.5 && k < 149 && e > 0.5 && e < 149)) short.add(side); }
+  ok(!short.size, "every planted limb reaches its target with the joint neither locked out nor folded shut", [...short].join(", "));
+
+  // 4. joint angles inside the published ranges
+  const Fr = frames[(ex.rangesAt || 0) * STEPS];
+  for (const [what, v, lo, hi, src] of ex.ranges(Fr)) ok(v >= lo && v <= hi, what, `${v.toFixed(1)} in ${lo}-${hi}  (${src})`);
+  for (const F of frames) { const a = angles(F, "R"); if (a.knee > 137.7 || a.hip.flex > 130.4 || a.elbow > 144.6) { ok(false, "no joint past its passive range (soucie)"); break; } }
+  const a0 = angles(frames[0], "R"), a1 = angles(frames[STEPS], "R");
+  note(`start of the lift: hip ${a0.hip.flex.toFixed(0)}, knee ${a0.knee.toFixed(0)}, ankle ${a0.ankle.toFixed(0)}, trunk lean ${a0.trunk.toFixed(0)}, shoulder ${a0.shoulder.flex.toFixed(0)}, elbow ${a0.elbow.toFixed(0)}`);
+  note(`end of the lift:   hip ${a1.hip.flex.toFixed(0)}, knee ${a1.knee.toFixed(0)}, ankle ${a1.ankle.toFixed(0)}, trunk lean ${a1.trunk.toFixed(0)}, shoulder ${a1.shoulder.flex.toFixed(0)}, elbow ${a1.elbow.toFixed(0)}`);
+
+  // 5. every frame draws in every style, with no broken numbers
+  let bad = 0, bytes = 0;
+  for (const style of Object.keys(STYLES)) for (const [W, H] of [[450, 280], [402, 226]]) {
+    const view = { cam: ex.cam, ...fit(ex, ex.cam, W, H), style, W, H };
+    for (let i = 0; i <= STEPS; i++) { const { svg } = draw(ex, info, i / STEPS, view); bytes = Math.max(bytes, svg.length); if (/NaN|undefined|Infinity/.test(svg) || svg.length < 500) bad++; }
+  }
+  ok(!bad, "every frame draws in every style", `largest frame ${(bytes / 1024).toFixed(0)} KB of SVG`);
+}
+
+console.log("\nSources");
+for (const [k, v] of Object.entries({ ...BONES_SRC, ...MOVES })) console.log(`  ${k}: ${v}`);
+console.log(failed ? `\n${failed} check(s) FAILED` : "\nAll checks pass");
+process.exit(failed ? 1 : 0);
