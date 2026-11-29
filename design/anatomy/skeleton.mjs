@@ -7,12 +7,13 @@
 // Every number says where it comes from:
 //   [dL]  de Leva 1996, read from the paper's Table 4 (males)            -> SOURCES.deLeva
 //   [D]   Delp 1990, read from the OpenSim Gait 2392 file (gait2392.mjs) -> SOURCES.delp
+//   [M]   read from the bone meshes of the Gait 2392 and Arm26 models (gait2392.mjs, bones.mjs)
 //   [A]   ANSUR II, mean of the 1,177 men 171.5-176.5 cm tall            -> SOURCES.ansur
 //   [W]   Winter / Drillis & Contini segment proportions                -> SOURCES.winter
 //   [m]   modelled: placed to agree with the cited points around it and the textbook description.
 //         No measured coordinate exists for these; they shape the drawing, and the checks don't lean on them
 //         except where muscles.mjs says so.
-import { HJC, KNEE0, AJC, ASIS_MID, TUBEROSITY } from "./gait2392.mjs";
+import { HJC, KNEE0, AJC, ASIS_MID, TUBEROSITY, SHOULDER, ELBOW, SPINE_JOINTS, VERTEBRAE as SPINE_MESH } from "./gait2392.mjs";
 
 export const SOURCES = {
   deLeva: 'de Leva P (1996), "Adjustments to Zatsiorsky-Seluyanov\'s segment inertia parameters", J Biomech 29(9):1223-1230, Table 4, males (73.0 kg, 1.741 m). Read at https://ebm.ufabc.edu.br/wp-content/uploads/2013/12/Leva-1996.pdf; masses and centres of mass cross-checked against https://github.com/BMClab/BMC/blob/master/data/BSPmale_ZdeLeva.txt',
@@ -49,13 +50,14 @@ const Y = { c7: BODY.toC7, supra: BODY.toSuprasternale, sh: BODY.toShoulders };
 Y.xiph = Y.supra - BODY.upperTrunk; Y.navel = Y.xiph - BODY.middleTrunk; Y.vertex = Y.c7 + BODY.head;
 
 // ---------------------------------------------------------------- joints (each segment turns about its joint)
-const GH = [-0.5, Y.sh, 18.2];                                   // y [dL]; z [m] under the acromion (biacromial breadth 41.3 [A])
-const EJC = [GH[0], GH[1] - BODY.upperArm, GH[2]], WJC = [GH[0], EJC[1] - BODY.forearm, GH[2]];
+// The shoulder's centre [M]: where the arm model's shoulder sits once its trunk is laid on Gait 2392's (they share one rib
+// mesh). It stands 0.36 cm above de Leva's 51.55; it was [-0.5, 51.55, 18.2], placed by hand under the acromion.
+const GH = SHOULDER, EJC = ELBOW, WJC = [GH[0], EJC[1] - BODY.forearm, GH[2]];
 export const JOINT = {
   pelvis: [0, 0, 0],
-  lumbar: [-3.5, 10.5, 0],          // [m] L5/S1, a vertebra below the iliac crest (crest 15.6 above the hips [A])
-  thorax: [-5.5, 29.8, 0],          // [m] T12/L1
-  neck: [-4.8, Y.c7, 0],            // [m] C7/T1, level with cervicale [dL]
+  // [M] the centres of the L5/S1, T12/L1 and C7/T1 discs of the trunk mesh (were [m] (-3.5, 10.5), (-5.5, 29.8), (-4.8, 60.3)).
+  // The mesh's C7 stands 4 cm below de Leva's cervicale: his trunk is a different body's; both are kept as published.
+  lumbar: SPINE_JOINTS.lumbar, thorax: SPINE_JOINTS.thorax, neck: SPINE_JOINTS.neck,
   head: [-2.0, Y.vertex - 13.1, 0], // [m] skull on C1, at ear level: tragion is 13.1 below the vertex [A]
   clavicle: [5.5, 52.4, 2.3],       // [m] sternoclavicular joint, beside the suprasternal notch
   scapula: [-1.0, 55.0, 17.2],      // [m] acromioclavicular joint; shoulder centre is 3.45 below the acromion [dL Table 2]
@@ -74,20 +76,10 @@ export const SIDES = ["R", "L"];
 // Top at the first rib (y 59), back 12 behind the hips, 13.5 to each side (chest breadth 28.8, depth 25.2 with flesh [A]).
 export const RIBCAGE = { c: [-1.5, 36, 0], r: [10.5, 23, 13.5] };   // [m]
 
-// ---------------------------------------------------------------- the spine [m], through the cited levels
-const SPINE = [[10.5, -3.5], [14.4, -3.0], [20, -2.9], [25, -3.8], [29.8, -5.5], [36, -7.4], [43, -8.4], [50, -8.0], [56, -6.6], [Y.c7, -4.8], [64, -3.4], [68, -2.4], [JOINT.head[1], -2.0]];
-const spineX = (y) => {
-  for (let i = 1; i < SPINE.length; i++) if (y <= SPINE[i][0]) { const [y0, x0] = SPINE[i - 1], [y1, x1] = SPINE[i]; return x0 + (x1 - x0) * (y - y0) / (y1 - y0); }
-  return SPINE[SPINE.length - 1][1];
-};
-const level = (from, to, n, i) => from + (to - from) * (i + 0.5) / n;
-export const VERTEBRAE = [];
-const vert = (name, seg, y, r, back, drop) => VERTEBRAE.push({ name, seg, c: [spineX(y), y, 0], r, tip: [spineX(y) - back, y - drop, 0] });
-for (let i = 0; i < 5; i++) vert(`L${5 - i}`, "lumbar", level(10.5, 29.8, 5, i), 2.0, 5.6, 0.3);
-for (let i = 0; i < 12; i++) vert(`T${12 - i}`, "thorax", level(29.8, Y.c7, 12, i), 1.65 - i * 0.03, 5.0 - i * 0.05, 1.6);
-for (let i = 0; i < 7; i++) vert(`C${7 - i}`, "neck", level(Y.c7, JOINT.head[1], 7, i), 1.15, 3.3, 0.4);
-VERTEBRAE.find((v) => v.name === "C7").tip = [-9.0, Y.c7, 0];     // cervicale [dL]: the vertebra prominens
-export const SPINOUS = Object.fromEntries(VERTEBRAE.map((v) => [v.name, [v.seg, v.tip[0], v.tip[1], 0.5]]));
+// ---------------------------------------------------------------- the spine [M]: each vertebra's body and spinous tip, from the trunk mesh
+const SEG_OF = (name) => (name[0] === "L" ? "lumbar" : name[0] === "T" ? "thorax" : "neck");
+export const VERTEBRAE = Object.entries(SPINE_MESH).map(([name, v]) => ({ name, seg: SEG_OF(name), c: v.body, r: name[0] === "L" ? 2.0 : name[0] === "T" ? 1.6 : 1.15, tip: v.tip }));
+export const SPINOUS = Object.fromEntries(VERTEBRAE.map((v) => [v.name, [v.seg, ...v.tip]]));
 
 // ---------------------------------------------------------------- named landmarks: [segment, x, y, z]
 const ASIS = ["pelvis", ASIS_MID[0], ASIS_MID[1], 12.6];           // [D] the model's origin; z from its sartorius and TFL origins
@@ -224,7 +216,10 @@ export const FLESH = [
 
 // Wrapping surfaces for muscles.mjs
 export const OBSTACLE = {
-  ribs: { seg: "thorax", c: RIBCAGE.c, r: RIBCAGE.r.map((v) => v * 1.07) },     // the ribcage, plus the serratus over it
+  // the ribcage, plus the serratus over it. Squarer than an ellipsoid (power 3): as an ellipsoid (power 2), a fifth of
+  // the rib mesh's vertices (bones.mjs) lay outside it, at the angles of the ribs, and the lat ran through them; at
+  // power 3 every one lies inside (they would at 1.047 times the radii)
+  ribs: { seg: "thorax", c: RIBCAGE.c, r: RIBCAGE.r.map((v) => v * 1.07), power: 3 },
   humeralHead: { seg: "humerus", pair: true, c: GH, r: [3.3, 3.3, 3.3] },      // head (2.5) plus the cuff tendons
 };
 

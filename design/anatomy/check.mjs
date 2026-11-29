@@ -6,6 +6,7 @@ import { EXERCISES, SOURCES as MOVES } from "./exercises.mjs";
 import { MUSCLES, GROUPS } from "./muscles.mjs";
 import { BODY, LANDMARK, JOINT, FLOOR, SOURCES as BONES_SRC } from "./skeleton.mjs";
 import { HJC, ASIS_MID, PATELLAR_LIGAMENT } from "./gait2392.mjs";
+import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume } from "./mesh.mjs";
 
 let failed = 0;
 const n1 = (v) => (v >= 0 ? " " : "") + v.toFixed(1);
@@ -43,6 +44,39 @@ console.log("\nThe skeleton");
   note(`hip joint centre from the ASIS, cm (back, down, in): this model (Delp) ${ASIS_MID[0].toFixed(1)}, ${ASIS_MID[1].toFixed(1)}, ${(asisZ - HJC[2]).toFixed(1)}`);
   note(`  Bell et al. as quoted (22% / 30% / 14% of ASIS width ${w}): ${(0.22 * w).toFixed(1)}, ${(0.30 * w).toFixed(1)}, ${(0.14 * w).toFixed(1)}; or 19.3% back: ${(0.193 * w).toFixed(1)}`);
   note(`  not a pass/fail: Bell 1990 could not be read directly (${BONES_SRC.bell.split(".")[0].slice(0, 44)}...), and Delp's pelvis is one digitised specimen`);
+}
+
+console.log("\nThe muscles on the bones");
+{
+  // Every origin and insertion lies on the surface of its bone, within 1 cm (a tendon's thickness), measured to the
+  // OpenSim bone meshes (bones.mjs) of the segment the point rides on. The quadriceps' kneecap ends are not checked:
+  // Gait 2392 has no patella mesh.
+  const LIMIT = 1.0;
+  // A measured point that misses is reported, never moved: moving it would change a measured muscle length.
+  const MEASURED_MISS = { "bifem insertion": "Delp's own insertion, 1.14 cm from the tibia and fibula meshes of the same file" };
+  const ends = Object.keys(MUSCLES).flatMap(attachments);
+  let worst = { d: 0 }, n = 0, miss = 0;
+  for (const a of ends) {
+    const r = nearestBone(a.ref[0], a.ref.slice(1)), id = `${a.key} ${a.end}`, src = MUSCLES[a.key].src;
+    if (r.d > LIMIT && MEASURED_MISS[id] && src !== "m") { console.log(`  kept  ${MUSCLES[a.key].name} ${a.end}: ${r.d.toFixed(2)} cm from the ${r.part} (${MEASURED_MISS[id]}; not moved)`); ok(r.d < LIMIT + 0.2, `  ...and it has not drifted further`, `${r.d.toFixed(2)} cm`); continue; }
+    if (r.d > LIMIT) miss++, ok(false, `${MUSCLES[a.key].name} ${a.end}${a.fibre >= 0 ? " (fibre " + (a.fibre + 1) + ")" : " (drawn)"} on the ${a.ref[0]}`, `${r.d.toFixed(2)} cm from the ${r.part}`);
+    n++; if (r.d > worst.d) worst = { ...r, id };
+  }
+  ok(!miss, `the other ${n} attachment points lie within ${LIMIT} cm of their bone's surface`, `farthest ${worst.d.toFixed(2)} cm (${worst.id}, on the ${worst.part})`);
+  // the drawing: a spindle keeps its volume as it shortens; a sheet has a pale tendon area for every fibre
+  let drift = 0, which = "";
+  for (const ex of EXERCISES) for (const u of [0, 1]) {
+    const F0 = solve(ex.pose(0)), F = solve(ex.pose(u));
+    for (const [key, m] of Object.entries(MUSCLES)) if (m.kind === "spindle") for (const side of ex.sides) {
+      const L0 = Math.max(drawnLength(F0, key, side), drawnLength(solve(ex.pose(1)), key, side)), v0 = spindleVolume(m, L0, L0), v = spindleVolume(m, drawnLength(F, key, side), L0);
+      if (Math.abs(v / v0 - 1) > drift) { drift = Math.abs(v / v0 - 1); which = `${m.name}, ${ex.name}`; }
+    }
+  }
+  ok(drift < 0.005, "every spindle muscle keeps its volume through the rep (its belly thickens as it shortens)", `within ${(drift * 100).toFixed(2)}% (${which})`);
+  const sheets = Object.values(MUSCLES).filter((m) => m.kind === "sheet");
+  ok(Object.values(MUSCLES).every((m) => m.kind === "sheet" || m.kind === "spindle"), "every muscle is drawn as a spindle or a sheet", `${sheets.length} sheets`);
+  ok(sheets.every((m) => m.tendonFibres?.length === m.fibres.length && m.tendonFibres.every(([a, b]) => a >= 0 && b >= 0 && a + b < 0.9)), "every sheet's fibre has its tendon fractions, and some belly left");
+  note(`bones: ${BONES3D.length} pieces, ${BONES3D.reduce((t, b) => t + b.idx.length / 3, 0)} triangles, from Gait 2392 and Arm26 (bones.mjs)`);
 }
 
 for (const ex of EXERCISES) {

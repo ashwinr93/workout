@@ -194,10 +194,10 @@ const resample = (pts, n) => {
   out.push(pts[pts.length - 1]);
   return out;
 };
-function pushOut(F, p, ob, side) {             // a point inside an obstacle goes back to its surface
+function pushOut(F, p, ob, side) {             // a point inside an obstacle (|x/rx|^e + |y/ry|^e + |z/rz|^e < 1) goes back out to its surface, along the line from its centre
   const n = segName(ob.seg, side), c = flip(ob.c, ob.pair ? side : "R");
   const q = add(mv(mt(F.R[n]), sub(p, F.P[n])), jointOf(ob.seg, side));
-  const d = [0, 1, 2].map((i) => (q[i] - c[i]) / ob.r[i]), s = len(d);
+  const e = ob.power || 2, d = [0, 1, 2].map((i) => (q[i] - c[i]) / ob.r[i]), s = Math.pow(d.reduce((t, v) => t + Math.abs(v) ** e, 0), 1 / e);
   if (s >= 1 || s < 1e-9) return p;
   return add(F.P[n], mv(F.R[n], sub([0, 1, 2].map((i) => c[i] + d[i] / s * ob.r[i]), jointOf(ob.seg, side))));
 }
@@ -473,3 +473,6 @@ export function repAt(ex, t) {
   if (x < lift + top + lower) return { u: 1 - ease((x - lift - top) / lower), phase: "lower" };
   return { u: 0, phase: "lower" };
 }
+
+// For mesh.mjs: one fibre's path in the world, and strand i of n filled in between a muscle's fibres
+export { fibre as fibreWorld, strand as strandOf };
