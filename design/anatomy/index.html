@@ -80,6 +80,22 @@
   footer ul { padding-left: 18px; margin: 8px 0; }
   code { font-size: 12.5px; color: var(--text); }
   a { color: var(--rest); }
+  /* ---- stage 1: the close-up from bone meshes (WebGL) ---- */
+  section.closeup { max-width: 960px; margin: 0 auto; padding: 18px 14px 4px; }
+  h2 { font-size: 18px; margin: 4px 0 6px; }
+  .cu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pw)), 1fr)); gap: 16px 14px; margin: 12px 0 6px; }
+  .cu figcaption { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  .cu figcaption b { color: var(--text); font-size: 14px; margin-right: 6px; }
+  .cu .pane { position: relative; width: 100%; max-width: var(--pw); border-radius: 6px; overflow: hidden; outline: 1px solid var(--line); }
+  .cu canvas { display: block; width: 100%; height: auto; }
+  .cu .phase, .cu .key { position: absolute; z-index: 1; font-size: 12.5px; font-weight: 700; }
+  .cu .phase, .cu .key { background: var(--paper); border-radius: 7px; padding: 3px 7px; }
+  .cu .phase { left: 8px; bottom: 6px; }
+  .cu .phase:empty { display: none; }
+  .cu .key { right: 8px; top: 6px; font-weight: 650; font-size: 11.5px; display: flex; gap: 10px; }
+  .cu .key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+  .nogl { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
+  h2.older { max-width: 960px; margin: 18px auto 0; padding: 0 14px; }
 </style>
 </head>
 <body>
@@ -100,6 +116,15 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="closeup">
+  <h2>Stage 1: the close-up from the bone meshes</h2>
+  <p>The same rep, drawn with WebGL from the bone meshes of the two OpenSim models (Delp's Gait 2392 and Arm26, CC BY 3.0). Spindle muscles thicken as they shorten, keeping their volume; sheet muscles change outline and show their fibres converging on the tendon. Patches on the bones mark where each drawn muscle starts (blue) and ends (amber). Each picture is the rest screen's panel at the chosen size.</p>
+  <div id="cu-live" class="cu-grid"></div>
+  <h2>The prime mover, relaxed and contracted</h2>
+  <p id="cu-pair-note"></p>
+  <div id="cu-pair" class="cu-grid"></div>
+</section>
+<h2 class="older">Earlier options: the SVG drawing</h2>
 <main id="stage"></main>
 <footer>
   <details open>
@@ -113,7 +138,8 @@
       <li><b>Segment lengths and masses:</b> de Leva 1996, Table 4, men.</li>
       <li><b>Pelvis, thigh and shin, their muscle paths, the kneecap's track:</b> Delp 1990, read from the OpenSim Gait 2392 model (CC BY 3.0). The biceps is from OpenSim's Arm26.</li>
       <li><b>Outline of the body:</b> girths and breadths from the ANSUR II survey, men of the same height.</li>
-      <li><b>Modelled, not measured:</b> the back and shoulder muscles' coordinates (their attachment sites are from anatomy texts; where on this skeleton those sites sit is this model's own), the shapes of the bones, and the two movements themselves: nobody has published joint angles for a goblet squat or a one-arm dumbbell row, so each is held inside ranges measured on the nearest studied movement.</li>
+      <li><b>Bone meshes in the close-up:</b> the OpenSim Gait 2392 model (Delp et al. 1990) and Arm26 (after Holzbaur et al. 2005), CC BY 3.0, thinned and placed with the muscle paths by <code>tools/from-opensim.py</code>. Every attachment point lies within 1 cm of its bone (one measured point, the biceps femoris insertion, at 1.14 cm, kept as published).</li>
+      <li><b>Modelled, not measured:</b> the back and shoulder muscles' coordinates (their attachment sites are from anatomy texts; where on this skeleton those sites sit is this model's own, moved onto the bone meshes where they missed), the shapes of the bones in the SVG options, and the two movements themselves: nobody has published joint angles for a goblet squat or a one-arm dumbbell row, so each is held inside ranges measured on the nearest studied movement.</li>
       <li>The checks (<code>node design/anatomy/check.mjs</code>) confirm that main muscles shorten through the lift, the body balances over its support, hands and feet stay planted, and joints stay inside the cited ranges. Sources are cited in the data files.</li>
     </ul>
   </details>
@@ -123,6 +149,7 @@
 import { EXERCISES } from "./exercises.mjs";
 import { study, fit, draw, repAt, STYLES } from "./engine.mjs";
 import { MUSCLES as ANATOMY } from "./muscles.mjs";
+import { createRenderer, prepare, LOOKS } from "./gl.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -198,7 +225,55 @@ function build() {
   // the table of lengths
   const rows = info.muscles.filter((x) => x.side === "R").map((x) => `<tr><td>${ANATOMY[x.key].name}</td><td>${NAMES[x.group]}${x.role === "help" ? " (helping)" : ""}</td><td class="n">${x.L0.toFixed(1)} → ${x.L1.toFixed(1)} cm</td><td class="n">${x.change > 0 ? "+" : ""}${(x.change * 100).toFixed(0)}%</td></tr>`);
   document.getElementById("lengths").innerHTML = `<tr><th>Muscle</th><th>On screen as</th><th class="n">Start → end of the lift</th><th class="n">Change</th></tr>` + rows.join("");
+  buildCloseup(info);
   watch(); scale(); paint(true);
+}
+
+// ---- stage 1: the WebGL close-up
+let GL = null; try { GL = createRenderer(); } catch (e) { console.error(e); }
+const glStats = { renders: 0, ms: [], gpu: GL ? GL.gpu : "none" };
+let closeups = [];
+const CU_LOOKS = [["light", "schematic", "Schematic", "flat colours, no fibre lines"], ["light", "plate", "Plate", "fibre lines, shaded bones"],
+  ["dark", "schematic", "Schematic, app colours", "on dark"], ["dark", "plate", "Plate, app colours", "on dark"]];
+function pane(look, label, note, w, h) {
+  const L = LOOKS[look], ink = look === "light" ? L.ink : "#eef1f5", dpr = Math.min(3, window.devicePixelRatio || 1);
+  const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+  fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${L.bg};--paper:${L.bg}d9;color:${ink}"><canvas width="${Math.round(w * dpr)}" height="${Math.round(h * dpr)}"></canvas>
+    <span class="key"><span><i style="background:${L.origin}"></i>Origin</span><span><i style="background:${L.insertion}"></i>Insertion</span></span><span class="phase"></span></div>`;
+  return { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".phase"), k: Math.max(2, dpr) };
+}
+function buildCloseup(info) {
+  const live = document.getElementById("cu-live"), pair = document.getElementById("cu-pair"), ex = state.ex, [W, H] = SIZES[state.size].panel;
+  live.innerHTML = ""; pair.innerHTML = ""; closeups = [];
+  for (const g of [live, pair]) g.style.setProperty("--pw", W + "px");
+  if (!GL) { live.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the close-up can't be drawn here. The SVG options below still work.</p>`; return; }
+  const opts = { cam: ex.closeUp.cam, focus: ex.closeUp.focus, zoom: ex.closeUp.zoom, W, H, pad: 14 };
+  let scene = null;
+  for (const [look, reg, label, note] of CU_LOOKS) {
+    const p = pane(look, label, note, W, H); live.append(p.fig);
+    scene ||= prepare(ex, { ...opts, k: p.k });
+    closeups.push({ ...p, scene, look, reg, shown: -1, phase: "", visible: true });
+  }
+  // the prime mover: in the exercise's first main group, the muscle that shortens most
+  const prime = info.muscles.filter((m) => m.group === ex.muscles.main[0] && !ANATOMY[m.key].hidden && m.side === "R").sort((a, b) => a.change - b.change)[0];
+  // each still is centred on the muscle in its own pose, both at one scale so their sizes compare
+  const at1 = (u) => ({ ...ex, pose: () => ex.pose(u) }), fits = [0, 1].map((u) => fit(at1(u), ex.closeUp.cam, W, H, { focus: [prime.key], pad: 28 }));
+  const s = Math.min(...fits.map((f) => f.scale)), recentre = (f) => ({ scale: s, ox: W / 2 - (W / 2 - f.ox) / f.scale * s, oy: H / 2 - (H / 2 - f.oy) / f.scale * s });
+  const pm = ANATOMY[prime.key], k = Math.max(2, Math.min(3, devicePixelRatio || 1));
+  const stills = fits.map((f) => prepare(ex, { cam: ex.closeUp.cam, W, H, keys: [prime.key], k, fit: recentre(f) })), one = stills[0];
+  const e = one.ends[one.list.findIndex((m) => m.key === prime.key && m.side === "R")];
+  document.getElementById("cu-pair-note").textContent = `${pm.name}, drawn as a ${pm.kind}: ${pm.kind === "spindle" ? "the belly thickens as it shortens and its volume holds" : "its outline changes, it doesn't bulge"}. Measured length ${prime.L0.toFixed(1)} cm at the start of the lift and ${prime.L1.toFixed(1)} cm at the end (${(prime.change * 100).toFixed(0)}%).`;
+  for (const [u, label, note] of [[0, "Relaxed", `start of the lift, drawn ${e.a.toFixed(1)} cm`], [1, "Contracted", `end of the lift, drawn ${e.b.toFixed(1)} cm`]]) {
+    const p = pane("light", label, " · " + note, W, H); pair.append(p.fig); p.cap.textContent = pm.name;
+    GL.render(p.canvas, stills[u], u, "light", "plate");
+  }
+}
+function paintCloseups(step, phase) {
+  for (const c of closeups) {
+    if (!c.visible) continue;
+    if (c.shown !== step) { const t0 = performance.now(); GL.render(c.canvas, c.scene, step / STEPS, c.look, c.reg); glStats.ms.push(performance.now() - t0); glStats.renders++; if (glStats.ms.length > 400) glStats.ms.shift(); c.shown = step; }
+    if (c.phase !== phase) { c.cap.textContent = state.ex.say[phase]; c.phase = phase; }
+  }
 }
 
 // Draw the current moment of the rep in every option that is on screen
@@ -217,6 +292,7 @@ function paint(force) {
     }
     if (p.phase !== phase) { p.cap.textContent = state.ex.say[phase]; p.phase = phase; }
   }
+  if (GL) paintCloseups(step, phase);
 }
 function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
@@ -226,8 +302,8 @@ function tick(now) {
 let seen;
 function watch() {
   seen?.disconnect();
-  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
-  panels.forEach((p) => seen.observe(p.fig));
+  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
+  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig));
 }
 // The stand-in screen is the phone's real size; on a narrower window it is scaled down whole
 function scale() {
@@ -253,7 +329,7 @@ showPlay();
 build();
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; build(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build, panels: () => panels };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats };      // for the screenshot script
 </script>
 </body>
 </html>

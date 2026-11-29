@@ -180,7 +180,7 @@ Each animates one rep and shows on the rest screen at 852×320 and 402×700.
 3. The other exercises: each needs keyframes and, for upper-body work, more modelled muscles (chest, front and side deltoid, triceps, abdominals, calves). An open shoulder model with measured paths would replace the `[m]` coordinates.
 4. A second body (the female figure), and a real-phone check of smoothness.
 
-### Closer to an anatomy illustration (owner asked, 2026-11-29; not built)
+### Closer to an anatomy illustration (owner asked, 2026-11-29; stage 1 built, below)
 The owner pointed at one AnatoBase clip on X (biceps brachii, 9 seconds), then said to go through everything the handle has posted: 12 posts, all from 2026-11-20. Their site and library were not opened, and no link was followed. The rule stands: never trace or copy, never browse the library.
 
 **What makes their work read as anatomy, and ours as a diagram**
@@ -207,6 +207,82 @@ Our prototype sits between the schematic and the plate: more detail than one, le
 1. **The close-up, with real bones** (covers 1 to 3). Extend `tools/from-opensim.py` to write the bone meshes; draw them with WebGL (flat two-tone shading plus an outline) in place of the hulls. Spindle muscles get a cross-section along the path whose belly widens as it shortens so volume holds. Sheet muscles are a surface laid over the ribcage between their fibres, with fibre lines and a pale tendon area set per fibre in the data. Paint the bone within about a centimetre of each attachment point as the origin or insertion patch, in hues of our own (the muscle map's green already means "main muscle"). New check: every attachment point lies on its bone's surface (within about 1 cm), which tests the hand-placed back and shoulder sites for the first time. Show it in two registers side by side, schematic and plate. The trunk meshes are one rigid piece in OpenSim; ours bends at the lumbar joint, so the spine mesh is split by height.
 2. **One idea a card** (covers 4). For each exercise: the body doing the move with the prime mover coloured, beside the close-up of that muscle relaxed and contracted, and one sentence saying what it does. The schematic register is the candidate for the relaxed/contracted pair; it is the easiest to read small.
 3. **A moving whole-body muscle figure** (covers 5). Theirs is an illustrator's drawing. Ours would need every surface muscle, about 45 a side (17 are modelled), or a bought rigged figure (the CGTrader one above, licence question still open). The app's muscle map is already this figure standing still. Decide after stage 1.
+
+### Stage 1 as built (2026-11-29)
+On staging at `/staging/design/anatomy/`, above the earlier SVG options: the close-up for both exercises at the rest screen's panel sizes, schematic and plate side by side on a light ground and again in the app's colours on dark, then a still pair of the prime mover (vastus medialis; latissimus dorsi) relaxed and contracted. `node design/anatomy/check.mjs` passes.
+
+**Built**
+- **Bones from the models' own meshes.** `tools/from-opensim.py` now also reads the 55 `.vtp` meshes the two models reference (downloaded by hand, not committed) and writes `bones.mjs`: 114 pieces, 22,812 triangles, positions quantised to 0.1 mm, 282 KB (137 KB gzipped). Same shift, unit and scale as the muscle paths; credits in its header.
+  - Arm26's ribcage is Gait 2392's ribcage shifted 37.9 cm down and 2.1 cm back, exactly, so it ties the two models' frames together. The shoulder centre moved to where the meshes put it, 2.5 cm from the old modelled one; the lean of the row went from 82° to 84° so the supporting hand still reaches the bench.
+  - The spine is split into its 24 vertebrae (discs ride with the vertebra below), and the lumbar, thoracic and neck joints are the disc centres. The vertebrae's spinous tips replace the modelled spine, 2.6 to 4.3 cm from where it was drawn.
+  - The ribs are split into rib 1 to 12 a side plus the breastbone.
+- **Drawing** (`gl.mjs`, hand-written WebGL 2, no library). One shared context draws each panel offscreen and copies it to the panel's canvas; outlines come from a second pass that inks any pixel with a different object (or a 2 cm depth step) behind it. Schematic: flat colours, no fibre lines. Plate: two-tone shading and fibre lines.
+  - Spindles (`mesh.mjs`): biceps, rectus femoris, hamstrings, brachioradialis and the vasti. The vasti are spindles because Delp gives each one path, not a spread of fibres, and each is a thick belly that visibly bulges. The tendons keep their length; every cross-section of the belly grows by √(rest length / length), so the volume holds exactly (a check).
+  - Sheets: lat, gluteus maximus and medius, adductor magnus, middle trapezius, rhomboids and the rear deltoid (its posterior fibres fan along the shoulder blade's spine to one tendon). Fibre lines run along the strands and converge on the tendon; the pale area is set per fibre (`tendonFibres`) with a source for each.
+  - Origin patches are blue and insertion patches amber, within 1 cm of each drawn strand's ends.
+  - Muscle lengths still come from `muscleLength`, unchanged.
+- **Tendon fractions.** No source read splits a fibre's tendon between its ends, so Gray gives which end is tendinous, and a measured tendon or a model's tendon share gives how much: Goldberg 2009's 7.3 cm lat tendon; Delp's shares for the gluteals and adductor magnus; the thoracoscapular model's for the trapezius, rhomboids and rear deltoid (split evenly where Gray names no end). A model's tendon share includes aponeurosis (Charles 2016), so it overstates the pale area seen. The lat's lumbar aponeurosis has not been found measured: from Gerling 2013's fascicle lengths it comes out at 1% and 10% of the lumbar fibres here, not the long pale area expected.
+- **New checks:**
+  - Every attachment point lies within 1 cm of its bone's surface.
+  - Every spindle holds its volume.
+  - Every sheet has its tendon fractions.
+
+**Moved onto the bone** (`[M]` in `muscles.mjs`; the check found 13 `[m]` points off it)
+
+| Site | Moved |
+|---|---|
+| Rhomboid minor → root of the shoulder blade's spine | 2.88 cm |
+| Rhomboid major's upper insertion → medial border | 3.24 cm |
+| Inferior angle | 1.78 cm |
+| Lat insertions → floor of the humerus's groove (six) | 0.87 to 1.08 cm |
+| Lat crest origin → back third of the iliac crest | 2.42 cm |
+| Lat rib origin → rib 11 | 1.68 cm |
+| Rear deltoid, outer origin → spine of the shoulder blade | 1.30 cm |
+| Brachioradialis origin → lateral supracondylar ridge | 1.42 cm |
+
+One measured point misses: Delp's biceps femoris insertion is 1.14 cm from the tibia and fibula meshes of his own file. It is kept as published (moving it would change a measured length); the check names it and fails if it drifts further.
+
+**The ribcage obstacle.** The lat wrapped round the modelled ellipsoid, and a fifth of the rib mesh's vertices lay outside it, so ribs poked through the muscle. It is now squarer (power 3, same centre and radii), which puts every rib vertex inside. The rhomboids now wrap it too.
+
+**Lengths that changed** (the leg muscles are Delp's and didn't):
+
+| Muscle | Before | Now |
+|---|---|---|
+| Latissimus dorsi | −26% | −24% |
+| Rhomboids | −38% | −54% |
+| Middle trapezius | −28% | −27% |
+| Rear deltoid | −14% | −4% |
+| Brachioradialis | −17% | −18% |
+| Biceps (long, short) | −15%, −26% | −14%, −25% |
+
+The rear deltoid now barely shortens, because its outer fibre starts on the bone instead of in the air beside it. It is a helping muscle, so no check needs it to shorten; is it right? A cited rear-deltoid path would settle it.
+
+**Measured**
+- Download: 490 KB, 216 KB gzipped (bones 137 KB of that).
+- On this Mac (Apple M4 Pro), with all four close-ups animating, every browser kept up with the display:
+
+| Browser | Frames | Script per panel render |
+|---|---|---|
+| Chromium on Metal | 60 fps (95th percentile 16.7 ms) | 0.3 ms |
+| Firefox | display rate (120 Hz) | 3 ms |
+| WebKit | 60 fps | under 1 ms (its timer reads whole ms) |
+
+- Headless Chromium on its software renderer: 5 to 11 ms a render, still mostly 60 fps.
+- No page errors in Chromium, Firefox or WebKit at 852×320 or 402×700.
+
+**Not built or not checked**
+- **Not checked on a real device:** smoothness on the phone, and over AirPlay.
+- Stage 2's one-idea card and stage 3's whole-body figure.
+- No dumbbell or bench in the close-up.
+- The SVG options below it still draw the modelled bones.
+- Some meshes are coarse or don't quite fit:
+  - The hip bone is coarse (242 triangles); finer `*_rv.vtp` meshes exist and were not downloaded.
+  - There is no kneecap mesh.
+  - The mesh's C7 sits 4 cm below de Leva's cervicale.
+  - The skull is 4 cm below his vertex.
+  - The sternoclavicular and acromioclavicular joints and the shoulder blade's glide stay modelled: Arm26's clavicle ends 6 cm behind the breastbone.
+  - The foot bones sit 1.3 cm above the floor (the heel pad).
+- The lat's upper fibres here (21.6 and 27.0 cm) are shorter than Gerling's measured fascicles plus Goldberg's tendon (about 32 cm). The modelled path is the likelier fault.
 
 **Not examined:** their site and library (by rule); WebGL smoothness on the phone and over AirPlay; whether a line render of 300-triangle bones (tibia, pelvis) looks coarse close up (finer `*_rv.vtp` versions exist in the same folder); none of the 12 posts shows a squat or a two-joint muscle such as rectus femoris, so how to show "this muscle is working but not shortening" is still ours to design.
 

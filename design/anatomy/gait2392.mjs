@@ -46,13 +46,48 @@ export const PATHS = {
   sar: [["pelvis", 5.54, 6.48, 12.42], ["femur", -0.32, -38.05, 3.86], ["tibia", -1.01, -46.51, 4.26], ["tibia", 0.18, -48.25, 4.43], ["tibia", 2.05, -50.82, 5.77]],
   tfl: [["pelvis", 3.96, 8.75, 12.41], ["femur", 3.14, -10.61, 14.72], ["femur", 0.58, -43.18, 12.16], ["tibia", 0.18, -47.2, 11.39]],
 };
-// From the OpenSim Arm26 model (Reinbolt, Seth, Habib, Hamner, after Holzbaur 2004; CC BY 3.0), scaled x0.9690 to de Leva's
-// upper arm and hung from this skeleton's shoulder and elbow joint centres. Its fixed "base" points sit on the scapula.
+// From the OpenSim Arm26 model (Reinbolt, Seth, Habib, Hamner, after Holzbaur 2005; CC BY 3.0). Its base (shoulder
+// blade) and its trunk share Gait 2392's rib mesh, shifted by [-0.0207, -0.3785, 0.0] m: that ties the two models together, and puts
+// the shoulder's centre here. Upper arm x0.9690 to de Leva's 28.17 and turned 2.7 degrees so the elbow hangs under the
+// shoulder; forearm and hand x1.0322 to de Leva's 26.89 (elbow to the centre of the lunate) and turned 16.5 degrees
+// more so the wrist hangs under the elbow (this skeleton has no carrying angle). Its fixed "base" points sit on the scapula.
+export const SHOULDER = [-2.68, 51.91, 17.0];
+export const ELBOW = [-2.68, 23.74, 17.0];
 export const ARM_PATHS = {
-  BIClong: [["scapula", -2.6, 52.56, 16.06], ["scapula", -1.6, 53.58, 16.88], ["humerus", 1.56, 53.29, 19.2], ["humerus", 1.8, 51.05, 19.36], ["humerus", 0.8, 48.81, 18.33], ["humerus", 0.53, 44.05, 18.04], ["humerus", 1.15, 39.8, 18.22], ["humerus", 1.71, 34.55, 17.59], ["forearm", 0.23, 18.69, 20.31]],
-  BICshort: [["scapula", 1.65, 51.04, 14.78], ["scapula", 0.51, 48.35, 15.78], ["humerus", 0.58, 44.21, 17.13], ["humerus", 1.15, 39.8, 17.15], ["humerus", 1.71, 34.55, 17.59], ["forearm", 0.23, 18.69, 20.31]],
-  BRA: [["humerus", 0.16, 34.7, 17.85], ["forearm", -0.81, 21.06, 18.29]],
-  TRIlong: [["scapula", -4.0, 50.9, 15.99], ["humerus", -3.13, 40.46, 17.56], ["humerus", -3.59, 29.62, 17.02], ["humerus", -2.19, 25.62, 17.03], ["forearm", -2.62, 24.39, 18.12]],
-  TRIlat: [["humerus", -1.08, 39.3, 18.61], ["humerus", -2.77, 37.47, 19.1], ["humerus", -3.59, 29.62, 17.02], ["humerus", -2.19, 25.62, 17.03], ["forearm", -2.62, 24.39, 18.12]],
-  TRImed: [["humerus", -1.31, 38.28, 17.32], ["humerus", -3.02, 36.88, 17.15], ["humerus", -3.59, 29.62, 17.02], ["humerus", -2.19, 25.62, 17.03], ["forearm", -2.62, 24.39, 18.12]],
+  BIClong: [["scapula", -4.78, 52.92, 14.86], ["scapula", -3.78, 53.94, 15.68], ["humerus", -0.58, 53.64, 17.92], ["humerus", -0.39, 51.42, 18.18], ["humerus", -1.43, 49.15, 17.25], ["humerus", -1.8, 44.39, 17.16], ["humerus", -1.28, 40.14, 17.52], ["humerus", -0.83, 34.86, 17.11], ["forearm", -2.06, 18.33, 17.97]],
+  BICshort: [["scapula", -0.53, 51.4, 13.58], ["scapula", -1.67, 48.71, 14.58], ["humerus", -1.75, 44.51, 16.25], ["humerus", -1.28, 40.1, 16.45], ["humerus", -0.83, 34.86, 17.11], ["forearm", -2.06, 18.33, 17.97]],
+  BRA: [["humerus", -2.37, 35.05, 17.36], ["forearm", -3.09, 21.34, 16.49]],
+  TRIlong: [["scapula", -6.18, 51.26, 14.79], ["humerus", -5.54, 40.86, 16.83], ["humerus", -6.23, 30.01, 16.75], ["humerus", -4.91, 26.0, 16.93], ["forearm", -4.91, 24.87, 17.2]],
+  TRIlat: [["humerus", -3.52, 39.7, 17.93], ["humerus", -5.25, 37.93, 18.49], ["humerus", -6.23, 30.01, 16.75], ["humerus", -4.91, 26.0, 16.93], ["forearm", -4.91, 24.87, 17.2]],
+  TRImed: [["humerus", -3.77, 38.63, 16.68], ["humerus", -5.51, 37.27, 16.57], ["humerus", -6.23, 30.01, 16.75], ["humerus", -4.91, 26.0, 16.93], ["forearm", -4.91, 24.87, 17.2]],
 };
+// The spine, read from the vertebrae of the trunk mesh (bones.mjs). Joints: the centre of the disc between the two
+// vertebrae. body: the centre of the front half of the vertebra; tip: the tip of its spinous process.
+export const SPINE_JOINTS = { lumbar: [-2.32, 14.11, 0], thorax: [-4.15, 28.28, 0], neck: [-4.45, 56.85, 0] };
+export const VERTEBRAE = {
+  L5: { body: [-2.07, 15.7, 0], tip: [-6.45, 15.57, 0.0] },
+  L4: { body: [-1.85, 18.61, 0], tip: [-6.57, 17.54, 0.0] },
+  L3: { body: [-2.3, 21.51, 0], tip: [-6.65, 19.41, 0.0] },
+  L2: { body: [-2.92, 23.97, 0], tip: [-6.79, 21.42, 0.0] },
+  L1: { body: [-3.93, 26.68, 0], tip: [-7.86, 24.22, 0.0] },
+  T12: { body: [-5.03, 29.27, 0], tip: [-8.9, 25.91, -0.0] },
+  T11: { body: [-5.96, 31.89, 0], tip: [-9.94, 28.68, -0.0] },
+  T10: { body: [-6.76, 34.6, 0], tip: [-10.53, 31.35, -0.0] },
+  T9: { body: [-7.36, 37.33, 0], tip: [-11.48, 34.93, -0.0] },
+  T8: { body: [-7.7, 39.56, 0], tip: [-11.73, 36.99, -0.0] },
+  T7: { body: [-7.85, 41.91, 0], tip: [-12.42, 39.09, -0.0] },
+  T6: { body: [-7.89, 44.15, 0], tip: [-12.75, 41.86, -0.0] },
+  T5: { body: [-7.63, 46.39, 0], tip: [-12.39, 44.55, -0.0] },
+  T4: { body: [-7.24, 48.59, 0], tip: [-12.04, 46.65, 0.13] },
+  T3: { body: [-6.7, 50.67, 0], tip: [-11.3, 49.11, 0.06] },
+  T2: { body: [-6.13, 52.64, 0], tip: [-10.46, 51.35, 0.05] },
+  T1: { body: [-5.55, 54.47, 0], tip: [-9.74, 53.29, 0.01] },
+  C7: { body: [-4.96, 56.24, 0], tip: [-9.42, 56.13, 0.01] },
+  C6: { body: [-4.16, 58.17, 0], tip: [-8.99, 58.17, -0.36] },
+  C5: { body: [-3.82, 59.7, 0], tip: [-8.65, 59.62, -0.36] },
+  C4: { body: [-3.59, 61.29, 0], tip: [-7.71, 60.4, -0.34] },
+  C3: { body: [-3.48, 62.7, 0], tip: [-7.45, 61.52, -0.33] },
+  C2: { body: [-3.62, 64.15, 0], tip: [-7.42, 62.61, -0.32] },
+  C1: { body: [-3.51, 65.03, 0], tip: [-7.38, 64.87, 0.0] },
+};
+// bones.mjs: 114 pieces, 22812 triangles

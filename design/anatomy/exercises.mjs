@@ -132,7 +132,7 @@ const squat = (() => {
 // just above the back, the shoulder blade drawing back as it goes.
 const BENCH = { top: 43, pad: 7, z: [-23, 5], x: [-42, 76] };               // [m] a flat gym bench
 const row = (() => {
-  const LEAN = 82;                                                          // [m] trunk close to level
+  const LEAN = 84;                                                          // [m] trunk close to level (82 until the shoulder centre was read from the bone meshes, 2.2 cm further back: the supporting arm then fell short of the bench)
   const ARM = { flex: [LEAN - 4, -28], abd: [6, 16], sc: [-10, 12], twist: [0, 0] };       // library.js: "Lower slowly without twisting"     // [m] start -> end of the lift
   const foot = { ankle: [-4, BODY.ankleHeight, 16], pole: [1, 0, 0.12], foot: { yaw: 8 } };
   const hand = [0, BENCH.top + (LANDMARK.palm[1] - GH[0]), -15.5];          // the wrist stands the palm's thickness above the pad
