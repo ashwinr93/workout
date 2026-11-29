@@ -95,7 +95,7 @@ async function runBrowser(name, launcher, opts) {
 
     // 2. A real workout with real clicks (Monday: its first demo has a voice)
     await page.evaluate(() => { Sound.mode = "video"; });                 // left in Video last time…
-    await page.click("text=Monday");
+    await page.click('text="Upper Body A"');                              // by name: My week says "Tomorrow" or a weekday, not "Monday"
     await page.click("#wu-toggle");                                         // skip the warm-up: start on the incline press
     await page.click("#start-btn");
     await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
