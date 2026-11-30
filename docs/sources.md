@@ -1597,3 +1597,236 @@ hinge edge; Escalade: the top too; Physitrack's "over an open door" contradicts 
 to shorten the top of the range; any study of a band (not cable) pulldown. Couldn't read: ACE #35
 (images only); Piedmont's lat pulldown page (403); no Cleveland Clinic page found; TheraBand's care
 page (404).
+
+## `legpress`: Leg Press
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **ACE**, "Seated Leg Press" (#154, Beginner); **NASM**, "Leg Press" (exercise library). Certifying bodies.
+- **Cybex**, VR2 Owner's and Service Manual (part 54599, 2004), "Seated Leg Press", and VR1 Leg Press manual (13040-999-4 A); **Life Fitness**, Insignia Series Owner's Manual (9481201 Rev BE, 2024), "Arc Leg Press" and general safety (p.4). Manufacturers.
+- **Munson Healthcare**, "Cybex Weight Machine Manual"; **UMass Memorial Health**, "Leg and Knee Exercises: Leg Press" (WebMD Ignite, 2026); **Western University** Sport and Recreation, "Legs" guide. Hospital and university gym.
+- **PureGym**, "Seated Leg Press" and "How to Use The Leg Press" (30 Oct 2023, updated 27 Oct 2026; it names the demo's Matrix machine). The demo's publisher.
+- **Escamilla et al. 2001** [11528346], **Escamilla et al. 1998** [9565938], **Da Silva et al. 2008** [18545207], **Martín-Fuentes et al. 2021** [34085847], **Steinkamp et al. 1993** [8346760], **MacDougall et al. 1985** [3980383], **Castonguay-Siu et al. 2022** [34864904] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: move the seat so the knees bend to about a right angle: a deeper start can lift the hips off the pad | ACE ("so that the bend in your knees is at approximately 90 degrees"); NASM; Munson; the demo ("your legs comfortable at about a 90 degree angle"); the reason: Cybex VR2 ("The degree of knee bend must allow the pelvis/hips to remain firmly pressed against the back pad"), PureGym blog ("If the seat is too close … your lower back and glutes might lift off the pad"). |
+| Set-up: put the pin fully in at a light weight: a half-in pin can let the weights drop | Life Fitness ("Fully insert weight selector pins. Partial insertion can cause weights to fall unexpectedly."); PureGym blog ("Always ensure the pin is fully inserted"); the demo ("starting with a lighter weight to get your form right first"). |
+| Set-up: feet flat in the middle of the platform, a little wider than the hips | The demo ("slightly wider than the hip width apart"); Western ("center of the platform"); ACE ("heels flat"). Width varies between sources (hip to shoulder width) and Martín-Fuentes 2021 found no difference in muscle activity, so the demo's is used. |
+| Set-up: press back and head into the pad and hold the handles: that keeps the upper body still | NASM ("back and head firmly against the backrest"; "Place your hands on the handles for stability"); ACE ("Lightly grasp any available handles to stabilize your upper extremity"; "avoid any movement in the upper extremity"); the demo ("hold on to the handles press your back into the seat pad"). |
+| Movement: breathe out and push through the heels | ACE ("Slowly exhale while pushing the resistance plate away"); Cybex VR2 ("Keeping the feet flat, tighten the legs, push through the heels"); Munson; PureGym. |
+| Movement: stop with the knees slightly bent: locking them stresses the joint | NASM ("Locking out knees at full extension, which removes tension and stresses the joint"); ACE ("Do not hyperextend (lock-out) your knees"); Cybex VR2 and VR1; Life Fitness; UMM; the demo ("always avoid locking the knees out"). |
+| Movement: breathe in and bend the knees to bring the platform back | ACE ("slowly return"); the demo ("slowly return to your starting position"); breathing: General principles. |
+| Movement: stop just before the weights touch: that keeps the work on the muscles | PureGym blog ("not to allow the weights in the stack to touch to maintain the resistance on your muscles"); Life Fitness ("without letting the resistance rest on the stack"); the demo ("trying to keep the weight from touching the stack"). |
+| Feel: the front of the thighs and the glutes | UMM ("feeling a burn in your thighs and glutes"); NASM (primary quadriceps, glutes). |
+| Watch: heels lifting off the platform → feet a little higher, kept flat | PureGym blog ("If your heels lift off the platform, the tension shifts from your muscles to your knee joints … move your feet slightly higher"); PureGym ("If you struggle to keep your heels planted …, lighten the load"). |
+| Watch: knees falling inward → point them the same way as the toes | NASM ("Allowing knees to cave inward (valgus)"); Cybex VR2 ("it is imperative that the knee be directed toward the toes"). |
+| Watch: holding the breath as you push → breathe out on every push | MacDougall 1985 (double-leg press near maximum: mean 320/250 mmHg, "a portion of the observed increase in blood pressure was caused by a Valsalva maneuver"); Narloch 1995 (General principles). |
+
+The Focus ("Lower back stays on the pad") is supported: ACE ("avoid lifting your butt off the seat pad
+or rounding out your low back"), Cybex VR2 ("Position the shoulders and hips/pelvis against the back pad
+and maintain to eliminate spinal flexion"), PureGym ("flexion of the spine … moves tension away from the
+legs into the lumbar spine"), UMM, NASM. The safety line ("If your knees or lower back hurt, don't lower
+the platform as far.") is supported: UMM ("lowering the platform as far as comfortable … You should not
+feel pressure or pain in your knees"), PureGym (depth limited by a flat back), Escamilla 2001 (knee
+forces rise with knee bend), Steinkamp 1993. **Flagged tag:** `easyOn: ["lowerback"]` holds only while
+the pelvis stays on the pad (PureGym: rounding at depth "puts pressure on your spine"; Castonguay-Siu
+2022: spine injuries remain prevalent with heavy leg press); no source compares lumbar load with a squat.
+Munson says to push "until your legs are straight", against every other source. **Trim:** the start
+moves from 26 s to 11 s so the demo shows the seat pin and the weight pin; the end stays at 57 s (a
+PureGym card at 58 s). Unanswered for want of a source: where to look; foot height and knee pain (Da
+Silva 2008: high feet work the glutes more, low feet the quadriceps; Escamilla 2001: no difference in
+knee forces); a measured lumbar flexion in the leg press itself. Couldn't read: Matrix's own manual
+(manualslib 403).
+
+## `chestpress`: Machine Chest Press
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **ACE**, "Seated Chest Press" (#188, Beginner) and "Seated Close-Grip Chest Press" (#189); **NASM**, "Chest Press Machine". Certifying bodies.
+- **Life Fitness**, Insignia Owner's Manual (2024), "Chest Press" and general safety; **Hammer Strength Select** Owner's Manual (9510901, 2025), "Chest Press"; **Munson Healthcare**, Cybex guide. Manufacturers and hospital gym.
+- **PureGym**, "How To Do A Seated Chest Press" and "How to Use The Chest Press" (15 May 2024). The demo's publisher.
+- **Breaking Muscle**, M. Lincoln DPT CSCS, "How to Use the Chest Press Machine" (25 Jul 2023); **Healthline**, "Chest Press" (reviewed by G. Minnis DPT, 2019; its muscle list is wrong and isn't used); **Medbridge**, shoulder impingement exercises (31 Jan 2025). Physio.
+- **Noteboom et al. 2024** [38974522] (reused from `inclinepress`).
+
+| Line | Source |
+|---|---|
+| Set-up: set the seat so the handles line up with the middle of the chest | ACE #188 ("so that the handles are level with your mid-chest"); Life Fitness; Hammer Strength; Munson; NASM; PureGym; the demo ("your hands are in line with your mid chest"). |
+| Set-up: put the pin fully in at a light weight: a half-in pin can let the weights drop | Life Fitness ("Fully insert weight selector pins. Partial insertion can cause weights to fall unexpectedly."); PureGym ("select a light and manageable weight"); the demo. |
+| Set-up: feet flat on the floor: that steadies the body | ACE ("Position your feet firmly on the floor or on the foot rests to stabilize your body"); PureGym ("Plant your feet flat on the floor"). |
+| Set-up: sit back against the pad and grip the middle of the handles | ACE ("Sit with your back firmly supported against the backrest"); Life Fitness ("shoulders and head back against back pad"); the demo ("grab the middle of the handles and sit back in the seat"). |
+| Movement: breathe out and press the handles away | ACE #188 ("Gently exhale and slowly perform a pressing movement"); the demo ("press the handles away from your body"). |
+| Movement: think of bringing the elbows toward each other: that keeps the work in the chest | Life Fitness ("think about drawing the elbows toward each other as opposed to pressing on the exercise arm. This will increase the mental concentration on the Pectoralis Major"). |
+| Movement: breathe in and bring the handles back slowly, in line with the chest | ACE ("allow your elbows to flex (bend) in a slow, controlled manner"; handles "no deeper than chest level", #189); PureGym ("until they are in line or just Infront of your chest"); the demo ("slowly return the handles"); breathing: General principles. |
+| Movement: stop just before the weights touch | Life Fitness and Hammer Strength ("without letting the resistance rest on the stack"); the demo ("trying to keep the weight from touching the stack"). |
+| Feel: across the chest and the backs of the arms | NASM (primary pectoralis major and triceps); PureGym ("You should feel a stretch across your chest muscles"). |
+| Watch: shrugging as you press → shoulders down, away from the ears | Breaking Muscle (shoulder blades squeezed "without shrugging upward"); ACE ("pull shoulders back and down"); the demo ("keeping your shoulders back and down"). |
+| Watch: arching the back off the pad → back flat against it | ACE ("avoid arching your back throughout the exercise"); PureGym ("Keep your back and head flat against the pad the whole time"). Breaking Muscle allows "a slight spinal arch", the same split as `inclinepress`. |
+
+The Focus ("Shoulders back; don't lock your elbows") is supported: ACE ("pull shoulders back and down";
+"fully extended, but not locked"), NASM ("extending your arms without locking out your elbows"), PureGym,
+the demo (voice and caption). NASM's only reason for not locking is that it "removes tension from target
+muscles"; Life Fitness, Munson and Breaking Muscle press until the arms are straight. The safety line ("If
+the front of your shoulder hurts, don't let the handles come as far back.") is supported in substance:
+Healthline (elbows too far back "will overextend your shoulders"), Medbridge (a modified range for
+impingement), Breaking Muscle (injured shoulders tolerate less range), Life Fitness (the start adjuster
+sets "the desired range of motion"); no source names the front of the shoulder. **Trim:** the start moves
+from 26 s to 10 s so the demo shows the seat height (yellow handle) and the pin; the end moves from 56 s to
+55 s (the PureGym logo starts at 55.7 s). Unanswered for want of a source: why mid-chest; how to get in and
+out of the machine; vertical or horizontal handles for the shoulder; what slamming the stack costs.
+Couldn't read: Precor's chest press manual (403); Fees et al. 1998 [9784824] (abstract only).
+
+## `latpulldown`: Lat Pulldown
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **ACE**, "Seated Lat Pulldown" (#158, Beginner); **NASM**, B. Sutton, "The Biomechanics of the Lat Pulldown" (updated 21 Jul 2026). Certifying bodies.
+- **Life Fitness**, Insignia (2024) "Pulldown" and **Hammer Strength Select** (2025) "Lat Pulldown" and "Fixed Pulldown"; **Munson Healthcare**, Cybex guide. Manufacturers and hospital gym.
+- **University of Sussex Sport**, "Signature Pulldown" sheet; **Western University**, "Back/Lats" guide. University sport.
+- **Healthline**, T. Edwards PT, "The Lat Pulldown" (15 Feb 2022); **PureGym**, "How To Do Lat Pulldown"; **Medbridge** (31 Jan 2025). Physio and gym.
+- **Sperandei et al. 2009** [19855327], **Kolber et al. 2013** [22836608], **Padovan et al. 2024** [38689585], **Andersen et al. 2014** [24662157], **Lusk et al. 2010** [20543740], **Buonsenso et al. 2025** [40981044], **Snyder & Leech 2009** [19826307].
+
+| Line | Source |
+|---|---|
+| Set-up: set the thigh pads snug on top of the thighs | ACE ("adjusting the thigh pad to fit firmly against the top of your thighs"); PureGym ("so they sit tightly against your thighs"); Healthline; Sussex. Life Fitness and Hammer Strength disagree ("stabilize the body without the use of the thigh pads until necessary"); no reason is given either way, so none is said. |
+| Set-up: grip the handles so the forearms are upright at the bottom: that gives you a full range | Hammer Strength ("hands as far out as possible, but still allows the elbows to contact the sides of the body in the down position … This ensures a full range of motion"); the demo (12 s: "hands wide enough so that when we come to the bottom … the forearms are perpendicular"). Andersen 2014 and Buonsenso 2025: grip width changes lat activity little. |
+| Set-up: sit down, feet flat, arms straight | Healthline ("your feet are flat on the floor"); Life Fitness ("Stand and grip bar …, then pull down and sit with thighs under pads"); Western ("Sit down and allow your arms to fully extend"). |
+| Movement: lean back slightly and breathe out as you drive the elbows down to the sides | ACE ("Lean back slightly (no more than a 30 degree angle)"; "Slowly exhale and initiate the downward pull"; "drives your elbows directly down towards the floor"); NASM ("A slight lean back is fine"); Hammer Strength; Western. Life Fitness Insignia leans "slightly forward" on its own machine (flagged below). |
+| Movement: stop when the elbows start going back: going further strains the shoulders | ACE ("you observe your elbows no longer moving downward, but now beginning to move backwards. Avoid any further pulling as this places additiomnal [sic] stresses into the shoulder joint"). |
+| Movement: hold for a count at the bottom | The demo ("hold it for one count at the bottom"); Healthline ("Hold the bar … for 1–2 seconds"). |
+| Movement: breathe in and let the arms rise slowly until straight | ACE ("allowing the bar to move upwards until your elbows are fully extended"); PureGym ("perform this slowly – don't let the cable do the work!"); the demo ("we don't just let the weight drop … We control the weight on the way up"); breathing: General principles. |
+| Feel: down the sides of the back: those muscles do most of the work | NASM (the lats are "the primary driver of the movement"); Healthline. |
+| Watch: swinging the body to pull → lighter weight, body still | NASM ("Excessive leaning or swinging"); PureGym ("with control, rather than yanking the bar down"); Healthline ("not lean back too far"). |
+| Watch: shrugging the shoulders up → keep them away from the ears | NASM ("Shrugged shoulders throughout the pull"; "away from the ears"); Healthline ("not to shrug your shoulders"). |
+
+The Focus ("Pull to your chest, never behind your neck") is supported: Sperandei 2009 (behind-the-neck
+"is not a good lat pull-down technique and should be avoided"), Kolber 2013 (behind-the-neck pulldowns
+associated with shoulder instability), Padovan 2024, NASM, Medbridge, PureGym. The safety line ("If your
+shoulders pinch, use a narrower grip and don't reach as high.") is kept and **flagged: not supported as
+worded**: no source links a narrower grip to less pinching (NASM calls a neutral grip "often the most
+shoulder-friendly", without a study), and no pulldown source shortens the top (ACE and Healthline go to
+straight arms); nothing contradicts it. A sourced alternative: "If your shoulders pinch, stop the pull
+higher, before your elbows go back" (ACE). **Flagged:** Life Fitness Insignia leans forward and uses the
+thigh pads only "until necessary", against ACE, PureGym and Healthline. **Demo:** a plate-loaded machine
+with two separate handles, so the text says handles; behind-the-neck isn't possible on it, which shows
+the Focus rather than contradicts it. **Trim:** the start moves from 34 s to 15 s (the grip-width advice
+and the first reps); the end from 71 s to 70 s. Unanswered for want of a source: a reason for snug thigh
+pads (only StrengthLog, a coaching site); why 30° is the lean limit; how to get the weight back down at
+the end of a set on a plate-loaded machine. Couldn't read: Ronai 2019, ACSM's Health & Fitness Journal
+(paywalled; abstract only); the eCampusOntario chapter (403).
+
+## `cablerow`: Seated Cable Row
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **ACE**, "Seated Row" (#48, cables, Beginner) and "Seated Row" (#168, machine). Certifying body.
+- **Life Fitness**, Insignia (2024), "Row" and general safety. Manufacturer.
+- **University of Nebraska Medical Center**, Center for Healthy Living, "Seated Cable Row" transcript; **Physitrack**, "Seated cable machine row" and "Cable machine seated pulley rows"; **Healthline**, "Seated Row" (reviewed by G. Minnis DPT, 31 May 2019). Medical centre and physio.
+- **PureGym**, "How To Do Seated Cable Row"; **Coach**, "How To Do The Cable Row" (19 Feb 2019); **Breaking Muscle**, "How to Do the Seated Cable Row" (25 Oct 2022); **Catalyst Athletics**, "Low Cable Row". Gym and coaching (used only where they agree with the above).
+- **Lehman et al. 2004** [15228624], **Padovan et al. 2025** [43081124], **Stokes & Abery 1980** [7466461], **Ronai 2019** (abstract).
+
+| Line | Source |
+|---|---|
+| Set-up: feet on the footplates, knees slightly bent: locked knees strain the joints | UNMC ("feet about hip width apart, knees slightly bent"); Physitrack ("keeping a slight bend in your knees"); PureGym; Healthline ("Locking your knees is stressful on the joints"). |
+| Set-up: set a light weight | Life Fitness ("Check the weight stack to ensure appropriate resistance"); Healthline (too heavy "can seriously hurt your back or shoulders"). The demo's cable is plate-loaded, so the pin line the other machines have isn't used. |
+| Set-up: lean forward from the hips to take the handle, then sit back up | PureGym ("Sit upright with a neutral spine, then hinge at the hips and extend your arms to grab the attachment"); Physitrack ("grasp the handle … Take control of the weight"); Breaking Muscle (against grabbing the handle standing and dropping onto the seat). |
+| Set-up: chest up, shoulders down and back | UNMC ("chest is tall and pull the shoulders down and back"); the demo ("keeping your chest up and your back straight"). |
+| Movement: breathe out and pull the handle to the upper stomach, just below the chest | Healthline (exhale on the pull); ACE #48 ("until the handle touches the front of the stomach"); Breaking Muscle ("slightly above your belly button"); the demo ("until it reaches your midsection or just below your chest"). See the demo note below. |
+| Movement: elbows close to the sides | ACE #48 ("pulling the elbows backwards close to the rib cage"); Physitrack ("keeping your arms close to your body"). |
+| Movement: squeeze the shoulder blades together and pause | The demo ("squeeze your shoulder blades together as you pull"); ACE #48 ("Pause for one second"); Coach. |
+| Movement: breathe in and straighten the arms slowly | Healthline ("Inhale and slowly extend your arms, counting to 3"); UNMC ("fully extending the arms and without leaning forward"). |
+| Feel: between the shoulder blades and down the sides of the back | PureGym ("primarily targets the lats, trapezius, and rhomboids"); Lehman 2004 (middle trapezius and rhomboids highest in the seated row); Padovan 2025 (the narrow grip suits the lats). |
+| Watch: shrugging → shoulders down, away from the ears | Healthline ("Shrugging your shoulders toward your ears will place too much focus on the traps"). |
+| Watch: rounding the back → lift the chest | Healthline ("Always maintain a neutral back"); Coach (rounding "will only risk injury"); the demo ("keeping your chest up and your back straight"). |
+
+The Focus ("Sit tall; move your arms, not your back") is supported: PureGym ("remain mainly upright …
+to keep the focus on the upper back"), Healthline ("Avoid moving your torso"), ACE #168 (no backwards lean
+"to reduce unnecessary stresses into your low back"), UNMC, the demo ("don't rock back and forth"). The
+safety line ("If your lower back aches, bend your knees more and stay upright.") is kept and **flagged**
+as for `bandrow`: "stay upright" is supported (ACE #168; Breaking Muscle: "a strict upright torso … will
+also reduce strain"), "bend your knees more" has no source (every source says a slight bend; Stokes &
+Abery 1980 gives the posture reason). **Demo mismatch, partly:** the demo pulls to the sternum and calls
+the stomach "too low … [it can] strain your shoulders"; ACE, PureGym, Coach, Physitrack, UNMC and Breaking
+Muscle all pull to the stomach or navel, and none says the stomach strains the shoulders. The text says
+"upper stomach, just below your chest", which fits the demo's "midsection" and the sources; the demo's
+warning isn't used. **Trim:** unchanged (0–30 s; the REP logo comes at 30.6 s). Unanswered for want of a
+source: how to put the handle down at the end of a set; what rounding costs; a measured lumbar load for
+this row (Ronai 2019 says only "thought to" be lower than a barbell row). Couldn't read: Ronai 2019 full
+text (paywalled); Padovan 2025 full text; Mayo Clinic (refuses automated access, not tried).
+
+## `legcurl`: Seated Leg Curl
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **NASM**, "Seated Leg Curl"; **ACE**, "Lying Hamstrings Curl" (#153, for the set-up principles). Certifying bodies.
+- **Cybex** (the demo's maker), VR2 manual (2004), "Seated Leg Curl" and "Prone Leg Curl", and VR1 Leg Extension/Leg Curl manual; **Life Fitness**, Insignia manual (2024), "Seated Leg Curl", "Leg Curl" and general safety. Manufacturers.
+- **Munson Healthcare**, Cybex guide; **Western University**, "Legs" guide; **The Prehab Guys**, "Double Leg Hamstring Curl Machine"; **PureGym**, "Seated Leg Curl". Hospital gym, university, physio, gym.
+- **Maeo et al. 2021** [33009197], **Cadeo et al. 2023** [37194431], **Marchetti et al. 2021** [31469769], **Lisboa et al. 2026** [41609763] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: move the seat so the knees line up with the machine's pivot | Cybex VR2 ("Align the axis of the knees with the pivot point of the machine"); Life Fitness; Cybex VR1; Munson ("the pivot point that is highlighted in yellow"); the demo ("push the handle down take the seat or bring it forward"). No source gives a reason. |
+| Set-up: set the leg pad so it sits just above the ankles | NASM ("the pad sits just above your ankles"); Cybex VR2 ("behind the ankles"); Life Fitness ("just under the ankles"); the demo ("the calf pad goes out or in depending on the length of your leg"). Sources differ on the exact spot (Western and Prehab Guys: nearer the calf); none gives a reason. |
+| Set-up: lower the thigh pad until it's snug: that stops the thighs lifting as you curl | Cybex VR2 ("Lower the thigh stabilization pad across the quads snugly"; "key to preventing elevation of the knee/thigh which is otherwise inevitable during the initial phase of each repetition"); the demo ("placing the knee pad firmly down"). |
+| Set-up: put the pin fully in at a light weight: a half-in pin can let the weights drop | Life Fitness ("Fully insert weight selector pins. Partial insertion can cause weights to fall unexpectedly."); Cybex VR2 ("never be compromised by excessive weight"); the demo (the pin and the add-on weight wheel). |
+| Movement: hold the handles and breathe out as you curl the heels down and back under the seat | Cybex VR2 ("Grip the handles on the thigh pad"); Cybex VR1 ("Pull down and back against pad until feet are below seat"); NASM ("bringing your heels toward your glutes"); ACE #153 ("Slowly exhale and contract your hamstrings"). |
+| Movement: pause there for a moment | Life Fitness ("Hold the pad at the back position for a moment"); PureGym ("Pause with your feet near your glutes"). |
+| Movement: breathe in and let the legs rise until almost straight: so the knees don't overstraighten | Cybex VR2 ("Due to the direction of resistance and the availability of hyperextension at the knee, it is advised to limit the eccentric movement just short of full extension"); NASM ("Stop just short of full extension"); breathing: General principles. |
+| Movement: keep the feet relaxed: pulling the toes up brings the calves in | Life Fitness ("Flexing the feet during the exercise will activate the Gastrocnemius muscle and distract from the focus on the Hamstrings"); Cybex VR2 ("Dorsiflexion encourages gastroc contraction"); Lisboa 2026 (seated: neutral ankle swelled the calf as well as the hamstrings). PureGym's "keep your feet flexed … activate the hamstring muscles more" is contradicted by Cadeo 2023 and Marchetti 2021 (ankle position didn't change hamstring activity) and isn't used. |
+| Feel: the backs of the thighs: sitting stretches them, which grows them more than lying down | Prehab Guys ("The back of thighs are working"); Maeo 2021 ("Hamstrings muscle size can be more effectively increased by seated than prone leg curl training"); Cybex VR2 (the seated position strengthens the hamstring "at its greatest length"). |
+| Watch: the hips or back moving as you curl → thigh pad snug, less weight | Cybex VR2 ("flex the knees as far as possible without moving the pelvis/spine"); NASM ("Allowing the hips to shift or rotate"; "Using excessive weight"); Prehab Guys ("Do not move the torso"). |
+| Watch: legs turning out → knees and feet pointing forward | Prehab Guys ("Do not rotate the legs"); Cybex VR2 ("position the legs and feet parallel"). |
+
+The Focus ("Slow on the way back up") is supported: Life Fitness ("Slowly let the pad out"), Cybex VR2
+("Slowly return"), Prehab Guys, NASM (control both phases). The safety line ("If the back of your knee
+hurts, use a lighter weight and a smaller range.") is kept and **flagged**: no source names pain behind
+the knee; nearest are Cybex VR2's range limiter "for rehab purposes" and ACE's "use a lighter resistance";
+nothing contradicts it. **Demo mismatch:** the demo shows only the set-up (seat, leg pad, thigh pad, pin)
+and no rep, so the movement lines can't be checked against it; it is reported rather than swapped. It now
+starts at 8.5 s, where the seat is adjusted (it started at 17 s, after that), and it is marked as talking
+(it was missing `voice`). Unanswered for want of a source: why the leg pad sits above the heel; a reason
+for lining the knee up with the pivot; breathing for the seated curl. Couldn't read: Cybex's seated leg
+curl placards (not found).
+
+## `legext`: Leg Extension
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **ACE**, "Seated Leg Extension" (#183: only its Beginner rating loads). Certifying body.
+- **Cybex**, VR2 manual (2004), "Leg Extension", and VR1 Leg Extension/Leg Curl manual; **Life Fitness**, Insignia manual (2024), "Leg Extension". Manufacturers.
+- **Munson Healthcare**, Cybex guide; **Western University**, "Legs" guide; **PureGym**, "Leg Extensions"; **The Prehab Guys**, "Knee Extension Machine"; **Hinge Health**, "Knee Extension Exercises" (23 Mar 2023). Hospital gym, university, gym, physio.
+- **JOSPT Perspectives for Patients**, "Knee Pain: Safely Strengthening Your Thigh Muscles" (2014;44(5):328); **Powers et al. 2014** [24673446], **Steinkamp et al. 1993** [8346760], **Escamilla et al. 1998** [9565938], **Escamilla et al. 2012** [22387600], **Nisell et al. 1989** [2929836], **Bizzini 2008** [18677462], **Brilhante et al. 2026** [42852459] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: move the back pad so the knees line up with the machine's pivot | Cybex VR2 ("Align the axis of the knees and adjust the back pad to maintain that position"); Life Fitness; Cybex VR1; Munson. No source gives a reason. |
+| Set-up: set the shin pad just above the ankles | Life Fitness ("a comfortable position above the ankle"); Prehab Guys ("just above your ankle joints"); PureGym ("in front of the top of your ankles"); the demo (4–8 s). No source gives a reason; a higher pad lowers the load on the ACL (Escamilla 2012, Nisell 1989), a rehab choice not used here. |
+| Set-up: hold the handles at the sides: they keep you firmly in the seat | Cybex VR2 ("Grip the handles to remain firmly against the seat and maintain proper posture"); PureGym ("This will increase stability"). |
+| Set-up: point the knees straight up: that's kinder to the knee and works the thighs better | Life Fitness ("Rotate the thighs so the knees are pointing upwards … This position is safer for the knee joint and more effective for the Quadriceps muscles"); Cybex VR2. |
+| Movement: breathe out and straighten the legs to lift the pad | Cybex VR2 ("straighten the knees as far as possible"); PureGym ("until they are fully straight"); breathing: General principles. |
+| Movement: squeeze the thighs for a moment at the top | PureGym ("Hold this position for a second and squeeze your quads"). |
+| Movement: breathe in and lower the pad | Life Fitness; PureGym ("slowly lowering your legs back to the starting position"). |
+| Movement: stop just before the weights touch | Life Fitness ("without letting the resistance rest on the stack"); Cybex VR2 ("without resting"). |
+| Feel: the front of the thighs: those muscles straighten the knee | Prehab Guys ("You will feel the front of the thigh, the quadriceps"); Hinge ("The quadriceps … contract to extend or straighten the knee"). |
+| Watch: legs turning out → knees pointing up | Prehab Guys ("Do not rotate the leg"); Hinge ("If you turn your leg to the side, you start involving the hip flexors"); Life Fitness. |
+| Watch: struggling to straighten the legs → drop the weight | PureGym ("If you are struggling to straighten your legs, drop the weight"). |
+
+The Focus ("Lift and lower slowly, no swinging") is supported: Cybex VR2 ("Do not kick"), PureGym (too
+heavy "means you're more likely to rely on momentum"), Hinge ("Go slow. Stay steady."), Prehab Guys. The
+safety line ("If your kneecaps hurt, use a lighter weight and stop short of straightening your legs
+fully.") is supported in direction: JOSPT Perspectives ("only straighten your leg halfway (90°-45°)"),
+Powers 2014, Steinkamp 1993, Bizzini 2008, Hinge ("just shy of the point of discomfort"; "12 to 15
+repetitions … without irritating the joint"). **Flagged wording:** the physio range is much shorter than
+"short of fully" (halfway), and Brilhante 2026 found the painful range differs between people (worst at
+70°–25°), so "only straighten as far as is comfortable" would fit all of them; kept as it is for the
+owner. Healthy users straighten fully (Cybex, PureGym, Munson), so the text does. **Trim:** the start
+moves from 10 s to 4 s so the demo shows the shin pad being set; the demo has music only. Unanswered for
+want of a source: a reason for the low pad; a reason for lining the knee up with the pivot; breathing.
+Couldn't read: ACE #183's instructions (only metadata loads); NASM has no leg extension page (404); the
+eCampusOntario chapter (403).
