@@ -1,4 +1,14 @@
 {
+ "calfraise/ADIDoYt_ko4": {
+  "stamp": "dd57d3f6",
+  "compared": "2026-11-30",
+  "note": "Main demo now the OPEX one: on a low step, a hand on the wall, a dumbbell in the other (added to the text and as optional kit). Was the floor video, which the step text didn't match."
+ },
+ "calfraise/SRUtMJ0tE2A": {
+  "stamp": "1241f6f2",
+  "compared": "2026-11-30",
+  "note": "Floor variant with its own text: feet flat, dumbbells at the sides to make it harder, rise onto the balls of the feet. Its voice says a half-second hold, so its Focus has none."
+ },
  "catcow/Kegpy6v-NfA": {
   "stamp": "12b0d9c8",
   "compared": "2026-11-30",
@@ -8,6 +18,11 @@
   "stamp": "8b8c6e86",
   "compared": "2026-11-30",
   "note": "session C: set-up, path, rep and kit match the frames and captions"
+ },
+ "gobletsquat/2LnkzQ7paAc": {
+  "stamp": "a9a808da",
+  "compared": "2026-11-30",
+  "note": "Matches: dumbbell upright under the chin, feet just outside the hips, hips back and down, just below parallel. End trimmed 27 → 26.4 (end card)."
  },
  "pigeon/1o7awuDGzag": {
   "stamp": "ea644460",
@@ -19,6 +34,16 @@
   "compared": "2026-11-30",
   "note": "session C: set-up, path, rep and kit match the frames and captions"
  },
+ "planktaps/0PrTUpElJ44": {
+  "stamp": "e2073d9a",
+  "compared": "2026-11-30",
+  "note": "Matches: high plank, shift and tap, hips level. End trimmed 13 → 12.4 (watermark at about 12.7)."
+ },
+ "rdl/xAL7lHwj30E": {
+  "stamp": "dc7d8bd9",
+  "compared": "2026-11-30",
+  "note": "Matches: dumbbells against the thighs, hips back, weights down the legs to about mid-shin, stands tall."
+ },
  "sarow/DMo3HJoawrU": {
   "stamp": "f93a97df",
   "compared": "2026-11-30",
@@ -28,5 +53,10 @@
   "stamp": "6f593f31",
   "compared": "2026-11-30",
   "note": "session C: set-up, path, rep and kit match the frames and captions"
+ },
+ "splitsquat/qW5OGJ62ZjY": {
+  "stamp": "2c3dbaa5",
+  "compared": "2026-11-30",
+  "note": "Matches: long step, back heel up, hands on hips, back knee towards the floor, pushes through both feet (as the demo says)."
  }
 }
