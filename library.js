@@ -1053,14 +1053,24 @@ const EX = {
     type: "stretch", level: "beginner", easyOn: [], loads: [],
     kit: [],
     key: "Gentle pressure; keep your ribs down",
-    cues: [
-      "Reach one hand down between your shoulder blades",
-      "With the other hand, gently push that elbow back",
-      "Don't arch your lower back"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand or sit tall, shoulders relaxed down and back",
+      "Reach one arm up, then bend the elbow and drop your hand down your upper back",
+      "Hold that arm with your other hand, just above the elbow, not on it",
+    ],
+    move: [
+      ["Gently pull the elbow toward your head", "that sends your hand further down your back"],
+      "Stop at a mild stretch and hold it there, breathing freely",
+    ],
+    feel: ["Feel it along the back of your upper arm, and sometimes your shoulder"],
+    watch: [
+      ["Shrugging the raised shoulder", "keep it down, away from your ear"],
+      ["Arching your lower back to reach further", "move only your arm and upper body"],
     ],
     stop: "If your shoulder pinches, lower the elbow or ease the pressure.",
     videos: [
-      { id: "_IOHtPSYGbk", start: 4, voice: true }
+      { id: "_IOHtPSYGbk", start: 4, end: 14.5, voice: true }
     ]
   },
   hamstring: {
@@ -1068,12 +1078,22 @@ const EX = {
     muscles: { main: ["hams"], help: ["calves"] },
     type: "stretch", level: "beginner", easyOn: ["lowerback"], loads: [],
     kit: ["doorway"],
-    key: "Keep your lower back flat on the floor",
-    cues: [
-      "Lie on your back in a doorway",
-      "Rest one leg straight up the door frame and keep the other flat through the doorway",
-      "Scoot closer to the frame to make the stretch stronger",
-      "Breathe slowly and let the leg relax"
+    key: "Keep your hips and lower back still",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back in a doorway, one leg along the floor through it",
+      "Shuffle your bottom close to the door frame",
+    ],
+    move: [
+      "Rest your other leg up the frame, then breathe out as you slowly straighten the knee",
+      "Keep your other leg straight on the floor, heel down",
+      ["Let your foot relax, neither pointed nor pulled back", "pulling it back tightens the nerve"],
+      "Shuffle closer for more stretch, or back if it hurts",
+      "Then move to the other side of the doorway for the other leg",
+    ],
+    feel: ["Feel a gentle stretch down the back of your thigh"],
+    watch: [
+      ["Bending either knee", "keep both legs straight"],
     ],
     stop: "If you feel tingling down the leg, back off. That's a nerve, not the muscle.",
     videos: [
@@ -1478,11 +1498,19 @@ const EX = {
     muscles: { main: ["delts"], help: ["traps", "upperback"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
     key: "Move slowly, only as high as is comfortable",
-    cues: [
-      "Stand facing a wall with your hands on a towel against it",
-      "Slide your hands up the wall as far as is comfortable",
-      "Keep your shoulders down, away from your ears",
-      "Slide back down slowly"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand tall, facing a wall, close enough to touch it",
+      ["Hold a small towel against the wall with both hands", "it helps your hands slide"],
+      "Put the edges of your hands on it, thumbs toward you",
+    ],
+    move: [
+      ["Step in and press gently into the wall as you slide your hands up", "pressing in makes it easier not to shrug"],
+      "Slide back down slowly to where you started",
+    ],
+    feel: ["Feel your shoulder and upper back muscles working as you reach"],
+    watch: [
+      ["Shrugging your shoulders up toward your ears", "reach up through your little fingers instead"],
     ],
     stop: "If you feel a sharp pinch, stop lower down.",
     videos: [
@@ -1913,11 +1941,23 @@ const EX = {
     muscles: { main: ["adductors"], help: ["obliques", "abs", "delts"] },
     type: "core", level: "intermediate", easyOn: [], loads: ["shoulders", "knees"],
     key: "Hips up; a straight line from knee to shoulder",
-    cues: [
-      "Lie on your side next to a bench, with your elbow under your shoulder",
-      "Rest the knee of your top leg on the bench and bend the bottom leg underneath",
-      "Press that knee down into the bench and lift your hips off the floor",
-      "Hold there and breathe steadily"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your side next to a bench, propped on your forearm, elbow under your shoulder",
+      "Rest the inside of your top knee on the bench, on a folded towel if it's hard",
+      "Rest your top arm along your body",
+    ],
+    move: [
+      ["Press your top knee down into the bench to lift your hips", "that works the inside of your thigh"],
+      "Lift your bottom leg up to meet the bench, slowly and under control",
+      ["To make it easier, leave your bottom knee on the floor", "it takes some of your weight"],
+      ["Breathe steadily as you hold", "holding your breath makes your core less steady"],
+      "At the end, lower your hips slowly, then turn over for the other leg",
+    ],
+    feel: ["Feel it along the inside of your top thigh, with your core and shoulder working too"],
+    watch: [
+      ["Hips rolling forward", "keep them stacked, one over the other"],
+      ["Your upper shoulder rolling in", "lift your chest and draw your shoulders back"],
     ],
     stop: "If you feel pain in the groin or on the inside of the knee, lower down and rest.",
     videos: [

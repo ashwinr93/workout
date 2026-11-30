@@ -2211,3 +2211,158 @@ calves help. The evidence for the exercise: programmes with it cut hamstring inj
 slide; breathing; a lowering time in seconds; rest between sets; what to do about cramp. Couldn't read:
 Aspetar's protocol PDF (too large); full texts of Petersen 2011, van der Horst 2015, van Dyk 2019, Alt
 2023; no NHS or ACE page exists.
+
+## `copenhagen`: Copenhagen Plank (short lever, on a bench)
+
+Read 2026-12-01 (session C, seventh batch). No NHS, ACE or hospital page on the Copenhagen plank was
+found.
+
+Sources:
+- **Harøy et al.**, the Adductor Strengthening Programme: trial protocol ISRCTN98514933 (full PDF) and *Br J Sports Med* 2019 [29891614] (abstract). **Polglass et al. 2019** [31673404] (full text), a progressive Copenhagen programme from a short lever.
+- **University of Calgary SIPRC** (SHRed Injuries), "Copenhagen: knee-supported hold", "knee-supported raises", "foot-supported raises". University.
+- **The Prehab Guys**, R. Nosak, "Why You Should Do Copenhagen Planks" (updated 12 May 2026, with "Copenhagen Plank – On Knees"); **E3 Rehab**, "How To Perform Copenhagen Planks" (12 May 2024); **Physitrack**, "Copenhagen plank" (long lever, partner). Physio.
+- **Runna** support, "Short Lever Copenhagen Plank": a running-app page, lower tier, the only page read with this exact bench set-up.
+- **Schaber et al. 2021** [34631242] (full text, reporting Serner 2014 [23511698]); **Ishøi et al. 2016** [26589483]; **Collings et al. 2026** [41931009]; **O'Connor et al. 2026** [42933384]; **Marušič et al. 2026** [42687355]; **Larkins et al. 2026** [42694044] (full text); real-world use, *BMJ Open SEM* 2024 [39184372].
+- **NASM**, side plank, as read for `sideplank` above (breathing).
+
+| Line | Source |
+|---|---|
+| Set-up: on your side by a bench, propped on the forearm, elbow under the shoulder | Runna ("a side plank position on your right forearm with your left knee resting on the top of an exercise bench"); U Calgary ("elbow directly under shoulders"); Prehab Guys ("Put your elbow directly below your shoulder"); the demo. |
+| Set-up: the inside of the top knee on the bench, on a folded towel if it's hard | Prehab Guys ("Place the inside part of your knee on this surface, use something soft for padding"); E3 Rehab ("the inside of your thigh near your knee"; "padding for comfort"); Physitrack (the working leg on top); the demo. |
+| Set-up: top arm along the body | ASP protocol ("the other arm placed along the body"); the demo (hand on the hip). |
+| Movement: press the top knee down to lift the hips: that works the inside of the thigh | Prehab Guys ("Lift your hips in the air by driving the inside part of your knee downward into the box"); Runna ("push down with the left knee, feeling the tension in your adductors"). |
+| Movement: lift the bottom leg to meet the bench, slowly and under control | U Calgary hold, level 2 ("Raise the foot of the lower leg up to meet the foot of the upper leg in a controlled movement"); Polglass level 2 ("lifted their supporting leg"); the demo ("she's lifting the lower leg up"). |
+| Movement: easier, the bottom knee on the floor: it takes some of your weight | Polglass level 1 ("keeping their lower knee on the ground for support"); Prehab Guys ("Beginners can start with shorter durations or even partial elevations"). |
+| Movement: breathe steadily: holding the breath makes the core less steady | NASM (side plank: "Holding the breath, which reduces intra-abdominal pressure and core stability"). No source read gives breathing for this exercise. |
+| Movement: lower the hips slowly, then turn over for the other leg | Prehab Guys ("lower yourself back down to the floor slowly"; "Hold the position for a set duration, then switch sides"). |
+| Feel: the inside of the top thigh, the core and shoulder working too | Prehab Guys ("all the muscles on the inside part of your thigh working, in particular, your groin region. You will also feel your core and shoulder muscles working"). |
+| Watch: hips rolling forward → stacked | U Calgary ("Hips rotating inwards" → "Square, open hips"); Prehab Guys ("Keep your hips stacked on top of each other, do not rotate them forward or back"). |
+| Watch: upper shoulder rolling in → chest up, shoulders back | U Calgary ("Upper shoulder rotating inwards" → "Proud chest", "Pinch shoulders back towards spine"). |
+
+The Focus is supported: U Calgary ("Raise hips slightly towards the sky", the fix for sagging), Runna
+("Keep your shoulders, hips, and foot in a straight line"), ASP ("the body is in a straight line"); no
+source words the line as knee to shoulder, the short-lever equivalent. The safety line is supported in
+spirit: the ASP levels down at pain above 3 out of 10; Prehab Guys and Polglass link inner-knee pain to
+the long lever. **Demo mismatch fixed:** the old text bent the bottom leg underneath; the demo lifts it
+to the bench, which U Calgary rates the harder level 2. The trim (12–21.5 s) shows only the hold; the
+video has no set-up to show. **Flagged level:** a short lever with the bottom knee down is the entry
+level in every progression read (Polglass level 1 of 6; U Calgary level 1 of 3); "intermediate" fits only
+the lifted-leg hold the demo shows. **Flagged tags:** `loads: ["knees"]` rests on contact pressure on the
+bench (hence padding); no source names a shoulder-joint load. The original programme is slow dynamic
+reps (ASP); holds are a sourced variant (E3 Rehab, Polglass); 2 × 20 s per side is supported (U Calgary
+"Work up to a 20-30-second hold"). Rest, get-in (15 s) and change of sides (12 s) have no source.
+Unanswered for want of a source: bench height at home (Polglass's 30 cm box is the only figure); how far
+along the thigh the knee sits; breathing for this exercise; how to get in and out safely; the neck
+beyond "Long, strong neck". Couldn't read: Harøy 2019 full text (403); the Oxford NHS adductor leaflet
+(SSL failure); full texts of Serner, Ishøi, Collings, O'Connor, Marušič.
+
+## `wallslide`: Wall Slides (towel)
+
+Read 2026-12-01 (session C, seventh batch). Two exercises share the name: a towel slide for range of
+movement (this one, as in the demo) and a forearm slide that trains the serratus anterior.
+
+Sources:
+- **Calderdale & Huddersfield NHS** Physiotherapy, "Early Shoulder Exercises" (csph0004 v4: the towel version, as in the demo); **Glasgow Royal Infirmary**, "The Painful Shoulder" (May 2020); **Leicestershire Partnership NHS**, "Rotator Cuff-Related Shoulder Pain" (2026); **WWL Teaching Hospitals NHS**, "Acute Shoulder Pain" and "Shoulder Exercises Level 2". NHS.
+- **Physitrack**, wall-slide pages; **Hinge Health**, "How to do wall slides" (7 May 2025); **The Prehab Guys**, "Learn The Best Serratus Anterior Exercises" (updated 21 Aug 2025). Physio.
+- **University of Sussex Sport**, "Wall Slides (facing wall)"; **T. Gentilcore**, "Form Fix: Forearm Wall Slides" (2020; a coach's blog, lower tier, for the shrugging fix).
+- **Hardwick et al. 2006** [17193867], **Castelein et al. 2016** [26868896] (a towel wall slide), **Uysal et al. 2022** [36356616], **Patselas et al. 2021** [34391241], **Garcia et al. 2023** [37159974], **Mendez-Rebolledo et al. 2024** [38261765], **Ekstrom et al. 2003** [12774999] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: stand tall, facing a wall, close enough to touch it | Calderdale ("Stand Facing the wall … Ensure you have good posture"); WWL Level 2 ("maintain neutral spine position"); the demo. No source gives a distance. |
+| Set-up: a small towel under both hands: it helps the hands slide | The demo ("a cloth that will help your hands slide easily, alternatively put clean socks on your hands"); Calderdale ("both hands resting on a towel"). |
+| Set-up: edges of the hands on it, thumbs toward you | Leicestershire ("Place the edges of your hands against the wall with your thumbs facing you"); WWL Acute ("the little finger side of your hands"); the demo. |
+| Movement: step in and press gently as you slide up: pressing in makes it easier not to shrug | Calderdale ("Step in towards the wall and slide the towel up the wall as far as you can go"); Leicestershire ("Bring your bodyweight forwards as you push into the wall"); the demo ("step forward as you gently push into the wall"); Prehab Guys ("Place pressure on the wall … which will make it easier to avoid excessive elevation of your shoulder girdle"). |
+| Movement: slide back down slowly | Physitrack ("Control the movement as you lower your arm back"); Leicestershire and the demo ("Relax and return to the start position"). |
+| Feel: shoulder and upper back muscles working | Hinge Health ("You should feel your shoulder, arm, and upper back muscles working"), the only feel cue found. |
+| Watch: shrugging → reach up through the little fingers | Calderdale ("do not allow your shoulders to hitch upwards"); Physitrack ("Do not hunch your shoulders up"); Prehab Guys ("compensate … with excessive scapular elevation"); Gentilcore (fix: "reach" towards the ceiling through your pinky finger). |
+
+The Focus is supported: Leicestershire ("as far as you comfortably can"), Physitrack, WWL ("slowly and in
+a controlled manner"). The safety line is supported in substance (WWL "Do not force the stretch or push
+through pain limits"; Calderdale "stop sooner if the pain increases"; Glasgow "Do not go through pain");
+the word "pinch" has no source. The old cue "Keep your shoulders down" became the shrugging mistake:
+Gentilcore names a pinned-down shoulder blade as a fault too, because the shoulder blade has to rotate
+upward (Prehab Guys; Ekstrom 2003). **Flagged muscles:** "delts main" is contradicted: the middle deltoid
+is low in wall slides and the serratus anterior moderate (Uysal 2022); the pectoralis minor and serratus
+anterior are highest in the towel wall slide (Castelein 2016); the lower trapezius also works (Garcia
+2023); overall activity is low (Patselas 2021). `MUSCLES` has no serratus anterior. Level, `easyOn:
+["shoulders"]` and type agree (three NHS leaflets for painful shoulders; Mendez-Rebolledo 2024); 2 × 10
+with 30 s rest is in range (WWL 3 × 10, 30 s; Leicestershire 3 × 8, 60 s). Unanswered for want of a
+source: breathing; how far to stand; whether the hands stay together or widen at the top (WWL and
+Physitrack disagree); where exactly to feel it. Couldn't read: Hardwick 2006 and Castelein 2016 full
+texts (403); Uysal 2022 full text; Leicester and Berkshire leaflets (HTML, not the PDF).
+
+## `tricepsstretch`: Overhead Triceps Stretch
+
+Read 2026-12-01 (session C, seventh batch).
+
+Sources:
+- **ACE**, "Overhead Triceps Stretch" (#174, Beginner). Certifying body.
+- **Harvard Health**, "Stretching exercises" (reviewed 2011); **ColumbiaDoctors / Healthwise**, "Triceps stretch" (May 2026); **MedlinePlus**, "Triceps stretch"; **University Hospitals Dorset NHS**, "Upper Limb Stretching Programme" (2019). Hospital, NIH and NHS.
+- **The Prehab Guys**, "Triceps Stretch – Overhead"; **Hinge Health**, golfer's elbow exercises, "Tricep stretch" (28 Nov 2025); **Physitrack**, "Overhead Triceps Stretch". Physio.
+- **University of Sussex Sport**, "Tricep / Deltoid". University.
+- **Landin & Thompson 2011** [20934352]; **StatPearls**, triceps [30725681]; **Singh et al. 2017** [28966374] (full text); **Morriss et al. 2026** [41791452].
+
+| Line | Source |
+|---|---|
+| Set-up: stand or sit tall, shoulders relaxed down and back | Columbia ("Stand or sit up straight"); Hinge ("seated or standing"); ACE ("roll your shoulders down and back"). |
+| Set-up: reach one arm up, bend the elbow, drop the hand down the upper back | ACE ("Reach your right arm to the ceiling … let your right hand drop to the middle of your back"); Prehab Guys ("leading with your elbow towards the ceiling, reach down the middle of your back"); the demo ("reach your arm straight up … bend right elbow to reach for the top of your back"). |
+| Set-up: hold just above the elbow, not on it | ACE ("just above the elbow"); UHD NHS ("Grasp the arm with your other hand just above the elbow"); Sussex ("taking care not to press on the elbow joint"). |
+| Movement: pull the elbow gently toward the head: it sends the hand further down the back | Hinge ("pull your elbow towards your head to send your hand further down your back"); Harvard ("Pull the raised right elbow gently toward the left"); the demo ("pull right elbow towards your head"). |
+| Movement: stop at a mild stretch, hold, breathe freely | Harvard ("until you feel a mild stretch"; "Don't hold your breath. Breathe deeply and freely"); ACE ("light pressure"). |
+| Feel: the back of the upper arm, sometimes the shoulder | Columbia ("a stretch at the back of your upper arm and shoulder"); Physitrack ("in the back of your upper arm or shoulder"); MedlinePlus. |
+| Watch: shrugging the raised shoulder → down, away from the ear | ACE ("keeping your shoulder down (away from your ears)"). |
+| Watch: arching the lower back → move only the arm and upper body | Prehab Guys ("Do not excessively arch at your low back or bend your knees to try and reach back, focus on moving just your arm and upper body"); Morriss 2026 (people with stiff shoulders make up overhead reach with "greater lumbar extension"). |
+
+**Trim:** the demo now ends at 14.5 s (was the video's end): from about 15 s it side-bends to the left,
+which no source read describes for this stretch. **Demo mismatch fixed:** the old text pushed the elbow
+"back"; the demo pulls it toward the head, as most sources do. The Focus is kept and **flagged**: "gentle
+pressure" is supported (ACE "light pressure", Columbia "gentle pressure"), "keep your ribs down" is not
+in any source; Prehab Guys asks for "head up and chest up", which a newcomer could read against it; the
+supported idea is "don't arch your lower back". The safety line is kept and **flagged**: overhead
+stretching can aggravate an irritated shoulder (Singh 2017: "Common exacerbating factors include … stretching,
+and reaching for overhead objects"), but "lower the elbow" as the fix has no source. **Flagged tags:**
+lats as help has no source (Harvard "upper back", Columbia "shoulder"); `loads: []` could name the
+shoulders (Singh 2017). Hold 30 s is in range (ACE 15–30 s, Harvard 30 s); level Beginner (ACE).
+Unanswered for want of a source: what to do if the hand can't reach (only Sussex: a towel); the head;
+how to change sides. Couldn't read: NASM's and Hinge's triceps-stretch pages (404); StatPearls full text
+(reCAPTCHA); the Mass General and UCSF stretching PDFs.
+
+## `hamstring`: Hamstring Doorway Stretch, both demos
+
+Read 2026-12-01 (session C, seventh batch).
+
+Sources:
+- **ACE**, "Supine Hamstrings Stretch" (#235, the doorway version). Certifying body.
+- **Kaiser Permanente / Healthwise**, "Hamstring stretch in a doorway" (hw208009, May 2026; same text at Cigna); **ColumbiaDoctors / Healthwise**, "Hamstring stretch in doorway" and "Hamstring wall stretch" (May 2026); **Ascension** (Wellness Network transcript of the Healthwise video); **University Hospitals Dorset NHS**, children's "Stretches" leaflet (2021); **Children's Wisconsin**, teaching sheet 1499 (2023); **Northwestern Health Sciences University** clinic handout. Hospital, NHS and university.
+- **The Prehab Guys**, "Supine Hamstring Stretch" at the wall (contract-relax and dynamic), and "Proper Hamstring Stretching, You Shouldn't Feel It In Your Foot" (8 Sep 2022). Physio.
+- **Sullivan et al. 1992** [1470022]; **Ahn et al. 2020** [33005074]; **Bandy & Irion 1994** [8066111]; **Bandy et al. 1997** [9327823]; **Palmer et al. 2015** [25658906]; **Boyd et al. 2009** [19881004]; **Bueno-Gracia et al. 2019** [31374476].
+
+| Line | Source |
+|---|---|
+| Set-up: on your back in a doorway, one leg along the floor through it | Kaiser ("Lie down with your other leg through the doorway"); Ascension; UHD NHS ("one leg up the door frame and the other through the door"); both demos. |
+| Set-up: bottom close to the door frame | Columbia ("with your buttocks close to the wall"); demo 1 ("scoot forward until your bottom touches the wall"). |
+| Movement: the other leg up the frame, breathe out, slowly straighten the knee | Kaiser ("Slide your affected leg up the wall to straighten your knee"); Ascension ("slide your left foot up the doorjamb until your leg is straight"); ACE ("Gently exhale and extend your leg slowly"); demo 1 ("slowly try to straighten your knee up the wall until a stretch is felt"). |
+| Movement: other leg straight on the floor, heel down | Kaiser ("Keep your back flat and your other heel on the floor"); NWHSU ("the opposite leg remains flat on the floor"). |
+| Movement: the foot relaxed, neither pointed nor pulled back: pulling it back tightens the nerve | Kaiser ("Don't point your toes"); NWHSU ("Allow the foot to relax"); Prehab Guys (dorsiflexion among positions to avoid "to minimize neural tension"); Bueno-Gracia 2019 ("Ankle dorsiflexion resulted in significant strain and distal excursion of the sciatic nerve"). |
+| Movement: closer for more stretch, back if it hurts | Ascension ("move a little closer to the doorjamb"); Children's Wisconsin ("As your leg relaxes, scoot closer"); UHD NHS ("If it hurts, then shuffle back a little"); demo 2 ("you just slide your bum in a little bit closer"). |
+| Movement: move to the other side of the doorway for the other leg | Ascension ("move to the other side of the doorway to stretch the other leg"); UHD NHS. |
+| Feel: a gentle stretch down the back of the thigh | Kaiser and Ascension ("a gentle stretch down the back of your leg"); NWHSU ("throughout the backside of the thigh"). |
+| Watch: bending either knee → both legs straight | Ascension ("Be careful not to bend your knees"); Kaiser ("Keep both knees straight"); Prehab Guys ("Keep the opposite leg straight, don't let the knee bend up"). |
+
+**Focus changed**, as for `lyinghamstring`. Old: "Keep your lower back flat on the floor". New: "Keep your
+hips and lower back still". ACE asks for stillness ("Do not allow any movement in your hips and low back")
+and, as a progression, more arch, the opposite of pressing flat; UHD NHS ("hips should be on the floor,
+no bottom lifting"); pressing the back flat tilts the pelvis back, and that tilt gave no gain in
+hamstring flexibility (Sullivan 1992; Ahn 2020). Kaiser's "Keep your back flat" means not arching in the
+same Healthwise family ("Do not arch your back", Columbia), so the new wording keeps its sense. The safety
+line is supported: Prehab Guys ("If you're feeling a 'stretch' in your lower leg or foot … you are most
+likely experiencing neurogenic symptoms arising from the sciatic nerve"; "pain, numbness, and
+tingling"); Boyd 2009, Palmer 2015. **Flagged tags:** calves as help hold only with the foot pulled back
+(ACE), which the text now avoids; Prehab Guys says the stretch belongs "in your hamstrings, not in your
+foot or calf". `easyOn: ["lowerback"]` has no source either way. The 60 s hold is supported (Kaiser "at
+least 1 minute"), though 30 s did as well in trials (Bandy 1994, 1997). Demo 2 puts the leg up straight
+and talks about turning it in or out; the text describes neither. Unanswered for want of a source: why
+the down leg stays straight; how to get in from sitting; head and arms (only ACE gives the arms); a
+doorway too narrow for the hips. Couldn't read: HealthLinkBC and Michigan Medicine (refuse automated
+access); NewYork-Presbyterian (Cloudflare); Kaiser's video page (no transcript; read via Ascension).
