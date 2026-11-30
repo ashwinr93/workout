@@ -3,13 +3,16 @@
 // an outline. Scenes for gl.mjs's renderer, built on stage 3's figure (figure.mjs) for its camera, framing, props,
 // floor and the dumbbell's path. No DOM here except the canvases the page hands in.
 import { prepareFigure, drawFigure } from "./figure.mjs";
-import { SURFACES, REAL_BONES, poseSurface, poseBone, normals, binding } from "./surface.mjs";
+import { SURFACES, REAL_BONES, poseSurface, poseBone, normals, binding, fibreCount } from "./surface.mjs";
 import { solve, camera, study } from "./engine.mjs";
 import { muscleMesh, drawnLength } from "./mesh.mjs";
 import { MUSCLES } from "./muscles.mjs";
 import { LOOKS } from "./gl.mjs";
 
 const GREEN = "#3ddc97", BONE = LOOKS.figure.bone;
+// fibre lines in the second round: strong enough on the main muscles' solid green to show which way the fibres run;
+// none on a helping muscle: lines along it cross its stripes into a grid, and the stripes say "helping" (looked at both)
+const MAIN_FIBRES = 0.5, HELP_FIBRES = 0;
 export const COMPOSITIONS = {
   see: { label: "A · See-through body", note: "only the working muscles and their bones, inside a faint body", veil: { color: "#c9d0da", alpha: 0.3, ink: "#aab3bf" }, restOfSkeleton: false },
   bones: { label: "B · On the skeleton", note: "the working muscles on the whole skeleton, the rest of it quiet; the body only an outline", veil: { color: "#c9d0da", alpha: 0, ink: "#6b7482" }, restOfSkeleton: true },
@@ -60,13 +63,16 @@ function replaced(segs) {
 }
 
 // ---------------------------------------------------------------- one frame's buffers
-function buffers(F, work, bones, props) {
+// drawn: the second round's fibre lines and tendons (each vertex's place along and across its strands); the first round
+// has neither, and is kept as it was
+function buffers(F, work, bones, props, drawn = false) {
   const items = [];
   let nv = 0, ni = 0;
   const posed = [];
   for (const m of work) for (const s of m.surfaces) {
-    const P = poseSurface(F, s, m.side), N = normals(P, s.idx, m.side);
-    posed.push({ P, N, idx: s.idx, entry: { role: m.role === "help" ? "help" : "active", fill: m.role === "help" ? null : GREEN, stripes: m.role === "help", key: m.key, name: s.name, side: m.side } });
+    const uv = drawn ? new Float32Array(s.pos.length / 3 * 4) : null, P = poseSurface(F, s, m.side, undefined, uv), N = normals(P, s.idx, m.side);
+    posed.push({ P, N, uv, idx: s.idx, entry: { role: m.role === "help" ? "help" : "active", fill: m.role === "help" ? null : GREEN, stripes: m.role === "help", key: m.key, name: s.name, side: m.side,
+      fibres: drawn ? fibreCount(s) : 0, ...(drawn ? { fibreAlpha: m.role === "help" ? HELP_FIBRES : MAIN_FIBRES } : {}) } });
   }
   for (const { bone, side } of bones) {
     const P = poseBone(F, bone, side), N = normals(P, bone.idx, side);
@@ -78,7 +84,10 @@ function buffers(F, work, bones, props) {
   let vo = 0, io = 0;
   for (const p of posed) {
     const n = p.P.length / 3;
-    for (let v = 0; v < n; v++) { const o = (vo + v) * 10; vb[o] = p.P[3 * v]; vb[o + 1] = p.P[3 * v + 1]; vb[o + 2] = p.P[3 * v + 2]; vb[o + 3] = p.N[3 * v]; vb[o + 4] = p.N[3 * v + 1]; vb[o + 5] = p.N[3 * v + 2]; vb[o + 6] = 0.5; }
+    for (let v = 0; v < n; v++) {
+      const o = (vo + v) * 10; vb[o] = p.P[3 * v]; vb[o + 1] = p.P[3 * v + 1]; vb[o + 2] = p.P[3 * v + 2]; vb[o + 3] = p.N[3 * v]; vb[o + 4] = p.N[3 * v + 1]; vb[o + 5] = p.N[3 * v + 2];
+      if (p.uv) { vb[o + 6] = p.uv[4 * v]; vb[o + 7] = p.uv[4 * v + 1]; vb[o + 8] = p.uv[4 * v + 2]; vb[o + 9] = p.uv[4 * v + 3]; } else vb[o + 6] = 0.5;
+    }
     for (let t = 0; t < p.idx.length; t++) ib[io + t] = p.idx[t] + vo;
     items.push({ c: 1, fibres: 0, ...p.entry, first: io * 4, count: p.idx.length, v0: vo, nv: n });
     vo += n; io += p.idx.length;
@@ -110,7 +119,7 @@ export function prepareReal(ex, { W, H, k = 2, comp = "see" }) {
     const f0 = base.frame(u), mm = buffers(f0.F, work, bones, propsOf(f0.muscles));
     f = { F: f0.F, model: f0.model, muscles: mm, body: f0.body }; frames.set(key, f); return f;
   };
-  return { ...base, frame, comp, work, segs, bones, body: "ghost", veil: COMPOSITIONS[comp].veil, quietBones: true,
+  return { ...base, frame, figureFrame: base.frame, comp, work, segs, bones, body: "ghost", veil: COMPOSITIONS[comp].veil, quietBones: true,
     drawPiece: COMPOSITIONS[comp].restOfSkeleton === false ? () => false : replaced(segs), register: "real", lookName: "figure" };
 }
 // The close-up: the working muscles and their bones over the whole rep, with the exercise's close-up camera; nothing
@@ -138,6 +147,7 @@ export function prepareClose(ex, { W, H, k = 2, pad = 10 }) {
 }
 // Draw one moment of a composition into `out`. C: the close-up on the left, the whole person small on the right
 export function drawReal(R, out, sc, u, phase, extra) {
+  if (sc.comp === "move") return drawFigure(R, out, moveAt(sc, extra.w), u, phase);
   if (sc.comp !== "close") return drawFigure(R, out, sc, u, phase);
   const { close, small, cv1, cv2 } = extra, ctx = out.getContext("2d");
   R.render(prepBg(cv1, close), close, u, "figure", "real");
@@ -183,3 +193,86 @@ export function prepareCompare(ex, key, kind, { W, H, k = 2, pad = 12 }) {
     quietBones: false, register: "real", lookName: "figure" };
 }
 import { modelOfF as modelMat } from "./gl.mjs";
+
+// ---------------------------------------------------------------- second round: one camera that moves in and out
+// The whole person does one rep (or two), then the camera moves in to the working muscles and their bones for the next,
+// and back out, in one loop. VERSIONS: how long each framing lasts and how the camera gets between them.
+export const VERSIONS = {
+  glide: { label: "Glide", note: "one rep whole, one rep close; the camera glides in and out over the pause at the bottom", reps: ["whole", "close"], glide: 1.4 },
+  cut: { label: "Cut", note: "one rep whole, one rep close; a cut at the bottom", reps: ["whole", "close"], glide: 0 },
+  long: { label: "Glide, two reps whole", note: "two reps whole, one close; the same glide", reps: ["whole", "whole", "close"], glide: 1.4 },
+};
+export const GROUNDS = {
+  // gl: the look's colours this picture changes. Its tendons are a pale tint of the muscles' green, so a tendon reads as
+  // the muscle's own end rather than as more bone (stage 3's look draws them in the bones' grey); paper's bones are ivory
+  dark: { look: "figure", bg: LOOKS.figure.bg, veil: { color: "#c9d0da", alpha: 0.3, ink: "#aab3bf" }, closeVeil: 0.1,
+    gl: { tendon: "#cfeadf", tendonShade: "#86ad9e" } },
+  paper: { look: "paper", bg: LOOKS.paper.bg, veil: { color: "#7d7466", alpha: 0.16, ink: "#9c917f" }, closeVeil: 0.07,
+    gl: { tendon: "#cfe8dc", tendonShade: "#94b9a8" },
+    colors: { floor: "#e7dfd0", floorLine: "#cbbfa9", arrow: "#3b342a" } },
+};
+// the close framing's camera, where it differs from the stage 2 close-up's. The row: from behind and to the right, from
+// above (stage 2's is further round and higher, which hides the arm behind the shoulder blade); the lat shows as a sheet
+// from the pelvis to the armpit, and the upper arm and forearm swing beside it
+const MOVE_CAM = { sarow: { yaw: 60, pitch: 28 } };
+const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
+// How far in the camera is at time t (s): 0 the whole person, 1 the close framing. The moves are centred on the middle
+// of the pause at the bottom (the end of one rep and the start of the next, where nothing moves)
+export function closeness(ex, version, t) {
+  const V = VERSIONS[version], { lower, bottom, lift, top } = ex.tempo, T = lower + bottom + lift + top, R = V.reps.length, loop = R * T;
+  const x = ((t % loop) + loop) % loop, h = V.glide / 2, i = V.reps.indexOf("close");
+  const ramp = (d) => (h === 0 ? (d >= 0 ? 1 : 0) : ease((d + h) / (2 * h)));
+  // rep k runs from k*T (the lift starts) to (k+1)*T; its bottom pause is the last `bottom` seconds before that
+  const cIn = i * T - bottom / 2, cOut = (i + 1) * T - bottom / 2;
+  let w = 0;
+  for (const shift of [-loop, 0, loop]) w = Math.max(w, ramp(x + shift - cIn) - ramp(x + shift - cOut));
+  return w;
+}
+export const loopLength = (ex, version) => { const { lower, bottom, lift, top } = ex.tempo; return VERSIONS[version].reps.length * (lower + bottom + lift + top); };
+// the close framing's fit: the working muscles and the weight in the hands over the whole rep, with the close camera
+function closeFit(ex, work, cam, W, H, pad, held) {
+  const C0 = camera(cam), box = [1e9, 1e9, -1e9, -1e9], grow = (x, y, z) => { const q = C0.to([x, y, z]); box[0] = Math.min(box[0], q[0]); box[1] = Math.min(box[1], q[1]); box[2] = Math.max(box[2], q[0]); box[3] = Math.max(box[3], q[1]); };
+  for (let i = 0; i <= 6; i++) {
+    const F = solve(ex.pose(i / 6)), mm = buffers(F, work, [], null);
+    for (const p of mm.posed) for (let v = 0; v < p.P.length; v += 12) grow(p.P[v], p.P[v + 1], p.P[v + 2]);
+    const hm = held(i / 6);
+    for (const m of hm.list) if (m.role === "prop" && !m.backdrop) for (let v = m.v0; v < m.v0 + m.nv; v++) grow(hm.vb[10 * v], hm.vb[10 * v + 1], hm.vb[10 * v + 2]);
+  }
+  const bw = box[2] - box[0], bh = box[3] - box[1], scale = Math.min((W - 2 * pad) / bw, (H - 2 * pad - 18) / bh);
+  return { scale, ox: W / 2 - (box[0] + box[2]) / 2 * scale, oy: (H - 18) / 2 - (box[1] + box[3]) / 2 * scale };
+}
+// A camera between two framings: yaw and pitch turn evenly, the scale changes evenly in ratio, and a point midway
+// between the two framings' centres slides evenly across the screen. At w = 0 and 1 it is exactly each framing.
+function between(a, b, w) {
+  const cam = { yaw: a.cam.yaw + (b.cam.yaw - a.cam.yaw) * w, pitch: (a.cam.pitch || 0) + ((b.cam.pitch || 0) - (a.cam.pitch || 0)) * w };
+  const scale = Math.exp(Math.log(a.fit.scale) + (Math.log(b.fit.scale) - Math.log(a.fit.scale)) * w);
+  const A = a.anchor.map((v, i) => v + (b.anchor[i] - v) * w), S = [0, 1].map((i) => a.screen[i] + (b.screen[i] - a.screen[i]) * w);
+  const q = camera(cam).to(A), fit = { scale, ox: S[0] - q[0] * scale, oy: S[1] - q[1] * scale };   // camera(cam).to gives [x, -y]
+  const C = camera(cam, fit.scale, fit.ox, fit.oy), V = C.V;
+  return { cam, fit, C, view3: new Float32Array([V[0][0], V[1][0], V[2][0], V[0][1], V[1][1], V[2][1], V[0][2], V[1][2], V[2][2]]) };
+}
+// The moving picture: composition A's drawing (only the working muscles and their bones, in a faint body), in the
+// second round's register, on a ground (dark or paper)
+export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark", pad = 12 }) {
+  const base = prepareReal(ex, { W, H, k, comp: "see" }), G = GROUNDS[ground];
+  const frames = new Map(), work = base.work, bones = base.bones;
+  const frame = (u) => {
+    const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;
+    const f0 = base.figureFrame(u), mm = buffers(f0.F, work, bones, propsOf(f0.muscles), true);
+    f = { F: f0.F, model: f0.model, muscles: mm, body: f0.body }; frames.set(key, f); return f;
+  };
+  // the two framings, each with a point to hold on screen: the middle of what it frames, at the middle of the rep
+  const Fm = solve(ex.pose(0.5)), mid = (pts) => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of pts) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); } return lo.map((v, i) => (v + hi[i]) / 2); };
+  const musclePts = [], mmMid = buffers(Fm, work, [], null);
+  for (const p of mmMid.posed) for (let v = 0; v < p.P.length; v += 30) musclePts.push([p.P[v], p.P[v + 1], p.P[v + 2]]);
+  const anchor = mid(musclePts);
+  const whole = { cam: base.cam || ex.figure.cam, fit: base.fit, anchor }, closeCam = ex.moveCam || MOVE_CAM[ex.id] || ex.closeUp.cam, close = { cam: closeCam, fit: closeFit(ex, work, closeCam, W, H, pad, (u) => base.figureFrame(u).muscles), anchor };
+  for (const f of [whole, close]) { const q = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; }
+  return { ...base, frame, comp: "move", version, ground, whole, close, register: "anatomy", lookName: G.look, lookOverride: G.gl, bgColor: G.bg, colors: G.colors, veil: G.veil, G };
+}
+// the scene as the camera stands at closeness w (0 whole, 1 close): its camera, and what is shown at that distance
+export function moveAt(sc, w) {
+  const cam = between(sc.whole, sc.close, w), G = sc.G;
+  return { ...sc, ...cam, w, hideProps: w > 0.9, benchFade: Math.min(1, w / 0.9), pathAlpha: Math.max(0, 1 - 2 * w),
+    veil: { ...G.veil, alpha: G.veil.alpha + (G.closeVeil - G.veil.alpha) * w, edge: Math.max(0, 1 - 2 * w) } };
+}
