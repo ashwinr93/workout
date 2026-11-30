@@ -27,8 +27,8 @@ const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const B = BODY_MESH, N = B.vertices;
 const unpack = (S) => { const q = new Uint16Array(bytes(S.pos).buffer), out = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) out[i] = S.lo[i % 3] + q[i] * S.step[i % 3]; return out; };
 // Stage 6: the body's shapes, the same vertices and triangles moved by MakeHuman's targets (body.mjs says which): "today"
-// is MakeHuman's base mesh as stage 3 had it; "athletic" a young man with its muscle slider part-way; "regular" and
-// "built" add its per-region muscle shapes (tools/from-makehuman.py). Each shape has its own rest positions and
+// is MakeHuman's base mesh as stage 3 had it; "built" a young man with its muscle slider at the top and its per-region
+// muscle shapes all the way, and "builtChest75" and "builtChest50" the same with the chest eased (tools/from-makehuman.py). Each shape has its own rest positions and
 // bones, so its own fit; poseBody and gripInfluences take the shape from the influences they're given.
 export const SHAPE_NAMES = ["today", ...Object.keys(B.shapes || {})];
 const shapeData = (name) => (name === "today" ? B : B.shapes[name]);
@@ -106,7 +106,7 @@ const STATURE = LANDMARK.vertex[2] - FLOOR;
 // Our chest is deeper, front to back, than MakeHuman's: so the chest, neck and shoulder girdle are also deepened by
 // CHEST_DEPTH about the ribcage's centre. Both numbers are the pair that leaves the fewest bone points outside.
 // Each shape's pair, found by the same scan on each shape (stage 6, 2026-11-30; stage 3 had -5.5 for its own reduction).
-export const FIT_DEPTH = { today: [-6, 1.15], athletic: [-6, 1.15], regular: [-6, 1.2], built: [-5, 1.25] };
+export const FIT_DEPTH = { today: [-6, 1.15], built: [-5, 1.25], builtChest75: [-5, 1.25], builtChest50: [-5, 1.25] };
 export const DEPTH_SHIFT = FIT_DEPTH.today[0], CHEST_DEPTH = FIT_DEPTH.today[1];
 const ours = (seg, side) => (side === "L" ? flip(JOINT[seg]) : JOINT[seg]);
 const oursLm = (name, side) => (side === "L" ? flip(LANDMARK[name].slice(1)) : LANDMARK[name].slice(1));

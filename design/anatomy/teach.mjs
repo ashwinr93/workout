@@ -33,8 +33,18 @@ export const REP_CAMS = {
 };
 export const TEACH = {
   raised: { label: "Single-arm row, taught in one loop", note: "the set-up solid; the rep seen from 40° above and turned a little toward the supporting arm, the working muscles through the trunk's skin; then the close rep (the owner's picks)",
-    setup: SETUP_CAM, rep: REP_CAMS.raised, repBody: "cut", inset: HAND_CAM },
+    setup: SETUP_CAM, rep: REP_CAMS.raised, repBody: "cut", inset: HAND_CAM, body: "model" },
 };
+// The model's body (stage 6, round three; the owner: "B, ease the chest"): MakeHuman's young man with its muscle slider at
+// the top, its region muscle shapes all the way and its chest at half (skin.mjs, "builtChest50"), a warm tan skin shaded
+// for its form, outlined at its silhouette, in navy gym shorts (gl.mjs, uSkinLook). Its deeper chest and shoulders hide
+// more of the supporting arm, so the rep is seen turned 17° toward it, not 10° (check.mjs, stage 6), and its bigger
+// floor-side thigh hid half the knee on the bench, so the set-up is seen turned 30°, not 25° (the knee 66-83% shown, the
+// arm, hand and foot as before; check.mjs, stage 5). A TEACH option with body "model" draws it; prepareTeach's `shape`,
+// `look`, `rep` and `setup` override it (today's grey body: shape "today", look null).
+export const SKIN_TONE = "#c49a7c", SHORTS_COLOUR = "#3e4a5e";
+export const MODEL_BODY = { shape: "builtChest50", look: { skin: SKIN_TONE, shorts: SHORTS_COLOUR }, rep: { ...REP_CAMS.raised, yaw: REP_CAMS.raised.yaw - 7 },
+  setup: { ...SETUP_CAM, yaw: SETUP_CAM.yaw - 5 } };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
@@ -57,10 +67,14 @@ export function contactsOf(ex, F) {
 
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
 // each of the two cameras, each fitted to the whole rep as stage 3 fits its figure
-// (`rep` swaps the rep's camera, for measuring the loop against another view)
-// (stage 6: `shape` picks the body's shape, skin.mjs; `look` its drawing, { skin: colour, shorts: colour or null })
-export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam = null, shape = "today", look = null }) {
-  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape }), O = repCam ? { ...TEACH[option], rep: repCam } : TEACH[option];
+// (`rep` swaps the rep's camera, for measuring the loop against another view; `setup` the set-up's)
+// (stage 6: `shape` picks the body's shape, skin.mjs; `look` its drawing, { skin: colour, shorts: colour or null }; both
+// default to the option's body, MODEL_BODY for "model")
+export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam, setup: setupCam, shape, look }) {
+  const M = TEACH[option].body === "model" ? MODEL_BODY : { shape: "today", look: null, rep: null, setup: null };
+  if (shape === undefined) shape = M.shape; if (look === undefined) look = M.look; if (repCam === undefined) repCam = M.rep; if (setupCam === undefined) setupCam = M.setup;
+  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape });
+  const O = { ...TEACH[option], ...(repCam ? { rep: repCam } : {}), ...(setupCam ? { setup: setupCam } : {}) };
   const framing = (spec) => {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
     let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor;
@@ -131,10 +145,11 @@ export function coveredBy(sc, C, u, W, H, parts) {
 }
 
 // How much of the cutaway's window shows at rep moment u with camera C, in px: the cells (1 px) where the nearest thing
-// drawn is skin the shader cuts (the field, interpolated across each triangle as the shader does, past 0.5), so the
-// working muscles show there. The arm, the weight or the bench in front counts as covering it. The skin's 1.5 cm lead in
-// the cutaway is left out (it only matters where two surfaces are that close).
-export function windowShown(sc, C, u, W, H) {
+// drawn is skin the shader cuts (the field, interpolated across each triangle as the shader does, past 0.5, and on
+// stage 6's bodies a working muscle behind it), so the working muscles show there. The arm, the weight or the bench in
+// front counts as covering it. The skin's 1.5 cm lead in the cutaway is left out (it only matters where two surfaces are
+// that close). grid: the cells too, { px, win } (1 = window).
+export function windowShown(sc, C, u, W, H, { mask = !!sc.bodyLook, grid = false } = {}) {
   const fr = cutFrame(sc)(u), vb = fr.body.vb, I = fr.body.ib, n = vb.length / 10;
   const front = new Float32Array(W * H).fill(-Infinity), win = new Uint8Array(W * H);
   const tri = (A, B, Cc, fa, fb, fc) => {
@@ -152,8 +167,23 @@ export function windowShown(sc, C, u, W, H) {
   for (let t = 0; t < I.length; t += 3) tri(Q[I[t]], Q[I[t + 1]], Q[I[t + 2]], vb[10 * I[t] + 6], vb[10 * I[t + 1] + 6], vb[10 * I[t + 2] + 6]);
   const mm = sc.frame(u).muscles, P = (a) => C.to([mm.vb[10 * a], mm.vb[10 * a + 1], mm.vb[10 * a + 2]]);
   for (const m of mm.list) if (m.role === "prop") for (let t = m.first / 4, e = t + m.count; t < e; t += 3) tri(P(mm.ib[t]), P(mm.ib[t + 1]), P(mm.ib[t + 2]), null);
+  // stage 6's bodies (gl.mjs, CUT_MASK): the skin opens only where a working muscle covers the pixel on screen. mask:
+  // true on another body counts the muscle its window shows, for a like-for-like comparison
+  if (mask) {
+    const cover = new Uint8Array(W * H), fill = (A, B, Cc) => {
+      const d = (B[1] - Cc[1]) * (A[0] - Cc[0]) + (Cc[0] - B[0]) * (A[1] - Cc[1]); if (!d) return;
+      const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], Cc[0]))), x1 = Math.min(W - 1, Math.ceil(Math.max(A[0], B[0], Cc[0])));
+      const y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], Cc[1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(A[1], B[1], Cc[1])));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const px = x + 0.5, py = y + 0.5, l1 = ((B[1] - Cc[1]) * (px - Cc[0]) + (Cc[0] - B[0]) * (py - Cc[1])) / d, l2 = ((Cc[1] - A[1]) * (px - Cc[0]) + (A[0] - Cc[0]) * (py - Cc[1])) / d;
+        if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1) cover[y * W + x] = 1;
+      }
+    };
+    for (const m of mm.list) if (m.role !== "prop" && m.role !== "help" && m.role !== "bone") for (let t = m.first / 4, e = t + m.count; t < e; t += 3) fill(P(mm.ib[t]), P(mm.ib[t + 1]), P(mm.ib[t + 2]));
+    for (let k = 0; k < win.length; k++) win[k] &= cover[k];
+  }
   let px = 0; for (let k = 0; k < win.length; k++) px += win[k];
-  return px;
+  return grid ? { px, win } : px;
 }
 
 // two framings at g (0 a, 1 b), with the point they hold

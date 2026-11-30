@@ -51,14 +51,16 @@ ETHNIC = {f"{e}-male-young": 1 / 3 for e in ("caucasian", "asian", "african")}
 REGIONS = ["torso-muscle-pectoral-incr", "torso-muscle-dorsi-incr"] + [f"{s}-{r}-muscle-incr" for s in "lr" for r in ("upperarm-shoulder", "upperarm", "lowerarm", "upperleg", "lowerleg")]
 def region(level, vshape, stomach, neck):
     return {**{t: level for t in REGIONS}, "torso-vshape-incr": vshape, "stomach-tone-incr": stomach, "neck-scale-horiz-incr": neck}
-# A, "regular": the muscle slider halfway from round one's man to the top (0.75 of the whole muscle shape), the region
-# shapes at half. B, "built": the muscle slider at the top, the region shapes all the way. The V-shape stays at 0.3 on
-# both and the buttocks shape is left out: at 0.6 the V-shape put the right shoulder blade's joint centre outside the skin
-# in the row, and the buttocks shape squashed a groin edge to 0.02x in the squat (check.mjs); A at the athletic man's
-# 0.5 stretched one armpit edge 10.6x in the row, 0.75 keeps it at 7.6x
-SHAPES = {"athletic": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 0.5},
-          "regular": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 0.75, **region(0.5, 0.3, 0.5, 0.2)},
-          "built": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(1.0, 0.3, 1.0, 0.4)}}
+# Round two built A, "regular" (the muscle slider halfway from round one's man to the top, 0.75 of the whole muscle shape,
+# the region shapes at half) and B, "built" (the slider at the top, the region shapes all the way), beside round one's
+# "athletic" man (0.5, no region shapes). The V-shape stays at 0.3 and the buttocks shape is left out: at 0.6 the V-shape
+# put the right shoulder blade's joint centre outside the skin in the row, and the buttocks shape squashed a groin edge to
+# 0.02x in the squat (check.mjs); A at 0.5 stretched one armpit edge 10.6x in the row, 0.75 kept it at 7.6x.
+# Round three: the owner picked B with the chest eased ("B, ease the chest", 2026-12-01), so only B is built, with its
+# pectoral shape at three-quarters and at half beside it; round one's man and A are no longer built (their levels above).
+def built(pectoral=1.0):
+    return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(1.0, 0.3, 1.0, 0.4), "torso-muscle-pectoral-incr": pectoral}
+SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5)}
 def shaped(mix):
     out = [list(p) for p in V]
     for name, w in mix.items():
