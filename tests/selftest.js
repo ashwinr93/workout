@@ -335,6 +335,22 @@
     return { name: "Wording", steps: 0, lines: 0, fails };
   }
 
+  /* ---------- the demo stamp (design/follow-along.md, section 7): a demo someone compared with its text
+     (tests/e2e/demo-text.mjs) keeps that text and trim until someone compares it again. Demos not yet
+     compared are counted, not failed. */
+  async function demoStampCheck() {
+    const fails = [], stamps = await fetch("tests/demo-stamps.json", { cache: "no-store" }).then((r) => r.json());
+    const demos = Object.keys(EX).flatMap((key) => EX[key].videos.map((v, vi) => ({ key, vi, at: `${key}/${v.id}` })));
+    let compared = 0;
+    for (const { key, vi, at } of demos) {
+      if (!stamps[at]) continue;
+      if (stamps[at].stamp === demoStamp(key, vi)) compared++;
+      else fails.push(`${key}${vi ? ` (demo ${vi + 1})` : ""}: its text or trim changed since it was compared with the demo on ${stamps[at].compared}; compare again: node tests/e2e/demo-text.mjs ${key}, then --stamp`);
+    }
+    for (const at of Object.keys(stamps)) if (!demos.some((d) => d.at === at)) fails.push(`tests/demo-stamps.json has ${at}, which is no longer a demo`);
+    return { name: `Demo stamps: ${compared} of ${demos.length} demos compared with their text, ${demos.length - compared - fails.length} not yet`, steps: 0, lines: 0, fails };
+  }
+
   /* ---------- the muscle map: every exercise names its muscles, and both figures have every muscle */
   async function muscleCheck() {
     const fails = [], figures = {};
@@ -800,6 +816,7 @@
     const safely = async (name, f) => { SELFTEST.at = name; try { return await f(); } catch (e) { return { name, steps: 0, lines: 0, fails: ["test crashed: " + e.message] }; } };
     await Figure.load();                                        // badges and figures are part of the layout
     results.push(wordingCheck());
+    results.push(await safely("Demo stamps", demoStampCheck));
     results.push(await safely("Muscle map", muscleCheck));
     results.push(await safely("Exercise details", async () => detailsCheck()));
     results.push(await safely("Exercises tab", exercisesCheck));
@@ -847,6 +864,6 @@
     return SELFTEST.report;
   }
 
-  window.SELFTEST = { run, layoutCheck, wordingCheck, planCheck, detailsCheck, done: false, report: "", timers };
+  window.SELFTEST = { run, layoutCheck, wordingCheck, demoStampCheck, planCheck, detailsCheck, done: false, report: "", timers };
   if (QUERY.get("selftest") !== "manual") rawTimeout(() => run(), 300);
 })();

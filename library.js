@@ -627,11 +627,12 @@ const EX = {
     why: "Stretches the glutes and the deep hip rotators.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
-      "From all fours, bring one knee forward to just behind your hand, the shin angled across with the heel near the other hip",
+      "Sit with one leg folded in front of you, the knee bent and the shin angled across your body",
       "Slide the other leg straight back, the top of the foot on the floor",
     ],
     move: [
       ["Sink your hips toward the floor, keeping them level", "level hips spare the base of your spine a twist"],
+      "Stay tall, or walk your hands forward and fold over your front leg",
       "Breathe slowly and let your hip relax a little more with each breath out",
     ],
     feel: [
@@ -1274,6 +1275,16 @@ function describe(key, vi = 0) {
 }
 // A line's two halves: what to do (or the mistake), and the reason (or the fix)
 const lineParts = (l) => (Array.isArray(l) ? l : [l, ""]);
+
+// A demo's stamp: a hash of everything we say about what it shows (name, kit, the description, Focus,
+// safety line) and which part of it plays (id, start, end). tests/e2e/demo-text.mjs puts a demo's frames
+// beside its text and records the stamp once someone has compared them (tests/demo-stamps.json);
+// the self-test fails when a stamped demo's text or trim changes without a new stamp.
+function demoStamp(key, vi = 0) {
+  const v = EX[key].videos[vi], vr = variant(key, vi), d = describe(key, vi);
+  return clipId(JSON.stringify([v.id, v.start ?? 0, v.end ?? null, vr.name, kitText(key, vi), vr.kitNote ?? null,
+    d.setup, d.move, d.rep, d.feel, d.watch, d.focus, d.stop]));
+}
 
 // Movement patterns, so a week can be balanced (names as the AI prompt shows them)
 const TYPES = {
