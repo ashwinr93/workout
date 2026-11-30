@@ -81,7 +81,7 @@ async function runBrowser(name, launcher, opts) {
     const yt = page.frames().find((f) => /youtube/.test(f.url()));
     const captions = async () => yt ? yt.locator(".ytp-caption-segment").count() : -1;
     const shown = await captions();
-    await page.evaluate(() => { Sound.set("video"); Sound.set("coach"); });   // muted again, as on every rest: YouTube turns them on
+    await page.evaluate(() => { Sound.set("video"); Sound.set("coach"); });   // muted again (Coach mode): YouTube turns them on when muted
     await sleep(5000);
     const afterMute = await captions();
     await page.evaluate(() => { Video._hide = Video.hideCaptions; Video.hideCaptions = () => {}; Video.yt.loadModule("captions"); });  // control: the check sees them when on
@@ -114,7 +114,7 @@ async function runBrowser(name, launcher, opts) {
     !p.muted && p.state === 1 ? pass("tap Video: video plays with sound") : fail(`tap Video: muted=${p.muted} state=${p.state} hint=${p.hint}`);
     const saidBefore = (await diag(page)).filter((l) => l.includes("said:")).length;
 
-    // advance with Done / Skip rest until another exercise whose demo has a voice
+    // advance with I'm ready / All sets done until another exercise whose demo has a voice
     const firstKey = await page.evaluate(() => Workout.step().key);
     let passedSilent = false;
     for (let i = 0; i < 30; i++) {
@@ -129,7 +129,7 @@ async function runBrowser(name, launcher, opts) {
         p.muted && spoke ? pass("silent demo in Video mode: coach fills in") : fail(`silent demo in Video mode: muted=${p.muted} mode=${p.mode}`);
       }
       if (k && k !== firstKey && talks) break;
-      await page.click(await page.$("#c-done") ? "#c-done" : "#c-skip");
+      await page.click("#c-done");
       await sleep(400);
     }
     await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);

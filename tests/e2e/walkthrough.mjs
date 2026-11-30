@@ -1,11 +1,13 @@
 // A first-time user's walk through the main flow, for a person to look at before a release: the
-// week → today's day → Start → Skip warm-up → Done and Skip rest through several sets → leave. It
+// week → today's day → Start → Skip warm-up → Up next / I'm ready → All sets done, exercise by
+// exercise, into the cool-down's first stretch hold → Skip › (change sides) → ✕ → leave. It
 // runs in a real browser with the real YouTube player, with sound OFF (the screen alone has to say
 // where you are), in portrait and landscape. For each screen it saves a screenshot and a line on
 // what the screen says, then a contact sheet of them all.
-//   cd tests/e2e && node walkthrough.mjs [--out <dir>] [--steps 8]
+//   cd tests/e2e && node walkthrough.mjs [--out <dir>] [--steps 24]
 // Then read <out>/walkthrough.txt and look at <out>/sheet-*.png as someone who has never seen the app:
-// can you always tell what to do, which exercise and which set you're on, and whether you're resting?
+// can you always tell what to do, which exercise you're on and how much of it, and whether you're
+// getting ready, working, holding or changing sides?
 import { chromium } from "playwright";
 import http from "node:http";
 import fs from "node:fs";
@@ -14,7 +16,7 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
 const OUT = path.resolve(arg("out", path.join(ROOT, "tests/e2e/walkthrough")));
-const STEPS = +arg("steps", 8);
+const STEPS = +arg("steps", 24);                 // most taps before giving up on reaching a stretch
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".m4a": "audio/mp4",
   ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
@@ -28,13 +30,17 @@ const BASE = `http://localhost:${server.address().port}/index.html`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
-// what the screen says, in words: the top line, the name, the set, the rest heading, the video cover
+// what the screen says, in words: the top line, the name, how much, the line showing, the buttons,
+// and whether the demo in view is this exercise's
 const says = (page) => page.evaluate(() => {
   const t = (sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() || "";
   if (!$("player").hidden) {
-    const cover = $("rest-cover").hidden ? "demo showing" : `demo covered: "${t("#rest-cover-label")} ${t("#rest-cover-name")}"`;
-    if (document.querySelector(".context.rest")) return `REST ${t("#rest-num")}s · "${t("#rest-heading")}" ${t(".upnext h3")} ${t(".upnext .muted")} · ${cover}`;
-    return `${t(".context")} · ${t(".name")} · ${t(".target, .clock")} · set: "${t("#set-tracker") || "(one set)"}" · buttons: ${[...document.querySelectorAll(".controls button")].map((b) => b.innerText.trim()).join(" | ")} · ${cover}`;
+    const st = Workout.step(), demo = Video.key === st?.key ? "its demo playing" : `✗ demo of ${Video.key}`;
+    const buttons = `buttons: ${[...document.querySelectorAll(".controls button")].map((b) => b.innerText.trim()).join(" | ")}`;
+    const line = (t(".tabs [aria-selected=true]") || "line") + `: "${t(".cues li.on")}"`;
+    if (document.querySelector(".context.next")) return `UP NEXT "${t(".context .what")}" ${t(".context .starts")} · ${t(".name")} · ${t(".target")} · ${t(".need") || "no kit"} · ${line} · ${buttons} · ${demo}`;
+    const amount = $("hold") ? `${t("#clock")} ${t("#hold-state")} (${t("#hold-sub")})` : t(".target");
+    return `"${t(".context")}" · ${t(".name")} · ${amount} · Focus: ${t(".focus p")} · ${line} · ${buttons} · ${demo}`;
   }
   const screen = ["home", "plans", "day", "create", "plan-view", "exercises"].find((id) => !$(id).hidden);
   return `${screen} screen: ${t(`#${screen} h1`)}`;
@@ -65,10 +71,17 @@ for (const [name, viewport] of [["portrait", { width: 393, height: 852 }], ["lan
   await page.evaluate(() => { Sound.set("off"); });      // sound off: the screen alone must say where you are
   await shot("Start workout (sound off)");
   if (await page.$("#c-skipwarm")) { await page.tap("#c-skipwarm"); await shot("Skip warm-up"); }
+  // I'm ready / All sets done, exercise by exercise, until the cool-down's first stretch is being held
   for (let i = 0; i < STEPS; i++) {
-    const rest = await page.$("#c-skip");
-    await page.tap(rest ? "#c-skip" : "#c-done");
-    await shot(rest ? "Skip rest" : "Done");
+    const label = await page.$eval("#c-done", (b) => b.innerText.trim());
+    await page.tap("#c-done");
+    const at = await page.evaluate(() => ({ hold: Workout.timer.phase === "hold", cool: Workout.step()?.section === "cool", side: Workout.part()?.side }));
+    await shot(label);
+    if (at.hold && at.cool) {
+      if (at.side) { await page.tap("#c-done"); await shot("Skip › (to the second side)"); }
+      break;
+    }
+    if (i === STEPS - 1) log.push(`${name}: ✗ never reached a stretch in the cool-down`);
   }
   await page.tap("#exit-btn");
   await shot("tap ✕");
