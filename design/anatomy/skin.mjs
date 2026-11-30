@@ -1,0 +1,217 @@
+// Stage 3's body surface: MakeHuman's base mesh (body.mjs, reduced by tools/from-makehuman.py; CC0), fitted to our
+// skeleton and posed by it.
+//
+// The fit. body.mjs holds MakeHuman's rest pose (arms out in an A, legs a little apart) in our axes and cm, with each
+// vertex's four strongest influences: one of our segments each (the tool gathers MakeHuman's 139 weighted bones into
+// them). Each influence i gets an affine map A_i from MakeHuman's rest pose to our neutral pose (the anatomical
+// position, skeleton.mjs), in that segment's own neutral coordinates:
+//   - the whole mesh first scaled so its height is our stature (vertex to floor) and stood on our floor, with its hip
+//     joints over ours: the trunk, neck, head, collarbones and shoulder blades keep that and nothing more
+//   - a limb segment then turns about its upper joint and stretches along its length, so that MakeHuman's joints land on
+//     ours: the upper arm from MakeHuman's shoulder to our shoulder centre, its elbow to ours, the elbow's hinge kept as
+//     the hinge; the forearm to our wrist; the hand to our middle fingertip (scaled evenly, so the fingers stay in
+//     proportion; MakeHuman's finger joints are the centres of rings where each finger leaves the palm, so its
+//     knuckles can't be matched to ours), its thumb side to the thumb's side of the anatomical position; the thigh about its own top (the
+//     thigh's flesh centre, which is not the hip joint centre) to our knee; the foot's sole, heel to toe, onto ours; the
+//     shank from our knee to wherever the foot put MakeHuman's ankle, so the ankle stays in one piece
+// Posed: world(v) = sum_i w_i M_i(F) A_i v, with M_i the segment's neutral-to-world matrix (gl.mjs modelOfF). The
+// forearm's twist (engine.mjs turns the whole forearm by its pronation) is shared out instead: none at the elbow, half
+// at mid-forearm, all of it at the wrist, as the radius turns about the ulna.
+// What linear blending does badly, at the shoulders and hips most: muscle-visuals.md, stage 3.
+import { BODY_MESH } from "./body.mjs";
+import { JOINT, LANDMARK, FLOOR, SIDES, RIBCAGE, BODY } from "./skeleton.mjs";
+import { modelOfF } from "./gl.mjs";
+
+// ---------------------------------------------------------------- the mesh
+const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const B = BODY_MESH, N = B.vertices;
+const REST = (() => { const q = new Uint16Array(bytes(B.pos).buffer), out = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) out[i] = B.lo[i % 3] + q[i] * B.step[i % 3]; return out; })();
+export const BODY_INDEX = Uint32Array.from(new Uint16Array(bytes(B.idx).buffer));
+const INF = bytes(B.inf), WT = bytes(B.wt);
+export const BODY_SIZE = { vertices: N, triangles: B.triangles };
+
+// ---------------------------------------------------------------- small linear algebra: an affine map is [3x3 row-major, shift]
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => mul(a, 1 / len(a));
+const flip = (p) => [p[0], p[1], -p[2]];
+const apply = (A, p) => [0, 1, 2].map((r) => A.L[3 * r] * p[0] + A.L[3 * r + 1] * p[1] + A.L[3 * r + 2] * p[2] + A.t[r]);
+const compose = (A, Bm) => {                // A after B
+  const L = new Array(9).fill(0);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) L[3 * r + c] += A.L[3 * r + k] * Bm.L[3 * k + c];
+  return { L, t: apply(A, Bm.t) };
+};
+const linear = (A, v) => [0, 1, 2].map((r) => A.L[3 * r] * v[0] + A.L[3 * r + 1] * v[1] + A.L[3 * r + 2] * v[2]);
+// an orthonormal frame from an axis and a second direction (made square to it): columns axis, second, third
+const frame = (a, ref) => { const x = unit(a), y = unit(sub(ref, mul(x, dot(ref, x)))); return [x, y, cross(x, y)]; };
+// the map taking segment (P0 -> D0, ref0) onto (P1 -> D1, ref1): turn, stretch along the axis by |D1 - P1| / |D0 - P0|,
+// and across it by `across` (null: the same as along)
+function segMap(P0, D0, ref0, P1, D1, ref1, across = 1) {
+  const f0 = frame(sub(D0, P0), ref0), f1 = frame(sub(D1, P1), ref1), k = len(sub(D1, P1)) / len(sub(D0, P0)), s = [k, across ?? k, across ?? k];
+  const L = new Array(9).fill(0);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) for (let j = 0; j < 3; j++) L[3 * r + c] += f1[j][r] * s[j] * f0[j][c];
+  const A = { L, t: [0, 0, 0] }; A.t = sub(P1, linear(A, P0)); return A;
+}
+const turnAbout = (pivot, axis, deg) => {   // a turn of deg about the line through pivot along axis (Rodrigues)
+  const [x, y, z] = unit(axis), a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), C = 1 - c;
+  const L = [c + x * x * C, x * y * C - z * s, x * z * C + y * s, y * x * C + z * s, c + y * y * C, y * z * C - x * s, z * x * C - y * s, z * y * C + x * s, c + z * z * C];
+  const A = { L, t: [0, 0, 0] }; A.t = sub(pivot, linear(A, pivot)); return A;
+};
+
+// ---------------------------------------------------------------- the fit
+const bone = (name, end = 0) => B.bones[name][end];
+let lo = 1e9, hi = -1e9; for (let v = 0; v < N; v++) { lo = Math.min(lo, REST[3 * v + 1]); hi = Math.max(hi, REST[3 * v + 1]); }
+const STATURE = LANDMARK.vertex[2] - FLOOR, SCALE = STATURE / (hi - lo);
+const HIPS = mul(add(bone("upperleg01.L"), bone("upperleg01.R")), 0.5);
+// MakeHuman's hip joints are the centres of its thighs' top rings, well in front of a hip's joint centre: with them over
+// ours, the sacrum and the spine stand out of the back. So the body is moved back by DEPTH_SHIFT cm, the shift that leaves
+// the fewest points of our bones outside it in the neutral pose (check.mjs scans it again and fails if another is better).
+// Our chest is deeper, front to back, than MakeHuman's: so the chest, neck and shoulder girdle are also deepened by
+// CHEST_DEPTH about the ribcage's centre. Both numbers are the pair that leaves the fewest bone points outside.
+export const DEPTH_SHIFT = -5.5, CHEST_DEPTH = 1.15;
+const ours = (seg, side) => (side === "L" ? flip(JOINT[seg]) : JOINT[seg]);
+const oursLm = (name, side) => (side === "L" ? flip(LANDMARK[name].slice(1)) : LANDMARK[name].slice(1));
+const dominant = (v) => B.influences[INF[4 * v]];
+
+export function fitInfluences(dx = DEPTH_SHIFT, sx = CHEST_DEPTH) {
+  const G = { L: [SCALE, 0, 0, 0, SCALE, 0, 0, 0, SCALE], t: [-SCALE * HIPS[0] + dx, FLOOR - SCALE * lo, -SCALE * HIPS[2]] };
+  const g = (p) => apply(G, p), c = RIBCAGE.c[0], chest = compose({ L: [sx, 0, 0, 0, 1, 0, 0, 0, 1], t: [c - sx * c, 0, 0] }, G);
+  const FIT = {}, REPORT = { stature: STATURE, scale: SCALE, joints: {} };
+  for (const n of ["pelvis", "lumbar", "head"]) FIT[n] = G;
+  for (const n of ["thorax", "neck"]) FIT[n] = chest;
+  for (const side of SIDES) {
+    const m = (b, end) => g(bone(b + "." + side, end)), s = side === "R" ? 1 : -1;
+    FIT["clavicle" + side] = chest; FIT["scapula" + side] = chest;
+    // the arm
+    const sh = m("upperarm01"), el = m("lowerarm01"), wr = m("wrist"), tip = m("finger3-3", 1), ix = m("finger2-1"), lt = m("finger5-1");
+    const hinge = cross(sub(el, sh), sub(wr, el)), hinge1 = [0, 0, 1];            // ours: flexion swings the forearm to +X
+    const hum = segMap(sh, el, hinge, ours("humerus", side), ours("forearm", side), hinge1);
+    const fa = segMap(el, wr, hinge, ours("forearm", side), ours("hand", side), hinge1);
+    const tip1 = [JOINT.hand[0], JOINT.hand[1] - BODY.handToTip, s * JOINT.hand[2]];
+    const hand = segMap(wr, tip, sub(ix, lt), ours("hand", side), tip1, [0, 0, s], null);
+    // the forearm's twist between its two ends, about our forearm's axis, shared out: half at mid-forearm
+    const axis = sub(ours("hand", side), ours("forearm", side)), across = (v) => unit(sub(v, mul(unit(axis), dot(v, unit(axis)))));
+    const r0 = sub(sub(ix, lt), mul(unit(sub(wr, el)), dot(sub(ix, lt), unit(sub(wr, el)))));
+    const vf = across(linear(fa, r0)), vh = across(linear(hand, r0)), twist = Math.atan2(dot(cross(vf, vh), unit(axis)), dot(vf, vh)) * 180 / Math.PI;
+    FIT["humerus" + side] = compose(hum, G); FIT["forearm" + side] = compose(fa, G);
+    FIT["forearm2" + side] = compose(compose(turnAbout(ours("forearm", side), axis, twist / 2), fa), G);
+    FIT["hand" + side] = compose(hand, G);
+    for (const f of B.influences) if (/^f\d\d[LR]$/.test(f) && f.endsWith(side)) FIT[f] = FIT["hand" + side];
+    // the leg: the foot's sole first, then the thigh about its own top, then the shank between them
+    let heel = null, toe = null;
+    for (let v = 0; v < N; v++) if (dominant(v) === "foot" + side) { const p = g(REST.subarray(3 * v, 3 * v + 3)); if (!heel || p[0] < heel[0]) heel = p; if (!toe || p[0] > toe[0]) toe = p; }
+    heel = [heel[0], FLOOR, heel[2]]; toe = [toe[0], FLOOR, toe[2]];
+    const foot = segMap(heel, toe, [0, 1, 0], [...oursLm("heel", side)], [...oursLm("toe", side)], [0, 1, 0]);
+    const hip = m("upperleg01"), knee = m("lowerleg01"), ankle = m("foot");
+    const fem = segMap(hip, knee, [1, 0, 0], hip, ours("tibia", side), [1, 0, 0]);
+    const tib = segMap(knee, ankle, [1, 0, 0], ours("tibia", side), apply(foot, ankle), [1, 0, 0]);
+    FIT["femur" + side] = compose(fem, G); FIT["tibia" + side] = compose(tib, G); FIT["foot" + side] = compose(foot, G);
+    if (side === "R") Object.assign(REPORT.joints, {
+      shoulder: [sh, ours("humerus", side)], elbow: [el, ours("forearm", side)], wrist: [wr, ours("hand", side)], fingertip: [tip, tip1],
+      hip: [hip, ours("femur", side)], knee: [knee, ours("tibia", side)], ankle: [ankle, ours("foot", side)], footAnkle: [apply(foot, ankle), ours("foot", side)],
+      heelToe: [len(sub(toe, heel)), len(sub(oursLm("toe", side), oursLm("heel", side)))], twist,
+    });
+  }
+  // each influence: its segment, side, and the map into that segment's own neutral coordinates (the left side's are the
+  // right's mirrored, as everywhere in skeleton.mjs)
+  const influences = B.influences.map((n) => {
+    const side = /[LR]$/.test(n) && n !== "pelvis" ? n.slice(-1) : "R", A = FIT[n];
+    if (!A) throw new Error("body.mjs: no fit for influence " + n);
+    const local = side === "L" ? { L: A.L.map((v, i) => (i >= 6 ? -v : v)), t: flip(A.t) } : A;
+    return { name: n, seg: SEG_OF(n), side, A: local, twist: n.startsWith("forearm2") ? 0.5 : n.startsWith("forearm") ? 0 : null };
+  });
+  return { influences, report: REPORT };
+}
+const SEG_OF = (n) => (/^f\d\d/.test(n) ? "hand" : n.replace(/[LR]$/, "").replace("forearm2", "forearm"));
+const FITTED = fitInfluences();
+export const INFLUENCES = FITTED.influences, FIT_REPORT = FITTED.report;
+
+// ---------------------------------------------------------------- posing
+// The world positions of the body's vertices in frame F (engine.mjs solve) for pose `pose`: Float32Array, 3 per vertex
+const m4a = (M, A) => {                    // column-major mat4 times an affine map -> [3x3 row-major, shift]
+  const L = new Array(9);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) L[3 * r + c] = M[r] * A.L[c] + M[4 + r] * A.L[3 + c] + M[8 + r] * A.L[6 + c];
+  return { L, t: [0, 1, 2].map((r) => M[r] * A.t[0] + M[4 + r] * A.t[1] + M[8 + r] * A.t[2] + M[12 + r]) };
+};
+export function poseBody(F, pose, out = new Float32Array(N * 3), influences = INFLUENCES) {
+  const mats = influences.map((inf) => {
+    const M = modelOfF(F, inf.seg, inf.side);
+    if (inf.twist === null) return m4a(M, inf.A);
+    // engine.mjs turns the forearm by its pronation about its own long axis: take back all of it at the elbow, half mid-way
+    const pron = ((pose[inf.side] || {}).pron || 0) * (1 - inf.twist), j = JOINT.forearm;       // sign checked against the elbow's hinge
+    return m4a(M, compose(turnAbout(j, sub(JOINT.hand, j), pron), inf.A));
+  });
+  for (let v = 0; v < N; v++) {
+    const x = REST[3 * v], y = REST[3 * v + 1], z = REST[3 * v + 2]; let px = 0, py = 0, pz = 0;
+    for (let k = 0; k < 4; k++) {
+      const w = WT[4 * v + k]; if (!w) continue;
+      const A = mats[INF[4 * v + k]], f = w / 255, L = A.L;
+      px += f * (L[0] * x + L[1] * y + L[2] * z + A.t[0]); py += f * (L[3] * x + L[4] * y + L[5] * z + A.t[1]); pz += f * (L[6] * x + L[7] * y + L[8] * z + A.t[2]);
+    }
+    out[3 * v] = px; out[3 * v + 1] = py; out[3 * v + 2] = pz;
+  }
+  return out;
+}
+// Smooth normals of posed positions (area-weighted, summed at each corner)
+export function bodyNormals(P, out = new Float32Array(N * 3)) {
+  out.fill(0); const I = BODY_INDEX;
+  for (let t = 0; t < I.length; t += 3) {
+    const i = I[t] * 3, j = I[t + 1] * 3, k = I[t + 2] * 3;
+    const ux = P[j] - P[i], uy = P[j + 1] - P[i + 1], uz = P[j + 2] - P[i + 2], wx = P[k] - P[i], wy = P[k + 1] - P[i + 1], wz = P[k + 2] - P[i + 2];
+    const cx = uy * wz - uz * wy, cy = uz * wx - ux * wz, cz = ux * wy - uy * wx;
+    for (const v of [i, j, k]) { out[v] += cx; out[v + 1] += cy; out[v + 2] += cz; }
+  }
+  for (let v = 0; v < out.length; v += 3) { const l = Math.hypot(out[v], out[v + 1], out[v + 2]) || 1; out[v] /= l; out[v + 1] /= l; out[v + 2] /= l; }
+  return out;
+}
+// Whether point p is inside the closed surface P: the generalised winding number (the solid angle the surface
+// subtends at p, over 4 pi; Van Oosterom & Strackee 1983 for each triangle's), 1 inside and 0 outside
+export function windingNumber(P, p) {
+  const I = BODY_INDEX; let total = 0;
+  for (let t = 0; t < I.length; t += 3) {
+    const a = [P[I[t] * 3] - p[0], P[I[t] * 3 + 1] - p[1], P[I[t] * 3 + 2] - p[2]], b = [P[I[t + 1] * 3] - p[0], P[I[t + 1] * 3 + 1] - p[1], P[I[t + 1] * 3 + 2] - p[2]], c = [P[I[t + 2] * 3] - p[0], P[I[t + 2] * 3 + 1] - p[1], P[I[t + 2] * 3 + 2] - p[2]];
+    const la = len(a), lb = len(b), lc = len(c);
+    total += 2 * Math.atan2(dot(a, cross(b, c)), la * lb * lc + dot(a, b) * lc + dot(b, c) * la + dot(c, a) * lb);
+  }
+  return total / (4 * Math.PI);
+}
+
+// ---------------------------------------------------------------- a hand closed round a handle
+// No joint angles are assumed: each finger (index to little; the thumb stays as it is) is wrapped round the handle one
+// bone at a time, from the knuckle out. Each bone turns about its own joint, round the handle's axis, until the next
+// joint touches the handle's surface plus the finger's own half-thickness, measured from the mesh. If it never touches,
+// the bone turns to where it comes closest. handles: { R | L: { c, dir, r } } in that side's hand coordinates.
+export function gripInfluences(handles, influences = INFLUENCES) {
+  const out = influences.slice(), at = (A, p) => apply(A, p);
+  for (const side of SIDES) {
+    const h = handles[side]; if (!h) continue;
+    const hand = influences.find((i) => i.name === "hand" + side).A, axis = unit(h.dir[2] < 0 ? mul(h.dir, -1) : h.dir);
+    const toAxis = (p) => { const d = sub(p, h.c); return len(sub(d, mul(axis, dot(d, axis)))); };
+    for (let f = 2; f <= 5; f++) {
+      const name = (k) => `finger${f}-${k}.${side}`;
+      let pts = [1, 2, 3].map((k) => at(hand, bone(name(k)))).concat([at(hand, bone(name(3), 1))]);
+      // the finger's half-thickness: how far its first bone's vertices lie from the line of that bone, on average
+      const gi = B.influences.indexOf(`f${f}1${side}`); let sum = 0, cnt = 0;
+      for (let v = 0; v < N; v++) if (INF[4 * v] === gi) {
+        const p = at(hand, REST.subarray(3 * v, 3 * v + 3)), d = sub(p, pts[0]), a = unit(sub(pts[1], pts[0]));
+        sum += len(sub(d, mul(a, dot(d, a)))); cnt++;
+      }
+      const reach = h.r + (cnt ? sum / cnt : 0.8);
+      let turn = { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
+      for (let k = 0; k < 3; k++) {
+        let best = 0, bestD = Infinity;
+        for (let deg = 0; deg <= 150; deg++) {
+          const d = toAxis(apply(turnAbout(pts[k], axis, deg), pts[k + 1]));
+          if (d < bestD) { bestD = d; best = deg; }
+          if (d <= reach) { best = deg; break; }
+        }
+        const R = turnAbout(pts[k], axis, best); turn = compose(R, turn);
+        pts = pts.map((p, i) => (i > k ? apply(R, p) : p));
+        const n = out.findIndex((i) => i.name === `f${f}${k + 1}${side}`);
+        out[n] = { ...out[n], A: compose(turn, hand), grip: best };
+      }
+    }
+  }
+  return out;
+}
