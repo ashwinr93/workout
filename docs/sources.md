@@ -10,8 +10,31 @@ PubMed, PMC, Springer, SAGE, Physiopedia or NSCA refused automated access, the a
 full text came through NCBI E-utilities or Europe PMC. No textbook was read (McGill's *Low Back
 Disorders*, the NSCA manual). Numbers in brackets are PubMed ids.
 
-The Focus (`key`) and the safety line (`stop`) are unchanged from before; they came from the
-owner's PDF and the demos.
+The Focus (`key`) and the safety line (`stop`) came from the owner's PDF and the demos, and are
+unchanged unless an exercise's section says otherwise ("Safety line changed").
+
+## General principles: breathing and tempo for resistance exercise
+
+Read 2026-11-30 (session C, second batch), for any lift's text; batch 1's lines are unchanged.
+
+- **Breathing.** Better Health Channel (Victoria State Government, with Sports Medicine Australia),
+  "Resistance training: preventing injury", for beginners: "Don't hold your breath. Breathe normally
+  while lifting by exhaling during the exertion or harder phase and inhaling during the easier or
+  relaxation phase." The National Institute on Aging (NIH, reviewed 14 Jan 2025) says the same for
+  older adults: "breathe out during the effort and breathe in as you relax." The reason is not
+  holding the breath: Linsenbardt et al. 1992 [1623367] found breath-holding gave the highest blood
+  pressure, and breathing in or out on the lift made no difference; Narloch & Brandstater 1995
+  [7741618]: 311/284 holding the breath against 198/175 breathing out, at a maximal leg press. So a
+  line may say "breathe out as you [harder phase]" as the convention, and "don't hold your breath"
+  is the part with a reason. Neither ACSM position stand (2009, 2026) mentions breathing.
+- **Tempo.** ACSM 2009 [19204579] (full text), evidence category A: "For untrained individuals, it
+  is recommended that slow and moderate velocities be used"; moderate is 1–2 s up and 1–2 s down.
+  ACSM 2026 [41843416] found tempo changed neither strength nor size, so a reason to move slowly is
+  control, not results: Better Health, "Control the weights at all times. Don't throw them up and
+  down or use momentum to 'swing' the weights". No general source says the lowering should be slower
+  than the lifting.
+- Couldn't read: the AHA 2007 statement's full text [17638929] (403); its abstract says nothing on
+  either.
 
 ## `sarow`: Single-Arm Row
 
@@ -421,3 +444,140 @@ step" is gone (flagged). Trim (the stamp comparison): the main demo now ends at 
 logo card fades in at about 44.7 s. Unanswered for want of a source: why turn toward the front leg;
 when to breathe; a tempo in seconds; the back knee hitting the floor; twisting from the hips
 instead of the trunk. Couldn't read: NSCA's thoracic mobility PDF, Goulette's full text.
+
+## `crossbody`: Cross-Body Shoulder Stretch
+
+Read 2026-11-30 (session C, second batch).
+
+Sources:
+- **ColumbiaDoctors** health library, "Shoulder stretch (posterior)" (Healthwise, 1 May 2026); **UMass Memorial**, "Exercises for Shoulder Flexibility: Adduction (Reaching Across)"; **Mass General** "Shoulder Stretching Exercises" and **Vanderbilt** "Posterior Shoulder Stretching Program" handouts. Hospital.
+- **ACE**, J. Smith, "Exercises for Scoliosis" (cross-body stretch, updated 6 Nov 2026). Certifying body.
+- **The Prehab Guys**, M. Lau, "The Best Posterior Shoulder Mobility Drills" (7 Sep 2022) and "Shoulder Across Body Stretch"; **Hinge Health**, "7 best deltoid stretches" (25 Feb 2025); **Physitrack**, "Posterior deltoid stretch". Physio.
+- **Mukai et al. 2022** [35245666]: horizontal adduction at 90° of flexion (arm at shoulder height) stretched the posterior deltoid most. **Iida et al. 2021** [32919046]: in cadavers, horizontal adduction at 60° of elevation stretched the middle back of the capsule.
+- **Umehara et al. 2017** [27847244]: the infraspinatus softened only when the shoulder blade was held still. **Salamh et al. 2015** [25450120], **Howell et al. 2022** [35693853], **Joung et al. 2019** [29845835]: the stabilised stretch gained more range. **Fukushima et al. 2024** [38425737], scoping review.
+
+| Line | Source |
+|---|---|
+| Set-up: stand or sit tall, shoulders relaxed | Prehab Guys ("Begin this exercise upright"); Hinge (sitting); Columbia ("Relax your shoulders"). |
+| Movement: arm straight across the chest, at about shoulder height | The demo ("keeping your elbow straight"); UMass ("raise your elbow as close to shoulder height as you can"); Mukai 2022. |
+| Movement: hold at the elbow, gently pull toward the chest | The demo ("to the outside of your elbow and pull … towards your chest"); ACE, Columbia, Mass General, Vanderbilt (hold the elbow). |
+| Feel: across the back of the shoulder | Columbia ("a gentle stretch across the back of your affected shoulder"); Vanderbilt; Prehab Guys; the demo. |
+| Watch: shoulder rolling forward → keep the shoulder blade back to stretch the shoulder | Prehab Guys (the shoulder blade following the arm means "the only stretch you're getting is of your mid-scapular muscles"; "people will often allow the shoulder to dump forward"); Umehara 2017, Salamh 2015, Howell 2022, Joung 2019, Fukushima 2024. |
+| Safety: pinching at the front → ease off | Hinge ("If you feel a pinching sensation or pain at the front of your shoulder", relax, or go "halfway across"); Prehab Guys. |
+
+The Focus ("Keep the shoulder down, away from your ear") is not contradicted, but no source read
+names shrugging as a mistake in this stretch; the nearest is Columbia's "Relax your shoulders"
+(flagged). The best-sourced cue is the shoulder blade staying back, now the watch line. The old note
+("the back of the shoulder capsule") holds only in cadavers with a fixed shoulder blade (Iida); in
+living people the evidence is for the posterior deltoid, infraspinatus and teres minor. Grip: the
+old text held "just above the elbow"; no source gives a reason for it, and the demo holds the outside
+of the elbow, so the text now says "at the elbow". `getIn` 8 and `swap` 5 fit the demo (in place in
+about 5 s). Unanswered for want of a source: a cost for twisting the trunk (ACE only says "without
+twisting the torso"); how to change sides; a breathing cue beyond UMass's "breathe deeply".
+Couldn't read: Michigan Medicine's and HealthLinkBC's sheets (403), UC Irvine's PDF (403), full texts
+of McClure 2007, Yamauchi 2016 and Wilk 2013.
+
+## `doorway`: Doorway Chest Stretch
+
+Read 2026-11-30 (session C, second batch).
+
+Sources:
+- **UMass Memorial**, "Doorway Pectoral Stretch (Flexibility)"; **Kaiser Permanente**, "Shoulder Stretches"; **Mass General**, "Shoulder Stretching Exercises"; **Baylor Scott & White**, "3 effective thoracic outlet syndrome exercises". Hospital.
+- **AAOS OrthoInfo**, "Thoracic Outlet Syndrome"; **ACE**, S. Thielen, "5 Chest Stretch Variations" (27 Oct 2023). Professional and certifying bodies.
+- **Hinge Health**, "How to improve posture" (doorway stretch); **The Prehab Guys**, "Pec Major Stretch"; **Northwestern Health Sciences University**, "Anterior Shoulder" handout. Physio and university clinic.
+- **Umehara et al. 2021** [33894472]: elbows at shoulder height with the forearm up stretched the upper and middle chest. **Umehara et al. 2017** [28169137], **Higuchi et al. 2021** [34766072], **Borstad & Ludewig 2006** [16679233]: the pectoralis minor. **Sanders & Rao 2010** [20471786], **2007** [17398059]: nerves and a vein can be squeezed under the pectoralis minor.
+
+| Line | Source |
+|---|---|
+| Set-up: elbows at shoulder height, forearms on the frame | The demo ("place both elbows on each side of the frame"); UMass ("bent at 90°"); ACE, Prehab Guys, Northwestern, Mass General (shoulder height); Umehara 2021, 2017; Higuchi 2021 (90/90). |
+| Set-up: one foot in front: it moves the chest forward while the arms stay put | Hinge ("Step one foot through the doorway to move your hips and chest forward while your forearms stay in place"); UMass, Baylor, ACE (split stance). |
+| Movement: step and lean gently until a stretch across the chest | UMass ("Slowly step forward"); AAOS ("a gentle stretch across your chest"); Mass General; ACE. |
+| Movement: stay upright, looking straight ahead | UMass ("Stand upright and don't lean forward"); Northwestern ("eyes and head looking straight ahead"). |
+| Feel: across the chest, perhaps the front of the shoulder | UMass, Baylor (chest); AAOS ("in the front of your shoulder, your chest, and upper back"); Prehab Guys ("your pecs and the front of your shoulder"). |
+| Watch: shoulders rolling forward → shoulder blades back to stretch the chest | Prehab Guys ("Don't let your shoulder fall forward, keep your shoulder blade back"); Higuchi 2021 (participants told to "avoid having their shoulder protrude forward"). |
+| Safety: arm or hand tingles or goes numb → ease off, stop if it doesn't settle | Prehab Guys ("You shouldn't feel any numbness or tingling … if you do back off"); Baylor ("If symptoms flare up during an exercise, stop immediately"); AAOS and Sanders (raised arms and the pectoralis minor can press on the nerves). |
+
+The Focus ("Gentle stretch; there should be no shoulder pain") is supported: AAOS and Mass General
+("gentle stretch"), Higuchi ("without experiencing any pain"), Kaiser ("Ease off … if you start to
+have pain"). **Safety line changed:** it said "If you feel pinching or tingling down the arm, lower
+your elbows". No source names pinching; for tingling, sources say back off or stop; lowering the
+elbows is sourced only for pain (UMass, "try moving your elbows down slightly") (flagged). The demo
+says the staggered stance is "to protect the lower back"; no source says so, so the reason given is
+Hinge's. Trim (the stamp comparison): the demo now starts at 12.8 s, after its title card and its
+spoken list of goals. `getIn` 20 is generous for the demo (in place in about 5 s) but includes
+finding a doorway; kept. Unanswered for want of a source: a breathing cue; head poking forward as a
+mistake; arching the lower back (only a fitness site names it). Couldn't read: ExRx (403), OSF
+HealthCare (Cloudflare), NASM's thoracic outlet article (redirected), Borstad's full text.
+
+## `couch`: Couch Stretch, both demos
+
+Read 2026-11-30 (session C, second batch).
+
+Sources:
+- **ACE**, "Kneeling Hip Flexor Stretch" (#142). Certifying body.
+- **Kaiser Permanente**, "Hip flexor stretch (kneeling)" (1 May 2026); **Cleveland Clinic**, "Quad muscles" (23 Mar 2025); **Acibadem**, Ş. Eren MD, "The Couch Stretch" (4 Oct 2026). Hospital.
+- **Hinge Health**, "How to do a kneeling hip flexor stretch" (4 Dec 2024) and "Static stretching" (23 Oct 2025); **The Prehab Guys**, "Half kneeling hip flexor and quadriceps stretch"; **Northwestern Health Sciences University**, rectus femoris handout. Physio and university clinic.
+- **Human Kinetics**, J. Johnson, *Soft Tissue Therapy for the Lower Limb* (excerpt). Textbook.
+- **González-de-la-Flor et al. 2024** [39462416], crossover trial: the version with the pelvis tucked under did better. **Hamberg et al. 1993** [8439253]: tilting the pelvis back stretches the rectus femoris further. **Hirono et al. 2025** [40012478]: only the rectus femoris among the quadriceps is stretched by hip extension with the knee bent. **Peeler & Anderson 2007** [17620775].
+
+| Line | Source |
+|---|---|
+| Set-up: top of one foot on the couch or wall behind | Demo 1 ("your foot on top of the couch or chair"); Northwestern ("on an elevated structure (ex. chair, couch, or step)"); Acibadem (couch or wall). |
+| Set-up: knee onto a cushion: padding spares the kneecap | Demo 1 ("an Airex pad or a pillow"); Acibadem ("Direct pressure on an unpadded kneecap can turn a hip stretch into a knee complaint"); Northwestern, Kaiser, Hinge, ACE. |
+| Set-up: front foot forward, knee over the ankle | ACE ("the right knee is directly over the right ankle"); Acibadem ("the knee stacks over the ankle"). |
+| Set-up: hands on the front thigh, a chair or the floor | ACE ("both hands gently on the right thigh"); Acibadem ("Hands can rest on the front thigh, a chair, or the floor"). Demo 2 uses a block. |
+| Movement: tuck the tailbone under: keeps the stretch in the hip, not the lower back | Acibadem ("tuck your tailbone slightly under"; without it "the stretch shifts into the lower back"); Human Kinetics; Prehab Guys; Hamberg 1993; González-de-la-Flor 2024. |
+| Movement: rise only as far as it stays tucked | Acibadem ("Rise only as far as the stretch allows"; "Many people never need to reach fully upright"). |
+| Movement: breathe slowly, ease on each breath out | Acibadem ("On each exhale, see if the position softens slightly"); Hinge "Static stretching" (holding your breath "works against the stretch"); demo 2. |
+| Feel: front of the hip and thigh of the back leg | Prehab Guys ("the front of your hip and thigh"); Kaiser; Northwestern. |
+| Watch: arching the lower back to sit upright → stay lower, hands on the thigh or a chair | Acibadem (the arch "accomplishes little, and it can leave the lower back achy"); ACE, Prehab Guys ("Do not arch your low back"); González-de-la-Flor 2024. |
+| Safety: kneecap hurts → more padding, stop if it still hurts | Padding: every source above. Acibadem ("If pain persists with padding, the deep knee bend itself may be aggravating an existing kneecap or joint issue"; the standing hip flexor stretch instead). |
+
+The Focus ("Squeeze the glute of your back leg") is supported: ACE ("To increase the stretch …
+squeeze and contract the glute"), Acibadem ("the single most important form cue"), Human Kinetics,
+both demos. **Safety line changed:** it said "add padding or move the knee farther from the wall";
+moving the knee away is sourced only as making the stretch less intense (Acibadem), not as a kneecap
+fix (flagged). **Demo contradiction:** demo 1 ended with "or you can kind of lean back a little bit";
+every source that mentions the back warns against arching (ACE, Prehab Guys, Acibadem), so the demo
+now ends at 51 s, before that line, and the old text's "lean back slightly" is gone. Demo 1 gets in
+foot first, then lowers the knee, as the text now does (the old text knelt first). The old note
+("quads and hip flexors that pull on the kneecap tendon") has no source; Peeler found quadriceps
+flexibility poorly related to knee pain. Trim: demo 2 now starts at 12.6 s, after its name plate and
+title. `getIn` 30 and `swap` 20 fit (demo 1 is in place in about 15 s, with a cushion to place).
+Unanswered for want of a source: how to get out of the position; what to do between sides; a
+breath-in or breath-out phase for a hold. Couldn't read: Acibadem's patient page (410), NASM's
+hip flexor article (redirected).
+
+## `lyinghamstring`: Lying Hamstring Stretch, both demos
+
+Read 2026-11-30 (session C, second batch).
+
+Sources:
+- **ACE**, "Supine Hamstrings Stretch" (#235). Certifying body.
+- **Kaiser Permanente**, "Hamstring stretch (lying down)" (1 May 2026); **UMass Memorial**, "Supine Hamstring Stretch" and "Hamstring Stretch (with Towel)"; **South Tees NHS**, "Hamstring stretch 1"; **VHI** sheet "Supine Hamstring Stretch" (Hattiesburg Clinic). Hospital and clinic.
+- **Physitrack**, "Supine Hamstring Stretch v2"; **Hinge Health**, "Nerve flossing" (16 May 2024). Physio.
+- **López-de-Celis et al. 2022** [36295102] and **Pesesse et al. 2025** [39991913]: in this position (hip bent, knee straightened) much of the feeling, often behind the knee, is from the nerve. **Sullivan et al. 1992** [1470022]. **Bohannon et al. 1985** [3983239]: the pelvis starts to roll early as the leg rises.
+
+| Line | Source |
+|---|---|
+| Set-up: lie on your back, legs straight | Demo 1 ("Lie on your back with your legs straight"); Kaiser ("Lie flat on your back with your legs straight"); ACE (the other leg flat). Many sheets bend the other leg instead (UMass, VHI). |
+| Set-up: knee toward the chest, hold the back of the thigh | Demo 1 ("Bring one knee to your chest. Hold your thigh behind your knee"); VHI ("placing hands behind thigh"); Physitrack. |
+| Movement: breathe out as you slowly straighten the knee, to a stretch | ACE ("Gently exhale and extend your leg slowly"); Physitrack ("straighten the knee until you feel a stretch"); Kaiser. |
+| Movement: thigh still as the knee straightens | Demo 1 ("without letting your thigh move away from your chest"). |
+| Movement: stop at a gentle, steady pull; a slight bend is fine | South Tees ("a gentle steady pull"; "Do not worry about how far you can get"); UMass ("straight or slightly bent"). |
+| Feel: back of the thigh, often behind the knee: both common here | Kaiser, Physitrack (back of the thigh); López-de-Celis 2022 ("the most frequently reported response was tension in the posterior knee"). |
+| Watch: bouncing → a slow, steady stretch | South Tees ("Hold the position for a slow steady stretch (do not bounce)"); ACE ("avoid bouncing"). |
+| Leg straight demo: lift the leg toward the ceiling, straight or slightly bent; hold the thigh or calf and draw it toward you | Demo 2 ("lift that leg to the ceiling, wrap your hands around either your calf or your quad … pull that towards you"); UMass ("straight or slightly bent"); Kaiser ("Holding the back of your affected leg"). |
+| Safety: tingling down the leg → back off; a nerve | Hinge "Nerve flossing" (tingling as a nerve symptom; "back off again"). |
+
+The Focus ("Keep your lower back flat on the floor") is supported literally only by the VHI sheet
+("back is flat against floor"). ACE asks for no movement of the hips and lower back, and Sullivan
+found no flexibility gain with the pelvis tilted back, which pressing the back flat does; "Keep your
+hips and lower back still on the floor" is what most sources support (flagged, not changed). The
+safety line holds for tingling, but the ordinary pull behind the knee is often from the nerve too
+(López-de-Celis: 42.4% felt it as muscle; Pesesse: 75.8% neural), so "not the muscle" is true of
+tingling only. The second demo shows a different way in (leg lifted straight, held at the calf), so
+it now has its own text and the label "Leg straight". `getIn` 12 and `swap` 6 fit demo 1 (in place
+in about 8 s). Unanswered for want of a source: whether to hold behind the thigh or the knee; what
+to do with the foot; keeping the head down. Couldn't read: ExRx (403), Saint Luke's sheets (404),
+Spine-health's video transcript.
