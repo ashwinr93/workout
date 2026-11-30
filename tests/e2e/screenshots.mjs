@@ -36,6 +36,7 @@ async function playFirst(page, dayName) {
     const day = Plans.current.days.find((d) => DAY_NAMES[d.d] === n);
     UI.openDay(day);
     Workout.start({ warm: false, cool: false, label: `${n} · ${day.name}` });
+    Workout.go(1);                                  // past "Up next": the exercise itself
   }, dayName);
   await page.waitForFunction(() => Video.yt.getPlayerState() === 1, null, { timeout: 20000 });
   await sleep(4000); // past any first-frame blur

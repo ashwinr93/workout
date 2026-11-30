@@ -46,14 +46,16 @@ It then opens full-screen like an app, with no browser bars.
 - Android: use **Cast screen** / Smart View to a Chromecast or smart TV.
 - A laptop works too: HDMI, or cast the browser tab.
 
-**Control it from the phone.**
-- **Done** ends a set and starts the rest.
-- Before a stretch, **I'm ready** starts the hold once you're in position, and **+15s** gives you longer to get there.
-- **‹** goes back a step, and **✕** (tap twice) leaves the workout.
+**One screen per exercise.**
+- **Up next** comes before each exercise: what it is, how much, the kit and how to set up, with its demo playing. It counts down; **I'm ready** starts sooner and **+15s** gives you longer.
+- An exercise you count stays on screen for all its sets, with how long to rest between them. Tap **All sets done** when you've finished.
+- A stretch or hold runs by itself: the hold, changing sides, the rest, every set. While you get into position, **I'm ready** starts the hold and **+15s** gives you longer.
+- **Again** repeats how to do the movement. Tap **Movement**, **Watch for** or **Feel** to read those lines.
+- **‹** goes back a step, and **✕** asks before leaving the workout.
 - **‹ ›** at the top switch between alternate demo videos. Your choice is remembered per exercise.
 
 **Pick one voice.**
-- **Coach** (the default) talks you through the set.
+- **Coach** (the default) talks you through each exercise, then leaves you to it.
 - **Video** plays the demo's own audio. On demos with no voice, the coach fills in.
 - Tap **Coach** again to silence everything.
 
@@ -63,7 +65,7 @@ It then opens full-screen like an app, with no browser bars.
 
 **Preview** any exercise by tapping it (on a day, or in the **Exercises** tab) to learn it before you start. The preview also shows its level, the kit it needs and which joints it's easy on or loads.
 
-**The coach tells you what each exercise works** during the rest before it ("This one works your quads and glutes"), and the muscle figure on screen lights them up, so the gym words become familiar.
+**The coach tells you what each exercise works** in Up next ("This one works your quads and glutes"), and the muscle figure on screen lights them up, so the gym words become familiar.
 
 There are no accounts and no ads (every demo video is checked for ads), and nothing about you is tracked. The app counts anonymous visits with [Umami](https://umami.is) (no cookies, nothing that recognises you, and never your plan) so I can see whether it's useful. Your browser's Do Not Track setting turns even that off.
 
@@ -126,6 +128,8 @@ rdl: {
   videos: [{ id: "YouTube id", start: 5, end: 40 }]       // main demo first, then alternates
 },
 ```
+
+Exercises are moving to a fuller description, one part per question a newcomer has: `setup`, `move`, `rep`, `feel` and `watch` (each line with its reason, and its source in [`docs/sources.md`](docs/sources.md)) in place of `cues`; see `sarow`, `catcow` and `pigeon` in `library.js`.
 
 Holds use `time: 30` (seconds) instead of `reps`, plus `getIn` (seconds to get into position) and, with `perSide: true` for one side at a time, `swap` (seconds to change sides). Add `type: "stretch"` for stretches, and `voice: true` to a video when someone talks in it.
 
