@@ -690,6 +690,15 @@ Each moment is posed once and then kept (37 moments a rep), so these are mostly 
 
 **Files:** `surface.mjs` (rounded strands, the drawing coordinates, the new unpacking), `real.mjs` (`VERSIONS`, `GROUNDS`, `closeness`, `prepareMove`, `moveAt`, the row's close camera), `gl.mjs` (the anatomy register, the paper look, tinted tendons, the bench's fade), `figure.mjs` (a ground's colours pass through), `index.html` ("Second round"), `check.mjs`, `tools/from-bodyparts3d.py` and `bp3d.mjs` (the packing).
 
+**A second look, by the session that checked it on staging (2026-11-30; Chromium stills at 450×280 and 402×226, camera out and in, top and bottom of the lift, both grounds; the motion itself was not watched).** The row is close to the bar and the squat is not; what is left is where the camera stands, not how a muscle is drawn.
+- **The row works.** The lat is one sheet with fibres running to the arm, on its ribs and pelvis; nobody would take it for a tube. It is the first picture in this work that looks like anatomy.
+- **The light ground reads better than the dark** in every still. On dark, the faint body nearly vanishes when the camera is in, so the muscles float; on paper the body stays as a soft shadow and the bones and green separate cleanly.
+- **The close-up is not close.** With the camera in, the squat's working muscles fill a narrow strip in the middle of the panel (roughly a seventh of its width) and the row's about a quarter; the rest is empty ground. This is the main thing between the picture and "clearly bringing attention to the muscles".
+- **The squat's side view stacks its muscles.** Quadriceps, hamstrings and glutes overlap into one green mass with stripes; a newcomer could not say which is which. A three-quarter view from the front would spread the quadriceps apart, as the row's view from behind does for the lat.
+- **No muscle is named in the panel.** The legend says "main" and "helping"; the picture never says "latissimus dorsi". For test 3 a newcomer learns that something green works, not what it is called. One name on the close-up (the main muscle only, the map's real names) would fix it.
+- **The weight is still the loudest thing close in** (the build session's own point); dimming it once the camera is in would hand the eye back to the muscle.
+- So a third round, if the owner wants one, is about the close-up's framing: fill the panel, choose the view per exercise so the main muscles separate, name the main muscle, quiet the weight. The surfaces and the drawing need no more work before other exercises.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
