@@ -12,7 +12,7 @@ import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
-import { TEACH, REP_CAMS, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
+import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
 import { BODIES, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { readFileSync } from "fs";
@@ -477,12 +477,31 @@ console.log("\nThe muscles on the bones");
     // the window's edge (the owner's "smooth edges"): traced as the shader cuts it, through the rep's first lift and
     // lowering, and measured as its length against its length smoothed over 6 px. That counts the window's real corners
     // as well as zigzag, and ignores what covers the edge, so it can't prove the edge looks smooth (the stills do that);
-    // what it can say is that the edge is one piece and, at every moment, zigzags less than round two's cut did at its best
+    // what it can say is that the edge is one piece and, at every moment, zigzags less than round two's cut did at its best.
+    // Round five's body (today's) keeps that check. On the model's body the skin opens only where a working muscle is
+    // behind it (gl.mjs, CUT_MASK), so the edge drawn is that contour where there is muscle and the muscle's own outline
+    // elsewhere: there the contour may zigzag no more than round two's cut did at its best on the same body, and the
+    // opening as drawn (1 px cells, touching at a side or a corner) has no scraps: pieces under 15 px add up to 2 px at
+    // most (a pixel of tendon where the two openings meet at the top of the pull, at 450 x 280). Its pieces are counted,
+    // not limited: the lats and the upper back may show as two openings with skin between.
     if (TEACH[option].repBody === "cut") {
-      const at = [4.5, 5.0, 5.6, 6.5, 7.2], now = at.map((t) => windowOutline(sc, t)), was = at.map((t) => windowOutline(sc, t, { rough: true }));
-      const r = (o) => o.length / o.smoothed, worst = Math.max(...now.map(r)), wasBest = Math.min(...was.map(r));
-      ok(worst <= wasBest - 0.02 && now.every((o) => o.pieces === 1 && o.scraps === 0), `${name}: the window's edge is one piece and zigzags less than round two's`,
-        `at most ${((worst - 1) * 100).toFixed(1)}% longer than smoothed over 6 px (limit: 2 points under round two's best; round two's cut ${((wasBest - 1) * 100).toFixed(1)}-${((Math.max(...was.map(r)) - 1) * 100).toFixed(1)}%), ${now.map((o) => o.pieces).join("/")} pieces, at ${at.join(", ")} s`);
+      const at = [4.5, 5.0, 5.6, 6.5, 7.2];
+      const edge = (s, label, model) => {
+        const now = at.map((t) => windowOutline(s, t)), was = at.map((t) => windowOutline(s, t, { rough: true }));
+        const r = (o) => o.length / o.smoothed, worst = Math.max(...now.map(r)), wasBest = Math.min(...was.map(r));
+        const said = `the contour at most ${((worst - 1) * 100).toFixed(1)}% longer than smoothed over 6 px (round two's cut ${((wasBest - 1) * 100).toFixed(1)}-${((Math.max(...was.map(r)) - 1) * 100).toFixed(1)}%)`;
+        if (!model) return ok(worst <= wasBest - 0.02 && now.every((o) => o.pieces === 1 && o.scraps === 0), `${label}: the window's edge is one piece and zigzags less than round two's`,
+          `${said}, limit 2 points under round two's best; ${now.map((o) => o.pieces).join("/")} pieces, at ${at.join(", ")} s`);
+        const drawn = at.map((t) => { const m = teachAt(s, t), g = windowShown(s, m.at.C, m.u, W, H, { grid: true }).win, seen = new Uint8Array(g.length), sizes = [];
+          for (let k0 = 0; k0 < g.length; k0++) { if (!g[k0] || seen[k0]) continue; let n = 0; const st = [k0]; seen[k0] = 1;
+            while (st.length) { const k = st.pop(); n++; const x = k % W; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const j = k + dy * W + dx; if ((dx || dy) && x + dx >= 0 && x + dx < W && j >= 0 && j < g.length && g[j] && !seen[j]) { seen[j] = 1; st.push(j); } } }
+            sizes.push(n); }
+          return sizes.sort((a, b) => b - a); });
+        ok(worst <= wasBest && drawn.every((z) => z.length && z.filter((n) => n < 15).reduce((a, b) => a + b, 0) <= 2), `${label}: the opening as drawn has no scraps, and its edge where the skin is cut zigzags no more than round two's cut on this body`,
+          `${said}; pieces ${drawn.map((z) => z.join("+")).join(" / ")} px, at ${at.join(", ")} s`);
+      };
+      edge(prepareTeach(ex, { W, H, k: 1, option, names: null, shape: "today", look: null, rep: REP_CAMS.raised, setup: SETUP_CAM }), `${TEACH[option].label} on round five's body, ${size}`, false);
+      edge(sc, name, !!sc.bodyLook);
     }
   }
   // The rep's camera (the owner's pick in the fourth round: "Fixed, raised"), measured against the fixed side view of
@@ -548,7 +567,6 @@ console.log("\nThe muscles on the bones");
   const gap = (P, p) => { let d = 1e9; for (let q = 0; q < P.length; q += 3) d = Math.min(d, Math.hypot(P[q] - p[0], P[q + 1] - p[1], P[q + 2] - p[2])); return d; };
   const outside = (P, pts) => pts.filter((q) => windingNumber(P, q.p) < 0.5);
   // the fit's two numbers (how far back the body sits, how deep its chest is) are the best of their neighbours
-  // (the scanned skin has no fit of its own: it is worn through the athletic body's, so only its outcome is checked)
   const F0 = solve({ pelvis: { x: 0, y: 0 } }), pts0 = bonePoints(F0);
   if (FIT_DEPTH[shape]) {
     const [DX, SX] = FIT_DEPTH[shape], count = (dx, sx) => outside(poseBody(F0, {}, undefined, fitInfluences(dx, sx, shape).influences), pts0).length;
@@ -649,33 +667,35 @@ for (const ex of EXERCISES) {
 }
 
 {
-  // Stage 6: the body. Each body on offer goes through the row's loop and keeps what the loop was checked for on today's:
-  // the window into the trunk shows (at the bottom, mid-lift and the top of the pull, at least 80% of what today's body
-  // shows, since a wider trunk moves the window's edge), the supporting arm at least half shown at each, and at the
-  // set-up the supporting arm, its hand and the floor foot shown. The body measures are printed, not asserted: they are
-  // a taste call (design/muscle-visuals.md, stage 6).
+  // Stage 6: the body. The model's body (teach.mjs, MODEL_BODY: the one stage 5's loop draws) keeps what the loop was
+  // checked for on round five's (today's body, the raised view turned 10°): the window into the trunk shows at the
+  // bottom, mid-lift and the top of the pull, at least 80% of round five's muscle in view (both counted the same way: the
+  // window's pixels with a working muscle behind them, as the model's body is drawn, gl.mjs CUT_MASK), the supporting arm
+  // at least half shown at each, nothing leaves the panel through the turn and the rep, and at the set-up the supporting
+  // arm, its hand and the floor foot show. The other bodies on the page are shown standing only. The body measures are
+  // printed, not asserted: they are a taste call (design/muscle-visuals.md, stage 6).
   console.log("\nStage 6: the body");
   const ex = EXERCISES.find((e) => e.id === "sarow"), work = ex.figure.sides[0], other = work === "R" ? "L" : "R";
   const MOM = { bottom: 0, "mid-lift": 0.5, top: 1 }, ARM = ["humerus" + other, "forearm" + other, "hand" + other];
-  const look = (sc, W, H) => Object.fromEntries(Object.entries(MOM).map(([w, u]) => { const a = moveAt({ ...sc, whole: sc.repAt(u) }, 0, u); return [w, { win: windowShown(sc, a.C, u, W, H), arm: shownShare(sc, a.C, u, W, H, ARM).share }]; }));
+  const look = (sc, W, H) => Object.fromEntries(Object.entries(MOM).map(([w, u]) => { const a = moveAt({ ...sc, whole: sc.repAt(u) }, 0, u);
+    return [w, { win: windowShown(sc, a.C, u, W, H), muscle: windowShown(sc, a.C, u, W, H, { mask: true }), arm: shownShare(sc, a.C, u, W, H, ARM).share }]; }));
+  const B = Object.values(BODIES).find((b) => b.shape === MODEL_BODY.shape);
   for (const [size, [W, H]] of Object.entries({ portrait: [402, 226], landscape: [450, 280] })) {
-    const base = look(prepareTeach(ex, { W, H, k: 1, names: null }), W, H);
-    for (const [key, B] of Object.entries(BODIES)) {
-      if (key === "today") continue;
-      const sc = prepareTeach(ex, { W, H, k: 1, names: null, shape: B.shape, look: B.look, rep: B.rep || null }), P = look(sc, W, H), name = `${B.label}, ${size}`;
-      const m0 = teachAt(sc, 1.5), C0 = m0.at.C, set = (parts) => shownShare(sc, C0, 0, W, H, parts).share;
-      const arm = set(ARM), hand = set(["hand" + other]), foot = set(["foot" + work]), ws = Object.keys(MOM);
-      ok(ws.every((w) => P[w].win >= 0.8 * base[w].win && P[w].arm >= 0.5), `${name}: the window into the trunk shows (at least 80% of today's body's) and the supporting arm is at least half shown, at the bottom, mid-lift and the top`,
-        `window ${ws.map((w) => P[w].win + " px (" + ((100 * P[w].win) / base[w].win).toFixed(0) + "%)").join(", ")}; arm ${ws.map((w) => (P[w].arm * 100).toFixed(0) + "%").join("/")}`);
-      // the turn into the rep's view (turned 5° further for these bodies) and the rep itself: nothing leaves the panel
-      let spare = 1e9; for (let t = SHOT.setup; t <= SHOT.setup + SHOT.turn + 2 * (ex.tempo.lower + ex.tempo.bottom + ex.tempo.lift + ex.tempo.top); t += 0.02) { const m = teachAt(sc, t); if (m.shot !== "turn" && m.shot !== "rep") continue; const b = figureBox(m.at, m.u); spare = Math.min(spare, b[0], b[1], W - b[2], H - b[3]); }
-      ok(spare >= 0, `${name}: through the turn and the rep, the body, the bench and the weight stay in the panel`, `${spare.toFixed(0)} px to spare at the tightest`);
-      ok(arm >= 0.5 && hand >= 0.5 && foot >= 0.5, `${name}: at the set-up the supporting arm, its hand and the floor foot each show`, `arm ${(arm * 100).toFixed(0)}%, hand ${(hand * 100).toFixed(0)}%, foot ${(foot * 100).toFixed(0)}% (limits 50%)`);
-    }
+    const base = look(prepareTeach(ex, { W, H, k: 1, names: null, shape: "today", look: null, rep: REP_CAMS.raised }), W, H);
+    const sc = prepareTeach(ex, { W, H, k: 1, names: null }), P = look(sc, W, H), name = `${B.label} (the model's body), ${size}`, ws = Object.keys(MOM);
+    note(`round five's body, ${size}: window ${ws.map((w) => w + " " + base[w].win + " px").join(", ")}; of it with a working muscle behind ${ws.map((w) => base[w].muscle + " px").join(", ")}`);
+    ok(ws.every((w) => P[w].muscle >= 0.8 * base[w].muscle && P[w].arm >= 0.5), `${name}: the window into the trunk shows (its muscle at least 80% of round five's) and the supporting arm is at least half shown, at the bottom, mid-lift and the top`,
+      `window ${ws.map((w) => P[w].win + " px (" + ((100 * P[w].muscle) / base[w].muscle).toFixed(0) + "%)").join(", ")}; arm ${ws.map((w) => (P[w].arm * 100).toFixed(0) + "%").join("/")}`);
+    const m0 = teachAt(sc, 1.5), C0 = m0.at.C, set = (parts) => shownShare(sc, C0, 0, W, H, parts).share;
+    const arm = set(ARM), hand = set(["hand" + other]), foot = set(["foot" + work]);
+    // the turn into the rep's view (turned 7° further for this body) and the rep itself: nothing leaves the panel
+    let spare = 1e9; for (let t = SHOT.setup; t <= SHOT.setup + SHOT.turn + 2 * (ex.tempo.lower + ex.tempo.bottom + ex.tempo.lift + ex.tempo.top); t += 0.02) { const m = teachAt(sc, t); if (m.shot !== "turn" && m.shot !== "rep") continue; const b = figureBox(m.at, m.u); spare = Math.min(spare, b[0], b[1], W - b[2], H - b[3]); }
+    ok(spare >= 0, `${name}: through the turn and the rep, the body, the bench and the weight stay in the panel`, `${spare.toFixed(0)} px to spare at the tightest`);
+    ok(arm >= 0.5 && hand >= 0.5 && foot >= 0.5, `${name}: at the set-up the supporting arm, its hand and the floor foot each show`, `arm ${(arm * 100).toFixed(0)}%, hand ${(hand * 100).toFixed(0)}%, foot ${(foot * 100).toFixed(0)}% (limits 50%)`);
   }
   const vs = (m, k) => `${m[k]} (${m[k] >= ANSUR_MEN[k] ? "+" : "−"}${Math.abs(m[k] - ANSUR_MEN[k]).toFixed(1)})`;
-  note(`against ANSUR II's men 171.5-176.5 cm (means): shoulders ${ANSUR_MEN.shoulder}, chest ${ANSUR_MEN.chest}, waist at the navel ${ANSUR_MEN.waistNavel}, hips ${ANSUR_MEN.hip}, upper arm ${ANSUR_MEN.arm} (flexed), thigh ${ANSUR_MEN.thigh}`);
-  for (const [key, B] of Object.entries(BODIES)) { const m = bodyMeasures(key); note(`${B.label}: widths shoulders ${vs(m, "shoulder")} cm, chest ${vs(m, "chest")}, waist at the navel ${vs(m, "waistNavel")}, narrowest ${m.waist}, hips ${vs(m, "hip")}; girths upper arm ${vs(m, "arm")}, thigh ${vs(m, "thigh")}; shoulders/waist ${m.shoulderToWaist}, waist/hips ${m.waistToHip}, shoulders/hips ${m.shoulderToHip}`); }
+  note(`against ANSUR II's men 171.5-176.5 cm (means): shoulders ${ANSUR_MEN.shoulder}, chest ${ANSUR_MEN.chest}, chest depth ${ANSUR_MEN.chestDepth}, waist at the navel ${ANSUR_MEN.waistNavel}, hips ${ANSUR_MEN.hip}, upper arm ${ANSUR_MEN.arm} (flexed), thigh ${ANSUR_MEN.thigh}`);
+  for (const [key, B] of Object.entries(BODIES)) { const m = bodyMeasures(key); note(`${B.label}: widths shoulders ${vs(m, "shoulder")} cm, chest ${vs(m, "chest")}, waist at the navel ${vs(m, "waistNavel")}, narrowest ${m.waist}, hips ${vs(m, "hip")}; chest depth ${vs(m, "chestDepth")}; girths upper arm ${vs(m, "arm")}, thigh ${vs(m, "thigh")}; shoulders/waist ${m.shoulderToWaist}, waist/hips ${m.waistToHip}, shoulders/hips ${m.shoulderToHip}`); }
 }
 
 console.log("\nSources");

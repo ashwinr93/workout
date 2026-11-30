@@ -51,7 +51,7 @@ precision highp float;
 in vec3 vLocal; in vec3 vN; in vec4 vUv;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
-uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx, uSkinLook, uShorts;
+uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx, uSkinLook, uShorts, uClosed;
 uniform vec3 uRim, uShortsCol;
 uniform vec4 uPatch[64]; uniform int uPatches;
 out vec4 o;
@@ -85,9 +85,10 @@ void main() {
     c = mix(c, (p.w < 0.5 ? uOrigin : uInsertion) * mix(0.82, 1.0, lit), a);
   }
   // stage 5's cutaway: the body's skin is left out where a main working muscle lies just under it, so the muscle itself
-  // shows (helping muscles stay under the skin, so the arm stays whole)
+  // shows (helping muscles stay under the skin, so the arm stays whole). uClosed: stage 6's bodies, where no working
+  // muscle is behind this pixel on screen (render(), the stencil): the skin stays shut, with no rim
   float inside = 0.0;
-  if (uKind == 2 && uCut > 0.5 && vUv.x > 0.5) discard;
+  if (uKind == 2 && uCut > 0.5 && uClosed < 0.5 && vUv.x > 0.5) discard;
   if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
     vec3 b = uLit;
     // stage 6's gym shorts: a region of the skin itself (vUv.z, cm inside the shorts' edges, from figure.mjs), its hem a
@@ -109,7 +110,7 @@ void main() {
     }
     // the cutaway's rim: a thin dark line along the window's edge, a constant uRimPx wide on screen, so the window reads
     // as an opening in the skin (the field's slope across the pixel, fwidth, turns its distance to 0.5 into pixels)
-    if (uCut > 0.5) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
+    if (uCut > 0.5 && uClosed < 0.5) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
     // stage 6: through the window the inside of the skin shows (its back faces). Lit as skin it read as shards of skin
     // standing in the opening; drawn as one unlit cavity tone, id 254, with no ink between two of its pixels, it reads as
     // the inside of the body, in shadow behind the muscles
@@ -158,6 +159,9 @@ void main() {
 }`;
 
 // ---------------------------------------------------------------- the renderer
+// stage 6's cutaway: the skin is opened only where a working muscle is behind it on screen (render()). Off: the window
+// as round two drew it, kept so the page's makers can show before and after
+export const CUT_MASK = { on: true };
 export function createRenderer() {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "low-power" });
@@ -222,10 +226,11 @@ export function createRenderer() {
     const key = w + "x" + h; let t = targets.get(key); if (t) return t;
     const tex = (internal, format, type) => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texStorage2D(gl.TEXTURE_2D, 1, internal, w, h);
       for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return x; };
-    const col = tex(gl.RGBA8), dep = tex(gl.DEPTH_COMPONENT24), fb = gl.createFramebuffer();
+    // depth with a stencil: stage 6's cutaway marks there the pixels a working muscle covers (render())
+    const col = tex(gl.RGBA8), dep = tex(gl.DEPTH24_STENCIL8), fb = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, col, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, dep, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, dep, 0);
     targets.set(key, t = { fb, col, dep }); return t;
   };
 
@@ -245,7 +250,14 @@ export function createRenderer() {
     const ctx = out.getContext("2d");
     const pass = (anatomy, body, veil) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, W, H);
-      gl.clearColor(bg[0], bg[1], bg[2], 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.clearColor(bg[0], bg[1], bg[2], 0); gl.clearDepth(1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+      // stage 6's bodies are bigger than the scanned man whose muscles they carry, so under the window's skin there is a
+      // gap before the muscle, and through it the inside of the skin showed as a wide band round the muscle. There the
+      // skin is opened only where a working muscle is behind it on screen: each muscle marks the stencil where it covers
+      // (whether or not it is in front there), and the body is drawn twice, open over the marked pixels, shut elsewhere.
+      // So the opening reads skin, rim, muscle. (CUT_MASK.on = false: the window as round two drew it, for comparison)
+      const masked = mode === "cut" && !veil && !!sc.bodyLook && CUT_MASK.on;
+      gl.disable(gl.STENCIL_TEST);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
       gl.useProgram(scene.p); const U = scene.u;
       gl.uniformMatrix3fv(U.uView, false, sc.view3); gl.uniform4f(U.uFit, sc.fit.scale, sc.fit.ox, sc.fit.oy, DEPTH); gl.uniform2f(U.uSize, sc.W, sc.H);
@@ -298,9 +310,12 @@ export function createRenderer() {
         gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
         gl.uniform1f(U.uFibreAlpha, m.fibreAlpha ?? (m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35));
         // well under the 250 kept for the hands and discs; with every skeleton bone quiet (stage 4), the ids under 128 are free
-        gl.uniform1f(U.uId, sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++);
+        const mId = sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++;
+        gl.uniform1f(U.uId, mId); if (sc.probe && m.role === "prop") sc.probe.props.add(mId);
+        if (masked) { if (m.role === "prop") gl.disable(gl.STENCIL_TEST); else { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 0xff); gl.stencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE); } }
         gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
       }
+      gl.disable(gl.STENCIL_TEST);
       gl.colorMask(true, true, true, true);
       // the body's surface, opaque, with its own id
       if (body) {
@@ -314,8 +329,14 @@ export function createRenderer() {
         gl.uniform3fv(U.uShortsCol, rgb(skinLook && skinLook.shorts ? skinLook.shorts : "#000000")); gl.uniform3fv(U.uRim, rgb(L.ink)); gl.uniform1f(U.uRimPx, 1.6 * k);
         // the cutaway: the skin wins over a muscle that pokes a little way through it, so muscle shows only in a window
         gl.uniform1f(U.uLead, mode === "cut" && !veil ? CUT_LEAD : 0);
-        gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
-        gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uSkinLook, 0); gl.uniform1f(U.uShorts, 0);
+        if (!masked) gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
+        else {
+          gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+          gl.stencilFunc(gl.EQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 0); gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
+          gl.stencilFunc(gl.NOTEQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 1); gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
+          gl.disable(gl.STENCIL_TEST);
+        }
+        gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uSkinLook, 0); gl.uniform1f(U.uShorts, 0); gl.uniform1f(U.uClosed, 0);
       }
       return drawn;
     };
@@ -334,7 +355,9 @@ export function createRenderer() {
       ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height); ctx.globalAlpha = 1;
     };
     // "cut" (stage 5): the working muscles and their bones, and over them the body solid, with windows where the muscles lie
-    const drawn = pass(mode !== "solid", mode === "solid" || mode === "cut", false); outline(L.ink, false, 1);
+    const drawn = pass(mode !== "solid", mode === "solid" || mode === "cut", false);
+    if (sc.probe) { const ids = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, ids); sc.probe.shots.push({ ids, W, H, body: !!fr.body }); }   // the stills: the ids drawn
+    outline(L.ink, false, 1);
     if (mode === "ghost") { pass(false, true, true); outline(sc.veil.ink, false, sc.veil.alpha); if ((sc.veil.edge ?? 1) > 0) outline(sc.veil.ink, true, sc.veil.edge ?? 1); }
     return { bones: drawn, muscles: fr.muscles.list.length };
   }

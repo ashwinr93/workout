@@ -29,6 +29,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 5, fifth round** (the owner's pick: the raised view as the one rep camera) | One loop again, its rep from 40° turned 10°: 1.5–2.2 times the side view's window, with the supporting arm half shown throughout (checked). The dumbbell's path is on a light band, so its lower end reads over the bench's leg. The turn in is one move of 1.0 s, nothing clipped (checked) | The motion is unjudged (stills only), including whether 1.0 s suits the bigger turn; the mannequin's creases, the knee's ring and the foot past the bench, as before |
 | **Stage 6** (the body: three options beside today's, standing and in the row's loop) | No shape drawn by hand: MakeHuman's young man at half and at full muscle, and the same mesh laid onto the scanned BodyParts3D man's own skin from the trunk down. A shaded tan skin outlined at its silhouette only (no creases across the shoulders and back), a face, gym shorts as a region of the skin; the opening, the hand on the handle, the contacts and every check still hold on each (the rep's view turned 15° for their deeper chests) | None yet looks like someone who trains: slim, thin arms, narrow shoulders (MakeHuman's lean muscle target); no hair; the chest bulge under the working arm remains; motion unjudged (stills only) |
 | **Stage 6, second round** (a gym build: A trains regularly, B clearly built, round one's man beside them) | Still no shape drawn by hand: MakeHuman's own per-region muscle shapes (shoulders, arms, chest, back, legs) on the young man. B has a V back, deltoids and calves you would take for someone who trains, and is at or above ANSUR II's mean on chest and upper arm, below it on waist. The shards at the opening's edge are gone (the inside of the skin is one shadowed tone). Every check holds on both (B's rep turned 17°); no page errors in three browsers | Shoulders still under the mean on both (B −1.3 cm, A −3.4), thighs 4–6 cm under; B's chest reads heavy from the front three-quarter; in the squat's bottom the far shoulder bunches in front of the chest; no hair; motion unjudged (stills only) |
+| **Stage 6, third round** (B with the chest eased, as the model's body in stage 5's loop) | B's chest at three-quarters and at half beside B as it was, standing; the half is the model's body and draws stage 5's loop (rep turned 17°, set-up 30° so the knee on the bench shows). The opening shows only muscle: the skin opens only where a working muscle is behind it on screen, so it reads skin, rim, muscle (muscle 37–48% of the opening before, 99.9% after); 83–87% of round five's muscle in view. Every check holds; no page errors in three browsers | Shoulders 1.3 cm under the mean; the squat's far-shoulder lump; no woman yet; the upper back's opening is a thin strip at the top of the pull; motion unjudged (stills only) |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -1378,6 +1379,113 @@ Firefox's 95th percentile at 402×700 rose from 14 to 39 ms. Other sessions were
 - `gl.mjs`: the inside of the skin in the opening.
 - `index.html`: the stage 6 text and the measures under each body.
 - `check.mjs`: the girths and ANSUR in its stage 6 note.
+
+### Stage 6, third round: B with the chest eased, as the model's body (2026-12-01)
+
+The owner picked B with the chest eased ("B, ease the chest"). The page now shows B three ways standing, and the chest I would take is the body in stage 5's loop, so the loop is shown as it would ship. Light ground only, nothing downloaded, nothing drawn by hand; the muscle map's colours are unchanged.
+
+**The chest.** Only MakeHuman's pectoral shape (`torso-muscle-pectoral-incr`) changes; everything else in B stays. Standing, three-quarter from the front and from the back, the page shows:
+- B as round two built it, for reference
+- the chest at three-quarters
+- the chest at half
+
+Widths and girths do not move (the pectoral shape adds depth, not breadth), so I added the chest's depth, front to back at nipple height. Every body is 49.6 cm across the shoulders, 30.7 across the chest, 29.4 at the navel, 36.7 at the hips, with a 37.9 cm upper arm and a 58.3 cm thigh, as in round two.
+
+| Body | Chest depth (cm) | Against ANSUR II's mean (25.2) |
+|---|---|---|
+| B as round two built it | 32.8 | +7.6 |
+| Chest at three-quarters | 31.7 | +6.5 |
+| Chest at half | 30.5 | +5.3 |
+| Today's grey body, for scale | 21.9 | −3.3 |
+
+Part of every body's depth over the mean is the fit's own deepening of the chest (1.25 times, so the ribs stay inside the skin), not the muscle shape.
+
+**My pick: the chest at half.** At three-quarters the chest still rounds out past the far side's outline from the front three-quarter, so the two lumps the owner saw are smaller but still there. At half it reads as a trained chest without the two round lumps, and the back is unchanged. It is the model's body (`teach.mjs`, `MODEL_BODY`: shape `builtChest50`, the tan skin and navy shorts).
+
+**The model's body in the loop.** Stage 5's loop now draws it by default: the set-up, the rep with the opening, the close rep. Two views turn for it:
+- **The rep, turned 17° rather than 10°,** as round two found for B, so the supporting arm stays half shown (50–51%).
+- **The set-up, turned 30° rather than 25°.** Its bigger floor-side thigh hid half the knee on the bench: stage 5's check measured 34–41% of the knee showing, against a limit of 50%. At 30° it shows 66–83%, with the supporting arm (59%), the hand (85%) and the floor foot (92–94%) as before. The turn into the rep is still one move with nothing leaving the panel.
+
+**Off the page:** today's grey body, round one's man and A. Their records above stay. What the code keeps:
+- `today` stays a shape in `skin.mjs`. It is the body of stages 3 and 4, and stage 5 can still draw it (`shape: "today", look: null`). check.mjs uses it as round five's reference.
+- Round one's man and A are no longer built. Their levels are in the generator's comment (`tools/from-makehuman.py`), so either can be rebuilt with one line.
+- `body.mjs` now holds today's mesh and the three B shapes: 120 KB gzipped, against 124 KB before.
+
+**The opening.** Why it was a wide brown band: B is bigger than the scanned man whose muscles it carries, so under the window's skin there is a gap before the muscle. The window is cut where the skin lies over a working muscle in 3D, so through it you saw across that gap to the inside of the skin. At 4.6 s, 48% of the opening was muscle and 52% was the inside of the skin.
+
+The answer I chose: **open the skin only where a working muscle is behind it on screen** (`gl.mjs`, `CUT_MASK`):
+- Each working muscle marks a stencil wherever it covers a pixel, whether or not it is in front there.
+- The body is then drawn twice: open over the marked pixels, shut everywhere else.
+- So the opening is skin, the dark rim, then muscle. Its edge is the window's contour where there is muscle behind, and the muscle's own outline where there is not.
+
+It is honest in the sense that matters: nothing is moved or drawn in; the muscles are where they are, and the skin is left whole where there is nothing to see. It applies only to stage 6's bodies, so today's body draws as before. `teach.mjs`'s `windowShown` (the checks' measure) follows the same rule.
+
+I looked at two other answers and did not take them:
+- **Push the muscles out to the bigger skin.** It would move the scanned anatomy away from the skeleton it is measured on.
+- **Shrink the window's field.** It loses muscle at the edges and still leaves a band wherever the gap is wide.
+
+No second answer came close enough to show beside it. The one choice inside this answer, a thin lip of the inside of the skin round the muscle, is not needed: the ink rim already reads as an edge.
+
+**Before and after, the share of the opening that is muscle** (read back from what the GPU drew: muscle pixels against the inside of the skin, 402×226 at 2×):
+
+| Moment | Before | After |
+|---|---|---|
+| 4.6 s (rep, near the bottom) | 48.3% | 99.9% |
+| 5.6 s (top of the pull) | 36.9% | 99.9% |
+| 8.5 s (second rep) | 47.8% | 99.9% |
+
+The 0.1% left is 3 px of the inside of the skin at the shoulder. Two openings show where the skin between the lats and the upper back has no muscle behind it on screen; at the top of the pull the upper back's is a thin strip. check.mjs now checks the opening as drawn, not the field's contour:
+- It has no scraps: at most 1 px of tendon where the two openings meet at the top of the pull, at 450×280.
+- Its cut edge zigzags no more than round two's cut on the same body.
+
+Round five's one-piece check stays on today's body, where it still passes.
+
+**The window's visible area,** model body against round five's (today's body, turned 10°), 402×226 (450×280 in brackets), at the bottom / mid-lift / top of the pull:
+- **Round five's window:** 2252 / 2102 / 1525 px (3581 / 3354 / 2435). The part with a working muscle behind it on screen: 1189 / 1047 / 623 (1891 / 1671 / 1000).
+- **The model body before the fix:** 2029 / 1840 / 1441 px (3219 / 2927 / 2302), 88–94% of round five's window. Half of it was the inside of the skin.
+- **The model body after:** 1005 / 870 / 544 px (1597 / 1376 / 854). That is 83–87% of round five's muscle in view, counted the same way (82–85%); check.mjs asks for at least 80%.
+- **In short,** the opening is a little under half the size it was, and it is all muscle. On the grey body, about half the window had no muscle behind it either; it showed as grey skin, so it read as part of the body.
+
+**Checks:** `node design/anatomy/check.mjs` passes. It covers:
+- stage 3's body checks on all four shapes
+- stage 5's loop on the model's body
+- stage 6's window, supporting arm, set-up and panel checks on the model's body
+
+Run time 87 s, peak 1.2 GB.
+
+**Browsers:** no page errors in Chromium, Firefox or WebKit at 852×320 and 402×700. Stage 5's loop with the opening (the body drawn twice) has these render times:
+
+| Browser | Median | 95th percentile |
+|---|---|---|
+| Chromium (Metal) | 0.4–0.8 ms | 12–15 ms |
+| Firefox | 4–5 ms | 8–13 ms |
+| WebKit | 1 ms | 11–12 ms |
+
+**My stills** (Chromium, 402×226 at 2×, in the shared notes folder under `stage6-round3-stills/`):
+- the three chest levels standing, and a sheet of them
+- the model body in the row at the set-up (1.5 s), mid-rep (4.6 s) and the close rep (15 s), and a sheet
+- the opening before and after at 4.6, 5.6 and 8.5 s, with 4.6 s side by side and zoomed
+
+**Left alone, as asked:**
+- the shoulders 1.3 cm under an average man's (wider needs MakeHuman's width shapes, not fetched)
+- the far shoulder's lump in the squat's bottom
+- the woman
+
+**Not checked:**
+- the motion in real time (stills only)
+- Firefox's and WebKit's pictures (page errors and render times only)
+- a real phone or AirPlay
+- the dark ground
+
+**Files:**
+- `tools/from-makehuman.py`: B at three pectoral levels; the earlier shapes' levels in its comment.
+- `body.mjs`: regenerated.
+- `skin.mjs`: the fits for the three B shapes, each the best of its neighbours.
+- `teach.mjs`: `MODEL_BODY` (shape, look, rep and set-up views); `windowShown` follows the mask and can return its cells.
+- `bodies.mjs`: the three B options, standing; the chest's depth in the measures.
+- `gl.mjs`: the stencil-masked opening (`CUT_MASK`); targets now carry a stencil; a probe to read back what was drawn.
+- `index.html`: stage 5's and stage 6's text; stage 6 standing only.
+- `check.mjs`: stage 6 on the model body against round five's; stage 5's edge check split between round five's body and the opening as drawn.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
