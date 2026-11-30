@@ -37,6 +37,13 @@ So the stage 4 trial is the first picture that has the working muscles in their 
 
 **The owner's pick for the squat's close-up (2026-11-30): "Tight, still".** One fixed frame close on the thighs for the whole close rep; the glutes and their label leave the frame as you stand. The following framing is not taken forward. The pick was made on the light-ground panel; the owner has not said light over dark in words, so treat light as the working ground, not as decided. The row has one framing (still). What this leaves for the close-up is small: the "Quads" leader should land on the near thigh.
 
+**The owner's picks for the row's teaching loop (stage 5, 2026-11-30), in their words:**
+- "Yes, solid body": the body drawn solid in the set-up and the rep (round two).
+- "B, smooth edges": in the rep, the working muscles show through an opening in the trunk's skin, with a smooth edge (round three).
+- "Fixed, raised": the rep is seen from one still view above and turned a little toward the supporting arm (40°, 10°), not from the side and not from a camera that rises with the weight (round four). Picked after the three were on staging side by side.
+
+So the row's loop is: the set-up held still with its contacts, two counted reps from the raised view with the muscles in place, then the close rep. Still to see in it: the mannequin's crease lines and neither-man-nor-woman trunk (the male and female MakeHuman targets need the owner's yes in the session that fetches them), a real phone, and a newcomer's eyes.
+
 **Open with the owner:**
 - Stage 1's framing: A (working region) or B (prime movers). Not chosen.
 - Stage 3's look: the assistant suggested "Body with muscles"; the owner answered with the bar above instead, so treat that suggestion as withdrawn.
