@@ -253,6 +253,10 @@ export function createRenderer() {
         if (veil) gl.colorMask(false, false, false, false); else gl.colorMask(true, true, true, true);     // the veil's props: depth only
         const fill = m.role === "bone" && sc.lookOverride ? rgb(L.bone) : m.fill ? rgb(m.fill) : m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
         if (m.backdrop && sc.benchFade) for (let i = 0; i < 3; i++) fill[i] += (bg[i] - fill[i]) * sc.benchFade;     // fading into the ground as the camera moves in
+        if (m.role === "prop" && !m.backdrop && sc.weightFade) {         // the third round: the weight goes grey and part-way into the ground, still visible
+          const y = 0.3 * fill[0] + 0.59 * fill[1] + 0.11 * fill[2], f = sc.weightFade;
+          for (let i = 0; i < 3; i++) { fill[i] += (y - fill[i]) * 0.85 * f; fill[i] += (bg[i] - fill[i]) * 0.4 * f; }
+        }
         gl.uniform3fv(U.uLit, fill); gl.uniform3fv(U.uShade, fill.map((v) => v * L.shade));
         gl.uniform1f(U.uStripes, (m.stripes ?? (m.role === "help" && L.help === "stripes")) ? 1 : 0);
         gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);

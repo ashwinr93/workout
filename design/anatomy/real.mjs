@@ -71,7 +71,7 @@ function buffers(F, work, bones, props, drawn = false) {
   const posed = [];
   for (const m of work) for (const s of m.surfaces) {
     const uv = drawn ? new Float32Array(s.pos.length / 3 * 4) : null, P = poseSurface(F, s, m.side, undefined, uv), N = normals(P, s.idx, m.side);
-    posed.push({ P, N, uv, idx: s.idx, entry: { role: m.role === "help" ? "help" : "active", fill: m.role === "help" ? null : GREEN, stripes: m.role === "help", key: m.key, name: s.name, side: m.side,
+    posed.push({ P, N, uv, idx: s.idx, entry: { role: m.role === "help" ? "help" : "active", fill: m.role === "help" ? null : GREEN, stripes: m.role === "help", key: m.key, group: m.group, name: s.name, side: m.side,
       fibres: drawn ? fibreCount(s) : 0, ...(drawn ? { fibreAlpha: m.role === "help" ? HELP_FIBRES : MAIN_FIBRES } : {}) } });
   }
   for (const { bone, side } of bones) {
@@ -147,7 +147,7 @@ export function prepareClose(ex, { W, H, k = 2, pad = 10 }) {
 }
 // Draw one moment of a composition into `out`. C: the close-up on the left, the whole person small on the right
 export function drawReal(R, out, sc, u, phase, extra) {
-  if (sc.comp === "move") return drawFigure(R, out, moveAt(sc, extra.w), u, phase);
+  if (sc.comp === "move") { const at = moveAt(sc, extra.w, u); drawFigure(R, out, at, u, phase); if (sc.framing) drawLabels(out, at, u); return; }
   if (sc.comp !== "close") return drawFigure(R, out, sc, u, phase);
   const { close, small, cv1, cv2 } = extra, ctx = out.getContext("2d");
   R.render(prepBg(cv1, close), close, u, "figure", "real");
@@ -253,7 +253,7 @@ function between(a, b, w) {
 }
 // The moving picture: composition A's drawing (only the working muscles and their bones, in a faint body), in the
 // second round's register, on a ground (dark or paper)
-export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark", pad = 12 }) {
+export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark", pad = 12, framing = null, names = null }) {
   const base = prepareReal(ex, { W, H, k, comp: "see" }), G = GROUNDS[ground];
   const frames = new Map(), work = base.work, bones = base.bones;
   const frame = (u) => {
@@ -268,11 +268,140 @@ export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark
   const anchor = mid(musclePts);
   const whole = { cam: base.cam || ex.figure.cam, fit: base.fit, anchor }, closeCam = ex.moveCam || MOVE_CAM[ex.id] || ex.closeUp.cam, close = { cam: closeCam, fit: closeFit(ex, work, closeCam, W, H, pad, (u) => base.figureFrame(u).muscles), anchor };
   for (const f of [whole, close]) { const q = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; }
-  return { ...base, frame, comp: "move", version, ground, whole, close, register: "anatomy", lookName: G.look, lookOverride: G.gl, bgColor: G.bg, colors: G.colors, veil: G.veil, G };
+  const sc = { ...base, frame, comp: "move", version, ground, whole, close, register: "anatomy", lookName: G.look, lookOverride: G.gl, bgColor: G.bg, colors: G.colors, veil: G.veil, G };
+  if (framing) Object.assign(sc, closeRep(ex, sc, framing, anchor, names, { W, H, pad }));
+  return sc;
 }
 // the scene as the camera stands at closeness w (0 whole, 1 close): its camera, and what is shown at that distance
-export function moveAt(sc, w) {
-  const cam = between(sc.whole, sc.close, w), G = sc.G;
+export function moveAt(sc, w, u = 0.5) {
+  const cam = between(sc.whole, sc.closeAt ? sc.closeAt(u) : sc.close, w), G = sc.G;
   return { ...sc, ...cam, w, hideProps: w > 0.9, benchFade: Math.min(1, w / 0.9), pathAlpha: Math.max(0, 1 - 2 * w),
-    veil: { ...G.veil, alpha: G.veil.alpha + (G.closeVeil - G.veil.alpha) * w, edge: Math.max(0, 1 - 2 * w) } };
+    weightFade: sc.framing ? w : 0, veil: { ...G.veil, alpha: G.veil.alpha + (G.closeVeil - G.veil.alpha) * w, edge: Math.max(0, 1 - 2 * w) } };
+}
+
+// ---------------------------------------------------------------- third round: the close rep, framed on the main muscles
+// The whole rep teaches the movement; the close rep's job is the muscle. So close in, the main muscles (right side) fill
+// the panel and may leave it at the ends of the rep, the camera turns to the view that separates them, the main muscles
+// are named, and the weight goes quiet. Two framings:
+export const FRAMINGS = {
+  fixed: { label: "Tight, still", note: "the camera stops close on the main muscles; at the ends of the rep some of them leave the frame" },
+  follow: { label: "Tight, following", note: "the camera follows the main muscles through the rep and zooms with them, so all of them stay in frame" },
+};
+// the close rep's camera, per exercise: the view that separates the main muscles (chosen by looking; design/muscle-visuals.md)
+export const CLOSE_CAM = { gobletsquat: { yaw: -140, pitch: 15 }, sarow: { yaw: 60, pitch: 28 } };
+const CAPTION_PX = 18;
+// the main muscles' extent on screen at moment u, with camera C (box [x0, y0, x1, y1]), both sides
+export function mainBox(sc, u, C) {
+  const box = [1e9, 1e9, -1e9, -1e9];
+  for (const p of sc.frame(u).muscles.posed) if (p.entry.role === "active")
+    for (let v = 0; v < p.P.length; v += 6) { const q = C.to([p.P[v], p.P[v + 1], p.P[v + 2]]); box[0] = Math.min(box[0], q[0]); box[1] = Math.min(box[1], q[1]); box[2] = Math.max(box[2], q[0]); box[3] = Math.max(box[3], q[1]); }
+  return box;
+}
+function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
+  const cam = ex.moveCam || CLOSE_CAM[ex.id] || ex.closeUp.cam, C0 = camera(cam), aw = W - 2 * pad, ah = H - 2 * pad - CAPTION_PX;
+  const fitOf = (b) => Math.min(aw / (b[2] - b[0]), ah / (b[3] - b[1]));
+  const S = 12, boxes = []; for (let i = 0; i <= S; i++) boxes.push(mainBox(sc, i / S, C0));
+  const place = (b, scale) => ({ scale, ox: W / 2 - (b[0] + b[2]) / 2 * scale, oy: (H - CAPTION_PX) / 2 - (b[1] + b[3]) / 2 * scale });
+  const withScreen = (fit) => { const f = { cam, fit, anchor }, q = camera(cam, fit.scale, fit.ox, fit.oy).to(anchor); f.screen = [q[0], q[1]]; return f; };
+  // how much of the panel above the caption the main muscles' box covers, clipped to the panel, at this scale and centre
+  const share = (b, f) => { const x0 = f.ox + b[0] * f.scale, x1 = f.ox + b[2] * f.scale, y0 = f.oy + b[1] * f.scale, y1 = f.oy + b[3] * f.scale;
+    const seen = Math.max(0, Math.min(x1, W) - Math.max(x0, 0)) * Math.max(0, Math.min(y1, H - CAPTION_PX) - Math.max(y0, 0));
+    return (seen / (W * (H - CAPTION_PX))) * (seen / ((x1 - x0) * (y1 - y0))); };
+  let closeAt;
+  if (framing === "fixed") {
+    // one frame for the whole rep, centred on the rep's average extent, at the zoom that does best at the rep's worst
+    // moment on (share of the panel the main muscles cover) x (share of them still in it): close, but at the ends of the
+    // rep only some of them reach past the edge
+    const b = [0, 1, 2, 3].map((i) => boxes.reduce((a, x) => a + x[i], 0) / boxes.length), s0 = fitOf(b);
+    let best = null;
+    for (let k = 1; k <= 2.5; k += 0.02) { const f = place(b, s0 * k), worst = Math.min(...boxes.map((x) => share(x, f))); if (!best || worst > best.worst + 1e-4) best = { f, worst, k }; }
+    const f = withScreen(best.f);
+    closeAt = () => f;
+  } else {
+    // each moment's extent fitted to the panel: the camera follows the main muscles and zooms with them
+    const memo = new Map();
+    closeAt = (u) => { const key = Math.round(u * 1000); let f = memo.get(key); if (!f) { const b = mainBox(sc, u, C0); memo.set(key, f = withScreen(place(b, fitOf(b)))); } return f; };
+  }
+  // the labels: the main muscle groups (the muscle map's names), each led to a point on its surface that shows (nothing
+  // nearer the camera over it, inside the panel) at the most moments of the rep, nearest the middle of what shows of it
+  const groups = [...new Set(sc.work.filter((m) => m.role !== "help" && m.side === "R").map((m) => m.group))].filter((g) => ex.muscles.main.includes(g)).slice(0, 2);
+  const posed = sc.frame(0.5).muscles.posed, labels = [], CELL = 2, TOL = 0.5, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL);
+  // at each of five moments, the nearest surface over every 2 px cell: every surface's triangles, the weight's too
+  const moments = [0, 0.25, 0.5, 0.75, 1].map((u) => {
+    const f = closeAt(u).fit, C = camera(cam, f.scale, f.ox, f.oy), fr = sc.frame(u), { vb, ib, list } = fr.muscles, n = vb.length / 10;
+    const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), front = new Float32Array(gw * gh).fill(-Infinity);
+    for (let i = 0; i < n; i++) { const q = C.to([vb[10 * i], vb[10 * i + 1], vb[10 * i + 2]]); X[i] = q[0] / CELL; Y[i] = q[1] / CELL; Z[i] = q[2]; }
+    for (const m of list) if (!m.backdrop) for (let t = m.first / 4, e = t + m.count; t < e; t += 3) {
+      const a = ib[t], b = ib[t + 1], c = ib[t + 2], d = (Y[b] - Y[c]) * (X[a] - X[c]) + (X[c] - X[b]) * (Y[a] - Y[c]);
+      if (!d) continue;
+      const x0 = Math.max(0, Math.floor(Math.min(X[a], X[b], X[c]))), x1 = Math.min(gw - 1, Math.ceil(Math.max(X[a], X[b], X[c])));
+      const y0 = Math.max(0, Math.floor(Math.min(Y[a], Y[b], Y[c]))), y1 = Math.min(gh - 1, Math.ceil(Math.max(Y[a], Y[b], Y[c])));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const px = x + 0.5, py = y + 0.5, l1 = ((Y[b] - Y[c]) * (px - X[c]) + (X[c] - X[b]) * (py - Y[c])) / d, l2 = ((Y[c] - Y[a]) * (px - X[c]) + (X[a] - X[c]) * (py - Y[c])) / d, l3 = 1 - l1 - l2;
+        if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+        const z = l1 * Z[a] + l2 * Z[b] + l3 * Z[c], k = y * gw + x; if (z > front[k]) front[k] = z;
+      }
+    }
+    return { C, ps: fr.muscles.posed, front };
+  });
+  // 1 if the point shows at that moment, 0 if it is outside the panel, -1 if something nearer covers it
+  const where = (pi, v, m) => {
+    const P = m.ps[pi].P, q = m.C.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]]);
+    if (q[0] < 12 || q[0] > W - 12 || q[1] < 12 || q[1] > H - CAPTION_PX - 12) return 0;
+    return m.front[Math.floor(q[1] / CELL) * gw + Math.floor(q[0] / CELL)] <= q[2] + TOL ? 1 : -1;
+  }, shows = (pi, v, m) => where(pi, v, m) === 1;
+  for (const g of groups) {
+    const pts = [];
+    posed.forEach((p, pi) => { if (p.entry.group === g && p.entry.side === "R" && p.entry.role === "active") for (let v = 0; v < p.P.length / 3; v += 2) pts.push({ pi, v, q: C0.to([p.P[3 * v], p.P[3 * v + 1], p.P[3 * v + 2]]) }); });
+    if (!pts.length) continue;
+    for (const p of pts) { const at = moments.map((m) => where(p.pi, p.v, m)); p.n = at.filter((x) => x > 0).length; p.hid = at.filter((x) => x < 0).length; p.mid = at[2] > 0; }
+    // the middle of what shows of the group at the middle of the rep; each point scores the moments it shows at, less
+    // three for each moment something nearer covers it, less its distance from that middle (one per fifth of the group's width)
+    const seen = pts.filter((p) => p.mid).length ? pts.filter((p) => p.mid) : pts, xs = pts.map((p) => p.q[0]), span = Math.max(...xs) - Math.min(...xs) || 1;
+    const cx = seen.reduce((a, p) => a + p.q[0], 0) / seen.length, cy = seen.reduce((a, p) => a + p.q[1], 0) / seen.length;
+    for (const p of pts) p.score = p.n - 3 * p.hid - 5 * Math.hypot(p.q[0] - cx, p.q[1] - cy) / span;
+    const pick = pts.reduce((a, p) => (p.score > a.score ? p : a));
+    labels.push({ group: g, text: names ? names[g] : null, pi: pick.pi, v: pick.v, sx: pick.q[0], moments: pick.n, covered: pick.hid });
+  }
+  // each label sits at a side of the panel, level with where its point is at the middle of the rep, and stays there
+  labels.sort((a, b) => a.sx - b.sx);
+  const mid = closeAt(0.5), Cm = camera(cam, mid.fit.scale, mid.fit.ox, mid.fit.oy);
+  labels.forEach((l, i) => {
+    const P = posed[l.pi].P, q = Cm.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]);
+    l.corner = labels.length === 1 ? (q[0] < W / 2 ? "left" : "right") : i === 0 ? "left" : "right";
+    l.y = Math.max(8, Math.min(H - CAPTION_PX - 8 - LABEL_H, q[1] - LABEL_H / 2));
+  });
+  return { framing, closeAt, labels, closeCam: cam };
+}
+// where the labels sit at closeness w and moment u: [{ text, box: [x0, y0, x1, y1], to: [x, y], alpha }] in panel px.
+// Shown only with the camera in (from w 0.8); a label's width is estimated, the same in the check and the drawing
+const LABEL_FONT = 12, LABEL_PAD = 6, LABEL_H = LABEL_FONT + 2 * LABEL_PAD - 2, labelWidth = (t) => Math.ceil(t.length * LABEL_FONT * 0.62) + 2 * LABEL_PAD;
+export function labelsAt(at, u) {
+  const alpha = Math.max(0, Math.min(1, (at.w - 0.8) / 0.2));
+  if (!at.labels || alpha <= 0) return [];
+  const posed = at.frame(u).muscles.posed, edge = 8;
+  return at.labels.filter((l) => l.text).map((l) => {
+    const P = posed[l.pi].P, to = at.C.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]), w = labelWidth(l.text);
+    const x0 = l.corner === "left" ? edge : at.W - edge - w, box = [x0, l.y, x0 + w, l.y + LABEL_H];
+    // a muscle that has left the frame (the still framing, at the ends of the rep) loses its label, fading over 12 px
+    const inside = Math.min(to[0], at.W - to[0], to[1], at.H - CAPTION_PX - to[1]), fade = Math.max(0, Math.min(1, inside / 12));
+    return { text: l.text, box, to: [to[0], to[1]], alpha: alpha * fade };
+  }).filter((l) => l.alpha > 0);
+}
+function drawLabels(out, at, u) {
+  const L = labelsAt(at, u); if (!L.length) return;
+  const ctx = out.getContext("2d"), k = at.k, ink = at.G.look === "paper" ? "#3b342a" : "#eef1f5", bg = at.bgColor;
+  ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
+  for (const l of L) {
+    const [x0, y0, x1, y1] = l.box, ax = l.to[0] < x0 ? x0 : l.to[0] > x1 ? x1 : (x0 + x1) / 2, ay = l.to[0] < x0 || l.to[0] > x1 ? (y0 + y1) / 2 : l.to[1] < y0 ? y0 : y1;
+    ctx.globalAlpha = l.alpha;
+    ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(l.to[0], l.to[1]); ctx.stroke();
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(l.to[0], l.to[1], 3.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(l.to[0], l.to[1], 2.2, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = bg; ctx.globalAlpha = l.alpha * 0.9; ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 4); ctx.fill();
+    ctx.globalAlpha = l.alpha; ctx.strokeStyle = ink; ctx.lineWidth = 0.75; ctx.stroke();
+    ctx.fillStyle = ink; ctx.font = `600 ${LABEL_FONT}px -apple-system, system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(l.text, (x0 + x1) / 2, (y0 + y1) / 2 + 0.5);
+  }
+  ctx.restore();
 }
