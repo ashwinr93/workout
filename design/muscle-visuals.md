@@ -28,6 +28,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 5, fourth round** (the rep's camera three ways: fixed, rising with the weight, fixed and raised) | Three panels in step for the owner to compare in motion. The raised view (40°, turned 10°) shows 1.5–2.1 times the fixed view's window at every moment, with the supporting arm half shown throughout (checked: at least twice at the top); rising (12° to 36°) matches it at the top only | The motion is unjudged (stills only); the raised view sees the bench from above, and the dumbbell rises 91% as far on screen; rising hides the supporting arm at the bottom, as the fixed view does |
 | **Stage 5, fifth round** (the owner's pick: the raised view as the one rep camera) | One loop again, its rep from 40° turned 10°: 1.5–2.2 times the side view's window, with the supporting arm half shown throughout (checked). The dumbbell's path is on a light band, so its lower end reads over the bench's leg. The turn in is one move of 1.0 s, nothing clipped (checked) | The motion is unjudged (stills only), including whether 1.0 s suits the bigger turn; the mannequin's creases, the knee's ring and the foot past the bench, as before |
 | **Stage 6** (the body: three options beside today's, standing and in the row's loop) | No shape drawn by hand: MakeHuman's young man at half and at full muscle, and the same mesh laid onto the scanned BodyParts3D man's own skin from the trunk down. A shaded tan skin outlined at its silhouette only (no creases across the shoulders and back), a face, gym shorts as a region of the skin; the opening, the hand on the handle, the contacts and every check still hold on each (the rep's view turned 15° for their deeper chests) | None yet looks like someone who trains: slim, thin arms, narrow shoulders (MakeHuman's lean muscle target); no hair; the chest bulge under the working arm remains; motion unjudged (stills only) |
+| **Stage 6, second round** (a gym build: A trains regularly, B clearly built, round one's man beside them) | Still no shape drawn by hand: MakeHuman's own per-region muscle shapes (shoulders, arms, chest, back, legs) on the young man. B has a V back, deltoids and calves you would take for someone who trains, and is at or above ANSUR II's mean on chest and upper arm, below it on waist. The shards at the opening's edge are gone (the inside of the skin is one shadowed tone). Every check holds on both (B's rep turned 17°); no page errors in three browsers | Shoulders still under the mean on both (B −1.3 cm, A −3.4), thighs 4–6 cm under; B's chest reads heavy from the front three-quarter; in the squat's bottom the far shoulder bunches in front of the chest; no hair; motion unjudged (stills only) |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -1263,6 +1264,98 @@ No page errors in any of the six.
 - **Shorts stay,** whichever shape is chosen.
 - **A snag in the rep:** a few shards of skin stand at the opening's edge by the neck and shoulder.
 - **Where a gym build could come from, without hand-drawing** (listed from the same repository on 2026-11-30, not downloaded, not seen): MakeHuman's per-region shapes, which are what its own sliders for shoulders, arms, chest, back and legs use. `torso/`: `torso-muscle-pectoral-incr.target` 17,400 bytes, `torso-muscle-dorsi-incr.target` 18,435, `torso-vshape-incr.target` 95,207. `armslegs/`, each as `l-` and `r-`: `upperarm-shoulder-muscle-incr` 5,387 + 5,529, `upperarm-muscle-incr` 6,926 + 6,953, `lowerarm-muscle-incr` 5,706 + 5,585, `upperleg-muscle-incr` 10,261 + 10,099, `lowerleg-muscle-incr` 7,083 + 6,661. And the heavier whole-body muscle shape, `macrodetails/universal-male-young-maxmuscle-maxweight.target` 175,015 and `universal-female-young-maxmuscle-maxweight.target` 164,037. Fifteen files, 0.54 MB. The mesh is thin (3,500 points), so these can change the outline and the big forms, not fine definition.
+
+### Stage 6, second round: a gym build (2026-11-30)
+
+The owner said "Yes, try it" to MakeHuman's per-region muscle shapes, the ones its own sliders for the shoulders, arms, chest, back and legs use. This round puts two builds beside round one's athletic man (kept as the reference) and today's body, each standing (front and back three-quarter) and in the row's loop, all in shorts. The owner's yes covered 18 files (577 KB, all CC0 inside; git-ignored under `sources/makehuman/targets/`).
+
+**The levels, and why.** MakeHuman's "-incr" targets are its sliders at the top; the muscle slider is its whole-body muscle shape.
+
+| | Muscle slider | Region shapes (pectoral, dorsi, deltoid, upper arm, forearm, thigh, calf) | V-shape | Stomach tone | Neck width |
+|---|---|---|---|---|---|
+| Round one's man | three-quarters | none | none | none | none |
+| **A. Trains regularly** | seven-eighths | half | 0.3 | 0.5 | 0.2 |
+| **B. Clearly built** | top | all the way | 0.3 | 1.0 | 0.4 |
+
+- **A** is meant to be someone you would take for a regular gym-goer: half of each region shape. Its muscle slider sits halfway between round one's man and the top, not at round one's level, because at round one's level one armpit edge stretched 10.6× in the row (the check's limit is 8×). At seven-eighths it measures 7.6×.
+- **B** is the same shapes all the way, which is MakeHuman's own top end for each region, and short of a bodybuilder.
+- **Both** keep the V-shape at 0.3 and leave out the buttocks shape. At 0.6 the V-shape put the right shoulder blade's joint centre outside the skin in the row. The buttocks shape squashed a groin edge to 0.02× in the squat (the limit is 0.04×). Both were caught by `check.mjs`.
+- **C, the heavier whole-body muscle shape blended in, is dropped.** I built it (A's region shapes with the weight slider at three-quarters, half of `maxmuscle-maxweight`). It only made him thick: an upper arm 9 cm over ANSUR II's mean, a waist 2.5 cm wider than A's was, and a near shoulder that covered much of the window in the rep. Nothing in it reads as trained that B doesn't already show. It is not on the page.
+- **The audience** is beginners to moderately experienced people, so the aim is someone they would like to look like. A is that without question. B is the most a beginner would aspire to before it starts to look like a different sport.
+
+**Measures** (printed by `check.mjs`, not asserted; standing, cm, against the mean of ANSUR II's men 171.5–176.5 cm, the stature band `skeleton.mjs` uses; no percentiles, because no spread is on hand and fetching the ANSUR file would need a yes):
+
+| | Shoulders (50.9) | Chest (28.8) | Waist at the navel (32.4) | Hips (34.3) | Upper arm (35.7) | Thigh (62.1) | Shoulders / waist |
+|---|---|---|---|---|---|---|---|
+| Today's body | 44.1 (−6.8) | 27.0 (−1.8) | 30.7 (−1.7) | 36.7 (+2.4) | 27.9 (−7.8) | 58.7 (−3.4) | 1.72 |
+| Round one's man | 45.0 (−5.9) | 29.0 (+0.2) | 28.9 (−3.5) | 34.6 (+0.3) | 30.9 (−4.8) | 55.7 (−6.4) | 1.69 |
+| A. Trains regularly | 47.5 (−3.4) | 30.5 (+1.7) | 29.0 (−3.4) | 35.7 (+1.4) | 34.4 (−1.3) | 56.4 (−5.7) | 1.81 |
+| B. Clearly built | 49.6 (−1.3) | 30.7 (+1.9) | 29.4 (−3.0) | 36.7 (+2.4) | 37.9 (+2.2) | 58.3 (−3.8) | 1.89 |
+
+- **How each is measured.** Widths are across the body; shoulders, chest, waist and hips are measured as in round one. Girths are a tape's length round a level cut (the convex hull of the cut): the right upper arm halfway from shoulder to elbow, the thigh at its largest 5–20 cm below the hip joint.
+- **The arm is not like for like.** ANSUR's arm is flexed, ours relaxed, so ours reads low against it.
+- **Where each lands against "above the mean on shoulders, chest and arm, at or below on waist":**
+  - **B** is above on chest and arm (even relaxed against flexed) and well below on waist. Its shoulders are just under the mean (−1.3).
+  - **A** is above on chest, below on waist, a little under on the arm (−1.3, relaxed against flexed, so about at it), and 3.4 under on shoulders.
+  - **Both are 4–6 cm under on the thigh.** MakeHuman's legs are slim even with its thigh shape all the way. Its shoulder width barely grows with the deltoid shape: that shape adds roundness more than breadth.
+
+**The shards at the opening's edge.**
+- **What they were.** Through the window into the trunk, one sees the inside of the skin (its back faces). It was lit as skin, with ink at every depth step across it, so the folds near the neck and shoulder stood up as tan shards.
+- **The fix** (`gl.mjs`). With the cutaway on a stage 6 body, the inside is drawn in one unlit tone (the skin at 60%), with its own id (254) so the edge pass draws no ink within it. The rim's ink line still outlines the opening, and the muscles still get their ink against it.
+- **The result.** The opening reads as a cut with the muscles in it. The edge by the neck and shoulder is clean on round one's man, A and B (zoomed still below). A darker tone (38%) was tried first: it swallowed the rim's ink. Today's body and every other stage are unchanged.
+
+**The squat** (A and B, standing and at the bottom, drawn like the standing figures; not hand-sculpted):
+- Standing, both read well with the dumbbell held at the chest.
+- **At the bottom,** the knees, shins and thighs fold cleanly and the quadriceps read. The stomach makes a soft fold above the shorts, which reads as a body bending, not a defect. The shorts hold their shape over the hips.
+- **The flaw is the far shoulder.** With the arm raised to hold the weight, it bunches into a rounded lump in front of the chest. This is linear blending at a raised arm, worse on B (bigger deltoid). At panel size it reads as part of the chest; zoomed, it is a lump.
+- **The hip crease** is soft, not a line. The near arm's elbow tucks inside the knee as it should.
+
+**What changed to keep every check passing.**
+- **The mesh's reduction stays on round one's whole muscle shape.** Reducing on B instead moved today's body's vertices and failed two of its checks (a joint centre, the knee at the set-up). Today's and round one's bodies are therefore byte-for-byte as before, with round one's fits.
+- **A's and B's fits** were found by the same scan: A 6 cm back and the chest 1.2× deeper, B 5 cm back and 1.25×. Each is the best of its neighbours, and `check.mjs` asserts it.
+- **B's bigger chest and shoulders hid more of the supporting arm** (48–50% at 15°, the limit 50%), so B's rep is turned 17° toward it: 50–51%, with the window at 87–95% of today's body's and 9 px to spare in the panel. A and round one's man stay at 15°.
+- **`check.mjs` passes,** every stage 3 check and every stage 6 check on each body. Its stage 6 note now prints the girths and the ANSUR means.
+
+**Removed.** The scanned-skin option (round one's option 3: `bodyscan.mjs`, `tools/wrap-scan.mjs`, `tools/thin-skin.py`) is gone from the page and the repository; it stays in commit `2dc1396` if wanted.
+
+**Sizes, gzipped.** `body.mjs` is 124.5 KB, with the three MakeHuman shapes (round one's man, A, B) at about 20 KB each over today's 63.5 KB. Round one's page loaded 101.0 KB plus the scan's 20.0 KB, so this round is about +3.5 KB on it. Choosing one body and dropping the others would leave about +20 KB over today. `bodies.mjs` is 3.3 KB.
+
+**Page in three browsers** (stage 6, 10 s of play): no page errors in any.
+
+| Browser | Viewport | Median | 95th percentile | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.7 ms | 15.2 ms | 4.5 s |
+| Chromium | 402×700 | 0.3 ms | 14.2 ms | 4.6 s |
+| Firefox | 852×320 | 6.0 ms | 20.0 ms | 9.9 s |
+| Firefox | 402×700 | 8.0 ms | 39.0 ms | 7.8 s |
+| WebKit | 852×320 | 1.0 ms | 12.0 ms | 10.0 s |
+| WebKit | 402×700 | 1.0 ms | 12.0 ms | 4.9 s |
+
+Firefox's 95th percentile at 402×700 rose from 14 to 39 ms. Other sessions were running browsers on this Mac at the time, so it may not be the page; it is worth one rerun before reading anything into it.
+
+**My stills** (Chromium, 402×226 panels at 2×; in the shared notes folder under `stage6-round2-stills/`):
+- each body standing, and in the row at 1 s, 4.6 s and 6.5 s
+- a sheet of round one's man, A and B, standing and at 4.6 s
+- the opening's edge at 4.6 s, zoomed
+- the squat standing and at the bottom for A and B, and the bottom zoomed
+
+**My pick: B,** and I think it meets "an actual fit person who works out in the gym" from behind and in the rep, but not yet from the front.
+- **From behind,** B has a V back, rounded deltoids, a back with shape and calves that show. You would take him for someone who trains, not a bodybuilder.
+- **In the rep** at 402×226, A and B differ little: the cut, the shorts and the pose carry it. B's shoulders and arms give it a little more.
+- **From the front three-quarter,** B's chest reads heavy, rounder than it is broad. A one-line follow-up would try B with the pectoral shape at about three-quarters.
+- **A** is a lean, fit young man rather than a gym-goer: better than round one, still slim through the shoulders.
+- **Neither reaches ANSUR's mean shoulder width.** MakeHuman's deltoid shape adds roundness more than breadth; a wider frame would need its shoulder-width (scale) targets, which are not fetched.
+
+**Not checked:** the motion in real time (stills only); Firefox's and WebKit's pictures (page errors and frame times only); a real phone or AirPlay; the dark ground; a woman.
+
+**Files:**
+- `tools/from-makehuman.py`: the shapes and their levels; the reduction on round one's muscle shape.
+- `body.mjs`: regenerated.
+- `skin.mjs`: the shapes and per-shape fits; the scan removed.
+- `bodies.mjs`: the options, B's 17° turn, the measures with girths and the ANSUR means.
+- `gl.mjs`: the inside of the skin in the opening.
+- `index.html`: the stage 6 text and the measures under each body.
+- `check.mjs`: the girths and ANSUR in its stage 6 note.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

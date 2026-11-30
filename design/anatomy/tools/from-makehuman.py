@@ -43,8 +43,22 @@ weights = json.load(open(src + "/default_weights.mhw", encoding="utf-8"))["weigh
 # each (MakeHuman's default ethnic mix), and its muscle slider past average (0.5) adds
 # "universal-male-young-maxmuscle-averageweight" at (muscle - 0.5) * 2, so 1 at the slider's top.
 ETHNIC = {f"{e}-male-young": 1 / 3 for e in ("caucasian", "asian", "african")}
+# Stage 6, second round: MakeHuman's per-region muscle shapes, the targets its own sliders for the shoulders, arms, chest,
+# back and legs use (each "-incr" target is its slider at the top), plus its V-shape, buttocks, stomach-tone and neck-width
+# shapes. (A third option blended in its heavier whole-body muscle shape, "maxmuscle-maxweight", its weight slider at
+# three-quarters: it only made him thicker, an upper arm 9 cm over ANSUR II's mean, so it was dropped; so were the
+# buttocks shape and half the V-shape, below.)
+REGIONS = ["torso-muscle-pectoral-incr", "torso-muscle-dorsi-incr"] + [f"{s}-{r}-muscle-incr" for s in "lr" for r in ("upperarm-shoulder", "upperarm", "lowerarm", "upperleg", "lowerleg")]
+def region(level, vshape, stomach, neck):
+    return {**{t: level for t in REGIONS}, "torso-vshape-incr": vshape, "stomach-tone-incr": stomach, "neck-scale-horiz-incr": neck}
+# A, "regular": the muscle slider halfway from round one's man to the top (0.75 of the whole muscle shape), the region
+# shapes at half. B, "built": the muscle slider at the top, the region shapes all the way. The V-shape stays at 0.3 on
+# both and the buttocks shape is left out: at 0.6 the V-shape put the right shoulder blade's joint centre outside the skin
+# in the row, and the buttocks shape squashed a groin edge to 0.02x in the squat (check.mjs); A at the athletic man's
+# 0.5 stretched one armpit edge 10.6x in the row, 0.75 keeps it at 7.6x
 SHAPES = {"athletic": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 0.5},
-          "muscular": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0}}
+          "regular": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 0.75, **region(0.5, 0.3, 0.5, 0.2)},
+          "built": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(1.0, 0.3, 1.0, 0.4)}}
 def shaped(mix):
     out = [list(p) for p in V]
     for name, w in mix.items():
@@ -97,9 +111,10 @@ for b, lst in weights.items():
 
 # ---------------------------------------------------------------- the body group alone, as triangles
 used = sorted({i for f in faces for i in f}); remap = {o: n for n, o in enumerate(used)}
-# the reduction runs on the most muscular shape when there is one, so its forms keep the vertices they need; every
-# shape then keeps the same vertices and triangles
-REDUCE_ON = SHAPED.get("muscular", V)
+# the reduction runs on MakeHuman's whole muscle shape (round one's "more muscular" man), so the muscled forms keep the
+# vertices they need; every shape then keeps the same vertices and triangles. Reducing on "built" instead moved today's
+# body's vertices enough to fail two of its checks (a joint centre, the knee at the set-up), so the round-one choice stays
+REDUCE_ON = shaped({**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0}) if SHAPED else V
 P = [list(REDUCE_ON[i]) for i in used]; WV = [W[i] for i in used]
 def d2(a, b): return sum((P[a][k] - P[b][k]) ** 2 for k in range(3))
 T = []

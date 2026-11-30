@@ -14,7 +14,7 @@ import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, bindi
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
 import { TEACH, REP_CAMS, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
-import { BODIES, bodyMeasures } from "./bodies.mjs";
+import { BODIES, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { readFileSync } from "fs";
 import { runInNewContext } from "vm";
 import { poseBody, fitInfluences, shapeInfluences, windingNumber, BODY_INDEX, BODY_SIZE, FIT_DEPTH, SHAPE_NAMES } from "./skin.mjs";
@@ -673,7 +673,9 @@ for (const ex of EXERCISES) {
       ok(arm >= 0.5 && hand >= 0.5 && foot >= 0.5, `${name}: at the set-up the supporting arm, its hand and the floor foot each show`, `arm ${(arm * 100).toFixed(0)}%, hand ${(hand * 100).toFixed(0)}%, foot ${(foot * 100).toFixed(0)}% (limits 50%)`);
     }
   }
-  for (const [key, B] of Object.entries(BODIES)) { const m = bodyMeasures(key); note(`${B.label}: shoulders ${m.shoulder} cm, waist ${m.waist}, hips ${m.hip}; shoulders/waist ${m.shoulderToWaist}, waist/hips ${m.waistToHip}, shoulders/hips ${m.shoulderToHip}`); }
+  const vs = (m, k) => `${m[k]} (${m[k] >= ANSUR_MEN[k] ? "+" : "−"}${Math.abs(m[k] - ANSUR_MEN[k]).toFixed(1)})`;
+  note(`against ANSUR II's men 171.5-176.5 cm (means): shoulders ${ANSUR_MEN.shoulder}, chest ${ANSUR_MEN.chest}, waist at the navel ${ANSUR_MEN.waistNavel}, hips ${ANSUR_MEN.hip}, upper arm ${ANSUR_MEN.arm} (flexed), thigh ${ANSUR_MEN.thigh}`);
+  for (const [key, B] of Object.entries(BODIES)) { const m = bodyMeasures(key); note(`${B.label}: widths shoulders ${vs(m, "shoulder")} cm, chest ${vs(m, "chest")}, waist at the navel ${vs(m, "waistNavel")}, narrowest ${m.waist}, hips ${vs(m, "hip")}; girths upper arm ${vs(m, "arm")}, thigh ${vs(m, "thigh")}; shoulders/waist ${m.shoulderToWaist}, waist/hips ${m.waistToHip}, shoulders/hips ${m.shoulderToHip}`); }
 }
 
 console.log("\nSources");

@@ -19,7 +19,6 @@
 // at mid-forearm, all of it at the wrist, as the radius turns about the ulna.
 // What linear blending does badly, at the shoulders and hips most: muscle-visuals.md, stage 3.
 import { BODY_MESH } from "./body.mjs";
-import { SCAN_SHAPE } from "./bodyscan.mjs";
 import { JOINT, LANDMARK, FLOOR, SIDES, RIBCAGE, BODY } from "./skeleton.mjs";
 import { modelOfF } from "./gl.mjs";
 
@@ -27,15 +26,12 @@ import { modelOfF } from "./gl.mjs";
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const B = BODY_MESH, N = B.vertices;
 const unpack = (S) => { const q = new Uint16Array(bytes(S.pos).buffer), out = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) out[i] = S.lo[i % 3] + q[i] * S.step[i % 3]; return out; };
-// Stage 6: the body's shapes, the same vertices and triangles moved by MakeHuman's macro targets (body.mjs says which):
-// "today" is MakeHuman's base mesh as stage 3 had it, "athletic" and "muscular" a young man with its muscle slider part-way
-// and at the top. Each shape has its own rest positions and bones, so its own fit; poseBody and gripInfluences take the
-// shape from the influences they're given.
-// "scan" is the scanned man's own skin (BodyParts3D) worn by the same vertices (tools/wrap-scan.mjs): rest positions that
-// the athletic shape's fit carries onto his skin, so it takes that fit, not one of its own.
-// (bodyscan.mjs holds null until the tool has run: the tool itself loads this module)
-export const SHAPE_NAMES = ["today", ...Object.keys(B.shapes || {}), ...(SCAN_SHAPE ? ["scan"] : [])];
-const shapeData = (name) => (name === "today" ? B : name === "scan" ? { ...SCAN_SHAPE, bones: B.shapes[SCAN_SHAPE.fitOf].bones } : B.shapes[name]);
+// Stage 6: the body's shapes, the same vertices and triangles moved by MakeHuman's targets (body.mjs says which): "today"
+// is MakeHuman's base mesh as stage 3 had it; "athletic" a young man with its muscle slider part-way; "regular" and
+// "built" add its per-region muscle shapes (tools/from-makehuman.py). Each shape has its own rest positions and
+// bones, so its own fit; poseBody and gripInfluences take the shape from the influences they're given.
+export const SHAPE_NAMES = ["today", ...Object.keys(B.shapes || {})];
+const shapeData = (name) => (name === "today" ? B : B.shapes[name]);
 export const BODY_INDEX = Uint32Array.from(new Uint16Array(bytes(B.idx).buffer));
 const INF = bytes(B.inf), WT = bytes(B.wt);
 // Stage 6's try at the shoulder and hip creases linear blending makes: the weights where the arm meets the trunk and the
@@ -110,7 +106,7 @@ const STATURE = LANDMARK.vertex[2] - FLOOR;
 // Our chest is deeper, front to back, than MakeHuman's: so the chest, neck and shoulder girdle are also deepened by
 // CHEST_DEPTH about the ribcage's centre. Both numbers are the pair that leaves the fewest bone points outside.
 // Each shape's pair, found by the same scan on each shape (stage 6, 2026-11-30; stage 3 had -5.5 for its own reduction).
-export const FIT_DEPTH = { today: [-6, 1.15], athletic: [-6, 1.15], muscular: [-5, 1.15] };
+export const FIT_DEPTH = { today: [-6, 1.15], athletic: [-6, 1.15], regular: [-6, 1.2], built: [-5, 1.25] };
 export const DEPTH_SHIFT = FIT_DEPTH.today[0], CHEST_DEPTH = FIT_DEPTH.today[1];
 const ours = (seg, side) => (side === "L" ? flip(JOINT[seg]) : JOINT[seg]);
 const oursLm = (name, side) => (side === "L" ? flip(LANDMARK[name].slice(1)) : LANDMARK[name].slice(1));
@@ -175,8 +171,7 @@ const fittedShapes = new Map([["today", FITTED.influences]]);
 // a shape's fitted influences (made once)
 export function shapeInfluences(name = "today") {
   let I = fittedShapes.get(name); if (I) return I;
-  const of = shapeData(name).fitOf;
-  I = of ? Object.assign(shapeInfluences(of).slice(), { shape: shapeOf(name) }) : fitInfluences(undefined, undefined, name).influences;
+  I = fitInfluences(undefined, undefined, name).influences;
   fittedShapes.set(name, I); return I;
 }
 // each body vertex's part: the segment and side of its largest influence (a finger counts as its hand), e.g. "forearmL"
