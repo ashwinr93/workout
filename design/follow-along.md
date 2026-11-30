@@ -43,17 +43,17 @@ Everything the app shows, says and times for an exercise comes from one descript
 
 **Every line carries its reason.** A line is an instruction and the reason for it, written as one sentence the coach can say: "Left hand under your shoulder, left knee under your hip: that keeps your back level." This is the owner's point that the how and the why should arrive together. The screen shows the instruction, with the reason quieter beside it.
 
-**Mistakes are described so you can spot them, then fixed:** "If your shoulder rolls open at the top, a swing is doing your back's work: go lighter." Not a list of don'ts.
+**Mistakes are described so you can spot them, then fixed:** "If your shoulder rolls open at the top, a swing is doing your back's work: go lighter." Not a list of don'ts: the Focus and the movement lines always say what to do, and a mistake is named as a mistake before it is described or shown (see Evidence).
 
 **Reasons come from sources.** The rule that joints are "verified against published biomechanics / physio guidance, never guessed" extends to every reason and every mistake; each exercise's sources are recorded (a list beside the exercise, or `docs/sources.md`). Where the evidence is thin, the line says less, not more.
 
-**More to say, not more at once.** A newcomer can act on one or two things at a time (see Evidence), so the parts are spread over the time the exercise is on screen (section 4), and the screen shows one line at a time as it does now. Trim copy rather than squeeze still holds on a landscape phone.
+**More to say, not more at once.** Coaching practice is one or two things at a time (no study tests the number; see Evidence), so the parts are spread over the time the exercise is on screen (section 4), and the screen shows one line at a time as it does now. Trim copy rather than squeeze still holds on a landscape phone.
 
 ### 2. One step per exercise
 
 You land on an exercise, do all its sets at your own pace, and tap once.
 
-- **Counted exercises:** the screen says "3 sets · 10–12 reps each side" and "Rest about 60 s between sets", and stays for the whole exercise with the demo looping. One button: **All sets done**. A small **Rest timer** is there if you want it (one tap after a set, counts down the rest on the same screen, a beep at the end); nothing depends on it.
+- **Counted exercises:** the screen says "3 sets · 10–12 reps each side" and "Rest a minute or two between sets", and stays for the whole exercise with the demo looping. One button: **All sets done**. No rest timer in the first build: how long you rest matters little for this audience (see Evidence). If it's missed, a small optional one can follow (one tap after a set, counts down on the same screen); nothing would depend on it.
 - **Holds** (planks, stretches): the app keeps the time, because you can't count 30 seconds and hold a plank. One screen runs the whole exercise hands-free: get in position → hold → change sides → hold → (rest → next hold). **I'm ready** starts a hold early; **+15 s** gives more time to get in.
 - The set tracker goes. It existed because three identical-looking steps once read as a bug; with one step per exercise that can't happen. The screen still says, with the sound off, which exercise you're on (2 of 6), how much of it there is, and whether you're setting up, working or holding.
 - A plan link is unchanged (`v1`): sets and reps are still the plan's.
@@ -85,7 +85,7 @@ Looping the commentary was weighed and rejected: the coach can't know whether yo
 ### 5. Stretches: the lengths, and the time to get into them
 
 - **Time to get in and change sides** is written per exercise (`getIn`, `swap`), by picturing a newcomer doing it with the demo in front of them. First estimates, to be tried on the floor: cross-body shoulder 8 / 5 s; doorway chest 20 s (you walk to a doorway); couch stretch 30 / 20 s (cushion down, foot up behind you, settle); pigeon 25 / 15 s; figure-4 15 / 8 s; lying hamstring 12 / 6 s; planks 10 s; side plank 10 / 8 s. Today every one of these gets 10 and 6.
-- **How long to hold** is the owner's decision (below). The 2-minute holds came from the PDF.
+- **How long to hold** is the owner's decision (below). The 2-minute holds came from the PDF with no reason written down; the evidence gives them one (the weekly total), and gives none for thinking a single long hold is special.
 
 ### 6. Before and after
 
@@ -99,13 +99,35 @@ Looping the commentary was weighed and rejected: the coach can't know whether yo
 
 ## Evidence
 
-_Being checked against the sources on 2026-11-30; filled in below when read._
+Checked on 2026-11-30 by a research pass that read each source's PubMed abstract (through NCBI's own text of the record), and the full text where marked. Numbers in brackets are PubMed ids. Two of the checks changed what this doc first proposed; both are noted.
+
+**Stretch holds.**
+- A longer single hold is not better. 30 s and 60 s holds gave the same gain (Bandy & Irion 1994 [8066111]; Bandy et al. 1997 [9327823]); with the same total, 9 × 10 s equalled 3 × 30 s (Johnson et al. 2014 [23896197]).
+- What counts is the total. ACSM's position stand asks for 60 s per muscle group per session on 2 or more days a week (Garber et al. 2011 [21694556]; its table was read only in a university summary). A review of 23 studies found the weekly total drives the gain, at least 5 minutes per muscle a week, and that time within one session doesn't (Thomas et al. 2018 [29506306]). A 2025 expert consensus gives 2–3 sets a day of 30–120 s per muscle (Warneke et al. [40513717], full text).
+- Older adults: 60 s holds beat 30 s in one study of people around 85 (Feland et al. 2001 [11319936]).
+- So: a 2-minute hold has no merit as a hold, but it is how a plan with 3 or 4 sessions a week reaches 5 minutes a week for that muscle (3 × 2 min = 6; 4 × 2 min = 8). 60 s a side reaches 3 to 4 minutes. **This reverses the first draft's lean towards 60 s.** Confidence is moderate: small trials, mostly hamstrings, mostly young adults.
+
+**Rest between sets.**
+- For beginners and intermediates the length matters little unless it is very short. Untrained people: 60–120 s is enough (Grgic et al. 2018 [28933024]). For growth, a small gain from resting more than 60 s and nothing detectable past about 90 s (Singer et al. 2024 [39205815]). The 2026 ACSM position stand found rest doesn't change strength (under against over a minute) and couldn't say for size (Currier et al. [41843416], full text). The well-known 3-minute result was in trained men (Schoenfeld et al. 2016 [26605807]).
+- So: say "rest a minute or two" on the screen; timing it adds little. **This supports the owner's instinct and weakens the case for a rest timer.** Confidence is moderate to low.
+
+**How to cue.**
+- An outcome cue ("push the floor away") against a body cue: long reported as better, but a 2024 re-analysis that corrects for publication bias finds almost no effect (McKay et al. [39480294], against Chua et al. 2021 [34843301]). Thinking of the muscle grew the biceps more in one 8-week trial of untrained men, and not the quads (Schoenfeld et al. 2018 [29533715]). Either kind is fine; neither is a rule.
+- "One or two cues at a time" has no direct study. It is coaching practice with indirect support: novices given many explicit rules fell apart under a second task, those given one analogy didn't (Liao & Masters 2001 [11354610]). This doc spreads the lines out and shows one at a time on that basis, and shouldn't claim more.
+- Giving the reason: people feel more in charge, and programmes built on that idea shift health behaviour a little (Sheeran et al. 2020 [32437175]), but a preregistered replication found no gain in skill (St Germain et al. 2024 [39589568]). **The reasons are there because the owner wants people to understand what they're doing, and they may help people keep going; they are not claimed to make anyone move better.**
+
+**Mistakes.**
+- Watching a wrong and a right version together helps only when the learner is told beforehand which is which (Rohbanfard & Proteau 2011 [21986667]; Andrieux & Proteau 2016 [26858682]; Domuracki et al. 2015 [25626749]). These are timing tasks and one clinical skill, not lifting.
+- "Don't…" instructions: the evidence is mixed. They sometimes produce the forbidden error under pressure, and more reliably an overcorrection the other way (de la Peña et al. 2008 [18819030]; Nakamoto et al. 2024 [38688469]). No study is on exercise technique.
+- So, as rules for the text: the Focus and the movement lines always say what to do. A mistake appears only under "Watch for", named as a mistake before it is described or shown, and followed at once by the fix.
+
+Not read beyond the abstract: Thomas 2018, Grgic 2017 and 2018, Singer 2024. Wegner's 1998 study of "don't" instructions was seen only in a search summary. Nothing was found that tests how many cues a novice can use, or that tests giving a reason on its own.
 
 ## For the owner to decide
 
-1. **Rest between sets:** an optional Rest timer on the exercise screen (recommended), or no timer at all.
+1. **Rest between sets:** no timer in the first build, just "Rest a minute or two between sets" on the screen (recommended since the evidence check: the length matters little). An optional Rest timer can follow if it's missed.
 2. **The coach during an exercise:** one spaced walkthrough, then quiet, with Again on request (recommended), or a loop.
-3. **Stretch lengths:** see Evidence for the recommendation.
+3. **Stretch lengths:** keep the 2-minute holds for the couch stretch, pigeon and the doorway stretch, now for a recorded reason: over 3 or 4 sessions they reach the 5 minutes a week per muscle that drives the gain (recommended). The alternative is a shorter cool-down, 60 s a side (about 8 minutes of holding instead of 13), which meets the per-session figure and says plainly that lasting flexibility wants more stretching on other days. Either way the lying hamstring stretch (60 s a side) and the cross-body stretch (30 s) sit below the weekly figure; raising the hamstring stretch to 2 minutes a side would add 2 minutes.
 4. **Shorter coaching the next time you meet an exercise:** build it after the main change (recommended), or not at all.
 
 ## Rules this changes (in `CLAUDE.md` and `docs/decisions.md`, once decided)
@@ -131,7 +153,7 @@ Each is a session of its own, in this order; the brief for each is this doc plus
 What the owner's session adds to that work. None of it changes the current stage; it sharpens the third test of the bar ("instructive for a new user") and says what the picture will be asked to do in the app.
 
 1. **The picture has to teach how, not only which muscle.** With one step per exercise it is on screen for minutes, and the owner expects it to fix what YouTube couldn't. From the picture alone a first-timer should be able to answer the questions he had in the session: where do my other hand, knee and foot go? Where does the weight start and end, and along what path? Which way do my palms face? What is one rep? Those are the acceptance questions for each exercise; the single-arm row is where he asked them.
-2. **Three shots per exercise, from one pose description:** the set-up held still (whole person, the kit, every contact: hand on the bench, knee on the bench, foot on the floor); the rep, whole person, at the pace the text asks for (the path and both ends readable); the close view of the working muscles (the current stage 4 work). Later, a fourth: the common mistake beside the right way.
+2. **Three shots per exercise, from one pose description:** the set-up held still (whole person, the kit, every contact: hand on the bench, knee on the bench, foot on the floor); the rep, whole person, at the pace the text asks for (the path and both ends readable); the close view of the working muscles (the current stage 4 work). Later, a fourth: the common mistake beside the right way, labelled as the mistake before it plays (an unlabelled wrong version teaches nothing; see Evidence).
 3. **One description, not two.** `design/anatomy/exercises.mjs` and the exercise's text in `library.js` must come to describe the same facts. Until they are one file, `check.mjs` should assert the facts the text states: supporting hand under the shoulder, palms' direction, bench angle, range at each end.
 4. **Where it shows:** Up next (set-up still, then one slow rep, then the muscles: the "before the set" moment the evidence in `muscle-visuals.md` already points to), and the exercise screen (the rep, looping calmly for minutes). Panel sizes are as measured in that doc.
 5. **Stretches and holds need the way in:** getting into pigeon or the couch stretch, and changing sides, not only the held pose.
