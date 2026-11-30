@@ -771,6 +771,18 @@ The page is now ready about 1.5–2 s later than round two's (2.0–2.9 s). Each
 - **Still against following, for the squat (stills only):** following keeps every muscle in frame but leaves them about a quarter of the panel from mid-rep to the top, and its zoom changes while the legs move. Still keeps the thighs large all the way and lets the legs move inside a fixed frame, at the cost of the glutes (and their label) leaving as you stand. From stills I would take the still framing; the build session would take following. Neither of us watched it move, so this one is the owner's by eye.
 - **Where on the body?** Close in, the row is a green sheet over ribs with the faint body almost gone on either ground. The glide in from the whole person is what tells a newcomer where they are looking; whether it does is a question for the motion and for a newcomer's eyes, not for stills.
 
+**Label dots, fixed after the second look (2026-11-30).** This replaces the placement rule in "The main muscles are named" above; the names, the labels' places at the panel's sides and their fading are unchanged.
+- **The rule now.** At nine moments of the close rep, every 2 px cell of the panel records which surface is in front and, for a muscle, whether that point is its pale tendon (decided as the shader decides it). A group's solid green is its muscles' front cells that are not tendon. The dot goes in the **largest connected patch** of that green at mid-rep, and only on a point where **at least 80% of a 6 px disc round it is that green at every moment the dot is in the panel**. Within that patch, the dot goes on the point that is in the panel at the most moments, then the one deepest in the green. The patch must be at least 150 cells (600 px²). A group with no point that passes gets **no label**, rather than a dot on a sliver.
+- **Where the dots land now (402×226, both grounds):**
+  - **Glutes:** on the green mass of the gluteus maximus behind the hip in the still framing, and on the gluteus medius's green beside it in the following one. Off the pelvis rim in every still.
+  - **Upper back:** on the solid green of the middle trapezius above the shoulder blade, not the pale patch beside it. At the top of the pull the pale tendon is just beside it.
+  - **Quads:** on the rectus femoris of the far thigh, the longest unbroken green. Its leader now crosses the near thigh.
+  - **Lats:** in the middle of the sheet, as before.
+- **No label was dropped:** every main group of both exercises has a readable patch in both framings and at both sizes.
+- **Check** (`check.mjs`, all pass, 335 ok): at each of 21 moments where a label shows in full, at least 80% of a 6 px disc round its dot is its group's solid green (no tendon, bone or anything nearer). The least found is 82%, for Upper back at the start of the row at 402×226. Every squat dot has 100%. If a group is dropped, the label check names it.
+- **Cost:** placing the labels now rasterises nine moments instead of five, about 0.4 s a panel in Node (was 0.3 s). Page ready: 4.5–5.6 s across Chromium, Firefox and WebKit at 852×320 and 402×700, up from 3.7–4.7 s. Frames still render in 0.2–8 ms (p95), with no page errors in any of the six.
+- **Not checked:** the motion between the nine sampled moments by eye (the check samples 21); a newcomer's eyes; a real phone.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
