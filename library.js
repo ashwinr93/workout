@@ -476,15 +476,26 @@ const EX = {
     kit: ["couch", "cushion"],
     key: "Squeeze the glute of your back leg",
     why: "Releases tight quads and hip flexors that pull on the kneecap tendon.",
-    cues: [
-      "Kneel with your back foot up on the couch or bench behind you and the knee on a pillow",
-      "Step the other foot forward into a lunge",
-      "For more stretch, reach your arms up or lean back slightly"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Rest the top of one foot on the couch or wall behind you",
+      ["Lower that knee onto a cushion", "padding spares your kneecap"],
+      "Step the other foot forward so its knee is over the ankle",
+      "Rest your hands on your front thigh, a chair or the floor",
     ],
-    stop: "If your kneecap feels pressure, add padding or move the knee farther from the wall.",
+    move: [
+      ["Tuck your tailbone slightly under", "it keeps the stretch in your hip, not your lower back"],
+      "Rise only as far as you can keep it tucked",
+      "Breathe slowly, and let the stretch ease a little on each breath out",
+    ],
+    feel: ["Feel it at the front of the hip and thigh of your back leg"],
+    watch: [
+      ["Arching your lower back to sit upright", "stay lower, with your hands on your thigh or a chair"],
+    ],
+    stop: "If your kneecap hurts, add more padding, and stop if it still hurts.",
     videos: [
-      { id: "fHKndvWwenc", start: 16, end: 57, voice: true },
-      { id: "Fg-lwNBzVV8", label: "Alternate", start: 4, end: 42.5, voice: true }
+      { id: "fHKndvWwenc", start: 16, end: 51, voice: true },
+      { id: "Fg-lwNBzVV8", label: "Alternate", start: 12.6, end: 42.5, voice: true }
     ]
   },
   doorway: {
@@ -494,15 +505,22 @@ const EX = {
     kit: ["doorway"],
     key: "Gentle stretch; there should be no shoulder pain",
     why: "Opens the chest without straining the front of the shoulder.",
-    cues: [
-      "Use a doorway narrow enough to rest both forearms on the frame",
-      "Keep your elbows at or just below shoulder height",
-      "Put one foot in front of the other to protect your lower back",
-      "Lean through gently until you feel the stretch across your chest"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand in a doorway, elbows at shoulder height and forearms on the frame",
+      ["Put one foot in front of the other", "it moves your chest forward while your arms stay put"],
     ],
-    stop: "If you feel pinching or tingling down the arm, lower your elbows.",
+    move: [
+      "Step and lean gently forward until you feel a stretch across your chest",
+      "Stay upright, looking straight ahead",
+    ],
+    feel: ["Feel it across your chest, and perhaps the front of your shoulder"],
+    watch: [
+      ["Your shoulders rolling forward", "keep your shoulder blades back to stretch your chest"],
+    ],
+    stop: "If your arm or hand tingles or goes numb, ease off, and stop if it doesn't settle.",
     videos: [
-      { id: "CEQMx4zFwYs", start: 4, end: 30, voice: true }
+      { id: "CEQMx4zFwYs", start: 12.8, end: 30, voice: true }
     ]
   },
   tibraise: {
@@ -769,10 +787,15 @@ const EX = {
     kit: [],
     key: "Keep the shoulder down, away from your ear",
     why: "Stretches the back of the shoulder capsule.",
-    cues: [
-      "Bring one arm straight across your chest",
-      "Hold it just above the elbow with your other hand",
-      "Gently pull until you feel the stretch at the back of the shoulder"
+    // sources for every reason and mistake: docs/sources.md
+    setup: ["Stand or sit tall, your shoulders relaxed"],
+    move: [
+      "Bring one arm straight across your chest, at about shoulder height",
+      "Hold it at the elbow with your other hand and gently pull it toward your chest",
+    ],
+    feel: ["Feel a gentle stretch across the back of your shoulder"],
+    watch: [
+      ["Your shoulder rolling forward", "keep your shoulder blade back to stretch the shoulder"],
     ],
     stop: "If you feel pinching at the front of the shoulder, ease off.",
     videos: [
@@ -822,16 +845,34 @@ const EX = {
     kit: [],
     key: "Keep your lower back flat on the floor",
     why: "Stretches the hamstrings while the floor supports your back, anywhere you can lie down.",
-    cues: [
-      "Lie on your back with both legs straight",
-      "Lift one leg and hold it behind the thigh with both hands",
-      "Straighten that knee toward the ceiling until you feel the stretch at the back of the thigh",
-      "Breathe slowly and let the leg relax"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back with your legs straight",
+      "Bring one knee toward your chest and hold the back of that thigh with both hands",
+    ],
+    move: [
+      "Breathe out as you slowly straighten that knee, until you feel a stretch",
+      "Keep your thigh still as the knee straightens",
+      "Stop at a gentle, steady pull; a slight bend in the knee is fine",
+    ],
+    feel: [["Feel it at the back of your thigh, and often behind the knee", "both are common in this stretch"]],
+    watch: [
+      ["Bouncing to reach further", "hold a slow, steady stretch"],
     ],
     stop: "If you feel tingling down the leg, back off. That's a nerve, not the muscle.",
     videos: [
       { id: "rRh5NT4N6Zg", start: 5, end: 35, voice: true },
-      { id: "5P3E8Pec_L8", label: "Alternate", start: 3, voice: true }
+      { id: "5P3E8Pec_L8", label: "Leg straight", start: 3, voice: true,
+        setup: ["Lie on your back with your legs straight"],
+        move: [
+          "Lift one leg toward the ceiling, the knee straight or slightly bent",
+          "Hold behind your thigh or calf and gently draw the leg toward you, to a stretch",
+          "Breathe out as you ease in, then hold it steady",
+        ],
+        feel: [["Feel it at the back of your thigh, and often behind the knee", "both are common in this stretch"]],
+        watch: [
+          ["Bouncing to reach further", "hold a slow, steady stretch"],
+        ] }
     ]
   },
   // ---------- Bodyweight and bands (batch 1) ----------
