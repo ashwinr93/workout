@@ -769,3 +769,173 @@ found no more activity overhead; Maeo's result is about length, so the feel line
 Unanswered for want of a source: getting two dumbbells into place on the floor and down again;
 where the head goes on the floor; what flaring the elbows costs; locking out (the two ACE pages
 differ). Couldn't read: Cleveland Clinic page 7051 (404), UCHealth (403), StatPearls (bot check).
+
+## `floorpress`: Floor Press, both demos
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **The Prehab Guys**, "Floor Press - Dumbbell". Physio.
+- **Eric Bowman**, "How to Return to Pressing Exercises with Shoulder Pain", Physio Network. Physio.
+- **Dan Pope DPT**, "6 Pro Tips for Reducing Shoulder Pain During Bench Press", mikereinold.com (2023, updated 2026). Physio.
+- **NFPT**, "How to do a Floor Dumbbell Chest Press with Power Hooks" (M. Sher, 10 Aug 2025). Certifying body.
+- **ACE**, "Chest Press" (#19, dumbbells on a bench). Certifying body.
+- **Human Kinetics**, *Exercises for Resistance Training*, "How to perform a dumbbell bench press". Textbook.
+- **Bonilla et al. 2022**, Int J Environ Res Public Health [36232010]: the wide press should "avoid excessive horizontal abduction and the externally rotated position".
+- **Noteboom et al. 2024**, Front Physiol [38974522]: a barbell model of 10 lifters; see the flag below.
+- **Fischer et al. 2025**, Sci Rep [40269203]: half-range presses worked the chest and front shoulder more than the full range, and the upper half the triceps most.
+- **StrengthLog**, "How to Do Dumbbell Floor Press"; **Garage Gym Reviews**, "Floor Press" (S. McLean CPT, 2023). Practice advice.
+
+| Line | Source |
+|---|---|
+| Set-up: on your back, knees bent, feet flat, a dumbbell beside each hip | Prehab Guys ("knees bent to at least 90 degrees"); demo 2 (the dumbbells stand by his hips). No source gives a reason for the bent knees, so none is said. |
+| Set-up: lift the dumbbells to the chest, then press them up over the shoulders | StrengthLog (dumbbells in the hip crease, then "bring the dumbbells up to your chest"); Prehab Guys ("At the top of the press the weights… should be positioned over your shoulders"); both demos. |
+| Movement: breathe in and lower until the upper arms rest on the floor | General principles; ACE and Human Kinetics (inhale lowering); Prehab Guys ("lower your arms all the way down until they touch the ground"). |
+| Movement: elbows tucked in, not flared out: flared wide, they stress the shoulder | Prehab Guys ("Do not excessively flare your elbows"); Bowman (a 45° angle "instead of having the arms right out at the sides at 90 degrees"); Bonilla 2022; demo 2 ("elbows tucked in right by your side"). |
+| Movement: breathe out and press back up over the shoulders | General principles; Prehab Guys. |
+| Feel: chest, fronts of the shoulders, backs of the arms | StrengthLog, Garage Gym Reviews; Fischer 2025 (the shorter range keeps the chest working). |
+| Watch: bouncing the arms off the floor → touch down lightly, press with control | Garage Gym Reviews (bouncing puts you at "higher injury risk and reduce[s] muscle-building tension"; "lightly touch the ground"); ACE ("without bouncing"); Pope (slower or paused lifts mean less load on the shoulder). |
+| Watch: lower back arching off the floor → keep it flat, or go lighter | Prehab Guys ("flatten your low back into the ground"; "Do not let your back excessively arch"). |
+
+The Focus ("Palms in; the floor limits the range") is supported: Human Kinetics (a neutral grip "may
+be more comfortable for lifters with shoulder limitations"); NFPT (the upper arms meeting the floor
+"takes a great deal of stress off of your shoulder girdle"); Bowman (the shorter range "is often more
+tolerable"); Pope ("less depth will decrease stress on the AC joint"). The safety line is kept: Pope
+supports the lighter weight and the slower lowering for the shoulder; no source covers elbow pain in
+this exercise, so that part is flagged. The old line's "about 45°" is now "tucked in, not flared":
+Noteboom 2024 found a 45° elbow raised one shear force on the shoulder against 70° and suggested
+people with pain above the shoulder might avoid it, so no source measures 45° as kinder; "not flared
+out" is what the physio sources and Bonilla support, and demo 2 tucks them in. The old "Pause,
+don't bounce" is now a mistake under Watch for (no source gives a pause length). The old "press
+straight up over your chest" now finishes over the shoulders, as Prehab Guys and both demos do.
+Trims: demo 1 now ends at 10.3 s (OPEX's white end card at 10.7 s); demo 2 at 17.5 s, before he
+sits up. Unanswered for want of a source: why bend the knees; how to put the dumbbells down after
+the set (NFPT: lower them "forward like a hammer curl in reverse", not shown in either demo, so not
+said); a pause length. Couldn't read: the Prehab Guys library pages (login; the public pages were
+read), bodybuilding.com (redirects to a shop), Fees 1998, Gross 1993 and Kolber 2013 beyond their
+abstracts.
+
+## `pushup`: Push-Up
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **ACE**, "Push-up" (#41), ACE Exercise Library. Certifying body.
+- **NASM**, "Push-Up", Exercise Library; and "Proper Push-Up Form and Technique" (H. Cherry, updated 14 Jun 2026). Certifying body.
+- **Cleveland Clinic**, "Here's How To Do a Good, Basic Push-up" (K. Lawton, exercise physiologist, 20 Feb 2024). Hospital.
+- **Harvard Health Publishing**, "Modify your push-ups to meet your fitness level" (8 Jan 2026). Medical school.
+- **E3 Rehab**, "Push-up modifications" (2020). Rehab clinic, practice advice.
+- **Suprak et al. 2013**, J Athl Train [23952043] (full text): with the arms raised above about 60°, "the scapula may impinge subacromial structures"; the authors advise the arms "at the side, rather than elevated above 60°".
+- **Polovinets et al. 2018**, J Hand Ther [28684196]: push-ups on a neutral wrist "are likely safer because ligaments may be preferentially loaded in hyperextension".
+- **Ebben et al. 2011**, J Strength Cond Res [21873902]: hands raised or knees down gave the lowest load of the push-up variations.
+
+| Line | Source |
+|---|---|
+| Set-up: on all fours, hands under the shoulders: wider strains the shoulder | Cleveland Clinic ("directly below your shoulders"; going wide, "there's some danger in putting too much stress on your shoulder"); ACE; Harvard; the demo (she starts on her knees). |
+| Set-up: step the feet back, body straight from head to heels | NASM ("a straight line from your head to heels"); ACE ("full extension of your body without any bend at the hips or knees"); the demo. |
+| Set-up: brace and squeeze the glutes: holds the body rigid | ACE ("Stiffen your torso by contracting your core/abdominal muscles… your glute and quadriceps muscles"); Cleveland Clinic ("Tighten your butt and stomach"). |
+| Set-up: head in line, eyes on the floor | ACE ("align your head with your spine"); Harvard ("your gaze straight down"). |
+| Movement: breathe in and lower the chest as far as you can with good form | General principles (no push-up source gives breathing); the demo ("stopping at a height that is comfortable yet challenging"); E3 ("Pick a tolerable starting point and gradually work your way down"); NASM ("Avoid excessive depth that compromises spinal alignment"). |
+| Movement: elbows angled back: flared out, they can pinch the shoulder | Suprak 2013; NASM ("Elbows flaring too wide, which increases shoulder stress"; about 45°); Cleveland Clinic ("close to your sides"). |
+| Movement: breathe out and push the floor away | General principles; ACE ("think about pushing the floor away from you"). |
+| Feel: chest, backs of the arms, fronts of the shoulders | Cleveland Clinic; NASM; the demo ("your arm, core and chest muscles"). |
+| Watch: hips piking up → lower them in line with the shoulders | ACE ("Do not allow your low back to sag or your hips to hike upwards"); NASM (elevated hips); the demo ("hips raised to about the same height as your shoulders"). |
+| Watch: head dropping → keep it in line with the spine | NASM (forward-head posture as a fault); ACE. No source gives what it costs, so none is said. |
+
+The Focus ("Keep your hips in line; don't let them sag") is supported: ACE, NASM ("Allowing the
+hips to sag… reduces effectiveness"), Cleveland Clinic. The safety line is kept: its first half is
+supported by Polovinets 2018 (a study of healthy volunteers, not people with sore wrists) and E3;
+its second half is flagged: raising the hands makes the push-up easier overall (Ebben 2011, Harvard:
+easier versions "place less strain on the hands, wrists, and shoulders"), but no source measured the
+shoulder on an incline, and the sources for sore shoulders point at narrower hands and elbows below
+about 60° (Suprak 2013, E3). ACE's main entry lets the elbows flare and gives the tucked version as
+one that "may reduce stresses in the shoulder joint"; the text keeps them angled back as the old
+cue and the demo do. Unanswered for want of a source: breathing for push-ups in particular; how far
+apart the feet go and why; locking the arms at the top (ACE yes, NASM no); what to do with the
+shoulder blades (ACE 2015 holds them back, E3 and other ACE trainers let them move). Couldn't read:
+NASM's "how to do a push-up" page (404); no Hinge Health or HSS page found.
+
+## `pullover`: Pullovers, both demos
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **ACE**, "Lying Pullovers" (#37) and "Pull-over Crunch" (#380, floor). Certifying body.
+- **Cleveland Clinic**, "Work Out in Bed With These Exercises", the supine dumbbell pullover (M. Dakkak DO, 23 Apr 2026). Hospital.
+- **Physitrack**, "Supine Dumbbell Pullover". Physio home-exercise library.
+- **The Prehab Guys**, "Lat Pull Over - Dumbbell". Physio.
+- **NHS**, "Shoulder impingement": pain "worse when you lift your arm, especially when you lift it above your head". Health service.
+- **Healthline**, "The Dumbbell Pullover" (G. Reeves; reviewed by M. Lal CSCS, 22 Apr 2022). Practice advice.
+- **Coach**, "How To Do The Dumbbell Pull-Over" (2019); **Experience Life**, "How to Perform an Effective Dumbbell Pullover" (2025); **Garage Gym Reviews**, "Dumbbell Pullover" (S. McLean CPT, 2023). Practice advice.
+- **Marchetti & Uchida 2011**, J Appl Biomech [21975179]: the pullover "emphasized the muscle action of the pectoralis major more than that of the latissimus dorsi".
+- **Di Fonza et al. 2026**, J Funct Morphol Kinesiol [42647355]: "a combined latissimus dorsi–pectoralis major movement".
+- **Bull et al. 2007**, Electromyogr Clin Neurophysiol [18051626]: the front of the shoulder works harder in the bent-arm pullover.
+
+| Line | Source |
+|---|---|
+| Floor set-up: on your back, knees bent, feet flat | ACE #380 ("the feet flat on the floor and the knees bent"); Cleveland Clinic; the demo. |
+| Set-up (both): one dumbbell over the chest, both hands cupping one end | Coach ("holding the far end of the dumbbell in both palms"); Healthline; Cleveland Clinic ("directly above your chest"); both demos (demo 2: "cup the top part of that bell"). |
+| Floor set-up: ribs down, lower back flat: keeps the movement in the shoulders | Physitrack ("Keep your ribs down and back flat on the floor to focus on movement from your shoulders"). |
+| Movement (both): breathe in as the weight goes back, out as it comes up | General principles (the pull back is the harder half). The sources disagree: Healthline breathes this way, Cleveland Clinic the other. |
+| Movement (both): keep the bend in the elbows the same: bending more makes it a triceps exercise | Healthline (bending them "will change from targeting the pecs to targeting the triceps"); Garage Gym Reviews; Bull 2007. |
+| Floor movement: lower until the weight lightly touches the floor: the floor limits how far the arms go | Healthline ("Lying on the floor will mean there is less range of motion available"); ACE #380 (the weight starts on the ground behind the head); the demo. |
+| Movement (both): pull back until it's over the chest | ACE #380 ("directly above the chest"); Experience Life. |
+| Feel (both): chest and down the sides of the back | Marchetti & Uchida 2011; Di Fonza 2026; Healthline ("The pecs are the main muscles", with the lats); demo 2 ("the stretch on the lats"). |
+| Watch (both): lower back arching as the weight goes back → stop lowering there | Experience Life ("Don't flare your ribs or arch your back"); Healthline; Garage Gym Reviews (stop if you're forcing the range). |
+| Bench set-up: sit against the side of a flat bench, lift the hips so the upper back rests across it, head off the edge | Demo 2 ("come off the edge of a bench", "bridge up", "my upper back is planted but my head is dangling"); Garage Gym Reviews (across the bench, knees at 90°). |
+| Bench set-up: squeeze the glutes and brace: keeps the lower back from arching | Garage Gym Reviews (glute and core tension "keeps the lower back neutral and the ribcage down"); demo 2 ("glutes are tight, abs are crunched"). |
+| Bench movement: three or four seconds to lower, pause, then pull back | Demo 2 ("3 to 4 seconds to lower, pause for a count"); ACE ("Slowly"). No source gives a reason for the count, so none is said. |
+
+The Focus ("Soft elbows; comfortable range only") is supported: Cleveland Clinic ("as far as
+comfortable"; "With a slight bend in your elbows"), Coach, Healthline, Experience Life. ACE,
+Physitrack and Prehab Guys keep the elbows straight, a variation rather than a safety point. Both
+safety lines are kept: Cleveland Clinic ("If something feels painful… stop"), NHS (pain on lifting
+the arm overhead); the bench line's "the demo goes deeper than you need to" is supported by
+Experience Life ("Don't lower the weights past the crown of your head") and Coach. The bench
+demo's old text ("Lie on a bench with feet flat") was wrong for it: it is done across the bench,
+hips lifted, so the text now follows the demo. Its trim moves to 15–46 s (past the talking intro
+and name card; before he sits on the floor); the floor demo now ends at 18.3 s, before Onnit's
+logo. Not said: "and no further" over the chest (no source gives a reason). Unanswered for want of
+a source: getting the dumbbell into place on the floor version; where the head goes; a breathing
+rule the sources agree on. Couldn't read: NASM's pullover page (404); Teixeira 2022 and Marchetti &
+Uchida 2011 beyond their abstracts.
+
+## `facepull`: Face Pulls, and the Band Pull-Aparts demo
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **ACE**, "Incline Reverse Fly" (#34), "Bent-Over Row" (#12). Certifying body.
+- **ACE ProSource 2015**, "Dynamite Delts" (Sweeney, Porcari et al., 16 men, EMG): the 45° incline row with the upper arms out at right angles was among the two best for the back of the shoulder. Certifying body research.
+- **NASM**, "Face Pull" (cable). Certifying body.
+- **Kaiser Permanente / Healthwise**, "Shoulder Blade: Exercises" (the chest-level pull, 24 Sep 2026). Health system.
+- **Hinge Health**, "How to Do Band Pull Aparts" (reviewed by M. Lu PT DPT, 2024); **The Prehab Guys**, "Band Pull Apart". Physio.
+- **WebMD**, "How to Do the Reverse Fly" (reviewed by P. Sachdev MD, 2022). Medically reviewed.
+
+| Line | Source |
+|---|---|
+| Set-up: feet hip-width, knees soft; hinge at the hips, back straight, dumbbells hanging | ACE #12 ("bend forward at the hips, and keep the back straight with a slight bend in the knees"); WebMD; the demo. |
+| Movement: breathe out and pull the dumbbells up and out, elbows high and wide | ACE #34 ("Exhale"; "raise the dumbbells up and out to the sides"); ACE 2015 (upper arms at right angles to the body); the demo ("pull the dumbbells up and out"). |
+| Movement: breathe in and lower slowly | ACE #34 ("Gently inhale"); WebMD; NASM ("with control"). |
+| Feel: backs of the shoulders, between the shoulder blades | NASM (rear deltoid; rhomboids); ACE 2015. |
+| Watch: pulling back past the ears → that moves the work to the back | ACE #34 ("If the dumbbells are raised to an end position behind the head rather than in line with the ears, the emphasis shifts… onto the latissimus dorsi"); the demo ("don't pull them back because that's no longer rear delts and more back activation"). |
+| Watch (both): shrugging → keep the neck long, shoulders down | NASM ("Allowing the shoulders to shrug"); Kaiser ("Do not pull your shoulders up toward your ears"); Hinge Health; Prehab Guys. |
+| Band set-up: stand tall, palms down, hands shoulder-width; arms straight out in front, level with the shoulders | Kaiser (palms down, hands about shoulder-width, arms straight); Hinge Health ("palms should be facing down"); the demo ("about parallel to the floor"). Kaiser and Hinge say chest height; the line follows the demo. |
+| Band set-up: brace, but keep breathing: holding the breath raises blood pressure | The demo ("engage the core but maintain a nice comfortable breathing rhythm"); General principles (Linsenbardt 1992, Narloch 1995). |
+| Band movement: breathe out and pull the hands apart, arms straight; stop when the arms line up with the shoulders | General principles; Kaiser ("pull the arms straight out to the sides"); Prehab Guys ("your arms should at least be in-line with your shoulder"); the demo. |
+| Band movement: hold a second or two, then let the band back slowly | Kaiser ("Hold 1 to 2 seconds; return slowly"); the demo ("hold that for a few seconds and slowly release"). |
+| Band feel: between the shoulder blades, backs of the shoulders | Prehab Guys ("You should feel your shoulder blades and the back of your shoulder muscles working"); Hinge Health. |
+
+The dumbbell Focus ("Light weight; stop at eye level") is kept and flagged: "light" is supported
+(NASM: too much weight "compromises form"; WebMD: start light), and the demo stops "just around eye
+level", but no source names eye level for dumbbells: ACE stops with the arms "near level with the
+shoulders" and the dumbbells "aligned with, or slightly in front of your ears", which is close but
+not the same words. The band's Focus is supported (Kaiser, Hinge Health). The safety line ("If
+anything pinches, go lighter") is kept: Kaiser ("Ease off the exercises if you start to have
+pain"). Removed: the old set-up's "or lie chest-down on an incline bench" (the demo stands, and
+the kit has no bench); the band's "until it touches your chest" (no source; the sources and the
+demo stop with the arms out to the sides). The dumbbell demo now ends at 9 s, before it fades to
+black. Unanswered for want of a source: why light, beyond form; what bending the elbows costs on
+the pull-apart; where the head goes. Not used: turning the hands up at the top gives the shoulder
+more room (Longo 2017 [27776926]), as the demo doesn't show it. Couldn't read: Mayo Clinic's
+reverse-fly page (refuses automated reading); the fitness blogs seen only in search results.
