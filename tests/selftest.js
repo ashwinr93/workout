@@ -76,56 +76,52 @@
   const useSound = (mode) => { Sound.mode = mode; UI.soundButtons(); };
 
   /* ---------- what each step must say */
-  function expected(st, next) {
-    if (st.type === "rest") {
-      // before a main exercise's first set, a long enough rest also says what it works
-      const works = next && next.section === "main" && next.set === 1 && next.side !== "Right side" && st.dur >= 30;
-      return [SAY.rest(st.dur), ...(works ? [SAY.works(next.key, Workout.variantOf(next.key))] : []), ...(st.dur >= 20 ? [SAY.tenToGo()] : [])];
-    }
-    const hold = st.dose.time, vi = Workout.variantOf(st.key), must = [], first = st.set === 1 && st.side !== "Right side";
-    if (st.side === "Right side") must.push(SAY.switchSides());
-    const n = variant(st.key, vi).cues.length, every = hold && Math.max(7, Math.min(25, (hold - 13) / (n + 1)));
-    const fits = (slot) => !hold || 3 + slot * every < hold - 8;
-    if (first) {
-      must.push(SAY.name(st.key, vi));
-      for (let c = 0; c < n; c++) if (fits(c)) must.push(SAY.cue(st.key, c, vi));
-      if (fits(n)) must.push(SAY.remember(), SAY.key(st.key, vi));        // the Focus closes the coaching
-    } else {
-      if (st.section !== "warm" && st.sets > 1 && st.side !== "Right side") must.push(SAY.setOf(st.set, st.sets));
-      const secondVisit = (st.set === 2 && st.side !== "Right side") || (st.set === 1 && st.side === "Right side");
-      if (secondVisit && (!hold || hold >= 30)) must.push(SAY.remember(), SAY.key(st.key, vi));   // Focus is the first reminder
-    }
-    if (first) must.push(SAY.target(st.dose));
-    if (hold) { must.push(SAY.go()); if (hold >= 30) must.push(SAY.tenLeft()); }
-    return must;
+  const lineOf = (key, vi) => (part, i) => SAY.line(key, part, i, vi);
+  // the walkthrough on an exercise: the movement (and what one rep is), where to feel it, one mistake, the Focus
+  function walkthrough(key, vi) {
+    const d = describe(key, vi), L = lineOf(key, vi);
+    return [...d.move.map((_, i) => L("move", i)), ...(d.rep ? [L("rep", 0)] : []), ...d.feel.map((_, i) => L("feel", i)),
+      ...(d.watch.length ? [L("watch", 0)] : []), SAY.remember(), SAY.key(key, vi)];
+  }
+  function expected(st) {
+    const vi = Workout.variantOf(st.key), d = describe(st.key, vi), z = st.dose, L = lineOf(st.key, vi);
+    if (st.type === "next")   // Up next: what, how much, what it works, the kit, the set-up
+      return [SAY.name(st.key, vi), ...(z.sets > 1 ? [SAY.sets(z.sets)] : []), SAY.target(z), SAY.works(st.key, vi),
+        ...(SAY.kit(st.key, vi) ? [SAY.kit(st.key, vi)] : []), ...d.setup.map((_, i) => L("setup", i))];
+    if (!z.time) return walkthrough(st.key, vi);
+    // a hold: Go, Ten seconds left on a long enough hold, Switch sides; the walkthrough as far as the holding
+    // time allows (the movement always; the Focus once there's a minute and a half of holding)
+    const holds = z.sets * (z.perSide ? 2 : 1), all = walkthrough(st.key, vi);
+    return [SAY.go(), ...(z.time >= 30 ? [SAY.tenLeft()] : []), ...(z.perSide ? [SAY.switchSides()] : []), L("move", 0),
+      ...(holds * z.time >= 90 ? all.slice(-2) : [])];
   }
 
-  /* ---------- a whole session, pressing Done like a person would */
+  /* ---------- a whole session, tapping the main button like a person would */
   async function runSession(day, opts) {
     const fails = [];
     Object.assign(T, { said: [], overlaps: [], cuts: [], deviceSpeech: [], errors: [] });
     FY.reset(); useSound("coach"); store.set("demos", {});
     UI.openDay(day); Workout.start(opts);
     const W = Workout, n = W.steps.length;
-    let lastCur = -1, stepStart = 0;
+    let lastCur = -1, lastPi = -1, stepStart = 0;
     while ($("finished").hidden) {
       await step();
-      if (W.cur !== lastCur) {
-        lastCur = W.cur; stepStart = Date.now();
-        // a hold gives its own time to get into position (to change sides: swap), never less
-        const st = W.step(), v = st.type === "work" && st.dose.time && variant(st.key, W.variantOf(st.key));
-        if (v) { const want = st.side === "Right side" ? v.swap : v.getIn;
-          if (!(W.timer.phase === "ready" && W.timer.left > want - 1)) fails.push(`step ${W.cur + 1} ${st.key}${st.side ? ` ${st.side}` : ""}: ${Math.round(W.timer.left)} s to get in position, not ${want}`); }
+      const st = W.step(), v = variant(st.key, W.variantOf(st.key));
+      if (W.cur !== lastCur || W.pi !== lastPi) {
+        // a hold gives its own time to get into position (its Up next) and to change sides (swap), never less
+        const want = st.type === "next" ? (st.dose.time ? v.getIn : 0) : W.part()?.kind === "swap" ? v.swap : 0;
+        if (want && !(W.timer.left > want - 1)) fails.push(`step ${W.cur + 1} ${st.key}${W.part() ? ` ${W.part().kind}` : ""}: ${Math.round(W.timer.left)} s to get in position, not ${want}`);
+        if (W.cur !== lastCur) stepStart = Date.now();
+        lastCur = W.cur; lastPi = W.pi;
       }
-      const st = W.step();
-      if ((Date.now() - stepStart) / 1000 > 400) { fails.push(`step ${W.cur + 1} stuck`); W.go(1); continue; }
+      if ((Date.now() - stepStart) / 1000 > 1500) { fails.push(`step ${W.cur + 1} stuck`); W.go(1); continue; }
+      // All sets done once the coach has had its say
       if (st.type === "work" && !st.dose.time && Voice.idle() && Date.now() - Voice.lastEnd > 1500) W.go(1);
     }
     await settle(5);
     W.steps.forEach((st, i) => {
       const said = T.said.filter((s) => s.step === i).map((s) => s.text);
-      for (const m of expected(st, W.steps.slice(i + 1).find((x) => x.type === "work"))) if (!said.includes(m))
-        fails.push(`step ${i + 1} ${st.key || st.type}${st.set ? ` set ${st.set}` : ""}${st.side ? ` ${st.side}` : ""}: missing "${m}"`);
+      for (const m of expected(st)) if (!said.includes(m)) fails.push(`step ${i + 1} ${st.type} ${st.key}: missing "${m}"`);
     });
     if (!T.said.some((s) => s.text === SAY.done())) fails.push(`never said "${SAY.done()}"`);
     T.overlaps.forEach((o) => fails.push("overlap " + o));
@@ -143,7 +139,7 @@
       T.said = []; T.overlaps = [];
       Workout.startPreview(key);
       await until(() => Voice.idle(), 120);
-      const said = T.said.map((s) => s.text), want = [SAY.name(key, 0), ...variant(key, 0).cues.map((_, c) => SAY.cue(key, c, 0)), SAY.remember(), SAY.key(key, 0)];
+      const d = describe(key, 0), said = T.said.map((s) => s.text), want = [SAY.name(key, 0), ...d.setup.map((_, i) => SAY.line(key, "setup", i, 0)), ...walkthrough(key, 0)];
       if (JSON.stringify(said) !== JSON.stringify(want)) fails.push(`preview ${key}: said ${said.length}/${want.length} lines or wrong order`);
       T.overlaps.forEach((o) => fails.push(`preview ${key} overlap ${o}`));
       Workout.exit(); await settle(1);
@@ -234,7 +230,7 @@
     await reset("off");
     openDay(1); Workout.start({ warm: false, cool: false, label: "t" });
     jumpTo("planktaps");
-    await until(() => Workout.timer.phase === "work" && Workout.timer.total - Workout.timer.left > 20, 60);
+    await until(() => Workout.timer.phase === "hold" && Workout.timer.total - Workout.timer.left > 20, 120);
     n = T.said.length; $("voice-btn").click(); await settle(25);
     const late = saidSince(n);
     check(!late.includes(SAY.name("planktaps")) && !late.includes(SAY.go()), "intro/Go replayed when coach switched on mid-hold");
@@ -248,10 +244,12 @@
     await settle(30);
     const fig = variant("pigeon", 1), pig = variant("pigeon", 0);
     check($("panel").querySelector(".name").textContent === fig.name, "name didn't switch to the figure-4 variant");
-    check([...$("cues").children].map((li) => li.textContent).join("|") === fig.cues.join("|"), "cues on screen didn't switch to the figure-4 variant");
-    const after = saidSince(n);
-    check(after.includes(SAY.name("pigeon", 1)) && after.includes(SAY.cue("pigeon", 0, 1)), "coach didn't coach the figure-4 variant");
-    check(!pig.cues.some((c, i) => !fig.cues.includes(c) && after.includes(SAY.cue("pigeon", i, 0))), "coach still read pigeon-only cues after switching to figure-4");
+    const shownMove = [...$("panel").querySelectorAll('.cues[data-sec="move"] li')].map((li) => li.textContent).join("|");
+    const figD = describe("pigeon", 1);   // a preview's Movement opens with the set-up lines
+    check(shownMove === [...figD.setup, ...figD.move].map((l) => lineParts(l).filter(Boolean).join(": ")).join("|"), "the movement on screen didn't switch to the figure-4 variant");
+    const after = saidSince(n), figLines = walkthrough("pigeon", 1);
+    check(after.includes(SAY.name("pigeon", 1)) && after.includes(figLines[0]), "coach didn't coach the figure-4 variant");
+    check(!walkthrough("pigeon", 0).some((t) => !figLines.includes(t) && t !== SAY.remember() && after.includes(t)), "coach still read pigeon-only lines after switching to figure-4");
     Workout.exit(); await settle(0.5);
     Workout.startPreview("pigeon"); await settle(1);
     check(Video.idx === 1 && $("panel").querySelector(".name").textContent === fig.name, "the chosen variant wasn't remembered");
@@ -262,7 +260,7 @@
   }
 
   /* ---------- the coaching panel fits the current window size: nothing overlaps, nothing needs
-     scrolling, and the buttons sit at the bottom of the screen */
+     scrolling, no line of text is cut short, and the buttons sit at the bottom of the screen */
   function panelProblems(label) {
     const out = [], body = $("panel").querySelector(".panel-body"), controls = $("panel").querySelector(".controls");
     if (body.scrollHeight > body.clientHeight + 1) out.push(`${label}: doesn't fit (needs scrolling)`);
@@ -271,36 +269,36 @@
       const r1 = kids[a].getBoundingClientRect(), r2 = kids[a + 1].getBoundingClientRect();
       if (r1.bottom > r2.top + 0.5) out.push(`${label}: ${kids[a].className || kids[a].tagName} overlaps ${kids[a + 1].className || kids[a + 1].tagName}`);
     }
-    const cues = $("cues"), dots = $("dots");
-    if (cues && dots && dots.offsetParent && cues.getBoundingClientRect().bottom > dots.getBoundingClientRect().top + 0.5) out.push(`${label}: cue text overlaps the dots`);
+    for (const el of $("panel").querySelectorAll(".context, .context .what, .context .rest-line, .context .starts"))
+      if (el.offsetParent && el.scrollWidth > el.clientWidth + 1) out.push(`${label}: "${el.textContent}" is cut short`);
+    if (controls.scrollWidth > controls.clientWidth + 1) out.push(`${label}: the buttons don't fit side by side`);
     if ($("player").getBoundingClientRect().bottom - controls.getBoundingClientRect().bottom > 40) out.push(`${label}: buttons aren't at the bottom of the screen`);
     return out;
   }
   function layoutCheck() {
     const fails = [];
-    openDay(0); Workout.start({ warm: true, cool: true, label: "layout" });
-    for (const key of Object.keys(EX)) for (let vi = 0; vi < EX[key].videos.length; vi++) for (const set of [1, 2]) for (const side of [null, "Left side"]) {
-      store.set("demos", { [key]: vi }); Video.key = null;
-      Workout.steps = [{ type: "work", key, set, sets: dose(key).sets, side, section: "main", dose: dose(key) }]; Workout.cur = 0; Workout.render();
-      const items = [...$("cues").children], oneAtATime = items.filter((li) => getComputedStyle(li).display !== "none").length === 1;
+    openDay(0); Workout.start({ warm: false, cool: true, label: "layout" });
+    // one screen of an exercise, after another step (so ‹ shows), with every line of every section in turn
+    const screen = (st, label) => {
+      Workout.steps = [{ ...st, type: "next" }, st]; Workout.cur = 1; Workout.preview = !!st.preview; Workout.render();
       const name = $("panel").querySelector(".name");
-      if (name.getBoundingClientRect().height > 2.5 * parseFloat(getComputedStyle(name).lineHeight || getComputedStyle(name).fontSize)) fails.push(`${key}: name wraps to 3+ lines`);
-      items.forEach((_, i) => { if (oneAtATime) UI.showCue(i); fails.push(...panelProblems(`${key}${vi ? " (variant " + (vi + 1) + ")" : ""}${oneAtATime ? " cue " + (i + 1) : ""}`)); });
-    }
-    // previews also show the exercise's quick facts (level, equipment, joints)
+      if (name.getBoundingClientRect().height > 2.5 * parseFloat(getComputedStyle(name).lineHeight || getComputedStyle(name).fontSize)) fails.push(`${label}: name wraps to 3+ lines`);
+      const one = [...$("panel").querySelectorAll(".cues li")].filter((li) => getComputedStyle(li).display !== "none").length <= 1;
+      for (const [sec, n] of Object.entries(UI.lines)) for (let i = 0; i < (one ? n : 1); i++) { UI.showLine(sec, i); fails.push(...panelProblems(`${label} ${sec}${one ? ` ${i + 1}` : ""}`)); }
+      if (!Object.keys(UI.lines).length) fails.push(...panelProblems(label));
+    };
     for (const key of Object.keys(EX)) for (let vi = 0; vi < EX[key].videos.length; vi++) {
       store.set("demos", { [key]: vi }); Video.key = null;
-      Workout.steps = [{ type: "work", key, set: 1, sets: dose(key).sets, side: null, section: "main", dose: dose(key), preview: true }]; Workout.cur = 0; Workout.preview = true; Workout.render();
-      const items = [...$("cues").children], oneAtATime = items.filter((li) => getComputedStyle(li).display !== "none").length === 1;
-      items.forEach((_, i) => { if (oneAtATime) UI.showCue(i); fails.push(...panelProblems(`preview ${key}${vi ? " (variant " + (vi + 1) + ")" : ""}${oneAtATime ? " cue " + (i + 1) : ""}`)); });
+      const d = dose(key), at = `${key}${vi ? ` (variant ${vi + 1})` : ""}`, st = { type: "work", key, section: "main", group: "main", n: 3, of: 6, sets: d.sets, dose: d, after: 90 };
+      screen({ ...st, type: "next" }, `up next ${at}`);
+      Workout.steps.unshift({ ...st, type: "next" }); Workout.cur = 1;
+      screen(st, at);
+      if (d.time && d.perSide) { Workout.nextPart(); fails.push(...panelProblems(`${at} changing sides`)); }
+      screen({ ...st, group: "warm", section: "warm", sets: 1, dose: { ...d, sets: 1 } }, `${at} in the warm-up`);
+      screen({ ...st, preview: true }, `preview ${at}`);
     }
     Workout.preview = false;
     store.set("demos", {});
-    // rest screens, with each exercise as "up next"
-    for (const key of Object.keys(EX)) {
-      Workout.steps = [{ type: "rest", dur: 90 }, { type: "work", key, set: 2, sets: 3, side: "Left side", section: "main", dose: dose(key) }]; Workout.cur = 0; Workout.render();
-      fails.push(...panelProblems(`rest before ${key}`));
-    }
     Workout.exit();
     // the day card's muscle key stays within the height of the figures beside it
     for (const p of PROGRAMS) parsePlan(p.link).plan.days.filter((d) => d.kind !== "activity").forEach((day) => {
@@ -311,18 +309,28 @@
     return { name: `Layout ${innerWidth}×${innerHeight}`, steps: 0, lines: 0, fails: [...new Set(fails)] };
   }
 
-  /* ---------- wording: every line must read well AND sound natural when spoken */
+  /* ---------- wording: every line must read well AND sound natural when spoken; the new-standard
+     description keeps its form (design/follow-along.md, Evidence): Focus, set-up, movement and feel
+     say what to do, a mistake appears only under "Watch for", with its fix */
   function wordingCheck() {
     const fails = [];
     for (const [key, ex] of Object.entries(EX)) ex.videos.forEach((_, vi) => {
-      const v = variant(key, vi);
-      const texts = [["name", v.name], ["key", v.key], ["unit", ex.unit], ["stop", v.stop], ...v.cues.map((c, i) => [`cue ${i + 1}`, c])];
+      const v = variant(key, vi), d = describe(key, vi), where = `${key}${vi ? ` (demo ${vi + 1})` : ""}`;
+      const lines = ["setup", "move", "feel", "watch"].flatMap((p) => d[p].map((l, i) => [`${p} ${i + 1}`, l])).concat(d.rep ? [["rep", d.rep]] : []);
+      const texts = [["name", v.name], ["focus", d.focus], ["unit", ex.unit], ["stop", d.stop], ["kit note", v.kitNote],
+        ...lines.flatMap(([f, l]) => lineParts(l).map((t, j) => [j ? `${f} (${f.startsWith("watch") ? "fix" : "reason"})` : f, t]))];
       for (const [field, t] of texts) {
         if (!t) continue;
-        if (/[()]/.test(t)) fails.push(`${key} ${field}: bracketed aside (sounds odd when spoken): "${t}"`);
-        if (field.startsWith("cue") && /^[A-Z][\w'’ -]{0,24}:/.test(t)) fails.push(`${key} ${field}: starts with a label; give the instruction plainly: "${t}"`);
-        if (/\b[A-Z]{2,}\b/.test(t.replace(/\b(Y-T-W)\b/g, ""))) fails.push(`${key} ${field}: ALL-CAPS word: "${t}"`);
+        if (/[()]/.test(t)) fails.push(`${where} ${field}: bracketed aside (sounds odd when spoken): "${t}"`);
+        if (/^(setup|move|feel|rep)/.test(field) && !/\(/.test(field) && /^[A-Z][\w'’ -]{0,24}:/.test(t)) fails.push(`${where} ${field}: starts with a label; give the instruction plainly: "${t}"`);
+        if (/\b[A-Z]{2,}\b/.test(t.replace(/\b(Y-T-W)\b/g, ""))) fails.push(`${where} ${field}: ALL-CAPS word: "${t}"`);
+        if (/[.:]$/.test(t.trim()) && field !== "stop") fails.push(`${where} ${field}: ends with "${t.trim().slice(-1)}" (the screen and the coach add it)`);
       }
+      if (!d.written) return;
+      for (const [field, t] of [["focus", d.focus], ...lines.filter(([f]) => !f.startsWith("watch")).map(([f, l]) => [f, lineParts(l)[0]])])
+        if (/^(don't|do not|never|avoid|no)\b/i.test(t)) fails.push(`${where} ${field}: says what not to do; say what to do (a mistake goes under watch): "${t}"`);
+      for (const [f, l] of lines.filter(([f]) => f.startsWith("watch"))) if (!Array.isArray(l) || !l[1]) fails.push(`${where} ${f}: a mistake needs its fix: [mistake, fix]`);
+      if (!d.setup.length || !d.move.length) fails.push(`${where}: written to the new standard, but no set-up or movement`);
     });
     return { name: "Wording", steps: 0, lines: 0, fails };
   }
@@ -416,7 +424,7 @@
     $("exit-keep").click();
     check($("exit-sheet").hidden && !$("player").hidden, "Keep going didn't return to the workout");
     $("c-skipwarm")?.click(); await settle(1);
-    check(Workout.step().type === "work" && Workout.step().section === "main" && !$("c-skipwarm"), "Skip warm-up didn't land on the first main exercise");
+    check(Workout.step().type === "next" && Workout.step().section === "main" && !$("c-skipwarm"), "Skip warm-up didn't land on Up next for the first main exercise");
     check(!!$("c-prev"), "no ‹ once there's a step to go back to");
     $("exit-btn").click(); $("exit-leave").click(); await settle(0.5);
     check($("player").hidden && $("exit-sheet").hidden, "Leave workout didn't leave");
@@ -459,31 +467,35 @@
     check(store.get("leftForChat", 0) === 0, "opening the chat's plan didn't stop Create asking for it");
     check(Plans.current?.title === "Pasted" && !$("home").hidden, "pasting a plan link on Create didn't open the plan");
     Plans.use(null);
-    // where you are, on every screen, without the coach's voice: the set tracker on each set, and a
-    // rest that leads to another set of the same exercise says so ("Next: set 2 of 3")
+    // where you are, on every screen, without the coach's voice: which exercise (2 of 6), how much of it, and
+    // whether you're getting ready, working, holding or changing sides; the demo in view, of the exercise named
     for (const day of Plans.current.days.filter((d) => d.kind === "workout").slice(0, 2)) {
       UI.openDay(day); Workout.start({ warm: false, cool: true, label: "where" });
-      Workout.steps.forEach((st, i) => {
+      for (let i = 0; i < Workout.steps.length; i++) {
+        const st = Workout.steps[i], z = st.dose, at = `${day.name} step ${i + 1} ${st.type} ${st.key}`;
         Workout.cur = i; Workout.render();
-        const at = `${day.name} step ${i + 1}`;
-        if (st.type === "work") {
-          check($("rest-cover").hidden, `${at}: the rest's cover is still over the demo`);
-          const t = $("set-tracker");
-          if (st.sets < 2) return check(!t, `${at}: a set tracker on a one-set exercise`);
-          const bars = t ? [...t.querySelectorAll("i")] : [];
-          check(t && bars.length === st.sets && bars.findIndex((b) => b.classList.contains("now")) === st.set - 1
-            && t.querySelector("em").textContent === (st.set === st.sets ? "Last set" : `Set ${st.set} of ${st.sets}`),
-            `${at}: ${st.key} set ${st.set} of ${st.sets} isn't shown on screen`);
+        const text = (sel) => $("panel").querySelector(sel)?.textContent.trim() || "";
+        check(Video.key === st.key, `${at}: the demo showing isn't this exercise's`);
+        check(text(".name") === variant(st.key, Workout.variantOf(st.key)).name, `${at}: the name isn't shown`);
+        if (st.type === "next") {
+          check(text(".context .what") === `Up next · ${UI.where(st)}` && /^Starts in \d+:\d\d$/.test(text(".context .starts")), `${at}: the top line reads "${text(".context")}"`);
+          check(text(".target") === `${z.sets > 1 ? `${z.sets} sets · ` : ""}${UI.target(z).replace(/<\/?b>/g, "")}`, `${at}: the amount reads "${text(".target")}"`);
+          check($("c-done").textContent === "I'm ready", `${at}: no I'm ready`);
+        } else if (!z.time) {
+          const rest = z.sets > 1 ? ` · ${restText(z.rest)}` : "";
+          check(text(".context") === `${UI.where(st)}${rest}`, `${at}: the top line reads "${text(".context")}", not "${UI.where(st)}${rest}"`);
+          check(text(".target").startsWith(z.sets > 1 ? `${z.sets} sets · ` : z.reps), `${at}: the amount reads "${text(".target")}"`);
+          check($("c-done").textContent === (z.sets > 1 ? "All sets done" : "Done ✓"), `${at}: the main button reads "${$("c-done").textContent}"`);
         } else {
-          const next = Workout.steps.slice(i + 1).find((x) => x.type === "work"), prev = Workout.steps.slice(0, i).reverse().find((x) => x.type === "work");
-          if (!next) return;
-          const same = prev?.key === next.key, h = $("rest-heading")?.textContent;
-          check(same ? h === (next.set === next.sets ? "Next: last set" : `Next: set ${next.set} of ${next.sets}`) : h === "Up next",
-            `${at}: the rest before ${next.key} set ${next.set} says "${h}"`);
-          // and the video isn't playing an exercise while the screen says Rest: it's covered (and muted)
-          check(!$("rest-cover").hidden && $("rest-cover-label").textContent === h && FY.muted, `${at}: the next demo isn't covered and muted during the rest`);
+          // a hold: every part says what it is, which side and which set
+          for (const [pi, p] of Workout.step().seq.entries()) {
+            if (pi) Workout.nextPart();
+            const state = text("#hold-state"), sub = text("#hold-sub");
+            const want = { hold: "Hold", swap: "Change sides", rest: Workout.timer.left > variant(st.key).getIn ? "Rest" : "Get in position" }[p.kind];
+            check(state === want && sub === [p.side, z.sets > 1 && `Set ${p.set} of ${z.sets}`].filter(Boolean).join(" · "), `${at} part ${pi + 1}: says "${state}" / "${sub}"`);
+          }
         }
-      });
+      }
       Workout.exit(); await settle(0.3);
     }
     // every plan photo and icon is there
@@ -603,33 +615,41 @@
           `${at}: the cool-down's header doesn't say it needs ${KIT[k].name}: "${sub}"`);
       }
     }
-    // a hold: +15s gives more time to get in (the hold stays as long), I'm ready starts it at once
+    // a hold: Up next's +15s gives more time to get in (the hold stays as long), I'm ready starts it at
+    // once; Skip › moves on to changing sides, which offers +15s and I'm ready in turn
     useSound("coach"); Object.assign(T, { said: [], overlaps: [], cuts: [] });
     openDay(0); Workout.start({ warm: false, cool: true, label: "hold" });
-    const holdAt = Workout.steps.findIndex((st) => st.type === "work" && st.dose.time && st.side === "Left side");
+    const holdAt = Workout.steps.findIndex((st) => st.type === "next" && st.dose.time && st.dose.perSide);
     Workout.cur = holdAt; Workout.render(); await settle(0.5);
-    const t = Workout.timer, total = t.total, before = t.left;
-    check(t.phase === "ready" && $("c-pause").textContent === "+15s" && $("c-done").textContent === "I'm ready", "getting into a hold doesn't offer +15s and I'm ready");
-    $("c-pause").click();
-    check(t.left > before + 14.5 && t.total === total, "+15s while getting into position didn't add 15 s, or changed the hold's length");
+    const t = () => Workout.timer, before = t().left, hold = Workout.steps[holdAt].dose.time;
+    check(t().phase === "next" && $("c-add")?.textContent === "+15s" && $("c-done").textContent === "I'm ready", "Up next for a hold doesn't offer +15s and I'm ready");
+    $("c-add").click();
+    check(t().left > before + 14.5, "+15s in Up next didn't add 15 s");
     $("c-done").click();
-    check(t.phase === "work" && Math.abs(t.left - total) < 0.5 && $("c-pause").textContent === "Pause" && $("c-done").textContent === "Skip ›", "I'm ready didn't start the hold at once");
+    check(Workout.cur === holdAt + 1 && t().phase === "hold" && Math.abs(t().left - hold) < 0.5 && $("c-pause").textContent === "Pause" && $("c-done").textContent === "Skip ›", "I'm ready didn't start the hold at once");
+    $("c-done").click();
+    check(t().phase === "swap" && $("hold-state").textContent === "Change sides" && $("c-pause").textContent === "+15s" && $("c-done").textContent === "I'm ready", "Skip › during a hold didn't move on to changing sides, with +15s and I'm ready");
+    const swapLeft = t().left; $("c-pause").click();
+    check(t().left > swapLeft + 14.5, "+15s while changing sides didn't add 15 s");
+    $("c-done").click();
+    check(t().phase === "hold" && Workout.part().side === "Right side", "I'm ready while changing sides didn't start the second side");
     Workout.exit(); await settle(0.5);
-    // Done during "Remember," lets the Focus finish, and the next step's first line waits for it
+    // All sets done during "Remember," lets the Focus finish, and Up next's first line waits for it
     Object.assign(T, { said: [], overlaps: [], cuts: [] });
     openDay(0); Workout.start({ warm: false, cool: true, label: "cut" });
+    await until(() => Workout.step().type === "work", 120);
     const first = Workout.step(), vi = Workout.variantOf(first.key);
-    check(await until(() => T.playingUntil && T.said.at(-1)?.text === SAY.remember(), 150), "never got to the Focus on the first set");
+    check(await until(() => T.playingUntil && T.said.at(-1)?.text === SAY.remember(), 400), "never got to the Focus on the first exercise");
     Workout.go(1);
     await settle(15);
     const said = T.said.map((x) => x.text), r = said.lastIndexOf(SAY.remember());
-    check(said[r + 1] === SAY.key(first.key, vi), `Done during "Remember," cut off the Focus (then said "${said[r + 1]}")`);
-    check(said.slice(r + 2).includes(SAY.rest(Workout.step().dur)), "the next step's first line wasn't said after the Focus");
-    // a hold reached while a sentence is still being said still fits its intro and "Go"
+    check(said[r + 1] === SAY.key(first.key, vi), `All sets done during "Remember," cut off the Focus (then said "${said[r + 1]}")`);
+    check(said[r + 2] === SAY.nextUp(), `Up next's first line wasn't said after the Focus (said "${said[r + 2]}")`);
+    // a hold reached while a sentence is still being said still fits its "Go"
     Voice.sayNow([SAY.remember(), SAY.key(first.key, vi)]); await settle(0.3);
     const holdNow = Workout.steps.findIndex((st) => st.type === "work" && st.dose.time);
     const n = T.said.length; Workout.cur = holdNow; Workout.render();
-    await until(() => Workout.timer.phase === "work", 120); await settle(3);
+    await settle(8);
     check(T.said.slice(n).some((x) => x.text === SAY.go()), "a hold reached mid-sentence lost its \"Go\"");
     check(!T.cuts.length && !T.overlaps.length, `a sentence was cut off or talked over: ${[...T.cuts, ...T.overlaps].join("; ")}`);
     // leaving the workout stops the coach at once
@@ -773,7 +793,7 @@
     Plans.use(null);                                            // the example plan (nothing saved in test mode)
     days ??= Plans.current.days.map((_, i) => i);               // (after: a new visitor has no plan until now)
     const results = [];
-    const safely = async (name, f) => { try { return await f(); } catch (e) { return { name, steps: 0, lines: 0, fails: ["test crashed: " + e.message] }; } };
+    const safely = async (name, f) => { SELFTEST.at = name; try { return await f(); } catch (e) { return { name, steps: 0, lines: 0, fails: ["test crashed: " + e.message] }; } };
     await Figure.load();                                        // badges and figures are part of the layout
     results.push(wordingCheck());
     results.push(await safely("Muscle map", muscleCheck));

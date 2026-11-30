@@ -197,7 +197,7 @@ const Voice = {
   speak(line) {
     const gen = this.gen;
     this.playing = true; this.line = line; line.at = 0;
-    if (line.cue != null) UI.showCue(line.cue, true);
+    if (line.show) UI.showPart(...line.show, true);
     const next = () => {
       if (gen !== this.gen) return;
       const i = line.at, sentenceEnded = i > 0 && /[.!?]$/.test(line.texts[i - 1].trim());
@@ -287,7 +287,7 @@ const Video = {
 
   // The demo you last chose for this exercise (remembered across sessions)
   preferred(key) { const i = store.get("demos", {})[key] || 0; return i < EX[key].videos.length ? i : 0; },
-  // The exercise's demo, kept running across its sets
+  // The exercise's demo: loaded when its Up next opens, kept running through all its sets
   showExercise(key) {
     if (this.key === key) return;
     this.key = key; this.list = EX[key].videos; this.tried = new Set();
@@ -330,25 +330,7 @@ const Video = {
   applySound() {
     if (!this.ready) return;
     this.lastMuteCall = Date.now();
-    if (Sound.videoSounds() && !this.resting) { this.yt.unMute(); this.yt.setVolume(100); } else this.yt.mute();
-  },
-  // A rest: the next demo loads and plays (so the set can start at once, sound and all) but muted
-  // and hidden behind a still of it, so the screen doesn't show an exercise while it says Rest
-  rest(key, label, name) {
-    this.resting = true;
-    if (key) this.showExercise(key);
-    this.applySound();
-    const v = key && this.current();
-    $("rest-cover-img").src = v ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : "";
-    $("rest-cover-label").textContent = label; $("rest-cover-name").textContent = name || "";
-    $("rest-cover").hidden = !key;
-  },
-  // The set begins: lift the cover and start the demo from the top, with its sound as chosen
-  endRest() {
-    if (!this.resting) return;
-    this.resting = false;
-    $("rest-cover").hidden = true;
-    this.restart(); this.applySound();
+    if (Sound.videoSounds()) { this.yt.unMute(); this.yt.setVolume(100); } else this.yt.mute();
   },
   // After a clip starts, check whether the browser actually let it make sound
   watchSound() {
@@ -385,8 +367,7 @@ const Video = {
   start() { this.active = true; this.key = null; },
   stop() {
     clearTimeout(this.stallTimer); clearTimeout(this.soundTimer); this.hint(null);
-    this.active = false; this.pending = null; this.key = null; this.resting = false;
-    $("rest-cover").hidden = true;
+    this.active = false; this.pending = null; this.key = null;
     try { if (this.ready) { this.yt.pauseVideo(); this.yt.stopVideo(); this.yt.mute(); } } catch {}
   },
   resume() { if (this.active && this.ready) { this.yt.playVideo(); this.watchStall(); } },
@@ -418,76 +399,113 @@ const Sound = {
 };
 
 /* ============================================================ Narration: what the coach says, and when
-   Order on the first set: name and target, the form cues through the set, then the Focus
-   ("Remember, …") to close. Later sets get one reminder: the Focus on set 2, then other cues. */
+   Up next: what the exercise is, how much, what it works, what you need, then the set-up lines.
+   On the exercise, one walkthrough that doesn't loop: the movement lines over about the first 40 s,
+   then with gaps where to feel it and one thing to watch for, then "Remember," and the Focus, all
+   within about two and a half minutes; then quiet (Again replays the movement and the Focus).
+   On a hold the walkthrough runs on the time spent holding, clear of each hold's first and last
+   seconds; what doesn't fit one hold carries on in the next. docs/decisions.md, Coach pacing. */
 const Narration = {
-  // Exercise step. Holds also get how long "get in position" lasts (getIn).
-  work(st) {
-    const vi = Workout.variantOf(st.key), v = variant(st.key, vi), n = v.cues.length;
-    const cue = (c, extra) => ({ texts: [SAY.cue(st.key, c, vi)], cue: c, ...extra });
-    const focus = (extra) => ({ texts: [SAY.remember(), SAY.key(st.key, vi)], ...extra });
-    const name = SAY.name(st.key, vi), cues = [...Array(n).keys()];
-    if (st.preview) return { lines: [{ texts: [name] }, ...cues.map((c) => cue(c, { gap: 1.2 })), focus({ gap: 1.2 })] };
-
-    const first = st.set === 1 && st.side !== "Right side";
-    const secondVisit = (st.set === 2 && st.side !== "Right side") || (st.set === 1 && st.side === "Right side");
-    const reminderCue = n > 1 ? 1 + (st.set - 3 + (st.side === "Right side" ? 1 : 0) + 2 * (n - 1)) % (n - 1) : 0;
-    const reminder = (extra) => (secondVisit ? focus(extra) : cue(reminderCue, extra));
-    const setIntro = st.section === "warm" || st.sets < 2 ? [] : [SAY.setOf(st.set, st.sets), ...(st.set === st.sets ? [SAY.lastSet()] : [])];
-
-    if (st.dose.time) {
-      const hold = st.dose.time, side = st.side ? [SAY.side(st.side)] : [];
-      const intro = st.side === "Right side" ? [SAY.switchSides(), SAY.side("Right side")]
-        : first ? [name, ...setIntro, SAY.target(st.dose), ...side]
-        : [...setIntro, ...side];
-      // "Get in position" lasts the exercise's own time to get into it (to change sides: swap), and
-      // always outlasts the intro, after any sentence the coach is still finishing
-      const getIn = st.side === "Right side" ? v.swap : v.getIn;
-      const introSec = intro.reduce((t, x) => t + (Voice.manifest[clipId(x)] || 2) + 0.25, 0.6);
-      const ready = Math.ceil(Math.max(getIn, Voice.busyFor() + introSec + 1.5));
-      const at = (sec) => Object.assign(() => Workout.timer.phase === "work" && Workout.timer.total - Workout.timer.left >= sec, { sec });
-      const lines = [{ texts: intro, intro: true }, { texts: [SAY.go()], when: () => Workout.timer.phase === "work", late: 1.5, gap: 0, intro: true }];
-      if (first) {
-        // cues then the Focus, spread over the hold and finished before the last 10 s
-        const every = Math.max(7, Math.min(25, (hold - 13) / (n + 1)));
-        cues.forEach((c) => { const t = 3 + c * every; if (t < hold - 8) lines.push(cue(c, { when: at(t), gap: 1.5 })); });
-        const t = 3 + n * every;
-        if (t < hold - 8) lines.push(focus({ when: at(t), gap: 1.5 }));
-      } else if (hold >= 30) lines.push(reminder({ when: at(10), gap: 1.5 }));
-      if (hold >= 30) lines.push({ texts: [SAY.tenLeft()], when: at(hold - 10), late: 3, gap: 0.5 });
-      return { lines, ready, getIn };
-    }
-    if (st.section === "warm")   // warm-ups move quickly: name and target, setup cue, one every ~7 s, then the Focus
-      return { lines: [{ texts: [name, SAY.target(st.dose)] }, cue(0, { gap: 0.8 }),
-        ...cues.slice(1).map((c, k) => cue(c, { at: 8 + k * 7, gap: 2 })), focus({ at: 8 + (n - 1) * 7, gap: 2 })] };
-    if (first)                   // setup while you pick up the weights, a cue every ~9 s while you lift, then the Focus
-      return { lines: [{ texts: [name, ...setIntro, SAY.target(st.dose)] }, cue(0, { gap: 0.8 }),
-        ...cues.slice(1).map((c, k) => cue(c, { at: 12 + k * 9, gap: 2 })), focus({ at: 12 + (n - 1) * 9, gap: 2 })] };
-    return { lines: [{ texts: [...setIntro, SAY.target(st.dose)] }, reminder({ at: 8, gap: 2 })] };
+  // seconds a list of lines takes to say (recorded lengths, the gaps between them)
+  secs(lines) {
+    return lines.reduce((t, l) => t + (l.gap ?? 0.6) + l.texts.reduce((a, x) => a + (Voice.manifest[clipId(x)] || 2) + 0.25, 0), 0);
+  },
+  line(st, part, i) { return { texts: [SAY.line(st.key, part, i, Workout.variantOf(st.key))], show: [part, i] }; },
+  focus(st) { return { texts: [SAY.remember(), SAY.key(st.key, Workout.variantOf(st.key))], show: ["focus", 0] }; },
+  movement(st) {
+    const d = describe(st.key, Workout.variantOf(st.key));
+    return [...d.move.map((_, i) => this.line(st, "move", i)), ...(d.rep ? [this.line(st, "rep", 0)] : [])];
+  },
+  // after the movement: where to feel it, one mistake to watch for, then the Focus
+  later(st) {
+    const d = describe(st.key, Workout.variantOf(st.key));
+    return [...d.feel.map((_, i) => this.line(st, "feel", i)), ...(d.watch.length ? [this.line(st, "watch", 0)] : []), this.focus(st)];
   },
 
-  rest(st, next) {
-    const nextSet = next && next.section !== "warm" && next.sets > 1 ? [SAY.setOf(next.set, next.sets)] : [];
-    // before a main exercise's first set, and only when the rest has room: what it works
-    const works = next && next.section === "main" && next.set === 1 && next.side !== "Right side" && st.dur >= 30;
-    return [
-      { texts: [SAY.rest(st.dur), ...(next ? [SAY.nextUp(), SAY.name(next.key, Workout.variantOf(next.key)), ...nextSet] : [])], intro: true },
-      works ? { texts: [SAY.works(next.key, Workout.variantOf(next.key))], gap: 0.8, intro: true } : null,
-      st.dur >= 20 ? { texts: [SAY.tenToGo()], when: () => Workout.timer.phase === "rest" && Workout.timer.left <= 10.5, late: 2 } : null,
-    ];
+  // "Up next": what, how much, what it works, the kit, the set-up (a hold: which side first)
+  next(st) {
+    const vi = Workout.variantOf(st.key), d = describe(st.key, vi), z = st.dose, kit = SAY.kit(st.key, vi);
+    const first = !Workout.steps.slice(0, Workout.cur).some((x) => x.type === "work");
+    const amount = [...(z.sets > 1 ? [SAY.sets(z.sets)] : []), SAY.target(z), ...(z.sets > 1 && !z.time && z.rest ? [SAY.restBetween(z.rest)] : [])];
+    const lines = [
+      { texts: [first ? SAY.firstUp() : SAY.nextUp(), SAY.name(st.key, vi)], intro: true },
+      { texts: amount, gap: 0.5 },
+      { texts: [SAY.works(st.key, vi)], gap: 0.5 },
+      kit && { texts: [kit], gap: 0.5 },
+      ...d.setup.map((_, i) => ({ ...this.line(st, "setup", i), gap: 1 })),
+      z.time && z.perSide ? { texts: [SAY.side("Left side")], gap: 0.8 } : null,
+    ].filter(Boolean);
+    // the hold starts on its own when this ends: a warning first, when there's room
+    if (z.time) lines.push({ texts: [SAY.tenToGo()], when: () => Workout.timer.phase === "next" && Workout.timer.left <= 10.5, late: 2 });
+    return lines;
+  },
+
+  // a counted exercise (or a preview): the walkthrough, once
+  work(st) {
+    const name = { texts: [SAY.name(st.key, Workout.variantOf(st.key))] };
+    if (st.preview) {
+      const d = describe(st.key, Workout.variantOf(st.key));
+      return [name, ...d.setup.map((_, i) => this.line(st, "setup", i)), ...this.movement(st), ...this.later(st)].map((l, i) => (i ? { ...l, gap: 1.2 } : l));
+    }
+    const move = this.movement(st), later = this.later(st);
+    // one set (a warm-up move) is over in well under a minute; several sets take minutes
+    const several = st.dose.sets > 1, moveSpan = several ? 40 : 15, step = several ? (150 - moveSpan) / later.length : 8;
+    move.forEach((l, i) => { l.at = (i * moveSpan) / move.length; l.gap = 1.5; });
+    later.forEach((l, i) => { l.at = moveSpan + (i + (several ? 1 : 0)) * step; l.gap = 1.5; });
+    return [...move, ...later];
+  },
+  // Again: the movement lines and the Focus, now
+  again(st) { return [...this.movement(st), this.focus(st)].map((l) => ({ ...l, gap: 1.2 })); },
+
+  // A hold's walkthrough, placed on the hold clock: { phase index: [lines with `sec` into that hold] }
+  holdPlan(st) {
+    const move = this.movement(st), holds = st.seq.map((p, i) => (p.kind === "hold" ? i : -1)).filter((i) => i >= 0);
+    const h = st.dose.time, end = h >= 30 ? h - 11 : h - 2, span = Math.min(150, holds.length * h - 11), moveSpan = Math.min(40, span * 0.4);
+    const place = (lines, nMove) => {
+      const out = {};
+      let k = 0, clock0 = 0, t = 3, placed = 0;                       // which hold, the hold clock at its start, the next free second in it
+      for (const [i, l] of lines.entries()) {
+        const want = i < nMove ? 3 + (i * moveSpan) / nMove : moveSpan + ((i - nMove + 1) * (span - moveSpan)) / (lines.length - nMove + 1);
+        const len = this.secs([l]);
+        let at = Math.max(want - clock0, t);
+        if (at + len > end && k === holds.length - 1) at = Math.max(t, end - len);     // the last hold: as late as still fits
+        while (k < holds.length && at + len > end) { k++; clock0 += h; t = 3; at = Math.max(want - clock0, t); }
+        if (k >= holds.length) break;
+        (out[holds[k]] ||= []).push({ ...l, sec: at, gap: 1.5 }); placed++;
+        t = at + len + 1.5;
+      }
+      return placed === lines.length ? out : null;
+    };
+    // everything if it fits; if not, the Focus still does: the feel and watch lines go first, then later movement lines
+    const later = this.later(st), focus = later.pop();
+    for (let m = move.length; m >= 1; m--) for (let n = m === move.length ? later.length : 0; n >= 0; n--) {
+      const fits = place([...move.slice(0, m), ...later.slice(0, n), focus], m);
+      if (fits) return fits;
+    }
+    return place(move, move.length) || {};
+  },
+  // What's said in one part of a hold. late: the coach was switched on mid-way (only what's still ahead)
+  phase(st, pi, late = false) {
+    const p = st.seq[pi], t = Workout.timer, into = () => t.total - t.left, now = late ? into() : 0;
+    const here = (sec) => () => Workout.pi === pi && t.phase === p.kind && into() >= sec;
+    let lines;
+    if (p.kind === "hold") {
+      lines = [{ texts: [SAY.go()], when: here(0), late: Voice.busyFor() + 1.5, gap: 0, sec: 0 },
+        ...((st.plan ||= this.holdPlan(st))[pi] || []).map((l) => ({ ...l, when: here(l.sec) })),
+        p.dur >= 30 ? { texts: [SAY.tenLeft()], when: here(p.dur - 10), late: 3, gap: 0.5, sec: p.dur - 10 } : null];
+    } else if (p.kind === "swap") lines = [{ texts: [SAY.switchSides(), SAY.side(p.side)], sec: 0 }];
+    else lines = [{ texts: [SAY.rest(p.dur), ...(st.dose.sets > 1 ? [SAY.setOf(p.set, st.dose.sets)] : []), ...(p.side ? [SAY.side(p.side)] : [])], sec: 0 },
+      p.dur >= 20 ? { texts: [SAY.tenToGo()], when: () => Workout.pi === pi && t.left <= 10.5, late: 2, sec: p.dur - 10 } : null];
+    return lines.filter((l) => l && (!late || l.sec > now));
   },
 
   // Coach switched on mid-step: pick up from where the step is now
   resume() {
     const st = Workout.step();
     if (!st || !Video.active) return;
-    const t = Workout.timer;
-    let lines = st.type === "rest" ? this.rest(st, Workout.nextWork()) : this.work(st).lines;
-    lines = lines.filter((l) => l && !(
-      (st.type === "rest" && l.intro && t.left < 12) ||                          // rest nearly over
-      (t.phase === "work" && l.intro) ||                                         // past "get in position"
-      (t.phase === "work" && l.when?.sec != null && l.when.sec < t.total - t.left))); // cue time already passed
-    Voice.plan(lines);
+    if (st.type === "next") return Voice.plan(Workout.timer.left > 8 ? this.next(st) : []);
+    if (Workout.holding()) return Voice.plan(this.phase(st, Workout.pi, true));
+    Voice.plan(this.work(st));
   },
 };
 
@@ -507,21 +525,36 @@ const History = {
   count() { return this.all().filter((e) => !e.part && !/ · (warm-up|cool-down)$/.test(e.day || "")).length; },
 };
 
-/* ============================================================ Workout: the session */
+/* ============================================================ Workout: the session
+   One step per exercise, each after an "Up next" step that gets you ready for it:
+     next  counts down (the previous exercise's rest, or a short set-up time; a hold's at least its
+           getIn, since the hold starts when it ends), stretched to fit what the coach says
+     work  a counted exercise stays until All sets done (no rest timer); a hold runs its parts on
+           its own (st.seq): hold → change sides → hold → rest → … for every set */
+const SETUP_SEC = 15;
 const Workout = {
   day: null, plan: null, warm: true, cool: true, recorded: false,
-  steps: [], cur: 0, preview: false, label: "", startedAt: 0, tickId: null, wakeLock: null,
+  steps: [], cur: 0, pi: -1, preview: false, label: "", startedAt: 0, tickId: null, wakeLock: null,
   timer: { phase: null, left: 0, total: 0, paused: false, t0: 0 },
 
   step() { return this.steps[this.cur]; },
+  // a hold's part right now (hold, swap or rest), or null
+  part() { const st = this.step(); return st?.seq && this.pi >= 0 ? st.seq[this.pi] : null; },
+  holding() { return !!this.part(); },
   // Which demo (and so which variant's text) applies to an exercise right now
   variantOf(key) { return Video.key === key ? Video.idx : Video.preferred(key); },
   // The user switched to a different variant: redraw the panel and coach that variant from the top
   variantChanged() {
     const st = this.step();
     if (!st) return;
-    if (st.type === "work") { UI.work(st); Voice.reset(); Voice.plan(Narration.work(st).lines); }
-    else UI.rest(st, this.nextWork());
+    Voice.reset();
+    if (st.type === "next") { UI.next(st); return Voice.plan(Narration.next(st)); }
+    if (this.holding()) {
+      const kinds = st.seq.map((p) => p.dur);
+      st.seq = this.phases(st).map((p, i) => (i <= this.pi ? { ...p, dur: kinds[i] } : p)); st.plan = null;
+      UI.work(st); return Voice.plan(Narration.phase(st, this.pi, true));
+    }
+    UI.work(st); Voice.plan(Narration.work(st));
   },
   nextWork() { return this.steps.slice(this.cur + 1).find((s) => s.type === "work") || null; },
 
@@ -538,24 +571,31 @@ const Workout = {
     };
   },
   build(day, warm, cool) {
-    const p = this.parts(day, warm, cool), plan = [...p.warm, ...p.main, ...p.cool], steps = [];
-    plan.forEach(({ key, section, dose: d }, i) => {
-      for (let set = 1; set <= d.sets; set++) {
-        for (const side of d.time && d.perSide ? ["Left side", "Right side"] : [null]) steps.push({ type: "work", key, set, sets: d.sets, side, section, dose: d });
-        const last = i === plan.length - 1 && set === d.sets;
-        if (!last && d.rest) steps.push({ type: "rest", dur: d.rest });
-      }
+    const p = this.parts(day, warm, cool), steps = [];
+    const all = ["warm", "main", "cool"].flatMap((group) => p[group].map((e, i) => ({ ...e, group, n: i + 1, of: p[group].length })));
+    all.forEach((e, i) => {
+      const { key, section, group, n, of, dose: d } = e;
+      steps.push({ type: "next", key, section, group, n, of, dose: d, after: all[i - 1]?.dose.rest || SETUP_SEC });
+      steps.push({ type: "work", key, section, group, n, of, dose: d, sets: d.sets });
     });
     return steps;
   },
-
-  // In the warm-up (or a rest before its next move): the player offers to skip the rest of it
-  inWarmup() {
-    const st = this.step();
-    return !this.preview && !!st && (st.type === "work" ? st.section === "warm" : this.nextWork()?.section === "warm");
+  // A hold's parts: each set's hold (each side, with time to change sides), a rest between sets that
+  // ends with time to get back into position
+  phases(st) {
+    const d = st.dose, v = variant(st.key, this.variantOf(st.key)), out = [];
+    for (let set = 1; set <= d.sets; set++) (d.perSide ? ["Left side", "Right side"] : [null]).forEach((side, i) => {
+      if (i) out.push({ kind: "swap", set, side, dur: v.swap });
+      else if (set > 1) out.push({ kind: "rest", set, side, dur: Math.max(d.rest || 0, v.getIn) });
+      out.push({ kind: "hold", set, side, dur: d.time });
+    });
+    return out;
   },
+
+  // In the warm-up (or getting ready for one of its moves): the player offers to skip the rest of it
+  inWarmup() { const st = this.step(); return !this.preview && st?.section === "warm"; },
   skipWarmup() {
-    const n = this.steps.findIndex((st) => st.type === "work" && st.section !== "warm");
+    const n = this.steps.findIndex((st) => st.section !== "warm");
     log("skip warm-up");
     if (n < 0) return this.finish();
     this.cur = n; this.render();
@@ -567,7 +607,7 @@ const Workout = {
     Analytics.event("workout-start", { plan: Analytics.plan(Plans.current), warmup: !!warm, cooldown: !!cool });
   },
   startPreview(key, d = dose(key)) {
-    this.begin([{ type: "work", key, set: 1, sets: d.sets, side: null, section: "main", dose: d, preview: true }], "Preview", true);
+    this.begin([{ type: "work", key, section: "main", group: "main", n: 1, of: 1, sets: d.sets, dose: d, preview: true }], "Preview", true);
   },
   begin(steps, label, preview) {
     Sound.sessionDefault();
@@ -597,24 +637,37 @@ const Workout = {
   },
   render() {
     const st = this.step();
-    log("step", `${this.cur + 1}/${this.steps.length}`, st.type, st.key || "", st.set ? `set ${st.set}` : "", st.side || "");
+    log("step", `${this.cur + 1}/${this.steps.length}`, st.type, st.key);
     if (st.section === "cool" && this.day?.kind === "workout") this.record();
     UI.progress();
-    if (st.type === "work") {
-      Video.endRest();
-      Video.showExercise(st.key);
-      const plan = Narration.work(st);
-      this.timer = st.dose.time && !st.preview
-        ? { phase: "ready", left: plan.ready, total: st.dose.time, paused: false, t0: Date.now() }
-        : { phase: null };
+    Video.showExercise(st.key);                  // Up next shows its demo, which plays on into the exercise
+    this.pi = -1; st.seq = st.plan = null;
+    if (st.type === "next") {
+      const lines = Narration.next(st), v = variant(st.key, this.variantOf(st.key));
+      const talk = Sound.coachSpeaks() ? Voice.busyFor() + Narration.secs(lines.filter((l) => !l.when)) + 1.5 : 0;
+      const sec = Math.ceil(Math.max(st.after, st.dose.time ? v.getIn : 0, talk));
+      this.timer = { phase: "next", left: sec, total: sec, paused: false, t0: Date.now() };
+      UI.next(st);
+      Voice.plan(lines);
+    } else if (st.dose.time && !st.preview) {
+      st.seq = this.phases(st);
       UI.work(st);
-      Voice.plan(plan.lines);
+      this.nextPart();
     } else {
-      const next = this.nextWork();
-      this.timer = { phase: "rest", left: st.dur, total: st.dur, paused: false, t0: Date.now() };
-      UI.rest(st, next);                          // also covers the video with what's next (Video.rest)
-      Voice.plan(Narration.rest(st, next));
+      this.timer = { phase: null };
+      UI.work(st);
+      Voice.plan(Narration.work(st));
     }
+  },
+  // A hold moves on to its next part (the first hold, when the step starts); after the last, the next step
+  nextPart() {
+    const st = this.step();
+    if (++this.pi >= st.seq.length) { this.pi = -1; this.timer = { phase: null }; Beep.done(); return this.go(1); }
+    const p = st.seq[this.pi];
+    this.timer = { phase: p.kind, left: p.dur, total: p.dur, paused: false, t0: Date.now() };
+    Beep[p.kind === "hold" ? "go" : "done"]();
+    UI.part();
+    Voice.plan(Narration.phase(st, this.pi));
   },
   finish() {
     clearInterval(this.tickId); this.tickId = null; this.timer.phase = null;
@@ -646,19 +699,19 @@ const Workout = {
     if (whole !== before && whole >= 1 && whole <= 3) Beep.tick();
     UI.timer();
     if (t.left > 0) return;
-    if (t.phase === "ready") this.startHold();
-    else { t.phase = null; Beep.go(); this.go(1); }
+    this.ready();
   },
-  // The hold starts: when "get in position" runs out, or at once with I'm ready
-  startHold() {
+  // I'm ready, or the count ran out: Up next ends, or a hold's change of sides / rest ends (the hold starts)
+  ready() {
     const t = this.timer;
-    if (t.phase !== "ready") return;
-    Object.assign(t, { phase: "work", left: t.total, paused: false, t0: Date.now() });
-    Beep.go(); UI.timer();
+    if (t.phase === "next") { t.phase = null; if (!this.steps[this.cur + 1]?.dose.time) Beep.go(); return this.go(1); }
+    if (this.holding()) this.nextPart();
   },
+  // Skip › during a hold: on to its next part
+  skipPart() { if (this.timer.phase === "hold") this.nextPart(); },
   togglePause() { this.timer.paused = !this.timer.paused; UI.pauseButton(); },
-  // +15 s: more rest, or more time to get into position (the hold itself stays as long)
-  addTime(sec) { const t = this.timer; if (t.phase !== "ready") t.total += sec; t.left += sec; UI.timer(); },
+  // +15 s: more time to get ready, to change sides or to rest (a hold itself stays as long)
+  addTime(sec) { const t = this.timer; if (t.phase && t.phase !== "hold") { t.left += sec; t.total += sec; UI.timer(); } },
 
   async keepAwake() { try { this.wakeLock = await navigator.wakeLock?.request("screen"); } catch {} },
 };
@@ -1452,137 +1505,171 @@ const UI = {
     $("sound-btn").classList.toggle("idle", silentDemo);
   },
 
-  /* ---------- player: exercise */
-  context(st) {
-    // which set you're on is the set tracker's job (beside the target), not this line's
-    const what = st.preview ? `${this.facts(st.key, Workout.variantOf(st.key)).level}${st.sets > 1 ? ` · ${st.sets} sets` : ""}`
-      : st.section === "warm" ? "Warm-up" : st.section === "cool" ? "Cool-down" : "";
-    const m = variant(st.key, Workout.variantOf(st.key)).muscles;
-    return [what && esc(what), st.side && `<span class="side">${st.side}</span>`, `<span class="muscles">${esc(muscleList(m.main))}</span>`].filter(Boolean).join(" · ");
-  },
-  // Where you are in an exercise's sets, big enough to read from across the room: a bar per set
-  // (done, now, to come) and "Set 2 of 3", or "Last set"
-  setTracker(st) {
-    if (st.preview || st.sets < 2) return "";
-    const bars = Array.from({ length: st.sets }, (_, i) => `<i class="${i < st.set - 1 ? "done" : i === st.set - 1 ? "now" : ""}"></i>`).join("");
-    return `<span class="sets" id="set-tracker">${bars}<em>${st.set === st.sets ? "Last set" : `Set ${st.set} of ${st.sets}`}</em></span>`;
+  /* ---------- player: Up next and the exercise */
+  // Where you are, said by the screen alone: "Exercise 2 of 6", "Warm-up 3 of 5", "Cool-down 1 of 5"
+  where(st) {
+    const what = st.group === "warm" ? "Warm-up" : st.group === "cool" ? "Cool-down" : Workout.day?.kind === "stretch" ? "Stretch" : "Exercise";
+    return `${what} ${st.n} of ${st.of}`;
   },
   // An exercise's quick facts. A preview shows each beside what it's about (level in the top line,
-  // equipment under the target, joints with the safety line); the rest screen, all on one line.
+  // equipment under the target, joints with the safety line).
   facts(key, vi) {
     const v = variant(key, vi), joints = (l) => l.map((j) => JOINTS[j]).join(", ");
     return { level: v.level === "beginner" ? "Beginner" : "Intermediate",
       equip: kitText(key, vi),
       joints: [v.easyOn.length ? `Easy on ${joints(v.easyOn)}` : "", v.loads.length ? `Loads ${joints(v.loads)}` : ""].filter(Boolean).join(" · ") };
   },
-  exerciseFacts(key, vi) { const f = this.facts(key, vi); return [f.level, f.equip, f.joints].filter(Boolean).join(" · "); },
   target(d) {
     return d.time ? `<b>${fmt(d.time)}</b> ${d.perSide ? "each side" : "hold"}`
       : `<b>${esc(d.reps)}${d.measure === "m" ? " m" : ""}</b> ${esc(d.unit)}`;
   },
-  work(st) {
-    const vi = Workout.variantOf(st.key), v = variant(st.key, vi), hold = st.dose.time && !st.preview, f = st.preview && this.facts(st.key, vi);
+  // the whole amount: "3 sets · 10–12 reps each side"
+  amountPill(d) { return `<div class="target">${d.sets > 1 ? `${d.sets} sets · ` : ""}${this.target(d)}</div>`; },
+  // what you need, with the note where the kit's set-up matters ("A dumbbell and a bench · set flat")
+  kitLine(key, vi) {
+    const v = variant(key, vi);
+    if (!v.kit.length && !v.kitOptional.length) return "";
+    return `${esc(kitText(key, vi))}${v.kitNote ? ` · <span class="note">${esc(v.kitNote)}</span>` : ""}`;
+  },
+  // A description line: the instruction, with its reason quieter; a mistake is named as one, then the fix
+  lineHtml(part, l) {
+    const [a, b] = lineParts(l);
+    if (part === "watch") return `<span class="why">Mistake: ${esc(lowerFirst(a))}.</span> ${esc(b)}`;
+    return b ? `${esc(a)}<span class="why">: ${esc(b)}</span>` : esc(a);
+  },
+  SECTIONS: { setup: "Set up", move: "Movement", watch: "Watch for", feel: "Feel" },
+  // The description's sections, one line showing at a time (tap a section to see its lines, tap the
+  // line for the next one); the line being spoken is shown as it's said. A preview's set-up lines open
+  // its Movement section (the coach says them in that order). A lone section on the exercise screen
+  // needs no label row (named: false); Up next keeps "Set up" as its heading.
+  sections(st, parts, { named = true, merge = false } = {}) {
+    const d = describe(st.key, Workout.variantOf(st.key)), pre = merge ? d.setup : [];
+    const lists = { setup: d.setup, move: [...pre, ...d.move, ...(d.rep ? [d.rep] : [])], watch: d.watch, feel: d.feel };
+    const kind = (p, i) => (p !== "move" ? p : i < pre.length ? "setup" : i >= pre.length + d.move.length ? "rep" : "move");
+    const shown = parts.filter((p) => lists[p].length), label = named || shown.length > 1;
+    this.lines = Object.fromEntries(shown.map((p) => [p, lists[p].length]));
+    this.alias = { rep: ["move", pre.length + d.move.length], move: ["move", pre.length], ...(merge ? { setup: ["move", 0] } : {}) };
+    return `<div class="form">
+      ${label ? `<div class="tabs" id="tabs" role="tablist">${shown.map((p) => `<button role="tab" data-sec="${p}">${this.SECTIONS[p]}</button>`).join("")}<span class="dots" id="dots"></span></div>` : ""}
+      ${shown.map((p) => `<ul class="cues" data-sec="${p}">${lists[p].map((l, i) => `<li>${this.lineHtml(kind(p, i), l)}</li>`).join("")}</ul>`).join("")}
+    </div>`;
+  },
+  wireSections() {
+    if (!this.lines || !Object.keys(this.lines).length) return;
+    if ($("tabs")) $("tabs").onclick = (e) => { const b = e.target.closest("button[data-sec]"); if (b) this.showLine(b.dataset.sec, 0, true); };
+    for (const ul of $("panel").querySelectorAll(".cues")) ul.onclick = () => this.showLine(ul.dataset.sec, this.cueIdx + 1, true);
+    this.showLine(Object.keys(this.lines)[0], 0, true);
+  },
+  // The line the coach is saying: a part of the description (a rep line, a preview's set-up), in its section
+  showPart(part, i, restart) {
+    const [sec, off] = this.alias?.[part] || [part, 0];
+    this.showLine(sec, off + i, restart);
+  },
+  showLine(sec, i, restart) {
+    if (!this.lines?.[sec]) return;
+    const n = this.lines[sec];
+    this.sec = sec; this.cueIdx = (i + n) % n;
+    for (const b of $("tabs")?.children || []) if (b.dataset.sec) b.setAttribute("aria-selected", b.dataset.sec === sec);
+    for (const ul of $("panel").querySelectorAll(".cues")) {
+      ul.hidden = ul.dataset.sec !== sec;
+      [...ul.children].forEach((li, j) => li.classList.toggle("on", ul.dataset.sec === sec && j === this.cueIdx));
+    }
+    if ($("dots")) $("dots").innerHTML = n > 1 ? Array.from({ length: n }, (_, j) => `<i${j === this.cueIdx ? ' class="on"' : ""}></i>`).join("") : "";
+    if (restart) this.restartCues();
+  },
+  restartCues() { clearInterval(this.cueTimer); this.cueTimer = setInterval(() => this.lines?.[this.sec] && this.showLine(this.sec, this.cueIdx + 1), 9000); },
+  stopCues() { clearInterval(this.cueTimer); },
+  head(st, v, extra) {
+    return `<div class="head"><div class="head-text"><h2 class="name">${esc(v.name)}</h2>${extra}</div>
+      ${Figure.slot("badge", v.muscles, muscleList(v.muscles.main))}</div>`;
+  },
+  buttons(list) {
+    return `<div class="controls">${list.filter(Boolean).map(([id, label, primary, aria]) =>
+      `<button class="ctl${primary ? " primary" : ""}" id="${id}"${aria ? ` aria-label="${aria}" title="${aria}"` : ""}>${label}</button>`).join("")}</div>`;
+  },
+  prevButton() { return Workout.cur > 0 ? ["c-prev", "‹", false, "Previous"] : null; },
+
+  // Up next: get ready for the next exercise while its demo plays. Its kit, then how to set up.
+  next(st) {
+    this.stopCues();
+    const vi = Workout.variantOf(st.key), v = variant(st.key, vi), kit = this.kitLine(st.key, vi), warm = Workout.inWarmup();
     $("panel").innerHTML = `<div class="panel-body">
-      <div class="context">${this.context(st)}</div>
-      <div class="head"><div class="head-text"><h2 class="name">${esc(v.name)}</h2>
-        ${hold ? `<div class="hold" id="hold"><span class="clock" id="clock"></span><span class="hold-side">${this.setTracker(st)}<span class="state" id="hold-state"></span></span></div>`
-               : `<div class="target-row"><div class="target">${this.target(st.dose)}</div>${this.setTracker(st)}${f ? `<p class="equip">${esc(f.equip)}</p>` : ""}</div>`}</div>
-        ${Figure.slot("badge", v.muscles, muscleList(v.muscles.main))}</div>
+      <div class="context next"><span class="what">Up next · ${esc(this.where(st))}</span><span class="starts">Starts in <b id="clock"></b></span></div>
+      ${this.head(st, v, `<div class="target-row">${this.amountPill(st.dose)}<span class="muscles">${esc(muscleList(v.muscles.main))}</span></div>`)}
       <i class="grow"></i>
-      <div class="focus"><div class="label">Focus</div><p>${esc(v.key)}</p></div>
-      <div class="form">
-        <ul class="cues" id="cues">${v.cues.map((c, i) => `<li${i ? "" : ' class="on"'}>${esc(c)}</li>`).join("")}</ul>
-        <div class="dots" id="dots">${v.cues.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>
+      ${kit ? `<div class="need"><div class="label">You need</div><p>${kit}</p></div>` : ""}
+      ${this.sections(st, ["setup"])}
+      <i class="grow"></i>
       </div>
+      ${this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-add", "+15s"], ["c-done", "I'm ready", true]])}`;
+    this.wire();
+    this.timer();
+  },
+
+  // The exercise: a counted one stays until All sets done; a hold runs its parts on this screen
+  work(st) {
+    const vi = Workout.variantOf(st.key), v = variant(st.key, vi), d = describe(st.key, vi), z = st.dose;
+    const hold = z.time && !st.preview, f = st.preview && this.facts(st.key, vi), warm = Workout.inWarmup();
+    const context = st.preview ? `${f.level} · <span class="muscles">${esc(muscleList(v.muscles.main))}</span>`
+      : `<span class="what">${esc(this.where(st))}</span>${!hold && z.sets > 1 && z.rest ? `<span class="rest-line"><span class="sep"> · </span>${esc(restText(z.rest))}</span>` : ""}`;
+    const amount = hold ? `<div class="hold" id="hold"><span class="clock" id="clock"></span><span class="hold-side"><span class="state" id="hold-state"></span><span class="sub" id="hold-sub"></span></span></div>`
+      : `<div class="target-row">${this.amountPill(z)}${f ? `<p class="equip">${esc(f.equip)}</p>` : `<span class="muscles">${esc(muscleList(v.muscles.main))}</span>`}</div>`;
+    $("panel").innerHTML = `<div class="panel-body">
+      <div class="context">${context}</div>
+      ${this.head(st, v, amount)}
       <i class="grow"></i>
-      <p class="safety">${esc(v.stop)}</p>
+      <div class="focus"><div class="label">Focus</div><p>${esc(d.focus)}</p></div>
+      ${this.sections(st, ["move", "watch", "feel"], { named: false, merge: !!st.preview })}
+      <i class="grow"></i>
+      <p class="safety">${esc(d.stop)}</p>
       ${f && f.joints ? `<p class="joints">${esc(f.joints)}</p>` : ""}
       </div>
-      <div class="controls">
-        ${st.preview ? `<button class="ctl primary" id="c-done">Close</button>`
-          : `${Workout.cur > 0 ? `<button class="ctl" id="c-prev" aria-label="Previous step" title="Previous step">‹</button>` : ""}${hold ? `<button class="ctl" id="c-pause">+15s</button>` : ""}${
-             Workout.inWarmup() ? `<button class="ctl" id="c-skipwarm">Skip warm-up</button>` : ""}
-             <button class="ctl primary" id="c-done">${hold ? "I'm ready" : "Done ✓"}</button>`}
-      </div>`;
-    // a hold: while you get into position, I'm ready starts it and +15s gives more time; then Pause and Skip
-    const ready = () => Workout.timer.phase === "ready";
-    $("c-done").onclick = st.preview ? () => Workout.exit() : () => { if (ready()) return Workout.startHold(); Beep.done(); Workout.go(1); };
-    if ($("c-skipwarm")) $("c-skipwarm").onclick = () => Workout.skipWarmup();
-    if ($("c-prev")) $("c-prev").onclick = () => Workout.go(-1);   // only when there's a step to go back to
-    if (hold) $("c-pause").onclick = () => (ready() ? Workout.addTime(15) : Workout.togglePause());
-    $("cues").onclick = () => this.showCue(this.cueIdx + 1, true);   // tap for the next cue
-    this.cueIdx = 0; this.restartCues();
-    this.timer();
+      ${st.preview ? this.buttons([["c-done", "Close", true]])
+        : this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-again", "Again"], hold && ["c-pause", "Pause"],
+          ["c-done", hold ? "Skip ›" : z.sets > 1 ? "All sets done" : "Done ✓", true]])}`;
+    this.wire();
+    if (hold) this.part();
+  },
+  wire() {
+    const st = Workout.step(), on = (id, f) => { if ($(id)) $(id).onclick = f; };
+    on("c-prev", () => Workout.go(-1));
+    on("c-skipwarm", () => Workout.skipWarmup());
+    on("c-add", () => Workout.addTime(15));
+    on("c-again", () => { Voice.plan(Narration.again(st)); this.showPart("move", 0, true); });
+    // a hold: while you change sides or rest, +15s and I'm ready; while you hold, Pause and Skip
+    on("c-pause", () => (Workout.timer.phase === "hold" ? Workout.togglePause() : Workout.addTime(15)));
+    on("c-done", st.preview ? () => Workout.exit() : st.type === "next" || st.seq ? () => (Workout.timer.phase === "hold" ? Workout.skipPart() : Workout.ready())
+      : () => { Beep.done(); Workout.go(1); });
+    this.wireSections();
     Figure.paint($("panel"));
+  },
+  // A hold's part has begun: what it is, which side and set
+  part() {
+    const st = Workout.step(), p = Workout.part();
+    if (!p || !$("hold-sub")) return;
+    $("hold-sub").textContent = [p.side, st.dose.sets > 1 && `Set ${p.set} of ${st.dose.sets}`].filter(Boolean).join(" · ");
+    this.timer();
   },
   timer() {
     const t = Workout.timer;
-    if (t.phase === "rest") {
-      if (!$("rest-num")) return;
-      $("rest-num").textContent = Math.max(0, Math.ceil(t.left));
-      $("rest-arc").style.strokeDashoffset = this.ringLength * (1 - Math.max(0, t.left) / t.total);
-    } else if (t.phase && $("clock")) {
-      $("clock").textContent = fmt(Math.ceil(t.left));
-      $("hold").classList.toggle("ready", t.phase === "ready");
-      $("hold-state").textContent = t.phase === "ready" ? "Get in position" : t.paused ? "Paused" : "Hold";
-      this.holdButtons();
-    }
+    if (!t.phase || !$("clock")) return;
+    $("clock").textContent = fmt(Math.ceil(t.left));
+    if (t.phase === "next") return;
+    const p = Workout.part(), getIn = variant(Workout.step().key, Workout.variantOf(Workout.step().key)).getIn;
+    $("hold").classList.toggle("ready", t.phase !== "hold");
+    const state = t.paused ? "Paused" : t.phase === "hold" ? "Hold" : t.phase === "swap" ? "Change sides" : t.left > getIn ? "Rest" : "Get in position";
+    if ($("hold-state").textContent !== state) $("hold-state").textContent = state;
+    this.holdButtons(p);
   },
-  // A hold's two buttons follow its phase: +15s / I'm ready while you get into position, then Pause / Skip
+  // A hold's two buttons follow its part: +15s / I'm ready while you change sides or rest, then Pause / Skip
   holdButtons() {
     const t = Workout.timer, b = $("c-pause"), done = $("c-done");
-    if (!b || !t.phase || t.phase === "rest") return;
-    const [left, right] = t.phase === "ready" ? ["+15s", "I'm ready"] : [t.paused ? "Resume" : "Pause", "Skip ›"];
+    if (!b) return;
+    const [left, right] = t.phase === "hold" ? [t.paused ? "Resume" : "Pause", "Skip ›"] : ["+15s", "I'm ready"];
     if (b.textContent !== left) b.textContent = left;
     if (done.textContent !== right) done.textContent = right;
   },
   pauseButton() { this.timer(); },
-
-  // The spoken cue is highlighted (and on small screens it's the only one shown)
-  showCue(i, fromVoice) {
-    const items = $("cues")?.children, dots = $("dots")?.children;
-    if (!items?.length) return;
-    this.cueIdx = (i + items.length) % items.length;
-    for (let j = 0; j < items.length; j++) { items[j].classList.toggle("on", j === this.cueIdx); dots[j].classList.toggle("on", j === this.cueIdx); }
-    if (fromVoice) this.restartCues();
-  },
-  restartCues() { clearInterval(this.cueTimer); this.cueTimer = setInterval(() => this.showCue(this.cueIdx + 1), 9000); },
-  stopCues() { clearInterval(this.cueTimer); },
-
-  /* ---------- player: rest */
-  ringLength: 2 * Math.PI * 54,
-  rest(st, next) {
-    this.stopCues();
-    const nex = next && variant(next.key, Workout.variantOf(next.key));
-    // another set of the exercise you've just done says so in its heading, so it can't look like a repeat
-    const prev = Workout.steps.slice(0, Workout.cur).reverse().find((x) => x.type === "work");
-    const same = next && prev && prev.key === next.key && next.set > prev.set;
-    const heading = same ? (next.set === next.sets ? "Next: last set" : `Next: set ${next.set} of ${next.sets}`) : "Up next";
-    Video.rest(next?.key, heading, nex?.name);
-    const detail = next ? [same || next.section === "warm" ? "" : `Set ${next.set} of ${next.sets}`, next.side].filter(Boolean).join(" · ") : "";
-    $("panel").innerHTML = `<div class="panel-body">
-      <div class="context rest">Rest</div>
-      <div class="rest-main">
-        <div class="ring">
-          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" stroke-width="8"/>
-            <circle id="rest-arc" cx="60" cy="60" r="54" fill="none" stroke="var(--rest)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${this.ringLength}" stroke-dashoffset="0"/></svg>
-          <div class="num" id="rest-num">${st.dur}</div>
-        </div>
-        ${nex ? `<div class="rest-info"><div class="upnext"><div><div class="label${same ? " next-set" : ""}" id="rest-heading">${heading}</div><h3>${esc(nex.name)}</h3>${detail ? `<div class="muted">${esc(detail)}</div>` : ""}</div>${Figure.slot("badge", nex.muscles, muscleList(nex.muscles.main))}</div>
-        <div class="focus"><div class="label">Focus</div><p>${esc(nex.key)}</p></div>
-        <p class="rest-facts">${esc(this.exerciseFacts(next.key, Workout.variantOf(next.key)))}</p></div>` : ""}
-      </div>
-      </div>
-      <div class="controls">
-        <button class="ctl" id="c-prev" aria-label="Previous step" title="Previous step">‹</button>
-        <button class="ctl" id="c-add">+15s</button>
-        <button class="ctl primary rest" id="c-skip">Skip rest ›</button>
-      </div>`;
-    $("c-prev").onclick = () => Workout.go(-1);
-    $("c-add").onclick = () => Workout.addTime(15);
-    $("c-skip").onclick = () => Workout.go(1);
-    Figure.paint($("panel"));
-  },
 
   finished(mins) {
     $("progress").style.width = "100%";
@@ -1708,7 +1795,6 @@ const chipFilter = (id, field) => ($(id).onclick = (e) => {
 chipFilter("ex-gear", "gear"); chipFilter("ex-area", "area");
 $("ex-results").onclick = (e) => { const b = e.target.closest("[data-ex]"); if (b) UI.preview(b.dataset.ex); };
 $("exit-btn").onclick = () => UI.exitButton();
-$("rest-cover").onclick = () => { $("rest-cover").hidden = true; };   // watch the next demo (still muted) during the rest
 $("vid-prev").onclick = () => Video.choose(Video.idx - 1);
 $("vid-next").onclick = () => Video.choose(Video.idx + 1);
 $("vid-restart").onclick = () => Video.restart();
