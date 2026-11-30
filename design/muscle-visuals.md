@@ -27,6 +27,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 5, third round** (the owner's pick, B, with the window's edge smoothed) | One loop: the set-up solid, the rep with the lats and upper back through the trunk's skin, then the close rep. The window's edge is a smooth contour with a thin rim (zigzag 6–8% against round two's 9–16%, checked), in one piece; no helper scraps | The band along the top of the back still shows the mannequin's creases; at the top of the pull the arm covers the muscle; one notch at the window's lower back end |
 | **Stage 5, fourth round** (the rep's camera three ways: fixed, rising with the weight, fixed and raised) | Three panels in step for the owner to compare in motion. The raised view (40°, turned 10°) shows 1.5–2.1 times the fixed view's window at every moment, with the supporting arm half shown throughout (checked: at least twice at the top); rising (12° to 36°) matches it at the top only | The motion is unjudged (stills only); the raised view sees the bench from above, and the dumbbell rises 91% as far on screen; rising hides the supporting arm at the bottom, as the fixed view does |
 | **Stage 5, fifth round** (the owner's pick: the raised view as the one rep camera) | One loop again, its rep from 40° turned 10°: 1.5–2.2 times the side view's window, with the supporting arm half shown throughout (checked). The dumbbell's path is on a light band, so its lower end reads over the bench's leg. The turn in is one move of 1.0 s, nothing clipped (checked) | The motion is unjudged (stills only), including whether 1.0 s suits the bigger turn; the mannequin's creases, the knee's ring and the foot past the bench, as before |
+| **Stage 6** (the body: three options beside today's, standing and in the row's loop) | No shape drawn by hand: MakeHuman's young man at half and at full muscle, and the same mesh laid onto the scanned BodyParts3D man's own skin from the trunk down. A shaded tan skin outlined at its silhouette only (no creases across the shoulders and back), a face, gym shorts as a region of the skin; the opening, the hand on the handle, the contacts and every check still hold on each (the rep's view turned 15° for their deeper chests) | None yet looks like someone who trains: slim, thin arms, narrow shoulders (MakeHuman's lean muscle target); no hair; the chest bulge under the working arm remains; motion unjudged (stills only) |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -1173,6 +1174,88 @@ No page errors in any of the six. The Mac was busy with other work: its load ave
 - **The turn into the raised view shows nothing cut off** at 3.5 and 3.9 s. It is a bigger tilt than before in the same one second; only watching it says whether that is too quick.
 - **The row's loop is settled as far as stills can say:** set-up with its contacts, two counted reps from above with the lats and upper back in place, the close rep.
 - **A risk for the next exercise, not for this one.** The owner's pick shows the working muscles through the trunk's skin, and the build session kept the openings off the limbs because an arm with holes stops reading as an arm. The row's main muscles are on the trunk. The squat's are in the thighs and hips, so the same treatment is untested there and may need another answer. Taking the squat through the same loop is the cheapest way to find out before more exercises are built on it.
+
+### Stage 6: the body (2026-11-30)
+
+The owner accepted the muscles and the skeleton and asked for a body that feels like "an actual fit person who works out in the gym". This round puts three bodies side by side on the page, under "Stage 6: the body", each shown standing (three-quarter from the front and from the back, no muscles) and in the row's loop, with today's body first for comparison. The muscle map's colours, the muscles, the skeleton, the loop and the light ground are unchanged. Nothing was downloaded beyond the eight MakeHuman shape files the owner said yes to ("Yes, all eight"); no shape is drawn by hand.
+
+**The three options.**
+1. **Athletic man.** MakeHuman's young man (its caucasian, asian and african male-young targets, a third each) with its muscle slider at three-quarters, which is half of `universal-male-young-maxmuscle-averageweight`. Half because the app's people are beginners to moderately experienced: half gives visible shoulders and chest without the bodybuilder's mass the slider's top end aims at. In gym shorts.
+2. **More muscular man.** The same man with the whole muscle shape. No shorts, so the bare skin can be compared with option 1's shorts.
+3. **The scanned man's own skin.** MakeHuman's mesh laid onto the skin of the BodyParts3D man whose muscles and bones these are (`FMA7163.obj`), from the trunk down: his trunk, hips and legs. The arms, hands, feet and head stay MakeHuman's (athletic). In gym shorts.
+
+Each body keeps MakeHuman's 3,500-vertex mesh, its triangles and its weights, so the hand on the handle, the contacts and the opening in the trunk's skin work as before. Each option costs about 19 KB gzipped (options 1 and 2 are shape data in `body.mjs`; option 3 is `bodyscan.mjs`, 20.0 KB).
+
+**What the scan was, looked at first.**
+- `FMA7163.obj` is two closed skins, one about 2 mm inside the other. The outer one is 99,269 vertices and 198,534 triangles, with no holes once repeated points are welded.
+- `tools/thin-skin.py` keeps the outer skin and thins it to 15,276 vertices on a 1.1 cm grid.
+- He is an ordinary adult build with a fuller back and legs than MakeHuman's man, and he is anatomically complete, so he needs shorts.
+- He stands with his arms further from his sides than our skeleton. His head's proportions differ, and BodyParts3D's bone fits (stage 4) cover only the right side's trunk and limb bones. A nearest-point wrap of the whole body therefore tore the arms onto the trunk and pulled the face apart.
+- So `tools/wrap-scan.mjs` wraps only the trunk, hips and legs: each vertex moves to the nearest scan point facing the same way, the moves are averaged over neighbours, and they fade in over 4 edges from the pinned arms, head and feet.
+- An edge guard then eases back any edge the wrap shrinks below half its length. It was added after the check found one groin edge at 0.29 cm standing that spanned 8.3 cm in the squat (28×); the guard eased 14 vertices.
+- The result is turned back into rest positions through each vertex's own blend of the fit (posed back within 3e-5 cm).
+- His licence is CC BY-SA 2.1 JP, so `bodyscan.mjs` carries it and is shared under it; the page's stage 6 intro says so.
+
+**How the body is drawn** (only for the three options: `sc.bodyLook`; today's body and every other stage are unchanged):
+- **Outline.** Ink at the silhouette, and inside the body only where one part passes at least 3 cm in front of another, such as an arm in front of the trunk (`BODY_JUMP` in `gl.mjs`). The scratchy creases across the shoulders and back are gone.
+- **Skin.** A warm tan (`#c49a7c`), shaded for its form with a soft key light, a darker turn at the edges and a faint sheen, in place of flat grey. It is darker than the paper and the bones and far in hue from the map's green (`#3ddc97`) and its slate stripes, so in the opening the green is still the brightest, most saturated thing.
+- **Face.** MakeHuman's face has eye sockets, a nose, a mouth and ears (no eyeballs: those are separate meshes); shaded, it reads as a face at 402×226, small. There is no hair: MakeHuman's hair is a separate download (proxy meshes), so it is listed, not fetched.
+- **Gym shorts.** A navy region (`#3e4a5e`) of the same skin. There is no new geometry: a field over the pelvis and thighs from the waist (level with MakeHuman's spine04 joint) to halfway from the hip joint to the knee, its edge antialiased in the shader. They read as shorts, standing and in the rep, and give the hips a clear shape. Their navy sits next to the bench's; they stay apart because the shorts are on the body's form shading. A top for the woman later would be the same kind of region.
+
+**The shoulder and hip creases (linear blending), what was tried.**
+- **Smoothing the weights.** The vertices that mix a limb with the trunk, and their neighbours, were averaged with their neighbours 6 times (`skin.mjs`, `WEIGHT_SMOOTH`). It slightly softened the fold where the thigh meets the hip; the shoulders looked the same. It also broke two checks: a skin edge in the squat squashed to 0.01×, and the shoulder blades' joint centres left the skin in the row. So it is off by default, and `?smoothw=6` on the page or `SMOOTHW=6` for `check.mjs` turns it back on for comparison.
+- **Not tried:** dual-quaternion skinning (another blend: `poseBody` would need rewriting) and corrective shapes (ruled out).
+- The bulge on the chest under the working arm in the rep remains. With the creases' ink lines gone it is a soft shape, not a line.
+
+**A denser mesh, tried and reverted.** At 7,000 vertices, the muscular man's chest and stomach read a little more when zoomed in, but not at panel size. The page grew 100 KB gzipped, and the scan's wrap at that density left artefacts on the shins.
+
+**What the new bodies changed, and the checks.**
+- **The mesh.** It is now reduced on the muscular shape, so all the shapes share its vertices. That moved the stage 3 fit's best depth from 5.5 to 6 cm back for today's body; each shape's own best is in `FIT_DEPTH`.
+- **Stage 3's body checks run on every body:** joint centres inside, bone through the skin, the hand in its fist, and edge stretch.
+- **Edge-stretch limits re-set.** Their regression limits were set on the old mesh at 7.5× and 0.05×. The new mesh's short edges at the armpit and groin measure up to 7.8× and 0.05×, so the limits are now 8× and 0.04×.
+- **The supporting arm.** The new bodies' deeper chests hid more of the supporting upper arm: 44–49% shown at 10°, against today's body's 53–56% (the limit is 50%). Their rep is therefore seen turned 15° toward the supporting arm. The turn is the reason the owner's view is turned at all, so this is the same choice made for a deeper chest. Turned 15°, 51–53% of the arm shows, and the window into the trunk is 90–102% of today's body's at both sizes.
+- **New stage 6 checks, per option and per size:** the window; the supporting arm at the bottom, mid-lift and the top; the supporting arm, its hand and the floor foot at the set-up (62–64%, 85–87%, 91–94%); and nothing leaving the panel through the turn and the rep (8–9 px to spare).
+- `check.mjs` passes.
+
+**Measures** (printed by `check.mjs`, not asserted; standing, across the body, cm):
+
+| | Shoulders | Waist | Hips | Shoulders / waist | Waist / hips | Shoulders / hips |
+|---|---|---|---|---|---|---|
+| Today's body | 44.1 | 25.7 | 36.7 | 1.72 | 0.70 | 1.20 |
+| 1. Athletic | 45.0 | 26.7 | 34.6 | 1.69 | 0.77 | 1.30 |
+| 2. More muscular | 46.0 | 25.9 | 34.7 | 1.78 | 0.75 | 1.33 |
+| 3. Scanned skin | 45.0 | 29.8 | 37.4 | 1.51 | 0.80 | 1.20 |
+
+Shoulders are measured at their widest within 6 cm of the shoulder joints' height, the waist at its narrowest between the hips and T12/L1, and the hips at their widest about the hip joints. These are widths across, not round. Today's body has the narrowest waist because it is sexless (hips wide, waist pinched). The muscular man has the most V-shaped trunk. The scanned man's shoulders are MakeHuman's arms on his trunk, and his waist is an ordinary man's.
+
+**Sizes, gzipped.** Today's page loaded `body.mjs` at 63.5 KB. It is now 101.0 KB with both MakeHuman shapes (+37.6 KB, about 18.8 KB per option), plus `bodyscan.mjs` at 20.0 KB and `bodies.mjs` at 2.5 KB. Choosing one option and dropping the others would leave about +19 KB over today.
+
+**My pick: option 2's shape, worn with option 1's shorts.**
+- It has the widest shoulders and the most V-shaped trunk of the three (1.78 shoulders to waist).
+- Its chest and shoulders show form under the shading, and it costs the same as option 1.
+- The shorts are worth keeping on whichever is chosen: they make it a person dressed for the gym, not a figure.
+- Option 3 has the most real legs and back, but its waist makes him an ordinary man rather than a fit one. It mixes two people (his trunk, MakeHuman's arms), and it brings a share-alike licence.
+
+The owner's bar is not met by any of the three yet, in my reading. They look like slim young men, not people who train: the arms are thin and the shoulders narrow next to a gym-goer's. MakeHuman's muscle target is "maximum muscle at average weight", which is lean. The next step toward the bar, without hand-drawing, would be MakeHuman's heavier muscle target (`universal-male-young-maxmuscle-maxweight`) or its proportion targets mixed in. That needs listing and the owner's yes before any download.
+
+**My stills** (Chromium, 402×226; in the shared notes folder under `stage6-stills/`): each option standing (front and back), at the set-up (1 s) and mid-rep (6.5 s), and a sheet of all four.
+
+**Frame times** (the page at stage 6, 10 s of play with the five loops):
+
+| Browser | Viewport | Median | 95th percentile | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.3 ms | 15.4 ms | 5.3 s |
+| Chromium | 402×700 | 0.6 ms | 14.2 ms | 4.6 s |
+| Firefox | 852×320 | 5.0 ms | 14.0 ms | 6.2 s |
+| Firefox | 402×700 | 5.0 ms | 14.0 ms | 5.8 s |
+| WebKit | 852×320 | 1.0 ms | 11.0 ms | 5.2 s |
+| WebKit | 402×700 | 1.0 ms | 12.0 ms | 4.8 s |
+
+No page errors in any of the six.
+
+**Not checked:** the motion in real time (stills only); a real phone or AirPlay; Firefox's and WebKit's pictures (frame times and page errors only); the squat in the new bodies (its stage 3 checks pass on each, no stills); the dark ground; a woman (her targets are on disk; not built this round).
+
+**Files:** `tools/from-makehuman.py` (the shapes and their bones), `body.mjs` (regenerated), `skin.mjs` (shapes, per-shape fits and influences, the shorts' field, weight smoothing off by default), `tools/thin-skin.py` and `tools/wrap-scan.mjs` (the scan), `bodyscan.mjs` (generated, CC BY-SA), `bodies.mjs` (the options, standing views, measures), `figure.mjs`, `real.mjs` and `teach.mjs` (a shape and look passed through), `gl.mjs` (the skin's shading, the shorts, the body's outline rule), `index.html` (the stage 6 section), `check.mjs` (stage 3's checks per body, the stage 6 checks and measures).
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

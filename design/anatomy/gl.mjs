@@ -51,8 +51,8 @@ precision highp float;
 in vec3 vLocal; in vec3 vN; in vec4 vUv;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
-uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx;
-uniform vec3 uRim;
+uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx, uSkinLook, uShorts;
+uniform vec3 uRim, uShortsCol;
 uniform vec4 uPatch[64]; uniform int uPatches;
 out vec4 o;
 void main() {
@@ -89,6 +89,10 @@ void main() {
   if (uKind == 2 && uCut > 0.5 && vUv.x > 0.5) discard;
   if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
     vec3 b = uLit;
+    // stage 6's gym shorts: a region of the skin itself (vUv.z, cm inside the shorts' edges, from figure.mjs), its hem a
+    // contour through the triangles as the cutaway's window is
+    float shorts = uShorts > 0.5 ? clamp(vUv.z / max(fwidth(vUv.z), 1e-5) + 0.5, 0.0, 1.0) : 0.0;
+    b = mix(b, uShortsCol, shorts);
     if (uCut < 0.5 && vUv.y > 0.0) {
       float s = fract((gl_FragCoord.x + gl_FragCoord.y) / uStripePx), aa = 1.5 / uStripePx;
       float g = smoothstep(0.0, aa, s) * (1.0 - smoothstep(0.44 - aa, 0.44, s));
@@ -96,6 +100,12 @@ void main() {
     }
     if (uCut < 0.5) b = mix(b, uStripeA, vUv.x);                 // (the cutaway paints nothing on the skin: no glow)
     c = b * (0.6 + 0.4 * clamp(l * 0.8 + 0.3, 0.0, 1.0));
+    if (uSkinLook > 0.5) {                                  // stage 6: skin, modelled for its form (the anatomy register's
+      float key = clamp(l * 0.8 + 0.25, 0.0, 1.0), turn = mix(0.72, 1.0, smoothstep(0.0, 0.6, n.z));   // key and turn), its
+      vec3 h = normalize(vec3(-0.45, 0.62, 0.64) + vec3(0.0, 0.0, 1.0));                             // shadows a little warmer
+      c = b * (0.46 + 0.54 * key) * turn * mix(vec3(1.0, 0.88, 0.84), vec3(1.0), key);              // and a soft sheen
+      c += vec3(pow(max(dot(n, h), 0.0), 18.0) * 0.07 * (1.0 - 0.6 * shorts));
+    }
     // the cutaway's rim: a thin dark line along the window's edge, a constant uRimPx wide on screen, so the window reads
     // as an opening in the skin (the field's slope across the pixel, fwidth, turns its distance to 0.5 into pixels)
     if (uCut > 0.5) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
@@ -116,7 +126,7 @@ in vec2 aXy; out vec2 vT;
 void main() { vT = aXy * 0.5 + 0.5; gl_Position = vec4(aXy, 0.0, 1.0); }`;
 const EDGE_FS = `#version 300 es
 precision highp float;
-in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClear, uEdgesOnly; uniform vec3 uInk, uBg;
+in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClear, uEdgesOnly, uBodyJump; uniform vec3 uInk, uBg;
 out vec4 o;
 void main() {
   vec2 px = 1.0 / vec2(textureSize(uCol, 0));
@@ -127,6 +137,13 @@ void main() {
     float a = float(i) * 0.5235988;
     vec2 t = vT + vec2(cos(a), sin(a)) * uR * px;
     vec4 c2 = texture(uCol, t); float d2 = texture(uDep, t).r;
+    // stage 6: the body against itself (id 253 both sides) is outlined only where it passes behind itself: the depth's
+    // jump beyond what its slope across the opposite sample predicts, so a fold seen edge-on draws no line
+    if (uBodyJump > 0.0 && abs(c.a * 255.0 - 253.0) < 0.5 && abs(c2.a - c.a) < 0.5 / 255.0) {
+      float dm = texture(uDep, vT - vec2(cos(a), sin(a)) * uR * px).r;
+      if (d2 - d - max(d - dm, 0.0) > uBodyJump) edge = 1.0;
+      continue;
+    }
     if (d2 > d && (abs(c2.a - c.a) > 0.5 / 255.0 || d2 - d > uJump)) edge = 1.0;
   }
   float id = c.a * 255.0;                                   // ids 128 to 247 are context bones, drawn quieter
@@ -207,7 +224,8 @@ export function createRenderer() {
   };
 
   const CUT_LEAD = 1.5;                                     // cm: muscles that poke less than this through the skin stay under it
-  const DEPTH = 300;                                        // cm either side of the world's origin, front to back
+  const DEPTH = 300;
+  const BODY_JUMP = 3;                                      // cm: stage 6's body is outlined against itself past this                                        // cm either side of the world's origin, front to back
   const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
   // Render one picture of `sc` (from prepare) at lift fraction u into a 2D canvas.
@@ -284,11 +302,14 @@ export function createRenderer() {
         if (bodyIb !== fr.body.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, fr.body.ib, gl.STATIC_DRAW); bodyIb = fr.body.ib; }
         gl.uniform1i(U.uKind, 2); gl.uniform1f(U.uStripes, 0); gl.uniform1f(U.uFibres, 0);
         const c = rgb(veil ? sc.veil.color : sc.skin); gl.uniform3fv(U.uLit, c); gl.uniform3fv(U.uShade, c); gl.uniform1f(U.uId, 253);
-        gl.uniform1f(U.uCut, mode === "cut" && !veil ? 1 : 0); gl.uniform3fv(U.uRim, rgb(L.ink)); gl.uniform1f(U.uRimPx, 1.6 * k);
+        gl.uniform1f(U.uCut, mode === "cut" && !veil ? 1 : 0);
+        const skinLook = !veil && sc.bodyLook ? sc.bodyLook : null;            // stage 6: { shorts: colour or null }
+        gl.uniform1f(U.uSkinLook, skinLook ? 1 : 0); gl.uniform1f(U.uShorts, skinLook && skinLook.shorts ? 1 : 0);
+        gl.uniform3fv(U.uShortsCol, rgb(skinLook && skinLook.shorts ? skinLook.shorts : "#000000")); gl.uniform3fv(U.uRim, rgb(L.ink)); gl.uniform1f(U.uRimPx, 1.6 * k);
         // the cutaway: the skin wins over a muscle that pokes a little way through it, so muscle shows only in a window
         gl.uniform1f(U.uLead, mode === "cut" && !veil ? CUT_LEAD : 0);
         gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
-        gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0);
+        gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uSkinLook, 0); gl.uniform1f(U.uShorts, 0);
       }
       return drawn;
     };
@@ -299,6 +320,7 @@ export function createRenderer() {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.col); gl.uniform1i(edge.u.uCol, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.dep); gl.uniform1i(edge.u.uDep, 1);
       gl.uniform1f(edge.u.uR, 1.1 * k); gl.uniform1f(edge.u.uJump, 2.0 * 0.5 / DEPTH);
+      gl.uniform1f(edge.u.uBodyJump, sc.bodyLook ? BODY_JUMP * 0.5 / DEPTH : 0);
       gl.uniform3fv(edge.u.uInk, rgb(ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs || sc.quietBones ? 1 : 0);
       gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0); gl.uniform1f(edge.u.uEdgesOnly, edgesOnly ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);

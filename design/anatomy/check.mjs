@@ -14,9 +14,10 @@ import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, bindi
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
 import { TEACH, REP_CAMS, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
+import { BODIES, bodyMeasures } from "./bodies.mjs";
 import { readFileSync } from "fs";
 import { runInNewContext } from "vm";
-import { poseBody, fitInfluences, windingNumber, BODY_INDEX, BODY_SIZE, DEPTH_SHIFT, CHEST_DEPTH } from "./skin.mjs";
+import { poseBody, fitInfluences, shapeInfluences, windingNumber, BODY_INDEX, BODY_SIZE, FIT_DEPTH, SHAPE_NAMES } from "./skin.mjs";
 
 let failed = 0;
 const n1 = (v) => (v >= 0 ? " " : "") + v.toFixed(1);
@@ -536,19 +537,27 @@ console.log("\nThe muscles on the bones");
 {
   // Stage 3's body (skin.mjs): MakeHuman's mesh, skinned to our skeleton, stays on it through the rep. These bounds are
   // regression guards set a little above what the fit measured when it was made (design/muscle-visuals.md, stage 3):
-  // they catch a fit or a pose that pulls the skin off the bones, not a perfect body.
-  console.log("\nThe body on the skeleton (stage 3)");
-  const N = BODY_SIZE.vertices, I = BODY_INDEX;
+  // they catch a fit or a pose that pulls the skin off the bones, not a perfect body. The edge bounds were 7.5x and 0.05x
+  // until stage 6 reduced the mesh on another shape; its shorter edges at the armpit and groin measure up to 7.8x and 0.05x.
+  // Stage 6 runs the same checks on each body it offers (skin.mjs's shapes); "today" is stage 3's.
+  for (const shape of SHAPE_NAMES) {
+  const tag = shape === "today" ? "" : ` (stage 6's ${shape} body)`;
+  console.log(`\nThe body on the skeleton (stage 3)${tag}`);
+  const N = BODY_SIZE.vertices, I = BODY_INDEX, inf = shapeInfluences(shape);
   const bonePoints = (F) => { const pts = []; for (const b of BONES3D) for (const side of b.pair ? ["R", "L"] : ["R"]) { const M = modelOfF(F, b.seg, side); for (let v = 0; v < b.pos.length; v += 75) pts.push({ seg: b.seg, part: b.part, side, p: [0, 1, 2].map((r) => M[r] * b.pos[v] + M[4 + r] * b.pos[v + 1] + M[8 + r] * b.pos[v + 2] + M[12 + r]) }); } return pts; };
   const gap = (P, p) => { let d = 1e9; for (let q = 0; q < P.length; q += 3) d = Math.min(d, Math.hypot(P[q] - p[0], P[q + 1] - p[1], P[q + 2] - p[2])); return d; };
   const outside = (P, pts) => pts.filter((q) => windingNumber(P, q.p) < 0.5);
   // the fit's two numbers (how far back the body sits, how deep its chest is) are the best of their neighbours
-  const F0 = solve({ pelvis: { x: 0, y: 0 } }), pts0 = bonePoints(F0), count = (dx, sx) => outside(poseBody(F0, {}, undefined, fitInfluences(dx, sx).influences), pts0).length;
-  const c0 = count(DEPTH_SHIFT, CHEST_DEPTH), near = [[-0.5, 0], [0.5, 0], [0, -0.05], [0, 0.05]].map(([a, b]) => count(DEPTH_SHIFT + a, CHEST_DEPTH + b));
-  ok(near.every((c) => c >= c0), `standing, the fit (body ${-DEPTH_SHIFT} cm back, chest ${CHEST_DEPTH}x deeper) leaves the fewest bone points outside the skin of its neighbours`, `${c0} of ${pts0.length}; neighbours ${near.join(", ")}`);
-  const P0 = poseBody(F0, {}), rest = []; for (let t = 0; t < I.length; t += 3) for (const [a, b] of [[I[t], I[t + 1]], [I[t + 1], I[t + 2]], [I[t + 2], I[t]]]) rest.push([a, b, Math.hypot(P0[3 * a] - P0[3 * b], P0[3 * a + 1] - P0[3 * b + 1], P0[3 * a + 2] - P0[3 * b + 2])]);
+  // (the scanned skin has no fit of its own: it is worn through the athletic body's, so only its outcome is checked)
+  const F0 = solve({ pelvis: { x: 0, y: 0 } }), pts0 = bonePoints(F0);
+  if (FIT_DEPTH[shape]) {
+    const [DX, SX] = FIT_DEPTH[shape], count = (dx, sx) => outside(poseBody(F0, {}, undefined, fitInfluences(dx, sx, shape).influences), pts0).length;
+    const c0 = count(DX, SX), near = [[-0.5, 0], [0.5, 0], [0, -0.05], [0, 0.05]].map(([a, b]) => count(DX + a, SX + b));
+    ok(near.every((c) => c >= c0), `standing, the fit${tag} (body ${-DX} cm back, chest ${SX}x deeper) leaves the fewest bone points outside the skin of its neighbours`, `${c0} of ${pts0.length}; neighbours ${near.join(", ")}`);
+  } else note(`standing${tag}: ${outside(poseBody(F0, {}, undefined, inf), pts0).length} of ${pts0.length} bone points outside the skin`);
+  const P0 = poseBody(F0, {}, undefined, inf), rest = []; for (let t = 0; t < I.length; t += 3) for (const [a, b] of [[I[t], I[t + 1]], [I[t + 1], I[t + 2]], [I[t + 2], I[t]]]) rest.push([a, b, Math.hypot(P0[3 * a] - P0[3 * b], P0[3 * a + 1] - P0[3 * b + 1], P0[3 * a + 2] - P0[3 * b + 2])]);
   for (const ex of EXERCISES) {
-    const sc = prepareFigure(ex, { W: 450, H: 280, look: "form", k: 1 });
+    const sc = prepareFigure(ex, { W: 450, H: 280, look: "form", k: 1, shape }), name = ex.name + tag;
     let stretch = 0, squash = 9, frac = 0, deep = { d: 0 }, hand = 0, sc0 = 0; const jointsOut = new Set();
     for (let i = 0; i <= STEPS; i++) {
       const u = i / STEPS, F = solve(ex.pose(u)), vb = sc.frame(u).body.vb, P = new Float32Array(N * 3);
@@ -562,12 +571,13 @@ console.log("\nThe muscles on the bones");
       const pts = bonePoints(F), out = outside(P, pts); frac = Math.max(frac, out.length / pts.length);
       for (const q of out) { const d = gap(P, q.p); if (q.seg === "hand") hand = Math.max(hand, d); else if (d > deep.d) deep = { d, where: `${q.part} ${q.side}`, u }; }
     }
-    ok(!jointsOut.size, `${ex.name}: every joint centre stays inside the skin at every moment`, jointsOut.size ? [...jointsOut].join(", ") : "");
-    ok(sc0 < 3, `${ex.name}: the collarbone's joint with the breastbone (the one joint centre just outside this mesh) stays within 3 cm of the skin`, `${sc0.toFixed(1)} cm at most`);
-    ok(frac <= 0.17, `${ex.name}: at most 17% of the sampled bone points show through the skin at any moment`, `${(frac * 100).toFixed(1)}% at worst`);
-    ok(deep.d <= 4.5, `${ex.name}: no bone but the hand shows more than 4.5 cm through the skin`, `${deep.d.toFixed(1)} cm, ${deep.where}, at ${deep.u}`);
-    ok(hand <= 7.5, `${ex.name}: the hand bones (open, inside a closed fist) show at most 7.5 cm`, `${hand.toFixed(1)} cm`);
-    ok(stretch <= 7.5 && squash >= 0.05, `${ex.name}: no skin edge stretches past 7.5x or squashes below 0.05x its standing length`, `${stretch.toFixed(1)}x, ${squash.toFixed(2)}x`);
+    ok(!jointsOut.size, `${name}: every joint centre stays inside the skin at every moment`, jointsOut.size ? [...jointsOut].join(", ") : "");
+    ok(sc0 < 3, `${name}: the collarbone's joint with the breastbone (the one joint centre just outside this mesh) stays within 3 cm of the skin`, `${sc0.toFixed(1)} cm at most`);
+    ok(frac <= 0.17, `${name}: at most 17% of the sampled bone points show through the skin at any moment`, `${(frac * 100).toFixed(1)}% at worst`);
+    ok(deep.d <= 4.5, `${name}: no bone but the hand shows more than 4.5 cm through the skin`, `${deep.d.toFixed(1)} cm, ${deep.where}, at ${deep.u}`);
+    ok(hand <= 7.5, `${name}: the hand bones (open, inside a closed fist) show at most 7.5 cm`, `${hand.toFixed(1)} cm`);
+    ok(stretch <= 8 && squash >= 0.04, `${name}: no skin edge stretches past 8x or squashes below 0.04x its standing length`, `${stretch.toFixed(1)}x, ${squash.toFixed(2)}x`);
+  }
   }
 }
 
@@ -636,6 +646,34 @@ for (const ex of EXERCISES) {
     for (let i = 0; i <= STEPS; i++) { const { svg } = draw(ex, info, i / STEPS, view); bytes = Math.max(bytes, svg.length); if (/NaN|undefined|Infinity/.test(svg) || svg.length < 500) bad++; }
   }
   ok(!bad, "every frame draws in every style", `largest frame ${(bytes / 1024).toFixed(0)} KB of SVG`);
+}
+
+{
+  // Stage 6: the body. Each body on offer goes through the row's loop and keeps what the loop was checked for on today's:
+  // the window into the trunk shows (at the bottom, mid-lift and the top of the pull, at least 80% of what today's body
+  // shows, since a wider trunk moves the window's edge), the supporting arm at least half shown at each, and at the
+  // set-up the supporting arm, its hand and the floor foot shown. The body measures are printed, not asserted: they are
+  // a taste call (design/muscle-visuals.md, stage 6).
+  console.log("\nStage 6: the body");
+  const ex = EXERCISES.find((e) => e.id === "sarow"), work = ex.figure.sides[0], other = work === "R" ? "L" : "R";
+  const MOM = { bottom: 0, "mid-lift": 0.5, top: 1 }, ARM = ["humerus" + other, "forearm" + other, "hand" + other];
+  const look = (sc, W, H) => Object.fromEntries(Object.entries(MOM).map(([w, u]) => { const a = moveAt({ ...sc, whole: sc.repAt(u) }, 0, u); return [w, { win: windowShown(sc, a.C, u, W, H), arm: shownShare(sc, a.C, u, W, H, ARM).share }]; }));
+  for (const [size, [W, H]] of Object.entries({ portrait: [402, 226], landscape: [450, 280] })) {
+    const base = look(prepareTeach(ex, { W, H, k: 1, names: null }), W, H);
+    for (const [key, B] of Object.entries(BODIES)) {
+      if (key === "today") continue;
+      const sc = prepareTeach(ex, { W, H, k: 1, names: null, shape: B.shape, look: B.look, rep: B.rep || null }), P = look(sc, W, H), name = `${B.label}, ${size}`;
+      const m0 = teachAt(sc, 1.5), C0 = m0.at.C, set = (parts) => shownShare(sc, C0, 0, W, H, parts).share;
+      const arm = set(ARM), hand = set(["hand" + other]), foot = set(["foot" + work]), ws = Object.keys(MOM);
+      ok(ws.every((w) => P[w].win >= 0.8 * base[w].win && P[w].arm >= 0.5), `${name}: the window into the trunk shows (at least 80% of today's body's) and the supporting arm is at least half shown, at the bottom, mid-lift and the top`,
+        `window ${ws.map((w) => P[w].win + " px (" + ((100 * P[w].win) / base[w].win).toFixed(0) + "%)").join(", ")}; arm ${ws.map((w) => (P[w].arm * 100).toFixed(0) + "%").join("/")}`);
+      // the turn into the rep's view (turned 5° further for these bodies) and the rep itself: nothing leaves the panel
+      let spare = 1e9; for (let t = SHOT.setup; t <= SHOT.setup + SHOT.turn + 2 * (ex.tempo.lower + ex.tempo.bottom + ex.tempo.lift + ex.tempo.top); t += 0.02) { const m = teachAt(sc, t); if (m.shot !== "turn" && m.shot !== "rep") continue; const b = figureBox(m.at, m.u); spare = Math.min(spare, b[0], b[1], W - b[2], H - b[3]); }
+      ok(spare >= 0, `${name}: through the turn and the rep, the body, the bench and the weight stay in the panel`, `${spare.toFixed(0)} px to spare at the tightest`);
+      ok(arm >= 0.5 && hand >= 0.5 && foot >= 0.5, `${name}: at the set-up the supporting arm, its hand and the floor foot each show`, `arm ${(arm * 100).toFixed(0)}%, hand ${(hand * 100).toFixed(0)}%, foot ${(foot * 100).toFixed(0)}% (limits 50%)`);
+    }
+  }
+  for (const [key, B] of Object.entries(BODIES)) { const m = bodyMeasures(key); note(`${B.label}: shoulders ${m.shoulder} cm, waist ${m.waist}, hips ${m.hip}; shoulders/waist ${m.shoulderToWaist}, waist/hips ${m.waistToHip}, shoulders/hips ${m.shoulderToHip}`); }
 }
 
 console.log("\nSources");

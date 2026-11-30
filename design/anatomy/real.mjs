@@ -111,8 +111,8 @@ function propsOf(mm) {
 
 // ---------------------------------------------------------------- scenes
 // The whole person (compositions A and B, and C's small figure): stage 3's frame and camera, its body as a veil
-export function prepareReal(ex, { W, H, k = 2, comp = "see" }) {
-  const base = prepareFigure(ex, { W, H, look: "form", k }), work = workingOf(ex), segs = bonesInQuestion(work), bones = realBonesFor(segs);
+export function prepareReal(ex, { W, H, k = 2, comp = "see", shape = "today" }) {
+  const base = prepareFigure(ex, { W, H, look: "form", k, shape }), work = workingOf(ex), segs = bonesInQuestion(work), bones = realBonesFor(segs);
   const frames = new Map();
   const frame = (u) => {
     const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;
@@ -253,8 +253,8 @@ export function between(a, b, w) {
 }
 // The moving picture: composition A's drawing (only the working muscles and their bones, in a faint body), in the
 // second round's register, on a ground (dark or paper)
-export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark", pad = 12, framing = null, names = null }) {
-  const base = prepareReal(ex, { W, H, k, comp: "see" }), G = GROUNDS[ground];
+export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark", pad = 12, framing = null, names = null, shape = "today" }) {
+  const base = prepareReal(ex, { W, H, k, comp: "see", shape }), G = GROUNDS[ground];
   const frames = new Map(), work = base.work, bones = base.bones;
   const frame = (u) => {
     const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;

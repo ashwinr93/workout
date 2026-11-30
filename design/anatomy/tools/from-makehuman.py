@@ -37,9 +37,31 @@ with open(src + "/base.obj", encoding="utf-8", errors="replace") as f:
 skel = json.load(open(src + "/default.mhskel", encoding="utf-8"))
 weights = json.load(open(src + "/default_weights.mhw", encoding="utf-8"))["weights"]
 
-def joint(name):
-    idx = skel["joints"][name]; return tuple(sum(V[i][k] for i in idx) / len(idx) for k in range(3))
-BONES = {b: [joint(d["head"]), joint(d["tail"])] for b, d in skel["bones"].items()}
+# ---------------------------------------------------------------- body shapes (stage 6): MakeHuman's macro targets
+# A target file lists "vertex dx dy dz" (base.obj's numbering and axes, decimetres); a shape is the base plus a weighted
+# sum of targets, as MakeHuman's own sliders mix them: a young man is its three "<ethnic>-male-young" targets at a third
+# each (MakeHuman's default ethnic mix), and its muscle slider past average (0.5) adds
+# "universal-male-young-maxmuscle-averageweight" at (muscle - 0.5) * 2, so 1 at the slider's top.
+ETHNIC = {f"{e}-male-young": 1 / 3 for e in ("caucasian", "asian", "african")}
+SHAPES = {"athletic": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 0.5},
+          "muscular": {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0}}
+def shaped(mix):
+    out = [list(p) for p in V]
+    for name, w in mix.items():
+        with open(src + "/targets/" + name + ".target", encoding="utf-8") as f:
+            for line in f:
+                t = line.split()
+                if len(t) != 4 or line.startswith("#"): continue
+                i, dx, dy, dz = int(t[0]), float(t[1]), float(t[2]), float(t[3])
+                out[i][0] += w * dz * 10; out[i][1] += w * dy * 10; out[i][2] -= w * dx * 10
+    return out
+SHAPED = {n: shaped(m) for n, m in SHAPES.items()} if all(
+    __import__("os").path.exists(src + "/targets/" + t + ".target") for m in SHAPES.values() for t in m) else {}
+
+def joint(name, VV=V):
+    idx = skel["joints"][name]; return tuple(sum(VV[i][k] for i in idx) / len(idx) for k in range(3))
+def bones_of(VV): return {b: [joint(d["head"], VV), joint(d["tail"], VV)] for b, d in skel["bones"].items()}
+BONES = bones_of(V)
 
 # ---------------------------------------------------------------- MakeHuman's bones -> our influences
 # Ours: pelvis, lumbar, thorax, neck, head; per side clavicle, scapula, humerus, forearm (elbow end), forearm2 (wrist
@@ -75,7 +97,10 @@ for b, lst in weights.items():
 
 # ---------------------------------------------------------------- the body group alone, as triangles
 used = sorted({i for f in faces for i in f}); remap = {o: n for n, o in enumerate(used)}
-P = [list(V[i]) for i in used]; WV = [W[i] for i in used]
+# the reduction runs on the most muscular shape when there is one, so its forms keep the vertices they need; every
+# shape then keeps the same vertices and triangles
+REDUCE_ON = SHAPED.get("muscular", V)
+P = [list(REDUCE_ON[i]) for i in used]; WV = [W[i] for i in used]
 def d2(a, b): return sum((P[a][k] - P[b][k]) ** 2 for k in range(3))
 T = []
 for f in faces:
@@ -135,9 +160,12 @@ while count > target and heap:
 # ---------------------------------------------------------------- write
 keepv = sorted({v for i, t in enumerate(T) if alive[i] for v in t}); nid = {o: n for n, o in enumerate(keepv)}
 tris = [[nid[v] for v in t] for i, t in enumerate(T) if alive[i]]
-lo = [min(P[v][k] for v in keepv) for k in range(3)]; hi = [max(P[v][k] for v in keepv) for k in range(3)]
-step = [(hi[k] - lo[k]) / 65535 for k in range(3)]
-pos = b"".join(struct.pack("<3H", *[round((P[v][k] - lo[k]) / step[k]) for k in range(3)]) for v in keepv)
+def packed(VV):                                                              # one shape's positions, quantised
+    pts = [VV[used[v]] for v in keepv]
+    lo = [min(p[k] for p in pts) for k in range(3)]; hi = [max(p[k] for p in pts) for k in range(3)]
+    step = [(hi[k] - lo[k]) / 65535 for k in range(3)]
+    return lo, step, b"".join(struct.pack("<3H", *[round((p[k] - lo[k]) / step[k]) for k in range(3)]) for p in pts)
+lo, step, pos = packed(V)
 inf, wt = bytearray(), bytearray()
 for v in keepv:
     top = sorted(WV[v].items(), key=lambda t: -t[1])[:4]; s = sum(w for _, w in top)
@@ -147,13 +175,19 @@ for v in keepv:
 idx = b"".join(struct.pack("<3H", *t) for t in tris)
 b64 = lambda b: base64.b64encode(bytes(b)).decode()
 r2 = lambda p: [round(c, 2) for c in p]
-need = {b: [r2(BONES[b][0]), r2(BONES[b][1])] for b in sorted(BONES) if not re.match(r"^(levator|oculi|orbicularis|oris|risorius|special|tongue|temporalis|eye|jaw|toe)", b)}
+def needed(BB): return {b: [r2(BB[b][0]), r2(BB[b][1])] for b in sorted(BB) if not re.match(r"^(levator|oculi|orbicularis|oris|risorius|special|tongue|temporalis|eye|jaw|toe)", b)}
+need = needed(BONES)
+shapes = {}
+for n, VV in SHAPED.items():
+    slo, sstep, spos = packed(VV)
+    shapes[n] = {"mix": {k: round(w, 4) for k, w in SHAPES[n].items()}, "lo": r2(slo), "step": [round(s, 8) for s in sstep], "pos": b64(spos), "bones": needed(bones_of(VV))}
 print("// Generated by tools/from-makehuman.py from MakeHuman's base mesh, default skeleton and its weights (all CC0;")
 print("// copyright Data Collection AB, Joel Palmius, Jonas Hauquier). Do not edit: re-run the tool.")
 print(f"// The body group only, reduced from {len(P)} vertices and {len(T)} triangles to {len(keepv)} and {len(tris)}.")
 print("// Positions are MakeHuman's rest pose in our axes and cm, unfitted: figure.mjs fits them to our skeleton.")
+if shapes: print("// shapes: the same vertices moved by MakeHuman's macro targets (sources/makehuman/targets/, CC0), each with its own bones.")
 print("export const BODY_MESH = " + json.dumps({
     "vertices": len(keepv), "triangles": len(tris), "lo": r2(lo), "step": [round(s, 8) for s in step],
-    "pos": b64(pos), "idx": b64(idx), "inf": b64(inf), "wt": b64(wt), "influences": NAMES, "bones": need,
+    "pos": b64(pos), "idx": b64(idx), "inf": b64(inf), "wt": b64(wt), "influences": NAMES, "bones": need, "shapes": shapes,
 }, separators=(",", ":")) + ";")
 print(f"{len(P)} -> {len(keepv)} vertices, {len(tris)} triangles", file=sys.stderr)
