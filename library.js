@@ -274,16 +274,27 @@ const EX = {
     kit: ["dumbbells"],
     key: "Palms in; the floor limits the range",
     why: "Protects the front of the shoulder joint.",
-    cues: [
-      "Lie on the floor with knees bent and feet flat",
-      "Keep your elbows about 45° from your body",
-      "Lower until your upper arms touch the floor. Pause, don't bounce",
-      "Press straight up over your chest"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back, knees bent and feet flat, a dumbbell beside each hip",
+      "Lift the dumbbells to your chest, then press them up over your shoulders",
+    ],
+    move: [
+      "Breathe in and lower the dumbbells until your upper arms rest on the floor",
+      ["Elbows tucked in, not flared out to the sides", "flared wide, they stress the shoulder"],
+      "Breathe out and press back up over your shoulders",
+    ],
+    feel: [
+      "Feel it in your chest, the fronts of your shoulders and the backs of your arms",
+    ],
+    watch: [
+      ["Bouncing your arms off the floor", "touch down lightly, then press with control"],
+      ["Your lower back arching off the floor", "keep it flat, or go lighter"],
     ],
     stop: "If your elbow or shoulder hurts at the bottom, use a lighter weight and slow the lowering down.",
     videos: [
-      { id: "oqnNivBhveM", end: 11, voice: true },
-      { id: "IaY4EncHDHU", label: "Alternate", start: 4, end: 18.5, voice: true }
+      { id: "oqnNivBhveM", end: 10.3, voice: true },
+      { id: "IaY4EncHDHU", label: "Alternate", start: 4, end: 17.5, voice: true }
     ]
   },
   csrow: {
@@ -323,22 +334,42 @@ const EX = {
     kit: ["dumbbells"],
     key: "Light weight; stop at eye level",
     why: "Key for the rear shoulders and keeping the shoulder blades stable.",
-    cues: [
-      "Hinge forward with arms hanging, or lie chest-down on an incline bench",
-      "Pull the dumbbells up and out, elbows high and wide",
-      "Don't pull further back; that turns it into a back exercise",
-      "Lower slowly, with control"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand with your feet hip-width apart, knees soft",
+      "Hinge forward at your hips, back straight, a dumbbell hanging in each hand",
+    ],
+    move: [
+      "Breathe out and pull the dumbbells up and out, elbows high and wide",
+      "Breathe in and lower them slowly until your arms hang again",
+    ],
+    feel: [
+      "Feel it in the backs of your shoulders and between your shoulder blades",
+    ],
+    watch: [
+      ["Pulling the dumbbells back past your ears", "that moves the work to your back"],
+      ["Shrugging your shoulders up toward your ears", "keep your neck long and relaxed"],
     ],
     stop: "If anything pinches, go lighter.",
     videos: [
-      { id: "nzTY7j9ocR8", name: "Face Pulls", label: "Dumbbells", voice: true },
+      { id: "nzTY7j9ocR8", name: "Face Pulls", label: "Dumbbells", end: 9, voice: true },
       { id: "stwYTTPXubo", name: "Band Pull-Aparts", kit: ["band"], label: "Band", start: 8, end: 44, voice: true,
         key: "Light band; squeeze your shoulder blades",
-        cues: [
-          "Hold the band at shoulder height, arms straight, hands shoulder-width apart",
-          "Pull the band apart until it touches your chest",
-          "Squeeze your shoulder blades together for 2 seconds",
-          "Return slowly, with control"
+        setup: [
+          "Stand tall, palms down, holding the band with your hands shoulder-width apart",
+          "Raise your arms straight out in front, level with your shoulders",
+          ["Brace your stomach, but keep breathing", "holding your breath raises your blood pressure"],
+        ],
+        move: [
+          "Breathe out and pull your hands apart, out to the sides, arms straight",
+          "Stop when your arms line up with your shoulders",
+          "Hold a second or two, then breathe in and let the band back slowly",
+        ],
+        feel: [
+          "Feel it between your shoulder blades and in the backs of your shoulders",
+        ],
+        watch: [
+          ["Shrugging your shoulders up toward your ears", "keep them down and back"],
         ] }
     ]
   },
@@ -602,21 +633,45 @@ const EX = {
     kit: ["dumbbell"],
     key: "Soft elbows; comfortable range only",
     why: "Only lower to a comfortable shoulder stretch.",
-    cues: [
-      "Lie on the floor with knees bent, one dumbbell held over your chest with both hands",
-      "Keep a slight bend in your elbows and don't let it change",
-      "Lower the weight behind your head until it lightly touches the floor",
-      "Pull it back until it's over your chest, and no further"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back, knees bent and feet flat",
+      "Hold one dumbbell over your chest, both hands cupping one end",
+      ["Draw your ribs down, lower back flat on the floor", "that keeps the movement in your shoulders"],
+    ],
+    move: [
+      "Breathe in and lower the weight behind your head",
+      ["Keep the bend in your elbows the same", "bending them more turns it into a triceps exercise"],
+      ["Lower until the weight lightly touches the floor", "the floor limits how far your arms go"],
+      "Breathe out and pull it back until it's over your chest",
+    ],
+    feel: [
+      "Feel it in your chest and down the sides of your back",
+    ],
+    watch: [
+      ["Your lower back arching as the weight goes back", "stop lowering at that point"],
     ],
     stop: "If your shoulder feels uncomfortable, stop earlier.",
     videos: [
-      { id: "qALakTR1nRI", name: "Floor Pullovers", label: "Floor", start: 1, end: 19 },
-      { id: "FK4rHfWKEac", name: "Bench Pullovers", kit: ["dumbbell", "bench"], label: "Bench", start: 7, end: 48.5, voice: true,
-        cues: [
-          "Lie on a bench with feet flat, one dumbbell held over your chest with both hands",
-          "Keep a slight bend in your elbows and don't let it change",
-          "Lower the weight behind your head only as far as is comfortable",
-          "Pull it back until it's over your chest, and no further"
+      { id: "qALakTR1nRI", name: "Floor Pullovers", label: "Floor", start: 1, end: 18.3 },
+      { id: "FK4rHfWKEac", name: "Bench Pullovers", kit: ["dumbbell", "bench"], label: "Bench", start: 15, end: 46, voice: true,
+        setup: [
+          "Sit on the floor, your upper back against the side of a flat bench",
+          "Hold one dumbbell at your chest, both hands cupping the top end",
+          "Lift your hips so your upper back rests across the bench, head off the edge",
+          ["Squeeze your glutes and brace your stomach", "that keeps your lower back from arching"],
+          "Raise the weight over your chest",
+        ],
+        move: [
+          "Breathe in and take three or four seconds to lower the weight behind your head",
+          ["Keep the bend in your elbows the same", "bending them more turns it into a triceps exercise"],
+          "Pause, then breathe out and pull it back until it's over your chest",
+        ],
+        feel: [
+          "Feel it in your chest and down the sides of your back",
+        ],
+        watch: [
+          ["Your lower back arching as the weight goes back", "stop lowering at that point"],
         ],
         stop: "The demo goes deeper than you need to. If your shoulder feels uncomfortable, stop earlier." }
     ]
@@ -1046,11 +1101,24 @@ const EX = {
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
     type: "push", level: "intermediate", easyOn: [], loads: ["wrists", "shoulders"], easier: ["inclinepushup"],
     key: "Keep your hips in line; don't let them sag",
-    cues: [
-      "Hands under your shoulders, legs straight, body in a straight line",
-      "Brace your stomach and squeeze your glutes",
-      "Lower your chest toward the floor, elbows angled back",
-      "Push the floor away to straighten your arms"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["On all fours, hands under your shoulders", "wider strains the shoulder"],
+      "Step your feet back so your body is straight from head to heels",
+      ["Brace your stomach and squeeze your glutes", "that holds your body rigid"],
+      "Head in line with your body, eyes on the floor",
+    ],
+    move: [
+      "Breathe in and lower your chest as far as you can with good form",
+      ["Elbows angled back", "flared out, they can pinch the shoulder"],
+      "Breathe out and push the floor away to straighten your arms",
+    ],
+    feel: [
+      "Feel it in your chest, the backs of your arms and the fronts of your shoulders",
+    ],
+    watch: [
+      ["Your hips piking up", "lower them in line with your shoulders"],
+      ["Your head dropping toward the floor", "keep it in line with your spine"],
     ],
     stop: "If your wrists hurt, hold dumbbell handles. If your shoulders hurt, put your hands on a bench.",
     videos: [
