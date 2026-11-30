@@ -26,6 +26,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 5, second round** (a solid body in the set-up and the rep) | The body drawn solid, so limbs cover each other and hands are hands; the set-up camera moved so the supporting arm shows (67%, checked by depth, both sizes); a closer look at the working hand shows the grip (a fist round a handle along the bench); fewer words on the picture; the row's new text checked (14 facts from the pose, the slow lowering timed in the loop; no pause at the top, as the text now says); two options: A muscles close in, B muscles through windows in the trunk's skin in the rep | The mannequin's flaws show more when solid (creased, humped shoulders); the palm itself never shows; the set-up's bench top is a narrow band; B's windows are rough at 402 px and the arm hides them at the top |
 | **Stage 5, third round** (the owner's pick, B, with the window's edge smoothed) | One loop: the set-up solid, the rep with the lats and upper back through the trunk's skin, then the close rep. The window's edge is a smooth contour with a thin rim (zigzag 6–8% against round two's 9–16%, checked), in one piece; no helper scraps | The band along the top of the back still shows the mannequin's creases; at the top of the pull the arm covers the muscle; one notch at the window's lower back end |
 | **Stage 5, fourth round** (the rep's camera three ways: fixed, rising with the weight, fixed and raised) | Three panels in step for the owner to compare in motion. The raised view (40°, turned 10°) shows 1.5–2.1 times the fixed view's window at every moment, with the supporting arm half shown throughout (checked: at least twice at the top); rising (12° to 36°) matches it at the top only | The motion is unjudged (stills only); the raised view sees the bench from above, and the dumbbell rises 91% as far on screen; rising hides the supporting arm at the bottom, as the fixed view does |
+| **Stage 5, fifth round** (the owner's pick: the raised view as the one rep camera) | One loop again, its rep from 40° turned 10°: 1.5–2.2 times the side view's window, with the supporting arm half shown throughout (checked). The dumbbell's path is on a light band, so its lower end reads over the bench's leg. The turn in is one move of 1.0 s, nothing clipped (checked) | The motion is unjudged (stills only), including whether 1.0 s suits the bigger turn; the mannequin's creases, the knee's ring and the foot past the bench, as before |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -1124,6 +1125,42 @@ The Mac was less busy than in round three (load average 5 to 12), so Firefox's p
 - **Between its two ends the rising view moves the whole scene:** the bench's top appears, the floor's edge climbs about a fifth of the panel's height, and the figure shifts. That happens twice per rep. Whether it reads as "looking over the shoulder" or as a restless picture is the owner's call in motion.
 - **From stills I would take the raised view too.** One snag in it: the lower end of the dumbbell's path lands on the bench's far leg and is hard to pick out there.
 - **Unchanged:** the mannequin's crease lines along the top of the back, in all three views.
+
+### Stage 5, fifth round: the raised view as the row's one rep camera (2026-11-30)
+
+The owner picked "Fixed, raised" from the three in step. This round makes it the loop's only rep camera, makes the lower end of the dumbbell's path readable, and checks the turn into the new view. Nothing else changed: same set-up, cutaway, close rep and colours; light ground; nothing downloaded.
+
+**One rep camera.** The page shows one panel again: the set-up at −25°/15° as before, the rep from 40° turned 10° toward the supporting arm, then the close rep. The fixed and rising panels are gone from the page, and their record stays in the fourth round above. The code keeps both cameras in `REP_CAMS` (`teach.mjs`):
+- **The fixed side view** is the baseline that `check.mjs` measures the loop's view against.
+- **The rising camera** is kept so it can be replayed. Nothing on the page draws it, and one check still covers its wiring.
+- `prepareTeach` takes a `rep` camera to measure the loop from another view.
+
+**The path's lower end.** In the raised view the path's lower tick lands on the bench's far leg, ink on dark navy, and is hard to pick out. Now the path, its two ticks and its arrowhead are drawn over a light band in the paper colour, 1.5 px wider on each side, the same way the contact marks are drawn. On the paper ground the band can't be seen. Over the bench's leg, the arm or the bench top it outlines the line, so the tick at the bottom reads as a tick. The camera hasn't moved. I chose a band along the whole path rather than one only where the path crosses the bench: it looks the same everywhere, it doesn't change from frame to frame as the bench moves behind the path, and it costs nothing. The option sits in `figure.mjs` (`pathHalo`); only this loop turns it on, so the other stages' panels are unchanged.
+
+**The turn from the set-up into the rep.** It takes 1.0 s, eased at both ends. Over that second the body cross-fades from solid to the cutaway, the closer look at the hand fades out in the first 0.3 s, and the contact marks fade in the first 0.5 s. The camera now turns 15° (yaw −25° to −10°) and tilts 25° (pitch 15° to 40°), where the old turn into the side view turned 25° and tilted 3° down. The scale changes by 1.04 times. The new check (both sizes) asks that yaw, pitch, scale and the held point's place on screen each go one way only through the turn, with no turning back. It also asks that the body, the bench, the weight and the fading contact marks stay inside the panel. They do, with 8 px to spare at 450×280 and 9 px at 402×226 at the tightest moment. My stills at 3.45, 3.7 and 3.95 s show one tilt-and-turn with the floor's back edge sliding up the panel and nothing cut off. Whether one second feels too quick or too slow for that larger tilt can only be judged in motion.
+
+**The loop's own check.** The round-four check now runs on the loop itself. The loop's view shows at least twice the fixed side view's window at the top of the pull: 2.14 times at 402×226 and 2.17 times at 450×280. At the bottom and mid-lift it shows no less (1.52 and 1.63 times). The dumbbell's rise on screen is at least 90% of the fixed view's (91%). At least half the supporting arm shows at each moment (52–56%). The rising camera's check stays as well: 12° to 36° with the weight, with the body and the path drawn from the same camera.
+
+**My stills** (Chromium, 402×226, the canvas alone; in the shared notes folder under `stage5-round5-stills/`): the path's lower end before and after at 4.6 s (lifting) and 5.9 s (lowering), plus a zoomed before-and-after; the middle of the turn at 3.7 s, and the turn at 3.45, 3.7 and 3.95 s.
+
+**Frame times** (the row's one panel in view, 10 s of play):
+
+| Browser | Viewport | Median | 95th percentile | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.4 ms | 14.1 ms | 4.6 s |
+| Chromium | 402×700 | 0.2 ms | 13.2 ms | 4.5 s |
+| Firefox | 852×320 | 4.0 ms | 15.0 ms | 5.7 s |
+| Firefox | 402×700 | 9.0 ms | 31.0 ms | 8.4 s |
+| WebKit | 852×320 | 1.0 ms | 13.0 ms | 8.0 s |
+| WebKit | 402×700 | 1.0 ms | 13.0 ms | 7.8 s |
+
+No page errors in any of the six. The Mac was busy with other work: its load average went from 12 to 32 during this run, and it had peaked at 75 a few minutes earlier. So Firefox's slower portrait run and WebKit's slower page-ready times are not comparable with round four's. Two earlier runs failed before measuring anything because the page wasn't ready in time at that peak. Checked on its own straight afterwards, the page was ready in 3 s with no errors, and the run above completed.
+
+**Not asked for, seen, left alone:** the mannequin's shoulder creases (the band at the top of the back); the knee's ring half behind the standing thigh; the supporting foot past the bench's end.
+
+**Not checked:** the motion in real time, including how the longer turn feels (stills only); a real phone or AirPlay; Firefox's and WebKit's pictures (frame times and page errors only); the dark ground.
+
+**Files:** `teach.mjs` (`REP_CAMS`, one entry in `TEACH`, `prepareTeach`'s `rep`, the path's band switched on), `figure.mjs` (`pathHalo` in `drawFigure`), `check.mjs` (the loop's camera check against the fixed view, the turn check, the rising camera's check), `index.html` (the Stage 5 intro).
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

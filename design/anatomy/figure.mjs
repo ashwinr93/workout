@@ -308,13 +308,20 @@ export function drawFigure(R, out, sc, u, phase) {
   if (pathAlpha <= 0) return;
   ctx.setTransform(sx, 0, 0, sy, 0, 0);
   const q = sc.path.map(to), dir = phase === "lower" ? -1 : 1;
-  ctx.strokeStyle = C.arrow; ctx.globalAlpha = 0.85 * pathAlpha; ctx.lineWidth = 2;
-  ctx.beginPath(); q.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
-  for (const [a, b] of [[q[0], q[1]], [q[q.length - 1], q[q.length - 2]]]) {
-    const t = unit([b[0] - a[0], b[1] - a[1], 0]); ctx.beginPath(); ctx.moveTo(a[0] - t[1] * 5, a[1] + t[0] * 5); ctx.lineTo(a[0] + t[1] * 5, a[1] - t[0] * 5); ctx.stroke();
-  }
   const tip = dir > 0 ? q[q.length - 1] : q[0], back = dir > 0 ? q[q.length - 3] : q[2], t = unit([tip[0] - back[0], tip[1] - back[1], 0]), s = 7;
-  ctx.fillStyle = C.arrow; ctx.beginPath(); ctx.moveTo(tip[0] + t[0] * 2, tip[1] + t[1] * 2); ctx.lineTo(tip[0] - t[0] * s - t[1] * s * 0.6, tip[1] - t[1] * s + t[0] * s * 0.6); ctx.lineTo(tip[0] - t[0] * s + t[1] * s * 0.6, tip[1] - t[1] * s - t[0] * s * 0.6); ctx.closePath(); ctx.fill();
+  const line = () => { ctx.beginPath(); q.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); };
+  const ticks = () => { for (const [a, b] of [[q[0], q[1]], [q[q.length - 1], q[q.length - 2]]]) {
+    const t = unit([b[0] - a[0], b[1] - a[1], 0]); ctx.beginPath(); ctx.moveTo(a[0] - t[1] * 5, a[1] + t[0] * 5); ctx.lineTo(a[0] + t[1] * 5, a[1] - t[0] * 5); ctx.stroke();
+  } };
+  const head = () => { ctx.beginPath(); ctx.moveTo(tip[0] + t[0] * 2, tip[1] + t[1] * 2); ctx.lineTo(tip[0] - t[0] * s - t[1] * s * 0.6, tip[1] - t[1] * s + t[0] * s * 0.6); ctx.lineTo(tip[0] - t[0] * s + t[1] * s * 0.6, tip[1] - t[1] * s - t[0] * s * 0.6); ctx.closePath(); };
+  // with sc.pathHalo (a colour), a light band under the line, its ticks and its arrow first, so the path reads where it
+  // crosses something dark (the bench's legs); the contact marks are drawn the same way
+  if (sc.pathHalo) {
+    ctx.strokeStyle = sc.pathHalo; ctx.globalAlpha = 0.9 * pathAlpha; ctx.lineWidth = 5; line(); ticks(); head(); ctx.stroke();
+  }
+  ctx.strokeStyle = C.arrow; ctx.globalAlpha = 0.85 * pathAlpha; ctx.lineWidth = 2;
+  line(); ticks();
+  ctx.fillStyle = C.arrow; head(); ctx.fill();
   // say what the line is: beside the end of the lift, else its middle, else its start, on the first side where the words
   // fit in the panel and clear the line itself
   if (sc.pathLabel === false) { ctx.globalAlpha = 1; return; }

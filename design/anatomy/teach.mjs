@@ -21,19 +21,19 @@ export const SETUP_CAM = { yaw: -25, pitch: 15 }, REP_CAM = { yaw: 0, pitch: 12 
 export const HAND_CAM = { yaw: 0, pitch: 0, zoom: 2.5 };
 // The owner's pick (third round, "B, smooth edges"): one loop, the round-two option B. Round two's A (the body alone
 // until the close rep, repBody "solid") is in muscle-visuals.md's record; the code still draws it if asked.
-// Fourth round: the rep's camera, three ways side by side (the set-up, the turn and the close rep as before). `rep` is the
-// camera at the bottom of the rep; with `top`, its pitch at the top of the lift, the camera tilting up with the weight's
-// height and back down as it lowers. The angles are measured choices (design/muscle-visuals.md, fourth round):
-// rising tops out at 36°, where the window at the top of the pull is as big as at the bottom; the raised view is the
-// highest from which the dumbbell's rise on screen stays at least 90% of the fixed view's, turned 10° toward the
-// supporting side so that arm shows at least half at every moment.
+// The rep's camera. `rep` is the camera at the bottom of the rep; with `top`, its pitch at the top of the lift, the camera
+// tilting up with the weight's height and back down as it lowers. The fourth round put three side by side
+// (design/muscle-visuals.md, with how each angle was measured); the owner picked the raised view ("Fixed, raised"). The
+// other two stay here: the fixed view is the baseline check.mjs measures the raised one against, and the rising one is
+// kept so its record can be replayed, though nothing on the page draws it.
+export const REP_CAMS = {
+  fixed: REP_CAM,                       // square on from 12°: rounds two and three
+  rising: { ...REP_CAM, top: 36 },      // 12° at the bottom to 36° at the top, where the window is as big as at the bottom
+  raised: { yaw: -10, pitch: 40 },      // the highest view keeping 90% of the dumbbell's rise, turned toward the supporting arm
+};
 export const TEACH = {
-  fixed: { label: "Fixed, as now", note: "the rep seen square on from 12° above, as in the third round",
-    setup: SETUP_CAM, rep: REP_CAM, repBody: "cut", inset: HAND_CAM },
-  rising: { label: "Rising with the weight", note: "the same view at the bottom; the camera tilts up as the dumbbell lifts, to 36° at the top, and comes back down as it lowers",
-    setup: SETUP_CAM, rep: { ...REP_CAM, top: 36 }, repBody: "cut", inset: HAND_CAM },
-  raised: { label: "Fixed, raised", note: "one still view for the whole rep, from 40° above and turned a little toward the supporting arm",
-    setup: SETUP_CAM, rep: { yaw: -10, pitch: 40 }, repBody: "cut", inset: HAND_CAM },
+  raised: { label: "Single-arm row, taught in one loop", note: "the set-up solid; the rep seen from 40° above and turned a little toward the supporting arm, the working muscles through the trunk's skin; then the close rep (the owner's picks)",
+    setup: SETUP_CAM, rep: REP_CAMS.raised, repBody: "cut", inset: HAND_CAM },
 };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
@@ -57,8 +57,9 @@ export function contactsOf(ex, F) {
 
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
 // each of the two cameras, each fitted to the whole rep as stage 3 fits its figure
-export function prepareTeach(ex, { W, H, k = 2, option = "fixed", names = null }) {
-  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names }), O = TEACH[option];
+// (`rep` swaps the rep's camera, for measuring the loop against another view)
+export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam = null }) {
+  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names }), O = repCam ? { ...TEACH[option], rep: repCam } : TEACH[option];
   const framing = (spec) => {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
     let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10 }).fit, anchor = sc.whole.anchor;
@@ -181,7 +182,7 @@ export function teachAt(sc, t) {
   // the rep's path shows through the rep only: not in the set-up, where the weight just hangs; it is not labelled (the
   // dumbbell travels along it, which says what it is)
   atScene.pathAlpha = shot === "rep" ? Math.min(1, (x - s2) / 0.4) : shot === "in" ? Math.max(0, 1 - 2 * w) : 0;
-  atScene.pathLabel = false;
+  atScene.pathLabel = false; atScene.pathHalo = BG;
   const inset = shot === "setup" ? ease((x - INSET.from) / INSET.fade) : shot === "turn" ? 1 - ease((x - s1) / 0.3) : 0;
   const key = `${inset.toFixed(2)}|${shot}|${Math.round(u * 1000)}|${phase}|${(g + w).toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}`;
   return { shot, u, phase, rep, part, into, w, g, marks, inset, at: atScene, key, x };
