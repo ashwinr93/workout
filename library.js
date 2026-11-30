@@ -29,6 +29,15 @@
                 (e.g. figure-4 vs pigeon); the screen and the coach then follow that demo }
    Every demo is ad-free and checked by tests/e2e/ad-scan.mjs.
 */
+// Y-T-W's lines shared by its two demos (the second adds an A); sources in docs/sources.md
+const YTW = {
+  setup: ["Keep your head in line with your spine, chin slightly tucked"],
+  move: [["Keep your chest on the pad as you lift", "lifting it brings in your upper trapezius instead"],
+    "Breathe out as you lift, no higher than level with your body, then lower slowly"],
+  feel: ["Feel it in the muscles around your shoulder blades"],
+  watch: [["Shrugging toward your ears", "start each lift by drawing your shoulder blades back and down"],
+    ["Arching your lower back to lift higher", "stop where your back starts to arch"]],
+};
 // Cat-cow's description, shared by its two demos (the main one adds child's pose); sources in docs/sources.md
 const CAT_COW = {
   setup: [
@@ -401,12 +410,23 @@ const EX = {
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"],
     kit: ["chair"], kitOptional: ["dumbbells"],
-    key: "Tap the bench, don't sit down; shins stay vertical",
-    cues: [
-      "Rest the dumbbells on your shoulders, or hold one at your chest",
-      "Push your hips back and lower toward the bench",
-      "Spread the floor with your feet so your knees stay out",
-      "Drive through your heels to stand"
+    key: "Touch the bench lightly, then stand",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand close enough to a bench or chair to sit without looking back",
+      ["Use a seat that leaves your thighs about level when you sit", "higher is easier, lower is harder"],
+      "Feet about shoulder-width apart, toes turned slightly out",
+      "Arms by your sides, with a dumbbell in each hand if you use them",
+    ],
+    move: [
+      ["Breathe in, push your hips back and bend your knees", "it shifts load from your knees to your hips"],
+      ["Lean your chest forward a little, back straight", "it balances you as your hips go back"],
+      "Breathe out and push through your heels to stand, hips and shoulders together",
+    ],
+    feel: ["Feel it in the front of your thighs and your buttocks"],
+    watch: [
+      ["Knees caving in", "keep them in line with your toes"],
+      ["Your chest dropping toward your knees", "keep your chest up and your back straight"],
     ],
     stop: "If your knees hurt, use a higher surface to sit to.",
     videos: [
@@ -598,10 +618,22 @@ const EX = {
     type: "calves", level: "beginner", easyOn: ["knees"], loads: [],
     kit: ["wall"],
     key: "Lift your toes high and lower them slowly",
-    cues: [
-      "Lean your hips and back against a wall with your legs straight",
-      "Keep your knees straight and quads tight; don't hike your hips",
-      "Feet farther from the wall makes it easier; closer makes it harder"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lean your bottom against a wall, feet a step or so in front of it",
+      "Hinge forward a little and rest your hands on your knees",
+      "Keep your legs straight or nearly straight",
+      ["Step your feet nearer the wall to make it easier", "further out, they move through a bigger range"],
+    ],
+    move: [
+      "Keep your heels on the floor and pull your toes up toward your shins",
+      "Only your ankles move; your knees and hips stay still",
+      "Pause at the top, then bring your feet back down to the floor",
+    ],
+    feel: ["Feel it in the front of your shins and the tops of your feet"],
+    watch: [
+      ["Swinging your toes up with momentum", "lift them under control, all the way up"],
+      ["Heels lifting off the floor", "keep them planted"],
     ],
     stop: "If your shins cramp, shorten the set and shake it out.",
     videos: [
@@ -772,16 +804,35 @@ const EX = {
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
     kit: ["adjbench"], kitOptional: ["dumbbells"],
     key: "Use 2–4 kg at most",
-    cues: [
-      "Lie chest-down on an incline bench, arms hanging",
-      "First, raise your arms up and out at 45°, thumbs up",
-      "Next, raise your arms straight out to the sides, thumbs up",
-      "Finally, bend your elbows at your sides and squeeze your shoulder blades back and down"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Set an incline bench to about 30 to 45 degrees",
+      "Lie chest-down on it, up on the balls of your feet, arms hanging straight down",
+      ...YTW.setup,
     ],
+    move: [
+      ["First, raise your arms forward and out in a Y, thumbs up", "the Y works your lower trapezius most"],
+      ["Next, raise them straight out to the sides in a T, thumbs up", "thumbs up leaves your shoulder more room"],
+      "Finally, bend your elbows and draw them back and down into a W",
+      ...YTW.move,
+    ],
+    rep: "Do all your reps of the Y, then the T, then the W",
+    feel: YTW.feel,
+    watch: YTW.watch,
     stop: "If anything hurts, use lighter dumbbells or none at all.",
     videos: [
       { id: "OFQduBFpDrY", label: "Incline bench" },
-      { id: "WAnSCSJbQYw", label: "Incline, with A" }
+      { id: "WAnSCSJbQYw", label: "Incline, with A",
+        setup: ["Kneel behind an incline bench and lie your chest on the pad, arms hanging down", ...YTW.setup],
+        move: [
+          ["First, raise your arms forward and out in a Y, thumbs up", "the Y works your lower trapezius most"],
+          ["Next, raise them straight out to the sides in a T, thumbs up", "thumbs up leaves your shoulder more room"],
+          "Next, sweep your arms back beside your hips in an A",
+          "Finally, bend your elbows and draw them back and down into a W",
+          ...YTW.move,
+        ],
+        rep: "One rep is a Y, a T, an A and a W, one after another",
+        feel: YTW.feel, watch: YTW.watch }
     ]
   },
 
@@ -1834,11 +1885,22 @@ const EX = {
     muscles: { main: ["hams"], help: ["glutes", "calves"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["knees"],
     key: "Lower as slowly as you can",
-    cues: [
-      "Kneel on a cushion with your ankles held down",
-      "Keep a straight line from your knees to your head, hands ready at your chest",
-      "Lean forward from the knees without bending at the hips",
-      "Catch yourself on your hands at the bottom and push back up"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Kneel on a cushion", "it's for your knees' comfort"],
+      "A partner holds your lower legs down, leaning their weight on them",
+      "Without a partner, fix your ankles under something heavy and padded",
+      ["Hold a straight line from your knees to your head", "bending at the hips takes work off your hamstrings"],
+      "Hands in front of your chest, ready to catch yourself",
+    ],
+    move: [
+      "Lean forward from your knees, resisting the fall with your hamstrings",
+      "When you can't hold it any longer, catch yourself on your hands",
+      ["Push off with your hands to come back up", "that keeps the way up light"],
+    ],
+    feel: ["Feel the backs of your thighs working hard, and your core holding you straight"],
+    watch: [
+      ["Bending at the hips", "stay tall from your head to your knees"],
     ],
     stop: "Stop if you feel a sharp pull or a cramp at the back of your thigh.",
     videos: [
