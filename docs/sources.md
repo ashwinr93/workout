@@ -581,3 +581,191 @@ it now has its own text and the label "Leg straight". `getIn` 12 and `swap` 6 fi
 in about 8 s). Unanswered for want of a source: whether to hold behind the thigh or the knee; what
 to do with the foot; keeping the head down. Couldn't read: ExRx (403), Saint Luke's sheets (404),
 Spine-health's video transcript.
+
+## `inclinepress`: Neutral-Grip Incline Press, both demos
+
+Read 2026-11-30 (session C, third batch). Pages opened directly; papers through their PubMed
+abstracts, Noteboom 2024 in full.
+
+Sources:
+- **ACE**, "Incline Chest Press" (#25) and "Chest Press" (#19), ACE Exercise Library. Certifying body.
+- **NASM**, "Two-Arm Incline Dumbbell Chest Press", NASM Exercise Library. Certifying body.
+- **Cleveland Clinic**, "Bench press form" (B. Kuharik, exercise physiologist). Hospital guidance.
+- **The Prehab Guys**, A. Maghsoodi PT DPT, "Bench press without shoulder pain" (2022, updated 2026). Physio.
+- **University of Sussex Sport**, "Level Five: Dumbbell Bench Press" teaching sheet (2012). University sport.
+- **Somerset & Pope**, *Rock Solid Resilience* (Human Kinetics), excerpt "How to modify weight training due to shoulder pain". Professional book.
+- **Rodríguez-Ridao et al. 2020**, Int J Environ Res Public Health [33049982]: the upper chest worked most at 30°; above 45° the front deltoid worked more and the chest less. Barbell, trained adults; **Trebs et al. 2010** [20512064] and **Cabral et al. 2022** [34644424] agree that an incline moves work to the upper (clavicular) chest.
+- **Noteboom et al. 2024**, Front Physiol [38974522] (full text): narrower hands and shoulder blades squeezed back lowered modelled shoulder loads; the elbow angle mattered less, and 45° raised one shear force. So the 45° line gives the physio's reason (wide is worse), not a claim that 45° is proven safest.
+
+| Line | Source |
+|---|---|
+| Kit note: bench set to a low incline | NASM (30–45°: steeper moves the work to the shoulders); Rodríguez-Ridao 2020; the Focus keeps the numbers. ACE says 45–60°, the one source that differs. |
+| Set-up: dumbbells upright on the knees, lie back and kick them up to the chest | Sussex (dumbbells on the thighs, kicked up as you lie back); demo 1 ("start with the dumbbells on the end of your knees… fall back, kick them up"). No reason given. |
+| Set-up: palms facing each other: physio guidance suggests this grip for sore shoulders | Somerset & Pope (a neutral grip, a closer grip, an incline and dumbbells among the changes for a painful shoulder); Tapp & Wludyga excerpt (the neutral grip may suit lifters with shoulder limitations); demo 1 ("turn them neutral"). No paper compares the grips for shoulder load, so the line claims no more. |
+| Set-up: feet flat, a little wider than the shoulders: a stable base | NASM ("feet flat on the floor, positioned slightly wider than shoulder-width apart for stability"). |
+| Set-up: squeeze the shoulder blades together and into the bench: steadies the shoulders | Cleveland Clinic ("Press your shoulder blades into the bench… more stable and less likely to be injured"); ACE ("Depress and retract your scapulae"); Noteboom 2024 (lower rotator cuff load); demo 1 ("pull your shoulder blades together"). |
+| Movement: breathe in and lower to the sides of the chest, elbows about 45° out: flared wide, they stress the shoulder | ACE (inhale lowering, to the chest); NASM ("elbows at approximately 45 degrees from your body"; elbows too wide is a mistake, "compromising shoulder mechanics"); Prehab Guys ("elbows flared out and our grip wide, we will INCREASE stress on the shoulders"); Somerset & Pope ("The farther away the elbow gets from the body… the more stress on the shoulder"). |
+| Movement: breathe out and press up in a slight arc to finish over the shoulders | ACE (exhale pressing; finish "over your eyes or slightly higher"); demo 1 ("an upward arced path… finish directly above your shoulders"). No source gives a reason for the arc. |
+| Feel: upper chest, the shoulders helping: on a steeper bench, the shoulders take over | Rodríguez-Ridao 2020 ("Inclinations greater than 45° produce significantly higher activation of the anterior deltoid and decrease the muscular performance of the pectoralis major"); Trebs 2010; Cabral 2022. |
+| Watch: bouncing the dumbbells at the bottom → lower with control | NASM (bouncing or lowering fast "reduces time under tension and increases injury risk"). |
+
+The old "a slight natural arch is fine" is gone: Cleveland Clinic and the Prehab Guys allow a slight
+arch, ACE says to avoid any, so the text says nothing (demo 1 still says it). The Focus is kept:
+the angle has NASM and three EMG papers behind it, ACE alone differing; the set-up line names the
+grip only to give its reason. The safety line agrees with Somerset & Pope ("less depth will
+decrease stress on the AC joint") and the Prehab Guys (stop short of the chest), though no source
+names a pinch at the front of the shoulder. Unanswered for want of a source: how deep to go (the
+chest, just short, or 4–6 cm above, by source); locking out at the top (ACE straightens, NASM
+doesn't); where the head goes beyond staying on the bench; putting the dumbbells down after the set
+(only *Weight Training For Dummies*: to the chest, then rock up to sitting). Couldn't read: the US
+Army Public Health Center fact sheet (certificate error), Jacksonville Orthopaedic Institute (403).
+
+## `seatedohp`: Seated Neutral Overhead Press
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **ACE**, "Seated Overhead Press" (#45, dumbbells) and "Seated Shoulder Press" (#186, machine), ACE Exercise Library. Certifying body.
+- **UMass Memorial Health**, "Shoulder Exercises: Shoulder Press" (content by WebMD Ignite). Hospital patient handout.
+- **Hinge Health**, "Shoulder pain after workout" (reviewed by B. Toprani PT DPT and C. Wolters PT DPT, 28 Mar 2025). Physio.
+- **Physitrack**, "Shoulder Press with Dumbbells (Seated)". Physio home-exercise library.
+- **Somerset & Pope**, *Rock Solid Resilience* (Human Kinetics), excerpt on shoulder pain. Professional book.
+- **Lawrence et al. 2018**, J Biomech [30172354] (full text): raising the arm forward "during lower angles of elevation may be protective" for the rotator cuff tendon, compared with raising it out to the side; by about 90° the difference fades (**Lawrence et al. 2020** review [31377124]: the plane matters "to a lesser degree than the elevation angle").
+- **PureGym**, "How To Do A Seated Shoulder Press". Practice advice (getting the dumbbells up).
+
+| Line | Source |
+|---|---|
+| Kit: an adjustable bench set upright | ACE ("head, shoulders and butt" in contact with the bench); the demo sits against an upright back rest. It was "a bench", which needn't have a back. |
+| Set-up: dumbbells on the knees, kicked up to the shoulders | PureGym, practice advice ("place the dumbbells on each knee… kick the dumbbells up"); the demo ("flick the dumbbells up"). No reason given. |
+| Set-up: back against the bench, feet flat: your feet steady your body | ACE ("Position your feet firmly on the floor… to stabilize your body"). |
+| Set-up: palms facing each other, elbows a little forward: more comfortable for the shoulder | ACE ("For more comfort through the range-of-motion keep your elbows pointed in front of you"; machine: elbows "slightly forward" of the 3 and 9 o'clock line); Physitrack ("elbows pointing forward"); Lawrence 2018. No paper settles that palms facing in is kinder (the rotation evidence is mixed: Flatow 1994 [7856802], Graichen 1999 [10370995]), so the reason is the elbows', not the grip's. |
+| Movement: breathe out and press until the arms are almost straight | ACE (exhale pressing); the handout ("almost straight"). ACE's two pages differ on locking out; no source gives a reason either way. |
+| Movement: breathe in and lower with control to shoulder level: overhead, the shoulder is less stable | ACE ("Inhale and slowly lower… Avoid simply yielding to gravity"; "In the overhead position, the shoulder is relatively unstable"); Physitrack and the handout (back to shoulder level); the demo. |
+| Feel: shoulders, the backs of the arms helping | ACE (deltoids; triceps assisting); Saeterbakken & Fimland 2013 [23096062]. |
+| Watch: the lower back arching → brace, or go lighter | ACE ("Stiffen… your abdominal muscles… avoid arching your back throughout"); Somerset & Pope (heavier lifting "increase[s] stress to the shoulder"). No source says what arching costs, so the line doesn't. |
+| Watch: shrugging → neck long and relaxed | Hinge Health (shoulders "shrugged during overhead presses may cause strain"). |
+
+**Focus changed.** It was "Press slightly forward, not out to the sides"; it is now "Elbows forward,
+not out to the sides". The sources describe where the elbows sit (ACE "keep your elbows pointed in
+front of you"; Physitrack; the handout's "arms to the side and slightly forward"), not a press path
+that travels forward, and the shorter line fits a portrait phone, where the old one left no room.
+The safety line ("If your shoulder pinches, shorten the range") is kept and flagged: no source
+contradicts it, none says it; the handout says "Stop if you feel any pain", Somerset & Pope suggest
+lighter or slower lifting, another grip, or the incline press. ACE holds the shoulder blades down
+and back throughout; Lawrence 2019 [30658048] finds the blade must rotate up as the arm rises, so
+no line asks for it. Unanswered for want of a source: a reason for stopping at shoulder level or
+for not locking out; what arching costs; the seat-back angle; putting the dumbbells down after the
+set. Couldn't read: Muscle & Strength and DOAJ (403); NSCA, Physiopedia and Mayo Clinic not tried.
+
+## `csrow`: Chest-Supported Incline Row
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **Fenwick, Brown & McGill 2009**, J Strength Cond Res [19197209]: of the rows measured, the standing bent-over row "produced the largest lumbar spine load", and lower back-muscle activity went with lower spine load. No chest-supported row was tested.
+- **Di Fonza et al. 2026**, J Funct Morphol Kinesiol [42647355] (full text), reporting García-Jaén 2021: bench support lowered back-muscle activity against standing, not significantly (three people; "preliminary").
+- **ACE**, "Single Arm Dumbbell Row" (#126), ACE Exercise Library (breathing; the nearest ACE page). Certifying body.
+- **The Prehab Guys**, "Prone row off table". Physio exercise library.
+- **PureGym**, "Incline row" (dumbbells, chest on the bench); **Coach** magazine, "How To Do The Incline Bench Row" (2021); **Catalyst Athletics**, "Dumbbell Incline Bench Row"; **Barbell Medicine**, "Chest-Supported Rows for Hypertrophy" (2026). Practice advice.
+
+| Line | Source |
+|---|---|
+| Set-up: bench about 45°, chest-down, head above the pad: the bench holds your body up, sparing your lower back | PureGym and Coach (45°; PureGym "your head is higher than the bench"); Barbell Medicine, practice advice ("By supporting the torso, the demand on the spinal erectors is reduced"); Fenwick 2009 (holding the body bent over is what loads the spine); Di Fonza 2026 (preliminary). No paper measures a chest-supported row, so the line says "sparing", not a number. |
+| Set-up: balls of the feet on the floor behind you | PureGym ("the balls of your feet remain firmly on the floor"); Coach; the demo. No reason given. |
+| Set-up: dumbbells hanging at arm's length, handles turned halfway in | The demo ("we're going to put the dumbbells at a 45… let them hang"). The sources use palms facing each other; none gives a reason for either, so none is said. |
+| Movement: breathe out and drive the elbows back, about 45° out | ACE, one-arm row (exhale pulling); the demo ("drive the elbows back at the 45"). Elbows out work the upper back more and elbows in the lats (Padovan 2025 [43081124]); no source says 45° is best, so no reason is given. |
+| Movement: row until the upper arms line up with the body, shoulder blades squeezed | Coach ("until your upper arms are level with or slightly higher than your torso"); Catalyst ("squeezing the shoulder blades back together and down"); the demo. |
+| Movement: breathe in and lower slowly until the arms hang long | ACE (inhale lowering); Coach ("Slowly lower the weights"). |
+| Feel: upper back and the backs of the shoulders | Barbell Medicine (lats, traps, rhomboids, rear deltoids); Catalyst ("more emphasis on the upper back"). |
+| Watch: lifting the chest off the pad to heave the weight → momentum, go lighter | PureGym ("If you struggle… without throwing the weight up, lighten the load"); Coach (chest pressed in "stops you creating momentum to assist the lift"). |
+| Watch: shrugging toward the ears → neck long and relaxed | Prehab Guys ("Keep your upper trap relaxed, only use your shoulder blade muscles"); Catalyst (shoulder blades "back together and down"). |
+
+The old "let your shoulders stretch fully at the bottom" is gone: practice advice lets the shoulder
+blades move both ways, ACE's one-arm row keeps them back throughout, and two EMG papers
+[41562724, 40513198] found little difference; the line now says only "until your arms hang long".
+The bench angle was "30–45°"; the sources read say 45°. The Focus is supported (PureGym, Coach).
+The safety line is kept and flagged: "keep your shoulders down" is supported (Prehab Guys,
+Catalyst), "tuck your chin" has no source. Trimmed to 20.5–46.5 s: before 20.5 s is the intro with
+a title card and a subscribe animation, and after 46.5 s the demo stops to compare grips from
+behind ("here it is with the dumbbell straight"), which the text doesn't describe. Unanswered for
+want of a source: knee position; getting on and off the bench with two dumbbells; why one bench
+angle beats another; whether a neutral grip is kinder to the shoulder in a row. Couldn't read:
+Muscle & Strength (403); NASM's row article (redirected); ACE has no page for this row.
+
+## `hammercurl`: Incline Hammer Curls, both demos
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **ACE**, "Hammer Curl" (#10), ACE Exercise Library (standing). Certifying body.
+- **Hinge Health**, "Joint hypermobility" (A. Govani PT DPT, 27 Feb 2025): "avoiding locking or hyperextending your elbow at the bottom" of a curl. Physio.
+- **PureGym**, "Incline bicep curls". Practice advice (the set-up of the incline).
+- **Oliveira et al. 2009**, J Sports Sci Med [24150552] (full text): on the incline, "The shoulder hyperextension… stretches the long head of biceps brachii muscle", and the biceps works through the whole range.
+- **Coratella et al. 2023**, Sports [36976950] (full text): a neutral grip gave less biceps and less brachioradialis than palms up, "in contrast with the general idea". **Chen et al. 2026**, Front Physiol [43053970]: elbow-bending torque was "highest in neutral".
+- **Kassiano et al. 2025** [39809454], **Kobayashi et al. 2026** [42829982]: the incline curl grew the biceps' upper part more than the preacher curl; total growth was the same. **Larsen et al. 2026** [41988507]: with matched resistance, shoulder angle alone made no difference to growth. So no line says the incline builds more muscle.
+
+| Line | Source |
+|---|---|
+| Kit note: bench set to about 60° | PureGym (45–60°); demo 2 ("an incline of about 60 to 70 degrees"); Oliveira 2009 (50°). 60° is where the sources and the demo meet. |
+| Set-up: sit back, feet flat | PureGym (feet flat); both demos. |
+| Set-up: upper back and shoulders pressed into the bench: stops you swinging | PureGym, practice advice (shoulders "pinned to the bench"; coming off it brings in swinging, and pinned "keeps tension on the biceps"); ACE (shoulders down and back). |
+| Set-up: arms hanging straight down, a little behind the body: stretches the biceps' long head | Oliveira 2009; PureGym (arms hanging behind the body). |
+| Movement: breathe out and curl one dumbbell toward the shoulder, thumb up; then the other arm | ACE (curl until the dumbbells are near the front of the shoulders, exhaling); both demos alternate arms. |
+| Movement: breathe in and lower slowly until the arm is straight, without locking the elbow | ACE ("gently lower" until the elbows are straight); Hinge Health (don't lock or hyperextend at the bottom); demo 2 ("stretch fully"). |
+| Rep: one curl with each arm | Both demos alternate. |
+| Feel: front of the upper arm and the top of the forearm | Oliveira 2009 (biceps); Caufriez 2018 [29409427] (the brachioradialis, along the top of the forearm, works in every grip). |
+| Watch: shoulders coming off the bench to swing → go lighter, back against the bench | PureGym; ACE (no swinging); demo 2 ("no swaying of the elbows"). |
+
+The Focus is kept and supported (ACE; demo 2: palms "remain in" throughout). The popular reason for
+the grip, that it works the brachioradialis more, is contradicted (Coratella 2023), so none is
+given; the sourced one, that the elbow is strongest with the palm turned in (Chen 2026), is left
+unsaid since the Focus carries the grip. The safety line is kept and flagged: nothing contradicts
+it, and nothing says it directly (the long-head tendon is under more tension with the shoulder
+extended: de Oliveira Silva 2026 [41385870], Lamplot 2020 [33110926]; that raising the bench
+eases it is inference). Demo 1's end moved from 11 s to 10.3 s: its end card comes in at about
+10.5 s. Unanswered for want of a source: where the head goes; getting the dumbbells into position
+and down; any measure of the brachialis in a hammer curl. Couldn't read: MasterClass (403),
+StatPearls (browser check), Cleveland Clinic's muscle pages (404); no hospital page on this curl
+turned up.
+
+## `triceps`: Floor Triceps Extensions, and the Overhead demo
+
+Read 2026-11-30 (session C, third batch).
+
+Sources:
+- **ACE**, "Triceps Extension" (#74, overhead with one dumbbell) and "Lying Barbell Triceps Extensions" (#36), ACE Exercise Library. Certifying body.
+- **The Prehab Guys**, "Seated Triceps Extension With Dumbbell". Physio.
+- **Physitrack**, "Triceps extensions – supine with dumbbells". Physio home-exercise library.
+- **Healthline**, "Skull crushers" (T. Edwards PT; reviewed by M. Lal CSCS, 7 Feb 2022). Written by a physiotherapist.
+- **Cleveland Clinic**, "Shoulder Impingement Syndrome" (updated 11 Sep 2025): reaching above the head is among the positions that make impingement pain worse. Hospital guidance.
+- **Maeo et al. 2023**, Eur J Sport Sci [35819335]: the long head "is lengthened more in the overhead than neutral arm position"; over 12 weeks it grew 28.5% overhead against 19.6% with the arm at the side, "even with lower absolute loads". Cable, one arm each way.
+- **Hinterwimmer et al. 2003**, Med Sci Sports Exerc [14652502]: raising the arm narrows the space under the top of the shoulder.
+
+| Line | Source |
+|---|---|
+| Floor set-up: on your back, knees bent, feet flat | The demo. Physitrack lies on a mat; no source gives the legs, so no reason. |
+| Floor set-up: press the dumbbells up over the chest, palms facing each other | Physitrack (arms straight up to the ceiling); ACE (wrists neutral); the demo ("start with the dumbbells directly over your chest"). No source says the neutral grip is kinder to the elbow, so none is said. |
+| Floor set-up: tip the arms back a little, weights over the eyes | The demo ("shifting your arms back"). ACE and Physitrack keep the upper arms vertical; only EliteFTS, practice advice, gives a reason for tipping them back. The line follows the demo and gives no reason; flagged. |
+| Floor movement: breathe in and bend only the elbows, weights beside the head | ACE ("Inhale and slowly bend your elbows"; upper arms still); the demo. |
+| Floor movement: lower to a little past a right angle | The demo ("comfortably past 90 degrees"); ACE (about 90°). No source gives a reason for the depth. |
+| Floor movement: breathe out and straighten the arms | ACE ("Exhale and slowly return"). |
+| Floor feel: the back of the upper arms | Prehab Guys ("You should feel your triceps working"). |
+| Watch (both): upper arms drifting back as you lower → stop lowering there | ACE (lower "until your elbows reach about 90 degrees or your upper arms start to move backward"; lying: "drift backward"). |
+| Floor watch: letting the weights drop fast → lower with control | Healthline ("Most injuries occur when moving the weight too fast and not controlling the position"). |
+| Overhead set-up: sit tall on the end of a bench, feet flat; one dumbbell overhead in both hands | The demo; ACE (both hands around the handle; head in line with the spine). |
+| Overhead set-up: draw the ribs down and brace: stops the back arching as you lower | Prehab Guys ("Draw your ribcage down to keep your core engaged"; "Do not let your back arch as you are lowering the dumbbell"). |
+| Overhead movement: breathe in and lower behind the head; breathe out and straighten | ACE ("Inhale and let the weight slowly bend your elbows"; "Exhale and slowly press"). |
+| Overhead feel: the back of the arms stretches at the bottom: worked stretched, the triceps grew more in a trial | Maeo 2023. |
+| Overhead watch: lower back arching → go lighter | Prehab Guys ("especially with heavier weight"); Healthline (arching comes from a weight "too heavy"). |
+
+The Focus ("Keep your elbows tucked in") is supported: ACE ("Keep your elbows about shoulder-width
+apart"), Healthline ("elbows narrow"). Both safety lines are kept and flagged: the overhead one's
+switch to the floor is supported (Healthline: the lying version "can be a good alternative… if
+you're having pain or difficulty with overhead training"; Cleveland Clinic; Hinterwimmer 2003), but
+no source says to stop at once on a pinch; PureGym (practice advice) lowers the weight first. The
+overhead demo sits on a bench, so its kit now includes a bench or sturdy chair. Not used: that the
+overhead version works the long head harder (Kholinne 2018 [29503079] and Alves 2018 [28677940]
+found no more activity overhead; Maeo's result is about length, so the feel line says that).
+Unanswered for want of a source: getting two dumbbells into place on the floor and down again;
+where the head goes on the floor; what flaring the elbows costs; locking out (the two ACE pages
+differ). Couldn't read: Cleveland Clinic page 7051 (404), UCHealth (403), StatPearls (bot check).
