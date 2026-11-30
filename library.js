@@ -1073,11 +1073,23 @@ const EX = {
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], harder: ["gobletsquat"],
     key: "Sit back and down; knees follow your toes",
-    cues: [
-      "Stand with your feet about shoulder-width apart, toes turned out slightly",
-      "Reach your arms forward as you sit your hips back and down",
-      "Keep your chest up and your knees in line with your toes",
-      "Push through your whole foot to stand tall"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand with your feet about shoulder-width apart, toes turned slightly out",
+      ["Brace your stomach", "that keeps your spine steady"],
+      "Chest up, eyes looking straight ahead",
+    ],
+    move: [
+      ["Breathe in and lower, reaching your arms forward", "they help you balance"],
+      "Go down until your thighs are about level with the floor",
+      "Breathe out and push through your whole foot to stand tall",
+    ],
+    feel: [
+      "Feel it in the front of your thighs and your glutes",
+    ],
+    watch: [
+      ["Knees caving in", "push them out in line with your toes"],
+      ["Heels lifting or your lower back rounding at the bottom", "stop just above that depth"],
     ],
     stop: "If your knees hurt, only go as low as feels comfortable.",
     videos: [
@@ -1151,11 +1163,25 @@ const EX = {
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
     type: "push", level: "beginner", easyOn: [], loads: ["wrists"], harder: ["pushup"],
     key: "Body in one straight line from head to heels",
-    cues: [
-      "Put your hands on the edge of a bench, a little wider than your shoulders",
-      "Walk your feet back until your body is a straight line",
-      "Lower your chest to the bench with your elbows angled back, not flared out",
-      "Press back up, keeping your body in one piece"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Use a sturdy bench, table or counter that won't slide",
+      ["Choose a higher one to start", "the higher it is, the less of your weight you push"],
+      ["Hands on its edge, under your shoulders", "wider strains the shoulder"],
+      "Walk your feet back a few steps and come up onto your toes",
+      ["Brace your stomach and squeeze your glutes", "that holds your body rigid"],
+    ],
+    move: [
+      "Breathe in and lower your chest until it nearly touches the edge",
+      ["Elbows angled back", "flared out, they strain the shoulder"],
+      "Breathe out and push yourself back up until your arms are straight",
+    ],
+    feel: [
+      "Feel it in your chest, the backs of your arms and the fronts of your shoulders",
+    ],
+    watch: [
+      ["Your hips sagging toward the floor", "squeeze your glutes and brace your stomach"],
+      ["Your head dropping", "keep it in line with your spine"],
     ],
     stop: "If your wrists or shoulders hurt, use a higher surface.",
     videos: [
@@ -1233,11 +1259,24 @@ const EX = {
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["slbridge"],
     key: "Squeeze your glutes at the top; don't arch your back",
-    cues: [
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
       "Lie on your back, knees bent, feet flat and hip-width apart",
-      "Rest your arms by your sides, palms down",
-      "Press through your heels and lift your hips until your body is straight from knees to shoulders",
-      "Lower slowly back down"
+      ["Arms by your sides, palms down", "they help steady you"],
+      ["Bring your feet close to your hips", "that keeps the work in your glutes, not your hamstrings"],
+      ["Brace your stomach", "that stops your lower back arching as you lift"],
+    ],
+    move: [
+      "Breathe out and press through your feet to lift your hips",
+      "Lift until your shoulders, hips and knees are in a straight line",
+      "Breathe in and lower slowly to the floor",
+    ],
+    feel: [
+      ["Feel it in your glutes", "they're the main muscle working"],
+    ],
+    watch: [
+      ["Feeling it mostly in the backs of your thighs", "walk your feet a little closer to your hips"],
+      ["Rushing up and dropping down", "lift and lower slowly"],
     ],
     stop: "If your hamstrings cramp, move your feet closer to your hips.",
     videos: [
@@ -1250,13 +1289,26 @@ const EX = {
     muscles: { main: ["abs"], help: ["obliques", "hipflexors"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["planktaps"],
     key: "Lower back stays on the floor",
-    cues: [
-      "Lie on your back with your arms reaching up and knees bent over your hips",
-      "Press your lower back gently into the floor",
-      "Slowly lower one arm overhead and the opposite leg toward the floor",
-      "Bring them back and switch sides"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back on a mat, arms straight up above your shoulders",
+      "Lift your feet one at a time, knees bent at a right angle over your hips",
+      ["Brace your stomach", "that holds your trunk still while your arms and legs move"],
     ],
-    stop: "If your lower back lifts or hurts, don't lower your arm and leg as far.",
+    move: [
+      "Slowly reach one arm back past your head as the opposite leg straightens",
+      "Stop with them hovering a few inches above the floor",
+      "Pause for a breath, then bring them back",
+      ["Keep breathing all the way through", "holding your breath makes your core less steady"],
+    ],
+    rep: "Switch to the other arm and leg each rep",
+    feel: [
+      "Feel it in your stomach muscles",
+    ],
+    watch: [
+      ["Rushing the arm and leg", "move slowly so your core stays in control"],
+    ],
+    stop: "If your lower back lifts, don't lower your arm and leg as far. If it hurts, stop.",
     videos: [
       { id: "GbSC02oU3To", start: 10, end: 61, voice: true }
     ]
@@ -1267,11 +1319,24 @@ const EX = {
     muscles: { main: ["lowerback", "glutes"], help: ["abs", "delts"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: ["wrists", "knees"],
     key: "Keep your hips level; don't twist",
-    cues: [
-      "Start on all fours, hands under shoulders and knees under hips",
-      "Brace your stomach so your back stays flat",
-      "Reach one arm forward and the opposite leg back until both are level with your body",
-      "Pause, bring them back, and switch sides"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "On all fours on a mat, hands under your shoulders, knees under your hips",
+      ["Brace your stomach", "that holds your back still as your arm and leg move"],
+      ["Look down at the floor", "that keeps your neck in line with your back"],
+    ],
+    move: [
+      "Breathe out and reach one arm forward and the opposite leg back",
+      ["Stop when both are level with your body", "going higher arches your lower back"],
+      "Hold for a moment, then lower them slowly",
+    ],
+    rep: "Switch to the other arm and leg each rep",
+    feel: [
+      "Feel it in your glute, your shoulder and your stomach",
+    ],
+    watch: [
+      ["Your lower back sagging as the leg lifts", "lift the leg only as high as your back stays still"],
+      ["Rushing the reach", "slow down; rushing takes the work away from your core"],
     ],
     stop: "If kneeling hurts your knees, add padding. If your wrists hurt, make fists.",
     videos: [
@@ -1477,11 +1542,25 @@ const EX = {
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts", "abs"] },
     type: "pull", level: "beginner", easyOn: [], loads: [],
     key: "Body straight; pull your chest to the table",
-    cues: [
-      "Lie under a sturdy table and grip its edge, hands shoulder-width apart",
-      "Bend your knees with feet flat, or straighten your legs to make it harder",
-      "Pull your chest up toward the table, squeezing your shoulder blades",
-      "Lower yourself slowly until your arms are straight"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Use a heavy, solid table", "a light one can tip over onto you as you pull"],
+      "Lie on your back under it, your chest below the edge",
+      "Grip the edge, hands about shoulder-width apart, arms straight",
+      ["Bend your knees and put your feet flat", "it's easier; straight legs make it harder"],
+      ["Brace your stomach and squeeze your glutes", "that holds your hips up"],
+    ],
+    move: [
+      "Breathe out and pull, driving your elbows down toward the floor",
+      "Squeeze your shoulder blades together at the top",
+      "Breathe in and lower slowly until your arms are straight",
+    ],
+    feel: [
+      "Feel it across your upper back, the sides of your back and your biceps",
+    ],
+    watch: [
+      ["Your hips sagging toward the floor", "squeeze your glutes, or bend your knees more"],
+      ["Reaching your chin up to the table", "keep your head in line with your body"],
     ],
     stop: "Only use a table that can't tip or slide. If your shoulders hurt, bend your knees more.",
     videos: [
