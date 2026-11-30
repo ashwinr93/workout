@@ -1830,3 +1830,224 @@ moves from 10 s to 4 s so the demo shows the shin pad being set; the demo has mu
 want of a source: a reason for the low pad; a reason for lining the knee up with the pivot; breathing.
 Couldn't read: ACE #183's instructions (only metadata loads); NASM has no leg extension page (404); the
 eCampusOntario chapter (403).
+
+## `bbsquat`: Barbell Back Squat
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **NASM**, "The NASM Guide to Squats and Deadlifts" (PDF) and B. Sutton, "The Biomechanics of the Squat" (updated June 2026); **ACE**, "Back Squat" (#11) and L. Opler, "How Low to Go" (23 Oct 2019). Certifying bodies.
+- **University of Nebraska Medical Center**, Center for Healthy Living, "back squat" transcript. Medical centre.
+- **Human Kinetics**, A. Broussal-Derval, "Squat Technique" (24 Sep 2019). Textbook.
+- **The Prehab Guys**, "Back Squat – High Bar, Barbell". Physio.
+- **REP Fitness**, "How to Safely Fail a Heavy Squat"; **Basic-Fit**, free-weights safety placard; **Barbell Logic**, "Complete Guide to Barbell Safety"; **Garage Gym Reviews**, "Squat Rack Safety" (5 Nov 2024). Rack maker, gym and coaching sites, used only for rack set-up where nothing better was readable.
+- **Myer et al. 2014** [25506270] (full text); **Donnelly et al. 2006** [16503674], **Glassbrook et al. 2017** [28570490], **Hackett & Chow 2013** [23222073], **Blazek et al. 2019** [31938009], **Escamilla 2001** [11194098], **Hartmann et al. 2013** [23821469], **Choe et al. 2021** [30335723] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: set the hooks so the bar sits just below the shoulders: so you lift it off by standing up | ACE #11 ("just below shoulder-height"); Human Kinetics ("slightly below shoulder-height"; "Extend the hips and knees to lift the bar off the supports"); NASM guide ("around chest height"; "Stand up fully, unracking the bar"); Garage Gym Reviews ("You should be able to re-rack without going up onto your tiptoes"). The demo says the opposite, see below. |
+| Set-up: set the safety arms just below the lowest squat: to catch the bar if you get stuck | REP Fitness ("set just below your lowest squat depth. This allows you to lower the bar onto the safeties if you can't complete the lift"); UNMC ("just below the barbell when you're in that full-depth spot"); Barbell Logic ("If you're training alone, squat inside a power rack and use the safety pins"); Basic-Fit; NASM guide. |
+| Set-up: load both sides evenly and put collars on: they keep the plates from sliding | Human Kinetics ("evenly load the weight plates on each end of the bar using a collar to keep the plates in position"); Barbell Logic; Basic-Fit. |
+| Set-up: grip a little wider than the shoulders; squeeze the shoulder blades together: that makes a firm shelf for the bar | Human Kinetics and Myer 2014 (grip "slightly wider than shoulder-width"); Myer ("The scapulae should be held retracted and depressed"; pulling the bar into the trapezius makes the muscles "stiffen the torso"); UNMC; the demo ("shoulders squeezing together to create a good shelf"). |
+| Set-up: duck under, rest the bar on the shelf, stand up and take a couple of small steps back | NASM guide ("dipping under it … Stand up fully, unracking the bar, take two steps back"); Human Kinetics ("step back but stay close to the supports"); the demo ("small steps back"). |
+| Set-up: feet about shoulder-width apart, toes turned slightly out | Myer ("heels approximately shoulder-width apart and toes pointing forward or slightly outward"); Human Kinetics ("between hip- and shoulder-width"); the demo. The demo's reason for the toes ("to create more range of motion") has no source and isn't used. |
+| Movement: breathe in, brace, and send the hips back and down | NASM guide ("take a deep diaphragmatic breath … brace your core"); UNMC ("sending my hips back and down"); see the breathing note below. |
+| Movement: eyes ahead or slightly up, head in line with the back: looking down tips the chest forward | Myer ("straight ahead or slightly upward … the head position should not deviate from neutral"); Donnelly 2006 (downward gaze increased hip and possibly trunk flexion); UNMC ("if my eyes are at the ground … my chest is going to fall forward"); Human Kinetics ("do not tilt the head back"); the demo ("eyes up"). |
+| Movement: lower until the thighs are level with the floor: going deeper works the glutes more | Myer ("the top of the thigh is at least parallel with ground"); UNMC; Human Kinetics; NASM guide ("a full-depth squat … can provide greater activation of the glutes and hamstrings"); Kubo 2019 (in `bwsquat`). |
+| Movement: breathe out and push through the whole foot to stand up | NASM guide ("Forcefully exhale as you ascend"); NASM blog ("keep your whole foot on the floor"); the demo ("pressing through the ground"). |
+| Rep: after the last rep, walk forward and set the bar back in the hooks | UNMC ("walking with it forward, and then setting it in … I never want to be backing my bar up into those hooks"); the demo ("small steps to rack the bar"). |
+| Feel: the front of the thighs and the glutes; the inner thighs too, the deeper you go | NASM guide (quadriceps and glutes); NASM blog ("the adductor magnus becomes a significant contributor … as squat depth increases. This is one reason some clients feel deep squats through the inner thigh region"). |
+| Watch: hips rising before the chest → hips and shoulders together | Myer ("Hips rise too quickly in relation to shoulder during ascent"; "Shoulders and hips rise at the same, constant speed"). |
+| Watch: lower back rounding at the bottom → stop just above that depth | ACE, Opler 2019 ("should not squat any deeper than the point at which the hips start to tuck under"); NASM blog ("avoid forcing additional depth"). |
+| Watch: heels lifting → weight over the whole foot | Myer ("Lifting heels or toes off of the ground at any time is suboptimal"); NASM blog (big toe, little toe and heel on the ground); Human Kinetics. |
+
+The Focus ("Chest up; knees out over your toes") is supported: NASM guide, Myer ("The knees should track
+over the toes throughout"), UNMC, ACE, the demo; Myer gives the chest's reason (an upright upper spine
+"reduces shear forces on the intervertebral disks"). The safety line ("Squat inside a rack with the
+safety bars set. If your knees or back hurt, lower the weight and the depth.") is supported: Barbell
+Logic, NASM guide, NASM blog (depth), UNMC (weight); NASM says to stop for sharp pain. **Breathing:** the
+text says breathe in and brace before going down and breathe out on the way up, which NASM and Myer
+teach; both also hold the breath through the descent (a brief Valsalva, which Hackett & Chow 2013 call
+unavoidable above about 80% of maximum), against General principles' "don't hold your breath". The text
+doesn't tell anyone to hold it; Blazek 2019 advises untrained people and people with high blood pressure
+against heavy squats until adapted. **Demo mismatches, reported:** the demo sets the hooks "at least at
+shoulder height", against every source (NASM, ACE, Human Kinetics: below the shoulders); the start moves
+from 16 s to 15 s, after that sentence, so the demo no longer says it. Its "feet at least shoulder width"
+and its reason for turning the toes out aren't used. **Flagged level:** ACE rates the back squat
+"Advanced"; nothing calls it beginner. **Bailing:** sources split between sitting the bar down onto the
+safety arms (Barbell Logic: "Never throw the bar or drop the bar off your back") and pushing it off
+backwards (REP Fitness); the set-up line describes the first. Unanswered for want of a source: a reason
+the toes turn out; how many steps back beyond NASM's two; whether to wear a belt for fives. Couldn't
+read: Rogue's rack guide (403); Cybex and TDS rack manuals (403); Starting Strength (403).
+
+## `deadlift`: Barbell Deadlift
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **NASM**, "Barbell Deadlift" (exercise library) and "The NASM Guide to Squats and Deadlifts"; **ACE**, "Deadlift" (#6) and P. McCall, "The ACE Do It Better Series: The Deadlift" (Dec 2024). Certifying bodies.
+- **University of Sussex Sport**, "Barbell Deadlift" sheet; **University of Nebraska Medical Center**, deadlift transcript. University and medical centre.
+- **HSS**, "Lower Back Pain After Deadlifts?" (28 Sep 2022); **Hinge Health**, "Lower Back Pain After Deadlifts" (18 Jul 2025); **Progressive Rehab & Strength**, "Anterior Knee Pain With Deadlifting". Hospital and physio.
+- **Stronger by Science**, "Everything You Think is Wrong With Your Deadlift Technique Is Probably Right" (2014). Evidence-oriented coaching (used only for the hip-height caveat).
+- **Kapicioglu et al. 2021** [34250167], **Choe et al. 2021** [30335723], **Escamilla et al. 2000** [10912892], **Edington et al. 2018** [30200300] (full text), **Hales et al. 2009** [19910816], **Shoji et al. 2025** [41195113], **Cherni et al. 2026** [42043083], **Bengtsson et al. 2018** [30057777] (full text), **Blazek et al. 2019** [31938009].
+
+| Line | Source |
+|---|---|
+| Set-up: stand with the bar over the middle of the feet, shins close to it | NASM ("the barbell positioned over your midfoot"); Sussex; UNMC; ACE #6 ("the shins almost touching the bar"); the demo ("toes under the bar … really nice and close towards her shins"). |
+| Set-up: feet about hip-width apart, toes turned slightly out | NASM ("hip-width apart"; "toes pointing slightly outward"); ACE 2024 ("hip- to shoulder-width"); the demo ("just wider than hip-width … toes are angled away ever so slightly"). |
+| Set-up: push the hips back and bend the knees to reach the bar | ACE 2024 ("sink back into your glutes"); Sussex. |
+| Set-up: grip just outside the legs, both palms facing you: an underhand grip risks tearing a biceps | Sussex ("just outside the legs"); UNMC; NASM (double overhand or mixed); Kapicioglu 2021 (24 deadlift biceps ruptures: "all ruptures occurred in a supinated extremity … holding the bar with both forearms in pronation may prevent or decrease the risk"). ACE teaches the mixed grip as its default; outweighed on safety. |
+| Set-up: hips a little higher than the knees, shoulders over the bar | NASM guide ("hips slightly higher than your knees, with your shoulders directly over or slightly in front of the bar"); Sussex ("shoulders directly above the bar, hips higher than knees"); UNMC; NASM (mistake: "shoulders behind the bar, which makes the lift mechanically difficult"). The demo differs, see below. |
+| Set-up: lift the chest and pull the shoulders down to take the slack out: that keeps the lower back steady | NASM ("pull the slack out of the bar before initiating the lift"); ACE 2024 ("think about pulling back and down to engage the lats. This will help keep your lower back stable"); the demo ("pull her shoulders back"). |
+| Movement: breathe in, brace, and push the floor away | NASM guide ("take a deep diaphragmatic breath … brace your core"); HSS ("Inhale to prepare to lift"; "pressing the ground away from you"). |
+| Movement: hips and shoulders rise together | ACE 2024 ("Your shoulders should rise at the same time as your hips"); UNMC; the demo ("her shoulders and her bum leave the ground at the same time"). |
+| Movement: breathe out as you stand tall and squeeze the glutes | HSS ("Exhale and squeeze your glutes"); NASM guide; the demo ("drive the hips forward, squeeze the bum"). |
+| Movement: lower it by pushing the hips back first, then bending the knees | Sussex ("First push the hips back and then bend at the knees"); UNMC ("send the hips back first then down"); NASM. |
+| Movement: pause at the bottom and brace again before the next rep | ACE 2024 ("At the bottom, pause, reset your hips and repeat"); the demo ("pause, engage the core, shoulders back, and then drive up"). |
+| Feel: the glutes and the backs of the thighs; the grip: the forearms hold the bar | ACE #6 ("the glutes and the back of the thighs should feel the work, NOT the back"); ACE 2024 ("The forearm flexors help maintain grip on the bar"). |
+| Watch: hips shooting up before the chest → chest and hips together | Sussex (look out for "knee and hip extension not at the same time"); ACE 2024 ("don't lead with your rear end"). |
+| Watch: jerking the bar off the floor → take the slack out first | NASM ("Jerky movements or excessive momentum, which reduces force production and safety"; "pull the slack out of the bar"). |
+| Watch: leaning back at the top → stand tall, ribs over hips | HSS ("Make sure your ribs stay stacked over your hips and you don't arch your back"); NASM guide ("Avoid rounding or arching your back excessively"). |
+
+The Focus ("Back flat; bar stays close to your legs") is supported: ACE #6 ("Keeping the back flat"),
+NASM, Sussex, UNMC, ACE 2024 ("To reduce the load on the spine, the weight … must be kept as close as
+possible to the body"), the demo. The safety line ("If your lower back rounds or hurts, stop and lighten
+the weight.") is supported: HSS ("Lower the weights"), NASM (excessive weight "that compromises spinal
+position"), Stronger by Science. **Demo mismatch, reported:** the demo drops the hips low, close to a
+squat ("get her bum nice and low … really drop her bum down"), against NASM, Sussex and UNMC; no trim
+removes it (it is the set-up). Stronger by Science notes that the hips rise to their own height before
+the bar leaves the floor, so the lift itself may look right; the set-up doesn't. **Flagged tag:**
+`easyOn: ["knees"]`: no source says the deadlift is easy on the knees. Choe 2021 found a smaller knee
+extensor moment than the back squat (1.18 vs 2.14 Nm/kg) and Progressive Rehab says "we tend to see less
+knee pain with deadlifts than the squat", but Escamilla 2000 shows knee extensor and flexor moments,
+NASM's guide sends people with knee issues to partial or box squats instead, Bengtsson 2018 lists knee
+meniscus injuries in deadlifters, and a low-hip start like the demo's bends the knee more (Edington
+2018). The evidence supports "easier on the knees than a squat", not "easy on the knees" (the same test
+that removed the tag from `sumodl`). **Breathing:** as for `bbsquat` (NASM holds then exhales; HSS and
+Hinge breathe out on the way up; the text says breathe in and brace, breathe out standing). **Dose:** ACE
+2024 wants 8 to 12 controlled reps with an easy weight before heavier lifts: a progression note on 3×5,
+not a contradiction. Unanswered for want of a source: how high to raise the bar on blocks; a hook-grip
+how-to; that the deadlift is safe with knee pain. Couldn't read: Starting Strength (403); IWF equipment
+rules (403); Escamilla 2000, Choe 2021 and Kapicioglu 2021 beyond their abstracts.
+
+## `benchpress`: Barbell Bench Press
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **NASM**, "Barbell Bench Press" (exercise library) and H. Cherry, "Bench Press Elbow Pain" (updated 28 Jul 2026); **ACE**, "Chest Press" (#5, barbell). Certifying bodies.
+- **Cleveland Clinic**, "Bench press form" (22 Nov 2024); **The Prehab Guys**, "Bench press without shoulder pain" (updated 12 May 2026). Hospital and physio.
+- **Faigenbaum & Westcott**, *Youth Strength Training* (Human Kinetics), bench press excerpt. Textbook.
+- **University of Sussex Sport**, "Barbell Bench Press Variations" (2012); **Western University**, "Barbell Bench Press" (2019); **Winston-Salem State University**, fitness area rules. University sport.
+- **Experience Life** (Life Time), "How to Set Up a Barbell Bench Press" (7 Feb 2025); **REP Fitness**, "How to Fail Heavy Lifts" (2026) and "Safeties Comparison Guide"; **Barbell Logic**; **StrongLifts**, "How to Bench Press with Proper Form" (2024). Gym, rack maker and coaching sites, used for the rack only.
+- **Noteboom et al. 2024** [38974522] (full text); **Bandou et al. 2022**, *Forensic Sciences* 2(1):1–6 (full text); **Kabaso et al. 2026** [41960939] (full text); **Jumbelic 2007** [17456099], **Motlagh & Lipps 2024** [39808810], **Kolber et al. 2010** [20508476] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: set the hooks just below your reach lying down: so you can unrack without sitting up | Experience Life ("just shy of an arm's length above the bench"; "If they're too high, you'll have to raise your upper body off the bench to unrack the bar"); StrongLifts. |
+| Set-up: set the safety arms just below the chest: if you get stuck, you can set the bar down on them | REP Fitness ("just an inch or two below your chest at the bottom"; "Your chest drops below the pins, transferring the bar's weight to the rack"); Barbell Logic ("high enough so that the pins—not your chest—take the weight"); WSSU; Bandou 2022 (a death where "The bench press safety bars were set at bench height"). |
+| Set-up: lie with the eyes under the bar, feet flat on the floor | The Prehab Guys (eyes "just underneath the barbell"); StrongLifts; Cleveland Clinic ("place your feet flat on the floor"); Sussex. |
+| Set-up: grip a little wider than the shoulders, thumbs wrapped round: that braces the wrists | NASM and ACE ("slightly wider than shoulder-width"); Cleveland Clinic ("wrap your thumb over your fingers allowing you to brace your wrists"); Faigenbaum & Westcott. The Prehab Guys cap it at 1.5 times shoulder width. |
+| Set-up: straighten the arms to lift the bar off, and bring it over the shoulders | StrongLifts ("unrack the bar by straightening your arms … Move the bar over your shoulders with your elbows locked"); Western ("hold it straight over you with your arms locked"); Faigenbaum & Westcott. |
+| Movement: breathe in and lower the bar slowly to the middle of the chest | Western ("breathe in and begin coming down slowly"; "until the bar touches your middle chest"); Sussex; Faigenbaum & Westcott. |
+| Movement: breathe out and press it back up over the shoulders | Western ("push the bar back to the starting position as you breathe out"; "Weight over the shoulders"); NASM blog ("press back toward the shoulders, not straight up over the face"). |
+| Rep: after the last rep, move the bar back to touch the uprights, then lower it onto the hooks | StrongLifts ("Aim for the vertical parts of your Power Rack"), the only source; Faigenbaum & Westcott (a spotter returns it). |
+| Feel: across the chest and the backs of the arms | NASM (pectoralis major primary, triceps assisting); Cleveland Clinic ("feel a stretch in the pecs"). |
+| Watch: elbows flaring straight out → angle them in | NASM blog ("elbows flared to 90 degrees (loading both shoulder and elbow)"; tuck "45 to 70 degrees"); Faigenbaum & Westcott (45 to 60 degrees); The Prehab Guys. ACE lets them "bend out to the side"; outnumbered. |
+| Watch: bouncing the bar off the chest → lower it under control | Faigenbaum & Westcott ("Do not bounce the barbell off the chest"); NASM ("Lowering the bar too quickly … increases injury risk"). |
+| Watch: hips lifting off the bench → keep them down, press through the feet | Faigenbaum & Westcott ("do not lift your buttocks off the bench"); ACE ("Press the feet into the ground and the hips into the bench"). |
+
+The Focus ("Shoulder blades squeezed together, feet planted") is supported: Cleveland Clinic, The Prehab
+Guys, NASM, Experience Life, Sussex; Noteboom 2024 gives the reason (retracted shoulder blades lowered
+rotator cuff activity). The safety line ("Use a spotter or safety arms. If your shoulder hurts at the
+bottom, lower the weight.") keeps its first sentence, strongly supported (Bandou 2022, Kabaso 2026,
+Jumbelic 2007: barbell deaths alone without safety bars). Its second sentence is **flagged: partly
+supported**: Motlagh 2024 links fatigue to shoulder injury, but the physio sources' first fixes are a
+narrower grip (no wider than 1.5 times shoulder width; Noteboom: narrower grips lowered shoulder loads)
+or a shorter range (The Prehab Guys: stop "4-6 cm above the chest"). A line like "bring your hands in or
+stop a little above your chest" would have more behind it. **Flagged level:** NASM and ACE rate the
+barbell bench press "Beginner"; "intermediate" may stand for the rack set-up, which no source rates.
+**Possible tag:** elbows (Western, The Prehab Guys, NASM's elbow-pain article); not changed. **Collars:**
+sources disagree (WSSU: always; REP Fitness, Barbell Logic, StrongLifts: leave them off when benching
+alone without safeties, so the plates can be tipped off); none says what to do with safeties set, so the
+text says nothing. **Demo:** music only; the start stays at 5 s (title card before). Unanswered for want of
+a source: reracking from a certifying body or physio; a measured safest elbow angle (Noteboom: 45° raised
+one shoulder force); rest between sets. Couldn't read: Green & Comfort 2007 (403, not in PubMed); Rogue's
+rack guide (403); Starting Strength (refused); the US Army fact sheet (certificate error).
+
+## `ohp`: Barbell Overhead Press
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **ACE**, "Standing Shoulder Press" (#71, barbell); **NFPT**, "How to Perform Overhead Barbell Press" (9 Aug 2025). Certifying bodies.
+- **University of Sussex Sport**, "Standing Barbell Press" sheet (2012). University sport.
+- **Eleiko**, "Overhead Press - Standing, Barbell"; **Flagg**, *Foundational Strength* (Human Kinetics), excerpt. Equipment maker and textbook.
+- **Experience Life**, "How to Set Up a Barbell Overhead Press" and "Break It Down: The Overhead Press" (1 May 2018); **REP Fitness**, "How to Fail Heavy Lifts". Practice advice.
+- **Saeterbakken & Fimland 2013** [23096062], **Gundersen et al. 2026** [41335596], **Coratella et al. 2022** [35936912], **Kolber et al. 2010** [20508476].
+
+| Line | Source |
+|---|---|
+| Set-up: set the hooks so the bar sits at upper-chest height | Sussex ("resting on a squat rack at chest height"); ACE, NFPT and Experience Life ("at about shoulder-height"). |
+| Set-up: grip just outside the shoulders, palms facing forward | The demo ("just outside shoulder width with an overhand grip"); Eleiko ("slightly outside shoulder-width"); NFPT. |
+| Set-up: bend the knees a little, bring the bar to the upper chest, then stand and step back | Sussex ("Step into the bar, take a pronated grip, slight bend at the knees, barbell across collar bone, extend to stand and take step back"); NFPT ("Unrack and bring the barbell to the upper chest"); the demo. |
+| Set-up: feet about shoulder-width apart | The demo; Sussex ("Position feet shoulder width apart"); Experience Life (between hip and shoulder width). |
+| Set-up: brace the stomach and pull the ribs down: that protects the lower back | Experience Life 2018 ("Draw your abs in and pull your ribs down to stabilize the shoulders and protect the lower back"); NFPT ("A strong core will fire up and prevent hyperextension"); the demo ("core and glutes braced"). |
+| Movement: breathe in with the bar resting on the upper chest | NFPT ("Take a deep breath in"); the demo ("pause briefly on the chest before pressing"). |
+| Movement: breathe out and press it straight up, moving the head back out of its way | NFPT ("exhale while driving the bar in a straight line upwards"; "chin slightly tucked while the bar clears the face"); Flagg ("move the body around the bar"); the demo ("bringing your head through as it passes"). |
+| Movement: finish with the arms straight and the biceps by the ears | The demo ("biceps in line with your ears"); Eleiko ("align the bicep with the ear"). |
+| Movement: breathe in and lower it slowly to the upper chest | NFPT ("Inhale while bringing the bar back to the chest"); ACE ("Slowly return the weight to the shoulders"); the demo. |
+| Movement: keep the knees still: using the legs turns it into a different lift | NFPT ("Don't bend or bounce the knees. A push-press is a power move that involves a lower body drive force"); the demo ("Using your legs is going to turn it into a different movement like the push press"). |
+| Feel: the fronts and sides of the shoulders, and the backs of the arms | Sussex (anterior deltoid, triceps; lateral deltoid secondary); NFPT ("especially the middle deltoid"); the demo. |
+| Watch: the bar drifting forward → straight up, head through | The demo ("don't let the bar drift forward"); Flagg; Experience Life. |
+| Watch: elbows pointing at the floor at the start → a little in front of the bar | Experience Life ("Gripping the barbell with the elbows pointing to the floor causes the weight to drift forward"; "allow the elbows to drift in front of the bar"). |
+
+The Focus ("Squeeze your glutes; don't lean back") is supported: the demo, NFPT ("engage the quads and
+glutes"), Experience Life ("Brace your core and glutes"), REP Fitness (leaning way back "torches your
+lower back"), Sussex ("arching the back"). The safety line ("If your lower back arches or your shoulder
+pinches, use a lighter weight.") is **flagged, half supported**: the lower-back half by REP Fitness and
+Sussex; for the shoulder no source says either way (NFPT and Gundersen 2026 point at grip width rather
+than weight). **Flagged level:** ACE rates the standing barbell press "Advanced". **Rack safety:** no
+source gives a safety-arm height for the standing press; REP Fitness says a stalled press comes back down
+to the shoulders by itself, so the text has no safety-arm line. `type: "pushup"` is the "push (overhead)"
+pattern in `TYPES`, as `seatedohp` uses it: correct. **Trim:** the start moves from 7 s to 0 s, so the demo
+shows the grip and the unrack; the end from 42 s to 42.5 s. Unanswered for want of a source: a safety-arm
+height; spotting the press; why pause on the chest; lumbar load standing vs seated. Couldn't read: NASM's
+overhead press page (404); Rogue's rack guide (403); Starting Strength and NSCA (refused).
+
+## `bbrow`: Barbell Bent-Over Row
+
+Read 2026-11-30 (session C, sixth batch).
+
+Sources:
+- **ACE**, "Bent-Over Row" (#12, barbell). Certifying body.
+- **University of Sussex Sport**, "Bent Over Barbell Row" sheet (2012). University sport.
+- **WebMD**, "How to Do a Barbell Row" (medically reviewed, 22 Apr 2026); **The Prehab Guys**, "Bent Over Row - Barbell". Medically reviewed and physio.
+- **PureGym**, "Barbell Bent Over Row"; **BarBend** (J. Boly CSCS, 15 May 2024); **Catalyst Athletics**, "Bent Row". Gym and coaching.
+- **Fenwick et al. 2009** [19197209], **Di Fonza et al. 2026** [42647355] (full text), **Saeterbakken et al. 2015** [26134664].
+
+| Line | Source |
+|---|---|
+| Set-up: lift the bar off the rack, or from the floor as you would a deadlift | ACE ("Lift the bar from the rack"); Sussex ("Deadlift a barbell off the floor"); PureGym (floor or "a squat rack using the safety arms"). |
+| Set-up: feet hip-width apart, hands just wider than the hips, palms facing you | The demo ("hands just wider than hip width … feet hip width apart"); PureGym ("hip width stance"); BarBend ("a double-overhand grip just outside your thighs"); ACE ("palms down"). |
+| Set-up: bend the knees a little and hinge forward from the hips | ACE ("slight bend in the knees"); Sussex; the demo ("bend her knees hinge forward at the hips driving her bum back"). |
+| Set-up: look at the floor just ahead of the feet: that keeps the head in line with the back | WebMD ("Focus your eyes just ahead of your feet to keep your head and neck lined up with your torso"); the demo ("looking diagonally ahead to the floor in front of her"). |
+| Set-up: breathe in and brace the stomach | PureGym ("Taking a deep breath in, brace your core"); WebMD; Sussex ("The core has to be engaged throughout as there is no support"). |
+| Movement: breathe out and pull, elbows going back toward the hips | WebMD ("Keep your elbows aimed toward your back instead of up and out"); PureGym ("pulling them back towards your hips"); The Prehab Guys; breathing: General principles. Sussex leads the elbows out to the side in one line and lists that as a fault in another. |
+| Movement: breathe in and lower the bar slowly until the arms are straight | ACE ("slowly lower the bar … until the elbows are completely straight"); Catalyst; the demo ("to a nice straight arm"). |
+| Feel: around and between the shoulder blades, and the biceps | The Prehab Guys ("the muscles around and in between your shoulder blades … and even your biceps"). |
+| Watch: standing up more as you pull → hold the lean, lighter weight | Sussex ("if the 45 degree angle is lost then the back moving is helping to lift the weight … (you are cheating basically)"); BarBend; The Prehab Guys ("Do not lose hip hinge position"). |
+| Watch: throwing the weight up → a weight you can move smoothly | PureGym ("having to throw the weight up" means too heavy; move it "in a smooth, controlled manner"). |
+
+The Focus ("Flat back; pull to your lower ribs") is supported for the flat back (ACE, WebMD, BarBend,
+PureGym, the demo); "lower ribs" is the demo's ("the bottom of her rib cage just above the belly button")
+and Sussex's ("the bottom of the chest"), while ACE, PureGym, Catalyst and BarBend say the belly button;
+the demo's own words sit between, so the Focus is kept. The safety line ("If your lower back aches, don't
+lean as far forward.") is **flagged, partly supported**: Fenwick 2009 (this row gave "the largest lumbar
+spine load") and BarBend (a 45° lean reduces lower-back stress) support it, but Sussex and BarBend call
+rising out of the lean cheating, and WebMD advises against the barbell row with a history of back pain.
+The chest-supported row (its `easier`) has more behind it (Fenwick; García-Jaén via Di Fonza 2026,
+preliminary). **Flagged level:** ACE rates the bent-over row "Advanced". **Trim:** the demo now plays
+0.5–35.5 s, the set-up as well as the reps (it was 10–24.5 s). Unanswered for want of a source: the best
+torso angle (sources give 45°, 60° and near horizontal, none from a study); what rounding costs in a row;
+shrugging; overhand vs underhand from a study. Couldn't read: NASM's row page (404); NSCA (refused).
