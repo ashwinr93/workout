@@ -33,6 +33,11 @@
   "stamp": "84e076dc",
   "compared": "2026-11-30"
  },
+ "cablerow/f_r95UajQcg": {
+  "stamp": "acf32592",
+  "compared": "2026-11-30",
+  "note": "session C batch 6: frames compared with the new text"
+ },
  "calfraise/ADIDoYt_ko4": {
   "stamp": "dd57d3f6",
   "compared": "2026-11-30",
@@ -52,6 +57,11 @@
   "stamp": "8b8c6e86",
   "compared": "2026-11-30",
   "note": "session C: set-up, path, rep and kit match the frames and captions"
+ },
+ "chestpress/sqNwDkUU_Ps": {
+  "stamp": "59b54fff",
+  "compared": "2026-11-30",
+  "note": "session C batch 6: frames compared with the new text"
  },
  "couch/Fg-lwNBzVV8": {
   "stamp": "feb89ce7",
@@ -152,6 +162,26 @@
  "inclinepushup/E--Ls5QtFqI": {
   "stamp": "84b7b292",
   "compared": "2026-11-30"
+ },
+ "latpulldown/oMJmAHRZXBk": {
+  "stamp": "db860fd2",
+  "compared": "2026-11-30",
+  "note": "session C batch 6: frames compared with the new text"
+ },
+ "legcurl/TAbolZJ6Lg4": {
+  "stamp": "140e433f",
+  "compared": "2026-11-30",
+  "note": "session C batch 6: frames compared with the new text"
+ },
+ "legext/EAR4tit2Dac": {
+  "stamp": "ed0a8c1a",
+  "compared": "2026-11-30",
+  "note": "session C batch 6: frames compared with the new text"
+ },
+ "legpress/p5dCqF7wWUw": {
+  "stamp": "4bb71982",
+  "compared": "2026-11-30",
+  "note": "session C batch 6: frames compared with the new text"
  },
  "lowjacks/0N6_Pqk5DPI": {
   "stamp": "27b5d773",

@@ -1447,15 +1447,30 @@ const EX = {
     muscles: { main: ["quads", "glutes"], help: ["hams", "adductors", "calves"] },
     type: "squat", level: "beginner", easyOn: ["lowerback"], loads: ["knees"],
     key: "Lower back stays on the pad",
-    cues: [
-      "Sit with your back flat against the pad",
-      "Place your feet hip-width apart in the middle of the platform",
-      "Lower the platform until your knees bend to about a right angle",
-      "Press through your heels to push it back, without locking your knees"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Move the seat so your knees bend to about a right angle", "a deeper start can lift your hips off the pad"],
+      ["Put the pin fully in at a light weight", "a half-in pin can let the weights drop"],
+      "Feet flat in the middle of the platform, a little wider than your hips",
+      ["Press your back and head into the pad and hold the handles", "that keeps your upper body still"],
+    ],
+    move: [
+      "Breathe out and push through your heels",
+      ["Stop with your knees slightly bent", "locking them stresses the joint"],
+      "Breathe in and bend your knees to bring the platform back",
+      ["Stop just before the weights touch", "that keeps the work on your muscles"],
+    ],
+    feel: [
+      "The front of your thighs and your glutes",
+    ],
+    watch: [
+      ["Heels lifting off the platform", "place your feet a little higher and keep them flat"],
+      ["Knees falling inward", "point them the same way as your toes"],
+      ["Holding your breath as you push", "breathe out on every push"],
     ],
     stop: "If your knees or lower back hurt, don't lower the platform as far.",
     videos: [
-      { id: "p5dCqF7wWUw", start: 26, end: 57, voice: true }
+      { id: "p5dCqF7wWUw", start: 11, end: 57, voice: true }
     ]
   },
   latpulldown: {
@@ -1464,15 +1479,28 @@ const EX = {
     muscles: { main: ["lats"], help: ["biceps", "upperback", "reardelts"] },
     type: "pullup", level: "beginner", easyOn: [], loads: [], easier: ["bandpulldown"],
     key: "Pull to your chest, never behind your neck",
-    cues: [
-      "Sit with your thighs under the pads and grip the handles a little wider than your shoulders",
-      "Lean back slightly and pull down to your upper chest",
-      "Squeeze your shoulder blades down and together",
-      "Let the handles rise slowly until your arms are straight"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Set the thigh pads snug on top of your thighs",
+      ["Grip the handles so your forearms are upright at the bottom", "that gives you a full range"],
+      "Sit down, feet flat, arms straight",
+    ],
+    move: [
+      "Lean back slightly and breathe out as you drive your elbows down to your sides",
+      ["Stop when your elbows start going back", "going further strains your shoulders"],
+      "Hold for a count at the bottom",
+      "Breathe in and let your arms rise slowly until they're straight",
+    ],
+    feel: [
+      ["Down the sides of your back", "those muscles do most of the work"],
+    ],
+    watch: [
+      ["Swinging your body to pull", "use a lighter weight and keep your body still"],
+      ["Shrugging your shoulders up", "keep them away from your ears"],
     ],
     stop: "If your shoulders pinch, use a narrower grip and don't reach as high.",
     videos: [
-      { id: "oMJmAHRZXBk", start: 34, end: 71, voice: true }
+      { id: "oMJmAHRZXBk", start: 15, end: 70, voice: true }
     ]
   },
   cablerow: {
@@ -1481,11 +1509,25 @@ const EX = {
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts"] },
     type: "pull", level: "beginner", easyOn: [], loads: [], easier: ["bandrow"],
     key: "Sit tall; move your arms, not your back",
-    cues: [
-      "Sit tall with your feet on the platform and knees slightly bent",
-      "Pull the handle to your stomach, elbows close to your sides",
-      "Squeeze your shoulder blades together",
-      "Reach forward slowly to straighten your arms"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Feet on the footplates, knees slightly bent", "locked knees strain the joints"],
+      "Set a light weight",
+      "Lean forward from your hips to take the handle, then sit back up",
+      "Chest up, shoulders down and back",
+    ],
+    move: [
+      "Breathe out and pull the handle to your upper stomach, just below your chest",
+      "Keep your elbows close to your sides",
+      "Squeeze your shoulder blades together and pause",
+      "Breathe in and straighten your arms slowly",
+    ],
+    feel: [
+      "Between your shoulder blades and down the sides of your back",
+    ],
+    watch: [
+      ["Shrugging your shoulders up", "keep them down, away from your ears"],
+      ["Rounding your back", "lift your chest"],
     ],
     stop: "If your lower back aches, bend your knees more and stay upright.",
     videos: [
@@ -1498,15 +1540,29 @@ const EX = {
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "beginner", easyOn: [], loads: [], harder: ["benchpress"],
     key: "Shoulders back; don't lock your elbows",
-    cues: [
-      "Set the seat so the handles are in line with your chest",
-      "Grip the handles and press them out until your arms are almost straight",
-      "Keep your shoulder blades back against the seat",
-      "Bring the handles back slowly"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Set the seat so the handles line up with the middle of your chest",
+      ["Put the pin fully in at a light weight", "a half-in pin can let the weights drop"],
+      ["Feet flat on the floor", "that steadies your body"],
+      "Sit back against the pad and grip the middle of the handles",
+    ],
+    move: [
+      "Breathe out and press the handles away from you",
+      ["Think of bringing your elbows toward each other", "that keeps the work in your chest"],
+      "Breathe in and bring the handles back slowly, in line with your chest",
+      "Stop just before the weights touch",
+    ],
+    feel: [
+      "Across your chest and the backs of your arms",
+    ],
+    watch: [
+      ["Shrugging as you press", "keep your shoulders down, away from your ears"],
+      ["Arching your back off the pad", "keep your back flat against it"],
     ],
     stop: "If the front of your shoulder hurts, don't let the handles come as far back.",
     videos: [
-      { id: "sqNwDkUU_Ps", start: 26, end: 56, voice: true }
+      { id: "sqNwDkUU_Ps", start: 10, end: 55, voice: true }
     ]
   },
   bbsquat: {
@@ -1731,15 +1787,29 @@ const EX = {
     muscles: { main: ["hams"], help: ["calves"] },
     type: "legs", level: "beginner", easyOn: [], loads: [],
     key: "Slow on the way back up",
-    cues: [
-      "Adjust the machine so your knees line up with its pivot and the pad rests just above your ankles",
-      "Lower the thigh pad so your legs are held firmly",
-      "Curl your heels down and back under the seat",
-      "Let your legs rise back up slowly"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Move the seat so your knees line up with the machine's pivot",
+      "Set the leg pad so it sits just above your ankles",
+      ["Lower the thigh pad until it's snug", "that stops your thighs lifting as you curl"],
+      ["Put the pin fully in at a light weight", "a half-in pin can let the weights drop"],
+    ],
+    move: [
+      "Hold the handles and breathe out as you curl your heels down and back under the seat",
+      "Pause there for a moment",
+      ["Breathe in and let your legs rise until almost straight", "so your knees don't overstraighten"],
+      ["Keep your feet relaxed", "pulling your toes up brings your calves in"],
+    ],
+    feel: [
+      ["The backs of your thighs", "sitting stretches them, which grows them more than lying down"],
+    ],
+    watch: [
+      ["Your hips or back moving as you curl", "make the thigh pad snug and use less weight"],
+      ["Legs turning out", "keep your knees and feet pointing forward"],
     ],
     stop: "If the back of your knee hurts, use a lighter weight and a smaller range.",
     videos: [
-      { id: "TAbolZJ6Lg4", start: 17, end: 54 }
+      { id: "TAbolZJ6Lg4", start: 8.5, end: 54, voice: true }
     ]
   },
   legext: {
@@ -1748,15 +1818,29 @@ const EX = {
     muscles: { main: ["quads"], help: [] },
     type: "legs", level: "beginner", easyOn: [], loads: ["knees"],
     key: "Lift and lower slowly, no swinging",
-    cues: [
-      "Adjust the seat so your knees line up with the machine's pivot",
-      "Set the pad on the front of your lower shins",
-      "Straighten your legs to lift the pad, squeezing your thighs",
-      "Lower slowly back down"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Move the back pad so your knees line up with the machine's pivot",
+      "Set the shin pad just above your ankles",
+      ["Hold the handles at your sides", "they keep you firmly in the seat"],
+      ["Point your knees straight up", "that's kinder to the knee and works your thighs better"],
+    ],
+    move: [
+      "Breathe out and straighten your legs to lift the pad",
+      "Squeeze your thighs for a moment at the top",
+      "Breathe in and lower the pad",
+      "Stop just before the weights touch",
+    ],
+    feel: [
+      ["The front of your thighs", "those muscles straighten your knee"],
+    ],
+    watch: [
+      ["Legs turning out", "keep your knees pointing up"],
+      ["Struggling to straighten your legs", "drop the weight"],
     ],
     stop: "If your kneecaps hurt, use a lighter weight and stop short of straightening your legs fully.",
     videos: [
-      { id: "EAR4tit2Dac", start: 10, end: 33 }
+      { id: "EAR4tit2Dac", start: 4, end: 33 }
     ]
   }
 };
