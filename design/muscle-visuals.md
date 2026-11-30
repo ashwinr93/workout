@@ -1162,6 +1162,12 @@ No page errors in any of the six. The Mac was busy with other work: its load ave
 
 **Files:** `teach.mjs` (`REP_CAMS`, one entry in `TEACH`, `prepareTeach`'s `rep`, the path's band switched on), `figure.mjs` (`pathHalo` in `drawFigure`), `check.mjs` (the loop's camera check against the fixed view, the turn check, the rising camera's check), `index.html` (the Stage 5 intro).
 
+**A second look, by the session that checked it on staging (2026-11-30).** Checked: staging is at `2fddd2c` (Deploy Pages run 46403450591 succeeded); `node design/anatomy/check.mjs` passes here; my own stills from staging in Chromium at 402×226 (2.0, 3.5, 3.9, 4.6, 5.9, 7.0 and 14.0 s) and 450×280 (2.0 and 4.6 s), no page errors. Stills only.
+- **The path's lower end reads now.** The light band outlines the tick where it lands on the bench's far leg, at both sizes, and the band can't be seen on the plain ground.
+- **The turn into the raised view shows nothing cut off** at 3.5 and 3.9 s. It is a bigger tilt than before in the same one second; only watching it says whether that is too quick.
+- **The row's loop is settled as far as stills can say:** set-up with its contacts, two counted reps from above with the lats and upper back in place, the close rep.
+- **A risk for the next exercise, not for this one.** The owner's pick shows the working muscles through the trunk's skin, and the build session kept the openings off the limbs because an arm with holes stops reading as an arm. The row's main muscles are on the trunk. The squat's are in the thighs and hips, so the same treatment is untested there and may need another answer. Taking the squat through the same loop is the cheapest way to find out before more exercises are built on it.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
