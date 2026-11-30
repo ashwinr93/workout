@@ -622,6 +622,12 @@ No page errors in any of the six.
   - No surface for the short head of the biceps femoris or the brachialis (no path in the models).
   - One body, a man's; the left side is the right mirrored.
 
+**A second look, by the session that checked it on staging (2026-11-30; Chromium, both exercises, start and end of the lift, 450×280 and the row at 402×226).** The source question is answered: the surfaces are clean (no lumps or holes seen), they fit, and the lat beside its path-built shape shows the gain plainly. The picture is not at the owner's bar yet, and the reasons are in the drawing, not the source:
+- **The surfaces are filled flat.** One green with little shading and no fibre lines or pale tendon, so a large sheet such as the lat reads as a green patch, not as muscle. Stage 1's plate register had fibre lines and tendon areas; the real surfaces have neither yet.
+- **Where the person is whole, the muscles are too small to show their fidelity** (the squat's thigh is about 40 px tall at 450×280). Where the muscles are large (C's close-up), the body's outline crosses the picture as loose lines (the row's arm and hand read as scribble) and the figure beside it is too small to copy. One still camera cannot do both in this panel; a camera that shows the whole person and then moves in has not been tried.
+- **For a spindle muscle the gain is small:** the vastus lateralis looks much like its path-built shape.
+- The body is still the mannequin, and the gluteus maximus bunches at the bottom of the squat, as the build's own notes say.
+
 **Bones: worth using for the bones in question.** BodyParts3D's bones fit this skeleton within 0.32–0.93 cm rms and are far finer than OpenSim's (the hip bone is no longer 242 triangles). The existing attachment checks (stage 1, on OpenSim's bones) still pass, and the surfaces' attachments ride BodyParts3D's bones within the bounds above. The one large mismatch is the collarbone (scaled 0.779 along). Replacing the whole skeleton was not tried.
 
 **Not checked:** a real phone or AirPlay; a newcomer's eyes; Firefox's and WebKit's pictures (only their frame times and errors); the portrait squat screenshots; the left side of the squat by eye (checked by numbers only).
