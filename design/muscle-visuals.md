@@ -21,10 +21,11 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | Muscles on the whole body (stage 3) | Shows where to feel it | A soft green glow on the skin, not a muscle shape; no bones in the "Body with muscles" look |
 | **Real muscle surfaces (stage 4 trial)** | BodyParts3D's measured surfaces and bones, moved by the model paths, volume and attachments checked; real shapes close up (the lat a whole sheet); A (see-through body, nothing else) puts the eye on them; A and B still teach the movement | The body is still the stage 3 mannequin; middle trapezius and rhomboids 16–40% small, rhomboid minor folds; C's small figure too small to teach |
 | **Stage 4, second round** (drawn as muscle, camera moves in) | Shaded surfaces with fibre lines and tinted tendons; the lat reads as a sheet; one camera shows the whole rep, then the working muscles and their bones (three versions, and the light ground); glute fold fixed; 267 KB gzipped | Fibre lines mostly fade at 402×226; the lat's tendon is hidden at the end of the pull; the row's arm muscles show only while the arm hangs; the squat's close framing gains only 2.5×; the orange weight competes close in |
+| **Stage 4, third round** (the close rep framed on the main muscles) | Close in, the main muscles fill the panel (58–71% covered with the still framing, against round two's 6–9%); the squat turned so the quadriceps and hamstrings separate; the main muscles named with the map's names; the weight greyed | The squat's glutes are seen from the side, a narrow band; upright thighs can't fill a wide panel; page ready about 4 s |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
-**The next decision: is BodyParts3D real enough?** Surveyed on 2026-11-30 (the section "Where real muscle surfaces come from" has every candidate and what was not examined); the owner said yes to trying BodyParts3D release 3.0 on the two exercises, and that trial is built and on staging (stage 4), now with a second round on how it is drawn (shading, fibre lines, tendons, a camera that moves in). Waiting for the owner's look: which version of the move (Glide, Cut, two reps whole) and which ground, and whether the muscles are real enough to carry on with the other exercises.
+**The next decision: is BodyParts3D real enough?** Surveyed on 2026-11-30 (the section "Where real muscle surfaces come from" has every candidate and what was not examined); the owner said yes to trying BodyParts3D release 3.0 on the two exercises, and that trial is built and on staging (stage 4), now with a second round on how it is drawn (shading, fibre lines, tendons, a camera that moves in) and a third on the close rep's framing (fill the panel, a view that separates the muscles, the main muscles named, a quiet weight). Waiting for the owner's look: which framing (still or following), which version of the move (Glide, Cut, two reps whole) and which ground, and whether the muscles are real enough to carry on with the other exercises.
 
 **Open with the owner:**
 - Stage 1's framing: A (working region) or B (prime movers). Not chosen.
@@ -698,6 +699,66 @@ Each moment is posed once and then kept (37 moments a rep), so these are mostly 
 - **No muscle is named in the panel.** The legend says "main" and "helping"; the picture never says "latissimus dorsi". For test 3 a newcomer learns that something green works, not what it is called. One name on the close-up (the main muscle only, the map's real names) would fix it.
 - **The weight is still the loudest thing close in** (the build session's own point); dimming it once the camera is in would hand the eye back to the muscle.
 - So a third round, if the owner wants one, is about the close-up's framing: fill the panel, choose the view per exercise so the main muscles separate, name the main muscle, quiet the weight. The surfaces and the drawing need no more work before other exercises.
+
+### Stage 4, third round: the close rep framed on the main muscles (2026-11-30)
+
+Same two exercises, same surfaces and the same drawing; only the close rep changes. All panels use the Glide. On the page it is the first thing in the stage 4 section ("Third round"); round two's section stays below it as it was.
+
+**What changed** (in `real.mjs` unless named):
+- **The close rep is framed on the main muscles only** (the exercise's `muscles.main` groups, both sides), not on every working muscle and the weight. Cropping is allowed: shins, the head and the weight leave the frame. Two framings:
+  - **Tight, still:** one frame for the whole close rep. It is centred on the rep's average extent and zoomed to do best at the rep's worst moment on (share of the panel the main muscles cover) × (share of them still inside it). So at the ends of the rep some of them reach past the edge: the squat's glutes leave the top of the frame as you stand.
+  - **Tight, following:** at every moment the frame fits that moment's extent of the main muscles, so the camera follows the thighs and zooms with them (closer at the bottom, where they lie level; further out at the top, where they stand upright in a wide panel).
+- **A view that separates the muscles.** The camera turns as it moves in. Squat: yaw −140°, pitch 15°, from the front and to the side, low. I tried −35, −55, −75, −90, −115, −135 and −155 by eye at 402×226 and measured the fill at each. At −55 (round two's guess, three-quarter front) the near thigh points at the camera at the bottom of the squat and is foreshortened to a stub. At −90 the two thighs come straight at the camera. From −135 to −155 both thighs lie at full length, the quadriceps on top, the striped hamstrings below and the glutes behind the hip. Row: round two's view from behind (yaw 60°, pitch 28°) needed no turn.
+- **The main muscles are named.** At most two labels, the muscle map's own names (`MUSCLES` in `library.js`, which the page now loads), so "Quads" and "Glutes", "Lats" and "Upper back". Each label sits at a side of the panel, level with its point at the middle of the rep. A thin leader runs to a dot on the muscle. The labels fade in over the last fifth of the move in and are gone with the camera out. The point is picked from a small depth buffer of every surface's triangles, at five moments of the rep: the point on the group's near-side surface that shows (inside the panel, nothing nearer over it) at the most moments, nearest the middle of what shows of it at mid-rep. A muscle that leaves the frame (the still framing) loses its label, fading over 12 px. Helping muscles are never named.
+- **The weight goes quiet close in** (`gl.mjs`): as the camera moves in, the weight loses 85% of its colour and moves 40% of the way to the ground's colour, so the green is the brightest thing. It stays in view when in frame.
+- **Light ground first:** the squat gets three panels (still on paper, following on paper, following on dark), and the row two (still on paper, still on dark). The row has no following panel because its back barely moves in the frame and the two came out the same.
+
+**Checks** (`check.mjs`; all pass, 327 ok in the file). Everything round two checked, plus, for both exercises, both sizes and both framings, with the camera in:
+- **The main muscles take most of the panel.** Their box (both sides), clipped to the panel above the caption, must reach across at least 70% of it at every moment of the rep and cover at least 30% of it on average. Measured:
+  - squat, still: at least 74% / 82% reach, 58% / 65% cover (portrait / landscape);
+  - squat, following: at least 88% / 91% reach, 39% / 46% cover;
+  - row, still: 99% / 98% reach, 64% / 71% cover;
+  - row, following: 88% / 91% reach, 50% / 59% cover.
+  - Round two's close rep, by the same measure, covered 8–9% (squat) and 6–7% (row).
+- **The following framing keeps the main muscles in the panel** and clear of the caption (12 px to spare).
+- **The labels** name main muscles only, with the names in `MUSCLES`, two at most. Each one's point is on its muscle and never covered by something nearer while in the panel (Quads, on the vastus medialis, 5 of 5 moments everywhere; Glutes, on the gluteus maximus, 2 or 3 of 5 in the still framing, where it leaves the frame, and 5 of 5 in the following one; Lats and Upper back 5 of 5). Labels and their points stay inside the panel and above the caption, never overlap, and none show at closeness 0, 0.5 or 0.8.
+
+**Frame times** (one panel render; the third round scrolled into view, 10 s of play; Playwright on this Mac):
+
+No page errors in any of the six.
+
+| Browser | Viewport | Median | p95 | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.2 ms | 0.4 ms | 4.0 s |
+| Chromium | 402×700 | 0.2 ms | 0.3 ms | 3.7 s |
+| Firefox | 852×320 | 4.0 ms | 7.0 ms | 4.7 s |
+| Firefox | 402×700 | 4.0 ms | 5.0 ms | 4.6 s |
+| WebKit | 852×320 | 1.0 ms | 2.0 ms | 3.8 s |
+| WebKit | 402×700 | 0.0 ms | 1.0 ms | 3.8 s |
+
+The page is now ready about 1.5–2 s later than round two's (2.0–2.9 s). Each third-round panel poses 13 moments of the rep to frame it and rasterises 5 of them to place its labels, about 0.3 s a panel in Node, and the page builds five. In the app this would be worked out once per exercise and stored, not on every load.
+
+**How it looks, judged against the three tests** (my own stills in Chromium at 402×226, the phone size, at the bottom, middle and top of the lift with the camera in, every panel; 450×280 for the light panels):
+- **Real?** Unchanged from round two: the same surfaces and drawing. Closer in, the fibre lines now show at 402×226 on the lat and the quadriceps (they faded at round two's distance), so the phone picture reads more as muscle than before.
+- **Attention?** Yes, much more. Close in, the green fills the panel: the squat's two thighs edge to edge at the bottom, and the row's lat corner to corner. The weight is a grey shape at the edge, or out of frame. On paper the bones and green separate cleanly; on dark the faint body nearly vanishes again, as the second look found.
+- **Instructive?** The names do the most for a newcomer: "Lats" with a dot on the sheet, "Quads" on the front of the thigh, "Glutes" on the hip. In the squat's new view the quadriceps on top and the striped hamstrings below are clearly two things, so "Quads" points at something you can tell apart. The captions stay true: the close rep still shows the legs folding and the elbow driving back.
+  - **Squat, still** shows the most muscle but loses the glutes (and their label) as you stand, and the knees bend out of the bottom edge.
+  - **Squat, following** keeps everything in frame and named for the whole rep, so it teaches the muscle best. Its zoom moves with the rep, though: the picture breathes in and out as the thighs go from level to upright.
+  - **Row:** one picture, the lat sheet with both names, essentially the same whichever framing.
+- **What still falls short:**
+  - **The squat's glutes are seen from the front and side.** The label's dot lands on the glute that shows beside the hip bone, a narrow band, not the bulk of the muscle. No single view shows the quadriceps' front and the gluteus maximus behind at once; a view from behind would show the glutes and lose the quads. Showing both well would take a second close view or a turn of the camera during the close rep.
+  - **The squat's upright thighs can't fill a wide panel.** At the top of the rep the following framing covers about a fifth of the panel (they reach top to bottom). The still framing fills more by letting the hips leave the frame.
+  - **"Upper back" points at the middle trapezius** (the rhomboid major in one panel size), which is small in this data (round one's 16–40% short), and its dot sits near the shoulder blade's top edge.
+  - **"Quads" points at the vastus medialis**, the inner one. In this view it is the quadriceps' biggest visible part on the near thigh. The rectus femoris down the front is visible too but narrower.
+  - **The labels use the map's plain names** ("Quads", "Lats"), as the brief asked. The full names (quadriceps, latissimus dorsi) are not shown anywhere in the panel.
+  - **The labels are drawn on a 2D canvas over the WebGL picture**, so at 402×226 the text is 12 px. Readable on a phone held close; not checked on a TV.
+  - Everything rounds one and two listed and not fixed here: the mannequin body, the lat's tendon hidden at the end of the pull, the row's arm muscles hidden at the end of the pull, one male body.
+
+**Not checked:** a real phone or AirPlay; a newcomer's eyes; the motion watched in real time (only stills at three moments; the following framing's zoom is smooth by construction, since each moment's extent changes smoothly, but its feel is untested); Firefox's and WebKit's pictures (only their frame times and errors); the label text's width is estimated (0.62 × font size per character), not measured, so a long name in another font could run past its pill.
+
+**My picks:** squat, **Tight, following on paper**: every main muscle stays in frame and named for the whole rep, and the zoom keeps them large. Row, **Tight, still on paper**: there's only one real option, and paper reads better than dark.
+
+**Files:** `real.mjs` (`FRAMINGS`, `CLOSE_CAM`, `mainBox`, the close rep's framing and labels, `labelsAt`, drawing the labels), `gl.mjs` (the weight's fade), `index.html` ("Third round", loads `library.js`), `check.mjs` (the third round's checks).
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

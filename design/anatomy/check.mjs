@@ -11,7 +11,9 @@ import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFr
 import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
-import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength } from "./real.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt } from "./real.mjs";
+import { readFileSync } from "fs";
+import { runInNewContext } from "vm";
 import { poseBody, fitInfluences, windingNumber, BODY_INDEX, BODY_SIZE, DEPTH_SHIFT, CHEST_DEPTH } from "./skin.mjs";
 
 let failed = 0;
@@ -281,6 +283,38 @@ console.log("\nThe muscles on the bones");
     ok(whole <= 0, `${ex.name}, ${size}, ${ground} ground, camera out: the whole person, the equipment and the surfaces stay in the panel`, whole <= 0 ? `${(-whole).toFixed(1)} px to spare` : `${whole.toFixed(1)} px out`);
     ok(close <= 0, `${ex.name}, ${size}, ${ground} ground, camera in: the working muscles and the weight stay in the panel, clear of the caption`, close <= 0 ? `${(-close).toFixed(1)} px to spare` : `${close.toFixed(1)} px out`);
     ok(nan === 0, `${ex.name}, ${size}, ${ground} ground, half-way through the move: every number is real`);
+  }
+  // the third round's close rep, framed on the main muscles: with the camera in, the main muscles (near side) take most of
+  // the panel above the caption strip through the whole rep, at both sizes; the still framing may let them leave the
+  // panel at the ends of the rep, the following one keeps them all in. The labels: the muscle map's own names (MUSCLES in
+  // library.js), main muscles only, two at most, inside the panel and clear of the caption, never overlapping, and shown
+  // only with the camera in
+  const MAP = (() => { const box = {}; runInNewContext(readFileSync(new URL("../../library.js", import.meta.url), "utf8") + "\n;this.MUSCLES = MUSCLES;", box); return box.MUSCLES; })();
+  // how much of the panel the main muscles take: their box (both sides), clipped to the panel above the caption, as its
+  // reach (the larger of its width and height shares) and its area share
+  const SPAN = 0.7, AREA = 0.3;
+  const reach = (b, W, AH) => { const w = Math.max(0, Math.min(b[2], W) - Math.max(b[0], 0)) / W, h = Math.max(0, Math.min(b[3], AH) - Math.max(b[1], 0)) / AH; return { span: Math.max(w, h), area: w * h }; };
+  for (const ex of EXERCISES) for (const [size, [W, H]] of Object.entries(PANELS)) {
+    const AH = H - CAPTION, old = prepareMove(ex, { W, H, k: 1, version: "glide" });
+    let was = 0; for (let i = 0; i <= STEPS; i++) { const u = i / STEPS; was += reach(mainBox(old, u, moveAt(old, 1, u).C), W, AH).area / (STEPS + 1); }
+    for (const framing of Object.keys(FRAMINGS)) {
+      const sc = prepareMove(ex, { W, H, k: 1, version: "glide", framing, names: MAP });
+      let span = 1, area = 0, outside = -1e9, badBox = 0, overlap = 0, shown = 0, early = 0;
+      for (let i = 0; i <= STEPS; i++) {
+        const u = i / STEPS, at = moveAt(sc, 1, u), b = mainBox(sc, u, at.C), r = reach(b, W, AH);
+        span = Math.min(span, r.span); area += r.area / (STEPS + 1);
+        outside = Math.max(outside, -b[0], -b[1], b[2] - W, b[3] - AH);
+        const L = labelsAt(at, u); shown = Math.max(shown, L.length);
+        for (const l of L) if (l.box[0] < 0 || l.box[1] < 0 || l.box[2] > W || l.box[3] > AH || l.to[0] < 0 || l.to[0] > W || l.to[1] < 0 || l.to[1] > AH) badBox++;
+        for (let a = 0; a < L.length; a++) for (let c = a + 1; c < L.length; c++) { const p = L[a].box, q = L[c].box; if (p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3]) overlap++; }
+        for (const w of [0, 0.5, 0.8]) early += labelsAt(moveAt(sc, w, u), u).length;
+      }
+      ok(span >= SPAN && area >= AREA, `${ex.name}, ${size}, ${FRAMINGS[framing].label}, camera in: the main muscles take most of the panel through the rep`, `they reach across at least ${(100 * span).toFixed(0)}% of it at every moment and cover ${(100 * area).toFixed(0)}% of it on average (round two's close rep: ${(100 * was).toFixed(0)}%)`);
+      if (framing === "follow") ok(outside <= 1, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the main muscles stay in the panel, clear of the caption`, outside <= 1 ? `${(-outside).toFixed(1)} px to spare` : `${outside.toFixed(1)} px out`);
+      const names = sc.labels.map((l) => l.text), right = sc.labels.every((l) => ex.muscles.main.includes(l.group) && l.text === MAP[l.group]);
+      ok(right && sc.labels.length >= 1 && sc.labels.length <= 2 && shown >= 1 && sc.labels.every((l) => l.moments >= 2 && l.covered === 0), `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the labels name main muscles only, with the muscle map's names, each led to a point on its muscle that nothing nearer covers while it is in the panel`, sc.labels.map((l) => `${l.text} shows at ${l.moments} of 5 moments, covered at ${l.covered}`).join(", "));
+      ok(!badBox && !overlap && !early, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the labels and what they point at stay in the panel, clear of the caption, apart, and only with the camera in`, `${badBox} out, ${overlap} overlapping, ${early} shown early`);
+    }
   }
   // when the camera moves: only over the pause at the bottom (each move centred on it; the cut inside it, where nothing
   // moves), in and back once a loop, and the loop joins up

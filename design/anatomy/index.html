@@ -126,6 +126,9 @@
   <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too.</p>
   <p class="why" id="real-why"></p>
   <p id="real-names"></p>
+  <h3>Third round: the close rep framed on the main muscles</h3>
+  <p id="real3-why"></p>
+  <div id="real3-figs" class="cu-grid"></div>
   <h3>Second round: drawn as muscle, with a camera that moves in</h3>
   <p>Each surface is now modelled for its form, with fibre lines that run along its own muscle's strands (on the main muscles only: on a helping muscle they would cross its stripes into a grid, and the stripes are what say "helping") and tendons where stage 1's sources put them, in a pale tint of the muscle's green so a tendon reads as the muscle's own end rather than more bone. One panel shows the whole person doing a rep, then moves in to the working muscles and their bones for the next, and back out; every move is centred on the pause at the bottom of the rep. Close in, the body stays as a faint filled shape with no outline, the bench fades into the ground and the weight in the hand stays, so the movement can still be followed with the sound off. Three versions of the move on the dark ground, and the first again on the light ground (stage 1's paper, with its ivory bones).</p>
   <p class="fig-key"><i style="background:#3ddc97"></i>main muscles, fibre lines along them<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#cfeadf"></i>tendon<i style="background:#a9b1bc"></i>their bones</p>
@@ -197,6 +200,7 @@
   </details>
 </footer>
 
+<script src="../../library.js"></script>     <!-- the muscle map's names (MUSCLES), for the third round's labels -->
 <script type="module">
 import { EXERCISES } from "./exercises.mjs";
 import { study, fit, draw, repAt, STYLES } from "./engine.mjs";
@@ -204,7 +208,7 @@ import { MUSCLES as ANATOMY } from "./muscles.mjs";
 import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
 import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION, PAINT } from "./figure.mjs";
 import { BODY_SIZE } from "./skin.mjs";
-import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness } from "./real.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
@@ -326,12 +330,16 @@ function buildCloseup(info) {
 // ---- stage 4: real muscle surfaces, three compositions
 const realStats = { renders: 0, ms: [] };
 let reals = [];
+// the third round's panels per exercise ([framing, ground]), and the muscle map's names (library.js, loaded before this module)
+const THIRD = { gobletsquat: [["fixed", "paper"], ["follow", "paper"], ["follow", "dark"]], sarow: [["fixed", "paper"], ["fixed", "dark"]] };
+const MAP_NAMES = typeof MUSCLES !== "undefined" ? MUSCLES : null;
+const THIRD_WHY = "The same Glide as below: a rep of the whole person, then the close rep. Close in, the camera turns to the view that separates the main muscles and fills the panel with them (cropping what else it must), names them with the muscle map's names, and greys the weight so the green is the brightest thing. The row has no following camera: the back barely moves in the frame, so it came out the same as the still one.";
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const plain = (n) => n.replace(/^(right|left) /, "").replace(/ of (right|left) /, " of ");
 function buildReal() {
   const grid = document.getElementById("real-figs"), cmp = document.getElementById("real-compare"), ex = state.ex, [W, H] = SIZES[state.size].panel;
-  const grid2 = document.getElementById("real2-figs");
-  grid.innerHTML = ""; cmp.innerHTML = ""; grid2.innerHTML = ""; reals = []; for (const g of [grid, cmp, grid2]) g.style.setProperty("--pw", W + "px");
+  const grid2 = document.getElementById("real2-figs"), grid3 = document.getElementById("real3-figs");
+  grid.innerHTML = ""; cmp.innerHTML = ""; grid2.innerHTML = ""; grid3.innerHTML = ""; reals = []; for (const g of [grid, cmp, grid2, grid3]) g.style.setProperty("--pw", W + "px");
   document.getElementById("real-why").innerHTML = `<b>The test:</b> does it look real; is the eye drawn to the working muscles and their bones; could someone new copy the exercise from it with the sound off?`;
   document.getElementById("real-credit").textContent = CREDIT;
   document.getElementById("real-tris").textContent = SURFACES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
@@ -339,6 +347,15 @@ function buildReal() {
   if (!GL) { grid.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the surfaces can't be drawn here.</p>`; return; }
   const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
   let names = null;
+  // the third round: the close rep framed on the main muscles; the light ground first, one dark panel to compare
+  document.getElementById("real3-why").innerHTML = THIRD_WHY;
+  for (const [framing, ground] of THIRD[ex.id]) {
+    const { label, note } = FRAMINGS[framing], bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
+    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${label} · ${ground === "paper" ? "light" : "dark"} ground</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:${ink}"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+    grid3.append(fig);
+    reals.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", phase: "", visible: true, scene: prepareMove(ex, { W, H, k, version: "glide", ground, framing, names: MAP_NAMES }), extra: { w: 0 } });
+  }
   // the second round: the moving camera, three versions on dark, the first on paper
   for (const [version, ground] of [["glide", "dark"], ["cut", "dark"], ["long", "dark"], ["glide", "paper"]]) {
     const { label, note } = VERSIONS[version], bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
