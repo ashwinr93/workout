@@ -123,10 +123,15 @@
 </div></div>
 <section class="whole" id="real">
   <h2>Stage 4: real muscle surfaces (a trial)</h2>
-  <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too; the rest of the skeleton and the body recede. Three ways of composing it, the same rep in each.</p>
+  <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too.</p>
   <p class="why" id="real-why"></p>
-  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#a9b1bc"></i>their bones<i style="background:#535960"></i>the rest of the skeleton</p>
   <p id="real-names"></p>
+  <h3>Second round: drawn as muscle, with a camera that moves in</h3>
+  <p>Each surface is now modelled for its form, with fibre lines that run along its own muscle's strands (on the main muscles only: on a helping muscle they would cross its stripes into a grid, and the stripes are what say "helping") and tendons where stage 1's sources put them, in a pale tint of the muscle's green so a tendon reads as the muscle's own end rather than more bone. One panel shows the whole person doing a rep, then moves in to the working muscles and their bones for the next, and back out; every move is centred on the pause at the bottom of the rep. Close in, the body stays as a faint filled shape with no outline, the bench fades into the ground and the weight in the hand stays, so the movement can still be followed with the sound off. Three versions of the move on the dark ground, and the first again on the light ground (stage 1's paper, with its ivory bones).</p>
+  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles, fibre lines along them<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#cfeadf"></i>tendon<i style="background:#a9b1bc"></i>their bones</p>
+  <div id="real2-figs" class="cu-grid"></div>
+  <h3>First round (2026-11-30): three still compositions</h3>
+  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#a9b1bc"></i>their bones<i style="background:#535960"></i>the rest of the skeleton</p>
   <div id="real-figs" class="cu-grid"></div>
   <h3>The real surface beside today's shape</h3>
   <p>At the start of the lift, framed alike: on the left the shape the earlier stages build round the muscle's path (a spindle, or a sheet between its fibres) on the model's own bones; on the right BodyParts3D's surface for the same muscle, on BodyParts3D's bones.</p>
@@ -135,7 +140,7 @@
     <summary>Where the surfaces come from, how they move, and the credit</summary>
     <p><b>Source.</b> BodyParts3D release 3.0, the archive's "99%" set of OBJ surfaces: one adult Japanese man, segmented from a full-body scan by the Database Center for Life Science. <b><span id="real-credit"></span></b> (<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">licence</a>). The reduced meshes on this page are a derivative and are shared under the same licence.</p>
     <p><b>Fitting.</b> Each group of his bones is fitted to the same bones of this skeleton (a rotation, a scale and a shift; the long bones scale along their length only, so a thigh keeps his girth and takes this skeleton's length). Each muscle is carried by the fits of the bones it touches, blended by how near each vertex lies to them, then reduced to <span id="real-tris"></span> triangles in all (<span id="real-bones"></span> for the bones).</p>
-    <p><b>Posing.</b> Each surface is bound, in the standing pose, to its muscle's drawn path: a spindle's one line, a sheet's row of lines. Each vertex keeps where along the lines it lies and its offset from the two lines either side of it, in a frame that travels along each line, tied to the bone at each end. Through the rep the lines are the model's: along a line the offset stretches with it, across by the inverse square root of the stretch. Near each end (the last tenth of the path) and within 1.5 cm of the bones its path ends on, a vertex rides those bones instead, so attachments stay put. Riding a bone doesn't shorten, so every frame the offsets across the lines are scaled together, by one factor for the whole muscle, until it encloses its standing volume. The checks (check.mjs) hold every surface's volume within 5% (the rhomboid minor, a 3 mm strip, is the one exception), its length to its path's, and its attachments to their bones.</p>
+    <p><b>Posing.</b> Each surface is bound, in the standing pose, to its muscle's drawn path: a spindle's one line, a sheet's row of lines. Each vertex keeps where along the lines it lies and its offset from the two lines either side of it, in a frame that travels along each line, tied to the bone at each end. Through the rep the lines are the model's, with their corners rounded (where a path wraps a bone it can turn 90 degrees between two points, and a surface laid round so sharp a corner folds over itself on the inside; the gluteus maximus did, at the bottom of the squat): along a line the offset stretches with it, across by the inverse square root of the stretch. Near each end (the last tenth of the path) and within 1.5 cm of the bones its path ends on, a vertex rides those bones instead, so attachments stay put. Riding a bone doesn't shorten, so every frame the offsets across the lines are scaled together, by one factor for the whole muscle, until it encloses its standing volume. The checks (check.mjs) hold every surface's volume within 5% (the rhomboid minor, a 3 mm strip, is the one exception), its length to its path's, and its attachments to their bones.</p>
     <p><b>Left out.</b> The short head of the biceps femoris and the brachialis have no path in the models, so they have no surface here; the vastus intermedius and semimembranosus are drawn though the earlier stages hid them, because a real surface shows where they come to the surface.</p>
   </details>
 </section>
@@ -199,7 +204,7 @@ import { MUSCLES as ANATOMY } from "./muscles.mjs";
 import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
 import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION, PAINT } from "./figure.mjs";
 import { BODY_SIZE } from "./skin.mjs";
-import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare } from "./real.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
@@ -325,7 +330,8 @@ const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const plain = (n) => n.replace(/^(right|left) /, "").replace(/ of (right|left) /, " of ");
 function buildReal() {
   const grid = document.getElementById("real-figs"), cmp = document.getElementById("real-compare"), ex = state.ex, [W, H] = SIZES[state.size].panel;
-  grid.innerHTML = ""; cmp.innerHTML = ""; reals = []; for (const g of [grid, cmp]) g.style.setProperty("--pw", W + "px");
+  const grid2 = document.getElementById("real2-figs");
+  grid.innerHTML = ""; cmp.innerHTML = ""; grid2.innerHTML = ""; reals = []; for (const g of [grid, cmp, grid2]) g.style.setProperty("--pw", W + "px");
   document.getElementById("real-why").innerHTML = `<b>The test:</b> does it look real; is the eye drawn to the working muscles and their bones; could someone new copy the exercise from it with the sound off?`;
   document.getElementById("real-credit").textContent = CREDIT;
   document.getElementById("real-tris").textContent = SURFACES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
@@ -333,6 +339,14 @@ function buildReal() {
   if (!GL) { grid.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the surfaces can't be drawn here.</p>`; return; }
   const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
   let names = null;
+  // the second round: the moving camera, three versions on dark, the first on paper
+  for (const [version, ground] of [["glide", "dark"], ["cut", "dark"], ["long", "dark"], ["glide", "paper"]]) {
+    const { label, note } = VERSIONS[version], bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
+    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${label}${ground === "paper" ? " · light ground" : ""}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:${ink}"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+    grid2.append(fig);
+    reals.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", phase: "", visible: true, scene: prepareMove(ex, { W, H, k, version, ground }), extra: { w: 0 } });
+  }
   for (const [comp, { label, note }] of Object.entries(COMPOSITIONS)) {
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
@@ -363,10 +377,14 @@ function buildReal() {
   cmp.style.setProperty("--pw", Math.round(W / 2) + "px");
 }
 function prepBg(cv) { const c = cv.getContext("2d"); c.fillStyle = LOOKS.figure.bg; c.fillRect(0, 0, cv.width, cv.height); return cv; }
-function paintReal(step, phase) {
+// realW: for the screenshot script, holds every moving camera at one closeness (0 whole, 1 close)
+let realW = null;
+function paintReal(step, phase, t) {
   for (const r of reals) {
     if (!r.visible) continue;
-    if (r.shown !== step || r.phase !== phase) { const t0 = performance.now(); drawReal(GL, r.canvas, r.scene, step / STEPS, phase, r.extra); realStats.ms.push(performance.now() - t0); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); r.shown = step; }
+    let key = step;
+    if (r.scene.comp === "move") { r.extra.w = realW ?? closeness(state.ex, r.scene.version, t); key = step + "|" + r.extra.w.toFixed(3); }
+    if (r.shown !== key || r.phase !== phase) { const t0 = performance.now(); drawReal(GL, r.canvas, r.scene, step / STEPS, phase, r.extra); realStats.ms.push(performance.now() - t0); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); r.shown = key; }
     if (r.phase !== phase) { r.cap.textContent = (state.ex.figure.say || state.ex.say)[phase]; r.phase = phase; }
   }
 }
@@ -425,7 +443,7 @@ function paint(force) {
     }
     if (p.phase !== phase) { p.cap.textContent = state.ex.say[phase]; p.phase = phase; }
   }
-  if (GL) { paintReal(step, phase); paintFigures(step, phase); paintCloseups(step, phase); }
+  if (GL) { paintReal(step, phase, state.t); paintFigures(step, phase); paintCloseups(step, phase); }
 }
 function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
@@ -462,7 +480,7 @@ showPlay();
 build();
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; build(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; } };      // for the screenshot script
 </script>
 </body>
 </html>

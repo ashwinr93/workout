@@ -11,7 +11,7 @@ import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFr
 import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
-import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf } from "./real.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength } from "./real.mjs";
 import { poseBody, fitInfluences, windingNumber, BODY_INDEX, BODY_SIZE, DEPTH_SHIFT, CHEST_DEPTH } from "./skin.mjs";
 
 let failed = 0;
@@ -260,6 +260,41 @@ console.log("\nThe muscles on the bones");
       }
       ok(worst <= 0, `${ex.name}, ${size}, ${label}: ${musclesOnly ? "the working muscles stay" : "the whole person, the equipment and the real surfaces stay"} in the panel through the rep`, worst <= 0 ? `${(-worst).toFixed(1)} px to spare` : `${worst.toFixed(1)} px out`);
     }
+  }
+  // the second round's moving camera, at both ends of the move: whole (w 0), the whole person, the equipment and the
+  // surfaces in the panel; close (w 1), the working muscles and the weight in the hands in the panel and clear of the
+  // caption strip (18 px); half-way, every number real. The camera at each end is exactly that framing's
+  const CAPTION = 18;
+  for (const ex of EXERCISES) for (const [size, [W, H]] of Object.entries(PANELS)) for (const ground of Object.keys(GROUNDS)) {
+    const sc = prepareMove(ex, { W, H, k: 1, version: "glide", ground });
+    const same = (a, b) => Math.abs(a.fit.scale - b.fit.scale) < 1e-6 * b.fit.scale && Math.abs(a.fit.ox - b.fit.ox) < 1e-6 && Math.abs(a.fit.oy - b.fit.oy) < 1e-6 && a.cam.yaw === b.cam.yaw && (a.cam.pitch || 0) === (b.cam.pitch || 0);
+    const at0 = moveAt(sc, 0), at1 = moveAt(sc, 1), half = moveAt(sc, 0.5);
+    ok(same(at0, sc.whole) && same(at1, sc.close), `${ex.name}, ${size}, ${ground} ground, the moving camera: at each end it is exactly that framing`);
+    let whole = -1e9, close = -1e9, nan = 0;
+    for (let i = 0; i <= STEPS; i++) {
+      const u = i / STEPS, fr = sc.frame(u), b = figureBox(at0, u);
+      whole = Math.max(whole, -b[0], -b[1], b[2] - W, b[3] - H);
+      for (const p of fr.muscles.posed) { whole = Math.max(whole, out(at0.C, p.P, W, H)); if (p.entry.role !== "bone") close = Math.max(close, out(at1.C, p.P, W, H - CAPTION)); }
+      for (const m of fr.muscles.list) if (m.role === "prop" && !m.backdrop) close = Math.max(close, out(at1.C, fr.muscles.vb.filter((_, j) => j >= 10 * m.v0 && j < 10 * (m.v0 + m.nv) && j % 10 < 3), W, H - CAPTION));
+      for (const p of fr.muscles.posed) for (let v = 0; v < p.P.length; v += 30) if (!half.C.to([p.P[v], p.P[v + 1], p.P[v + 2]]).every(Number.isFinite)) nan++;
+    }
+    ok(whole <= 0, `${ex.name}, ${size}, ${ground} ground, camera out: the whole person, the equipment and the surfaces stay in the panel`, whole <= 0 ? `${(-whole).toFixed(1)} px to spare` : `${whole.toFixed(1)} px out`);
+    ok(close <= 0, `${ex.name}, ${size}, ${ground} ground, camera in: the working muscles and the weight stay in the panel, clear of the caption`, close <= 0 ? `${(-close).toFixed(1)} px to spare` : `${close.toFixed(1)} px out`);
+    ok(nan === 0, `${ex.name}, ${size}, ${ground} ground, half-way through the move: every number is real`);
+  }
+  // when the camera moves: only over the pause at the bottom (each move centred on it; the cut inside it, where nothing
+  // moves), in and back once a loop, and the loop joins up
+  for (const ex of EXERCISES) for (const [version, V] of Object.entries(VERSIONS)) {
+    const T = ex.tempo, rep = T.lower + T.bottom + T.lift + T.top, L = loopLength(ex, version), i = V.reps.indexOf("close");
+    const ws = []; for (let t = 0; t < L; t += 0.01) ws.push(closeness(ex, version, t));
+    const inRange = ws.every((w) => w >= 0 && w <= 1), mid = closeness(ex, version, i * rep + rep / 2), wholeMid = closeness(ex, version, ((i + 1) % V.reps.length) * rep + rep / 2);
+    const moving = []; for (let t = 0; t < L; t += 0.01) { const a = closeness(ex, version, t), b = closeness(ex, version, t + 0.01); if (a !== b) moving.push(t + 0.005); }
+    // distance (s) from each moving instant to the middle of the nearest bottom pause
+    const fromPause = moving.map((t) => { const x = ((t % rep) + rep) % rep, c = rep - T.bottom / 2; return Math.min(Math.abs(x - c), Math.abs(x + rep - c)); });
+    const far = Math.max(0, ...fromPause), limit = V.glide ? V.glide / 2 + 0.01 : 0.02;
+    let turns = 0; for (let k = 1; k < ws.length; k++) if ((ws[k] > 0.5) !== (ws[k - 1] > 0.5)) turns++;
+    ok(inRange && mid === 1 && wholeMid === 0 && far <= limit && turns === 2 && Math.abs(closeness(ex, version, 0) - closeness(ex, version, L)) < 1e-9,
+      `${ex.name}, ${V.label}: the camera moves in and back once a loop, only around the pause at the bottom`, `furthest from the pause's middle ${far.toFixed(2)} s (limit ${limit.toFixed(2)})${V.glide ? "" : `; the pause is ${T.bottom} s`}`);
   }
 }
 

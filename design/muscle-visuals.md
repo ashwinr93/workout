@@ -19,11 +19,12 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | Working muscles (stage 1 close-up) | Lengths and attachments from published models, checked | Drawn as spindles and sheets built from a path, not a muscle's real surface; the lat is only its upper fibres |
 | Whole body (stage 3, MakeHuman mesh) | A person; both exercises can be copied from it | A mannequin with almost no face, neither male nor female; skin stretches at hips and shoulders (row's shoulders look humped); low contrast on the dark panel; the squat is small in the wide panel |
 | Muscles on the whole body (stage 3) | Shows where to feel it | A soft green glow on the skin, not a muscle shape; no bones in the "Body with muscles" look |
-| **Real muscle surfaces (stage 4 trial)** | BodyParts3D's measured surfaces and bones, moved by the model paths, volume and attachments checked; real shapes close up (the lat a whole sheet); A (see-through body, nothing else) puts the eye on them; A and B still teach the movement | The body is still the stage 3 mannequin; glute bunches at the squat's bottom; row's arm muscles barely show at 402×226; middle trapezius and rhomboids 16–40% small, rhomboid minor folds; 374 KB gzipped; C's small figure too small to teach |
+| **Real muscle surfaces (stage 4 trial)** | BodyParts3D's measured surfaces and bones, moved by the model paths, volume and attachments checked; real shapes close up (the lat a whole sheet); A (see-through body, nothing else) puts the eye on them; A and B still teach the movement | The body is still the stage 3 mannequin; middle trapezius and rhomboids 16–40% small, rhomboid minor folds; C's small figure too small to teach |
+| **Stage 4, second round** (drawn as muscle, camera moves in) | Shaded surfaces with fibre lines and tinted tendons; the lat reads as a sheet; one camera shows the whole rep, then the working muscles and their bones (three versions, and the light ground); glute fold fixed; 267 KB gzipped | Fibre lines mostly fade at 402×226; the lat's tendon is hidden at the end of the pull; the row's arm muscles show only while the arm hangs; the squat's close framing gains only 2.5×; the orange weight competes close in |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
-**The next decision: is BodyParts3D real enough?** Surveyed on 2026-11-30 (the section "Where real muscle surfaces come from" has every candidate and what was not examined); the owner said yes to trying BodyParts3D release 3.0 on the two exercises, and that trial is built and on staging (stage 4), waiting for the owner's look: which composition (A, B or C), and whether the muscles are real enough to carry on with the other exercises.
+**The next decision: is BodyParts3D real enough?** Surveyed on 2026-11-30 (the section "Where real muscle surfaces come from" has every candidate and what was not examined); the owner said yes to trying BodyParts3D release 3.0 on the two exercises, and that trial is built and on staging (stage 4), now with a second round on how it is drawn (shading, fibre lines, tendons, a camera that moves in). Waiting for the owner's look: which version of the move (Glide, Cut, two reps whole) and which ground, and whether the muscles are real enough to carry on with the other exercises.
 
 **Open with the owner:**
 - Stage 1's framing: A (working region) or B (prime movers). Not chosen.
@@ -595,7 +596,7 @@ Below them, "The real surface beside today's shape": the vastus lateralis (a spi
 - **Kept, not hidden:** the rhomboid minor (a 3 mm strip, 2.6 cm³) folds as the shoulder blade draws in: volume off by up to 52%, length ratio 1.73 early in the pull. Guarded against getting worse (75%, 1.8).
 - Pictures in their panels: A, B, C's close-up (the working muscles) and C's small figure, both sizes, every moment: 8–21 px to spare.
 
-**Size:** `bp3d.mjs` is 641,237 bytes raw, 374,277 gzipped (float positions in base64 compress poorly; quantising to 16 bits would roughly halve it; not done). Binding all surfaces at load takes about 0.9–1.6 s in Node.
+**Size:** `bp3d.mjs` is 641,237 bytes raw, 374,277 gzipped. (This said quantising to 16 bits would roughly halve it; that was wrong, the positions were already 16-bit. The second round packs them better: see there.) Binding all surfaces at load takes about 0.9–1.6 s in Node.
 
 **Frame times** (one panel render, including posing the first time a moment is shown; 6 s of play, the section scrolled into view):
 
@@ -638,6 +639,56 @@ No page errors in any of the six.
 - `surface.mjs`: binding, posing, the volume factor, the length and volume measures the checks use.
 - `real.mjs`: the three compositions, the close-up's framing, the side-by-side comparison.
 - In `gl.mjs`: the smooth "real" register, quiet bones, a filter for the OpenSim pieces a measured bone replaces. In `figure.mjs`: the register passes through. In `check.mjs`: "Real muscle surfaces (stage 4)".
+
+### Stage 4, second round: drawn as muscle, a camera that moves in (2026-11-30)
+
+Same two exercises, same surfaces and bones, no new data. On the page it is the first thing in the stage 4 section ("Second round"); round one's three compositions stay below it, marked as the first round.
+
+**What changed:**
+- **Drawn as muscle** (a new "anatomy" register in `gl.mjs`). Each surface is shaded for its form (a key light, darker where it turns away, a small highlight). Fibre lines run along each muscle's own strands: the across-coordinate comes from the binding (a sheet's place across its strands; a spindle's angle round its path), one line about every 1.1 cm of the muscle's width, and lines closer than about 3 px fade out rather than grey the surface. Tendons are where stage 1's sources put them (`tendonFibres` per strand for a sheet; a spindle's `tendon` fractions, kept in cm so a tendon doesn't stretch).
+- **Fibre lines on helping muscles: off.** Looked at both: lines along a striped muscle cross its stripes into a grid, and the stripes are what say "helping". So: fibre lines on the main muscles only.
+- **Tendons in a pale tint of the green** (#cfeadf on dark), with their own faint fibre lines. Stage 3's look draws tendons in nearly the bones' grey (#b7c0cc against #a9b1bc), so the lat's tendon read as more humerus.
+- **One camera that moves in.** A rep of the whole person (round one's A), then the camera moves in to the working muscles, their bones and the weight in the hand for the next rep, and back out. Every move is centred on the pause at the bottom of the rep, where nothing moves. Three versions on dark: **Glide** (one rep each, a 1.4 s glide), **Cut** (one rep each, cut in the middle of the 0.3 s pause), **Glide, two reps whole** (two whole, one close). The Glide again on the light ground. Between the framings, yaw and pitch turn evenly, the scale changes evenly in ratio, and the middle of the working muscles slides evenly across the screen.
+- **The close framing is quiet.** The body stays as a faint filled shape (10% on dark, 7% on paper) with no outline, so no loose lines. The dumbbell's path fades out over the first half of the move and the bench fades into the ground; the weight in the hand stays, so the close rep still shows what the arm or the legs do. The close camera is fitted to the working muscles and the weight over the whole rep, so it doesn't move during the rep. The row has its own close camera (from behind and to the right, yaw 60°, pitch 28°): stage 2's (46°, 30°) hides the arm behind the shoulder blade, and lower cameras turn the back edge-on.
+- **The gluteus maximus fold, fixed.** The strands bend up to 84° within one 0.9 cm step where they wrap the hip at the bottom of the squat, and the surface lies up to 3.8 cm off them, so it folded over itself on the inside of the corner. The strands are now rounded before anything is laid on them, the same way standing and posed: each point moves halfway to its neighbours' mean, 6 times over, ends fixed. 6 removes the crumple seen in the close-up and 12 looks no better; from 8 up, the semitendinosus's length drifts past the check's bound (4.2 points from its path's at 8, 4.5 at 12; limit 4), so 6.
+- **Light ground:** stage 1's paper, ivory bones, the same greens.
+- **`bp3d.mjs` packed better:** 641,475 bytes raw, **267,004 gzipped** (was 374,277; −29%). The positions were already 16-bit (0.01 cm steps from a corner), so quantising had nothing to give. What helped: each position is stored as the change from the previous vertex, each triangle corner as how far below the highest vertex so far it is (both zigzag-coded), and the words' low bytes are written before their high bytes, so gzip finds the runs. The geometry is bit-for-bit what it was. Raw size can't fall without dropping the base64.
+
+**Checks** (`check.mjs`; all pass, 299 ok in the file): everything round one checked, plus for the moving camera, on both grounds and both sizes:
+- at each end, the camera is exactly that framing;
+- camera out: the whole person, the equipment and the surfaces stay in the panel (8 px to spare);
+- camera in: the working muscles and the weight stay in the panel and clear of the 18 px caption strip (12 px to spare);
+- half-way, every number is real;
+- for each version and exercise, the camera moves in and back once a loop, only around the bottom pause (within 0.70 s of its middle for the glides; the cut inside the 0.3 s pause), and the loop joins up.
+
+**Frame times** (one panel render; the second round scrolled into view, 10 s of play; Playwright on this Mac; no page errors in any of the six):
+
+| Browser | Viewport | Median | p95 | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 1.0 ms | 1.8 ms | 2.2 s |
+| Chromium | 402×700 | 0.6 ms | 1.4 ms | 2.0 s |
+| Firefox | 852×320 | 5.0 ms | 9.0 ms | 2.9 s |
+| Firefox | 402×700 | 4.0 ms | 5.0 ms | 2.5 s |
+| WebKit | 852×320 | 1.0 ms | 2.0 ms | 2.3 s |
+| WebKit | 402×700 | 1.0 ms | 2.0 ms | 2.2 s |
+
+Each moment is posed once and then kept (37 moments a rep), so these are mostly drawing. Posing a new moment takes about 10 ms (worst 19 ms) in Node, for the squat's or the row's whole set of surfaces.
+
+**How it looks, judged against the three tests** (my own screenshots, Chromium, 450×280 and 402×226, start and end of the lift, camera out, half-way and in; the light ground at 402×226):
+- **Real?** Closer. The lat reads as a sheet: its fibre lines converge from the pelvis and spine towards the armpit. The quadriceps read as bundled muscle, with pale tendons at the knee. The gluteus maximus no longer folds. But at 402×226 most fibre lines are under the 3 px they need and fade, so on a phone the muscles read as shaded green shapes, much like round one's. The tendons are small. Still the mannequin's body around them, though now only as a faint shape.
+- **The test picture, the lat at the end of the pull:** the sheet reads, but its tendon doesn't show running into the arm there. From any camera that shows the sheet, the upper arm and the shoulder blade cover the armpit at the end of the pull. At the bottom of the rep, with the arm hanging, the lat runs into its pale tendon beside the humerus. So the test passes at the start of the pull and not at the end.
+- **Attention?** Close in, yes: only the working muscles, their bones and the weight, on a faint body. The orange weight is the brightest thing in the row's close-up and competes with the green.
+- **Could a newcomer copy it with the sound off?** The whole rep teaches as round one's A did. The close rep still shows the movement (the arm swinging the weight back; the legs folding and the weight at the chest), and the captions stay true: "Drive your elbow straight back" (the elbow and weight are in frame), "Sit down between your heels, chest tall" (the faint body shows the chest). The Cut is the easiest to follow; the Glide the most pleasant; two reps whole gives a newcomer more time with the movement before the close-up. Which is best is the owner's call.
+- **The row's arm muscles at 402×226:** the move-in roughly doubles them. With the arm hanging, the striped biceps and brachioradialis show along it; at the end of the pull they turn behind the upper arm. A camera that shows them all the way (from the side or front) loses the lat's sheet. Showing both would take a second close-up of the arm, or a larger panel.
+- **What doesn't work:**
+  - The squat's close framing gains only about 2.5× on the whole person, since one framing must hold the thighs both upright and level. Following the hips would hide the up-and-down that is the movement.
+  - At phone size the fibre lines mostly vanish (above).
+  - The weight's orange competes in the row's close-up.
+  - Everything round one listed and not fixed here: the body is the mannequin; the middle trapezius and rhomboids are small; one male body; no biceps femoris short head or brachialis.
+
+**Not checked:** a real phone or AirPlay; a newcomer's eyes; Firefox's and WebKit's pictures (only their frame times and errors); the Cut and two-reps versions by eye mid-move (they share the Glide's camera; their timing is checked).
+
+**Files:** `surface.mjs` (rounded strands, the drawing coordinates, the new unpacking), `real.mjs` (`VERSIONS`, `GROUNDS`, `closeness`, `prepareMove`, `moveAt`, the row's close camera), `gl.mjs` (the anatomy register, the paper look, tinted tendons, the bench's fade), `figure.mjs` (a ground's colours pass through), `index.html` ("Second round"), `check.mjs`, `tools/from-bodyparts3d.py` and `bp3d.mjs` (the packing).
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

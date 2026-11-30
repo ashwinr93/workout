@@ -140,10 +140,11 @@ export const FIGURE_LOOKS = {
   muscles: { label: "Muscle figure", note: "every muscle in the three model files" },
   shell: { label: "Body outline", note: "the skeleton inside the body's measured outline" },
 };
-const C = { body: "#4b5260", main: "#3ddc97", bell: "#e2a85a", bench: "#56606d", floor: "#1a2028", floorLine: "#3a434f",
+const COLOURS = { body: "#4b5260", main: "#3ddc97", bell: "#e2a85a", bench: "#56606d", floor: "#1a2028", floorLine: "#3a434f",
   skin: "#232a33", skinFar: "#1a1f27", skinLine: "#4f5967", arrow: "#eef1f5",
   // the body's surface (stage 3, second round): the muscle map's body grey; see-through, a pale veil with a pale outline
   surface: "#4b5260", formSurface: "#6b7482", veil: { color: "#c9d0da", alpha: 0.35, ink: "#c9d0da" } };
+const C = COLOURS;
 
 // ---------------------------------------------------------------- the body's surface (skin.mjs) and the muscles on it
 // A body vertex takes a working muscle's colour when that muscle's surface (muscles.mjs, as the close-up draws it)
@@ -261,7 +262,7 @@ export function prepareFigure(ex, opts) {
     }
     for (const p of props) {
       const M = p.seg ? model(p.seg, p.side) : null;
-      piece({ role: "prop", fill: p.backdrop ? C.bench : C.bell, stripes: false, key: "prop" }, () => {
+      piece({ role: "prop", fill: p.backdrop ? C.bench : C.bell, stripes: false, key: "prop", backdrop: p.backdrop }, () => {
         const v0 = g.pos.length / 3;
         for (let v = 0; v < p.pos.length; v += 3) { const q = p.pos.slice(v, v + 3); g.pos.push(...(M ? xf(M, q) : q)); g.nrm.push(...(M ? xf(M, p.nrm.slice(v, v + 3), 0) : p.nrm.slice(v, v + 3))); g.uv.push(0.5, 0, 0, 0); }
         for (let t = 0; t < p.pos.length / 3; t++) g.idx.push(v0 + t);
@@ -280,8 +281,8 @@ export function prepareFigure(ex, opts) {
 
 // Draw one moment: the floor, the outline (shell), the WebGL picture, then the dumbbell's path with its arrow
 export function drawFigure(R, out, sc, u, phase) {
-  const ctx = out.getContext("2d"), sx = out.width / sc.W, sy = out.height / sc.H;
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = LOOKS.figure.bg; ctx.fillRect(0, 0, out.width, out.height);
+  const ctx = out.getContext("2d"), sx = out.width / sc.W, sy = out.height / sc.H, C = sc.colors ? { ...COLOURS, ...sc.colors } : COLOURS;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = sc.bgColor || LOOKS.figure.bg; ctx.fillRect(0, 0, out.width, out.height);
   ctx.setTransform(sx, 0, 0, sy, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
   const to = (p) => sc.C.to(p);
   // the floor: the band of the floor plane under the body and the equipment, across the whole panel (the camera never
@@ -301,10 +302,13 @@ export function drawFigure(R, out, sc, u, phase) {
     for (const it of items) { ctx.strokeStyle = C.skinLine; ctx.lineWidth = 1.6; ctx.stroke(it.path); ctx.fillStyle = it.far ? C.skinFar : C.skin; ctx.fill(it.path); }
   }
   R.render(out, sc, u, sc.lookName || "figure", sc.register || "schematic");
-  // the dumbbell's path, start to end, with ticks at both ends and the arrow pointing the way it is moving now
+  // the dumbbell's path, start to end, with ticks at both ends and the arrow pointing the way it is moving now (stage 4's
+  // moving camera fades it out as it moves in to the muscles)
+  const pathAlpha = sc.pathAlpha ?? 1;
+  if (pathAlpha <= 0) return;
   ctx.setTransform(sx, 0, 0, sy, 0, 0);
   const q = sc.path.map(to), dir = phase === "lower" ? -1 : 1;
-  ctx.strokeStyle = C.arrow; ctx.globalAlpha = 0.85; ctx.lineWidth = 2;
+  ctx.strokeStyle = C.arrow; ctx.globalAlpha = 0.85 * pathAlpha; ctx.lineWidth = 2;
   ctx.beginPath(); q.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
   for (const [a, b] of [[q[0], q[1]], [q[q.length - 1], q[q.length - 2]]]) {
     const t = unit([b[0] - a[0], b[1] - a[1], 0]); ctx.beginPath(); ctx.moveTo(a[0] - t[1] * 5, a[1] + t[0] * 5); ctx.lineTo(a[0] + t[1] * 5, a[1] - t[0] * 5); ctx.stroke();

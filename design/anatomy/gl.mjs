@@ -18,13 +18,19 @@ export const LOOKS = {
     help: "#ecd2c6", tendon: "#f4ecdc", tendonShade: "#d8cab0", fibre: "#5e180f", origin: "#2f6fd6", insertion: "#d48a00", shade: 0.84 },
   dark: { bg: "#0d1015", ink: "#030405", bone: "#69717e", boneShade: "#4c535f", relaxed: "#1c8a5f", contracted: "#3ddc97", passive: "#27755a",
     help: "stripes", stripeA: "#3ddc97", stripeB: "#4b5260", tendon: "#b7c0cc", tendonShade: "#8b94a1", fibre: "#0a5035", origin: "#6aa8ff", insertion: "#ffb547", shade: 0.74 },
+  // stage 4's light ground: the stage 1 plate's paper and bones, the muscle map's colours (main solid, helping striped)
+  paper: { bg: "#f4eee3", ink: "#3b342a", bone: "#fbf7ef", boneShade: "#ddd0b9", relaxed: "#3ddc97", contracted: "#3ddc97", passive: "#3ddc97",
+    help: "stripes", stripeA: "#3ddc97", stripeB: "#4b5260", tendon: "#f6efe0", tendonShade: "#d9cbb0", fibre: "#0a5035", origin: "#2f6fd6", insertion: "#d48a00", shade: 0.74 },
   // stage 3's whole-body figure: the app's player ground, the muscle map's colours (main solid, helping striped)
   figure: { bg: "#0d1015", ink: "#030405", bone: "#a9b1bc", boneShade: "#7d8693", relaxed: "#3ddc97", contracted: "#3ddc97", passive: "#3ddc97",
     help: "stripes", stripeA: "#3ddc97", stripeB: "#4b5260", tendon: "#b7c0cc", tendonShade: "#8b94a1", fibre: "#0a5035", origin: "#6aa8ff", insertion: "#ffb547", shade: 0.74 },
 };
 // registers: schematic is flat colour, no fibre lines; plate shades in two tones and draws the fibres
 // real (stage 4): smooth shading, for surfaces measured from a body (BodyParts3D), whose form is the point
-export const REGISTERS = { schematic: { twoTone: 0, fibres: 0 }, plate: { twoTone: 1, fibres: 1 }, real: { twoTone: 0, fibres: 0, smooth: 1 } };
+// anatomy (stage 4, second round): the real surfaces modelled for their form (a soft key light, darker where the
+// surface turns away, a small highlight), with fibre lines along their strands and pale tendons
+export const REGISTERS = { schematic: { twoTone: 0, fibres: 0 }, plate: { twoTone: 1, fibres: 1 }, real: { twoTone: 0, fibres: 0, smooth: 1 },
+  anatomy: { twoTone: 0, fibres: 1, smooth: 2 } };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
@@ -64,7 +70,12 @@ void main() {
     }
   }
   vec3 c = mix(lo, hi, lit);
-  if (uSmooth > 0.5 && uKind != 2) c = hi * (0.36 + 0.64 * clamp(l * 0.85 + 0.2, 0.0, 1.0));   // real: the form, lit smoothly
+  if (uSmooth > 0.5 && uSmooth < 1.5 && uKind != 2) c = hi * (0.36 + 0.64 * clamp(l * 0.85 + 0.2, 0.0, 1.0));   // real: the form, lit smoothly
+  if (uSmooth > 1.5 && uKind != 2) {                         // anatomy: modelled, so a muscle's belly and a bone's shaft read round
+    float key = clamp(l * 0.8 + 0.25, 0.0, 1.0), turn = mix(0.62, 1.0, smoothstep(0.05, 0.6, n.z));
+    vec3 h = normalize(vec3(-0.45, 0.62, 0.64) + vec3(0.0, 0.0, 1.0));
+    c = hi * (0.32 + 0.68 * key) * turn + vec3(pow(max(dot(n, h), 0.0), 30.0) * (uKind == 1 ? 0.16 : 0.08));
+  }
   if (uKind == 0) for (int i = 0; i < 64; i++) {
     if (i >= uPatches) break;
     vec4 p = uPatch[i]; float d = distance(vLocal, p.xyz), e = fwidth(d);
@@ -81,9 +92,14 @@ void main() {
     b = mix(b, uStripeA, vUv.x);
     c = b * (0.6 + 0.4 * clamp(l * 0.8 + 0.3, 0.0, 1.0));
   }
-  if (uKind == 1 && uFibres > 0.0 && !tendon) {             // fibre lines: constant across-coordinate, so they run with the fibres
-    float f = vUv.y * uFibres, d = abs(fract(f + 0.5) - 0.5) / max(fwidth(f), 1e-4);
-    c = mix(c, uFibre, (1.0 - clamp(d - 0.35, 0.0, 1.0)) * uFibreAlpha);
+  // fibre lines: constant across-coordinate, so they run with the fibres. In the anatomy register a tendon carries them
+  // too, half as strong and in its own shade: it is fibrous, which is what sets it apart from the smooth bone it meets
+  if (uKind == 1 && uFibres > 0.0 && (!tendon || uSmooth > 1.5)) {
+    float f = vUv.y * uFibres, fw = fwidth(f), d = abs(fract(f + 0.5) - 0.5) / max(fw, 1e-4);
+    // anatomy: lines closer than about 3 px fade out (they would only grey the surface), and so does the one seam where
+    // a spindle's round coordinate wraps from 1 to 0
+    float keep = uSmooth > 1.5 ? 1.0 - smoothstep(0.3, 0.45, fw) : 1.0;
+    c = mix(c, tendon ? uTendonShade * 0.8 : uFibre, (1.0 - clamp(d - 0.35, 0.0, 1.0)) * uFibreAlpha * keep * (tendon ? 0.5 : 1.0));
   }
   o = vec4(c, uId / 255.0);
 }`;
@@ -190,7 +206,7 @@ export function createRenderer() {
   // muscles (the props stay); "ghost" draws the bones and muscles, then over them the body alone, faint (sc.veil.alpha),
   // and its outline at full strength. The props hide the body behind them but are not veiled themselves.
   function render(out, sc, u, lookName, registerName) {
-    const L = LOOKS[lookName], R = REGISTERS[registerName], k = sc.k, W = Math.round(sc.W * k), H = Math.round(sc.H * k);
+    const L = sc.lookOverride ? { ...LOOKS[lookName], ...sc.lookOverride } : LOOKS[lookName], R = REGISTERS[registerName], k = sc.k, W = Math.round(sc.W * k), H = Math.round(sc.H * k);
     const fr = sc.frame(u), t = target(W, H), bg = rgb(L.bg), mode = fr.body ? sc.body : null;
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     const ctx = out.getContext("2d");
@@ -233,12 +249,14 @@ export function createRenderer() {
       let mid = 0;
       for (const m of mm.list) {
         if (!anatomy && m.role !== "prop") continue;
+        if (sc.hideProps && m.role === "prop" && m.backdrop) continue;     // stage 4's moving camera: close in, the bench goes; the weight stays
         if (veil) gl.colorMask(false, false, false, false); else gl.colorMask(true, true, true, true);     // the veil's props: depth only
-        const fill = m.fill ? rgb(m.fill) : m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
+        const fill = m.role === "bone" && sc.lookOverride ? rgb(L.bone) : m.fill ? rgb(m.fill) : m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
+        if (m.backdrop && sc.benchFade) for (let i = 0; i < 3; i++) fill[i] += (bg[i] - fill[i]) * sc.benchFade;     // fading into the ground as the camera moves in
         gl.uniform3fv(U.uLit, fill); gl.uniform3fv(U.uShade, fill.map((v) => v * L.shade));
         gl.uniform1f(U.uStripes, (m.stripes ?? (m.role === "help" && L.help === "stripes")) ? 1 : 0);
         gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
-        gl.uniform1f(U.uFibreAlpha, m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35);
+        gl.uniform1f(U.uFibreAlpha, m.fibreAlpha ?? (m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35));
         // well under the 250 kept for the hands and discs; with every skeleton bone quiet (stage 4), the ids under 128 are free
         gl.uniform1f(U.uId, sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++);
         gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
@@ -268,7 +286,7 @@ export function createRenderer() {
       ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height); ctx.globalAlpha = 1;
     };
     const drawn = pass(mode !== "solid", mode === "solid", false); outline(L.ink, false, 1);
-    if (mode === "ghost") { pass(false, true, true); outline(sc.veil.ink, false, sc.veil.alpha); outline(sc.veil.ink, true, 1); }
+    if (mode === "ghost") { pass(false, true, true); outline(sc.veil.ink, false, sc.veil.alpha); if ((sc.veil.edge ?? 1) > 0) outline(sc.veil.ink, true, sc.veil.edge ?? 1); }
     return { bones: drawn, muscles: fr.muscles.list.length };
   }
 

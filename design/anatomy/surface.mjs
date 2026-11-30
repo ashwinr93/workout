@@ -19,7 +19,7 @@
 // Muscle lengths are the model's (engine.muscleLength); nothing here changes them.
 import { MUSCLES as BPM, BONES as BPB, DATA, Q, FITS } from "./bp3d.mjs";
 import { MUSCLES } from "./muscles.mjs";
-import { muscleFrame } from "./mesh.mjs";
+import { muscleFrame, sheetTendon } from "./mesh.mjs";
 import { solve, at, sub, add, mul, len, unit, cross, dot } from "./engine.mjs";
 import { strandOf } from "./engine.mjs";
 
@@ -27,16 +27,21 @@ export { FITS };
 export const CREDIT = "BodyParts3D, Copyright(C) 2010-2011 The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan";
 
 // ---------------------------------------------------------------- unpacking
-const bytes = (() => {
-  const s = typeof atob === "function" ? atob(DATA) : Buffer.from(DATA, "base64").toString("binary");
-  const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
-  return b;
+// DATA: uint16 words, low bytes first then high bytes; per piece, its vertices as zigzag-coded changes from the previous
+// vertex (0.01 cm steps from the corner), then its triangle corners as zigzag-coded distances below the highest vertex
+// used so far, plus one (the generator's header says the same)
+const words = (() => {
+  const s = typeof atob === "function" ? atob(DATA) : Buffer.from(DATA, "base64").toString("binary"), n = s.length >> 1;
+  const w = new Uint16Array(n); for (let i = 0; i < n; i++) w[i] = s.charCodeAt(i) | (s.charCodeAt(n + i) << 8);
+  return w;
 })();
-const dv = new DataView(bytes.buffer); let off = 0;
+const unzz = (z) => (z >>> 1) ^ -(z & 1);
+let off = 0;
 function unpack(corner, nv, nt) {
-  const pos = new Float32Array(nv * 3), idx = new Uint16Array(nt * 3);
-  for (let i = 0; i < nv * 3; i++, off += 2) pos[i] = corner[i % 3] + dv.getUint16(off, true) * Q;
-  for (let i = 0; i < nt * 3; i++, off += 2) idx[i] = dv.getUint16(off, true);
+  const pos = new Float32Array(nv * 3), idx = new Uint16Array(nt * 3), prev = [0, 0, 0];
+  for (let i = 0; i < nv * 3; i++) { const k = i % 3; prev[k] += unzz(words[off++]); pos[i] = corner[k] + prev[k] * Q; }
+  let hw = 0;
+  for (let i = 0; i < nt * 3; i++) { const v = hw - unzz(words[off++]); idx[i] = v; if (v + 1 > hw) hw = v + 1; }
   return { pos, idx };
 }
 // SURFACES: { id, name, key, pos, idx, foot: { segment: Uint32Array of vertex indices } } (neutral, right side)
@@ -132,8 +137,17 @@ const GLUE = [0.3, 1.5];                // cm: rides the bone fully within 3 mm 
 
 // ---------------------------------------------------------------- binding (once per surface)
 // A track: one strand of the muscle (a spindle has one, a sheet several), with a frame that travels along it.
-function track(pts) {
-  const cum = cumLen(pts), t0 = unit(sub(pts[1], pts[0])), ref = Math.abs(t0[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+// A strand's path has corners where it wraps a bone (up to 90 degrees within one point at the bottom of a squat), and a
+// surface laid round a sharp corner folds over itself on the inside wherever it lies further from the path than the
+// corner's radius. So the paths are rounded before anything is laid on them, the same way standing and posed: each
+// point moves halfway to its neighbours' mean, POSE_OPTS.round times over, the ends staying put
+function rounded(pts) {
+  let p = pts.map((q) => q.slice());
+  for (let it = 0; it < POSE_OPTS.round; it++) p = p.map((q, k) => (k === 0 || k === p.length - 1 ? q : q.map((x, j) => x + 0.5 * ((p[k - 1][j] + p[k + 1][j]) / 2 - x))));
+  return p;
+}
+function track(raw) {
+  const pts = rounded(raw), cum = cumLen(pts), t0 = unit(sub(pts[1], pts[0])), ref = Math.abs(t0[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
   const { T, U } = transport(pts, cross(t0, ref));
   return { pts, cum, L: cum[cum.length - 1], T, U };
 }
@@ -145,7 +159,7 @@ function offsetOn(tr, p, s) {
   const fr = frameAt(tr.pts, tr.cum, tr.T, tr.U, arcOf(tr, s)), d = sub(p, fr.C);
   return [dot(d, fr.T), dot(d, fr.U), dot(d, cross(fr.T, fr.U))];
 }
-const SPINDLE = 0, SHEET = 1;
+const SPINDLE = 0, SHEET = 1, FIBRE_CM = 1.1;     // cm between fibre lines, as drawn on the surface
 function bind(surf) {
   const m = MUSCLES[surf.key], strands = muscleFrame(F0, surf.key, "R"), nv = surf.pos.length / 3, n = strands.length, N = strands[0].length;
   const tracks = strands.map(track);
@@ -184,6 +198,18 @@ function bind(surf) {
     for (const g of b.glue) g.w[v] = 1 - smoothstep(GLUE[0], GLUE[1], boneDist(g.seg, p));
   }
   b.glue = b.glue.filter((g) => g.w.some((x) => x > 0));
+  // for drawing: where round the path a spindle's vertex lies (0..1, for its fibre lines), how many fibre lines its width
+  // takes (one every FIBRE_CM), and its tendons: a spindle's in cm (stage 1's fractions of its standing length; a tendon
+  // keeps its length), a sheet's as fractions per strand (stage 1's tendonFibres, interpolated across)
+  b.round = new Float32Array(nv);
+  let r = 0;
+  for (let v = 0; v < nv; v++) { const o = b.o.subarray(6 * v, 6 * v + 3); b.round[v] = Math.atan2(o[2], o[1]) / (2 * Math.PI) + 0.5; r += Math.hypot(o[1], o[2]); }
+  const width = b.kind === SHEET ? len(sub(strands[0][N >> 1], strands[n - 1][N >> 1])) : 2 * Math.PI * r / nv * 0.85;
+  b.fibres = Math.max(6, Math.round(width / FIBRE_CM));
+  if (b.kind === SHEET) {
+    b.tend = new Float32Array(nv * 2);
+    for (let v = 0; v < nv; v++) { const [a0, a1] = sheetTendon(m, b.i[v], n), [c0, c1] = sheetTendon(m, Math.min(n - 1, b.i[v] + 1), n), t = b.t[v]; b.tend[2 * v] = a0 + (c0 - a0) * t; b.tend[2 * v + 1] = a1 + (c1 - a1) * t; }
+  } else b.tcm = [m.tendon[0] * tracks[0].L, m.tendon[1] * tracks[0].L];
   return b;
 }
 // a frame at arc length `arc` along a path
@@ -197,15 +223,17 @@ function frameAt(path, cum, T, U, arc) {
   return { C: add(C, mul(Tt, extra)), T: Tt, U: Ut };
 }
 const BOUND = new Map();
+export const fibreCount = (surf) => binding(surf).fibres;
+export const resetBindings = () => BOUND.clear();      // after changing POSE_OPTS.round, for testing
 export function binding(surf) { let b = BOUND.get(surf); if (!b) BOUND.set(surf, b = bind(surf)); return b; }
 
 // ---------------------------------------------------------------- posing
-export const POSE_OPTS = { glue: true, ends: true, volume: true };     // for testing: each can be switched off
+export const POSE_OPTS = { glue: true, ends: true, volume: true, round: 6 };     // for testing: each can be switched off
 const END = 0.1;                      // the last 10% of the path at each end blends into riding its bone
 const sideSign = (side) => (side === "L" ? -1 : 1);
 // a strand posed: its path now, and a travelling frame tied to the bone at each end (blended along it)
-function trackNow(tr, pts, cO, cI) {
-  const cum = cumLen(pts), L = cum[cum.length - 1];
+function trackNow(tr, raw, cO, cI) {
+  const pts = rounded(raw), cum = cumLen(pts), L = cum[cum.length - 1];
   const fa = transport(pts, mvL(cO.L, tr.U[0])), fb = transport(pts, mvL(cI.L, tr.U[tr.U.length - 1]), true);
   const U = fa.U.map((u, k) => perp(add(mul(u, 1 - cum[k] / L), mul(fb.U[k], cum[k] / L)), fa.T[k]));
   return { pts, cum, L, T: fa.T, U, lam: L / tr.L };
@@ -213,20 +241,27 @@ function trackNow(tr, pts, cO, cI) {
 // The surface in frame F: Float32Array of positions (world), same vertex order and triangles as surf. Each vertex is
 // its two strands' say, blended; then the ends and the attachments ride their bones; then (POSE_OPTS.volume) the offsets
 // across the strands are scaled together, by one factor for the whole surface, so its volume is its standing volume.
-export function poseSurface(F, surf, side, out) {
+// uv (optional, Float32Array of 4 a vertex), for drawing: [how far along its strands it lies (0..1), across them (a sheet,
+// 0..1) or round its path (a spindle), the tendon's share at the origin end, at the insertion end], as stage 1's meshes
+export function poseSurface(F, surf, side, out, uv) {
   const b = binding(surf), nv = b.nv, P = out || new Float32Array(nv * 3), sg = sideSign(side), strands = muscleFrame(F, surf.key, side);
   const cache = new Map(), carrierOf = (seg) => { let c = cache.get(seg); if (!c) cache.set(seg, c = carrier(F, seg, side)); return c; };
   const now = b.tracks.map((tr, i) => trackNow(tr, strands[i], carrierOf(b.ends[i][0]), carrierOf(b.ends[i][1])));
   const pos = surf.pos, across = new Float32Array(nv * 3);
   for (let v = 0; v < nv; v++) {
     const s = b.s[v], i = b.i[v], t = b.t[v], p = [pos[3 * v], pos[3 * v + 1], pos[3 * v + 2]];
-    let x = [0, 0, 0], ac = [0, 0, 0];
+    let x = [0, 0, 0], ac = [0, 0, 0], along = 0, Lnow = 0;
     for (const [j, w, o] of [[i, 1 - t, 0], [Math.min(b.n - 1, i + 1), t, 3]]) {
       if (w <= 0) continue;
-      const tr = now[j], rad = 1 / Math.sqrt(tr.lam), off = b.o.subarray(6 * v + o, 6 * v + o + 3);
-      const fr = frameAt(tr.pts, tr.cum, tr.T, tr.U, arcOf(tr, s) + off[0] * tr.lam), W = mul(cross(fr.T, fr.U), sg);
+      const tr = now[j], rad = 1 / Math.sqrt(tr.lam), off = b.o.subarray(6 * v + o, 6 * v + o + 3), arc = arcOf(tr, s) + off[0] * tr.lam;
+      const fr = frameAt(tr.pts, tr.cum, tr.T, tr.U, arc), W = mul(cross(fr.T, fr.U), sg);
       const a = add(mul(fr.U, off[1] * rad), mul(W, off[2] * rad));
-      x = add(x, mul(add(fr.C, a), w)); ac = add(ac, mul(a, w));
+      x = add(x, mul(add(fr.C, a), w)); ac = add(ac, mul(a, w)); along += w * arc / tr.L; Lnow += w * tr.L;
+    }
+    if (uv) {
+      uv[4 * v] = Math.max(0, Math.min(1, along));
+      if (b.kind === SHEET) { uv[4 * v + 1] = b.a[v]; uv[4 * v + 2] = b.tend[2 * v]; uv[4 * v + 3] = b.tend[2 * v + 1]; }
+      else { uv[4 * v + 1] = b.round[v]; uv[4 * v + 2] = b.tcm[0] / Lnow; uv[4 * v + 3] = b.tcm[1] / Lnow; }
     }
     // how much of the strands' say is left after the bones take theirs: the share of `ac` the volume factor scales
     let keep = 1;
