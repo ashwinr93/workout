@@ -32,7 +32,7 @@ So don't feel like you need to understand every line of code before touching thi
 
 ## Using it: tips
 
-**Start any day.** Your first workout is the day you start a plan, and the rest follow with the rest days the plan has. Miss a day and the plan waits for you: My week shows what's next, what you've done this round, and what's coming up.
+**Start any day.** Your first workout is the day you start a plan, and the rest follow with the rest days the plan has. Miss a day and the plan waits for you: My week shows what's next, what you've done this round (tap one to see it again or repeat it), and what's coming up.
 
 **Make it an app on your phone.**
 - iPhone: open the site in Safari → Share (on iOS 26 it's in the ⋯ menu beside the address) → **Add to Home Screen** (under View More if it isn't listed; keep "Open as Web App" on).
@@ -48,6 +48,7 @@ It then opens full-screen like an app, with no browser bars.
 
 **Control it from the phone.**
 - **Done** ends a set and starts the rest.
+- Before a stretch, **I'm ready** starts the hold once you're in position, and **+15s** gives you longer to get there.
 - **‹** goes back a step, and **✕** (tap twice) leaves the workout.
 - **‹ ›** at the top switch between alternate demo videos. Your choice is remembered per exercise.
 
@@ -55,6 +56,8 @@ It then opens full-screen like an app, with no browser bars.
 - **Coach** (the default) talks you through the set.
 - **Video** plays the demo's own audio. On demos with no voice, the coach fills in.
 - Tap **Coach** again to silence everything.
+
+**Each day says what kit you'll need** under its title, so you can get it ready first.
 
 **Warm-up and cool-down** are on by default. Turn either off with the switch in its section on the day screen, or tap **Skip warm-up** in the player once you're warm.
 
@@ -113,7 +116,7 @@ Each day is `mon`…`sun`, a name, then exercises as `id.SETSxREPS` (or a range 
 ```js
 rdl: {
   name: "Romanian Deadlift", sets: 3, reps: "8–10", unit: "reps", rest: 90,   // defaults; plans set their own
-  equip: "dumbbells", type: "hinge", level: "intermediate",                  // what the AI sees
+  kit: ["dumbbells"], type: "hinge", level: "intermediate",                  // kit names come from KIT
   easyOn: ["knees"], loads: ["lowerback"], easier: ["slbridge", "sumodl"],
   muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },
   key: "Hinge at the hips with soft knees",               // the Focus: the one thing that matters most
@@ -124,7 +127,7 @@ rdl: {
 },
 ```
 
-Holds use `time: 30` (seconds) instead of `reps`. Add `perSide: true` for one side at a time, `type: "stretch"` for stretches, and `voice: true` to a video when someone talks in it.
+Holds use `time: 30` (seconds) instead of `reps`, plus `getIn` (seconds to get into position) and, with `perSide: true` for one side at a time, `swap` (seconds to change sides). Add `type: "stretch"` for stretches, and `voice: true` to a video when someone talks in it.
 
 ### The coach's voice
 

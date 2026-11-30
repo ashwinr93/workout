@@ -5,8 +5,10 @@
      name, sets?, reps + unit (rep-based) or time (seconds, a hold), perSide?, rest (seconds)
             sets/reps/time are the defaults when a plan doesn't give them; rest is used as given
      measure? "m" when reps is a distance in metres (carries)
-     equip  what it needs, in a few words
-     gear   what kind of kit it takes (GEAR): the Exercises filter; a list when either works
+     kit    what it needs, from KIT (so a day can add it up); kitOptional? kit it can take but doesn't need.
+            The on-screen equipment text (kitText) and the Exercises filter's kind (gearOf) come from it
+     getIn, swap  holds only (an exercise with `time`): seconds to get into position the first time,
+            and to change sides (where it's perSide), pictured for a newcomer with the demo in front of them
      muscles { main: [...], help: [...] }, names from MUSCLES; for stretches, what's stretched
      type   movement pattern (TYPES); "stretch" for static stretches (a day of only stretches is a stretch day)
      level  "beginner" | "intermediate"
@@ -20,7 +22,7 @@
      videos main demo first, then alternates:
             { id: YouTube id, label?, start?/end? (seconds, trims intros/outros),
               voice?: true if someone talks in it (otherwise the coach speaks even in Video mode),
-              name?/key?/cues?/stop?/muscles?/level?/easyOn?/loads?: set when the demo is a different
+              name?/key?/cues?/stop?/muscles?/level?/easyOn?/loads?/kit?/getIn?/swap?: set when the demo is a different
                 variant of the exercise
                 (e.g. figure-4 vs pigeon); the screen and the coach then follow that demo }
    Every demo is ad-free and checked by tests/e2e/ad-scan.mjs.
@@ -30,7 +32,7 @@ const EX = {
   // ---------- Warm-up ----------
   catcow: {
     name: "Cat-Cow → Child's Pose", reps: "8", unit: "slow reps",
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["lowerback", "upperback"], help: ["abs", "lats"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: ["wrists", "knees"],
     key: "Move slowly, with your breath",
@@ -38,36 +40,53 @@ const EX = {
     cues: [
       "Start on all fours, hands under shoulders and knees under hips",
       "Breathe in, let your belly drop, and lift your chest and tailbone",
-      "Breathe out, round your back up, and tuck your chin",
-      "Sit your hips back toward your heels with arms long, then come back up"
+      "Breathe out, round your back up, and tuck your chin. That's one rep",
+      "After every second rep, sit your hips back toward your heels with your arms long, then come back up"
     ],
     stop: "Stop if you feel sharp back pain. If sitting back hurts your knees, put a cushion behind them.",
+    // the main demo does two cat-cows, then child's pose, and again; the alternate is cat-cow alone
+    // (it goes on to bird dog after 48 s)
     videos: [
       { id: "Kegpy6v-NfA" },
-      { id: "vuyUwtHl694", label: "Alternate", start: 14, end: 72, voice: true }
+      { id: "vuyUwtHl694", name: "Cat-Cow", label: "Cat-cow only", start: 14, end: 48, voice: true,
+        cues: [
+          "Start on all fours, hands under shoulders and knees under hips",
+          "Breathe in, let your belly drop, and lift your chest and tailbone",
+          "Breathe out, round your back up, and tuck your chin. That's one rep"
+        ],
+        stop: "Stop if you feel sharp back pain." }
     ]
   },
   armcircles: {
     name: "Arm Circles", reps: "10", unit: "each direction",
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["delts", "reardelts"], help: ["traps", "upperback"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
-    key: "Palms down; start small, finish big",
-    why: "Warms up the shoulders without any load.",
+    key: "Start small, then let the circles grow",
+    why: "Warms up the shoulders without any load; turning the palms adds rotation.",
     cues: [
       "Stand tall with your arms straight out at shoulder height, palms down",
-      "After 10, reverse direction",
+      "Circle forward, and halfway through, turn your palms up",
+      "After 10, circle backward, palms up at first, then turn them down",
       "Keep your shoulders down, away from your ears"
     ],
     stop: "If you feel a pinch at the top or front of the shoulder, make the circles smaller.",
+    // the main demo turns the palms up halfway through each direction; the alternate keeps them down
     videos: [
       { id: "ndmSvkEdNQQ", end: 19.5, voice: true },
-      { id: "UVMEnIaY8aU", label: "Alternate", start: 8, end: 19.8, voice: true }
+      { id: "UVMEnIaY8aU", label: "Palms down", start: 8, end: 19.8, voice: true,
+        key: "Palms down; keep the circles small",
+        cues: [
+          "Stand tall with your arms straight out at shoulder height, palms facing the floor",
+          "Draw your shoulders back and down",
+          "Make circles about the size of a football",
+          "After 10, reverse direction"
+        ] }
     ]
   },
   threadneedle: {
     name: "Thread the Needle", reps: "10", unit: "each side",
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["upperback"], help: ["reardelts", "lats", "obliques"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders", "lowerback"], loads: ["wrists", "knees"],
     key: "Twist from the upper back; keep your hips still",
@@ -85,7 +104,7 @@ const EX = {
   },
   hip9090: {
     name: "90/90 Hip Swivels", reps: "8", unit: "each side",
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["glutes", "adductors"], help: ["obliques"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback"], loads: ["hips", "knees"],
     key: "Your knees move; your feet stay planted",
@@ -104,7 +123,7 @@ const EX = {
   },
   revlungetwist: {
     name: "Reverse Lunge + Twist", reps: "6", unit: "each side",
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["quads", "glutes"], help: ["obliques", "hams", "adductors"] },
     type: "lunge", level: "beginner", easyOn: ["knees"], loads: [],
     key: "Step back, and keep the front shin vertical",
@@ -126,7 +145,7 @@ const EX = {
     name: "Neutral-Grip Incline Press", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["chest", "delts"], help: ["triceps"] },
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: ["elbows"], easier: ["floorpress"],
-    equip: "dumbbells, adjustable bench", gear: ["bodyweight"], gear: ["bodyweight"], gear: ["bodyweight"], gear: ["bodyweight"], gear: ["bodyweight"], gear: ["dumbbells"],
+    kit: ["dumbbells", "adjbench"],
     key: "Bench at 30°–45°, palms facing each other",
     why: "Avoids pinching the shoulder. Keep your elbows at 45°.",
     cues: [
@@ -146,7 +165,7 @@ const EX = {
     name: "Single-Arm Row", sets: 3, reps: "10–12", unit: "reps each side", rest: 60,
     muscles: { main: ["lats", "upperback"], help: ["biceps", "reardelts", "forearms"] },
     type: "pull", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: [],
-    equip: "dumbbell, bench", gear: ["dumbbells"],
+    kit: ["dumbbell", "bench"],
     key: "Pull toward your hip, not your chest",
     why: "Keep your back flat and pause for 1 second at the top.",
     cues: [
@@ -165,7 +184,7 @@ const EX = {
     name: "Floor Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: [], harder: ["inclinepress"],
-    equip: "dumbbells", gear: ["dumbbells"],
+    kit: ["dumbbells"],
     key: "Palms in; the floor limits the range",
     why: "Protects the front of the shoulder joint.",
     cues: [
@@ -184,7 +203,7 @@ const EX = {
     name: "Chest-Supported Incline Row", sets: 3, reps: "12–15", unit: "reps", rest: 60,
     muscles: { main: ["upperback", "lats"], help: ["reardelts", "biceps"] },
     type: "pull", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["bbrow"],
-    equip: "dumbbells, adjustable bench", gear: ["dumbbells"],
+    kit: ["dumbbells", "adjbench"],
     key: "Keep your chest glued to the bench",
     why: "Resting your chest on the bench takes strain off the lower back.",
     cues: [
@@ -202,7 +221,7 @@ const EX = {
     name: "Face Pulls / Band Pull-Aparts", sets: 3, reps: "15–20", unit: "reps", rest: 60,
     muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
-    equip: "dumbbells or a band", gear: ["dumbbells", "bands"],
+    kit: ["dumbbells"],
     key: "Light weight; stop at eye level",
     why: "Key for the rear shoulders and keeping the shoulder blades stable.",
     cues: [
@@ -214,7 +233,7 @@ const EX = {
     stop: "If anything pinches, go lighter.",
     videos: [
       { id: "nzTY7j9ocR8", name: "Face Pulls", label: "Dumbbells", voice: true },
-      { id: "stwYTTPXubo", name: "Band Pull-Aparts", label: "Band", start: 8, end: 44, voice: true,
+      { id: "stwYTTPXubo", name: "Band Pull-Aparts", kit: ["band"], label: "Band", start: 8, end: 44, voice: true,
         key: "Light band; squeeze your shoulder blades",
         cues: [
           "Hold the band at shoulder height, arms straight, hands shoulder-width apart",
@@ -230,7 +249,7 @@ const EX = {
     name: "Romanian Deadlift", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },
     type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], easier: ["slbridge", "sumodl"], harder: ["deadlift"],
-    equip: "dumbbells", gear: ["dumbbells"],
+    kit: ["dumbbells"],
     key: "Hinge at the hips with soft knees",
     why: "Puts no shear on the knee and protects the kneecap tendon.",
     cues: [
@@ -248,7 +267,7 @@ const EX = {
     name: "Box Squat to Bench", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"],
-    equip: "bench or sturdy chair, dumbbells optional", gear: ["bodyweight"],
+    kit: ["chair"], kitOptional: ["dumbbells"],
     key: "Tap the bench, don't sit down; shins stay vertical",
     why: "Keeps the knees from pushing forward. Drive through your heels.",
     cues: [
@@ -266,7 +285,7 @@ const EX = {
     name: "Single-Leg Glute Bridge", sets: 3, reps: "12", unit: "reps each side", rest: 60,
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["rdl"], easier: ["glutebridge"],
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     key: "Squeeze for 2 seconds at the top",
     why: "Lying flat takes load off the spine and isolates the glutes.",
     cues: [
@@ -285,7 +304,7 @@ const EX = {
     name: "Standing Calf Raises", sets: 3, reps: "15", unit: "reps", rest: 45,
     muscles: { main: ["calves"], help: [] },
     type: "calves", level: "beginner", easyOn: ["knees"], loads: ["ankles"],
-    equip: "a step", gear: ["bodyweight"],
+    kit: ["step"],
     key: "Go slowly and hold the top for 2 seconds",
     why: "Builds ankle and Achilles stability.",
     cues: [
@@ -300,10 +319,10 @@ const EX = {
     ]
   },
   planktaps: {
-    name: "Plank with Shoulder Taps", sets: 3, time: 45, rest: 60,
+    name: "Plank with Shoulder Taps", sets: 3, time: 45, rest: 60, getIn: 10,
     muscles: { main: ["abs", "obliques"], help: ["delts", "glutes"] },
     type: "core", level: "intermediate", easyOn: ["lowerback"], loads: ["wrists", "shoulders"], easier: ["deadbug"],
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     key: "Keep your hips square; no rocking",
     why: "Keeps the spine from twisting. Tap slowly.",
     cues: [
@@ -319,10 +338,10 @@ const EX = {
 
   // ---------- Mobility ----------
   couch: {
-    name: "Couch Stretch", sets: 2, time: 120, perSide: true, rest: 20,
+    name: "Couch Stretch", sets: 2, time: 120, perSide: true, rest: 20, getIn: 30, swap: 20,
     muscles: { main: ["quads", "hipflexors"], help: [] },
     type: "stretch", level: "beginner", easyOn: [], loads: ["knees"],
-    equip: "wall or couch", gear: ["bodyweight"],
+    kit: ["couch", "cushion"],
     key: "Squeeze the glute of your back leg",
     why: "Releases tight quads and hip flexors that pull on the kneecap tendon.",
     cues: [
@@ -337,10 +356,10 @@ const EX = {
     ]
   },
   doorway: {
-    name: "Doorway Chest Stretch", sets: 2, time: 120, rest: 20,
+    name: "Doorway Chest Stretch", sets: 2, time: 120, rest: 20, getIn: 20,
     muscles: { main: ["chest"], help: ["delts", "biceps"] },
     type: "stretch", level: "beginner", easyOn: ["shoulders"], loads: [],
-    equip: "doorway", gear: ["bodyweight"],
+    kit: ["doorway"],
     key: "Gentle stretch; there should be no shoulder pain",
     why: "Opens the chest without straining the front of the shoulder.",
     cues: [
@@ -358,7 +377,7 @@ const EX = {
     name: "Tibialis Raises", sets: 2, reps: "20", unit: "reps", rest: 30,
     muscles: { main: ["shins"], help: [] },
     type: "calves", level: "beginner", easyOn: ["knees"], loads: [],
-    equip: "a wall", gear: ["bodyweight"],
+    kit: ["wall"],
     key: "Lift your toes high and lower them slowly",
     why: "Strengthens the shin muscles that slow you down, which helps protect the knees in football.",
     cues: [
@@ -378,7 +397,7 @@ const EX = {
     name: "Seated Neutral Overhead Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["delts"], help: ["triceps", "traps"] },
     type: "pushup", level: "intermediate", easyOn: ["lowerback"], loads: ["shoulders"], harder: ["ohp"],
-    equip: "dumbbells, bench", gear: ["dumbbells"],
+    kit: ["dumbbells", "bench"],
     key: "Press slightly forward, not out to the sides",
     why: "Palms facing in, elbows slightly forward, core braced.",
     cues: [
@@ -395,7 +414,7 @@ const EX = {
     name: "Pullovers", sets: 3, reps: "12", unit: "reps", rest: 60,
     muscles: { main: ["lats", "chest"], help: ["triceps", "abs"] },
     type: "pullup", level: "intermediate", easyOn: ["lowerback"], loads: ["shoulders"],
-    equip: "one dumbbell", gear: ["dumbbells"],
+    kit: ["dumbbell"],
     key: "Soft elbows; comfortable range only",
     why: "Only lower to a comfortable shoulder stretch.",
     cues: [
@@ -407,7 +426,7 @@ const EX = {
     stop: "If your shoulder feels uncomfortable, stop earlier.",
     videos: [
       { id: "qALakTR1nRI", name: "Floor Pullovers", label: "Floor", start: 1, end: 19 },
-      { id: "FK4rHfWKEac", name: "Bench Pullovers", label: "Bench", start: 7, end: 48.5, voice: true,
+      { id: "FK4rHfWKEac", name: "Bench Pullovers", kit: ["dumbbell", "bench"], label: "Bench", start: 7, end: 48.5, voice: true,
         cues: [
           "Lie on a bench with feet flat, one dumbbell held over your chest with both hands",
           "Keep a slight bend in your elbows and don't let it change",
@@ -421,7 +440,7 @@ const EX = {
     name: "Incline Hammer Curls", sets: 3, reps: "12", unit: "reps", rest: 60,
     muscles: { main: ["biceps", "forearms"], help: [] },
     type: "arms", level: "beginner", easyOn: ["elbows", "wrists"], loads: [],
-    equip: "dumbbells, adjustable bench", gear: ["dumbbells"],
+    kit: ["dumbbells", "adjbench"],
     key: "Palms facing in; keep your upper arms still",
     why: "The neutral grip protects the elbow and shoulder tendons.",
     cues: [
@@ -440,7 +459,7 @@ const EX = {
     name: "Overhead / Floor Triceps Extension", sets: 3, reps: "12–15", unit: "reps", rest: 60,
     muscles: { main: ["triceps"], help: [] },
     type: "arms", level: "beginner", easyOn: [], loads: ["elbows"],
-    equip: "one or two dumbbells", gear: ["dumbbells"],
+    kit: ["dumbbells"],
     key: "Keep your elbows tucked in",
     why: "Stop right away if your shoulder pinches.",
     cues: [
@@ -452,7 +471,7 @@ const EX = {
     stop: "If your shoulder pinches, stop right away.",
     videos: [
       { id: "Py4I0J6i2kY", name: "Floor Triceps Extensions", label: "Floor", voice: true },
-      { id: "HADoxgsslvw", name: "Overhead Triceps Extensions", label: "Overhead", end: 8, level: "intermediate",
+      { id: "HADoxgsslvw", name: "Overhead Triceps Extensions", kit: ["dumbbell"], label: "Overhead", end: 8, level: "intermediate",
         loads: ["elbows", "shoulders"],
         cues: [
           "Sit tall and hold one dumbbell overhead with both hands",
@@ -467,7 +486,7 @@ const EX = {
     name: "Y-T-W Raises", sets: 2, reps: "10", unit: "reps of each letter", rest: 60,
     muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
-    equip: "none or very light dumbbells, adjustable bench", gear: ["bodyweight"],
+    kit: ["adjbench"], kitOptional: ["dumbbells"],
     key: "Use 2–4 kg at most",
     why: "Rebuilds the small stabilizing muscles of the rotator cuff.",
     cues: [
@@ -488,7 +507,7 @@ const EX = {
     name: "Reverse Lunges", sets: 3, reps: "10", unit: "reps each side", rest: 90,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "calves"] },
     type: "lunge", level: "intermediate", easyOn: [], loads: ["knees"], easier: ["stepup", "splitsquat"],
-    equip: "dumbbells optional", gear: ["bodyweight"],
+    kit: [], kitOptional: ["dumbbells"],
     key: "Always step backward, never forward",
     why: "Keeps the front shin vertical so there's no twisting force on the knee.",
     cues: [
@@ -506,7 +525,7 @@ const EX = {
     name: "Sumo / Goblet Deadlift", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["glutes", "adductors", "hams"], help: ["quads", "lowerback", "forearms", "traps"] },
     type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], harder: ["rdl"],
-    equip: "one dumbbell", gear: ["dumbbells"],
+    kit: ["dumbbell"],
     key: "Wide stance; knees follow your toes",
     why: "Less compression on the knees while still loading the glutes.",
     cues: [
@@ -533,7 +552,7 @@ const EX = {
     name: "Step-Ups", sets: 3, reps: "10", unit: "reps each side", rest: 60,
     muscles: { main: ["quads", "glutes"], help: ["hams", "calves", "adductors"] },
     type: "lunge", level: "beginner", easyOn: [], loads: ["knees"], harder: ["dbrevlunge", "splitsquat"],
-    equip: "bench or sturdy step, dumbbells optional", gear: ["bodyweight"],
+    kit: ["box"], kitOptional: ["dumbbells"],
     key: "Use a step low enough that your knee is at 90° or less",
     why: "Push through the heel of your leading leg.",
     cues: [
@@ -551,7 +570,7 @@ const EX = {
     name: "Suitcase Carries", sets: 3, reps: "40", measure: "m", unit: "carry, switching hands halfway", rest: 60,
     muscles: { main: ["obliques", "forearms"], help: ["traps", "abs", "lowerback", "glutes"] },
     type: "carry", level: "beginner", easyOn: ["lowerback"], loads: [],
-    equip: "one heavy dumbbell, space to walk", gear: ["dumbbells"],
+    kit: ["dumbbell", "space"],
     key: "Walk tall without leaning",
     why: "Trains core and side-to-side hip stability.",
     cues: [
@@ -569,10 +588,10 @@ const EX = {
 
   // ---------- Stretches ----------
   pigeon: {
-    name: "Pigeon Pose / Figure-4", sets: 1, time: 120, perSide: true, rest: 10,
+    name: "Pigeon Pose / Figure-4", sets: 1, time: 120, perSide: true, rest: 10, getIn: 25, swap: 15,
     muscles: { main: ["glutes"], help: [] },
     type: "stretch", level: "intermediate", easyOn: ["hips"], loads: ["knees"],
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     key: "Gentle stretch; no knee pain",
     why: "Stretches the glutes and the deep hip rotators.",
     cues: [
@@ -584,7 +603,7 @@ const EX = {
     stop: "If your front knee hurts, switch to the figure-4 demo.",
     videos: [
       { id: "1o7awuDGzag", name: "Pigeon Pose", label: "Pigeon", start: 1, end: 20, voice: true },
-      { id: "xVq2-g_leTI", name: "Figure-4 Stretch", label: "Figure-4", start: 11, voice: true, level: "beginner", loads: [],
+      { id: "xVq2-g_leTI", name: "Figure-4 Stretch", label: "Figure-4", getIn: 15, swap: 8, start: 11, voice: true, level: "beginner", loads: [],
         key: "Gentle stretch; keep your lower back down",
         cues: [
           "Lie on your back with both knees bent",
@@ -596,10 +615,10 @@ const EX = {
     ]
   },
   crossbody: {
-    name: "Cross-Body Shoulder Stretch", sets: 1, time: 30, perSide: true, rest: 10,
+    name: "Cross-Body Shoulder Stretch", sets: 1, time: 30, perSide: true, rest: 10, getIn: 8, swap: 5,
     muscles: { main: ["reardelts"], help: ["upperback"] },
     type: "stretch", level: "beginner", easyOn: ["shoulders"], loads: [],
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     key: "Keep the shoulder down, away from your ear",
     why: "Stretches the back of the shoulder capsule.",
     cues: [
@@ -613,10 +632,10 @@ const EX = {
     ]
   },
   tricepsstretch: {
-    name: "Overhead Triceps Stretch", sets: 1, time: 30, perSide: true, rest: 10,
+    name: "Overhead Triceps Stretch", sets: 1, time: 30, perSide: true, rest: 10, getIn: 8, swap: 5,
     muscles: { main: ["triceps"], help: ["lats"] },
     type: "stretch", level: "beginner", easyOn: [], loads: [],
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     key: "Gentle pressure; keep your ribs down",
     why: "Stretches the triceps and the back of the shoulder.",
     cues: [
@@ -630,10 +649,10 @@ const EX = {
     ]
   },
   hamstring: {
-    name: "Hamstring Doorway Stretch", sets: 1, time: 60, perSide: true, rest: 10,
+    name: "Hamstring Doorway Stretch", sets: 1, time: 60, perSide: true, rest: 10, getIn: 20, swap: 15,
     muscles: { main: ["hams"], help: ["calves"] },
     type: "stretch", level: "beginner", easyOn: ["lowerback"], loads: [],
-    equip: "doorway", gear: ["bodyweight"],
+    kit: ["doorway"],
     key: "Keep your lower back flat on the floor",
     why: "Stretches the hamstrings without stressing the lower back.",
     cues: [
@@ -649,10 +668,10 @@ const EX = {
     ]
   },
   lyinghamstring: {
-    name: "Lying Hamstring Stretch", sets: 1, time: 60, perSide: true, rest: 10,
+    name: "Lying Hamstring Stretch", sets: 1, time: 60, perSide: true, rest: 10, getIn: 12, swap: 6,
     muscles: { main: ["hams"], help: ["calves"] },
     type: "stretch", level: "beginner", easyOn: ["lowerback"], loads: [],
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     key: "Keep your lower back flat on the floor",
     why: "Stretches the hamstrings while the floor supports your back, anywhere you can lie down.",
     cues: [
@@ -670,7 +689,7 @@ const EX = {
   // ---------- Bodyweight and bands (batch 1) ----------
   bwsquat: {
     name: "Bodyweight Squat", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], harder: ["gobletsquat"],
     key: "Sit back and down; knees follow your toes",
@@ -688,7 +707,7 @@ const EX = {
   },
   gobletsquat: {
     name: "Goblet Squat", sets: 3, reps: "8–10", unit: "reps", rest: 90,
-    equip: "one dumbbell", gear: ["dumbbells"],
+    kit: ["dumbbell"],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "upperback"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], easier: ["bwsquat"], harder: ["bbsquat"],
     key: "Chest tall; elbows inside your knees",
@@ -705,7 +724,7 @@ const EX = {
   },
   splitsquat: {
     name: "Split Squat", sets: 3, reps: "8", unit: "reps each side", rest: 60,
-    equip: "none, dumbbells optional", gear: ["bodyweight"],
+    kit: [], kitOptional: ["dumbbells"],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "calves"] },
     type: "lunge", level: "beginner", easyOn: [], loads: ["knees"], easier: ["stepup"], harder: ["dbrevlunge"],
     key: "Go straight down, not forward",
@@ -722,7 +741,7 @@ const EX = {
   },
   inclinepushup: {
     name: "Incline Push-Up", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    equip: "a bench or sturdy table", gear: ["bodyweight"],
+    kit: ["ledge"],
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
     type: "push", level: "beginner", easyOn: [], loads: ["wrists"], harder: ["pushup"],
     key: "Body in one straight line from head to heels",
@@ -739,7 +758,7 @@ const EX = {
   },
   pushup: {
     name: "Push-Up", sets: 3, reps: "8–10", unit: "reps", rest: 90,
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
     type: "push", level: "intermediate", easyOn: [], loads: ["wrists", "shoulders"], easier: ["inclinepushup"],
     key: "Keep your hips in line; don't let them sag",
@@ -756,7 +775,7 @@ const EX = {
   },
   bandpulldown: {
     name: "Band Pulldown", sets: 3, reps: "12–15", unit: "reps", rest: 60,
-    equip: "a resistance band anchored high on a door", gear: ["bands"],
+    kit: ["band", "door"],
     muscles: { main: ["lats"], help: ["biceps", "upperback", "reardelts"] },
     type: "pullup", level: "beginner", easyOn: [], loads: [], harder: ["latpulldown"],
     key: "Elbows down to your sides; shoulders away from your ears",
@@ -773,7 +792,7 @@ const EX = {
   },
   bandrow: {
     name: "Band Seated Row", sets: 3, reps: "12–15", unit: "reps", rest: 60,
-    equip: "a resistance band", gear: ["bands"],
+    kit: ["band"],
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts"] },
     type: "pull", level: "beginner", easyOn: [], loads: [], harder: ["cablerow"],
     key: "Sit tall; don't lean back to pull",
@@ -791,7 +810,7 @@ const EX = {
   },
   glutebridge: {
     name: "Glute Bridge", sets: 3, reps: "12", unit: "reps", rest: 45,
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["slbridge"],
     key: "Squeeze your glutes at the top; don't arch your back",
@@ -808,7 +827,7 @@ const EX = {
   },
   deadbug: {
     name: "Dead Bug", sets: 3, reps: "8", unit: "reps each side", rest: 45,
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["abs"], help: ["obliques", "hipflexors"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["planktaps"],
     key: "Lower back stays on the floor",
@@ -825,7 +844,7 @@ const EX = {
   },
   birddog: {
     name: "Bird Dog", sets: 3, reps: "8", unit: "reps each side", rest: 45,
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["lowerback", "glutes"], help: ["abs", "delts"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: ["wrists", "knees"],
     key: "Keep your hips level; don't twist",
@@ -841,8 +860,8 @@ const EX = {
     ]
   },
   sideplank: {
-    name: "Kneeling Side Plank", sets: 2, time: 30, perSide: true, rest: 30,
-    equip: "none", gear: ["bodyweight"],
+    name: "Kneeling Side Plank", sets: 2, time: 30, perSide: true, rest: 30, getIn: 10, swap: 8,
+    kit: [],
     muscles: { main: ["obliques"], help: ["abs", "glutes", "delts"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [],
     key: "Hips up and forward; don't let them sag",
@@ -858,7 +877,7 @@ const EX = {
   },
   wallslide: {
     name: "Wall Slides", sets: 2, reps: "10", unit: "reps", rest: 30,
-    equip: "a wall and a small towel", gear: ["bodyweight"],
+    kit: ["wall", "towel"],
     muscles: { main: ["delts"], help: ["traps", "upperback"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
     key: "Move slowly, only as high as is comfortable",
@@ -878,7 +897,7 @@ const EX = {
   // ---------- Gym machines and barbells (batch 2) ----------
   legpress: {
     name: "Leg Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
-    equip: "a leg press machine (gym)", gear: ["gym"],
+    kit: ["legpress"],
     muscles: { main: ["quads", "glutes"], help: ["hams", "adductors", "calves"] },
     type: "squat", level: "beginner", easyOn: ["lowerback"], loads: ["knees"],
     key: "Lower back stays on the pad",
@@ -895,7 +914,7 @@ const EX = {
   },
   latpulldown: {
     name: "Lat Pulldown", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    equip: "a lat pulldown machine (gym)", gear: ["gym"],
+    kit: ["latpulldown"],
     muscles: { main: ["lats"], help: ["biceps", "upperback", "reardelts"] },
     type: "pullup", level: "beginner", easyOn: [], loads: [], easier: ["bandpulldown"],
     key: "Pull to your chest, never behind your neck",
@@ -912,7 +931,7 @@ const EX = {
   },
   cablerow: {
     name: "Seated Cable Row", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    equip: "a cable row machine (gym)", gear: ["gym"],
+    kit: ["cablerow"],
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts"] },
     type: "pull", level: "beginner", easyOn: [], loads: [], easier: ["bandrow"],
     key: "Sit tall; move your arms, not your back",
@@ -929,7 +948,7 @@ const EX = {
   },
   chestpress: {
     name: "Machine Chest Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
-    equip: "a chest press machine (gym)", gear: ["gym"],
+    kit: ["chestpress"],
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "beginner", easyOn: [], loads: [], harder: ["benchpress"],
     key: "Shoulders back; don't lock your elbows",
@@ -946,7 +965,7 @@ const EX = {
   },
   bbsquat: {
     name: "Barbell Back Squat", sets: 3, reps: "6–8", unit: "reps", rest: 180,
-    equip: "a barbell and squat rack", gear: ["gym"],
+    kit: ["barbell", "rack"],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback", "abs"] },
     type: "squat", level: "intermediate", easyOn: [], loads: ["knees", "lowerback"], easier: ["gobletsquat"],
     key: "Chest up; knees out over your toes",
@@ -964,7 +983,7 @@ const EX = {
   },
   deadlift: {
     name: "Barbell Deadlift", sets: 3, reps: "5", unit: "reps", rest: 180,
-    equip: "a barbell and plates", gear: ["gym"],
+    kit: ["barbell"],
     muscles: { main: ["glutes", "hams", "lowerback"], help: ["quads", "traps", "forearms", "upperback"] },
     type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], easier: ["rdl"],
     key: "Back flat; bar stays close to your legs",
@@ -982,7 +1001,7 @@ const EX = {
   },
   benchpress: {
     name: "Barbell Bench Press", sets: 3, reps: "6–8", unit: "reps", rest: 180,
-    equip: "a barbell, bench and rack", gear: ["gym"],
+    kit: ["barbell", "bench", "rack"],
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "intermediate", easyOn: [], loads: ["shoulders"], easier: ["chestpress"],
     key: "Shoulder blades squeezed together, feet planted",
@@ -999,7 +1018,7 @@ const EX = {
   },
   ohp: {
     name: "Barbell Overhead Press", sets: 3, reps: "6–8", unit: "reps", rest: 120,
-    equip: "a barbell and rack", gear: ["gym"],
+    kit: ["barbell", "rack"],
     muscles: { main: ["delts", "triceps"], help: ["traps", "upperback", "abs"] },
     type: "pushup", level: "intermediate", easyOn: [], loads: ["shoulders", "lowerback"], easier: ["seatedohp"],
     key: "Squeeze your glutes; don't lean back",
@@ -1016,7 +1035,7 @@ const EX = {
   },
   bbrow: {
     name: "Barbell Bent-Over Row", sets: 3, reps: "8–10", unit: "reps", rest: 90,
-    equip: "a barbell", gear: ["gym"],
+    kit: ["barbell"],
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts", "lowerback", "forearms"] },
     type: "pull", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["csrow"],
     key: "Flat back; pull to your lower ribs",
@@ -1035,7 +1054,7 @@ const EX = {
   // ---------- Gap fillers (batch 3) ----------
   tablerow: {
     name: "Table Row", sets: 3, reps: "8–10", unit: "reps", rest: 60,
-    equip: "a sturdy table", gear: ["bodyweight"],
+    kit: ["table"],
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts", "abs"] },
     type: "pull", level: "beginner", easyOn: [], loads: [],
     key: "Body straight; pull your chest to the table",
@@ -1051,8 +1070,8 @@ const EX = {
     ]
   },
   lowjacks: {
-    name: "Low-Impact Jacks", sets: 3, time: 30, rest: 30,
-    equip: "none", gear: ["bodyweight"],
+    name: "Low-Impact Jacks", sets: 3, time: 30, rest: 30, getIn: 5,
+    kit: [],
     muscles: { main: ["calves", "delts"], help: ["quads", "glutes"] },
     type: "cardio", level: "beginner", easyOn: [], loads: [],
     key: "Keep moving at a pace you can talk through",
@@ -1068,7 +1087,7 @@ const EX = {
   },
   curlup: {
     name: "McGill Curl-Up", sets: 3, reps: "6", unit: "reps each side", rest: 30,
-    equip: "none", gear: ["bodyweight"],
+    kit: [],
     muscles: { main: ["abs"], help: ["obliques"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [],
     key: "Lift only your head and shoulders",
@@ -1086,7 +1105,7 @@ const EX = {
   // ---------- Injury prevention for field sports ----------
   nordic: {
     name: "Nordic Hamstring Curl", sets: 2, reps: "5", unit: "reps", rest: 90,
-    equip: "a partner or heavy anchor for your ankles, a cushion", gear: ["bodyweight"],
+    kit: ["anchor", "cushion"],
     muscles: { main: ["hams"], help: ["glutes", "calves"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["knees"],
     key: "Lower as slowly as you can",
@@ -1103,8 +1122,8 @@ const EX = {
     ]
   },
   copenhagen: {
-    name: "Copenhagen Plank", sets: 2, time: 20, perSide: true, rest: 45,
-    equip: "a bench or sturdy chair", gear: ["bodyweight"],
+    name: "Copenhagen Plank", sets: 2, time: 20, perSide: true, rest: 45, getIn: 15, swap: 12,
+    kit: ["chair"],
     muscles: { main: ["adductors"], help: ["obliques", "abs", "delts"] },
     type: "core", level: "intermediate", easyOn: [], loads: ["shoulders", "knees"],
     key: "Hips up; a straight line from knee to shoulder",
@@ -1122,7 +1141,7 @@ const EX = {
   },
   legcurl: {
     name: "Seated Leg Curl", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    equip: "a leg curl machine (gym)", gear: ["gym"],
+    kit: ["legcurl"],
     muscles: { main: ["hams"], help: ["calves"] },
     type: "legs", level: "beginner", easyOn: [], loads: [],
     key: "Slow on the way back up",
@@ -1139,7 +1158,7 @@ const EX = {
   },
   legext: {
     name: "Leg Extension", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    equip: "a leg extension machine (gym)", gear: ["gym"],
+    kit: ["legext"],
     muscles: { main: ["quads"], help: [] },
     type: "legs", level: "beginner", easyOn: [], loads: ["knees"],
     key: "Lift and lower slowly, no swinging",
@@ -1183,6 +1202,7 @@ function variant(key, vi = 0) {
   const ex = EX[key], v = ex.videos[vi] || {};
   return { name: v.name || ex.name, key: v.key || ex.key, cues: v.cues || ex.cues, stop: v.stop || ex.stop,
     muscles: v.muscles || ex.muscles, level: v.level || ex.level, easyOn: v.easyOn || ex.easyOn, loads: v.loads || ex.loads,
+    kit: v.kit || ex.kit, kitOptional: v.kitOptional || ex.kitOptional || [], getIn: v.getIn || ex.getIn, swap: v.swap || ex.swap,
     spoken: v.name ? speakable(v.name) : SPOKEN_NAMES[key] || ex.name };
 }
 const isVariant = (v) => !!(v.name || v.cues || v.key);
@@ -1201,6 +1221,65 @@ const GEAR = {
   dumbbells: { name: "Dumbbells", with: ["bodyweight", "dumbbells"] },
   gym: { name: "Gym", with: ["bodyweight", "bands", "dumbbells", "gym"] },
 };
+// What an exercise can need, as said in a sentence ("You'll need dumbbells and an adjustable bench").
+// gear: its kind for the Exercises filter (GEAR; bodyweight when not given). by: kit that does the
+// job too, so a day that has an adjustable bench doesn't also list "a bench or sturdy chair".
+const KIT = {
+  dumbbells: { name: "dumbbells", gear: "dumbbells" },
+  dumbbell: { name: "a dumbbell", gear: "dumbbells", by: ["dumbbells"] },
+  adjbench: { name: "an adjustable bench" },
+  bench: { name: "a bench", by: ["adjbench"] },
+  chair: { name: "a bench or sturdy chair", by: ["bench", "adjbench"] },
+  ledge: { name: "a bench or sturdy table", by: ["bench", "adjbench", "table"] },
+  box: { name: "a step or sturdy bench", by: ["step", "bench", "adjbench"] },
+  step: { name: "a step" },
+  table: { name: "a sturdy table" },
+  wall: { name: "a wall" },
+  couch: { name: "a couch or wall", by: ["wall", "bench", "adjbench"] },
+  doorway: { name: "a doorway" },
+  cushion: { name: "a cushion" },
+  towel: { name: "a small towel" },
+  space: { name: "room to walk" },
+  anchor: { name: "a partner or heavy anchor for your ankles" },
+  band: { name: "a resistance band", gear: "bands" },
+  door: { name: "a door to anchor the band", gear: "bands" },
+  barbell: { name: "a barbell with plates", gear: "gym" },
+  rack: { name: "a rack", gear: "gym" },
+  legpress: { name: "a leg press machine", gear: "gym" },
+  latpulldown: { name: "a lat pulldown machine", gear: "gym" },
+  cablerow: { name: "a cable row machine", gear: "gym" },
+  chestpress: { name: "a chest press machine", gear: "gym" },
+  legcurl: { name: "a leg curl machine", gear: "gym" },
+  legext: { name: "a leg extension machine", gear: "gym" },
+};
+// "a, b and c"
+const listText = (items) => (items.length > 1 ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}` : items[0] || "");
+// What a list of exercises needs: { need, optional } (KIT keys, in KIT's order), each without what the
+// other kit already covers; `have` (KIT keys) is left out too (the cool-down lists only what it adds).
+// entries: [{ key, vi? }]
+function kitFor(entries, have = []) {
+  const need = new Set(), optional = new Set();
+  for (const { key, vi } of entries) { const v = variant(key, vi); v.kit.forEach((k) => need.add(k)); v.kitOptional.forEach((k) => optional.add(k)); }
+  const all = new Set([...need, ...have]), covered = (k) => have.includes(k) || (KIT[k].by || []).some((b) => all.has(b));
+  return { need: Object.keys(KIT).filter((k) => need.has(k) && !covered(k)),
+    optional: Object.keys(KIT).filter((k) => optional.has(k) && !all.has(k) && !covered(k)) };
+}
+// An exercise's equipment as one line: "Dumbbells and an adjustable bench", "No equipment",
+// "A bench or sturdy chair, dumbbells optional". short (for the AI prompt): "dumbbells, adjustable bench"
+function kitText(key, vi, short = false) {
+  const { need, optional } = kitFor([{ key, vi }]);
+  const list = (ks) => (short ? ks.map((k) => KIT[k].name.replace(/^an? /, "")).join(", ") : listText(ks.map((k) => KIT[k].name)));
+  const t = [need.length ? list(need) : optional.length ? "" : short ? "no kit" : "no equipment", optional.length ? `${list(optional)} optional` : ""].filter(Boolean).join(", ");
+  return short ? t : t[0].toUpperCase() + t.slice(1);
+}
+// The kinds of kit an exercise takes (GEAR), over all its demos: the Exercises filter
+function gearOf(key) {
+  const kinds = new Set(EX[key].videos.flatMap((_, vi) => {
+    const g = variant(key, vi).kit.map((k) => KIT[k].gear).filter(Boolean);
+    return g.length ? g : ["bodyweight"];
+  }));
+  return Object.keys(GEAR).filter((g) => kinds.has(g));
+}
 // Body areas, for grouping and filtering exercises by what they mainly work
 const AREAS = {   // alphabetical: the order of the Exercises tab's chips and groups
   arms: { name: "Arms", muscles: ["biceps", "triceps", "forearms"] },

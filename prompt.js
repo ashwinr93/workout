@@ -40,9 +40,10 @@ function coachPrompt(current) {
     const extra = vs.map((v) => [v.name, v.loads.filter((j) => !common.includes(j))]).filter(([, l]) => l.length)
       .map(([n, l]) => `${n.toLowerCase()} version ${common.length ? "also " : ""}loads ${joints(l)}`);
     const joint = [ex.easyOn.length ? `easy on ${joints(ex.easyOn)}` : "", common.length ? `loads ${joints(common)}` : "", ...extra].filter(Boolean).join("; ");
+    const kit = [...new Set(ex.videos.map((_, vi) => kitText(k, vi, true)))].join(" or ");
     const alt = [ex.easier ? `easier: ${ex.easier.join(", ")}` : "", ex.harder ? `harder: ${ex.harder.join(", ")}` : ""].filter(Boolean).join("; ");
     return [`${k}: ${ex.name}${how}`, `${TYPES[ex.type]}, ${levels.join(" to ")}`, muscleList(ex.muscles.main).toLowerCase(),
-      joint || "-", ex.equip === "none" ? "no kit" : ex.equip, ...(alt ? [alt] : [])].join(" | ");
+      joint || "-", kit, ...(alt ? [alt] : [])].join(" | ");
   };
   const keys = Object.keys(EX).filter((k) => !WARMUP.includes(k));
   const strength = keys.filter((k) => EX[k].type !== "stretch"), stretches = keys.filter((k) => EX[k].type === "stretch");

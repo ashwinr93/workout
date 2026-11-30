@@ -46,7 +46,9 @@ h1, h2, h3, p { margin: 0; }
 .round-bar { display: flex; gap: 4px; }
 .round-bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .round-bar i.on { background: var(--accent); }
-.round-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.round-row { width: 100%; display: flex; align-items: center; gap: 12px; font-size: 14px; text-align: left; padding: 6px 0; margin: -4px 0; }
+.round-row > span:first-child { flex: 1; }
+.round-row .chev { color: var(--faint); font-size: 18px; line-height: 1; }
 .round-row .tick { color: var(--accent); margin-right: 8px; font-weight: 700; }
 .coming { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .coming-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; border-top: 1px solid var(--line); }
@@ -137,6 +139,7 @@ h1, h2, h3, p { margin: 0; }
 .fix-msg { margin-top: 8px; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
 
 .day-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.day-kit { margin-top: 4px; color: var(--muted); font-size: 14px; }
 .back { padding: 10px 14px; border-radius: 10px; background: var(--panel-2); }
 /* an optional section (warm-up, cool-down): the switch sits in its header */
 .section-head { display: flex; align-items: center; gap: 10px; margin: 20px 0 8px; }
