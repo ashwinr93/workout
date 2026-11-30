@@ -1224,15 +1224,30 @@ const EX = {
     muscles: { main: ["lats"], help: ["biceps", "upperback", "reardelts"] },
     type: "pullup", level: "beginner", easyOn: [], loads: [], harder: ["latpulldown"],
     key: "Elbows down to your sides; shoulders away from your ears",
-    cues: [
-      "Anchor the band high on a door and kneel facing it, arms reaching up",
-      "Pull your elbows down toward your ribs",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Check the band for nicks or tears", "a damaged band can snap"],
+      ["Anchor it high on a closed door that opens away from you", "so the band can't pull it open"],
+      "Kneel upright facing the door, a little way back from it",
+      "Reach up and hold the band, one hand on each side, so it's slightly tight",
+      ["Brace your stomach and squeeze your glutes", "that keeps your back upright"],
+    ],
+    move: [
+      "Breathe out and pull straight down, chest up",
+      ["Stop before your elbows go behind you", "going further stresses the shoulder joint"],
       "Squeeze your shoulder blades down and together at the bottom",
-      "Let your arms rise slowly back up"
+      "Breathe in and let your arms rise slowly back up",
+    ],
+    feel: [
+      ["Feel it down the sides of your back", "those muscles do most of the work"],
+    ],
+    watch: [
+      ["Leaning back to help the pull", "keep your body upright and still"],
+      ["Hunching forward as you pull", "keep your chest up and your neck long"],
     ],
     stop: "If your shoulder pinches at the top, don't reach as high.",
     videos: [
-      { id: "84D8bVJWB3s", start: 38, end: 103, voice: true }
+      { id: "84D8bVJWB3s", start: 38, end: 75.5, voice: true }
     ]
   },
   bandrow: {
@@ -1241,16 +1256,49 @@ const EX = {
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts"] },
     type: "pull", level: "beginner", easyOn: [], loads: [], harder: ["cablerow"],
     key: "Sit tall; don't lean back to pull",
-    cues: [
-      "Sit tall with your legs out in front and the band anchored low in front of you",
-      "Pull the band toward your lower ribs, elbows close to your sides",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Check the band for nicks or tears", "a damaged band can snap"],
+      ["Anchor it low on a closed door that opens away from you", "so the band can't pull it open"],
+      "Sit facing the door, legs out in front, feet against it",
+      "Hold an end in each hand, arms straight",
+    ],
+    move: [
+      "Breathe out and pull your hands toward your lower ribs",
+      "Keep your elbows close to your sides",
       "Squeeze your shoulder blades together at the end",
-      "Let your arms straighten slowly"
+      ["Breathe in and let your arms straighten slowly", "so the band can't snap back"],
+    ],
+    feel: [
+      "Feel it in your upper back, the backs of your shoulders and your biceps",
+    ],
+    watch: [
+      ["Rounding your back", "lift your chest and sit up tall"],
+      ["Shrugging your shoulders up", "keep them relaxed and down"],
     ],
     stop: "If your lower back aches, bend your knees a little more.",
     videos: [
-      { id: "aafaCFMvDKk", start: 10, end: 45 },
-      { id: "b3035OyY4c8", label: "Alternate", start: 14, end: 73, voice: true }
+      { id: "aafaCFMvDKk", start: 10, end: 44, kit: ["band", "door"] },
+      { id: "b3035OyY4c8", label: "Band round your feet", start: 14, end: 73, voice: true,
+        setup: [
+          ["Check the band for nicks or tears", "a damaged band can snap"],
+          "Sit on the floor, legs out in front",
+          "Fold the band in half and loop it round the arches of your feet",
+          "Hold an end in each hand, arms straight",
+        ],
+        move: [
+          "Breathe out and pull your hands toward your lower ribs",
+          "Keep your elbows close to your sides",
+          "Squeeze your shoulder blades together at the end",
+          ["Breathe in and let your arms straighten slowly", "so the band can't snap back"],
+        ],
+        feel: [
+          "Feel it in your upper back, the backs of your shoulders and your biceps",
+        ],
+        watch: [
+          ["Rounding your back", "lift your chest and sit up tall"],
+          ["Shrugging your shoulders up", "keep them relaxed and down"],
+        ] }
     ]
   },
   glutebridge: {
@@ -1349,14 +1397,28 @@ const EX = {
     muscles: { main: ["obliques"], help: ["abs", "glutes", "delts"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [],
     key: "Hips up and forward; don't let them sag",
-    cues: [
-      "Lie on your side, knees bent, elbow under your shoulder",
-      "Lift your hips so your body is straight from knees to head",
-      "Keep your top hand on your hip and breathe steadily"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your side on a mat, knees bent, one leg on top of the other",
+      "Prop yourself up on your forearm, elbow under your shoulder",
+      "Rest your top hand on your hip",
+      ["Brace your stomach", "that stiffens your spine"],
+    ],
+    move: [
+      "Lift your hips until your body is straight from knees to head",
+      ["Breathe steadily as you hold", "holding your breath makes your core less steady"],
+      "Keep your head in line with your spine",
+    ],
+    feel: [
+      "Feel it along the side of your waist and hip nearest the floor",
+    ],
+    watch: [
+      ["Rolling forward or back", "keep your hips and shoulders stacked, chest facing forward"],
+      ["Sinking into your shoulder", "press the floor away, shoulder away from your ear"],
     ],
     stop: "If your shoulder hurts, lower down and rest.",
     videos: [
-      { id: "UurF0EhHFLg", end: 36, voice: true }
+      { id: "UurF0EhHFLg", end: 35.5, voice: true }
     ]
   },
   wallslide: {
@@ -1573,10 +1635,24 @@ const EX = {
     muscles: { main: ["calves", "delts"], help: ["quads", "glutes"] },
     type: "cardio", level: "beginner", easyOn: [], loads: [],
     key: "Keep moving at a pace you can talk through",
-    cues: [
-      "Step one foot out to the side as you raise both arms overhead",
-      "Step back in as your arms come down",
-      "Switch sides and keep a steady rhythm"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Clear some space around you",
+      "Stand tall with your feet together, hands on your hips",
+      "Brace your stomach",
+    ],
+    move: [
+      "Step one foot out to the side",
+      "At the same time, reach the opposite arm up and over your head",
+      "Step back in, lower the arm, and switch sides",
+      ["Step rather than jump", "it's gentler on your joints"],
+    ],
+    feel: [
+      "Feel your heart rate and breathing pick up",
+    ],
+    watch: [
+      ["Arching your lower back as your arm goes up", "keep your stomach braced"],
+      ["Rushing and getting sloppy", "keep a steady rhythm you can hold"],
     ],
     stop: "If you feel dizzy or can't catch your breath, slow down or rest.",
     videos: [
@@ -1589,13 +1665,27 @@ const EX = {
     muscles: { main: ["abs"], help: ["obliques"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [],
     key: "Lift only your head and shoulders",
-    cues: [
-      "Lie on your back with one knee bent and the other leg straight",
-      "Slide your hands under your lower back to keep its natural curve",
-      "Brace your stomach and lift your head and shoulders slightly off the floor",
-      "Hold for ten seconds, then lower. Switch legs halfway"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back, one knee bent with the foot flat, the other leg straight",
+      ["Slide your hands under your lower back", "they keep its natural curve"],
+      ["Brace your stomach", "that works the muscles at your sides too"],
     ],
-    stop: "Don't curl up any higher. If your neck strains, tuck your chin slightly.",
+    move: [
+      ["Curl up until your shoulder blades just leave the floor", "any higher stresses the discs in your spine"],
+      "Keep your head in line with your shoulders, moving as one piece",
+      ["Hold for about eight seconds, breathing normally", "short holds keep the muscles from tiring out"],
+      "Lower, rest a moment, and go again",
+    ],
+    rep: "Do the reps for one side, then bend the other knee instead",
+    feel: [
+      "Feel it in the muscles down the front of your stomach",
+    ],
+    watch: [
+      ["Pushing up with your elbows", "let your stomach do the lifting"],
+      ["Pressing your back flat into your hands", "keep its natural curve"],
+    ],
+    stop: "Don't curl up any higher. If your neck strains, keep your head in line with your shoulders.",
     videos: [
       { id: "I_drRVYlHbc", start: 5, end: 33, voice: true }
     ]

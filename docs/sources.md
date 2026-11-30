@@ -1375,3 +1375,225 @@ knee pain; a measured cost of twisting or over-lifting; which way to breathe bey
 long to hold. Couldn't read: McGill & Karpowicz 2009 and Callaghan 1998 beyond their abstracts;
 Alberta MyHealth's bird dog page (connection failed); NewYork-Presbyterian's (403); the SilverSneakers
 wrist article (connection failed).
+
+## `sideplank`: Kneeling Side Plank
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **McGill & Karpowicz 2009** [19154838], "Exercises for spine stabilization", Arch Phys Med Rehabil (full text, the author's site); **McGill 2010**, "Core training: evidence translating to better performance and injury prevention", Strength Cond J (full text). Lab study and review.
+- **ACE**, "Side Plank - modified" (exercise library); **ACE**, L. Opler, "Low Back Exercises: Stuart McGill's Big Three" (last reviewed 9 Oct 2026); **NASM**, "Side Plank". Certifying bodies.
+- **The Prehab Guys**, "Side Plank - On Knees" and S. Elnaggar, "The Ultimate Side Plank Progressions Guide" (3 Oct 2022); **Hinge Health**, "How to do side planks" (28 Apr 2023); **Physitrack**, "Side plank on knees – version 2". Physio.
+- **Kent and Medway NHS**, "Physiotherapy strength exercise guide: elbow plank and side plank"; **Kaiser Permanente / Healthwise**, "Side plank (beginner)" (1 May 2026). NHS and hospital.
+- **University of Sussex Sport**, "Level Five: Side Plank"; **University of Calgary SIPRC**, "Side plank" and "Side plank with torso rotation and knee support"; **Plymouth Marjon University**, "Core Exercise for The back". University.
+- **Juker et al. 1998** [9502361], **Ekstrom et al. 2007** [18560185], **Choi et al. 2020** [31816597], **Kinney et al. 2020** [32369764] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: lie on your side on a mat, knees bent, one leg on top of the other | ACE modified ("Lie on your right side on an exercise mat with your left leg lying directly over your right leg and bend your knees"); Prehab Guys ("keeping your feet together"); Kaiser ("Lie on your side with your knees bent"); the demo. |
+| Set-up: prop up on the forearm, elbow under the shoulder | ACE modified ("your right elbow should bend to 90 degrees and be positioned directly under your shoulder"); McGill 2009; Kaiser; KMPT ("Your shoulder should be directly above your elbow"); NASM lists the elbow "too far forward or backward" as a mistake; the demo. |
+| Set-up: rest the top hand on the hip | Prehab Guys ("Place your top hand on your top hip for body awareness"); UCalgary ("Hand on hip"); the demo. McGill's mildest form puts it on the opposite shoulder (see below). |
+| Set-up: brace the stomach: that stiffens the spine | ACE modified ("gently contract your abdominal / core muscles to stiffen your spine"); Kaiser ("Keep your body straight by tightening your belly and buttocks muscles"). |
+| Movement: lift the hips until the body is straight from knees to head | Physitrack ("lift your hips off the mat until you have a straight line from your knees to the top of your head"); Opler ("a straight line from your head down to your knees"); UCalgary; McGill 2009 (hips "extended … to neutral"); Sussex lists "pushing hips up in the air" as a fault, so the straight line is the end point. |
+| Movement: breathe steadily: holding the breath makes the core less steady | NASM (mistake: "Holding the breath, which reduces intra-abdominal pressure and core stability"); McGill 2009 (heavy breathing made "no difference in oblique activity"). |
+| Movement: head in line with the spine | ACE modified ("Align your head with your spine"); KMPT ("Keep your neck long"); Sussex ("not keeping head in line with spine" is a fault); UCalgary ("Head hanging down" → "Long, strong neck"). |
+| Feel: along the side of the waist and hip nearest the floor | Prehab Guys ("You will especially feel your right oblique muscles and right hip muscles working if you're laying on your right side"); NASM (obliques primary); Ekstrom 2007 (gluteus medius and external oblique); McGill 2009 (kneeling: the lowest challenge, under 20% MVC in the oblique wall). |
+| Watch: rolling forward or back → hips and shoulders stacked, chest facing forward | NASM ("Allowing the torso to rotate backward or forward, which compromises alignment and stability"); Hinge ("Avoid rotating your hips"); Sussex ("top shoulder rotating down to the floor"); UCalgary ("Upper shoulder rotating inwards" → "Proud chest"). |
+| Watch: sinking into the shoulder → press the floor away, shoulder away from the ear | Prehab Guys ("Do not let your hips or shoulder sag"; "push your forearm and knee into the ground"); KMPT ("Keep … your shoulders down and away from your ears"); NASM ("Keep your shoulders packed"). |
+
+The Focus ("Hips up and forward; don't let them sag") is supported: Prehab Guys ("Push your hips up
+and forward"), KMPT ("Keep your hips forward"; "Don't let your lower back sink"), NASM, UCalgary
+("Hips too low ('sagging')"). The safety line ("If your shoulder hurts, lower down and rest.") is kept
+and **flagged**: no source read says it, though none contradicts it; the sources change the set-up
+instead: a more upright side plank against a raised surface or a wall (Prehab Guys "to anyone that
+reports shoulder discomfort"; Choi 2020; Marjon) or more padding under the forearm (Hinge).
+**Flagged tags:** `loads: []` is questioned: Choi 2020 ("the compressive load on the side supported …
+athletes with shoulder pain"), Kinney 2020 ("unless arm or shoulder pathologies are present") and the
+Prehab Guys all treat the supporting shoulder as loaded, so `loads: ["shoulders"]` would be supported.
+`easyOn: ["lowerback"]` is supported (McGill 2009: "reducing total spine load"; Juker 1998).
+**Flagged dose:** 30 s per side matches NASM, UCalgary and Kaiser ("build up to about 30 seconds"),
+but McGill 2010 holds the beginner's side bridge for "sets of 10-second contractions" and keeps
+isometric holds "under 10 seconds", building endurance with repetitions (near-infrared spectroscopy:
+"oxygen starvation and acid buildup"). The top hand: McGill's mildest form puts it on the opposite
+shoulder "to stabilize the shoulder" (Opler and Marjon agree); the hip is his next step; the text
+follows the demo (hand on hip). The demo's end moves from 36 s to 35.5 s (an end card starts at 36).
+Unanswered for want of a source: time to get into position or change sides (`getIn` 10, `swap` 8);
+why the elbow goes under the shoulder; a knee angle with a reason (90° McGill and Opler, "thighs at a
+45 degree angle" Prehab Guys, "comfortable" ACE); whether the hand's position changes muscle work;
+kneeling pressure on the bottom knee. Couldn't read: no Cleveland Clinic side plank page; University
+of Michigan and HealthLinkBC's Healthwise copies (refused; Kaiser's copy read); full texts of Ekstrom
+2007, Choi 2020, Kinney 2020.
+
+## `curlup`: McGill Curl-Up
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **McGill & Karpowicz 2009** [19154838] and **McGill 2010**, Strength Cond J (full texts, the author's site). Lab study and review.
+- **ACE**, L. Opler, "Low Back Exercises: Stuart McGill's Big Three" (last reviewed 9 Oct 2026). Certifying body.
+- **The Prehab Guys**, "Curl Up – McGill". Physio.
+- **Plymouth Marjon University**, "Core Exercise for The back"; **Akuthota et al. 2008** [18296944], "Core stability exercise principles" (full text). University and review.
+- **Kaiser Permanente / Healthwise**, "Curl-Ups" (1 May 2026); **Saskatchewan Blue Cross**, "Exercises to prevent back pain" (2023; an insurer's leaflet, weak). Hospital and insurer.
+- **Vera-Garcia et al. 2000** [10842409], **Juker et al. 1998** [9502361], **Axler & McGill 1997** [9219209] (abstracts); **Lee et al. 2016** [26957735] (full text).
+
+| Line | Source |
+|---|---|
+| Set-up: on the back, one knee bent with the foot flat, the other leg straight | Opler ("Extend one leg and bend the knee of the other leg"); Marjon ("One leg should be bent with the foot placed on the floor"); Prehab Guys; the demo. |
+| Set-up: hands under the lower back: they keep its natural curve | McGill 2009 ("both hands placed under the lumbar spine supporting a neutral curve"); Opler ("to maintain the natural arch of your spine"); Marjon ("prevent the spine from flattening against the floor"); the demo. |
+| Set-up: brace the stomach: that works the muscles at the sides too | McGill 2009 ("While stiffening the torso with an abdominal brace, both external and internal obliques increased their activation (P=.003)"); Marjon ("Brace the core muscles"). |
+| Movement: curl up until the shoulder blades just leave the floor: any higher stresses the discs in the spine | McGill 2009 ("lift the shoulder blades off of the mat"; "very little motion takes place in an effort to protect the disks"); McGill 2010 ("poor form with too much spine flexion resulting in disc stress"); Marjon ("stop the movement just as they leave the floor"). |
+| Movement: head in line with the shoulders, moving as one piece | Opler ("as though they were all locked together. Lift them up as one unit"); McGill 2009 ("maintaining a neutral neck position"); McGill 2010 ("remove any motion from … the cervical spine"); Kaiser ("Keep your head in line with your body"). |
+| Movement: hold for about eight seconds, breathing normally: short holds keep the muscles from tiring out | McGill 2010 ("Keep the duration of isometric exercises under 10 seconds and build endurance with repetitions … without the muscles cramping from oxygen starvation and acid buildup"); Opler ("no more than eight to 10 seconds"); breathing: Marjon ("maintain normal breathing"), Akuthota ("Normal rhythmic diaphragmatic breathing"). |
+| Movement: lower, rest a moment, and go again | Opler ("Slowly lower yourself down"); Marjon ("Hold for a few seconds before lowering and repeating"); Sask Blue Cross ("Rest for 2-3 seconds"). |
+| Rep: do the reps for one side, then bend the other knee instead | Opler ("Do half of the repetitions with your left leg bent and half with your right leg bent"). |
+| Feel: the muscles down the front of the stomach | Vera-Garcia 2000 (rectus abdominis 21% MVC, external oblique 5%); Prehab Guys ("the muscles of your core"). |
+| Watch: pushing up with the elbows → let the stomach do the lifting | Sask Blue Cross ("Do not … use your elbows to push you up"); McGill 2009 (with the elbows down, they "pry the elevation of the head/neck/shoulders"). |
+| Watch: pressing the back flat into the hands → keep its natural curve | Marjon ("prevent the spine from flattening against the floor"); Akuthota ("the spine should not be flattened, but should maintain a neutral posture"). |
+
+The Focus ("Lift only your head and shoulders") is supported (McGill 2009: "a curl just to elevate
+the head/neck/shoulders slightly"; Marjon). **Safety line changed:** it was "Don't curl up any higher.
+If your neck strains, tuck your chin slightly."; it is now "Don't curl up any higher. If your neck
+strains, keep your head in line with your shoulders." The first half is supported (McGill 2009 and
+2010). "Tuck your chin" is contradicted by four sources (Opler: "Don't tuck your chin or let your head
+tilt back"; McGill 2009: "neutral neck position"; McGill 2010; Kaiser: "don't press your chin to your
+chest") and supported by two (Prehab Guys: "a slight chin tuck"; Lee 2016); all agree the head must
+not lead. No source names neck strain as the trigger. **Demo mismatch:** the demo's voice says "keep
+your chin tucked at all times", which the new text doesn't say; text can't change what the demo says,
+so it's reported. **Flagged dose:** 3 sets of 6 each side isn't in any source: McGill and Opler use a
+descending pyramid across the three sets (e.g. 8-6-4, then 10-8-6). The bent knee's reason ("to
+prevent using the hip flexors") comes only from the insurer's leaflet, so the text gives none.
+`easyOn: ["lowerback"]` is supported (McGill 2009; Axler & McGill 1997: the best
+"challenge-to-spine cost"; Juker 1998: psoas under 10% MVC). Unanswered for want of a source: why one
+knee is bent (from McGill or a physio); why switch legs; when to breathe in or out; whether to press
+gently into the hands (Prehab Guys) or not. Couldn't read: McGill 1998, "Low back exercises", Phys Ther
+[9672547] (403 at two sites; probably where the bent-knee reason is); Alberta MyHealth and HealthLinkBC
+(refused); Kavcic 2004 beyond its abstract.
+
+## `lowjacks`: Low-Impact Jacks
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **PureGym**, "How To Do Step Jacks" (gym chain; the only page read that describes the stepping version in full); **NASM**, "Jumping Jacks" (certifying body; the jumping version, with step jacks as its beginner option).
+- **The Prehab Guys**, "Jumping Jack". Physio.
+- **NHS**, "Physical activity guidelines for adults aged 19 to 64" (reviewed 22 May 2024); **CDC**, "Measuring Physical Activity Intensity" (4 Dec 2025; read only through a summarising fetch); **UMass Memorial Health / Healthwise**, "Exercising Safely"; **Harvard Health**, "10 tips for exercising safely" and "Exercising with low blood pressure" (1 Aug 2026); **Cleveland Clinic**, "Why You Get Dizzy When You Stand Up Quickly or Exercise" (18 Aug 2020). Health services and hospitals.
+- **Persinger et al. 2004** [15354048], **Reed & Pipe 2014** [25010379], **Michaud et al. 1993** [8035584] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: clear some space around you | NASM ("Ensure adequate space around you for safe jumping and arm movement"). |
+| Set-up: stand tall, feet together, hands on the hips | PureGym ("Stand with your feet together"); NASM ("Maintain upright posture"); the hands on the hips are the demo's (no source; NASM and PureGym start with the arms at the sides). |
+| Set-up: brace the stomach | PureGym ("maintain good posture with your core engaged"); NASM ("Engage your core"). |
+| Movement: step one foot out to the side | PureGym ("Stand with your feet together, and step one foot out to the side"); NASM ("step-out jacks (stepping instead of jumping)"); the demo. |
+| Movement: at the same time, reach the opposite arm up and over the head | The demo (one arm, the side opposite the stepping foot). PureGym raises "both hands overhead as you step the foot out"; no source read describes the one-arm version. |
+| Movement: step back in, lower the arm, switch sides | PureGym ("Bring the arms back down to your side as you step the feet back together"; "Repeat with the other leg"); the demo. |
+| Movement: step rather than jump: it's gentler on the joints | PureGym ("cardiovascular benefits of jumping jacks without so much impact on the joints"); NASM ("to lower impact"); Michaud 1993 (lower vertical forces in low-impact aerobic moves). |
+| Feel: the heart rate and breathing pick up | Prehab Guys ("get your heart rate up"); NHS ("Moderate activity will raise your heart rate, and make you breathe faster"). |
+| Watch: arching the lower back as the arm goes up → keep the stomach braced | PureGym ("reaching overhead without arching your lower back"; "Keep your core engaged"). |
+| Watch: rushing and getting sloppy → a steady rhythm you can hold | NASM ("Moving too quickly and sacrificing form for speed"); PureGym ("Get into a steady rhythm that you can maintain"). |
+
+The Focus ("Keep moving at a pace you can talk through") is supported: NHS ("if you can still talk,
+but not sing"), CDC, UMass ("You should be able to talk without being out of breath"), Persinger 2004
+(speech first becomes difficult at about the ventilatory threshold), Reed & Pipe 2014. The sources add
+a floor the Focus doesn't state: if you can sing, speed up (UMass). The safety line ("If you feel dizzy
+or can't catch your breath, slow down or rest.") is kept and **flagged as partly supported**: slowing
+down rather than stopping dead is supported (Harvard: "Don't stop moving abruptly, especially if you're
+standing upright"; Cleveland Clinic: "suddenly stopping may result in low blood pressure, causing
+dizziness"), but UMass says dizziness or "unusual shortness of breath" during exercise means stop and
+get help (with chest pain, call emergency services), and Harvard says to see a doctor about them; no
+source says to carry on after resting. **Demo:** the old text said both arms go overhead; the demo
+reaches one arm, so the text now follows the demo. **Flagged tags:** the muscles (main calves and
+delts) aren't ranked by any source: PureGym names quads, hip adductors and abductors, calves, delts,
+traps, lats and abs; NASM's jumping version puts quads and glutes first. No source names a joint for
+`easyOn`. Unanswered for want of a source: the one-arm reach; how far to step; toes and knees; any
+measurement of a step jack's impact or muscle work (the low-impact evidence is aerobic dance);
+breathing beyond the talk test; time to get into position (`getIn` 5). Couldn't read: the CDC page
+directly (403; summarised only); no ACE jumping or step jack entry; Cleveland Clinic's and Hinge
+Health's jumping jack pages (404); full texts of the three papers.
+
+## `bandrow`: Band Seated Row
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **ACE**, "Seated Row" (#168, machine) and "Seated Row" (#48, bands/cables, Beginner). Certifying body.
+- **The Prehab Guys**, "Long Sitting Row – Band"; **Physitrack**, "Resisted long-sit row" and "Seated row with band"; **Hinge Health**, "How to do shoulder rows" (22 Jul 2025). Physio.
+- **Healthline**, "How to Do the Seated Resistance Band Row Exercise" (medically reviewed, 1 Apr 2026). Medically reviewed consumer health.
+- **Thera-Band (Hygenic Corp.)**, "Resistance Band & Tubing Instruction Manual" (2012), and **TheraBand (Performance Health)**, product safety leaflet; **Escalade Sports**, "Multi Anchor" instructions; **GoFit**, "Door Anchor" instructions. Manufacturers.
+- **Aneurin Bevan UHB (NHS Wales)**, "Safety Advice when exercising with Resistance Bands or Tubing" (Feb 2024); **West Hertfordshire Hospitals NHS**, "Resistance Bands" (Oct 2024); **National Institute on Aging, Go4Life**, "Seated Row with Resistance Band" (archived 2013). NHS and US government.
+- **CUNY Pressbooks**, *The Practical Guide to Home Fitness*, ch. 42 (anonymous; weak, used only where it agrees with the manufacturer and NHS); **Stokes & Abery 1980** [7466461] (abstract).
+
+| Line | Source |
+|---|---|
+| Set-up: check the band for nicks or tears: a damaged band can snap | Thera-Band ("examine the resistive band or tube before use for small nicks, tears, or punctures that may cause the band to break"); TheraBand leaflet; ABUHB; West Herts. |
+| Set-up: anchor it low on a closed door that opens away from you: so the band can't pull it open | Escalade ("ALWAYS STAND SO THAT THE DOOR OPENS AWAY FROM YOU … If you stand on the side where the door opens towards you, the force of the tubes can pull the door open and you can be struck by the door or tube"); GoFit ("Close, latch and lock the door"); Hinge ("Stand on the closing side of the door to make sure the band does not accidentally pull the door open"); Healthline (a sturdy anchor in place of the feet); the demo. |
+| Set-up: sit facing the door, legs out in front, feet against it | Healthline ("Sit on the floor with your legs extended in front of you"); Prehab Guys ("long sitting position"); feet against the door: the demo (no source). |
+| Set-up: an end in each hand, arms straight | Healthline ("hold one end of the band in each hand"); NIA ("extend your arms"); ACE #168 (the return stops "when your arms are fully extended"). |
+| Movement: breathe out and pull the hands toward the lower ribs | NIA ("Breathe out slowly and pull both elbows back"); ACE #168 ("gently exhale and perform a pulling movement"); Hinge ("pulling toward the sides of your ribcage"). |
+| Movement: elbows close to the sides | ACE #168 ("keeping your elbows close to the sides of your body"); ACE #48 ("close to the rib cage"); Thera-Band ("Keep elbows near sides"). |
+| Movement: squeeze the shoulder blades together at the end | Healthline ("Squeeze your shoulder blades together at the end of the movement"); Physitrack; Prehab Guys; Thera-Band. |
+| Movement: breathe in and let the arms straighten slowly: so the band can't snap back | NIA ("Breathe in as you slowly return"); Thera-Band ("Do not allow the band or tubing to snap back"); TheraBand leaflet. |
+| Feel: upper back, the backs of the shoulders and the biceps | Prehab Guys ("specifically your upper back muscles, the back of your shoulders, and your biceps"); Healthline (lats, rhomboids, trapezius, rear deltoids, biceps). |
+| Watch: rounding the back → lift the chest and sit up tall | Healthline ("rounding your back instead of sitting tall"; "Sit upright with your chest lifted"); Prehab Guys ("Do not excessively arch or bend your low back"); Physitrack ("Keep your back in a straight, neutral position"). |
+| Watch: shrugging → shoulders relaxed and down | Healthline ("shrugging your shoulders upward"); NIA ("Relax your shoulders"); ACE #168 ("pull shoulders back and down"). |
+| Variant "Band round your feet", set-up: fold the band in half and loop it round the arches of the feet | Prehab Guys ("a band wrapped under your feet"); Physitrack ("a resistance band around your feet"); Thera-Band ("securely attached to your hand or foot … “Double wrapping” the band may help secure it"); CUNY ("Stop if the band begins rolling toward the toes or heels"); the demo (folded, round the arches). Its other lines are the main text's. |
+
+The Focus ("Sit tall; don't lean back to pull") is supported: ACE #168 ("reduce unnecessary stresses
+into your low back by avoiding any backwards lean during the pull movements"), CUNY ("Do not lean
+backward to create momentum"), Healthline, Prehab Guys ("keeping your torso upright and long"). The
+safety line ("If your lower back aches, bend your knees a little more.") is kept and **flagged**: no
+source links a back ache in this row to the knees; the knee bend is supported only as posture (Stokes
+& Abery 1980: with the knees straight, tight hamstrings flatten the lower back's curve; Healthline
+starts with "knees slightly bent"). Nothing contradicts it. **Demo mismatch:** the main demo leans
+back on each pull, against the Focus; no trim or text fixes that, so it's reported (the feet-loop
+demo sits upright). The main demo needs a door, so it gets its own kit (band and door); its end moves
+from 45 s to 44 s (an outro starts at 44.5 s). Unanswered for want of a source: where on the foot the
+band sits and whether to wear shoes; how much to bend the knees; what rounding or shrugging costs; a
+reason for elbows close in this row; any study of a seated band row (none found). Couldn't read: Mayo
+Clinic's seated row (refuses automated access); Royal Devon NHS band leaflet (403); no NASM or
+Cleveland Clinic band row page found.
+
+## `bandpulldown`: Band Pulldown
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **ACE**, "Seated Lat Pulldown" (#158, machine) and "Kneeling Lat Pulldown" (#35, header only); **NASM**, B. Sutton, "The Biomechanics of the Lat Pulldown" (updated 21 Jul 2026). Certifying bodies.
+- **The Prehab Guys**, "Tall Kneeling Lat Pull Down – Band"; **Physitrack**, "Resisted lat pull down in high kneeling", "Resisted lat pull downs" and "Lat Pull Down with resistance band"; **Hinge Health**, "How to do shoulder rows" and "How to do a straight-arm pulldown". Physio.
+- **Escalade Sports**, "Multi Anchor" instructions; **GoFit**, "Door Anchor" instructions; **Thera-Band**, instruction manual (2012), and **TheraBand**, product safety leaflet. Manufacturers.
+- **West Hertfordshire Hospitals NHS**, "Resistance Bands" (Oct 2024); **Aneurin Bevan UHB**, band safety leaflet (Feb 2024); **NHS.uk**, "Shoulder impingement" (26 Nov 2024); **NHS Scotland**, "Shoulder impingement, rotator cuff injury and inflammation" (21 Apr 2025); **Kaiser Permanente / Healthwise**, "Resistance Training With Exercise Bands" (24 Sep 2026). NHS and hospital.
+- **Snyder & Leech 2009** [19826307], **Sperandei et al. 2009** [19855327], **Lusk et al. 2010** [20543740], **Andersen et al. 2014** [24662157] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: check the band for nicks or tears: a damaged band can snap | Thera-Band ("small nicks, tears, or punctures that may cause the band to break"); TheraBand leaflet; West Herts; ABUHB. |
+| Set-up: anchor it high on a closed door that opens away from you: so the band can't pull it open | Escalade ("ALWAYS STAND SO THAT THE DOOR OPENS AWAY FROM YOU … the force of the tubes can pull the door open and you can be struck by the door or tube"; the anchor may go "at the top of the door"); GoFit ("Close, latch and lock the door"); Hinge; Prehab Guys ("Anchor a band very high out in front of you"); the demo. |
+| Set-up: kneel upright facing the door, a little way back from it | Prehab Guys ("get into a tall kneeling position by having your knees on the ground, fully extended at the hips, back upright"); Physitrack ("Kneel upright facing a resistance band that is securely attached above head height"); the distance is the demo's. |
+| Set-up: reach up and hold the band, one hand each side, slightly tight | Physitrack ("Raise your arms above head height while gathering any slack in the band"); Prehab Guys ("grab onto the band with both hands"). |
+| Set-up: brace the stomach and squeeze the glutes: that keeps the back upright | Prehab Guys ("Engage your glutes and core"; "back upright"); ACE #158 ("Stiffen (“brace”) your abdominal muscles to stabilize your spine"). |
+| Movement: breathe out and pull straight down, chest up | ACE #158 ("Slowly exhale and initiate the downward pull"; "drives your elbows directly down towards the floor"); NASM ("keep their chest tall"); Thera-Band ("Exhale during the more difficult phase"). |
+| Movement: stop before the elbows go behind you: going further stresses the shoulder joint | ACE #158 ("you observe your elbows no longer moving downward, but now beginning to move backwards. Avoid any further pulling as this places additiomnal [sic] stresses into the shoulder joint"). |
+| Movement: squeeze the shoulder blades down and together at the bottom | Thera-Band ("squeezing shoulder blades together"); Physitrack ("bringing your shoulder blades back and down"). |
+| Movement: breathe in and let the arms rise slowly back up | Physitrack ("Return your arms up to the starting position in a controlled manner"); NASM ("Control the movement in both directions"); Thera-Band ("Do not allow the band or tubing to snap back"). |
+| Feel: down the sides of the back: those muscles do most of the work | Prehab Guys ("You should feel your lat muscles working the most"); NASM ("The latissimus dorsi … is the primary driver of the movement"). |
+| Watch: leaning back to help the pull → body upright and still | NASM ("Excessive leaning or swinging"; "the torso should remain stable throughout the set"); ACE #158 ("Avoid any additional backwards lean during the pull movement"). |
+| Watch: hunching forward as you pull → chest up, neck long | ACE #158, standing version ("Avoid flexing (bending) forward at the hips during the pulling movement"); NASM ("Forward head posture as fatigue sets in"; "keep their chest tall"); Physitrack ("keeping your neck long"); the demo (at 65 s it shows this fault: "making sure that you're not pulling like this … you want to be chest up"). |
+
+The Focus ("Elbows down to your sides; shoulders away from your ears") is supported: NASM ("drive the
+elbows down and toward the ribs"; "shoulders away from their ears"), ACE #158, Physitrack ("bringing
+your elbows to your sides"), Prehab Guys ("don't shrug"); Snyder & Leech 2009 (instruction raised lat
+activity in novices). The safety line ("If your shoulder pinches at the top, don't reach as high.") is
+kept and **flagged**: no pulldown source says to shorten the top of the range, though it is consistent
+with the NHS (impingement pain is "worse when you lift your arm, especially when you lift it above your
+head"; NHS Scotland: "try to find a different way of doing it"); Kaiser says "Ease off the exercise if
+you start to have pain" and Thera-Band "Do not exercise while experiencing pain". **Flagged level:**
+ACE rates its band "Kneeling Lat Pulldown" Intermediate (no text on the page says why); the machine
+pulldown is Beginner. **Eyes:** Thera-Band marks the band lat pulldown for eye protection and West
+Herts says no band exercise near the eyes; the text's anchoring and band check cover the cause, and
+goggles are left to the owner. The demo shows a "Helpful? Hit the thumbs up!" caption for a moment at about 65 s, mid-demo, so no trim removes it. The demo's end moves from 103 s to 75.5 s: at 76 s it starts a second
+way to do it with two bands, a different set-up. Unanswered for want of a source: why kneel rather than
+stand; knee padding; how far from the door; which anchor position is safest across designs (GoFit: the
+hinge edge; Escalade: the top too; Physitrack's "over an open door" contradicts both makers); a reason
+to shorten the top of the range; any study of a band (not cable) pulldown. Couldn't read: ACE #35
+(images only); Piedmont's lat pulldown page (403); no Cleveland Clinic page found; TheraBand's care
+page (404).
