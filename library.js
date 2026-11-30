@@ -432,16 +432,48 @@ const EX = {
     kit: [],
     key: "Squeeze for 2 seconds at the top",
     why: "Lying flat takes load off the spine and isolates the glutes.",
-    cues: [
-      "Lie on your back and hug one knee to your chest. This keeps your lower back from arching",
-      "Put the other foot flat, close to your hips",
-      "Press through that foot and lift your hips, keeping them level",
-      "Lower slowly. Do all reps on one side, then switch"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back, knees bent, arms flat on the floor at your sides",
+      "Draw one knee up toward your chest and keep it there",
+      ["Bring the other foot close to your hips", "that keeps the work in your glute, not your hamstring"],
+      ["Brace your stomach", "that stops your lower back arching as you lift"],
+    ],
+    move: [
+      "Breathe out and press through your foot to lift your hips",
+      "Lift until your shoulders, hips and knee are in a straight line",
+      "Breathe in and lower slowly to the floor",
+    ],
+    rep: "Do all your reps on one side, then switch",
+    feel: [
+      ["Feel it in the glute of the leg on the floor", "it's the main muscle working"],
+    ],
+    watch: [
+      ["Arching your lower back to push higher", "stop at the straight line and let your glute lift you"],
+      ["Your hips dropping or twisting to one side", "keep them level and square"],
     ],
     stop: "If your hamstring cramps, move your foot closer to your hips.",
     videos: [
       { id: "vdmlNaXSjd4", start: 5 },
-      { id: "AVAXhy6pl7o", label: "Alternate", start: 2, voice: true }
+      { id: "AVAXhy6pl7o", label: "Leg straight", start: 7, voice: true,
+        setup: [
+          "Lie on your back, knees bent, arms flat on the floor at your sides",
+          ["Bring one foot close to your hips", "that keeps the work in your glute, not your hamstring"],
+          "Lift the other leg off the floor and straighten it",
+          ["Press your arms into the floor if you need to", "it takes some weight off the leg"],
+        ],
+        move: [
+          "Breathe out and press through your foot to lift your hips, the raised leg straight",
+          "Lift until your shoulders, hips and knees are in a straight line",
+          "Breathe in and lower slowly to the floor",
+        ],
+        feel: [
+          ["Feel it in the glute of the leg on the floor", "it's the main muscle working"],
+        ],
+        watch: [
+          ["Arching your lower back to push higher", "stop at the straight line and let your glute lift you"],
+          ["Your hips sagging to one side", "keep them level and square"],
+        ] }
     ]
   },
   calfraise: {
@@ -784,15 +816,27 @@ const EX = {
     kit: [], kitOptional: ["dumbbells"],
     key: "Always step backward, never forward",
     why: "Keeps the front shin vertical so there's no twisting force on the knee.",
-    cues: [
-      "Stand with feet hip-width apart, dumbbells at your sides, palms facing in",
-      "Brace your core and step one leg back",
-      "Lower until your back knee hovers just above the floor, both knees near 90°",
-      "Keep your chest upright and push through the front foot to return"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand tall with your feet about hip-width apart",
+      "Hold the dumbbells at your sides, arms long, palms facing in",
     ],
-    stop: "If your front knee hurts, take a shorter step, don't go as deep, or use lighter weights.",
+    move: [
+      ["Step one foot back and land on the ball of that foot", "it's gentler on the front knee than a forward lunge"],
+      "Bend both knees until your back knee is just above the floor",
+      "Breathe out and push through your front foot to step back up",
+    ],
+    rep: "Alternate legs, counting the reps on each side",
+    feel: [
+      "Feel it in the front of your thigh and the glute of your front leg",
+    ],
+    watch: [
+      ["Your front knee caving inward", "push it out so your knee, shin and ankle line up"],
+      ["Leaning your chest forward", "stay upright: leaning puts more strain on your lower back"],
+    ],
+    stop: "If your front knee hurts, don't go as low, or use lighter weights.",
     videos: [
-      { id: "RZKXLMxPF_I", start: 15, end: 46, voice: true }
+      { id: "RZKXLMxPF_I", start: 15, end: 44.8, voice: true }
     ]
   },
   sumodl: {
@@ -802,23 +846,51 @@ const EX = {
     kit: ["dumbbell"],
     key: "Wide stance; knees follow your toes",
     why: "Less compression on the knees while still loading the glutes.",
-    cues: [
-      "Feet wide, toes turned out 30–45°",
-      "Brace your abs, then push your hips back and your knees out",
-      "Keep your chest up, grab the dumbbell, and stand by driving through your whole foot",
-      "Squeeze your glutes at the top"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Feet wide, toes turned slightly out", "a wide stance keeps you more upright, easing your lower back"],
+      "Squat down, hips back and back flat, and take the handle in both hands",
+      ["Brace your stomach, shoulders down and back", "it helps steady your lower back"],
+      "Stand up with it, arms long",
+    ],
+    move: [
+      "Breathe in, push your hips back and bend your knees to lower the weight",
+      ["Keep it close, straight down between your legs", "further away, it loads your lower back more"],
+      "Lower until it nearly touches the floor, as far as your back stays flat",
+      "Breathe out, push through your heels and drive your hips forward to stand tall",
+    ],
+    feel: [
+      ["Feel it in your glutes and thighs, not your back", "your hips and legs do the lifting"],
+      ["You may feel your inner thighs too", "the wide stance works them"],
+    ],
+    watch: [
+      ["Your hips rising before your chest", "lift your chest and hips together"],
+      ["Leaning back at the top", "stand tall with your ribs over your hips"],
     ],
     stop: "If your lower back rounds, shorten the range by starting the dumbbell on a block.",
     videos: [
       { id: "xK4ED_yQcoU", name: "Sumo Deadlift", label: "Sumo", voice: true },
-      { id: "TC2jOPCNYhU", name: "Goblet Deadlift", label: "Goblet", end: 33, level: "beginner",
+      { id: "TC2jOPCNYhU", name: "Goblet Deadlift", label: "Goblet", end: 32.2, level: "beginner",
         muscles: { main: ["glutes", "hams"], help: ["quads", "lowerback", "forearms"] },
         key: "Chest up, back flat; knees follow your toes",
-        cues: [
-          "Stand with feet a little wider than your hips, one dumbbell on the floor between them",
-          "Push your hips back and bend your knees to grab the top of the dumbbell",
-          "Keep your chest up and stand by driving through your whole foot",
-          "Squeeze your glutes at the top"
+        setup: [
+          "Feet a little wider than your hips, one dumbbell on the floor between them",
+          "Push your hips back, bend your knees and grip the top end with both hands",
+          ["Brace your stomach, shoulders down and back", "it helps steady your lower back"],
+          "Stand up with it, arms long",
+        ],
+        move: [
+          "Breathe in and push your hips back, knees slightly bent, to lower the weight",
+          ["Keep it close, straight down between your legs", "further away, it loads your lower back more"],
+          "Lower until it nearly touches the floor, as far as your back stays flat",
+          "Breathe out and drive your hips forward to stand tall",
+        ],
+        feel: [
+          ["Feel it in your glutes and the back of your thighs, not your back", "your hips do the lifting"],
+        ],
+        watch: [
+          ["Bending your knees into a squat", "push your hips back instead"],
+          ["Lifting with your arms", "keep them long and let your hips do it"],
         ] }
     ]
   },
@@ -829,11 +901,24 @@ const EX = {
     kit: ["box"], kitOptional: ["dumbbells"],
     key: "Use a step low enough that your knee is at 90° or less",
     why: "Push through the heel of your leading leg.",
-    cues: [
-      "Stand facing a step lower than the one in the demo, dumbbells at your sides",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Face a stable step that won't slide, lower than the one in the demo",
+      "Hold the dumbbells at your sides, palms in, shoulders down and back",
+    ],
+    move: [
       "Place your whole foot on the step",
-      "Push through that heel to stand tall; don't push off the back foot",
-      "Step down slowly. Do all reps on one side, then switch"
+      "Breathe out and push through that foot to stand up on the step",
+      "Bring your back foot up beside it and stand tall",
+      "Step down slowly and with control, back foot first",
+    ],
+    rep: "Do all your reps leading with one leg, then switch",
+    feel: [
+      ["Feel it in the glute and front of the thigh of the leg on the step", "step-ups work the glutes hard"],
+    ],
+    watch: [
+      ["Pushing off with your back foot", "let the leg on the step lift you"],
+      ["Your knee caving inward", "keep it over your second toe"],
     ],
     stop: "If your knee hurts, use a lower step.",
     videos: [
@@ -847,15 +932,29 @@ const EX = {
     kit: ["dumbbell", "space"],
     key: "Walk tall without leaning",
     why: "Trains core and side-to-side hip stability.",
-    cues: [
-      "Pick the dumbbell up with one hand the way you'd do a deadlift",
-      "Stand tall with your shoulders level and ribs down",
-      "Walk slowly in a straight line",
-      "Switch hands halfway"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Squat down beside the dumbbell, back flat, and stand up with it in one hand",
+      "Stand tall, shoulders level, the weight hanging at your side",
+      "Let your other arm hang, or hold it out to the side",
+      "Brace your stomach and keep breathing as you walk",
+    ],
+    move: [
+      ["Walk slowly with small, even steps", "that makes it easier to stay tall"],
+      "Walk in a straight line",
+      "Halfway, squat to set the weight down and switch hands",
+    ],
+    rep: "One carry is the whole distance, half with each hand",
+    feel: [
+      ["Feel the side of your waist opposite the weight working", "it holds you upright against the pull"],
+      "Your grip works hard too",
+    ],
+    watch: [
+      ["Shrugging the shoulder that holds the weight", "keep it down, away from your ear"],
     ],
     stop: "If you can't stay upright, use a lighter weight.",
     videos: [
-      { id: "3RKKnZhhelE", voice: true },
+      { id: "3RKKnZhhelE", start: 9, end: 17.2, voice: true },
       { id: "bAnCoDrvXc4", label: "Alternate", start: 4 }
     ]
   },
