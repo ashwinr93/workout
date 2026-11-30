@@ -288,3 +288,136 @@ matters (only Macrum's restricted-ankle study is near it); where to look; whethe
 on the heels (NASM, Cleveland, the demo's "back half of the foot") or across the whole foot (ACE),
 so the line says "both feet". Couldn't read: Mayo Clinic's squat video page (403), Mayo Clinic
 Care Network's squat mistakes article (refused); Physitrack's goblet squat page wasn't opened.
+
+## `threadneedle`: Thread the Needle
+
+Read 2026-11-30 (session C, second batch: the warm-up).
+
+Sources:
+- **ACE**, B. Tabor, "Thoracic Mobility Exercises to Address Shoulder Pain" (14 Sep 2021, reviewed 13 Nov 2026), acefitness.org expert article. Certifying body (ACE's library has no entry for this move).
+- **Hinge Health**, "How to do a thread the needle exercise" (reviewed by D. Peterson PT DPT, 2 Jan 2024). Physio.
+- **South Tees Hospitals NHS FT**, Physiotherapy, "Threading the needle" (updated 3 Apr 2024). NHS leaflet.
+- **The Prehab Guys**, "Quadruped Thread The Needle" and "… To Open Book"; **Physitrack**, "Quadruped Thread the Needle" and "Thoracic rotation on all fours with lower back locked". Physio platforms.
+- **Fujimori et al. 2012**, Spine [22772578]: in full trunk rotation the thoracic spine (T1 to L1) turned 24.9°, most of it at the middle thoracic segments (T6–T11); **Fujii et al. 2007**, Eur Spine J [17549527]: each lumbar segment turned only 1.2–1.7° in 45° of trunk rotation. **Heneghan et al. 2018** [29730619] (full text) calls the lumbar spine "relatively mobile", so no line says the lower back can't turn.
+- **Lumbar-locked rotation test** papers, 2024 [38707852], [38434995] (full text): sitting the hips back "locks" the hips and lower back out of the turn. Not used for a line (see below).
+
+| Line | Source |
+|---|---|
+| Set-up: all fours, hands under the shoulders, knees under the hips | ACE ("hands placed underneath the shoulders"); Hinge ("hands directly under your shoulders and hips under your knees"); South Tees; the demo. No source gives a reason. |
+| Movement: breathe out as you reach one hand through under the other arm, as far as is comfortable | The demo ("drive your hand all the way through underneath … breathing nice and out"); ACE ("reach across the front of the torso underneath the supporting arm"); Prehab Guys ("exhale at the end of the stretch"); Hinge ("Twist as far as is comfortable"). |
+| Movement: bring the hand behind your head, turn the elbow up to the ceiling, looking up | The demo ("coming up with your arm around your head, rotating back, looking up"). ACE and South Tees reach the hand itself to the ceiling with the eyes on it; the demo's hand-behind-the-head version is what the text follows. |
+| Movement: slowly, supporting hand and knees where they are | ACE ("Slowly repeat"); Prehab Guys ("Slowly rotate"). |
+| Rep: a reach under and a turn up is one rep; all reps on one side, then switch | ACE ("five to 10 repetitions on each side", threading and reaching together); the demo ("do this on both sides"). |
+| Feel: the middle of the back: most of the turn happens there | Prehab Guys ("a nice and gentle stretch in the middle region of your back"); Fujimori 2012 (largest rotation at T6–T11). |
+| Watch: hips drifting forward toward a plank → keep them over your knees | Prehab Guys ("Do not let your hips come forward like in a modified plank position"). No cost given, so none said. |
+
+The Focus ("Twist from the upper back; keep your hips still") is supported: Physitrack ("Focus on
+turning from your upper back and chest"), Fujimori and Fujii. The safety line isn't contradicted;
+Hinge's "as far as is comfortable" is the nearest. **Demo mismatch fixed:** the old text reached the
+arm up to the ceiling with the eyes on the hand (ACE's version); the demo brings the hand behind the
+head and turns the elbow up, so the line now says that. Sources differ on the hips: over the knees
+(South Tees, Physitrack, the demo) or sat back toward the heels to keep the lower back out of the
+turn (ACE, the lumbar-locked test papers); the text follows the demo and gives no reason for either.
+Unanswered for want of a source: when to breathe in (only the breath out on the reach under is
+sourced; on the turn up sources differ); a reason for the hand and knee placement or the range;
+where you should not feel it; shrugging, or a locked or sagging supporting elbow, as mistakes;
+the cost of the hips moving. Couldn't read: NSCA's thoracic mobility PDF (403), StatPearls (reCAPTCHA).
+
+## `hip9090`: 90/90 Hip Swivels, both demos
+
+Read 2026-11-30 (session C, second batch).
+
+Sources:
+- **Cleveland Clinic**, "90/90 stretch" (D. Lorring PT, 10 May 2022). Hospital guidance (the static hold, not the switch).
+- **Physitrack**, "Hip 90-90 Rotations" (the feet-planted switch, the nearest to the demos); **The Prehab Guys**, "90/90 Hip Switch Stretch". Physio platforms.
+- **Rehab Hero** (physio clinic), "90/90 Hip Switch"; **American Medical Association**, "Your hips don't lie: You need these 3 stretches" (6 Aug 2026). Clinic and medical body.
+- BarBend, Outside, Precision Movement and Peloton were read as practice advice and aren't the source of any line.
+- No certifying body (ACE, NASM) has a page on the seated switch, and Europe PMC found no paper on it.
+
+| Line | Source |
+|---|---|
+| Set-up: feet wide, both knees bent to about 90° | Physitrack ("both legs bent and feet flat on the floor at hip-width or wider"); Rehab Hero ("wider than shoulder distance"); Cleveland (both knees at 90°). No exact width in any source. |
+| Set-up: both knees to one side, the front leg turned out, the back leg turned in | Prehab Guys ("One knee should be lying on its outside, and the other … on its inside"); Rehab Hero; Cleveland. |
+| Set-up: sit tall, hands behind you if you need support | Cleveland ("torso straight up with your shoulders square"); Prehab Guys ("Sit up tall"); the main demo (hands on the floor behind); the alternate (hands clasped in front). No source gives a reason for either. |
+| Movement: lift the back knee first, then swing both knees over | The main demo ("pull this knee off the ground as far as you can … transition over"); Physitrack ("drop the knees towards the floor on one side"). |
+| Movement: start small and let it grow | Physitrack ("Start with a smaller movement and increase the range of movement progressively"). |
+| Rep: over and back is one rep | No source defines it; this is what "8 each side" means (eight times to each side). |
+| Feel: around both hips: one turns out while the other turns in | Rehab Hero ("Rotate one leg into internal rotation and the other into external rotation"); AMA ("targets both internal and external hip rotation"); Cleveland (front leg buttock, back leg hip flexor). |
+| Watch: forcing the knees to the floor → only as far as is easy, to spare hips and knees | Cleveland ("don't force it down and stress your hip and knee joints"). |
+| Watch: leaning or slumping to one side → shoulders square over the hips | Cleveland ("Fight the tendency to lean to one side"; "shoulders square"). No cost given. |
+| Safety: … and stop if it still hurts (added) | Cleveland (stop with "pain or a pinching feeling" and seek advice). "Set your feet wider" is only partly supported (Physitrack's "or wider"; Hinge's wide stance for a seated chair version); no source says width eases knee pain. Kept and flagged. |
+
+The Focus ("Your knees move; your feet stay planted") is supported: Physitrack ("Keep your feet in
+place and drop the knees"), Prehab Guys ("keeping your heels on the ground"). The old note that it
+turns the hips "without twisting the knee" has no source, and Cleveland's warning (knee stress;
+people with meniscus tears or knee arthritis may want other stretches) leans against it. Trims
+(the stamp comparison): the alternate demo now plays 6.4–15.4 s, after its "90/90 Hip Stretch"
+title and before an orange end card at about 15.7 s. Unanswered for want of a source: breathing
+and tempo for the switch; why sit tall or use the hands; feet sliding as a named mistake; how the
+back knee is loaded. Couldn't read: University of Michigan HR "Hip Movements" (403), the Prehab
+Guys library (login), Livestrong (gone).
+
+## `armcircles`: Arm Circles, and the Palms down demo
+
+Read 2026-11-30 (session C, second batch).
+
+Sources:
+- **Hinge Health**, "Five Dynamic Stretches for a Quick Full-Body Warm-Up" (28 May 2021), and "8 deltoid exercises" (Jun 2025). Physio.
+- **NHS Grampian** Physiotherapy, "Shoulder impingement", leaflet 0673 (rev. Dec 2017). NHS leaflet.
+- **HSS**, news post quoting L. Bramble PT DPT (21 May 2021). Hospital.
+- **UTHSC Campus Recreation**, "Arm Circles" sheet. University; practice advice.
+- **Michener, McClure & Karduna 2003**, Clin Biomech [12763431] (full text): turning the arm outward helps the top of the upper arm clear the roof of the shoulder as it rises; the same review finds no evidence that limited outward turn causes impingement. **Graichen et al. 1999** [10370995] measured a larger gap with the arm turned inward, and **Lawrence et al. 2020** [31377124] calls the effect of arm rotation "less clear". So the palms line says "can feel easier", not that it makes room.
+- **McCrary et al. 2015**, Br J Sports Med [25694615]: no studies of upper-body warm-ups preventing injury, so no line claims it.
+
+| Line | Source |
+|---|---|
+| Set-up: stand tall, feet about shoulder-width apart | UTHSC ("feet shoulder-width distance apart"). No reason given. |
+| Set-up: arms straight out at shoulder height, palms down | UTHSC ("parallel to the ground with your palms facing the ground"); the main demo ("arms about parallel to your shoulders … palms down"). |
+| Movement: circle forward | The main demo ("start with mini circles forward"). |
+| Movement: halfway through, palms up: can feel easier on the shoulder | The main demo ("eventually rotate them so your palms are up"); NHS Grampian ("Try turning your palm up and then raise your arm. Is this less painful?"); Michener 2003. |
+| Movement: circle backward, palms up, then down halfway | The main demo ("the opposite direction again starting with those palms up and then switching"). |
+| Watch: shrugging toward the ears → keep them down and relaxed | Hinge ("Try not to let your shoulders shrug up towards your ears"); ACE, "Correct Cues for Scapular Motion" (2012). No source gives a cost for arm circles, so none is said. |
+| Palms down demo: palms facing the floor, football-sized circles, then reverse | The demo ("make soccer ball size circles with your palms facing the floor"); UTHSC. |
+| Palms down demo, watch: shrugging → draw the shoulders back and down | Hinge, as above; the demo ("engage your upper back muscles to keep shoulders back and down"). |
+
+The Focus ("Start small, then let the circles grow") is supported: Hinge and the Somerset NHS
+"arm spirals" grow the circles; the HSS physio ("if you are feeling stiff … focusing on smaller
+movements at first"). The safety line is only partly supported and is flagged, not changed: NHS
+Grampian puts impingement pain "often … on the outside of the upper arm"; no source says smaller
+circles ease a pinch (the sourced options are turning the palms up, as the main demo does).
+Unanswered for want of a source: breathing; a tempo; where you should feel it; the cost of
+shrugging, arching or swinging fast. ACE's library has no arm circles entry.
+
+## `revlungetwist`: Reverse Lunge + Twist, both demos
+
+Read 2026-11-30 (session C, second batch).
+
+Sources:
+- **ACE**, "Reverse Lunge with Rotation" (#360), "Walking Lunges with Twists" (#139), "Reverse Lunge" (#319), ACE Exercise Library. Certifying body.
+- **NASM**, H. Cherry, "Squat Alternatives" (updated 1 Oct 2025), its reverse lunge. Certifying body.
+- **Hinge Health**, "How to do a reverse lunge" (7 May 2025); **Cleveland Clinic**, E. Peck MD, "Lunges: muscles worked" (25 Apr 2025). Physio and hospital.
+- **University of Calgary** SIPRC "SHRED injuries", "Walking lunges with torso rotation"; **University of Sussex Sport**, "Reverse Lunge" sheet. University.
+- **Goulette et al. 2021**, Phys Ther Sport [33310585]: kneecap-joint force, quadriceps force and knee bend were all larger in the forward lunge than the backward one (20 healthy women). **Comfort et al. 2015**, J Athl Train [26418958]: knee loading "should begin with the reverse lunge"; it found no difference in shin angle between the two.
+- **Escamilla et al. 2008** [18978453] and **2022** [35697336]: kneecap force rises with knee bend; a short step gave more kneecap force than a long one (forward lunges).
+
+| Line | Source |
+|---|---|
+| Set-up: feet together, hands or a light weight close to the chest | The main demo ("starting with your feet together", a plate at the chest); ACE #360 and #139 ("elbows close to the rib cage"). |
+| Movement: step back, both knees to about 90°: gentler on the front knee than a forward lunge | Hinge, Cleveland (front knee about 90°); the main demo ("almost at 90 degrees"); Goulette 2021; Comfort 2015. |
+| Movement: slowly turn the chest toward the front leg, back tall | ACE #360 ("twist … over the right leg", the front leg; "keep the back tall"); Calgary ("Trunk rotation to same side as front knee"; "Slow, controlled rotation"); the demos. No source says why that side. |
+| Movement: back to the middle, push through the front foot to step up | ACE #360 ("Turn back to the center, press the right foot into the ground"); NASM ("Push through the mid-foot of the front leg"). |
+| Rep: one leg at a time or alternating | NASM ("Stay on the same leg … or alternate legs"); the alternate demo alternates. |
+| Feel: front of the thigh and glute of the front leg | Sussex (gluteus maximus and quadriceps primary); Calgary ("Glute and quad activation"). |
+| Watch: front knee caving inward → knee, shin and ankle in line | Cleveland (caving "puts their knees at risk of injury"; knee, shin and ankle "all vertically aligned"); Calgary; Sussex. |
+| Safety: front knee hurts → not as low | Escamilla 2008, 2022 (kneecap stress rises with knee bend). |
+
+The Focus ("Step back, and keep the front shin vertical") is supported as a cue: Cleveland, Hinge
+and Calgary keep the front knee over the ankle. The old reason, that stepping back keeps the shin
+vertical, is not: Comfort found the same shin angle either way. What stepping back does is load the
+front knee less (Goulette, Comfort), which is the reason the movement line now gives. **Safety line
+changed:** it said "take a shorter step and don't go as low"; Escamilla found a short step gave
+more kneecap force, and Cleveland warns against a stride "too short or too long", so "a shorter
+step" is gone (flagged). Trim (the stamp comparison): the main demo now ends at 44.4 s, before its
+logo card fades in at about 44.7 s. Unanswered for want of a source: why turn toward the front leg;
+when to breathe; a tempo in seconds; the back knee hitting the floor; twisting from the hips
+instead of the trunk. Couldn't read: NSCA's thoracic mobility PDF, Goulette's full text.

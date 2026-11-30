@@ -80,11 +80,18 @@ const EX = {
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
     key: "Start small, then let the circles grow",
     why: "Warms up the shoulders without any load; turning the palms adds rotation.",
-    cues: [
-      "Stand tall with your arms straight out at shoulder height, palms down",
-      "Circle forward, and halfway through, turn your palms up",
-      "After 10, circle backward, palms up at first, then turn them down",
-      "Keep your shoulders down, away from your ears"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand tall, feet about shoulder-width apart",
+      "Raise your arms straight out to the sides at shoulder height, palms down",
+    ],
+    move: [
+      "Circle your arms forward",
+      ["Halfway through, turn your palms up", "palms up can feel easier on the shoulder"],
+      "Then circle backward, palms up at first, and turn them down halfway",
+    ],
+    watch: [
+      ["Shrugging your shoulders up toward your ears", "keep them down and relaxed"],
     ],
     stop: "If you feel a pinch at the top or front of the shoulder, make the circles smaller.",
     // the main demo turns the palms up halfway through each direction; the alternate keeps them down
@@ -92,11 +99,16 @@ const EX = {
       { id: "ndmSvkEdNQQ", end: 19.5, voice: true },
       { id: "UVMEnIaY8aU", label: "Palms down", start: 8, end: 19.8, voice: true,
         key: "Palms down; keep the circles small",
-        cues: [
-          "Stand tall with your arms straight out at shoulder height, palms facing the floor",
-          "Draw your shoulders back and down",
+        setup: [
+          "Stand tall, feet about shoulder-width apart",
+          "Raise your arms straight out to the sides at shoulder height, palms facing the floor",
+        ],
+        move: [
           "Make circles about the size of a football",
-          "After 10, reverse direction"
+          "Halfway through, reverse direction",
+        ],
+        watch: [
+          ["Shrugging your shoulders up toward your ears", "draw them back and down"],
         ] }
     ]
   },
@@ -107,11 +119,21 @@ const EX = {
     type: "mobility", level: "beginner", easyOn: ["shoulders", "lowerback"], loads: ["wrists", "knees"],
     key: "Twist from the upper back; keep your hips still",
     why: "Rotates the upper back and makes room at the top of the shoulder.",
-    cues: [
-      "Start on all fours, hands under shoulders and knees under hips",
-      "Reach one arm under your body as far as it goes, shoulder toward the floor",
-      "Then rotate open and reach that arm to the ceiling, eyes following your hand",
-      "Breathe out as you rotate. Do all reps on one side, then switch"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Start on all fours, hands under your shoulders and knees under your hips",
+    ],
+    move: [
+      "Breathe out as you reach one hand through under your other arm, as far as is comfortable",
+      "Then bring that hand behind your head and turn your elbow up to the ceiling, looking up",
+      "Move slowly, and keep your supporting hand and both knees where they are",
+    ],
+    rep: "Each reach under and turn up is one rep. Do all reps on one side, then switch",
+    feel: [
+      ["Feel it in the middle of your back", "that's where most of the turn happens"],
+    ],
+    watch: [
+      ["Letting your hips drift forward toward a plank", "keep them over your knees"],
     ],
     stop: "If your lower back twists or your shoulder pinches, make the movement smaller.",
     videos: [
@@ -125,16 +147,28 @@ const EX = {
     type: "mobility", level: "beginner", easyOn: ["lowerback"], loads: ["hips", "knees"],
     key: "Your knees move; your feet stay planted",
     why: "Rotates the hips in both directions without twisting the knee.",
-    cues: [
-      "Sit with both legs bent to 90°: front leg and back leg",
-      "Sit tall; put your hands behind you only if you need support",
-      "Lift the back knee first and rotate both knees to the other side",
-      "Finish with both legs at 90° again. That's 1 rep"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Sit on the floor with your feet wide and both knees bent to about 90°",
+      "Let both knees fall to one side, the front leg turned out and the back leg turned in",
+      "Sit tall, with your hands on the floor behind you if you need support",
     ],
-    stop: "If the inside or outside of your knee hurts, set your feet wider and don't go as far.",
+    move: [
+      "Lift the back knee first, then swing both knees over to the other side",
+      "Start with a small swing and let it grow a little each time",
+    ],
+    rep: "Over to the other side and back again is one rep",
+    feel: [
+      ["Feel it around both hips", "one hip turns out while the other turns in"],
+    ],
+    watch: [
+      ["Forcing your knees to the floor", "go only as far as is easy, to spare your hips and knees"],
+      ["Leaning or slumping to one side", "keep your shoulders square over your hips"],
+    ],
+    stop: "If the inside or outside of your knee hurts, set your feet wider and don't go as far, and stop if it still hurts.",
     videos: [
       { id: "YxECcOkUCEY", end: 36.5, voice: true },
-      { id: "F1XdXdCjERk", label: "Alternate", start: 4, end: 16 }
+      { id: "F1XdXdCjERk", label: "Alternate", start: 6.4, end: 15.4 }
     ]
   },
   revlungetwist: {
@@ -144,14 +178,25 @@ const EX = {
     type: "lunge", level: "beginner", easyOn: ["knees"], loads: [],
     key: "Step back, and keep the front shin vertical",
     why: "Stepping backward keeps the front shin vertical, which protects the front knee.",
-    cues: [
-      "If you like, hold a light plate or ball in front of you",
-      "Step back and lower until both knees are near 90°",
-      "At the bottom, rotate your chest toward the front leg, then turn back and step forward"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand tall, feet together, hands or a light weight held close to your chest",
     ],
-    stop: "If your front knee hurts, take a shorter step and don't go as low.",
+    move: [
+      ["Step one foot back and bend both knees to about 90°", "it's gentler on the front knee than a forward lunge"],
+      "At the bottom, slowly turn your chest toward the front leg, keeping your back tall",
+      "Turn back to the middle, then push through your front foot to step back up",
+    ],
+    rep: "Each step back and twist is one rep, on one leg at a time or alternating",
+    feel: [
+      "Feel the front of the thigh and the glute of your front leg working",
+    ],
+    watch: [
+      ["Your front knee caving inward", "push it out so your knee, shin and ankle line up"],
+    ],
+    stop: "If your front knee hurts, don't go as low.",
     videos: [
-      { id: "LrIE5onzj68", start: 9, end: 45, voice: true },
+      { id: "LrIE5onzj68", start: 9, end: 44.4, voice: true },
       { id: "UuBs5AqO3JY", label: "Alternate" }
     ]
   },
