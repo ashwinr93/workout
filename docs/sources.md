@@ -939,3 +939,199 @@ black. Unanswered for want of a source: why light, beyond form; what bending the
 the pull-apart; where the head goes. Not used: turning the hands up at the top gives the shoulder
 more room (Longo 2017 [27776926]), as the demo doesn't show it. Couldn't read: Mayo Clinic's
 reverse-fly page (refuses automated reading); the fitness blogs seen only in search results.
+
+## `sumodl`: Sumo / Goblet Deadlift, both demos
+
+Read 2026-11-30 (session C, fourth batch).
+
+Sources:
+- **University of Sussex Sport**, "Level One: Sumo Deadlift" (a dumbbell sumo deadlift). University.
+- **ACE**, "Deadlift" (#6); P. McCall, "4 Deadlift Variations to Spice Up Your Programming" (14 Aug 2018: the kettlebell or vertical-dumbbell deadlift); P. McCall, "The ACE Do It Better Series: The Deadlift" (Dec 2024). Certifying body.
+- **NASM**, "Kettlebell Deadlift", "Barbell Deadlift", and "The NASM Guide to Squats and Deadlifts". Certifying body.
+- **HSS**, "Lower Back Pain After Deadlifts?" (28 Sep 2022); **Cleveland Clinic**, M. Kampert DO, "Proper Lifting Technique" (6 Nov 2026). Hospital.
+- **Hinge Health**, "Lower Back Pain After Deadlifts" (C. Fitzpatrick PT DPT, 18 Jul 2025) and "Weightlifting and Pelvic Floor" (A. Jones PT DPT, 11 May 2026); **Physitrack**, "Sumo deadlift" and "Kettlebell/Single Weight Deadlift"; **The Prehab Guys**, "Sumo Deadlift – Dumbbell". Physio.
+- **Escamilla et al. 2000** [10912892]: sumo lifters stood 5–10° more upright, with feet turned out 42 ± 8° (national-level barbell lifters, a description, not advice). **Cholewicki et al. 1991** [1758295]: sumo gave a 10% lower joint moment and 8% less shear at L4/L5 than conventional (57 powerlifters). **Escamilla 2002** [11932579]: more quadriceps in sumo, no difference in glutes, hamstrings or back muscles. **Hanen et al. 2025** [40497251] (full text): larger knee moments in sumo. **Collings et al. 2026** [41931009]: both deadlifts in the highest tier for adductor magnus force.
+
+| Line | Source |
+|---|---|
+| Set-up: feet wide, toes turned slightly out: a wide stance keeps you more upright, easing the lower back | Sussex ("feet wider than shoulder width, toes pointing slightly out"); the demo ("wide stance … toes slightly out"); Escamilla 2000 (more upright trunk); Cholewicki 1991 (less load at L4/L5). |
+| Set-up: squat down, hips back and back flat, and take the handle in both hands | Sussex ("Squat down, pushing the hips back, keep back straight"); the demo (an overhand grip on the handle); Cleveland ("Get a full, secure grip before you commit to lifting"). |
+| Set-up (both): brace, shoulders down and back: it helps steady the lower back | Cleveland ("Brace yourself …"; "Proud chest. Shoulders back and down."); HSS; ACE 2024 ("think about pulling back and down to engage the lats. This will help keep your lower back stable."). |
+| Set-up (both): stand up with it, arms long | Sussex ("arms stay straight"); ACE 2018. |
+| Movement: breathe in, hips back and knees bent to lower the weight | HSS ("Inhale to prepare"; hinge, then bend the knees); the demo ("hinge at our hip and slightly bend at the knee coming into a deep squat position"). |
+| Movement (both): keep it close, straight down between the legs: further away, it loads the lower back more | ACE 2024 ("To reduce the load on the spine, the weight … must be kept as close as possible to the body"); NASM barbell ("Allowing the bar to drift away from your body, which increases lower back stress"); Physitrack ("straight up and down between your legs"). |
+| Movement (both): lower until it nearly touches the floor, as far as the back stays flat | The demos; Hinge Health ("Stop where your technique starts to break down"). |
+| Movement: breathe out, push through the heels and drive the hips forward | Hinge Health pelvic floor ("breathe out as you … pull the barbell up in a deadlift"); HSS ("Exhale"); Sussex ("Pushing up through the heels"); Cleveland ("driving through your heels"); the demo ("drive our hips forward as we push through our heels"). |
+| Feel: glutes and thighs, not the back: the hips and legs do the lifting | ACE #6 ("the glutes and the back of the thighs should feel the work, NOT the back"); ACE 2018 ("The strength to move the weight should come from your legs and hips"). |
+| Feel: maybe the inner thighs: the wide stance works them | The Prehab Guys ("You will also feel an emphasis on your inner thigh muscles due to the position of your legs"); Collings 2026. Hanen 2025 found no more peak adductor activity than conventional, so the line says "may", and not "more than". |
+| Watch: hips rising before the chest → lift chest and hips together | ACE 2024 ("Your shoulders should rise at the same time as your hips (don't lead with your rear end)"). |
+| Watch: leaning back at the top → ribs over the hips | Physitrack ("Keep abdominals tight to avoid excessively extending your lower back"); HSS ("Make sure your ribs stay stacked over your hips and you don't arch your back"). |
+| Goblet set-up: feet a little wider than the hips, the dumbbell between them; hips back, knees bent, grip the top end with both hands | The demo; ACE 2018 ("grab each side of the top of the weight"); NASM KB and Physitrack KB (a weight between the feet; hinge to grip it). |
+| Goblet movement: hips back, knees slightly bent | ACE 2018 ("maintaining a slight bend in your knees. Hinge forward at the hips"); the demo. |
+| Goblet feel: glutes and the back of the thighs, not the back: the hips do the lifting | ACE #6; ACE 2018 ("generate the force … by moving the hips forward to engage the glutes"). |
+| Goblet watch: bending the knees into a squat → hips back instead | NASM KB ("Bending the knees too much, converting the movement into a squat variation"). Not used on the sumo: its demo squats deep by design. |
+| Goblet watch: lifting with the arms → arms long, let the hips do it | ACE 2018 ("The strength to move the weight should come from your legs and hips, NOT your shoulders"). |
+
+The Focus ("Wide stance; knees follow your toes") is supported: Sussex lists "knees not following
+line of the toes" as a fault, and NASM's guide gives the reason ("to prevent undue strain on the
+knee joint"). The goblet Focus ("Chest up, back flat; knees follow your toes") likewise. The safety
+line (start the dumbbell on a block) is kept: ACE 2024 (blocks "while maintaining a straight
+spine"), Sussex (a box deadlift first). **Changed:** the old "toes turned out 30–45°" (no source;
+45° is a barbell competition figure) is now "slightly", as Sussex and the demo say; the old "drive
+through your whole foot" is now "your heels", as the demo, Sussex and Cleveland say (NASM and HSS
+say the whole foot, so the sources split). The goblet demo starts already standing with the
+dumbbell, so its set-up's first two lines (picking it up from between the feet) are not shown; its
+demo now ends at 32.2 s, before its end card. **Flagged, not
+changed:** the `easyOn: ["knees"]` tag: no source calls the sumo deadlift easy on the knees, and
+the papers find larger knee moments in sumo than conventional (Escamilla 2000, Hanen 2025).
+Unanswered for want of a source: the main demo's grip on a dumbbell lying flat; a fixed depth;
+why the toes turn out at all. Couldn't read: IDEA Fit's deadlift article (403); the full texts of
+Escamilla 2000–2002 and Cholewicki 1991; JMU's sumo deadlift page (no response).
+
+## `dbrevlunge`: Reverse Lunges
+
+Read 2026-11-30 (session C, fourth batch).
+
+Sources:
+- **ACE**, "Lunge" (#363, dumbbells), "Reverse Lunge" (#319). Certifying body.
+- **NASM**, H. Cherry, "Squat Alternatives" (updated 1 Oct 2025), its reverse lunge. Certifying body.
+- **Hinge Health**, "How to do a reverse lunge" (D. Peterson PT DPT, 5 Dec 2023); **Cleveland Clinic**, E. Peck MD, "Lunges: muscles worked" (25 Apr 2025); **Harvard Health**, "Try this: Take a step back" (1 Jul 2023); **UMass Memorial** (WebMD Ignite), "Leg Lunge"; **Physitrack**, "Lunge reverse – with dumbbells". Hospital and physio.
+- **University of Sussex Sport**, "Reverse Lunge". University.
+- **Goulette et al. 2021** [33310585], **Comfort et al. 2015** [26418958]: less kneecap and knee load stepping back than forward. **Escamilla et al. 2008** [18978453], **2022** [35697336]: kneecap force rises with knee bend, and a short step gave more of it at a deep bend. **Bezerra et al. 2021** [34055138]: a forward trunk in the lunge doubled lower-back muscle activity.
+
+| Line | Source |
+|---|---|
+| Set-up: stand tall, feet about hip-width apart | NASM, ACE #319, Cleveland (hip-width); the demo ("shoulder-width apart or slightly less"). |
+| Set-up: dumbbells at the sides, arms long, palms facing in | ACE #363 ("palms facing each other and the arms straight down by the side"); the demo ("a neutral grip"). |
+| Movement: step back onto the ball of the foot: gentler on the front knee than a forward lunge | Hinge Health ("landing on the ball of your foot"; "gentler on the knees compared to forward lunges"); Harvard; the demo ("land it on your toes"); Goulette 2021; Comfort 2015. |
+| Movement: bend both knees until the back knee is just above the floor | The demo ("until the knee of the rear leg almost touches the floor"); Harvard ("point toward (but not touch) the floor"); UMass. |
+| Movement: breathe out and push through the front foot to step back up | General principles; NASM ("Push through the mid-foot of the front leg"); Hinge Health ("push through your front foot"). Harvard says push off the back foot; the others say the front. |
+| Rep: alternate legs, counting each side | The demo ("by alternating between the legs"); NASM (either way). |
+| Feel: front of the thigh and the glute of the front leg | Sussex (gluteus maximus and quadriceps primary); Hinge Health ("thigh, leg, and hip muscles"). |
+| Watch: the front knee caving inward → knee, shin and ankle in line | Cleveland (caving "puts their knees at risk of injury"; "actively pushing your lunging knee outward so your knee, shin and ankle are all vertically aligned"). |
+| Watch: leaning the chest forward → upright: leaning puts more strain on the lower back | Cleveland (people "bend their torso too far forward"; "Never bend at your waist"); Bezerra 2021; the same line and NASM's split squat under `splitsquat`. |
+
+The Focus ("Always step backward, never forward") is supported: Hinge Health, Goulette, Comfort.
+**Safety line changed:** it said "take a shorter step, don't go as deep, or use lighter weights";
+it now says "don't go as low, or use lighter weights", as `revlungetwist`'s does. Escamilla found
+a short step gave more kneecap force at a deep bend, and Cleveland warns against a stride "too
+short or too long"; going less low is supported (kneecap force rises with knee bend), and Cleveland
+names "unnecessary heavy weight" as a common mistake. Trim: the demo now ends at 44.8 s, before
+the shot changes. Breathing follows General principles; the demo says "breathe normally", as UMass
+does. Unanswered for want of a source: why the front heel stays down; what touching the back knee
+costs; a reason to alternate rather than do one side at a time. Couldn't read: NSCA's "The
+Undervalued Lunge" (403).
+
+## `stepup`: Step-Ups
+
+Read 2026-11-30 (session C, fourth batch).
+
+Sources:
+- **ACE**, "Step-up" (#28, dumbbells); ACE Fit Facts, "Step Training Guidelines" (2013, step aerobics). Certifying body.
+- **NSCA**, *Exercise Technique Manual for Resistance Training*, 3rd ed., "Step-Up", as reprinted by the Coaches Association of Ontario (7 Dec 2020). Certifying body.
+- **NASM**, "Squat Alternatives" (updated 1 Oct 2025), its step-up. Certifying body.
+- **Wrightington, Wigan and Leigh NHS**, "Knee Exercises Level 1" and "Level 2" (Dec 2023); **Cambridge University Hospitals NHS**, "Patello-femoral syndrome" (2024); **UMass Memorial** (WebMD Ignite); **Hinge Health**, "How to do lateral step-ups" (2024); **Physitrack**, "Step-by-step guide to the step up exercise" and its step-up videos. Hospital and physio.
+- **University of Sussex Sport**, "Step Ups". University.
+- **Smutnick & Bohannon 2009** [19892093]: the lead knee bent 90.5° on average on a 20.3 cm step and 119.9° on a 40.6 cm one. **Hart et al. 2022** [35115309] and **Escamilla et al. 2008** [18978453]: more knee bend, more kneecap force. **Atkins et al. 2022** [35961131]: hip adduction and internal rotation "can lead to excessive patellofemoral joint stress". **Neto et al. 2020** [32132843] (review): the step-up and its variations "present the highest levels of GMax activation".
+
+| Line | Source |
+|---|---|
+| Set-up: a stable step that won't slide, lower than the demo's | NSCA (a nonslip floor and top); Physitrack ("stable and secure"); the Focus (the demo's box is higher than it allows). |
+| Set-up: dumbbells at the sides, palms in, shoulders down and back | ACE #28 ("palms facing inwards. Depress and retract your scapulae (pull shoulders down and back)"). |
+| Movement: the whole foot on the step | NSCA ("must be made by the entire foot"); WWL; Physitrack; the demo. |
+| Movement: breathe out and push through that foot to stand up | General principles; NASM ("push off the mid-foot of the stepping foot"); UMass ("breathe normally"). |
+| Movement: bring the back foot up beside it and stand tall | NSCA ("bring the trailing foot up and place it next to the lead foot … stand erect"); Sussex; the demo. |
+| Movement: step down slowly and with control, back foot first | WWL ("in a controlled manner, don't just step off heavily"); ACE #28 (the trailing foot down first); Physitrack ("slow and controlled"); the demo. |
+| Rep: all reps leading with one leg, then switch | Sussex ("Perform all reps on one leg before switching"); NASM (either way). |
+| Feel: glute and front of the thigh of the leg on the step: step-ups work the glutes hard | Sussex (gluteus maximus and quadriceps primary); Neto 2020; Simenz 2012 [22237139]. |
+| Watch: pushing off with the back foot → let the leg on the step lift you | NSCA ("do not push off or hop up with the trailing leg or foot"); UMass; Hinge Health ("Just focus on using the leg that's on the step to lift you up"). ACE #28 says push off with the trailing leg; the others don't. |
+| Watch: the knee caving inward → keep it over the second toe | ACE #28 ("always attempt to keep your knee aligned over your second toe"); CUH; Atkins 2022. |
+
+The Focus ("Use a step low enough that your knee is at 90° or less") is supported: NSCA (up to
+"a 90-degree angle at the knee and hip"), ACE Fit Facts (never past 90° when the knee is fully
+loaded), Sussex (thigh parallel), and the reason, Hart and Escamilla (kneecap force rises with knee
+bend). The safety line ("If your knee hurts, use a lower step") is kept: NASM ("step-ups (start
+low)" for sore knees), Hinge Health, Physitrack. **Changed:** the old "push through that heel"
+(no step-up source; NASM says the mid-foot) is now "through that foot"; the old "don't push off the
+back foot" is now a Watch for line. **The demo doesn't match the Focus:** its box is higher than
+knee height, so the set-up says to use a lower step than the demo's, as before. Its low frames
+couldn't show whether it alternates the lead leg; the text keeps one leg at a time (Sussex).
+Unanswered for want of a source: a knee reason for stepping down slowly; heel or mid-foot; how much
+the back leg helps when it pushes. Couldn't read: Human Kinetics' own step-up excerpt (403).
+
+## `slbridge`: Single-Leg Glute Bridge, both demos
+
+Read 2026-11-30 (session C, fourth batch).
+
+Sources:
+- **ACE**, "Glute Bridge Single Leg Progression" (#145, the knee held to the chest). Certifying body.
+- **Cleveland Clinic**, R. Justen DPT, "Build Lower-Body Strength One Bridge at a Time" (25 Aug 2026); **Cedars-Sinai**, "The Bridge Exercise"; **Kaiser Permanente / Healthwise**, "Sacroiliac Pain: Exercises" (24 Sep 2026); **Marshfield Clinic**, "Intermediate Lower Body Strength Exercises". Hospital.
+- **Hinge Health**, "How to do a single-leg bridge" (5 Jun 2025); **Physitrack**, "Single leg bridge with hip flexion", "Bridge hold single leg extension". Physio.
+- **University of Sussex Sport**, "Level One: Single Leg Hip Bridge". University.
+- **Lehecka et al. 2017** [28900560] (full text): with the working foot closer (knee at 135°), hamstring activity fell from 75% to 23% of maximum while the glutes held; "Reduced hamstring activity would decrease the incidence of hamstring cramping"; arms pressing on the floor take weight off the working leg. **Colonna et al. 2025** [40206899] (review, full text). **García-Vaquero et al. 2012** [22436839].
+
+| Line | Source |
+|---|---|
+| Set-up: on the back, knees bent, arms flat on the floor at the sides | Marshfield ("arms palm-down at your sides … arms flat on the floor"); ACE ("arms resting comfortably along your side"); both demos. |
+| Set-up: draw one knee toward the chest and keep it there | ACE ("gently pull your left knee towards your chest"); Physitrack ("pull it in towards chest"); the main demo. |
+| Set-up (both): the other foot close to the hips: keeps the work in the glute, not the hamstring | Lehecka 2017; Colonna 2025; ACE ("slide the right foot in"); Cleveland ("Bring your heels as close to your butt as you feel comfortable"). |
+| Set-up: brace the stomach: stops the lower back arching as you lift | ACE ("Maintaining your abdominal contraction helps avoid excessive arching in your low back"); Hinge Health ("Pull your abdominal muscles in to prevent your back from arching"). |
+| Movement (both): breathe out and press through the foot to lift the hips | ACE ("Gently exhale … press your right foot into the ground"); Cedars-Sinai ("Gently breathe out (exhale) as you raise"). |
+| Movement (both): lift until shoulders, hips and knee are in a straight line | Kaiser ("until your shoulders, hips, and knees are all in a straight line"); Cedars-Sinai; Cleveland; Sussex. |
+| Movement (both): breathe in and lower slowly | ACE ("Inhale and slowly lower yourself"); Cedars-Sinai. |
+| Rep: all reps on one side, then switch | ACE ("then alternate legs"); Physitrack. |
+| Feel (both): the glute of the leg on the floor: the main muscle working | Hinge Health ("The gluteus maximus is the primary muscle targeted by the single-leg bridge"). |
+| Watch (both): arching the lower back to push higher → stop at the straight line | ACE ("Avoid pushing your hips too high as this generally increases the amount of hyperextension (arching)"); Cedars-Sinai; Cleveland ("The movement should come from your hips, not your lower back"); Sussex; the second demo ("don't hyperextend your back"). |
+| Watch: hips dropping or twisting → level and square | Kaiser ("Keep your hips level"); Hinge Health ("Try to keep your hips square"); Sussex ("hips not aligned"); Colonna 2025 (no twisting); García-Vaquero 2012 (one leg raises the twisting load on the trunk). |
+| "Leg straight": lift the other leg off the floor and straighten it | The demo ("extend your opposite leg"); Cleveland ("straighten your other leg … keeping your extended leg straight and steady"). Physitrack keeps the leg "aligned with the trunk"; the demo lifts it higher, so the line gives no angle. |
+| "Leg straight": press the arms into the floor if you need to: it takes some weight off the leg | The demo ("use your arms as needed on the floor"); Lehecka 2017 (an arm push "would have reduced the weight force supported by the bridge leg"). |
+| "Leg straight" watch: hips sagging to one side → level and square | Physitrack ("Do not let the pelvis sag down to the side"); Kaiser. |
+
+The Focus ("Squeeze for 2 seconds at the top") is kept and **flagged**: squeezing the glutes is
+supported (ACE, Cleveland, Hinge Health), and holding at the top is common, but the sources hold
+for 3 to 6 seconds (Cleveland 3–5, Cedars-Sinai 5, Kaiser about 6, Sussex no more than 10) and
+none gives 2 or says why to hold. The safety line ("If your hamstring cramps, move your foot closer
+to your hips") is kept: Cleveland ("pull your heels closer to your glutes"), Lehecka, Colonna.
+Hinge Health's two-leg guide says the opposite (feet further away); the EMG papers side with closer.
+**Changed:** the old reason that hugging the knee "keeps your lower back from arching" is gone (no
+source read says it; ACE gives that job to the stomach brace); the hands no longer hug the knee, as
+neither demo does. The main demo pinches a ball in the hip crease and pushes through the big toe;
+neither is in the text (no source; ACE and Cleveland say the heel, so the text says "your foot").
+The second demo (leg straight, its own text) now starts at 7 s, after its title. Unanswered for
+want of a source: why hold at the top; the ball; breathing specific to one leg. Couldn't read:
+Functional Movement Systems' "Leg Lock Bridge" (only one sentence renders); CommonSpirit's
+single-leg bridge page; Tobey & Mike 2018 (not found).
+
+## `suitcase`: Suitcase Carries, both demos
+
+Read 2026-11-30 (session C, fourth batch).
+
+Sources:
+- **Harvard Health**, "How to build a better core" (E. L'Italien PT, 1 Jan 2021). Hospital-affiliated.
+- **NFPT**, I. Nimblett, "Suitcase Carries" (28 Apr 2025); **ISSA**, "How to Create a Loaded Carry Program" (5 Feb 2024, read through a summarising fetch: the site refuses plain downloads); **ACE**, "Suitcase Carry" (#358). Certifying bodies.
+- **Physitrack**, "Suitcase carry with a dumbbell". Physio.
+- **McGill et al. 2009** [19528856], read through **Hindle et al. 2019** [31820223] (review, full text): the oblique and lower-back muscles opposite the weight worked hardest. **Ellestad et al. 2024** [38665162] (full text): "lateral abdominal wall muscles … stiffen the pelvis in order to prevent side bending". **McGill et al. 2013** [23384188]: one hand loads the lower back more than the same load split between two.
+
+| Line | Source |
+|---|---|
+| Set-up: squat down beside the dumbbell, back flat, and stand up with it | Physitrack ("Stand next to a dumbbell. Squat down and lift the weight"); NFPT ("Remember to not round your back"); the second demo ("a good spinal position"). |
+| Set-up: stand tall, shoulders level, the weight hanging at the side | Physitrack ("Try to keep your shoulders level"); ACE ("allow the arm to rest along the left side of the body"). NFPT holds it slightly away from the body; the demos let it hang. |
+| Set-up: the other arm hangs, or held out to the side | Both demos (the second: "you can hold your other arm out, but it doesn't really matter"). No source gives a reason. |
+| Set-up: brace and keep breathing | Harvard ("Continue to breathe throughout the carry … keep the tension in your abs"); NFPT ("Brace your core muscles"). |
+| Movement: walk slowly with small, even steps: easier to stay tall | NFPT ("Slowly is the key word with carries. Your goal should be able to maintain a tall walking posture the entire time"); ISSA ("Small steps are preferred"); Hindle 2019 (a constant step cadence). |
+| Movement: walk in a straight line | The main demo ("staying in a nice straight line"). |
+| Movement: halfway, squat to set it down and switch hands | Physitrack ("Squat down to lower the weight to the floor"); Harvard (switch hands). |
+| Feel: the side of the waist opposite the weight: it holds you upright against the pull | McGill 2009 via Hindle 2019; Ellestad 2024; Harvard ("so you don't lean while you walk"). |
+| Feel: the grip works hard too | ISSA ("it also improves grip strength"); ACE ("a tight, firm grip"). |
+| Watch: shrugging the shoulder that holds the weight → keep it down | NFPT ("Keep your shoulders down and away from your ears"; "Shrugging your shoulders" among its common mistakes). |
+
+The Focus ("Walk tall without leaning") is supported: Harvard ("so you don't lean while you
+walk"), NFPT ("Leaning over" is its first mistake), both demos. The safety line ("If you can't stay
+upright, use a lighter weight") is kept: ISSA ("If your personal training client can't maintain
+proper form, switch to a lighter weight"). Trim: the main demo now runs 9–17.2 s, past the talk
+that opens it and before she walks out of shot. **Flagged, not changed:** the `easyOn:
+["lowerback"]` tag: McGill 2013 found one hand loads the lower back more than splitting the load,
+and AAOS (luggage) says the same; McGill 2009 found it less than a farmer's or yoke walk at the
+loads tested. Unanswered for want of a source: where the free arm goes; how to grip beyond "firm";
+breathing beyond "keep breathing". Couldn't read: NSCA's loaded-carry article (refuses automated
+access); MacEwan University's carry pages (gone).
