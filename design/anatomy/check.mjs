@@ -11,7 +11,7 @@ import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFr
 import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
-import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt } from "./real.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL } from "./real.mjs";
 import { readFileSync } from "fs";
 import { runInNewContext } from "vm";
 import { poseBody, fitInfluences, windingNumber, BODY_INDEX, BODY_SIZE, DEPTH_SHIFT, CHEST_DEPTH } from "./skin.mjs";
@@ -312,7 +312,20 @@ console.log("\nThe muscles on the bones");
       ok(span >= SPAN && area >= AREA, `${ex.name}, ${size}, ${FRAMINGS[framing].label}, camera in: the main muscles take most of the panel through the rep`, `they reach across at least ${(100 * span).toFixed(0)}% of it at every moment and cover ${(100 * area).toFixed(0)}% of it on average (round two's close rep: ${(100 * was).toFixed(0)}%)`);
       if (framing === "follow") ok(outside <= 1, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the main muscles stay in the panel, clear of the caption`, outside <= 1 ? `${(-outside).toFixed(1)} px to spare` : `${outside.toFixed(1)} px out`);
       const names = sc.labels.map((l) => l.text), right = sc.labels.every((l) => ex.muscles.main.includes(l.group) && l.text === MAP[l.group]);
-      ok(right && sc.labels.length >= 1 && sc.labels.length <= 2 && shown >= 1 && sc.labels.every((l) => l.moments >= 2 && l.covered === 0), `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the labels name main muscles only, with the muscle map's names, each led to a point on its muscle that nothing nearer covers while it is in the panel`, sc.labels.map((l) => `${l.text} shows at ${l.moments} of 5 moments, covered at ${l.covered}`).join(", "));
+      ok(right && sc.labels.length >= 1 && sc.labels.length <= 2 && shown >= 1, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the labels name main muscles only, with the muscle map's names`, names.join(", ") + (sc.dropped.length ? `; no patch big enough to read for ${sc.dropped.join(", ")}` : ""));
+      // each dot on its muscle's solid green, not its pale tendon, a bone or anything nearer: at every moment its label
+      // shows in full, at least LABEL_FILL of a disc of LABEL_R px round the dot is that group's solid green
+      let thin = 1, where = "";
+      for (const l of sc.labels) {
+        const own = new Set(sc.frame(0.5).muscles.posed.map((p, i) => (p.entry.group === l.group && p.entry.role === "active" ? i : -1)).filter((i) => i >= 0));
+        for (let i = 0; i <= STEPS; i++) {
+          const u = i / STEPS, at = moveAt(sc, 1, u), L = labelsAt(at, u).find((x) => x.text === l.text);
+          if (!L || L.alpha < 0.999) continue;
+          const f = greenAround(coverMap(sc, at.C, u, W, H), own, L.to, LABEL_R);
+          if (f < thin || !where) { thin = Math.min(thin, f); where = `${l.text} at ${Math.round(100 * u)}% of the rep`; }
+        }
+      }
+      ok(thin >= LABEL_FILL, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: each dot sits in its muscle's solid green whenever its label shows`, `at least ${(100 * thin).toFixed(0)}% of a ${LABEL_R} px disc round the dot (limit ${100 * LABEL_FILL}%; least at ${where})`);
       ok(!badBox && !overlap && !early, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the labels and what they point at stay in the panel, clear of the caption, apart, and only with the camera in`, `${badBox} out, ${overlap} overlapping, ${early} shown early`);
     }
   }

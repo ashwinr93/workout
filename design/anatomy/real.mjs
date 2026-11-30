@@ -297,6 +297,59 @@ export function mainBox(sc, u, C) {
     for (let v = 0; v < p.P.length; v += 6) { const q = C.to([p.P[v], p.P[v + 1], p.P[v + 2]]); box[0] = Math.min(box[0], q[0]); box[1] = Math.min(box[1], q[1]); box[2] = Math.max(box[2], q[0]); box[3] = Math.max(box[3], q[1]); }
   return box;
 }
+// What is in front at every 2 px cell of the panel with camera C at moment u: each surface's triangles rasterised, the
+// weight's too (not the bench), keeping the nearest; for a muscle, whether that point is its pale tendon (as the shader
+// decides it). Used to place the labels, and by the check
+export function coverMap(sc, C, u, W, H) {
+  const CELL = 2, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL), fr = sc.frame(u), { vb, ib, list } = fr.muscles, n = vb.length / 10;
+  const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
+  const front = new Float32Array(gw * gh).fill(-Infinity), owner = new Int16Array(gw * gh).fill(-1), tendon = new Uint8Array(gw * gh);
+  for (let i = 0; i < n; i++) { const q = C.to([vb[10 * i], vb[10 * i + 1], vb[10 * i + 2]]); X[i] = q[0] / CELL; Y[i] = q[1] / CELL; Z[i] = q[2]; }
+  list.forEach((m, li) => { if (!m.backdrop) for (let t = m.first / 4, e = t + m.count; t < e; t += 3) {
+    const a = ib[t], b = ib[t + 1], c = ib[t + 2], d = (Y[b] - Y[c]) * (X[a] - X[c]) + (X[c] - X[b]) * (Y[a] - Y[c]);
+    if (!d) continue;
+    const x0 = Math.max(0, Math.floor(Math.min(X[a], X[b], X[c]))), x1 = Math.min(gw - 1, Math.ceil(Math.max(X[a], X[b], X[c])));
+    const y0 = Math.max(0, Math.floor(Math.min(Y[a], Y[b], Y[c]))), y1 = Math.min(gh - 1, Math.ceil(Math.max(Y[a], Y[b], Y[c])));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5, l1 = ((Y[b] - Y[c]) * (px - X[c]) + (X[c] - X[b]) * (py - Y[c])) / d, l2 = ((Y[c] - Y[a]) * (px - X[c]) + (X[a] - X[c]) * (py - Y[c])) / d, l3 = 1 - l1 - l2;
+      if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+      const z = l1 * Z[a] + l2 * Z[b] + l3 * Z[c], k = y * gw + x;
+      if (z <= front[k]) continue;
+      front[k] = z; owner[k] = li;
+      const at = (o) => l1 * vb[10 * a + o] + l2 * vb[10 * b + o] + l3 * vb[10 * c + o], along = at(6);
+      tendon[k] = m.role !== "bone" && m.role !== "prop" && (along < at(8) || along > 1 - at(9)) ? 1 : 0;
+    }
+  } });
+  return { C, CELL, gw, gh, front, owner, tendon, ps: fr.muscles.posed };
+}
+const pointOn = (m, pi, v) => { const P = m.ps[pi].P; return m.C.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]]); };
+const inPanel = (q, W, H) => q[0] >= 12 && q[0] <= W - 12 && q[1] >= 12 && q[1] <= H - CAPTION_PX - 12;
+const cellOf = (m, q) => Math.floor(q[1] / m.CELL) * m.gw + Math.floor(q[0] / m.CELL);
+// the share of a disc of radius r px round screen point q whose front surface is one of the group's own (solid, not tendon)
+export function greenAround(m, own, q, r) {
+  const cx = q[0] / m.CELL, cy = q[1] / m.CELL, R = r / m.CELL; let all = 0, green = 0;
+  for (let y = Math.floor(cy - R); y <= Math.ceil(cy + R); y++) for (let x = Math.floor(cx - R); x <= Math.ceil(cx + R); x++) {
+    if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 > R * R) continue;
+    all++; if (x >= 0 && y >= 0 && x < m.gw && y < m.gh) { const k = y * m.gw + x; if (own.has(m.owner[k]) && !m.tendon[k]) green++; }
+  }
+  return all ? green / all : 0;
+}
+// the group's solid green split into connected patches: each cell's patch and each patch's area in cells
+function patchesOf(m, own) {
+  const id = new Int32Array(m.gw * m.gh).fill(-1), area = [], stack = [];
+  const solid = (k) => own.has(m.owner[k]) && !m.tendon[k];
+  for (let k0 = 0; k0 < id.length; k0++) if (id[k0] < 0 && solid(k0)) {
+    const p = area.length; let n = 0; id[k0] = p; stack.push(k0);
+    while (stack.length) { const k = stack.pop(), x = k % m.gw; n++;
+      for (const j of [x > 0 ? k - 1 : -1, x < m.gw - 1 ? k + 1 : -1, k - m.gw, k + m.gw]) if (j >= 0 && j < id.length && id[j] < 0 && solid(j)) { id[j] = p; stack.push(j); } }
+    area.push(n);
+  }
+  return { id, area };
+}
+// a label's dot needs this much of its group's solid green round it (radius LABEL_R px, LABEL_FILL of the disc) at every
+// moment it is in the panel, on a patch of at least LABEL_PATCH cells (2 px each way) at mid-rep: a dot you can see is on
+// the muscle at 402x226
+export const LABEL_R = 6, LABEL_FILL = 0.8, LABEL_PATCH = 150;
 function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
   const cam = ex.moveCam || CLOSE_CAM[ex.id] || ex.closeUp.cam, C0 = camera(cam), aw = W - 2 * pad, ah = H - 2 * pad - CAPTION_PX;
   const fitOf = (b) => Math.min(aw / (b[2] - b[0]), ah / (b[3] - b[1]));
@@ -322,46 +375,33 @@ function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
     const memo = new Map();
     closeAt = (u) => { const key = Math.round(u * 1000); let f = memo.get(key); if (!f) { const b = mainBox(sc, u, C0); memo.set(key, f = withScreen(place(b, fitOf(b)))); } return f; };
   }
-  // the labels: the main muscle groups (the muscle map's names), each led to a point on its surface that shows (nothing
-  // nearer the camera over it, inside the panel) at the most moments of the rep, nearest the middle of what shows of it
+  // the labels: the main muscle groups (the muscle map's names), each led to a point in the largest patch of that group's
+  // solid green that shows (not its pale tendon, nothing nearer over it), where enough of the group's green surrounds the
+  // dot at every moment of the rep the dot is in the panel. A group with no patch big enough to read gets no label
   const groups = [...new Set(sc.work.filter((m) => m.role !== "help" && m.side === "R").map((m) => m.group))].filter((g) => ex.muscles.main.includes(g)).slice(0, 2);
-  const posed = sc.frame(0.5).muscles.posed, labels = [], CELL = 2, TOL = 0.5, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL);
-  // at each of five moments, the nearest surface over every 2 px cell: every surface's triangles, the weight's too
-  const moments = [0, 0.25, 0.5, 0.75, 1].map((u) => {
-    const f = closeAt(u).fit, C = camera(cam, f.scale, f.ox, f.oy), fr = sc.frame(u), { vb, ib, list } = fr.muscles, n = vb.length / 10;
-    const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n), front = new Float32Array(gw * gh).fill(-Infinity);
-    for (let i = 0; i < n; i++) { const q = C.to([vb[10 * i], vb[10 * i + 1], vb[10 * i + 2]]); X[i] = q[0] / CELL; Y[i] = q[1] / CELL; Z[i] = q[2]; }
-    for (const m of list) if (!m.backdrop) for (let t = m.first / 4, e = t + m.count; t < e; t += 3) {
-      const a = ib[t], b = ib[t + 1], c = ib[t + 2], d = (Y[b] - Y[c]) * (X[a] - X[c]) + (X[c] - X[b]) * (Y[a] - Y[c]);
-      if (!d) continue;
-      const x0 = Math.max(0, Math.floor(Math.min(X[a], X[b], X[c]))), x1 = Math.min(gw - 1, Math.ceil(Math.max(X[a], X[b], X[c])));
-      const y0 = Math.max(0, Math.floor(Math.min(Y[a], Y[b], Y[c]))), y1 = Math.min(gh - 1, Math.ceil(Math.max(Y[a], Y[b], Y[c])));
-      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-        const px = x + 0.5, py = y + 0.5, l1 = ((Y[b] - Y[c]) * (px - X[c]) + (X[c] - X[b]) * (py - Y[c])) / d, l2 = ((Y[c] - Y[a]) * (px - X[c]) + (X[a] - X[c]) * (py - Y[c])) / d, l3 = 1 - l1 - l2;
-        if (l1 < 0 || l2 < 0 || l3 < 0) continue;
-        const z = l1 * Z[a] + l2 * Z[b] + l3 * Z[c], k = y * gw + x; if (z > front[k]) front[k] = z;
-      }
-    }
-    return { C, ps: fr.muscles.posed, front };
-  });
-  // 1 if the point shows at that moment, 0 if it is outside the panel, -1 if something nearer covers it
-  const where = (pi, v, m) => {
-    const P = m.ps[pi].P, q = m.C.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]]);
-    if (q[0] < 12 || q[0] > W - 12 || q[1] < 12 || q[1] > H - CAPTION_PX - 12) return 0;
-    return m.front[Math.floor(q[1] / CELL) * gw + Math.floor(q[0] / CELL)] <= q[2] + TOL ? 1 : -1;
-  }, shows = (pi, v, m) => where(pi, v, m) === 1;
+  const posed = sc.frame(0.5).muscles.posed, labels = [], dropped = [];
+  const N = 8, maps = []; for (let i = 0; i <= N; i++) { const u = i / N, f = closeAt(u).fit; maps.push(coverMap(sc, camera(cam, f.scale, f.ox, f.oy), u, W, H)); }
+  const MID = N / 2;
   for (const g of groups) {
-    const pts = [];
-    posed.forEach((p, pi) => { if (p.entry.group === g && p.entry.side === "R" && p.entry.role === "active") for (let v = 0; v < p.P.length / 3; v += 2) pts.push({ pi, v, q: C0.to([p.P[3 * v], p.P[3 * v + 1], p.P[3 * v + 2]]) }); });
-    if (!pts.length) continue;
-    for (const p of pts) { const at = moments.map((m) => where(p.pi, p.v, m)); p.n = at.filter((x) => x > 0).length; p.hid = at.filter((x) => x < 0).length; p.mid = at[2] > 0; }
-    // the middle of what shows of the group at the middle of the rep; each point scores the moments it shows at, less
-    // three for each moment something nearer covers it, less its distance from that middle (one per fifth of the group's width)
-    const seen = pts.filter((p) => p.mid).length ? pts.filter((p) => p.mid) : pts, xs = pts.map((p) => p.q[0]), span = Math.max(...xs) - Math.min(...xs) || 1;
-    const cx = seen.reduce((a, p) => a + p.q[0], 0) / seen.length, cy = seen.reduce((a, p) => a + p.q[1], 0) / seen.length;
-    for (const p of pts) p.score = p.n - 3 * p.hid - 5 * Math.hypot(p.q[0] - cx, p.q[1] - cy) / span;
-    const pick = pts.reduce((a, p) => (p.score > a.score ? p : a));
-    labels.push({ group: g, text: names ? names[g] : null, pi: pick.pi, v: pick.v, sx: pick.q[0], moments: pick.n, covered: pick.hid });
+    const own = new Set(posed.map((p, i) => (p.entry.group === g && p.entry.role === "active" ? i : -1)).filter((i) => i >= 0));
+    const patches = patchesOf(maps[MID], own), pts = [];
+    posed.forEach((p, pi) => { if (own.has(pi)) for (let v = 0; v < p.P.length / 3; v += 2) pts.push({ pi, v }); });
+    for (const pt of pts) {
+      let ok = true, inside = 0, near = 0, patch = 0;
+      for (let i = 0; i <= N && ok; i++) {
+        const m = maps[i], q = pointOn(m, pt.pi, pt.v);
+        if (!inPanel(q, W, H)) { if (i === MID) ok = false; continue; }
+        if (greenAround(m, own, q, LABEL_R) < LABEL_FILL) ok = false; else { inside++; near += greenAround(m, own, q, 2 * LABEL_R); }
+        if (i === MID) patch = patches.area[patches.id[cellOf(m, q)]] || 0;
+      }
+      if (ok && patch >= LABEL_PATCH) Object.assign(pt, { inside, near, patch, ok: true });
+    }
+    const good = pts.filter((p) => p.ok);
+    if (!good.length) { dropped.push(g); continue; }
+    // the largest patch first; in it, the point in the panel at the most moments, then the one deepest in the green
+    const biggest = Math.max(...good.map((p) => p.patch)), pick = good.filter((p) => p.patch === biggest).reduce((a, p) => (p.inside > a.inside || (p.inside === a.inside && p.near > a.near) ? p : a));
+    const q = C0.to(posed[pick.pi].P.slice(3 * pick.v, 3 * pick.v + 3));
+    labels.push({ group: g, text: names ? names[g] : null, pi: pick.pi, v: pick.v, sx: q[0], moments: pick.inside, patch: biggest * maps[MID].CELL ** 2 });
   }
   // each label sits at a side of the panel, level with where its point is at the middle of the rep, and stays there
   labels.sort((a, b) => a.sx - b.sx);
@@ -371,7 +411,7 @@ function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
     l.corner = labels.length === 1 ? (q[0] < W / 2 ? "left" : "right") : i === 0 ? "left" : "right";
     l.y = Math.max(8, Math.min(H - CAPTION_PX - 8 - LABEL_H, q[1] - LABEL_H / 2));
   });
-  return { framing, closeAt, labels, closeCam: cam };
+  return { framing, closeAt, labels, dropped, closeCam: cam };
 }
 // where the labels sit at closeness w and moment u: [{ text, box: [x0, y0, x1, y1], to: [x, y], alpha }] in panel px.
 // Shown only with the camera in (from w 0.8); a label's width is estimated, the same in the check and the drawing
