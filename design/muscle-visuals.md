@@ -43,6 +43,12 @@ So the stage 4 trial is the first picture that has the working muscles in their 
 - "B, smooth edges": in the rep, the working muscles show through an opening in the trunk's skin, with a smooth edge (round three).
 - "Fixed, raised": the rep is seen from one still view above and turned a little toward the supporting arm (40°, 10°), not from the side and not from a camera that rises with the weight (round four). Picked after the three were on staging side by side.
 
+**The owner on the body (2026-11-30, after seeing the row's loop), verbatim:** "is that the body we want for the model? i totally like the muscle and the skeleton representation. i just don't think the silhouette feels real. i want it to feel like looking an actual fit person who works out in the gym". So the muscles and the skeleton are accepted as drawn; the body is not. The body is MakeHuman's base mesh as it ships, which is its neutral average: no sex, no muscle tone. Two sources could replace its shape without hand-drawing anything:
+- **MakeHuman's own shape files** (CC0, same mesh, skeleton and weights; not downloaded). Listed from the repository on 2026-11-30, `makehuman/data/targets/macrodetails/`: a man is `{caucasian,asian,african}-male-young.target` (396,479 + 421,040 + 406,170 bytes) and his muscle comes from `universal-male-young-maxmuscle-averageweight.target` (147,110 bytes); a woman is `{caucasian,asian,african}-female-young.target` (420,559 + 435,553 + 411,735 bytes) and `universal-female-young-maxmuscle-averageweight.target` (138,225 bytes). Eight files, 2.78 MB. This replaces the six-file, 2.49 MB list above, which had no muscle in it.
+- **The BodyParts3D man's own skin** (`FMA7163.obj`, 28.5 MB, already on disk in `sources/bodyparts3d/obj/`, never looked at). It is the skin of the body the muscles were taken from, so they would sit exactly under it. Unknown until someone looks: his build, his hands and face, and how it binds to the skeleton. One man only.
+
+Neither changes how the body is drawn: the ink crease lines, the flat grey, the blank face and no clothes are part of why it reads as a mannequin, and need their own answer.
+
 So the row's loop is: the set-up held still with its contacts, two counted reps from the raised view with the muscles in place, then the close rep. Still to see in it: the mannequin's crease lines and neither-man-nor-woman trunk (the male and female MakeHuman targets need the owner's yes in the session that fetches them), a real phone, and a newcomer's eyes.
 
 **Open with the owner:**
