@@ -19,15 +19,51 @@
 // at mid-forearm, all of it at the wrist, as the radius turns about the ulna.
 // What linear blending does badly, at the shoulders and hips most: muscle-visuals.md, stage 3.
 import { BODY_MESH } from "./body.mjs";
+import { SCAN_SHAPE } from "./bodyscan.mjs";
 import { JOINT, LANDMARK, FLOOR, SIDES, RIBCAGE, BODY } from "./skeleton.mjs";
 import { modelOfF } from "./gl.mjs";
 
 // ---------------------------------------------------------------- the mesh
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const B = BODY_MESH, N = B.vertices;
-const REST = (() => { const q = new Uint16Array(bytes(B.pos).buffer), out = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) out[i] = B.lo[i % 3] + q[i] * B.step[i % 3]; return out; })();
+const unpack = (S) => { const q = new Uint16Array(bytes(S.pos).buffer), out = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) out[i] = S.lo[i % 3] + q[i] * S.step[i % 3]; return out; };
+// Stage 6: the body's shapes, the same vertices and triangles moved by MakeHuman's macro targets (body.mjs says which):
+// "today" is MakeHuman's base mesh as stage 3 had it, "athletic" and "muscular" a young man with its muscle slider part-way
+// and at the top. Each shape has its own rest positions and bones, so its own fit; poseBody and gripInfluences take the
+// shape from the influences they're given.
+// "scan" is the scanned man's own skin (BodyParts3D) worn by the same vertices (tools/wrap-scan.mjs): rest positions that
+// the athletic shape's fit carries onto his skin, so it takes that fit, not one of its own.
+// (bodyscan.mjs holds null until the tool has run: the tool itself loads this module)
+export const SHAPE_NAMES = ["today", ...Object.keys(B.shapes || {}), ...(SCAN_SHAPE ? ["scan"] : [])];
+const shapeData = (name) => (name === "today" ? B : name === "scan" ? { ...SCAN_SHAPE, bones: B.shapes[SCAN_SHAPE.fitOf].bones } : B.shapes[name]);
 export const BODY_INDEX = Uint32Array.from(new Uint16Array(bytes(B.idx).buffer));
 const INF = bytes(B.inf), WT = bytes(B.wt);
+// Stage 6's try at the shoulder and hip creases linear blending makes: the weights where the arm meets the trunk and the
+// thigh meets the pelvis, averaged with their neighbours' WEIGHT_SMOOTH times (each vertex then keeps its four largest),
+// so the bend spreads over a wider band instead of folding at one ring of vertices. (?smoothw=N on the page overrides it.)
+export const WEIGHT_SMOOTH = (() => { const m = typeof location !== "undefined" && /[?&]smoothw=(\d+)/.exec(location.search), e = typeof process !== "undefined" && process.env && process.env.SMOOTHW; return m ? +m[1] : e ? +e : 0; })();
+if (WEIGHT_SMOOTH) {
+  const JOINS = /^(humerus|scapula|clavicle|thorax|femur|pelvis|lumbar)/, nb = Array.from({ length: N }, () => new Set()), I = Uint32Array.from(new Uint16Array(bytes(B.idx).buffer));
+  for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3]; nb[a].add(b); nb[b].add(a); }
+  let W = Array.from({ length: N }, (_, v) => { const m = new Map(); for (let k = 0; k < 4; k++) if (WT[4 * v + k]) m.set(INF[4 * v + k], (m.get(INF[4 * v + k]) || 0) + WT[4 * v + k] / 255); return m; });
+  const mixed = (v) => [...W[v].keys()].some((g) => /^(humerus|femur)/.test(B.influences[g])) && [...W[v].keys()].some((g) => /^(scapula|clavicle|thorax|pelvis|lumbar)/.test(B.influences[g]));
+  const band = new Set(); for (let v = 0; v < N; v++) if (mixed(v)) { band.add(v); for (const u of nb[v]) band.add(u); }
+  for (let p = 0; p < WEIGHT_SMOOTH; p++) {
+    const next = W.slice();
+    for (const v of band) {
+      if (![...W[v].keys()].every((g) => JOINS.test(B.influences[g]))) continue;
+      const m = new Map(); let c = 0;
+      for (const u of [v, ...nb[v]]) { for (const [g, w] of W[u]) m.set(g, (m.get(g) || 0) + w); c++; }
+      for (const [g, w] of m) m.set(g, w / c); next[v] = m;
+    }
+    W = next;
+  }
+  for (const v of band) {
+    const top = [...W[v]].sort((a, b) => b[1] - a[1]).slice(0, 4), sum = top.reduce((a, t) => a + t[1], 0);
+    const q = top.map((t) => Math.round(t[1] / sum * 255)); q[0] += 255 - q.reduce((a, x) => a + x, 0);
+    for (let k = 0; k < 4; k++) { INF[4 * v + k] = top[k] ? top[k][0] : 0; WT[4 * v + k] = top[k] ? q[k] : 0; }
+  }
+}
 export const BODY_SIZE = { vertices: N, triangles: B.triangles };
 
 // ---------------------------------------------------------------- small linear algebra: an affine map is [3x3 row-major, shift]
@@ -60,21 +96,30 @@ const turnAbout = (pivot, axis, deg) => {   // a turn of deg about the line thro
 };
 
 // ---------------------------------------------------------------- the fit
-const bone = (name, end = 0) => B.bones[name][end];
-let lo = 1e9, hi = -1e9; for (let v = 0; v < N; v++) { lo = Math.min(lo, REST[3 * v + 1]); hi = Math.max(hi, REST[3 * v + 1]); }
-const STATURE = LANDMARK.vertex[2] - FLOOR, SCALE = STATURE / (hi - lo);
-const HIPS = mul(add(bone("upperleg01.L"), bone("upperleg01.R")), 0.5);
+const SHAPE = new Map();
+function shapeOf(name) {
+  let S = SHAPE.get(name); if (S) return S;
+  const D = shapeData(name), REST = unpack(D);
+  let lo = 1e9, hi = -1e9; for (let v = 0; v < N; v++) { lo = Math.min(lo, REST[3 * v + 1]); hi = Math.max(hi, REST[3 * v + 1]); }
+  S = { name, REST, bones: D.bones, lo, hi }; SHAPE.set(name, S); return S;
+}
+const STATURE = LANDMARK.vertex[2] - FLOOR;
 // MakeHuman's hip joints are the centres of its thighs' top rings, well in front of a hip's joint centre: with them over
 // ours, the sacrum and the spine stand out of the back. So the body is moved back by DEPTH_SHIFT cm, the shift that leaves
 // the fewest points of our bones outside it in the neutral pose (check.mjs scans it again and fails if another is better).
 // Our chest is deeper, front to back, than MakeHuman's: so the chest, neck and shoulder girdle are also deepened by
 // CHEST_DEPTH about the ribcage's centre. Both numbers are the pair that leaves the fewest bone points outside.
-export const DEPTH_SHIFT = -5.5, CHEST_DEPTH = 1.15;
+// Each shape's pair, found by the same scan on each shape (stage 6, 2026-11-30; stage 3 had -5.5 for its own reduction).
+export const FIT_DEPTH = { today: [-6, 1.15], athletic: [-6, 1.15], muscular: [-5, 1.15] };
+export const DEPTH_SHIFT = FIT_DEPTH.today[0], CHEST_DEPTH = FIT_DEPTH.today[1];
 const ours = (seg, side) => (side === "L" ? flip(JOINT[seg]) : JOINT[seg]);
 const oursLm = (name, side) => (side === "L" ? flip(LANDMARK[name].slice(1)) : LANDMARK[name].slice(1));
 const dominant = (v) => B.influences[INF[4 * v]];
 
-export function fitInfluences(dx = DEPTH_SHIFT, sx = CHEST_DEPTH) {
+export function fitInfluences(dx, sx, shape = "today") {
+  const S = shapeOf(shape), REST = S.REST, lo = S.lo, bone = (name, end = 0) => S.bones[name][end];
+  if (dx === undefined) [dx, sx] = FIT_DEPTH[shape] || FIT_DEPTH.today;
+  const SCALE = STATURE / (S.hi - S.lo), HIPS = mul(add(bone("upperleg01.L"), bone("upperleg01.R")), 0.5);
   const G = { L: [SCALE, 0, 0, 0, SCALE, 0, 0, 0, SCALE], t: [-SCALE * HIPS[0] + dx, FLOOR - SCALE * lo, -SCALE * HIPS[2]] };
   const g = (p) => apply(G, p), c = RIBCAGE.c[0], chest = compose({ L: [sx, 0, 0, 0, 1, 0, 0, 0, 1], t: [c - sx * c, 0, 0] }, G);
   const FIT = {}, REPORT = { stature: STATURE, scale: SCALE, joints: {} };
@@ -121,10 +166,19 @@ export function fitInfluences(dx = DEPTH_SHIFT, sx = CHEST_DEPTH) {
     const local = side === "L" ? { L: A.L.map((v, i) => (i >= 6 ? -v : v)), t: flip(A.t) } : A;
     return { name: n, seg: SEG_OF(n), side, A: local, twist: n.startsWith("forearm2") ? 0.5 : n.startsWith("forearm") ? 0 : null };
   });
+  influences.shape = S;
   return { influences, report: REPORT };
 }
 const SEG_OF = (n) => (/^f\d\d/.test(n) ? "hand" : n.replace(/[LR]$/, "").replace("forearm2", "forearm"));
 const FITTED = fitInfluences();
+const fittedShapes = new Map([["today", FITTED.influences]]);
+// a shape's fitted influences (made once)
+export function shapeInfluences(name = "today") {
+  let I = fittedShapes.get(name); if (I) return I;
+  const of = shapeData(name).fitOf;
+  I = of ? Object.assign(shapeInfluences(of).slice(), { shape: shapeOf(name) }) : fitInfluences(undefined, undefined, name).influences;
+  fittedShapes.set(name, I); return I;
+}
 // each body vertex's part: the segment and side of its largest influence (a finger counts as its hand), e.g. "forearmL"
 export const BODY_PART = Array.from({ length: N }, (_, v) => { const n = B.influences[INF[4 * v]]; return SEG_OF(n) + (/[LR]$/.test(n) ? n.slice(-1) : ""); });
 export const INFLUENCES = FITTED.influences, FIT_REPORT = FITTED.report;
@@ -137,6 +191,7 @@ const m4a = (M, A) => {                    // column-major mat4 times an affine 
   return { L, t: [0, 1, 2].map((r) => M[r] * A.t[0] + M[4 + r] * A.t[1] + M[8 + r] * A.t[2] + M[12 + r]) };
 };
 export function poseBody(F, pose, out = new Float32Array(N * 3), influences = INFLUENCES) {
+  const REST = influences.shape.REST;
   const mats = influences.map((inf) => {
     const M = modelOfF(F, inf.seg, inf.side);
     if (inf.twist === null) return m4a(M, inf.A);
@@ -185,7 +240,8 @@ export function windingNumber(P, p) {
 // joint touches the handle's surface plus the finger's own half-thickness, measured from the mesh. If it never touches,
 // the bone turns to where it comes closest. handles: { R | L: { c, dir, r } } in that side's hand coordinates.
 export function gripInfluences(handles, influences = INFLUENCES) {
-  const out = influences.slice(), at = (A, p) => apply(A, p);
+  const out = influences.slice(), at = (A, p) => apply(A, p), S = influences.shape, REST = S.REST, bone = (name, end = 0) => S.bones[name][end];
+  out.shape = S;
   for (const side of SIDES) {
     const h = handles[side]; if (!h) continue;
     const hand = influences.find((i) => i.name === "hand" + side).A, axis = unit(h.dir[2] < 0 ? mul(h.dir, -1) : h.dir);
@@ -216,4 +272,23 @@ export function gripInfluences(handles, influences = INFLUENCES) {
     }
   }
   return out;
+}
+
+// ---------------------------------------------------------------- stage 6: gym shorts, a region of the skin
+// No new geometry: each vertex of the trunk's lower part and the thighs gets how far (cm, in the rest pose) it lies inside
+// the shorts' two edges, the waistband level with MakeHuman's spine04 joint (a little below the navel) and the hem half
+// way from the hip joint to the knee; the shader colours where that is above 0, so the edges are contours through the
+// triangles. Everything else (the arms, hands, feet, above the waist) is outside.
+export const SHORTS = { hem: 0.5 };
+const shortsMemo = new Map();
+export function shortsField(shape = "today") {
+  let out = shortsMemo.get(shape); if (out) return out;
+  const S = shapeOf(shape), b = (n) => S.bones[n][0], waist = b("spine04")[1], OK = new Set(["pelvis", "lumbar", "femurL", "femurR"]);
+  const hem = (side) => b("upperleg01." + side)[1] - SHORTS.hem * (b("upperleg01." + side)[1] - b("lowerleg01." + side)[1]);
+  out = new Float32Array(N);
+  for (let v = 0; v < N; v++) {
+    const y = S.REST[3 * v + 1], z = S.REST[3 * v + 2];
+    out[v] = OK.has(BODY_PART[v]) ? Math.min(waist - y, y - hem(z >= 0 ? "R" : "L")) : -5;
+  }
+  shortsMemo.set(shape, out); return out;
 }

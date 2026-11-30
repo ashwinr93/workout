@@ -101,6 +101,7 @@
   .fig-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px 0 12px; vertical-align: -2px; }
   section.whole li { color: var(--muted); margin-bottom: 4px; }
   .cu p.under { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--text); min-height: 1.45em; }   /* under the picture: the feet and the floor stay clear */
+  .cu p.measure { margin: 4px 0 0; font-size: 12px; color: var(--muted, #8a8f98); }
 </style>
 </head>
 <body>
@@ -121,6 +122,11 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="body6">
+  <h2>Stage 6: the body</h2>
+  <p id="body6-why"></p>
+  <div id="body6-figs" class="cu-grid"></div>
+</section>
 <section class="whole" id="real">
   <h2>Stage 4: real muscle surfaces (a trial)</h2>
   <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too.</p>
@@ -214,6 +220,7 @@ import { BODY_SIZE } from "./skin.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
 import { TEACH, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
+import { BODIES, prepareStanding, drawStanding, bodyMeasures } from "./bodies.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -341,6 +348,7 @@ const MAP_NAMES = typeof MUSCLES !== "undefined" ? MUSCLES : null;
 const THIRD_WHY = "The same Glide as below: a rep of the whole person, then the close rep. Close in, the camera turns to the view that separates the main muscles and fills the panel with them (cropping what else it must), names them with the muscle map's names, and greys the weight so the green is the brightest thing. The row has no following camera: the back barely moves in the frame, so it came out the same as the still one.";
 // stage 5: the row's teaching panel, one per camera option; its lines under the picture are the row's own cues (library.js)
 const TEACH_WHY = "One panel that loops three shots, all drawn from the one pose. First the set-up, held still, with the body drawn solid: the supporting hand and knee ringed on the bench and the foot's print on the floor, seen from the front and to the right so the supporting arm shows from shoulder to hand; a closer look at the working hand on the handle comes up in the corner. Then two reps of the whole person at the row's pace, seen from above and a little toward the supporting arm, with the dumbbell's path (a tick at each end, on a light band so it reads over the bench) and the rep counted on a strip in proportion to its up and down. Then the close rep of stage 4's third round, and back out. The working arm is said at the top left; the line under the picture is the row's own cue for that moment. In the rep the skin of the back opens where the lats and the upper back lie, so the working muscles show in place while the weight moves. (Fifth round: the owner's picks; the earlier rounds' options are in the write-up.)";
+const BODY_WHY = "The muscles and the skeleton stay as they are; these are the body around them, with today's body first for comparison. Options 1 and 2 are MakeHuman's body (CC0) moved by its own measured shape targets; option 3 is the same mesh laid onto the skin of the BodyParts3D man whose muscles these are, from the trunk down (CC BY-SA 2.1 JP, shared under the same licence; the credit is under Stage 4). No shape is drawn by hand. Each is shown standing, three-quarter from the front and from the back, then in the row's loop, its rep seen turned 15° toward the supporting arm instead of 10°, since these deeper chests hide more of it. The skin is shaded for its form and outlined only at its silhouette and where one part passes well in front of another, so no lines cross the shoulders or the back; options 1 and 3 wear gym shorts, a coloured region of the same skin. Below each, its widths across, measured standing.";
 const ROW_TEXT = typeof EX !== "undefined" && EX.sarow ? EX.sarow : null;      // the row's set-up, move and why lines
 let teaches = [], teachT = null;
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -365,6 +373,22 @@ function buildReal() {
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
     gridT.append(fig);
     teaches.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeach(ex, { W, H, k, option, names: MAP_NAMES }) });
+  }
+  // stage 6: the body's options, each standing (three-quarter front and back) and in the row's loop
+  const gridB = document.getElementById("body6-figs"); gridB.innerHTML = ""; gridB.style.setProperty("--pw", W + "px");
+  document.getElementById("body6-why").innerHTML = BODY_WHY;
+  if (ex.id !== "sarow") gridB.innerHTML = `<p class="nogl">Stage 6 is shown on the single-arm row only: choose it above.</p>`;
+  else for (const [body, { label, note, shape, look, rep }] of Object.entries(BODIES)) {
+    const bg = GROUNDS.paper.bg, fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    const m = bodyMeasures(body), cm = (x) => x.toFixed(1);
+    fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption>` +
+      `<div class="pane" style="background:${bg};display:flex"><canvas data-view="front" width="${(W >> 1) * k}" height="${H * k}" style="width:${W >> 1}px;height:${H}px"></canvas><canvas data-view="back" width="${(W >> 1) * k}" height="${H * k}" style="width:${W >> 1}px;height:${H}px"></canvas></div>` +
+      `<div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a;margin-top:6px"><canvas data-loop width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>` +
+      `<p class="measure">Across, standing: shoulders ${cm(m.shoulder)} cm, waist ${cm(m.waist)} cm, hips ${cm(m.hip)} cm; shoulders to waist ${m.shoulderToWaist.toFixed(2)}, waist to hips ${m.waistToHip.toFixed(2)}, shoulders to hips ${m.shoulderToHip.toFixed(2)}</p>`;
+    gridB.append(fig);
+    for (const cv of fig.querySelectorAll("canvas[data-view]")) drawStanding(GL, cv, prepareStanding(ex, body, cv.dataset.view, { W: W >> 1, H, k }));
+    teaches.push({ fig, canvas: fig.querySelector("canvas[data-loop]"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, body,
+      scene: prepareTeach(ex, { W, H, k, option: "raised", names: MAP_NAMES, shape, look, rep: rep || null }) });
   }
   // the third round: the close rep framed on the main muscles; the light ground first, one dark panel to compare
   document.getElementById("real3-why").innerHTML = THIRD_WHY;

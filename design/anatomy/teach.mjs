@@ -58,11 +58,12 @@ export function contactsOf(ex, F) {
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
 // each of the two cameras, each fitted to the whole rep as stage 3 fits its figure
 // (`rep` swaps the rep's camera, for measuring the loop against another view)
-export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam = null }) {
-  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names }), O = repCam ? { ...TEACH[option], rep: repCam } : TEACH[option];
+// (stage 6: `shape` picks the body's shape, skin.mjs; `look` its drawing, { skin: colour, shorts: colour or null })
+export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam = null, shape = "today", look = null }) {
+  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape }), O = repCam ? { ...TEACH[option], rep: repCam } : TEACH[option];
   const framing = (spec) => {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
-    let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10 }).fit, anchor = sc.whole.anchor;
+    let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor;
     // a closer look: the camera centred on a landmark (the working hand's grip) at `zoom` times the whole person's scale
     if (spec.zoomOn) { anchor = at(solve(ex.pose(0)), LANDMARK[spec.zoomOn], ex.figure.sides[0]); const scale = fit.scale * spec.zoom, q = camera(cam, scale).to(anchor); fit = { scale, ox: W / 2 - q[0], oy: H / 2 - q[1] }; }
     const f = { cam, fit, anchor }, q = camera(cam, fit.scale, fit.ox, fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; return f;
@@ -77,7 +78,7 @@ export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null,
     if (!f) memo.set(key, f = mix(rep, top, ease(lift(u))));
     return f;
   };
-  return { ...sc, teach: option, O, setupF: setup, repF: rep, repTopF: top, repAt: repAtU, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
+  return { ...sc, shape, bodyLook: look, skinColour: look ? look.skin : null, teach: option, O, setupF: setup, repF: rep, repTopF: top, repAt: repAtU, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
 }
 // how high the weight is at rep moment u, 0 at the bottom of the rep and 1 at the top (the working hand's grip)
 const lifts = new Map();
@@ -327,12 +328,12 @@ function cutFrame(sc) {
     for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
     const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
     const paint = sc.roughCut ? roughPaint(P, f0) : cutPaint(P, main);
-    f = { ...f0, body: bodyBuffer(P, paint) }; memo.set(key, f); return f;
+    f = { ...f0, body: bodyBuffer(P, paint, sc.shape) }; memo.set(key, f); return f;
   });
 }
 function bodyScene(sc, at, mode) {
   if (mode === "ghost") return at;
-  return { ...at, body: mode, skin: SKIN, ...(mode === "cut" ? { frame: cutFrame(sc) } : {}) };
+  return { ...at, body: mode, skin: sc.skinColour || SKIN, bodyLook: sc.bodyLook || null, ...(mode === "cut" ? { frame: cutFrame(sc) } : {}) };
 }
 
 // The contact marks: a ring flat on the bench round the hand and the knee, the foot's print on the floor, in the dumbbell

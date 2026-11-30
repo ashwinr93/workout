@@ -15,7 +15,7 @@ import { JOINT, DRAWN_OVER, FLESH, HAND, SIDES, LANDMARK } from "./skeleton.mjs"
 import { BONES3D, muscleMesh, drawnLength } from "./mesh.mjs";
 import { MUSCLES } from "./muscles.mjs";
 import { modelOfF, LOOKS } from "./gl.mjs";
-import { poseBody, bodyNormals, gripInfluences, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
+import { poseBody, bodyNormals, gripInfluences, shapeInfluences, shortsField, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
 
 export const SOURCES = {
   tension: "Arnold EM, Ward SR, Lieber RL, Delp SL (2010), A model of the lower limb for analysis of human movement, Ann Biomed Eng 38(2):269-279, https://pmc.ncbi.nlm.nih.gov/articles/PMC2903973/ : \"Maximum isometric force was calculated from measured PCSA and a specific tension of 61 N/cm2 for all muscles\"; the value is \"identical to the value used by Delp in an earlier model\". Used here backwards, for all three models: cross-section = force / 61, volume = cross-section x optimal fibre length. Arm26's and the TSM's own tensions were not looked up.",
@@ -169,19 +169,20 @@ export function paintMuscles(P, meshes) {
 }
 // The body's influences for one exercise: a hand that holds a dumbbell's handle (exercises.mjs "fist") closes round it
 const grips = new Map();
-function influencesFor(ex) {
-  let g = grips.get(ex.id); if (g) return g;
+export function influencesFor(ex, shape = "today") {
+  let g = grips.get(ex.id + "/" + shape); if (g) return g;
   const handles = {};
   for (const side of SIDES) {
     if (!ex.hands || ex.hands[side] !== "fist") continue;
     const pr = (ex.props || []).find((p) => p.pts.length === 2 && p.pts[0][0] === "hand" && (p.side || "R") === side);
     if (pr) handles[side] = { c: mul(add(pr.pts[0].slice(1, 4), pr.pts[1].slice(1, 4)), 0.5), dir: sub(pr.pts[1].slice(1, 4), pr.pts[0].slice(1, 4)), r: pr.pts[0][4] };
   }
-  grips.set(ex.id, g = gripInfluences(handles)); return g;
+  grips.set(ex.id + "/" + shape, g = gripInfluences(handles, shapeInfluences(shape))); return g;
 }
-export function bodyBuffer(P, paint) {
-  const n = BODY_SIZE.vertices, Nn = bodyNormals(P), vb = new Float32Array(n * 10);
-  for (let v = 0; v < n; v++) { const o = v * 10; vb[o] = P[3 * v]; vb[o + 1] = P[3 * v + 1]; vb[o + 2] = P[3 * v + 2]; vb[o + 3] = Nn[3 * v]; vb[o + 4] = Nn[3 * v + 1]; vb[o + 5] = Nn[3 * v + 2]; if (paint) { vb[o + 6] = paint[2 * v]; vb[o + 7] = paint[2 * v + 1]; } }
+// (shape: stage 6's body shape, whose shorts region goes in the third paint slot)
+export function bodyBuffer(P, paint, shape = "today") {
+  const n = BODY_SIZE.vertices, Nn = bodyNormals(P), vb = new Float32Array(n * 10), shorts = shortsField(shape);
+  for (let v = 0; v < n; v++) { const o = v * 10; vb[o] = P[3 * v]; vb[o + 1] = P[3 * v + 1]; vb[o + 2] = P[3 * v + 2]; vb[o + 3] = Nn[3 * v]; vb[o + 4] = Nn[3 * v + 1]; vb[o + 5] = Nn[3 * v + 2]; if (paint) { vb[o + 6] = paint[2 * v]; vb[o + 7] = paint[2 * v + 1]; } vb[o + 8] = shorts[v]; }
   return { vb, ib: BODY_INDEX };
 }
 
@@ -189,8 +190,8 @@ export function bodyBuffer(P, paint) {
 // The frame every look shares: everything that has to stay in view (every bone, the equipment, the body's outline,
 // the floor under the body and the dumbbell's path), at every moment of the rep, with one camera.
 const fits = new Map();
-function figureFit(ex, W, H, pad) {
-  const key = ex.id + W + "x" + H + "p" + pad + JSON.stringify(ex.figure.cam); let f = fits.get(key); if (f) return f;
+function figureFit(ex, W, H, pad, shape = "today") {
+  const key = ex.id + W + "x" + H + "p" + pad + shape + JSON.stringify(ex.figure.cam); let f = fits.get(key); if (f) return f;
   const C0 = camera(ex.figure.cam), box = [1e9, 1e9, -1e9, -1e9];
   const grow = (q, r = 0) => { box[0] = Math.min(box[0], q[0] - r); box[1] = Math.min(box[1], q[1] - r); box[2] = Math.max(box[2], q[0] + r); box[3] = Math.max(box[3], q[1] + r); };
   const props = (ex.props || []).map(propSolid);
@@ -200,7 +201,7 @@ function figureFit(ex, W, H, pad) {
     for (const p of props) { const M = p.seg ? modelOfF(F, p.seg, p.side) : null; for (let v = 0; v < p.pos.length; v += 9) grow(C0.to(M ? xf(M, p.pos.slice(v, v + 3)) : p.pos.slice(v, v + 3))); }
     for (const part of FLESH) for (const side of part.pair ? SIDES : ["R"]) for (const q of part.pts) grow(C0.to(at(F, q, side)), q[4]);
     for (const side of SIDES) for (const q of HAND[(ex.hands && ex.hands[side]) || "open"]) grow(C0.to(at(F, ["hand", ...q], side)), q[3] + 0.45);
-    const P = poseBody(F, ex.pose(i / 10), undefined, influencesFor(ex)); for (let v = 0; v < P.length; v += 3) grow(C0.to([P[v], P[v + 1], P[v + 2]]));
+    const P = poseBody(F, ex.pose(i / 10), undefined, influencesFor(ex, shape)); for (let v = 0; v < P.length; v += 3) grow(C0.to([P[v], P[v + 1], P[v + 2]]));
   }
   for (const q of floorQuad(ex)) grow(C0.to(q));
   for (const q of barPath(ex)) grow(C0.to(q), 3);
@@ -221,15 +222,16 @@ function floorQuad(ex) {
 // The dumbbell's path through the lift, start to end (the middle of its handle), set off to one side by the exercise's
 // `figure.arrow` so it never lies over the body
 function barPath(ex) {
-  const pr = (ex.props || []).find((p) => !p.backdrop), seg = pr.pts[0][0], c = mul(add(pr.pts[0].slice(1, 4), pr.pts[1].slice(1, 4)), 0.5);
+  const pr = (ex.props || []).find((p) => !p.backdrop); if (!pr) return [];
+  const seg = pr.pts[0][0], c = mul(add(pr.pts[0].slice(1, 4), pr.pts[1].slice(1, 4)), 0.5);
   const out = []; for (let i = 0; i <= 12; i++) out.push(add(at(solve(ex.pose(i / 12)), [seg, ...c], pr.side || "R"), ex.figure.arrow));
   return out;
 }
 
 // One scene for one look: the renderer's interface (gl.mjs render) plus what drawFigure adds around it
 export function prepareFigure(ex, opts) {
-  const fig = ex.figure, W = opts.W, H = opts.H, look = opts.look, pad = opts.pad ?? 8;
-  const fit = figureFit(ex, W, H, pad), Cam = camera(fig.cam, fit.scale, fit.ox, fit.oy), V = Cam.V;
+  const fig = ex.figure, W = opts.W, H = opts.H, look = opts.look, pad = opts.pad ?? 8, shape = opts.shape || "today";
+  const fit = figureFit(ex, W, H, pad, shape), Cam = camera(fig.cam, fit.scale, fit.ox, fit.oy), V = Cam.V;
   const view3 = new Float32Array([V[0][0], V[1][0], V[2][0], V[0][1], V[1][1], V[2][1], V[0][2], V[1][2], V[2][2]]);
   const groups = { main: new Set(ex.muscles.main), help: new Set(ex.muscles.help) };
   const roleOf = (group, side) => (!group || !fig.sides.includes(side) ? null : groups.main.has(group) ? "main" : groups.help.has(group) ? "help" : null);
@@ -271,10 +273,10 @@ export function prepareFigure(ex, opts) {
     const n = g.pos.length / 3, vb = new Float32Array(n * 10);
     for (let v = 0; v < n; v++) vb.set([g.pos[3 * v], g.pos[3 * v + 1], g.pos[3 * v + 2], g.nrm[3 * v], g.nrm[3 * v + 1], g.nrm[3 * v + 2], g.uv[4 * v], g.uv[4 * v + 1], g.uv[4 * v + 2], g.uv[4 * v + 3]], v * 10);
     let body = null;
-    if (FIGURE_LOOKS[look].body) { const P = poseBody(F, ex.pose(u), undefined, influencesFor(ex)); body = bodyBuffer(P, look === "painted" ? paintMuscles(P, meshes) : null); }
+    if (FIGURE_LOOKS[look].body) { const P = poseBody(F, ex.pose(u), undefined, influencesFor(ex, shape)); body = bodyBuffer(P, look === "painted" ? paintMuscles(P, meshes) : null, shape); }
     f = { F, model, muscles: { vb, ib: new Uint32Array(g.idx), list }, body }; frames.set(key, f); return f;
   };
-  return { ex, look, W, H, k: opts.k || 2, fit, C: Cam, view3, frame, patches: {}, drawSegs: null, focusSegs: null, idCycle: true, clear: true,
+  return { ex, look, shape, W, H, k: opts.k || 2, fit, C: Cam, view3, frame, patches: {}, drawSegs: null, focusSegs: null, idCycle: true, clear: true,
     body: FIGURE_LOOKS[look].body || null, skin: look === "form" ? C.formSurface : C.surface, veil: C.veil,
     floor: floorQuad(ex), path: barPath(ex), lookName: "figure" };
 }
@@ -339,7 +341,7 @@ export function drawFigure(R, out, sc, u, phase) {
 export function figureBox(sc, u) {
   const F = solve(sc.ex.pose(u)), box = [1e9, 1e9, -1e9, -1e9], grow = (q, r = 0) => { box[0] = Math.min(box[0], q[0] - r); box[1] = Math.min(box[1], q[1] - r); box[2] = Math.max(box[2], q[0] + r); box[3] = Math.max(box[3], q[1] + r); };
   for (const pc of BONES3D) for (const side of pc.pair ? SIDES : ["R"]) { const M = modelOfF(F, pc.seg, side); for (let v = 0; v < pc.pos.length; v += 3) grow(sc.C.to(xf(M, [pc.pos[v], pc.pos[v + 1], pc.pos[v + 2]]))); }
-  const fr = sc.frame(u); const P = poseBody(F, sc.ex.pose(u), undefined, influencesFor(sc.ex)); for (let v = 0; v < P.length; v += 3) grow(sc.C.to([P[v], P[v + 1], P[v + 2]]));
+  const fr = sc.frame(u); const P = poseBody(F, sc.ex.pose(u), undefined, influencesFor(sc.ex, sc.shape)); for (let v = 0; v < P.length; v += 3) grow(sc.C.to([P[v], P[v + 1], P[v + 2]]));
   for (const m of fr.muscles.list) if (m.role === "prop") for (let v = m.v0; v < m.v0 + m.nv; v++) grow(sc.C.to([fr.muscles.vb[v * 10], fr.muscles.vb[v * 10 + 1], fr.muscles.vb[v * 10 + 2]]));
   for (const part of FLESH) for (const side of part.pair ? SIDES : ["R"]) for (const q of part.pts) grow(sc.C.to(at(F, q, side)), q[4] * sc.fit.scale);
   return box;
