@@ -136,7 +136,7 @@ export const FIGURE_LOOKS = {
   muscles: { label: "Muscle figure", note: "every muscle in the three model files" },
   shell: { label: "Body outline", note: "the skeleton inside the body's measured outline" },
 };
-const C = { body: "#4b5260", main: "#3ddc97", bell: "#c9d0da", bench: "#56606d", floor: "#1a2028", floorLine: "#3a434f",
+const C = { body: "#4b5260", main: "#3ddc97", bell: "#e2a85a", bench: "#56606d", floor: "#1a2028", floorLine: "#3a434f",
   skin: "#232a33", skinFar: "#1a1f27", skinLine: "#4f5967", arrow: "#eef1f5" };
 
 // ---------------------------------------------------------------- the scene
@@ -262,6 +262,15 @@ export function drawFigure(R, out, sc, u, phase) {
   }
   const tip = dir > 0 ? q[q.length - 1] : q[0], back = dir > 0 ? q[q.length - 3] : q[2], t = unit([tip[0] - back[0], tip[1] - back[1], 0]), s = 7;
   ctx.fillStyle = C.arrow; ctx.beginPath(); ctx.moveTo(tip[0] + t[0] * 2, tip[1] + t[1] * 2); ctx.lineTo(tip[0] - t[0] * s - t[1] * s * 0.6, tip[1] - t[1] * s + t[0] * s * 0.6); ctx.lineTo(tip[0] - t[0] * s + t[1] * s * 0.6, tip[1] - t[1] * s - t[0] * s * 0.6); ctx.closePath(); ctx.fill();
+  // say what the line is: beside the end of the lift, else its middle, else its start, on the first side where the words
+  // fit in the panel and clear the line itself
+  const label = "dumbbell's path";
+  ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+  const w = ctx.measureText(label).width, spots = [];
+  for (const a of [q[q.length - 1], q[Math.floor(q.length / 2)], q[0]]) spots.push([a[0] + 10, a[1]], [a[0] - 10 - w, a[1]]);
+  const clear = ([x, y]) => x >= 4 && x + w <= sc.W - 4 && y >= 10 && y <= sc.H - 10 && q.every((p) => p[0] < x - 4 || p[0] > x + w + 4 || Math.abs(p[1] - y) > 10);
+  const at = spots.find(clear) || spots[0];
+  ctx.fillText(label, at[0], at[1]);
   ctx.globalAlpha = 1;
 }
 

@@ -409,6 +409,13 @@ There were no page errors. It has not been checked on a phone or over AirPlay.
 - Gait 2392 and Arm26 draw each muscle as one or a few lines where the body has a sheet. Their wrapping surfaces are not read, so some lines cut across a joint; only muscles that run over the ribcage are pushed out over it.
 - The hands are still the bone meshes: at 2 px per cm a finger is a pixel wide.
 
+**Fixes after the stage check (2026-11-30):**
+- **The dumbbell is amber (#e2a85a), so it reads as equipment rather than bone.** The squat's vertical dumbbell now shows both heads. The bench stays grey.
+- **The phase line under the picture says what to do,** in the app's own cue words from library.js (`figure.say`). For example: "Drive through your feet to stand" / "Sit down between your heels, chest tall", and "Drive your elbow straight back" / "Lower slowly without twisting". The close-up keeps its anatomy lines.
+- **The path is labelled "dumbbell's path",** beside the end of the lift where the words clear the line. In the row it can still touch the arm.
+- **Left as it is: the squat fills about a quarter of the wide panel.** The one camera has to hold the person standing at full height in a 1.6:1 panel, so the height sets the scale. Making it bigger means a different framing (for example, two figures side by side), not a tweak.
+- **Left as it is: the 82-muscle look is hard to tell from the skeleton on the dark background.**
+
 **A better route needs a download (named, not fetched):** the MakeHuman base mesh, an open rigged human body.
 - Its licence, read from the project's LICENSE.md on GitHub (makehumancommunity/makehuman, master branch): "The base mesh and proxies", targets, poses and the other bundled assets are released under CC0 1.0 Universal. Of exported models it says "there is no limitation on what you can do with this combined output". Third-party assets from its asset repositories keep their own licences, and the program code is AGPL v3, so nothing should be copied from its code.
 - What it would give: a real skin surface and hands, posed by our skeleton, in place of the convex outline.
