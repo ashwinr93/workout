@@ -151,7 +151,7 @@ const C = COLOURS;
 // comes within PAINT cm of it: under the skin, that is, the way the muscle map colours a region. Main muscles win
 // over helping ones.
 export const PAINT = 3.5;
-function paintMuscles(P, meshes) {
+export function paintMuscles(P, meshes) {
   const out = new Float32Array(BODY_SIZE.vertices * 2), cell = PAINT, grid = new Map();
   const keyOf = (x, y, z) => Math.floor(x / cell) + "," + Math.floor(y / cell) + "," + Math.floor(z / cell);
   meshes.forEach(({ pos, role }, mi) => { for (let v = 0; v < pos.length; v += 3) { const k = keyOf(pos[v], pos[v + 1], pos[v + 2]); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(pos[v], pos[v + 1], pos[v + 2], role === "help" ? 1 : 0); } });
@@ -179,7 +179,7 @@ function influencesFor(ex) {
   }
   grips.set(ex.id, g = gripInfluences(handles)); return g;
 }
-function bodyBuffer(P, paint) {
+export function bodyBuffer(P, paint) {
   const n = BODY_SIZE.vertices, Nn = bodyNormals(P), vb = new Float32Array(n * 10);
   for (let v = 0; v < n; v++) { const o = v * 10; vb[o] = P[3 * v]; vb[o + 1] = P[3 * v + 1]; vb[o + 2] = P[3 * v + 2]; vb[o + 3] = Nn[3 * v]; vb[o + 4] = Nn[3 * v + 1]; vb[o + 5] = Nn[3 * v + 2]; if (paint) { vb[o + 6] = paint[2 * v]; vb[o + 7] = paint[2 * v + 1]; } }
   return { vb, ib: BODY_INDEX };
@@ -317,6 +317,7 @@ export function drawFigure(R, out, sc, u, phase) {
   ctx.fillStyle = C.arrow; ctx.beginPath(); ctx.moveTo(tip[0] + t[0] * 2, tip[1] + t[1] * 2); ctx.lineTo(tip[0] - t[0] * s - t[1] * s * 0.6, tip[1] - t[1] * s + t[0] * s * 0.6); ctx.lineTo(tip[0] - t[0] * s + t[1] * s * 0.6, tip[1] - t[1] * s - t[0] * s * 0.6); ctx.closePath(); ctx.fill();
   // say what the line is: beside the end of the lift, else its middle, else its start, on the first side where the words
   // fit in the panel and clear the line itself
+  if (sc.pathLabel === false) { ctx.globalAlpha = 1; return; }
   const label = "dumbbell's path";
   ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
   const w = ctx.measureText(label).width, spots = [];

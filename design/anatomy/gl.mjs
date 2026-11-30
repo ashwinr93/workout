@@ -38,11 +38,12 @@ const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const SCENE_VS = `#version 300 es
 in vec3 aPos; in vec3 aNrm; in vec4 aUv;
 uniform mat4 uModel; uniform mat3 uView; uniform vec4 uFit; uniform vec2 uSize;
+uniform float uLead;               // cm the surface is drawn nearer than it is (the cutaway's skin over the muscles)
 out vec3 vLocal; out vec3 vN; out vec4 vUv;
 void main() {
   vec3 w = (uModel * vec4(aPos, 1.0)).xyz, q = uView * w;
   vec2 s = vec2(uFit.y + q.x * uFit.x, uFit.z - q.y * uFit.x);
-  gl_Position = vec4(s.x / uSize.x * 2.0 - 1.0, 1.0 - s.y / uSize.y * 2.0, -q.z / uFit.w, 1.0);
+  gl_Position = vec4(s.x / uSize.x * 2.0 - 1.0, 1.0 - s.y / uSize.y * 2.0, -(q.z + uLead) / uFit.w, 1.0);
   vLocal = aPos; vN = uView * (mat3(uModel) * aNrm); vUv = aUv;
 }`;
 const SCENE_FS = `#version 300 es
@@ -50,7 +51,7 @@ precision highp float;
 in vec3 vLocal; in vec3 vN; in vec4 vUv;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
-uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth;
+uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut;
 uniform vec4 uPatch[64]; uniform int uPatches;
 out vec4 o;
 void main() {
@@ -82,14 +83,17 @@ void main() {
     float a = 1.0 - smoothstep(uPatchR - e, uPatchR + e, d);
     c = mix(c, (p.w < 0.5 ? uOrigin : uInsertion) * mix(0.82, 1.0, lit), a);
   }
+  // stage 5's cutaway: the body's skin is left out where a main working muscle lies just under it, so the muscle itself
+  // shows (helping muscles stay under the skin, so the arm stays whole)
+  if (uKind == 2 && uCut > 0.5 && vUv.x > 0.5) discard;
   if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
     vec3 b = uLit;
-    if (vUv.y > 0.0) {
+    if (uCut < 0.5 && vUv.y > 0.0) {
       float s = fract((gl_FragCoord.x + gl_FragCoord.y) / uStripePx), aa = 1.5 / uStripePx;
       float g = smoothstep(0.0, aa, s) * (1.0 - smoothstep(0.44 - aa, 0.44, s));
       b = mix(b, mix(uStripeB, uStripeA, g), vUv.y);
     }
-    b = mix(b, uStripeA, vUv.x);
+    if (uCut < 0.5) b = mix(b, uStripeA, vUv.x);                 // (the cutaway paints nothing on the skin: no glow)
     c = b * (0.6 + 0.4 * clamp(l * 0.8 + 0.3, 0.0, 1.0));
   }
   // fibre lines: constant across-coordinate, so they run with the fibres. In the anatomy register a tendon carries them
@@ -198,6 +202,7 @@ export function createRenderer() {
     targets.set(key, t = { fb, col, dep }); return t;
   };
 
+  const CUT_LEAD = 1.5;                                     // cm: muscles that poke less than this through the skin stay under it
   const DEPTH = 300;                                        // cm either side of the world's origin, front to back
   const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
@@ -225,7 +230,8 @@ export function createRenderer() {
       gl.bindVertexArray(boneVao); gl.uniform1i(U.uKind, 0); gl.uniform1f(U.uFibres, 0); gl.uniform1f(U.uStripes, 0);
       gl.vertexAttrib4f(scene.a("aUv"), 0, 0, 0, 0);
       const lit = rgb(L.bone), shade = rgb(L.boneShade), quiet = (c) => c.map((v, i) => v + (bg[i] - v) * 0.55);
-      if (anatomy) for (const pc of pieces) for (const side of pc.pair ? ["R", "L"] : ["R"]) {
+      // the cutaway's windows show muscle, not bone
+      if (anatomy && mode !== "cut") for (const pc of pieces) for (const side of pc.pair ? ["R", "L"] : ["R"]) {
         if (sc.drawSegs && !sc.drawSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.drawSegs, pc.seg))) continue;
         if (sc.drawPiece && !sc.drawPiece(pc, side)) continue;            // stage 4: pieces a measured bone replaces are left out
         const M = fr.model(pc.seg, side), c = [M[0] * pc.c[0] + M[4] * pc.c[1] + M[8] * pc.c[2] + M[12], M[1] * pc.c[0] + M[5] * pc.c[1] + M[9] * pc.c[2] + M[13], M[2] * pc.c[0] + M[6] * pc.c[1] + M[10] * pc.c[2] + M[14]];
@@ -249,6 +255,7 @@ export function createRenderer() {
       let mid = 0;
       for (const m of mm.list) {
         if (!anatomy && m.role !== "prop") continue;
+        if (mode === "cut" && m.role === "bone") continue;            // the cutaway: no bone in the windows
         if (sc.hideProps && m.role === "prop" && m.backdrop) continue;     // stage 4's moving camera: close in, the bench goes; the weight stays
         if (veil) gl.colorMask(false, false, false, false); else gl.colorMask(true, true, true, true);     // the veil's props: depth only
         const fill = m.role === "bone" && sc.lookOverride ? rgb(L.bone) : m.fill ? rgb(m.fill) : m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
@@ -272,7 +279,11 @@ export function createRenderer() {
         if (bodyIb !== fr.body.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, fr.body.ib, gl.STATIC_DRAW); bodyIb = fr.body.ib; }
         gl.uniform1i(U.uKind, 2); gl.uniform1f(U.uStripes, 0); gl.uniform1f(U.uFibres, 0);
         const c = rgb(veil ? sc.veil.color : sc.skin); gl.uniform3fv(U.uLit, c); gl.uniform3fv(U.uShade, c); gl.uniform1f(U.uId, 253);
+        gl.uniform1f(U.uCut, mode === "cut" && !veil ? 1 : 0);
+        // the cutaway: the skin wins over a muscle that pokes a little way through it, so muscle shows only in a window
+        gl.uniform1f(U.uLead, mode === "cut" && !veil ? CUT_LEAD : 0);
         gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
+        gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0);
       }
       return drawn;
     };
@@ -289,7 +300,8 @@ export function createRenderer() {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha;
       ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height); ctx.globalAlpha = 1;
     };
-    const drawn = pass(mode !== "solid", mode === "solid", false); outline(L.ink, false, 1);
+    // "cut" (stage 5): the working muscles and their bones, and over them the body solid, with windows where the muscles lie
+    const drawn = pass(mode !== "solid", mode === "solid" || mode === "cut", false); outline(L.ink, false, 1);
     if (mode === "ghost") { pass(false, true, true); outline(sc.veil.ink, false, sc.veil.alpha); if ((sc.veil.edge ?? 1) > 0) outline(sc.veil.ink, true, sc.veil.edge ?? 1); }
     return { bones: drawn, muscles: fr.muscles.list.length };
   }

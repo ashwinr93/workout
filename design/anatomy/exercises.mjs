@@ -165,7 +165,7 @@ const row = (() => {
     props: [leg(BENCH.x[0] + 16), leg(BENCH.x[1] - 16),
       { backdrop: true, pts: [x0, x1].flatMap((x) => [z0, z1].flatMap((z) => [yt, yb].map((yy) => [x, yy, z, 2.5]))) },
       ...dumbbell("hand", grip, "z", "R")],
-    tempo: { lower: 2.0, bottom: 0.3, lift: 1.3, top: 1.0 },      // library.js: "Pause for 1 second at the top"
+    tempo: { lower: 2.0, bottom: 0.3, lift: 1.3, top: 0.2 },      // no pause at the top: library.js states none (its follow-along rewrite dropped it, unsourced); 0.2 s is the turn from up to down; lowering slower than the lift ("lower it slowly")
     cam: { yaw: 38, pitch: 22 },
     figure: { cam: { yaw: 25, pitch: 15 }, sides: ["R"], arrow: [18, 0, 0],
       say: { lift: "Drive your elbow straight back", lower: "Lower slowly without twisting" },      // library.js cues
