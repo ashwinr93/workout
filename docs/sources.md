@@ -1140,3 +1140,238 @@ and AAOS (luggage) says the same; McGill 2009 found it less than a farmer's or y
 loads tested. Unanswered for want of a source: where the free arm goes; how to grip beyond "firm";
 breathing beyond "keep breathing". Couldn't read: NSCA's loaded-carry article (refuses automated
 access); MacEwan University's carry pages (gone).
+
+## `bwsquat`: Bodyweight Squat, both demos
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **ACE**, "Bodyweight Squat" (#135), ACE Exercise Library; and F. Antoian, "5 Variations of the Body-weight Squat" (ACE expert article, 18 Mar 2016). Certifying body.
+- **Cleveland Clinic**, M. Kampert DO, "Squats: How To Do Them and Why They Rock" (16 Jan 2026); **HSS**, C. Long, "Back Pain After Squats" (2022); **NHS**, "Strength exercises" (reviewed 28 Feb 2024); **Tennessee Department of Health**, "How to Properly Squat and Lunge". Hospital and public health.
+- **Hinge Health**, "How to do squats" (10 Oct 2024) and "Knee Pain When Squatting?" (26 Apr 2024). Physio.
+- **Human Kinetics**, excerpt from S. Lee, *Eat. Lift. Thrive.* Textbook excerpt.
+- **Glave et al. 2012**, J Strength Cond Res [22158095] (abstract): arms held at shoulder level gave "greater knee flexion", a deeper squat. **Asayama et al. 2021**, J Biomech [34717162] (abstract): a model of stance and toe angle.
+- Reused from `gobletsquat`: Forman 2023 [37795322] (knees caving in: the evidence is mixed), Fry 2003 [14636100] (no "knees behind your toes").
+
+| Line | Source |
+|---|---|
+| Set-up: feet about shoulder-width apart, toes turned slightly out | Cleveland ("shoulder width apart", "toes pointed slightly outward"); HSS; Antoian; ACE ("slightly wider than hip-width", "turned slightly outwards"); both demos. TN uses toes forward; no source gives a reason either way. |
+| Set-up: brace the stomach: keeps the spine steady | ACE ("Stiffen your core … to stabilize your spine"). |
+| Set-up: chest up, eyes straight ahead | ACE ("Hold your chest up and out"); Cleveland ("Chest up", "Head facing forward"); HSS ("looking straight ahead"); TN. No source gives a reason for the gaze, so none is said. |
+| Movement: breathe in and lower, reaching the arms forward: they help you balance | ACE and Cleveland (breathe in on the way down); Antoian ("extend the arms out in front to help counterbalance the body"); Glave 2012 (deeper with the arms forward); both demos reach forward. ACE's main entry keeps the hands at the sides, so this is the demos' way, not the only one. |
+| Movement: down until the thighs are about level with the floor | ACE ("until your thighs are parallel or almost parallel with the floor"); Cleveland ("or as far as you're comfortable"); HSS (about 90° at the knee). The main demo goes lower, which ACE allows while the heels stay down and the back doesn't round. |
+| Movement: breathe out, push through the whole foot to stand tall | ACE ("evenly distributed between the balls and heels"; exhale on the way up); HSS ("all four edges of your feet stay planted"); Hinge knee page. Cleveland and Hinge's squat page say the heels; the old cue's "whole foot" is kept. The side-view demo ("standing up nice and tall"). |
+| Feel: the front of the thighs and the glutes | Hinge (quadriceps "primary", glutes "crucial … during the upward phase"); Human Kinetics ("a knee-dominant movement"). |
+| Watch: knees caving in → push them out in line with the toes | HSS ("undue stress on your anterior cruciate ligament"); Cleveland ("no collapsing inward"); ACE ("aligned over the second toe"); Forman 2023 for why no injury is claimed. |
+| Watch: heels lifting or the lower back rounding at the bottom → stop just above that depth | ACE (lower "until your heels begin to lift off the floor, or until your torso begins to round"); HSS (heels lifting means "rounding your spine or leaning too far forward"). |
+
+The Focus ("Sit back and down; knees follow your toes") is supported: ACE ("first shifting your
+hips backwards then downwards", "knees remain aligned over the second toe"), Cleveland, Human
+Kinetics ("Sit back and lower yourself"). The safety line ("If your knees hurt, only go as low as
+feels comfortable") is supported: Cleveland ("it's safe to squat deeper if you're not experiencing
+pain"), Hinge ("Reduce your range of motion"), the NHS ("as far as is comfortable"); Cleveland adds
+that sharp or sudden pain means seeing a professional. The side-view demo also pauses at the bottom
+and squeezes the glutes at the top; neither is in the text (only Cleveland holds the bottom, for
+3–5 s, with no reason). Unanswered for want of a source: why look ahead; a reason for one stance
+width or toe angle; whether a beginner should pause at the bottom; a chair height for squatting to
+a chair. Couldn't read: NASM's bodyweight squat page (404); Intermountain Health's squat article
+(403); Glave 2012 and Asayama 2021 beyond their abstracts.
+
+## `inclinepushup`: Incline Push-Up
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **NASM**, "Incline Push-Up", NASM Exercise Library. Certifying body.
+- **Chartered Society of Physiotherapy (CSP)**, "Strengthening exercises for your whole body", incline press-up (reviewed 29 Mar 2022). Physiotherapists' professional body.
+- **University of Calgary**, Sport Injury Prevention Research Centre (SHRED), "Incline push-ups". University.
+- **M. Martin**, physical therapist, MelioGuide, "Incline Push Ups for Seniors and Beginners" (updated 22 Jul 2026). Physio, practice advice.
+- **Wurm et al. 2011** (ISBS proceedings, full paper; the Ebben lab): hands on a 61 cm box ≈ 41% of body weight, 30 cm ≈ 55%, the floor ≈ 64%.
+- **Harvard Health Publishing**, "Modify your push-ups to meet your fitness level" (8 Jan 2026); **NHS**, wall press-up; **South Tees Hospitals NHS Trust**, "Combined press ups". Medical school and NHS.
+- Reused from `pushup`: Cleveland Clinic (hands under the shoulders; wide "puts too much stress on your shoulder"), ACE, Suprak 2013 [23952043], Polovinets 2018 [28684196].
+
+| Line | Source |
+|---|---|
+| Set-up: a sturdy bench, table or counter that won't slide | CSP ("You will need a sturdy bench/kitchen counter/table"); Martin ("solid and won't shift under your weight"). No source says what happens if it slides, so no reason is given. |
+| Set-up: a higher one to start: the higher it is, the less of your weight you push | CSP ("The higher the height of your assistance, the less weight you will bear"); NASM ("Start with a higher bench"); Wurm 2011. |
+| Set-up: hands on the edge, under the shoulders: wider strains the shoulder | CSP ("directly underneath your shoulders"); Wurm 2011's protocol; Cleveland Clinic (`pushup`). **Changed** from "a little wider than your shoulders": NASM and Martin go wider, but give no reason; this matches the push-up's text. |
+| Set-up: walk the feet back a few steps, up onto the toes | CSP ("Take one to three steps back"); NASM; Martin ("heels slightly off the floor"); the demo. |
+| Set-up: brace and squeeze the glutes: holds the body rigid | CSP ("Pull in your stomach muscles and tuck under your pelvis"); ACE and Cleveland Clinic (`pushup`). |
+| Movement: breathe in, lower until the chest nearly touches the edge | NASM ("until your chest nearly touches the bench"); Calgary ("Chest should align with edge of bench"); General principles (breathing); the demo. |
+| Movement: elbows angled back: flared out, they strain the shoulder | NASM (about 45°; "Elbows flaring too wide, which increases shoulder stress"); Calgary ("V-shape, not T-shape"); Martin ("may lead to shoulder problems over time"); Suprak 2013. |
+| Movement: breathe out, push back up until the arms are straight | NASM ("returning to the starting position"); General principles. |
+| Feel: chest, backs of the arms, fronts of the shoulders | NASM (pectoralis major and triceps; anterior deltoid secondary). |
+| Watch: hips sagging → squeeze the glutes and brace | NASM ("Allowing hips to sag, which indicates core disengagement"); CSP. |
+| Watch: head dropping → in line with the spine | Calgary ("Chin tucked so that neck is in line with the rest of the spine"; "Head hanging down" as a mistake); Martin. No source gives what it costs. |
+
+The Focus ("Body in one straight line from head to heels") is supported: NASM, CSP ("still held
+in a straight line"), Calgary, Harvard, Martin. The safety line ("If your wrists or shoulders hurt,
+use a higher surface") is kept and **flagged**: a higher surface takes weight off the hands (CSP,
+NASM, Wurm; Harvard: the easiest versions "place less strain on the hands, wrists, and shoulders";
+Martin's fallback is the wall), but for the shoulder the incline sources point at keeping the
+elbows in and not going too deep (Martin, NASM, Calgary), as under `pushup`; no source measured the
+shoulder at different heights. Unanswered for want of a source: what happens if the surface slides;
+a home bench or counter height; feet apart or together and why; whether to lock the elbows (NASM
+no); breathing for this exercise in particular; gripping the edge or flat palms. Couldn't read: no
+ACE, Hinge Health, HSS or Cleveland Clinic incline push-up page was found; Ebben 2011's journal
+paper (paywalled; the same lab's proceedings paper was read).
+
+## `tablerow`: Table Row
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **Physitrack**, "Table Row". Physio platform; the only clinical page found that names the table row.
+- **Coach** magazine, J. Warner, "How To Do The Inverted Row" (3 May 2019). Practice advice.
+- **University of Sussex Sport**, "Level Four: TRX / Smith Machine Inverted Row". University.
+- **PureGym**, "Inverted row"; **The Gym Group**, "How to Do an Inverted Row"; **Catalyst Athletics**, "Inverted Row". Gym chains and a coaching library, practice advice.
+- **HSS**, "How to exercise at home". Hospital, general.
+- **Fenwick et al. 2009** [19197209] (abstract): the inverted row had the lowest spine load of three rows, with high lat and upper-back activity. **Youdas et al. 2016** [26422610] and **2020** [29944029] (abstracts): lats, lower trapezius, rear deltoid and biceps all highly active.
+- An app blog (Edge, 2026) was read for how to test a table; it is low authority and no line rests on it alone.
+
+| Line | Source |
+|---|---|
+| Set-up: a heavy, solid table: a light one can tip over onto you as you pull | Coach ("sturdy and heavy enough that you can row from it without pulling it over on top of you"); the app blog. No clinical source. |
+| Set-up: on the back under it, chest below the edge | Physitrack ("Lying on your back under a table holding onto the edges"); the demo. No table source says exactly where to lie; for a bar, the app blog puts it over the lower chest. |
+| Set-up: grip the edge, hands about shoulder-width, arms straight | Physitrack; Gym Group ("about shoulder width apart"); Sussex ("Start with arms extended"). PureGym says slightly wider; no source gives a reason. |
+| Set-up: knees bent, feet flat: easier; straight legs harder | Coach (bent knees "make the row easier"); Sussex (knees bent, then leg straight, as levels); the demo ("bend your knees and put your feet flat … that'll make it a little bit easier"). |
+| Set-up: brace and squeeze the glutes: holds the hips up | Gym Group ("flex those glutes and abs" to keep the straight line); PureGym. |
+| Movement: breathe out and pull, elbows down toward the floor | PureGym ("pulling your elbows back and down towards the floor"); General principles (no row source gives breathing). |
+| Movement: squeeze the shoulder blades together at the top | Catalyst ("squeezing the shoulder blades back together and down"); PureGym; the demo (chest to the table, "you can also hold it here"). |
+| Movement: breathe in and lower slowly until the arms are straight | Physitrack ("Lower body back onto the ground with control"); Sussex; General principles. |
+| Feel: upper back, sides of the back, biceps | Fenwick 2009; Youdas 2016; PureGym; Sussex. |
+| Watch: hips sagging → squeeze the glutes, or bend the knees more | Coach ("The Hip Sag … start with your legs bent and your feet flat"); Gym Group. |
+| Watch: reaching the chin up to the table → head in line | Coach ("The Chin Jab: You're aiming to get your chest to the bar, not thrust your chin towards it"). No source gives what it costs. |
+
+The Focus ("Body straight; pull your chest to the table") is supported: Physitrack, Coach ("a
+straight line from your head to your heels", "until your chest touches the bar"), Gym Group,
+Sussex. The safety line's first sentence ("Only use a table that can't tip or slide") is supported
+by practice advice only (Coach). Its second ("If your shoulders hurt, bend your knees more") is kept
+and **flagged**: bent knees make the row easier (Coach, Sussex), but no source links shoulder pain
+to it or says what to do when the shoulders hurt. **Tag to consider (not changed):** Fenwick 2009
+says "those wishing to spare the low back may choose the inverted row", which would argue for
+`easyOn: ["lowerback"]`; it compares three rows in seven healthy men, so it is left for the owner.
+The demo's end stays at 35 s: she is still under the table, mid-sentence about slipping ("probably
+put on some shoes"), which the text doesn't use. Unanswered for want of a source: a clinical source
+on choosing or testing a table; a reason for the grip width or grip direction; what to do if the
+shoulders hurt; breathing and gaze for this row; the cost of any mistake. Couldn't read: Snarr &
+Esco's "Inverted Row" (403); Ronai & Scibek 2014 (abstract page only); NASM's inverted-row pages
+(404); no ACE, Hinge Health, Prehab Guys, Cleveland Clinic or NHS page was found.
+
+## `glutebridge`: Glute Bridge
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **Cleveland Clinic**, R. Justen DPT, "Build Lower-Body Strength One Bridge at a Time" (25 Aug 2026); **Cedars-Sinai**, "The Bridge Exercise". Hospital.
+- **Hinge Health**, "How to do a bridge exercise" (24 Jul 2023). Physio.
+- **NASM**, "Floor Bridge" (Exercise Library) and "How to Do a Glute Bridge" (updated 22 Jul 2026); **ACE**, "Glute Bridge Single Leg Progression" (#145, for the set-up). Certifying bodies.
+- **Ho et al. 2020** [32567954], **Takeshita et al. 2022** [35677781], **Kim et al. 2023** [37711708] (abstracts): with the knees bent more (feet closer), less hamstring and more glute; Takeshita's model also gives less load on the lumbar spine. **Colonna et al. 2025** [40206899] (review, full text).
+
+| Line | Source |
+|---|---|
+| Set-up: on the back, knees bent, feet flat and hip-width apart | Cleveland ("about hip-width apart"); Cedars-Sinai; NASM; the demo. |
+| Set-up: arms by the sides, palms down: they help steady you | NASM library ("palms facing down for support"); Cedars-Sinai; the demo. ACE and NASM's blog turn the palms up; NASM's "for support" is the only reason given. |
+| Set-up: feet close to the hips: keeps the work in the glutes, not the hamstrings | Ho 2020; Takeshita 2022; Kim 2023; Colonna 2025; NASM blog ("improves glute recruitment and reduces hamstring dominance"); Cleveland ("as close to your butt as you feel comfortable"). |
+| Set-up: brace the stomach: stops the lower back arching as you lift | ACE ("Maintaining your abdominal contraction helps avoid excessive arching in your low back"). |
+| Movement: breathe out and press through the feet to lift the hips | Cedars-Sinai ("Gently breathe out (exhale) as you raise"); Hinge ("push through your feet"); NASM ("Drive through your feet"). Cleveland says the heels; Colonna reports conflicting studies, so the old "heels" is now "your feet". |
+| Movement: lift until shoulders, hips and knees are in a straight line | Cleveland; Cedars-Sinai; NASM; Colonna; the demo. |
+| Movement: breathe in and lower slowly | Cedars-Sinai; Cleveland ("slowly lower back down"). |
+| Feel: the glutes: the main muscle working | Hinge ("primarily strengthens your glutes"); NASM (glutes primary); Cedars-Sinai. |
+| Watch: feeling it mostly in the backs of the thighs → feet a little closer to the hips | NASM blog (a hamstring-dominant bridge is a set-up fault; bring the feet closer); Cleveland; Ho 2020; Takeshita 2022. |
+| Watch: rushing up and dropping down → lift and lower slowly | NASM ("Jerky or uncontrolled" movement "reduces glute engagement"); Cleveland ("slow and controlled"). |
+
+The Focus ("Squeeze your glutes at the top; don't arch your back") is supported: Hinge ("Squeeze
+your butt muscles at the top of the move"), Cleveland ("Avoid arching your back as you lift"),
+Cedars-Sinai ("Don't raise your hips too high. This can cause arching in your lower back"), ACE,
+NASM; NASM and Cleveland squeeze throughout, not only at the top. The safety line ("If your
+hamstrings cramp, move your feet closer to your hips") is kept: Cleveland ("If you're cramping,
+pull your heels closer to your glutes"), NASM's blog, Colonna and the knee-angle studies; Hinge
+Health's two-leg guide says the opposite ("feet further away"), the same split as under `slbridge`.
+**Tag flagged (not changed):** `easyOn: ["knees"]`: no source read measures or states knee load in
+the bridge. `easyOn: ["lowerback"]` holds only with the no-arch form (Takeshita's model gives
+lumbar forces of 150–200% of body weight, less with the feet closer). Unanswered for want of a
+source: head position; heels or whole foot (conflicting studies); a reason to hold at the top;
+knee load. Couldn't read: Ho, Takeshita and Kim beyond their abstracts; no two-leg ACE entry was
+found.
+
+## `deadbug`: Dead Bug
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **NASM**, "Dead Bug", NASM Exercise Library. Certifying body.
+- **Harvard Health Publishing**, M. Solan, "The many benefits of the 'dead bug'" (19 May 2026), with Y. Zarbafian PT DPT (Massachusetts General Hospital). Medical school.
+- **Hinge Health**, "How to do a dead bug" (updated 8 Sep 2026); **Physitrack**, "Supine dead bugs"; **The Prehab Guys**, "Dead Bug" and "Dead Bug with Alternating Arms and Legs". Physio.
+- **University of Sussex Sport**, "Level Seven: Dead Bug"; **Cleveland Clinic**, "15 Best Core Exercises for All Levels" (1 Apr 2026); **American Medical Association**, "This beginner-friendly core move does more than you think". University, hospital, medical association.
+- **Jeon et al. 2026** [42960974], **Kim et al. 2016** [27317910], **Tsartsapakis et al. 2024** [38651428] (abdominal activity in the dead bug).
+
+| Line | Source |
+|---|---|
+| Set-up: on the back on a mat, arms straight up above the shoulders | NASM ("arms extended toward the ceiling perpendicular to your torso"); Harvard ("hands are directly above your shoulders"); Sussex; the demo ("On a yoga mat, lie on your back with your arms reaching towards the ceiling"). |
+| Set-up: lift the feet one at a time, knees bent at a right angle over the hips | Harvard (raise them "one at a time"); NASM ("knees bent at 90 degrees and hips bent at 90 degrees"); Prehab Guys ("knees over your hips"); the demo ("hips and knees are bent to 90°"). |
+| Set-up: brace the stomach: holds the trunk still while the arms and legs move | Harvard (tighten "like you're squeezing a blueberry in your navel"); NASM ("drawing your navel toward your spine"); AMA ("train your core to stay stable while your arms and legs are moving"). |
+| Movement: slowly reach one arm back past the head as the opposite leg straightens | Harvard ("extending it past your head"); Hinge ("straight back by your ear"); NASM; Physitrack; the demo ("reach one arm overhead while your opposite leg extends straight out"). |
+| Movement: stop with them hovering a few inches above the floor | Harvard ("a few inches above it"); Hinge ("hover several inches above it"); Sussex ("about 2 inches"); NASM ("Stop just short of touching"); the demo ("should not touch the floor, but they should hover a few inches above it"). |
+| Movement: pause for a breath, then bring them back | Hinge ("hold this position for a breath or two"); Harvard ("Pause"); the demo ("as you hold … Then, relax back to the starting position"). |
+| Movement: keep breathing: holding the breath makes the core less steady | NASM ("Holding the breath, which reduces intra-abdominal pressure and core stability"); Harvard ("Don't hold your breath"). No source read gives which phase to breathe out on. |
+| Rep: switch to the other arm and leg each rep | NASM; Harvard; Hinge; the demo ("Next, reach your other arm and leg out"). |
+| Feel: the stomach muscles | Prehab Guys ("You should feel the abdominal muscles engaging"); Harvard ("works all the abdominal muscles, even the deep transversus abdominis"); NASM; Jeon 2026; the demo ("you might feel your core muscles working"). |
+| Watch: rushing the arm and leg → move slowly so the core stays in control | NASM ("Jerky or uncontrolled limb movements, which compromises core stability"; "Moving too quickly without maintaining spinal control"); AMA ("slow and controlled is the goal"). |
+
+The Focus ("Lower back stays on the floor") is supported: Physitrack ("make sure your back stays
+flat on the floor"), Hinge, Prehab Guys, AMA ("keeping your lower back pressed down"), Cleveland,
+NASM; Sussex says "back neutral (no arching)", which doesn't contradict it. The old cue "press your
+lower back gently into the floor" is now the Focus's job alone ("gently" had no source).
+**Safety line changed:** it was "If your lower back lifts or hurts, don't lower your arm and leg as
+far."; it is now "If your lower back lifts, don't lower your arm and leg as far. If it hurts,
+stop." The first half is supported (AMA: "If your lower back starts to arch, that's your cue to
+make the movement a little smaller"; Hinge); for pain, Harvard's physical therapist says to "stop
+immediately and reach out to your health care provider", not to make the movement smaller.
+`easyOn: ["lowerback"]` is weakly supported (Harvard: "its supine position helps protect the back";
+Hinge) and nothing measures spine load. Cleveland Clinic lists the dead bug as advanced; AMA and
+Harvard call it beginner-friendly; `level` stays beginner. Unanswered for want of a source: flat or
+neutral lower back, and why; a breathing pattern; where the head goes; neck tension as a mistake;
+spine load. Couldn't read: no ACE dead bug entry was found (the old URL redirects); Kim 2016 beyond
+its abstract; consumer pages (Peloton, Nike, Healthline) were seen in search results and not used.
+
+## `birddog`: Bird Dog
+
+Read 2026-11-30 (session C, fifth batch).
+
+Sources:
+- **ACE**, "Bird-dog" (#14); **NASM**, "Bird Dog". Certifying bodies.
+- **Harvard Health Publishing**, M. Salamon, "Bird dog exercise for your core: How to do it safely" (19 Aug 2026), with M. K. Miller PT (Spaulding Rehabilitation); **Cleveland Clinic**, "15 Best Core Exercises for All Levels" (1 Apr 2026); **Columbia Doctors / Healthwise**, "Alternate arm and leg (bird dog)" (1 May 2026). Hospital and medical school.
+- **Hinge Health**, "How to do a bird dog" (updated 22 Jul 2025) and "Knee pain when kneeling" (updated 10 Sep 2026); **The Prehab Guys**, "Bird Dog"; **Physitrack**, "Bird-dog on a Half Ball". Physio.
+- **Human Kinetics**, excerpt from S. Zahab, *Walk Your Way Fit*. Trade book.
+- **Callaghan et al. 1998** [9442191], **McGill & Karpowicz 2009** [19154838], **Kim et al. 2016** [27317910], **Calatayud et al. 2019** [31547140] (abstracts); **Tsartsapakis et al. 2024** [38651428] (full text).
+
+| Line | Source |
+|---|---|
+| Set-up: on all fours on a mat, hands under the shoulders, knees under the hips | ACE ("knees are directly under your hips and hands are directly under your shoulders"); NASM; Harvard; Hinge ("On a yoga mat"); the demo ("Place your hands below your shoulders and your knees below your hips"). |
+| Set-up: brace the stomach: holds the back still as the arm and leg move | ACE ("Stiffen your core and abdominal muscles to position your spine in a neutral position"; the exercise trains "how to stabilize the lumbar spine … during upper and lower extremity movement"); NASM. |
+| Set-up: look down at the floor: keeps the neck in line with the back | Hinge ("Look at the floor … this will keep your neck and back in line"); Harvard ("looking upward" among the errors); ACE ("head should remain aligned with the spine"); the demo ("Look down at the floor"). |
+| Movement: breathe out and reach one arm forward and the opposite leg back | ACE ("simultaneous movement of your leg and contralateral (opposite) arm"); NASM; Harvard; the demo; breathing: Zahab ("exhale, and extend"), General principles; Columbia ("do not hold your breath"). |
+| Movement: stop when both are level with the body: going higher arches the lower back | ACE ("at, or near parallel, to the floor"; "As the leg is raised, individuals may witness an increase in lumbar lordosis"); Cleveland ("until they're parallel to the floor"); Harvard ("lifting your arm or leg higher than the trunk" is an error); the demo ("Your leg and arm should form a straight line with your back"). The Prehab Guys say "as high as you can"; they are outnumbered. |
+| Movement: hold for a moment, then lower slowly | Cleveland ("hold this position for three to five seconds"); Harvard ("Hold."); ACE ("Gently lower"); the demo ("as you hold this position. Then return to the starting position"). |
+| Rep: switch to the other arm and leg each rep | ACE ("repeat with the opposite limbs"); Cleveland; the demo ("Next, repeat on the other side"). |
+| Feel: the glute, the shoulder and the stomach | Prehab Guys ("muscles on the back of the hip … on top of the shoulder"); Tsartsapakis ("anterior deltoid … gluteus maximus"); Hinge; the demo ("core, hip, and arm muscles"). |
+| Watch: lower back sagging as the leg lifts → lift the leg only as high as the back stays still | ACE ("Only raise the limbs to heights where the low back position can be maintained"); Physitrack ("Lift only as high as you can control"); Prehab Guys ("arching the back as you raise your leg"). |
+| Watch: rushing → slow down: rushing takes the work away from the core | Zahab ("Moving quickly and with excessive lumbar motion takes away from the back stabilizing benefits"); NASM ("Moving too quickly without maintaining spinal control"); Harvard ("focusing on speed instead of control"). |
+
+The Focus ("Keep your hips level; don't twist") is supported: ACE ("keep both hips parallel to the
+floor"), Cleveland ("hips level"), Harvard ("rotating the hips" is an error), Columbia ("not to let
+your hip drop down, because that will twist your trunk"), NASM. The safety line ("If kneeling hurts
+your knees, add padding. If your wrists hurt, make fists.") is kept and **flagged**: padding is
+supported only by a general kneeling page (Hinge: "A pillow, knee pads, or a rolled up towel or yoga
+mat"); **no source read says to make fists** for sore wrists in the bird dog or any hands-and-knees
+exercise. Sourced alternatives, for the owner: start with the arm or the leg alone (Harvard,
+Columbia), or do it on a bed (Harvard). `easyOn: ["lowerback"]` is supported (Callaghan 1998: low
+spine load; Calatayud 2019: well tolerated in chronic low back pain). ACE tags it intermediate and
+Cleveland lists it as advanced; NASM, Hinge and Harvard call it beginner-friendly; `level` stays
+beginner. The demo's end stays at 73 s: she keeps demonstrating to the end while the voice talks
+about everyday benefits. Unanswered for want of a source: anything about wrists; a bird-dog source on
+knee pain; a measured cost of twisting or over-lifting; which way to breathe beyond a trade book; how
+long to hold. Couldn't read: McGill & Karpowicz 2009 and Callaghan 1998 beyond their abstracts;
+Alberta MyHealth's bird dog page (connection failed); NewYork-Presbyterian's (403); the SilverSneakers
+wrist article (connection failed).
