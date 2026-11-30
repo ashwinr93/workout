@@ -61,7 +61,6 @@ const EX = {
     muscles: { main: ["lowerback", "upperback"], help: ["abs", "lats"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: ["wrists", "knees"],
     key: "Move slowly, with your breath",
-    why: "Loosens the spine and shoulders without putting load on the joints.",
     ...CAT_COW,
     move: [...CAT_COW.move, "After every second rep, sit your hips back toward your heels with your arms long, then come back up"],
     stop: "Stop if you feel sharp back pain. If sitting back hurts your knees, put a cushion behind them.",
@@ -79,7 +78,6 @@ const EX = {
     muscles: { main: ["delts", "reardelts"], help: ["traps", "upperback"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
     key: "Start small, then let the circles grow",
-    why: "Warms up the shoulders without any load; turning the palms adds rotation.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Stand tall, feet about shoulder-width apart",
@@ -118,7 +116,6 @@ const EX = {
     muscles: { main: ["upperback"], help: ["reardelts", "lats", "obliques"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders", "lowerback"], loads: ["wrists", "knees"],
     key: "Twist from the upper back; keep your hips still",
-    why: "Rotates the upper back and makes room at the top of the shoulder.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Start on all fours, hands under your shoulders and knees under your hips",
@@ -146,7 +143,6 @@ const EX = {
     muscles: { main: ["glutes", "adductors"], help: ["obliques"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback"], loads: ["hips", "knees"],
     key: "Your knees move; your feet stay planted",
-    why: "Rotates the hips in both directions without twisting the knee.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Sit on the floor with your feet wide and both knees bent to about 90°",
@@ -177,7 +173,6 @@ const EX = {
     muscles: { main: ["quads", "glutes"], help: ["obliques", "hams", "adductors"] },
     type: "lunge", level: "beginner", easyOn: ["knees"], loads: [],
     key: "Step back, and keep the front shin vertical",
-    why: "Stepping backward keeps the front shin vertical, which protects the front knee.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Stand tall, feet together, hands or a light weight held close to your chest",
@@ -208,7 +203,6 @@ const EX = {
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: ["elbows"], easier: ["floorpress"],
     kit: ["dumbbells", "adjbench"], kitNote: "set to a low incline",
     key: "Bench at 30°–45°, palms facing each other",
-    why: "Avoids pinching the shoulder. Keep your elbows at 45°.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Sit with a dumbbell upright on each knee, then lie back and kick them up to your chest",
@@ -239,7 +233,6 @@ const EX = {
     type: "pull", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: [],
     kit: ["dumbbell", "bench"], kitNote: "set flat",
     key: "Pull toward your hip, not your chest",
-    why: "Keep your back flat and pause for 1 second at the top.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Hand and knee of one side on the bench, the hand under your shoulder, the knee under your hip",
@@ -273,7 +266,6 @@ const EX = {
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: [], harder: ["inclinepress"],
     kit: ["dumbbells"],
     key: "Palms in; the floor limits the range",
-    why: "Protects the front of the shoulder joint.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Lie on your back, knees bent and feet flat, a dumbbell beside each hip",
@@ -303,7 +295,6 @@ const EX = {
     type: "pull", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["bbrow"],
     kit: ["dumbbells", "adjbench"], kitNote: "set to about 45°",
     key: "Keep your chest glued to the bench",
-    why: "Resting your chest on the bench takes strain off the lower back.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       ["Lie chest-down, your head above the pad", "the bench holds you up, sparing your lower back"],
@@ -333,7 +324,6 @@ const EX = {
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
     kit: ["dumbbells"],
     key: "Light weight; stop at eye level",
-    why: "Key for the rear shoulders and keeping the shoulder blades stable.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Stand with your feet hip-width apart, knees soft",
@@ -381,7 +371,6 @@ const EX = {
     type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], easier: ["slbridge", "sumodl"], harder: ["deadlift"],
     kit: ["dumbbells"],
     key: "Hinge at the hips with soft knees",
-    why: "Puts no shear on the knee and protects the kneecap tendon.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Feet hip-width apart, a dumbbell in each hand against the front of your thighs",
@@ -413,7 +402,6 @@ const EX = {
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"],
     kit: ["chair"], kitOptional: ["dumbbells"],
     key: "Tap the bench, don't sit down; shins stay vertical",
-    why: "Keeps the knees from pushing forward. Drive through your heels.",
     cues: [
       "Rest the dumbbells on your shoulders, or hold one at your chest",
       "Push your hips back and lower toward the bench",
@@ -431,7 +419,6 @@ const EX = {
     type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["rdl"], easier: ["glutebridge"],
     kit: [],
     key: "Squeeze for 2 seconds at the top",
-    why: "Lying flat takes load off the spine and isolates the glutes.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Lie on your back, knees bent, arms flat on the floor at your sides",
@@ -482,7 +469,6 @@ const EX = {
     type: "calves", level: "beginner", easyOn: ["knees"], loads: ["ankles"],
     kit: ["step"], kitOptional: ["dumbbell"],
     key: "Go slowly and hold the top for 2 seconds",
-    why: "Builds ankle and Achilles stability.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Balls of your feet on the edge of a step, heels off, feet hip-width apart",
@@ -529,7 +515,6 @@ const EX = {
     type: "core", level: "intermediate", easyOn: ["lowerback"], loads: ["wrists", "shoulders"], easier: ["deadbug"],
     kit: [],
     key: "Keep your hips square; no rocking",
-    why: "Keeps the spine from twisting. Tap slowly.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       ["High plank, hands under your shoulders, arms straight", "your shoulders bear weight best there"],
@@ -561,7 +546,6 @@ const EX = {
     type: "stretch", level: "beginner", easyOn: [], loads: ["knees"],
     kit: ["couch", "cushion"],
     key: "Squeeze the glute of your back leg",
-    why: "Releases tight quads and hip flexors that pull on the kneecap tendon.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Rest the top of one foot on the couch or wall behind you",
@@ -590,7 +574,6 @@ const EX = {
     type: "stretch", level: "beginner", easyOn: ["shoulders"], loads: [],
     kit: ["doorway"],
     key: "Gentle stretch; there should be no shoulder pain",
-    why: "Opens the chest without straining the front of the shoulder.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Stand in a doorway, elbows at shoulder height and forearms on the frame",
@@ -615,7 +598,6 @@ const EX = {
     type: "calves", level: "beginner", easyOn: ["knees"], loads: [],
     kit: ["wall"],
     key: "Lift your toes high and lower them slowly",
-    why: "Strengthens the shin muscles that slow you down, which helps protect the knees in football.",
     cues: [
       "Lean your hips and back against a wall with your legs straight",
       "Keep your knees straight and quads tight; don't hike your hips",
@@ -635,7 +617,6 @@ const EX = {
     type: "pushup", level: "intermediate", easyOn: ["lowerback"], loads: ["shoulders"], harder: ["ohp"],
     kit: ["dumbbells", "adjbench"], kitNote: "set upright",
     key: "Elbows forward, not out to the sides",
-    why: "Palms facing in, elbows slightly forward, core braced.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Sit with a dumbbell on each knee, then kick them up to your shoulders",
@@ -664,7 +645,6 @@ const EX = {
     type: "pullup", level: "intermediate", easyOn: ["lowerback"], loads: ["shoulders"],
     kit: ["dumbbell"],
     key: "Soft elbows; comfortable range only",
-    why: "Only lower to a comfortable shoulder stretch.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Lie on your back, knees bent and feet flat",
@@ -714,7 +694,6 @@ const EX = {
     type: "arms", level: "beginner", easyOn: ["elbows", "wrists"], loads: [],
     kit: ["dumbbells", "adjbench"], kitNote: "set to about 60°",
     key: "Palms facing in; keep your upper arms still",
-    why: "The neutral grip protects the elbow and shoulder tendons.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Sit back on the bench, feet flat on the floor",
@@ -745,7 +724,6 @@ const EX = {
     type: "arms", level: "beginner", easyOn: [], loads: ["elbows"],
     kit: ["dumbbells"],
     key: "Keep your elbows tucked in",
-    why: "Stop right away if your shoulder pinches.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Lie on your back, knees bent and feet flat, a dumbbell in each hand",
@@ -794,7 +772,6 @@ const EX = {
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
     kit: ["adjbench"], kitOptional: ["dumbbells"],
     key: "Use 2–4 kg at most",
-    why: "Rebuilds the small stabilizing muscles of the rotator cuff.",
     cues: [
       "Lie chest-down on an incline bench, arms hanging",
       "First, raise your arms up and out at 45°, thumbs up",
@@ -815,7 +792,6 @@ const EX = {
     type: "lunge", level: "intermediate", easyOn: [], loads: ["knees"], easier: ["stepup", "splitsquat"],
     kit: [], kitOptional: ["dumbbells"],
     key: "Always step backward, never forward",
-    why: "Keeps the front shin vertical so there's no twisting force on the knee.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Stand tall with your feet about hip-width apart",
@@ -842,10 +818,9 @@ const EX = {
   sumodl: {
     name: "Sumo / Goblet Deadlift", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["glutes", "adductors", "hams"], help: ["quads", "lowerback", "forearms", "traps"] },
-    type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], harder: ["rdl"],
+    type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], harder: ["rdl"],
     kit: ["dumbbell"],
     key: "Wide stance; knees follow your toes",
-    why: "Less compression on the knees while still loading the glutes.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       ["Feet wide, toes turned slightly out", "a wide stance keeps you more upright, easing your lower back"],
@@ -900,7 +875,6 @@ const EX = {
     type: "lunge", level: "beginner", easyOn: [], loads: ["knees"], harder: ["dbrevlunge", "splitsquat"],
     kit: ["box"], kitOptional: ["dumbbells"],
     key: "Use a step low enough that your knee is at 90° or less",
-    why: "Push through the heel of your leading leg.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Face a stable step that won't slide, lower than the one in the demo",
@@ -928,10 +902,9 @@ const EX = {
   suitcase: {
     name: "Suitcase Carries", sets: 3, reps: "40", measure: "m", unit: "carry, switching hands halfway", rest: 60,
     muscles: { main: ["obliques", "forearms"], help: ["traps", "abs", "lowerback", "glutes"] },
-    type: "carry", level: "beginner", easyOn: ["lowerback"], loads: [],
+    type: "carry", level: "beginner", easyOn: [], loads: [],
     kit: ["dumbbell", "space"],
     key: "Walk tall without leaning",
-    why: "Trains core and side-to-side hip stability.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Squat down beside the dumbbell, back flat, and stand up with it in one hand",
@@ -966,7 +939,6 @@ const EX = {
     type: "stretch", level: "intermediate", easyOn: ["hips"], loads: ["knees"],
     kit: [],
     key: "Gentle stretch; no knee pain",
-    why: "Stretches the glutes and the deep hip rotators.",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Sit with one leg folded in front of you, the knee bent and the shin angled across your body",
@@ -1009,7 +981,6 @@ const EX = {
     type: "stretch", level: "beginner", easyOn: ["shoulders"], loads: [],
     kit: [],
     key: "Keep the shoulder down, away from your ear",
-    why: "Stretches the back of the shoulder capsule.",
     // sources for every reason and mistake: docs/sources.md
     setup: ["Stand or sit tall, your shoulders relaxed"],
     move: [
@@ -1031,7 +1002,6 @@ const EX = {
     type: "stretch", level: "beginner", easyOn: [], loads: [],
     kit: [],
     key: "Gentle pressure; keep your ribs down",
-    why: "Stretches the triceps and the back of the shoulder.",
     cues: [
       "Reach one hand down between your shoulder blades",
       "With the other hand, gently push that elbow back",
@@ -1048,7 +1018,6 @@ const EX = {
     type: "stretch", level: "beginner", easyOn: ["lowerback"], loads: [],
     kit: ["doorway"],
     key: "Keep your lower back flat on the floor",
-    why: "Stretches the hamstrings without stressing the lower back.",
     cues: [
       "Lie on your back in a doorway",
       "Rest one leg straight up the door frame and keep the other flat through the doorway",
@@ -1066,8 +1035,7 @@ const EX = {
     muscles: { main: ["hams"], help: ["calves"] },
     type: "stretch", level: "beginner", easyOn: ["lowerback"], loads: [],
     kit: [],
-    key: "Keep your lower back flat on the floor",
-    why: "Stretches the hamstrings while the floor supports your back, anywhere you can lie down.",
+    key: "Keep your hips and lower back still",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Lie on your back with your legs straight",
@@ -1219,7 +1187,7 @@ const EX = {
       ["Your hips piking up", "lower them in line with your shoulders"],
       ["Your head dropping toward the floor", "keep it in line with your spine"],
     ],
-    stop: "If your wrists hurt, hold dumbbell handles. If your shoulders hurt, put your hands on a bench.",
+    stop: "If your wrists hurt, hold dumbbell handles. If your shoulders hurt, keep your elbows closer to your sides.",
     videos: [
       { id: "ZR1QBUtC1GY", start: 12, end: 55, voice: true }
     ]
@@ -1560,7 +1528,6 @@ const EX = {
     muscles: { main: ["hams"], help: ["glutes", "calves"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["knees"],
     key: "Lower as slowly as you can",
-    why: "Strengthens the hamstrings while they lengthen, which is how they work when you sprint.",
     cues: [
       "Kneel on a cushion with your ankles held down",
       "Keep a straight line from your knees to your head, hands ready at your chest",
@@ -1578,7 +1545,6 @@ const EX = {
     muscles: { main: ["adductors"], help: ["obliques", "abs", "delts"] },
     type: "core", level: "intermediate", easyOn: [], loads: ["shoulders", "knees"],
     key: "Hips up; a straight line from knee to shoulder",
-    why: "Strengthens the inner thigh muscles that take the strain when you kick and change direction.",
     cues: [
       "Lie on your side next to a bench, with your elbow under your shoulder",
       "Rest the knee of your top leg on the bench and bend the bottom leg underneath",
