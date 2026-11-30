@@ -107,6 +107,7 @@ const squat = (() => {
     tempo: { lower: 2.0, bottom: 0.3, lift: 1.4, top: 0.7 },
     cam: { yaw: -22, pitch: 5 },
     figure: { cam: { yaw: -45, pitch: 6 }, sides: ["R", "L"], arrow: [24, 0, 0],
+      say: { lift: "Drive through your feet to stand", lower: "Sit down between your heels, chest tall" },      // library.js cues, for the follow-along picture
       why: "From the front and to the right, half-way round. Both feet and both knees show, so you can see how wide the feet are and that the knees follow the toes; the side shows how deep the hips go and that the dumbbell stays at the chest. Straight from the side hides the far leg; straight from the front hides the depth." },
     closeUp: { focus: ["glutmax", "vaslat", "rectfem"], cam: { yaw: -22, pitch: 5 }, zoom: 0.9 },
     say: { lift: "Standing up: quads and glutes shorten", lower: "Lowering: quads and glutes lengthen under load" },
@@ -167,6 +168,7 @@ const row = (() => {
     tempo: { lower: 2.0, bottom: 0.3, lift: 1.3, top: 1.0 },      // library.js: "Pause for 1 second at the top"
     cam: { yaw: 38, pitch: 22 },
     figure: { cam: { yaw: 25, pitch: 15 }, sides: ["R"], arrow: [18, 0, 0],
+      say: { lift: "Drive your elbow straight back", lower: "Lower slowly without twisting" },      // library.js cues
       why: "From behind and to the right, a little from above. The bench runs across the picture with the left knee and shin along it and the left hand at its far end, the right foot is on the floor beside it, and the dumbbell hangs clear of the bench and rises to the hip. From the front and to the right, the dumbbell at the bottom sits among the bench's legs and reads as if it were under the bench." },
     closeUp: { focus: ["lat", "rhomboids", "midtrap"], cam: { yaw: 46, pitch: 30 }, zoom: 0.7 },
     say: { lift: "Pulling: lats and upper back shorten", lower: "Lowering: lats and upper back lengthen under load" },

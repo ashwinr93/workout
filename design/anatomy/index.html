@@ -312,7 +312,7 @@ function paintFigures(step, phase) {
   for (const f of figures) {
     if (!f.visible) continue;
     if (f.shown !== step || f.phase !== phase) { const t0 = performance.now(); drawFigure(GL, f.canvas, f.scene, step / STEPS, phase); figStats.ms.push(performance.now() - t0); figStats.renders++; if (figStats.ms.length > 400) figStats.ms.shift(); f.shown = step; }
-    if (f.phase !== phase) { f.cap.textContent = state.ex.say[phase]; f.phase = phase; }
+    if (f.phase !== phase) { f.cap.textContent = (state.ex.figure.say || state.ex.say)[phase]; f.phase = phase; }
   }
 }
 {
