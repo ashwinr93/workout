@@ -573,7 +573,9 @@ Sources:
 The Focus ("Keep your lower back flat on the floor") is supported literally only by the VHI sheet
 ("back is flat against floor"). ACE asks for no movement of the hips and lower back, and Sullivan
 found no flexibility gain with the pelvis tilted back, which pressing the back flat does; "Keep your
-hips and lower back still on the floor" is what most sources support (flagged, not changed). The
+hips and lower back still on the floor" is what most sources support. The owner agreed the change
+on 2026-11-30; the Focus is now "Keep your hips and lower back still" ("on the floor" dropped so it
+fits one line on a 402×700 phone). The
 safety line holds for tingling, but the ordinary pull behind the knee is often from the nerve too
 (López-de-Celis: 42.4% felt it as muscle; Pesesse: 75.8% neural), so "not the muscle" is true of
 tingling only. The second demo shows a different way in (leg lifted straight, held at the calf), so
@@ -843,12 +845,14 @@ Sources:
 | Watch: head dropping → keep it in line with the spine | NASM (forward-head posture as a fault); ACE. No source gives what it costs, so none is said. |
 
 The Focus ("Keep your hips in line; don't let them sag") is supported: ACE, NASM ("Allowing the
-hips to sag… reduces effectiveness"), Cleveland Clinic. The safety line is kept: its first half is
-supported by Polovinets 2018 (a study of healthy volunteers, not people with sore wrists) and E3;
-its second half is flagged: raising the hands makes the push-up easier overall (Ebben 2011, Harvard:
-easier versions "place less strain on the hands, wrists, and shoulders"), but no source measured the
-shoulder on an incline, and the sources for sore shoulders point at narrower hands and elbows below
-about 60° (Suprak 2013, E3). ACE's main entry lets the elbows flare and gives the tucked version as
+hips to sag… reduces effectiveness"), Cleveland Clinic. The safety line's first half is
+supported by Polovinets 2018 (a study of healthy volunteers, not people with sore wrists) and E3.
+Its second half was "put your hands on a bench": raising the hands makes the push-up easier overall
+(Ebben 2011, Harvard: easier versions "place less strain on the hands, wrists, and shoulders"), but
+no source measured the shoulder on an incline, and the sources for sore shoulders point at narrower
+hands and elbows below about 60° (Suprak 2013, E3). With the owner's agreement (2026-11-30) it now
+says "keep your elbows closer to your sides"; narrower hands are left out because the set-up
+already puts them under the shoulders, and the incline push-up stays the easier exercise. ACE's main entry lets the elbows flare and gives the tucked version as
 one that "may reduce stresses in the shoulder joint"; the text keeps them angled back as the old
 cue and the demo do. Unanswered for want of a source: breathing for push-ups in particular; how far
 apart the feet go and why; locking the arms at the top (ACE yes, NASM no); what to do with the
@@ -981,9 +985,10 @@ spine"), Sussex (a box deadlift first). **Changed:** the old "toes turned out 30
 through your whole foot" is now "your heels", as the demo, Sussex and Cleveland say (NASM and HSS
 say the whole foot, so the sources split). The goblet demo starts already standing with the
 dumbbell, so its set-up's first two lines (picking it up from between the feet) are not shown; its
-demo now ends at 32.2 s, before its end card. **Flagged, not
-changed:** the `easyOn: ["knees"]` tag: no source calls the sumo deadlift easy on the knees, and
-the papers find larger knee moments in sumo than conventional (Escamilla 2000, Hanen 2025).
+demo now ends at 32.2 s, before its end card. **Tag removed
+(the owner's decision, 2026-11-30):** `easyOn: ["knees"]`: no source calls the sumo deadlift easy
+on the knees, and the papers find larger knee moments in sumo than conventional (Escamilla 2000,
+Hanen 2025).
 Unanswered for want of a source: the main demo's grip on a dumbbell lying flat; a fixed depth;
 why the toes turn out at all. Couldn't read: IDEA Fit's deadlift article (403); the full texts of
 Escamilla 2000–2002 and Cholewicki 1991; JMU's sumo deadlift page (no response).
@@ -1129,8 +1134,8 @@ The Focus ("Walk tall without leaning") is supported: Harvard ("so you don't lea
 walk"), NFPT ("Leaning over" is its first mistake), both demos. The safety line ("If you can't stay
 upright, use a lighter weight") is kept: ISSA ("If your personal training client can't maintain
 proper form, switch to a lighter weight"). Trim: the main demo now runs 9–17.2 s, past the talk
-that opens it and before she walks out of shot. **Flagged, not changed:** the `easyOn:
-["lowerback"]` tag: McGill 2013 found one hand loads the lower back more than splitting the load,
+that opens it and before she walks out of shot. **Tag removed (the owner's decision,
+2026-11-30):** `easyOn: ["lowerback"]`: McGill 2013 found one hand loads the lower back more than splitting the load,
 and AAOS (luggage) says the same; McGill 2009 found it less than a farmer's or yoke walk at the
 loads tested. Unanswered for want of a source: where the free arm goes; how to grip beyond "firm";
 breathing beyond "keep breathing". Couldn't read: NSCA's loaded-carry article (refuses automated
