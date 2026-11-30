@@ -760,6 +760,13 @@ The page is now ready about 1.5–2 s later than round two's (2.0–2.9 s). Each
 
 **Files:** `real.mjs` (`FRAMINGS`, `CLOSE_CAM`, `mainBox`, the close rep's framing and labels, `labelsAt`, drawing the labels), `gl.mjs` (the weight's fade), `index.html` ("Third round", loads `library.js`), `check.mjs` (the third round's checks).
 
+**A second look, by the session that checked it on staging (2026-11-30; Chromium stills at 402×226, camera in, bottom, middle and top of the lift, every panel; the squat's bottom at 450×280; the motion was again not watched).** The framing did what round two lacked. This is the first round where the picture answers "which muscle" at phone size.
+- **The row passes the attention test.** The lat fills the panel corner to corner on its ribs, its fibre lines show at phone size, and "Lats" sits on it. Paper reads better than dark again.
+- **The squat now separates its muscles.** The quadriceps lie on top in solid green and the striped hamstrings under them; "Quads" points at something a newcomer can tell apart.
+- **Two label dots read as pointing at bone.** In the squat's following framing, the "Glutes" dot sits on the rim of the pelvis in all three stills, while a large green mass of glute shows behind the hip. In the row, the "Upper back" dot sits on a small pale patch by the shoulder blade's edge. The check says each dot is on its muscle, and it may be, on a sliver; a newcomer would still read "Glutes" as the hip bone. The dot should go to the largest patch of the muscle that shows, not the one that shows at the most moments.
+- **Still against following, for the squat (stills only):** following keeps every muscle in frame but leaves them about a quarter of the panel from mid-rep to the top, and its zoom changes while the legs move. Still keeps the thighs large all the way and lets the legs move inside a fixed frame, at the cost of the glutes (and their label) leaving as you stand. From stills I would take the still framing; the build session would take following. Neither of us watched it move, so this one is the owner's by eye.
+- **Where on the body?** Close in, the row is a green sheet over ribs with the faint body almost gone on either ground. The glide in from the whole person is what tells a newcomer where they are looking; whether it does is a question for the motion and for a newcomer's eyes, not for stills.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
