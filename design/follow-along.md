@@ -1,6 +1,6 @@
 # Following along: what the first real session showed (2026-11-30)
 
-**Status: a proposal. Nothing here is built.** The owner did his first full follow-along (Build Muscle: Dumbbells) and asked for his feedback to be thought through as one problem, "not as patchwork fixes". This doc is that thinking, and the brief for any session that builds part of it. Decisions the owner makes move to `docs/decisions.md`; until then the rules in `CLAUDE.md` stand.
+**Status: agreed by the owner on 2026-11-30 ("Yes, as recommended"), being built in the order under "Order of work".** The owner did his first full follow-along (Build Muscle: Dumbbells) and asked for his feedback to be thought through as one problem, "not as patchwork fixes". This doc is that thinking, and the brief for any session that builds part of it. Each session that builds a part moves that part's decisions into `docs/decisions.md` and changes the rules in `CLAUDE.md` it replaces; a rule stands until the build that replaces it lands.
 
 The owner's bar (his words): the app should "set a high bar for properly guiding users to do workouts in accordance with the best research"; at the end the user should feel they have "done something backed by science" and "learned about biomechanics and workout science through this". Not tidbits: "the act of saying how to do something, why to do something in a particular way and not in some other way etc should be enlightening in itself".
 
@@ -123,12 +123,14 @@ Checked on 2026-11-30 by a research pass that read each source's PubMed abstract
 
 Not read beyond the abstract: Thomas 2018, Grgic 2017 and 2018, Singer 2024. Wegner's 1998 study of "don't" instructions was seen only in a search summary. Nothing was found that tests how many cues a novice can use, or that tests giving a reason on its own.
 
-## For the owner to decide
+## Decided by the owner (2026-11-30)
 
-1. **Rest between sets:** no timer in the first build, just "Rest a minute or two between sets" on the screen (recommended since the evidence check: the length matters little). An optional Rest timer can follow if it's missed.
-2. **The coach during an exercise:** one spaced walkthrough, then quiet, with Again on request (recommended), or a loop.
-3. **Stretch lengths:** keep the 2-minute holds for the couch stretch, pigeon and the doorway stretch, now for a recorded reason: over 3 or 4 sessions they reach the 5 minutes a week per muscle that drives the gain (recommended). The alternative is a shorter cool-down, 60 s a side (about 8 minutes of holding instead of 13), which meets the per-session figure and says plainly that lasting flexibility wants more stretching on other days. Either way the lying hamstring stretch (60 s a side) and the cross-body stretch (30 s) sit below the weekly figure; raising the hamstring stretch to 2 minutes a side would add 2 minutes.
-4. **Shorter coaching the next time you meet an exercise:** build it after the main change (recommended), or not at all.
+The owner was shown these four with a recommendation each and answered "Yes, as recommended".
+
+1. **Rest between sets:** no timer in the first build, just "Rest a minute or two between sets" on the screen (the evidence check: the length matters little). An optional Rest timer can follow if it's missed. Weighed: an optional timer from the start.
+2. **The coach during an exercise:** one spaced walkthrough, then quiet, with Again on request. Weighed and rejected: a loop.
+3. **Stretch lengths:** the 2-minute holds for the couch stretch, pigeon and the doorway stretch stay, now for a recorded reason: over 3 or 4 sessions they reach the 5 minutes a week per muscle that drives the gain. Weighed: a shorter cool-down, 60 s a side (about 8 minutes of holding instead of 13), which meets the per-session figure but not the weekly one. The lying hamstring stretch (60 s a side) and the cross-body stretch (30 s) sit below the weekly figure and are left as they are; raising the hamstring stretch to 2 minutes a side (2 more minutes) was mentioned, not recommended, and not asked for.
+4. **Shorter coaching the next time you meet an exercise:** built after the main change (session B), not with it.
 
 ## Rules this changes (in `CLAUDE.md` and `docs/decisions.md`, once decided)
 
@@ -144,7 +146,7 @@ Not read beyond the abstract: Thomas 2018, Grgic 2017 and 2018, Singer 2024. Weg
 Each is a session of its own, in this order; the brief for each is this doc plus the section named.
 
 - **A. Needs no decision.** Kit: the `KIT` list, "You'll need" on the day screen (section 6). Finished days open (section 6). Holds: `getIn` / `swap` per exercise, I'm ready and +15 s (section 5). A sentence is never cut (section 4). Arm circles and cat-cow corrected against their demos, clips re-recorded.
-- **B. After the owner's answers.** The flow: one step per exercise, Up next, the coach's walkthrough (sections 2–4), with the description's new parts in place and three exercises written to the new standard as a trial: single-arm row, cat-cow, pigeon. The owner tries them on staging before anything else is written. The self-test, the walkthrough, the README and the decisions doc change with it.
+- **B. After A has landed (both change `app.js` and `library.js`).** The flow: one step per exercise, Up next, the coach's walkthrough (sections 2–4), with the description's new parts in place and three exercises written to the new standard as a trial: single-arm row, cat-cow, pigeon. The owner tries them on staging before anything else is written. The self-test, the walkthrough, the README and the decisions doc change with it.
 - **C. The content.** Every exercise to the new standard, sources recorded, in batches by plan (Build Muscle: Dumbbells and the warm-up and cool-down first), re-recorded; the demo stamp (section 7).
 - **D. Our own pictures** replace demos exercise by exercise, under the gate already in `design/muscle-visuals.md` (the sound-off walkthrough, then the owner's approval).
 
