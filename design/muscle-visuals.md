@@ -25,6 +25,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 5** (the row in three shots: set-up, rep, close-up) | One loop from one pose: every contact marked and named, the rep counted with its up / hold / down, the path with both ends, the working arm said; the row's text checked against the pose (12 facts); three camera options | No option shows the palm (only the handle's direction); the floor foot's place and the palm are unstated in the text; a lot of small text at 402 px |
 | **Stage 5, second round** (a solid body in the set-up and the rep) | The body drawn solid, so limbs cover each other and hands are hands; the set-up camera moved so the supporting arm shows (67%, checked by depth, both sizes); a closer look at the working hand shows the grip (a fist round a handle along the bench); fewer words on the picture; the row's new text checked (14 facts from the pose, the slow lowering timed in the loop; no pause at the top, as the text now says); two options: A muscles close in, B muscles through windows in the trunk's skin in the rep | The mannequin's flaws show more when solid (creased, humped shoulders); the palm itself never shows; the set-up's bench top is a narrow band; B's windows are rough at 402 px and the arm hides them at the top |
 | **Stage 5, third round** (the owner's pick, B, with the window's edge smoothed) | One loop: the set-up solid, the rep with the lats and upper back through the trunk's skin, then the close rep. The window's edge is a smooth contour with a thin rim (zigzag 6–8% against round two's 9–16%, checked), in one piece; no helper scraps | The band along the top of the back still shows the mannequin's creases; at the top of the pull the arm covers the muscle; one notch at the window's lower back end |
+| **Stage 5, fourth round** (the rep's camera three ways: fixed, rising with the weight, fixed and raised) | Three panels in step for the owner to compare in motion. The raised view (40°, turned 10°) shows 1.5–2.1 times the fixed view's window at every moment, with the supporting arm half shown throughout (checked: at least twice at the top); rising (12° to 36°) matches it at the top only | The motion is unjudged (stills only); the raised view sees the bench from above, and the dumbbell rises 91% as far on screen; rising hides the supporting arm at the bottom, as the fixed view does |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -1053,6 +1054,63 @@ The Mac was busy while these ran (load average 16 to 21, from other work), so th
 - **The cut itself is clean.** The lower edge across the lats is one curve with a thin rim, and the striped scraps are gone. The write-up above describes it fairly.
 - **The area by the shoulder still looks untidy, and the cut is not the cause.** What is left there is the mannequin's crease lines along the top of the back, the arm's outline crossing the window, and at 7.2 s a few small green islands between the arm and the neck. Someone looking for "smooth edges" may still see a rough patch at that end.
 - **The muscle is a thin band in this shot.** The rep camera is side-on, so the back's surface is seen nearly edge-on and the window is a strip about a fifth of the body's length; at the top of the pull the arm covers most of it. Raising the rep camera as the weight rises (the build session's first idea above) would help both, at the cost of a moving camera in the shot that shows the path. Not built; it needs the owner's eye on the loop in motion first.
+
+### Stage 5, fourth round: the rep's camera three ways (2026-11-30)
+
+The owner asked to try the rep camera that rises with the weight ("try it"). The second look above found two problems with the rep from the side: the muscle shows as a thin band, because the back is nearly edge-on, and at the top the arm covers most of it. This round puts three rep cameras side by side on the page, playing in step: **1. Fixed, as now** (square on, 12°), **2. Rising with the weight** (12° at the bottom, tilting up to 36° at the top and back down as the dumbbell lowers) and **3. Fixed, raised** (one still view from 40°, turned 10° toward the supporting side). The set-up, the turn into the rep, the close rep and the window's edge are as round three left them. Light ground only, nothing downloaded; the muscle map's colours are unchanged.
+
+**How each is built.** Each camera is fitted to the whole rep at its own angle, as before. The rising camera blends two fits, the one at 12° and the one at 36°, by how high the working hand's grip is (0 at the bottom of the rep, 1 at the top). The blend is eased so the tilt starts and stops gently. The rep is drawn at 36 positions, so the camera moves in the same steps as the pose. The dumbbell's path is drawn each frame from the same camera as the body, so it stays on the weight; the check confirms the two agree to within 0.5 px at every moment. The turn from the set-up ends on the rep's bottom view.
+
+**What was measured** (`windowShown` in `teach.mjs`; the check prints these). The window is the pixels where the nearest thing drawn is skin the cutaway opens, so the arm, the weight or the bench in front of it counts as covering it. The rise is how far the dumbbell's path climbs on screen. The arm figure is how much of the supporting arm, shoulder to hand, shows. Bottom, mid-lift and top are rep positions 0, 0.5 and 1.
+
+| 402×226 | Window: bottom / mid-lift / top | Dumbbell's rise | Path's length | Supporting arm |
+|---|---|---|---|---|
+| 1. Fixed (12°) | 1,508 / 1,301 / 723 px | 77 px | 101 px | 14% / 61% / 64% |
+| 2. Rising (12° to 36°) | 1,508 / 1,582 / 1,549 px | 77 / 76 / 69 px | 101 / 100 / 96 px | 14% / 54% / 50% |
+| 3. Raised (40°, turned 10°) | 2,290 / 2,119 / 1,546 px | 70 px | 94 px | 52% / 53% / 55% |
+
+| 450×280 | Window: bottom / mid-lift / top | Dumbbell's rise | Path's length | Supporting arm |
+|---|---|---|---|---|
+| 1. Fixed | 2,400 / 2,080 / 1,142 px | 97 px | 127 px | 12% / 61% / 65% |
+| 2. Rising | 2,400 / 2,524 / 2,463 px | 97 / 96 / 87 px | 127 / 127 / 121 px | 12% / 54% / 49% |
+| 3. Raised | 3,649 / 3,392 / 2,478 px | 88 px | 119 px | 52% / 53% / 56% |
+
+In all three, both ends of the path stay well inside the panel (at least 68 px in at 402×226 and 81 px at 450×280) and clear of the working-arm line and the rep strip.
+
+**How the angles were chosen.**
+- **Rising: the top angle.** I scanned the top from 20° to 55°. At 402×226 the window at the top grows steadily: 908 px at 20°, 1,291 at 30°, 1,549 at 36°, 1,832 at 42°, 2,693 at 55°. Over the same range, the supporting arm at the top falls from 59% to 36%. Nothing in those numbers turns over on its own, so I used this rule: tilt only as far as keeps the window at the top as big as at the bottom, so the muscle doesn't shrink on screen as it works. That is 36° (1,549 against 1,508 px). Tilting further shows more at the top, but makes a bigger camera move and leaves less than half the supporting arm showing.
+- **Raised: the angle.** From straight on (yaw 0), the window grows with every degree of pitch: at the bottom, 1,687 px at 18°, 2,243 at 34°, 2,986 at 50° and 4,359 at 66°. The path's length on screen hardly changes (94 to 98 px), because the fit scales the body up as it gets shorter on screen. What does shrink is the dumbbell's rise: 77 px at 12°, 72 at 28°, 67 at 40°, 62 at 50°. So the line I drew is the highest pitch where the rise stays at least 90% of the fixed view's. With the turn that is 40° (70 against 77 px); 42° gives 89.6%. The 90% is my line, not a point where something breaks.
+- **Raised: the turn.** Straight on, the hanging working arm covers the supporting arm at the bottom (16–28% shown). Turned 10° toward the supporting side, it shows about half at every moment (52–55%), for a little less window than straight on (2,290 against 2,474 px at the bottom). A 15° turn shows more of that arm (58%) but less of the window and less of the path (92 px).
+
+**What the numbers say.** The raised view shows more of the window than the fixed one at every moment: 1.5 times at the bottom, 1.6 times mid-lift and 2.1 times at the top. The rising view gains only on the way up: the same at the bottom, 1.2 times mid-lift, 2.1 times at the top. At the top the two show about the same (1,549 and 1,546 px), which is a fair comparison of the motion alone. The raised view's costs: the dumbbell rises 91% as far on screen as in the fixed view, and the bench and floor are seen more from above. The rising view's costs: the picture moves, and at the bottom the supporting arm is hidden behind the working arm, as in the fixed view (14%).
+
+**The check** (`check.mjs`, both sizes): in the option I'd pick (raised), the window at the top of the pull is at least **twice** the fixed view's (measured 2.14 times at 402×226 and 2.17 times at 450×280). At the bottom and mid-lift it is no smaller than the fixed view's. The dumbbell's rise is at least 90% of the fixed view's (91%), and at least half the supporting arm shows at each moment (52–56%). For the rising option, a second check: the camera runs from 12° to 36° with the weight, and the body and the path are drawn from the same camera (0.00 px apart). These numbers say how much muscle and path each camera leaves in view. They can't say how the motion looks.
+
+**My stills** (Chromium, 402×226, the canvas alone; at 4.25 s, the bottom of the first rep, and 5.6 s, the top). In the shared notes folder under `stage5-round4-stills/`: `1-fixed`, `2-rising` and `3-raised`, each `-bottom` and `-top`, plus a sheet with all three across bottom, mid-lift and top.
+- **Fixed:** as round three. At the top, the upper arm lies across the back, with a thin strip of green above it.
+- **Rising:** the bottom is the fixed view. By the top the camera looks down onto the back, and green shows above and beside the elbow. As it tilts, the bench's top and the floor come into view and the whole scene shifts in the panel. That shift is the motion the owner will judge.
+- **Raised:** the green band at the bottom is about twice as tall as in the fixed view. The supporting arm shows from shoulder to hand on the bench. At the top the elbow sits beside the back rather than over it. The bench is seen from above and a little from the end.
+
+**Which I'd pick: 3, fixed and raised.** On every number it shows more of the muscle than the fixed view, it is the only one where the supporting arm shows through the whole rep, and the camera holds still, so the dumbbell's path is the only thing moving. The rising view is the motion the owner asked to see. At the top of the pull it gives the same view as the raised one, but it starts from the old side-on view, so it gains nothing at the bottom. Neither of us can judge the motion from stills; the owner will, watching the three in step. If the owner likes the tilt itself, a variant worth trying is a rise that starts from the raised view (for example 28° to 46°). That is not built.
+
+**Frame times** (the row's three Stage 5 panels in view, 10 s of play; no page errors in any of the six):
+
+| Browser | Viewport | Median | 95th percentile | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.3 ms | 14.5 ms | 4.7 s |
+| Chromium | 402×700 | 0.3 ms | 12.9 ms | 4.5 s |
+| Firefox | 852×320 | 3.0 ms | 13.0 ms | 6.2 s |
+| Firefox | 402×700 | 2.0 ms | 5.0 ms | 5.9 s |
+| WebKit | 852×320 | 1.0 ms | 11.0 ms | 5.0 s |
+| WebKit | 402×700 | 1.0 ms | 1.0 ms | 5.0 s |
+
+The Mac was less busy than in round three (load average 5 to 12), so Firefox's page-ready time is back near round two's. Three panels in place of one didn't slow a frame measurably.
+
+**Not asked for, seen, left alone:** the mannequin's shoulder creases (the band at the top of the back); the knee's ring half behind the standing thigh; the supporting foot past the bench's end; the notch at the window's lower back end.
+
+**Not checked:** the motion in real time (stills only); a real phone or AirPlay; Firefox's and WebKit's pictures (frame times and page errors only); the dark ground.
+
+**Files:** `teach.mjs` (the three options in `TEACH`; `rep.top`, the rising camera `repAt`, the grip's height `liftOf`; `windowShown`), `check.mjs` (the measures for all three and the two checks above), `index.html` (the Stage 5 intro: three panels in step).
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

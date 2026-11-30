@@ -12,7 +12,7 @@ import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
-import { TEACH, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline } from "./teach.mjs";
+import { TEACH, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
 import { readFileSync } from "fs";
 import { runInNewContext } from "vm";
@@ -483,6 +483,40 @@ console.log("\nThe muscles on the bones");
       ok(worst <= wasBest - 0.02 && now.every((o) => o.pieces === 1 && o.scraps === 0), `${name}: the window's edge is one piece and zigzags less than round two's`,
         `at most ${((worst - 1) * 100).toFixed(1)}% longer than smoothed over 6 px (limit: 2 points under round two's best; round two's cut ${((wasBest - 1) * 100).toFixed(1)}-${((Math.max(...was.map(r)) - 1) * 100).toFixed(1)}%), ${now.map((o) => o.pieces).join("/")} pieces, at ${at.join(", ")} s`);
     }
+  }
+  // Fourth round: the rep's camera three ways. For each, at both sizes, how much of the window shows (px where the cut
+  // skin is the nearest thing drawn; the arm or the weight in front counts as covering it) at the bottom, mid-lift and the
+  // top; how far the dumbbell rises on screen; how much of the supporting arm shows. Then, in the option I would pick
+  // (REP_PICK), the window at the top of the pull is at least twice the fixed view's and at least the fixed view's at
+  // the other two moments, with the rise at least 90% of the fixed view's and the supporting arm at least half shown at
+  // each. These say how much muscle and path the camera leaves in view, not how the motion looks: the owner judges that.
+  const REP_PICK = "raised", MOMENTS = { bottom: 0, "mid-lift": 0.5, top: 1 };
+  for (const [size, [W, H]] of Object.entries(PANELS)) {
+    const meas = {};
+    for (const option of Object.keys(TEACH)) {
+      const sc = prepareTeach(ex, { W, H, k: 1, option, names: null }), out = (meas[option] = {});
+      for (const [when, u] of Object.entries(MOMENTS)) {
+        const a = moveAt({ ...sc, whole: sc.repAt(u) }, 0, u), ys = a.path.map((p) => a.C.to(p)[1]);
+        out[when] = { win: windowShown(sc, a.C, u, W, H), rise: Math.max(...ys) - Math.min(...ys), arm: shownShare(sc, a.C, u, W, H, ["humerus" + other, "forearm" + other, "hand" + other]).share };
+      }
+      note(`${TEACH[option].label}, ${size}: window ${Object.entries(out).map(([w, o]) => `${w} ${o.win} px`).join(", ")}; the dumbbell rises ${Object.values(out).map((o) => o.rise.toFixed(0)).join("/")} px; supporting arm ${Object.values(out).map((o) => (o.arm * 100).toFixed(0) + "%").join("/")}`);
+      // the rising camera: its pitch follows the weight, 12° at the bottom to the top's at the top, and the picture (the
+      // renderer's camera) and the path (the 2D camera) are the same camera at every moment, so the path stays on the weight
+      if (TEACH[option].rep.top != null) {
+        let worst = 0, p0 = 1e9, p1 = -1e9; const g = at(solve(ex.pose(0)), LANDMARK.grip, work);
+        for (let t = 4.2; t < 11.8; t += 0.05) {
+          const m = teachAt(sc, t); if (m.shot !== "rep") continue;
+          const A = m.at, V = A.view3, q = [V[0] * g[0] + V[3] * g[1] + V[6] * g[2], V[1] * g[0] + V[4] * g[1] + V[7] * g[2]], c = A.C.to(g);
+          worst = Math.max(worst, Math.hypot(A.fit.ox + A.fit.scale * q[0] - c[0], A.fit.oy - A.fit.scale * q[1] - c[1]));
+          p0 = Math.min(p0, A.cam.pitch); p1 = Math.max(p1, A.cam.pitch);
+        }
+        ok(worst < 0.5 && Math.abs(p0 - TEACH[option].rep.pitch) < 0.01 && Math.abs(p1 - TEACH[option].rep.top) < 0.01, `${TEACH[option].label}, ${size}: the camera tilts from ${TEACH[option].rep.pitch}° to ${TEACH[option].rep.top}° with the weight, and the path is drawn from the same camera as the body`, `${p0.toFixed(1)}° to ${p1.toFixed(1)}°; picture and path ${worst.toFixed(2)} px apart at most`);
+      }
+    }
+    const P = meas[REP_PICK], F0 = meas.fixed, whens = Object.keys(MOMENTS);
+    ok(P.top.win >= 2 * F0.top.win && whens.every((w) => P[w].win >= F0[w].win && P[w].rise >= 0.9 * F0[w].rise && P[w].arm >= 0.5),
+      `${TEACH[REP_PICK].label}, ${size}: at the top of the pull at least twice as much of the window shows as in the fixed view, and no less at the bottom or mid-lift, the dumbbell's rise on screen at least 90% of the fixed view's and the supporting arm at least half shown`,
+      `top ${(P.top.win / F0.top.win).toFixed(2)}x, bottom ${(P.bottom.win / F0.bottom.win).toFixed(2)}x, mid-lift ${(P["mid-lift"].win / F0["mid-lift"].win).toFixed(2)}x; rise ${whens.map((w) => ((100 * P[w].rise) / F0[w].rise).toFixed(0) + "%").join("/")}; arm ${whens.map((w) => (P[w].arm * 100).toFixed(0) + "%").join("/")}`);
   }
 }
 

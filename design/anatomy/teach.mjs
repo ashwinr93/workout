@@ -11,19 +11,29 @@ import { BENCH } from "./exercises.mjs";
 import { BODY_PART, BODY_INDEX } from "./skin.mjs";
 
 // Second round: the body is drawn solid in the two shots whose subject is the body (the set-up and the rep), so a nearer
-// limb covers a farther one and the hands read as hands. The cameras are fixed for both options: the set-up from the
-// front and to the right, where the supporting arm shows from shoulder to hand beside the working arm (from the right
-// side the working arm hangs exactly over it); the rep square on, so the dumbbell's path is drawn at full size. The
-// options differ in where the working muscles show (yaw from behind, + to the right; pitch from above).
+// limb covers a farther one and the hands read as hands. The set-up is seen from the front and to the right, where the
+// supporting arm shows from shoulder to hand beside the working arm (from the right side the working arm hangs exactly
+// over it); REP_CAM is the rep square on, so the dumbbell's path is drawn at full size (the fourth round's options
+// below change only the rep's camera). Yaw from behind, + to the right; pitch from above.
 export const SETUP_CAM = { yaw: -25, pitch: 15 }, REP_CAM = { yaw: 0, pitch: 12 };
 // the closer look at the working hand inside the set-up: from the side, level with the hand, so the handle lies across the
 // inset as it lies along the bench, and the fist shows its back and its fingers round the handle
 export const HAND_CAM = { yaw: 0, pitch: 0, zoom: 2.5 };
 // The owner's pick (third round, "B, smooth edges"): one loop, the round-two option B. Round two's A (the body alone
 // until the close rep, repBody "solid") is in muscle-visuals.md's record; the code still draws it if asked.
+// Fourth round: the rep's camera, three ways side by side (the set-up, the turn and the close rep as before). `rep` is the
+// camera at the bottom of the rep; with `top`, its pitch at the top of the lift, the camera tilting up with the weight's
+// height and back down as it lowers. The angles are measured choices (design/muscle-visuals.md, fourth round):
+// rising tops out at 36°, where the window at the top of the pull is as big as at the bottom; the raised view is the
+// highest from which the dumbbell's rise on screen stays at least 90% of the fixed view's, turned 10° toward the
+// supporting side so that arm shows at least half at every moment.
 export const TEACH = {
-  cut: { label: "Solid body, the muscles in the rep (the owner's pick)", note: "the set-up shows the body alone, solid; in the rep the skin of the trunk opens where the working muscles lie just under it, along a smooth edge with a thin rim, so the real muscles show in place while the limbs stay solid",
+  fixed: { label: "Fixed, as now", note: "the rep seen square on from 12° above, as in the third round",
     setup: SETUP_CAM, rep: REP_CAM, repBody: "cut", inset: HAND_CAM },
+  rising: { label: "Rising with the weight", note: "the same view at the bottom; the camera tilts up as the dumbbell lifts, to 36° at the top, and comes back down as it lowers",
+    setup: SETUP_CAM, rep: { ...REP_CAM, top: 36 }, repBody: "cut", inset: HAND_CAM },
+  raised: { label: "Fixed, raised", note: "one still view for the whole rep, from 40° above and turned a little toward the supporting arm",
+    setup: SETUP_CAM, rep: { yaw: -10, pitch: 40 }, repBody: "cut", inset: HAND_CAM },
 };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
@@ -47,7 +57,7 @@ export function contactsOf(ex, F) {
 
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
 // each of the two cameras, each fitted to the whole rep as stage 3 fits its figure
-export function prepareTeach(ex, { W, H, k = 2, option = "cut", names = null }) {
+export function prepareTeach(ex, { W, H, k = 2, option = "fixed", names = null }) {
   const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names }), O = TEACH[option];
   const framing = (spec) => {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
@@ -56,8 +66,25 @@ export function prepareTeach(ex, { W, H, k = 2, option = "cut", names = null }) 
     if (spec.zoomOn) { anchor = at(solve(ex.pose(0)), LANDMARK[spec.zoomOn], ex.figure.sides[0]); const scale = fit.scale * spec.zoom, q = camera(cam, scale).to(anchor); fit = { scale, ox: W / 2 - q[0], oy: H / 2 - q[1] }; }
     const f = { cam, fit, anchor }, q = camera(cam, fit.scale, fit.ox, fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; return f;
   };
-  const setup = framing(O.setup), rep = framing(O.rep);
-  return { ...sc, teach: option, O, setupF: setup, repF: rep, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
+  const setup = framing(O.setup), rep = framing(O.rep), top = O.rep.top != null ? framing({ yaw: O.rep.yaw, pitch: O.rep.top }) : null;
+  // the rising camera: between the two framings (each fitted to the whole rep at its pitch) by how high the weight is,
+  // eased, so it starts and stops tilting gently at the ends of the lift
+  const lift = liftOf(ex), memo = new Map();
+  const repAtU = (u) => {
+    if (!top) return rep;
+    const key = Math.round(u * 1000); let f = memo.get(key);
+    if (!f) memo.set(key, f = mix(rep, top, ease(lift(u))));
+    return f;
+  };
+  return { ...sc, teach: option, O, setupF: setup, repF: rep, repTopF: top, repAt: repAtU, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
+}
+// how high the weight is at rep moment u, 0 at the bottom of the rep and 1 at the top (the working hand's grip)
+const lifts = new Map();
+function liftOf(ex) {
+  let f = lifts.get(ex.id); if (f) return f;
+  const side = ex.figure.sides[0], y = (u) => at(solve(ex.pose(u)), LANDMARK.grip, side)[1], y0 = y(0), y1 = y(1);
+  lifts.set(ex.id, f = (u) => Math.max(0, Math.min(1, (y(u) - y0) / (y1 - y0))));
+  return f;
 }
 // ---------------------------------------------------------------- what shows: the solid body and the kit, per 2 px cell
 // Which body part (BODY_PART, e.g. "forearmL"), the weight ("weight") or the bench ("bench") is nearest the camera at each
@@ -101,6 +128,32 @@ export function coveredBy(sc, C, u, W, H, parts) {
   return by;
 }
 
+// How much of the cutaway's window shows at rep moment u with camera C, in px: the cells (1 px) where the nearest thing
+// drawn is skin the shader cuts (the field, interpolated across each triangle as the shader does, past 0.5), so the
+// working muscles show there. The arm, the weight or the bench in front counts as covering it. The skin's 1.5 cm lead in
+// the cutaway is left out (it only matters where two surfaces are that close).
+export function windowShown(sc, C, u, W, H) {
+  const fr = cutFrame(sc)(u), vb = fr.body.vb, I = fr.body.ib, n = vb.length / 10;
+  const front = new Float32Array(W * H).fill(-Infinity), win = new Uint8Array(W * H);
+  const tri = (A, B, Cc, fa, fb, fc) => {
+    const d = (B[1] - Cc[1]) * (A[0] - Cc[0]) + (Cc[0] - B[0]) * (A[1] - Cc[1]); if (!d) return;
+    const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], Cc[0]))), x1 = Math.min(W - 1, Math.ceil(Math.max(A[0], B[0], Cc[0])));
+    const y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], Cc[1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(A[1], B[1], Cc[1])));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5, l1 = ((B[1] - Cc[1]) * (px - Cc[0]) + (Cc[0] - B[0]) * (py - Cc[1])) / d, l2 = ((Cc[1] - A[1]) * (px - Cc[0]) + (A[0] - Cc[0]) * (py - Cc[1])) / d, l3 = 1 - l1 - l2;
+      if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+      const z = l1 * A[2] + l2 * B[2] + l3 * Cc[2], k = y * W + x;
+      if (z > front[k]) { front[k] = z; win[k] = fa === null ? 0 : l1 * fa + l2 * fb + l3 * fc > 0.5 ? 1 : 0; }
+    }
+  };
+  const Q = new Array(n); for (let v = 0; v < n; v++) Q[v] = C.to([vb[10 * v], vb[10 * v + 1], vb[10 * v + 2]]);
+  for (let t = 0; t < I.length; t += 3) tri(Q[I[t]], Q[I[t + 1]], Q[I[t + 2]], vb[10 * I[t] + 6], vb[10 * I[t + 1] + 6], vb[10 * I[t + 2] + 6]);
+  const mm = sc.frame(u).muscles, P = (a) => C.to([mm.vb[10 * a], mm.vb[10 * a + 1], mm.vb[10 * a + 2]]);
+  for (const m of mm.list) if (m.role === "prop") for (let t = m.first / 4, e = t + m.count; t < e; t += 3) tri(P(mm.ib[t]), P(mm.ib[t + 1]), P(mm.ib[t + 2]), null);
+  let px = 0; for (let k = 0; k < win.length; k++) px += win[k];
+  return px;
+}
+
 // two framings at g (0 a, 1 b), with the point they hold
 const STEPS = 36;
 function mix(a, b, g) { const m = between(a, b, g); return { ...m, anchor: a.anchor, screen: [0, 1].map((i) => a.screen[i] + (b.screen[i] - a.screen[i]) * g) }; }
@@ -111,16 +164,19 @@ export function teachAt(sc, t) {
   const s1 = SHOT.setup, s2 = s1 + SHOT.turn, s3 = s2 + SHOT.reps * T, s4 = s3 + SHOT.glideIn, s5 = s4 + SHOT.closeReps * T;
   let shot, u = 0, phase = "lift", rep = 0, whole, w = 0, marks = 0, g = 0, part = null, into = 0;
   if (x < s1) { shot = "setup"; whole = sc.setupF; marks = Math.min(1, x / 0.4); }
-  else if (x < s2) { shot = "turn"; g = ease((x - s1) / SHOT.turn); whole = mix(sc.setupF, sc.repF, g); marks = 1 - Math.min(1, (x - s1) / 0.5); }
+  else if (x < s2) { shot = "turn"; g = ease((x - s1) / SHOT.turn); whole = mix(sc.setupF, sc.repAt(0), g); marks = 1 - Math.min(1, (x - s1) / 0.5); }
   else if (x < s3) {
-    shot = "rep"; whole = sc.repF; const y = x - s2; rep = Math.floor(y / T) + 1; ({ u, phase } = repAt(ex, y));
+    shot = "rep"; const y = x - s2; rep = Math.floor(y / T) + 1; ({ u, phase } = repAt(ex, y));
     const { lift, top, lower } = ex.tempo, r = y % T; part = r < lift ? "lift" : r < lift + top ? "top" : r < lift + top + lower ? "lower" : "bottom";
     into = r / T;
-  } else if (x < s4) { shot = "in"; whole = sc.repF; w = ease((x - s3) / SHOT.glideIn); }
-  else if (x < s5) { shot = "close"; whole = sc.repF; w = 1; ({ u, phase } = repAt(ex, x - s4)); }
+  } else if (x < s4) { shot = "in"; whole = sc.repAt(0); w = ease((x - s3) / SHOT.glideIn); }
+  else if (x < s5) { shot = "close"; whole = sc.repAt(0); w = 1; ({ u, phase } = repAt(ex, x - s4)); }
   else { shot = "out"; whole = sc.setupF; w = 1 - ease((x - s5) / SHOT.glideOut); marks = Math.max(0, ((x - s5) / SHOT.glideOut - 0.7) / 0.3); }
   // the rep is drawn at the same 36 positions from bottom to top as every other panel on the page, so each is posed once
   u = Math.round(u * STEPS) / STEPS;
+  // the rep's camera follows the weight (the rising option; the others hold still); the path is drawn with it, so it
+  // stays on the weight
+  if (shot === "rep") whole = sc.repAt(u);
   const atScene = moveAt({ ...sc, whole }, w, u);
   // the rep's path shows through the rep only: not in the set-up, where the weight just hangs; it is not labelled (the
   // dumbbell travels along it, which says what it is)
