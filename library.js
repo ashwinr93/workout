@@ -6,7 +6,8 @@
             sets/reps/time are the defaults when a plan doesn't give them; rest is used as given
      measure? "m" when reps is a distance in metres (carries)
      kit    what it needs, from KIT (so a day can add it up); kitOptional? kit it can take but doesn't need.
-            The on-screen equipment text (kitText) and the Exercises filter's kind (gearOf) come from it
+            The on-screen equipment text (kitText) and the Exercises filter's kind (gearOf) come from it.
+            kitNote? where the kit's set-up matters ("set flat"): said with the kit in "Up next"
      getIn, swap  holds only (an exercise with `time`): seconds to get into position the first time,
             and to change sides (where it's perSide), pictured for a newcomer with the demo in front of them
      muscles { main: [...], help: [...] }, names from MUSCLES; for stretches, what's stretched
@@ -16,13 +17,14 @@
             biomechanics and physiotherapy guidance, not guessed
      easier?, harder?  keys of gentler / tougher exercises for the same job (kept symmetric)
    The AI prompt lists all of these, so a plan can be balanced and steer around sore joints.
-     key    the one form cue that matters most (shown prominently, spoken first)
-     cues   step-by-step form cues, in the order the demo shows them
+     key    the Focus: the one thing that matters most (shown prominently, said last as "Remember, …")
+     setup, move, rep?, feel, watch   the description, each line with its reason (see describe() below)
+     cues   (not yet rewritten exercises) step-by-step form cues, in the order the demo shows them
      stop   when to back off (joint safety)
      videos main demo first, then alternates:
             { id: YouTube id, label?, start?/end? (seconds, trims intros/outros),
               voice?: true if someone talks in it (otherwise the coach speaks even in Video mode),
-              name?/key?/cues?/stop?/muscles?/level?/easyOn?/loads?/kit?/getIn?/swap?: set when the demo is a different
+              name?/key?/cues?/setup?/move?/rep?/feel?/watch?/stop?/muscles?/level?/easyOn?/loads?/kit?/getIn?/swap?: set when the demo is a different
                 variant of the exercise
                 (e.g. figure-4 vs pigeon); the screen and the coach then follow that demo }
    Every demo is ad-free and checked by tests/e2e/ad-scan.mjs.
@@ -1202,10 +1204,32 @@ function variant(key, vi = 0) {
   const ex = EX[key], v = ex.videos[vi] || {};
   return { name: v.name || ex.name, key: v.key || ex.key, cues: v.cues || ex.cues, stop: v.stop || ex.stop,
     muscles: v.muscles || ex.muscles, level: v.level || ex.level, easyOn: v.easyOn || ex.easyOn, loads: v.loads || ex.loads,
-    kit: v.kit || ex.kit, kitOptional: v.kitOptional || ex.kitOptional || [], getIn: v.getIn || ex.getIn, swap: v.swap || ex.swap,
+    kit: v.kit || ex.kit, kitOptional: v.kitOptional || ex.kitOptional || [], kitNote: v.kitNote ?? ex.kitNote,
+    getIn: v.getIn || ex.getIn, swap: v.swap || ex.swap,
     spoken: v.name ? speakable(v.name) : SPOKEN_NAMES[key] || ex.name };
 }
-const isVariant = (v) => !!(v.name || v.cues || v.key);
+const isVariant = (v) => !!(v.name || v.cues || v.key || v.move);
+
+/* An exercise's description, as the player shows it and the coach says it (design/follow-along.md):
+     setup  where everything goes             move   what moves, from where to where, how fast
+     rep    what counts as one rep (a line; only where it isn't obvious)
+     feel   where you should feel it          watch  the common mistakes, each [mistake, fix]
+     focus  the one thing (the exercise's `key`)   stop   when to back off
+   A line is [instruction, reason], shown with the reason quieter and spoken as one sentence
+   ("Left hand under your shoulder: that keeps your back level."), or plain text where there's no
+   reason worth giving. Every reason and mistake comes from a source (docs/sources.md).
+   Exercises not yet written this way still have the older `cues`; this is the one place they are
+   read: the first cue (where you start) is the set-up, the rest the movement. Session C replaces
+   them one exercise at a time. A variant demo has its own parts (or its own cues) on its video. */
+function describe(key, vi = 0) {
+  const ex = EX[key], v = ex.videos[vi] || {}, vr = variant(key, vi);
+  const own = v.move ? v : v.cues ? null : ex.move ? ex : null;     // the parts, written to the new standard
+  if (own) return { setup: own.setup || [], move: own.move, rep: own.rep || null, feel: own.feel || [], watch: own.watch || [],
+    focus: vr.key, stop: vr.stop, written: true };
+  return { setup: vr.cues.slice(0, 1), move: vr.cues.slice(1), rep: null, feel: [], watch: [], focus: vr.key, stop: vr.stop, written: false };
+}
+// A line's two halves: what to do (or the mistake), and the reason (or the fix)
+const lineParts = (l) => (Array.isArray(l) ? l : [l, ""]);
 
 // Movement patterns, so a week can be balanced (names as the AI prompt shows them)
 const TYPES = {

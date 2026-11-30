@@ -195,8 +195,6 @@ h1, h2, h3, p { margin: 0; }
 .head .fig.badge { width: clamp(48px, 13vh, 76px); height: clamp(48px, 13vh, 76px); }
 .context { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .context .muscles { color: var(--muted); }
-.upnext { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.upnext .fig.badge { width: clamp(48px, 12vh, 72px); height: clamp(48px, 12vh, 72px); }
 .finished .fig.full { --h: clamp(110px, 34vh, 260px); margin-top: 6px; }
 .match-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 8px; }
 
@@ -331,13 +329,6 @@ h1, h2, h3, p { margin: 0; }
 /* body: video left, coaching panel right */
 .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.3fr 1fr; }
 .video { position: relative; background: #000; min-height: 0; overflow: hidden; }
-/* During a rest the next demo is covered by a still of it (tap to watch) */
-.rest-cover { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; background: #000; color: #fff; text-align: center; width: 100%; }
-.rest-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
-.rest-cover-text { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 16px; }
-.rest-cover small { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--rest); }
-.rest-cover b { font-size: clamp(20px, 5vh, 32px); font-weight: 750; line-height: 1.15; }
-.rest-cover em { font-style: normal; font-size: 13px; color: rgba(255, 255, 255, .7); }
 .video iframe, #yt { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video .hint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: 90%; pointer-events: none;
   background: rgba(0,0,0,.82); color: #fff; font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 8px; text-align: center; }
@@ -355,33 +346,43 @@ h1, h2, h3, p { margin: 0; }
 .panel-body > .grow { flex: 1 0 0; max-height: clamp(10px, 6vh, 56px); margin-top: calc(-1 * var(--gap)); }   /* a full panel: no extra space */
 .context { font-size: clamp(12px, 2.4vh, 14px); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .context .side { color: var(--text); }
-.context.rest { color: var(--rest); }
+/* Up next: "Up next · Exercise 3 of 6" and, at the right, "Starts in 0:42", readable from across the room */
+.context.next { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--rest); }
+.context .what { overflow: hidden; text-overflow: ellipsis; }
+.context .starts { flex: none; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--muted); }
+.context .starts b { font-size: clamp(18px, 4.4vh, 26px); color: var(--text); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.context .rest-line { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--muted); }
 .name { font-size: clamp(22px, 6vh, 38px); font-weight: 750; line-height: 1.1; letter-spacing: -0.015em; }
 .target { align-self: flex-start; display: inline-flex; align-items: baseline; gap: 6px; border-radius: 999px;
   padding: clamp(4px, 1vh, 7px) clamp(12px, 1.4vw, 16px); background: var(--panel-2); font-size: clamp(14px, 3vh, 18px); color: var(--muted); }
 .target b { color: var(--text); font-size: 1.15em; font-variant-numeric: tabular-nums; }
-/* the set tracker: a bar per set (done, now, to come) and "Set 2 of 3" / "Last set" */
-.sets { display: inline-flex; align-items: center; gap: 4px; flex: none; }
-.sets i { width: clamp(14px, 3vh, 22px); height: 6px; border-radius: 3px; background: var(--line); }
-.sets i.done { background: var(--accent); opacity: .45; }
-.sets i.now { background: var(--accent); }
-.sets em { font-style: normal; font-weight: 700; font-size: clamp(13px, 2.8vh, 16px); color: var(--text); margin-left: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.hold-side { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }   /* beside the countdown: the set, then Hold / Get in position */
-.upnext .label.next-set { color: var(--accent); font-size: 13px; }
+.hold-side { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }   /* beside the countdown: Hold / Change sides / Rest, then the side and set */
+.hold .sub { color: var(--text); font-weight: 650; font-size: clamp(13px, 2.8vh, 16px); }
 .hold { display: flex; align-items: center; gap: 12px; }
 .hold .clock { font-size: clamp(36px, 11vh, 72px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.hold .state { color: var(--muted); font-size: clamp(13px, 2.8vh, 17px); }
+.hold .state { color: var(--accent); font-weight: 700; font-size: clamp(14px, 3vh, 18px); }
+.hold.ready .state { color: var(--rest); }
 .hold.ready .clock { color: var(--muted); }
 
 .focus { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
 .focus p { font-size: clamp(15px, 3.4vh, 20px); font-weight: 650; line-height: 1.25; }
 .form { display: flex; flex-direction: column; gap: 6px; }
+/* the description's sections (Set up · Movement · Watch for · Feel), the dots for the shown one's lines */
+.tabs { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; }
+.tabs button { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--faint); padding: 2px 0; }
+.tabs button[aria-selected="true"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.tabs button:only-of-type { pointer-events: none; }
 .cues { list-style: none; margin: 0; padding: 0; font-size: clamp(14px, 3vh, 17px); line-height: 1.35; cursor: pointer; }
 .cues li { color: var(--faint); padding: 3px 0; transition: color .25s; }
 .cues li.on { color: var(--text); }
-.dots { display: none; gap: 5px; }
+.cues .why { color: var(--muted); }                     /* the reason, quieter than the instruction */
+.cues li:not(.on) .why { color: inherit; }
+.dots { display: none; gap: 5px; margin-left: auto; }
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--text); }
+.need p { font-size: clamp(14px, 3vh, 17px); line-height: 1.3; }
+.need .note { color: var(--accent); font-weight: 650; }
+.target-row .muscles { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: clamp(12px, 2.6vh, 15px); }
 .safety { font-size: clamp(12px, 2.5vh, 14px); color: var(--caution); line-height: 1.3; }
 /* a preview's quick facts: equipment beside the target, joints with the safety line */
 .target-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; align-self: stretch; }
@@ -389,22 +390,12 @@ h1, h2, h3, p { margin: 0; }
 .target-row .equip { flex: 1 1 9em; }   /* too little room beside the target: it goes under it */
 .equip, .joints { font-size: clamp(12px, 2.5vh, 14px); color: var(--muted); line-height: 1.3; }
 .panel-body > .joints { margin-top: calc(-0.5 * var(--gap)); }   /* one group with the safety line */
-.rest-facts { font-size: clamp(12px, 2.5vh, 14px); color: var(--muted); line-height: 1.3; }
 .safety::before { content: "⚠︎ "; }
 
 .controls { flex-shrink: 0; display: flex; gap: 8px; }
 .ctl { min-height: clamp(40px, 8vh, 52px); padding: 0 16px; border-radius: 12px; background: var(--panel-2); font-weight: 600; font-size: clamp(14px, 3vh, 16px); }
 .ctl.primary { flex: 1; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: clamp(16px, 3.6vh, 20px); }
-.ctl.primary.rest { background: var(--rest); color: #041426; }
 
-.ring { position: relative; width: clamp(100px, 32vh, 200px); aspect-ratio: 1; align-self: center; }
-.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  font-size: clamp(30px, 10vh, 64px); font-weight: 800; font-variant-numeric: tabular-nums; }
-.rest-main { display: flex; flex-direction: column; gap: clamp(8px, 2vh, 16px); min-height: 0; }
-.rest-info { display: flex; flex-direction: column; gap: clamp(6px, 1.6vh, 14px); }
-.upnext h3 { font-size: clamp(17px, 4vh, 24px); font-weight: 700; line-height: 1.2; margin-top: 2px; }
-.upnext .muted { font-size: clamp(12px, 2.6vh, 15px); }
 
 .finished { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 20px; }
 
@@ -434,7 +425,7 @@ h1, h2, h3, p { margin: 0; }
   .tool { min-height: 34px; }
   .sound { min-width: 56px; }
   .stage { grid-template-columns: 1.12fr 1fr; }
-  .panel { padding: 6px 14px; --gap: 4px; }
+  .panel { padding: 4px 14px; --gap: 4px; }
   .context { font-size: 11px; }
   .name { font-size: 22px; }
   .target { font-size: 14px; padding: 3px 12px; }
@@ -447,15 +438,16 @@ h1, h2, h3, p { margin: 0; }
   .cues li.on { display: block; }
   .dots { display: flex; }
   .safety { font-size: 12px; line-height: 1.25; }
-  .equip, .joints, .rest-facts { font-size: 12px; line-height: 1.25; }
+  .equip, .joints { font-size: 12px; line-height: 1.25; }
+  .panel-body > .joints { display: none; }       /* a preview's joint facts: on the Exercises tab; no room here */
+  .tabs button { font-size: 11px; padding: 0; }
+  .need p { font-size: 15px; line-height: 1.2; }
+  .context .starts b { font-size: 18px; }
+  .ctl { padding: 0 12px; }
   .ctl { min-height: 40px; font-size: 15px; }
   .ctl.primary { font-size: 17px; }
-  .rest-main { flex-direction: row; align-items: center; gap: 16px; }   /* ring beside "up next" on short screens */
-  .ring { width: 104px; flex: none; }
-  .ring .num { font-size: 36px; }
-  .upnext h3 { font-size: 18px; }
   .head { column-gap: 10px; }
-  .head .fig.badge, .upnext .fig.badge { width: 46px; height: 46px; }
+  .head .fig.badge { width: 46px; height: 46px; }
   /* "Workout complete": the figure beside the text, which stacks in the second column */
   .finished { display: grid; grid-template-columns: auto auto; grid-auto-flow: dense; align-content: center; justify-content: center;
     justify-items: start; column-gap: 28px; row-gap: 6px; text-align: left; }
@@ -474,14 +466,13 @@ h1, h2, h3, p { margin: 0; }
   .tool { min-height: 44px; min-width: 44px; }
   .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .video { aspect-ratio: 16/9; }
-  .panel { padding: 12px 16px 10px; --gap: 8px; }
+  .panel { padding: 12px 16px 10px; --gap: 7px; }
   .name { font-size: 26px; }
   .cues li { display: none; padding: 0; }
   .cues li.on { display: block; }
   .cues { min-height: 2.7em; }
+  .ctl { padding: 0 12px; }
   .dots { display: flex; }
-  .rest-main { flex-direction: row; align-items: center; gap: 16px; }
-  .ring { width: 118px; flex: none; }
   /* the name keeps the full width; the badge sits beside the target or countdown */
   .head { display: grid; grid-template-columns: 1fr auto; align-items: center; }
   .head-text { display: contents; }
@@ -489,7 +480,9 @@ h1, h2, h3, p { margin: 0; }
   .head .target-row { grid-column: 1; }
   .head .hold { grid-column: 1; justify-self: start; }
   .head .fig.badge { grid-column: 2; width: 48px; height: 48px; }
-  .sets i { width: 12px; }
   .hold { gap: 10px; }
-  .ring .num { font-size: 40px; }
+  .hold .clock { font-size: clamp(36px, 8vh, 60px); }
+  .context { white-space: normal; }                       /* a long top line wraps rather than lose its end */
+  .context .rest-line { display: block; margin-top: 2px; }   /* its own line: too long to share the top line */
+  .context .rest-line .sep { display: none; }
 }
