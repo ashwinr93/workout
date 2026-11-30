@@ -243,7 +243,7 @@ function closeFit(ex, work, cam, W, H, pad, held) {
 }
 // A camera between two framings: yaw and pitch turn evenly, the scale changes evenly in ratio, and a point midway
 // between the two framings' centres slides evenly across the screen. At w = 0 and 1 it is exactly each framing.
-function between(a, b, w) {
+export function between(a, b, w) {
   const cam = { yaw: a.cam.yaw + (b.cam.yaw - a.cam.yaw) * w, pitch: (a.cam.pitch || 0) + ((b.cam.pitch || 0) - (a.cam.pitch || 0)) * w };
   const scale = Math.exp(Math.log(a.fit.scale) + (Math.log(b.fit.scale) - Math.log(a.fit.scale)) * w);
   const A = a.anchor.map((v, i) => v + (b.anchor[i] - v) * w), S = [0, 1].map((i) => a.screen[i] + (b.screen[i] - a.screen[i]) * w);
@@ -376,7 +376,7 @@ function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
     closeAt = (u) => { const key = Math.round(u * 1000); let f = memo.get(key); if (!f) { const b = mainBox(sc, u, C0); memo.set(key, f = withScreen(place(b, fitOf(b)))); } return f; };
   }
   // the labels: the main muscle groups (the muscle map's names), each led to a point in the largest patch of that group's
-  // solid green that shows (not its pale tendon, nothing nearer over it), where enough of the group's green surrounds the
+  // solid green on the near side that shows (not its pale tendon, nothing nearer over it), where enough of the group's green surrounds the
   // dot at every moment of the rep the dot is in the panel. A group with no patch big enough to read gets no label
   const groups = [...new Set(sc.work.filter((m) => m.role !== "help" && m.side === "R").map((m) => m.group))].filter((g) => ex.muscles.main.includes(g)).slice(0, 2);
   const posed = sc.frame(0.5).muscles.posed, labels = [], dropped = [];
@@ -396,22 +396,42 @@ function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
       }
       if (ok && patch >= LABEL_PATCH) Object.assign(pt, { inside, near, patch, ok: true });
     }
-    const good = pts.filter((p) => p.ok);
+    // the near side's surfaces first (the side nearer the camera at mid-rep), so a leader never crosses the near limb to
+    // reach the far one; the far side only if no patch on the near side is big enough
+    const depth = (side) => { let z = 0, n = 0; posed.forEach((p, pi) => { if (own.has(pi) && p.entry.side === side) for (let v = 0; v < p.P.length; v += 30) { z += C0.to([p.P[v], p.P[v + 1], p.P[v + 2]])[2]; n++; } }); return n ? z / n : -Infinity; };
+    const nearSide = depth("R") >= depth("L") ? "R" : "L";
+    const ok = pts.filter((p) => p.ok), near = ok.filter((p) => posed[p.pi].entry.side === nearSide), good = near.length ? near : ok;
     if (!good.length) { dropped.push(g); continue; }
     // the largest patch first; in it, the point in the panel at the most moments, then the one deepest in the green
     const biggest = Math.max(...good.map((p) => p.patch)), pick = good.filter((p) => p.patch === biggest).reduce((a, p) => (p.inside > a.inside || (p.inside === a.inside && p.near > a.near) ? p : a));
     const q = C0.to(posed[pick.pi].P.slice(3 * pick.v, 3 * pick.v + 3));
-    labels.push({ group: g, text: names ? names[g] : null, pi: pick.pi, v: pick.v, sx: q[0], moments: pick.inside, patch: biggest * maps[MID].CELL ** 2 });
+    labels.push({ group: g, text: names ? names[g] : null, pi: pick.pi, v: pick.v, sx: q[0], moments: pick.inside, patch: biggest * maps[MID].CELL ** 2, side: posed[pick.pi].entry.side, nearSide });
   }
-  // each label sits at a side of the panel, level with where its point is at the middle of the rep, and stays there
+  // each label sits at a side of the panel, level with where its point is at the middle of the rep, and stays there: the
+  // side from which its leader crosses the least of anything else drawn (another muscle, a bone, the other limb), the
+  // nearer side when that is even; a label that would overlap one already placed on that side goes to the other side
   labels.sort((a, b) => a.sx - b.sx);
-  const mid = closeAt(0.5), Cm = camera(cam, mid.fit.scale, mid.fit.ox, mid.fit.oy);
-  labels.forEach((l, i) => {
-    const P = posed[l.pi].P, q = Cm.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]);
-    l.corner = labels.length === 1 ? (q[0] < W / 2 ? "left" : "right") : i === 0 ? "left" : "right";
+  const mid = closeAt(0.5), Cm = camera(cam, mid.fit.scale, mid.fit.ox, mid.fit.oy), m = maps[MID];
+  const placed = [];
+  for (const l of labels) {
+    const P = posed[l.pi].P, q = Cm.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]), own = new Set([l.pi]);
     l.y = Math.max(8, Math.min(H - CAPTION_PX - 8 - LABEL_H, q[1] - LABEL_H / 2));
-  });
+    const w = labelWidth(names ? names[l.group] || l.group : l.group), crossed = (corner) => leaderCrossing(m, own, corner === "left" ? [8 + w, l.y + LABEL_H / 2] : [W - 8 - w, l.y + LABEL_H / 2], q);
+    const nearer = q[0] < W / 2 ? "left" : "right", other = nearer === "left" ? "right" : "left";
+    const [cn, co] = [crossed(nearer), crossed(other)];
+    let corner = co < cn - 2 ? other : nearer;
+    const clash = (c) => placed.some((o) => o.corner === c && Math.abs(o.y - l.y) < LABEL_H + 4);
+    if (clash(corner)) corner = corner === nearer ? other : nearer;
+    l.corner = corner; l.crossed = corner === nearer ? cn : co; placed.push(l);
+  }
   return { framing, closeAt, labels, dropped, closeCam: cam };
+}
+// how many 2 px cells a leader from `from` to `to` (screen px) passes over that are something drawn other than the
+// label's own surface (its own group's other surfaces count: the leader should not cross the other limb either)
+export function leaderCrossing(m, own, from, to) {
+  const n = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / m.CELL); let c = 0;
+  for (let i = 0; i < n - 3; i++) { const x = from[0] + (to[0] - from[0]) * i / n, y = from[1] + (to[1] - from[1]) * i / n, k = cellOf(m, [x, y]); if (m.owner[k] >= 0 && !own.has(m.owner[k])) c++; }
+  return c;
 }
 // where the labels sit at closeness w and moment u: [{ text, box: [x0, y0, x1, y1], to: [x, y], alpha }] in panel px.
 // Shown only with the camera in (from w 0.8); a label's width is estimated, the same in the check and the drawing
@@ -428,7 +448,7 @@ export function labelsAt(at, u) {
     return { text: l.text, box, to: [to[0], to[1]], alpha: alpha * fade };
   }).filter((l) => l.alpha > 0);
 }
-function drawLabels(out, at, u) {
+export function drawLabels(out, at, u) {
   const L = labelsAt(at, u); if (!L.length) return;
   const ctx = out.getContext("2d"), k = at.k, ink = at.G.look === "paper" ? "#3b342a" : "#eef1f5", bg = at.bgColor;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);

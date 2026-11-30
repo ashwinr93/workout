@@ -126,6 +126,9 @@
   <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too.</p>
   <p class="why" id="real-why"></p>
   <p id="real-names"></p>
+  <h3>Stage 5: the row taught in three shots</h3>
+  <p id="teach-why"></p>
+  <div id="teach-figs" class="cu-grid"></div>
   <h3>Third round: the close rep framed on the main muscles</h3>
   <p id="real3-why"></p>
   <div id="real3-figs" class="cu-grid"></div>
@@ -210,6 +213,7 @@ import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL
 import { BODY_SIZE } from "./skin.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
+import { TEACH, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -332,14 +336,20 @@ const realStats = { renders: 0, ms: [] };
 let reals = [];
 // the third round's panels per exercise ([framing, ground]), and the muscle map's names (library.js, loaded before this module)
 const THIRD = { gobletsquat: [["fixed", "paper"], ["follow", "paper"], ["follow", "dark"]], sarow: [["fixed", "paper"], ["fixed", "dark"]] };
+const OWNER_PICK = { gobletsquat: "fixed" };       // the squat's close rep: the owner picked the still framing (2026-11-30)
 const MAP_NAMES = typeof MUSCLES !== "undefined" ? MUSCLES : null;
 const THIRD_WHY = "The same Glide as below: a rep of the whole person, then the close rep. Close in, the camera turns to the view that separates the main muscles and fills the panel with them (cropping what else it must), names them with the muscle map's names, and greys the weight so the green is the brightest thing. The row has no following camera: the back barely moves in the frame, so it came out the same as the still one.";
+// stage 5: the row's teaching panel, one per camera option; its lines under the picture are the row's own cues (library.js)
+const TEACH_WHY = "One panel that loops three shots, all drawn from the one pose: the set-up held still with every contact marked (the supporting hand and knee on the bench, the foot on the floor), two reps of the whole person at the row's pace (the dumbbell's path with a tick at each end, the rep counted, and one rep's three parts in proportion to their time), then the close rep of stage 4's third round, and back out. The working arm is said at the top left throughout; the line under the picture is the row's own cue for that moment. The options differ only in the camera of the first two shots.";
+const ROW_CUES = typeof EX !== "undefined" && EX.sarow ? EX.sarow.cues : null;
+let teaches = [], teachT = null;
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const plain = (n) => n.replace(/^(right|left) /, "").replace(/ of (right|left) /, " of ");
 function buildReal() {
   const grid = document.getElementById("real-figs"), cmp = document.getElementById("real-compare"), ex = state.ex, [W, H] = SIZES[state.size].panel;
   const grid2 = document.getElementById("real2-figs"), grid3 = document.getElementById("real3-figs");
-  grid.innerHTML = ""; cmp.innerHTML = ""; grid2.innerHTML = ""; grid3.innerHTML = ""; reals = []; for (const g of [grid, cmp, grid2, grid3]) g.style.setProperty("--pw", W + "px");
+  const gridT = document.getElementById("teach-figs");
+  grid.innerHTML = ""; cmp.innerHTML = ""; grid2.innerHTML = ""; grid3.innerHTML = ""; gridT.innerHTML = ""; reals = []; teaches = []; for (const g of [grid, cmp, grid2, grid3, gridT]) g.style.setProperty("--pw", W + "px");
   document.getElementById("real-why").innerHTML = `<b>The test:</b> does it look real; is the eye drawn to the working muscles and their bones; could someone new copy the exercise from it with the sound off?`;
   document.getElementById("real-credit").textContent = CREDIT;
   document.getElementById("real-tris").textContent = SURFACES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
@@ -347,10 +357,20 @@ function buildReal() {
   if (!GL) { grid.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the surfaces can't be drawn here.</p>`; return; }
   const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
   let names = null;
+  // stage 5: the row only
+  document.getElementById("teach-why").innerHTML = TEACH_WHY;
+  if (ex.id !== "sarow") gridT.innerHTML = `<p class="nogl">Stage 5 is the single-arm row only: choose it above.</p>`;
+  else for (const [option, { label, note }] of Object.entries(TEACH)) {
+    const bg = GROUNDS.paper.bg, fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+    gridT.append(fig);
+    teaches.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeach(ex, { W, H, k, option, names: MAP_NAMES }) });
+  }
   // the third round: the close rep framed on the main muscles; the light ground first, one dark panel to compare
   document.getElementById("real3-why").innerHTML = THIRD_WHY;
   for (const [framing, ground] of THIRD[ex.id]) {
-    const { label, note } = FRAMINGS[framing], bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
+    const { note } = FRAMINGS[framing], bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
+    const label = FRAMINGS[framing].label + (OWNER_PICK[ex.id] === framing ? " (the owner's pick)" : "");
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${label} · ${ground === "paper" ? "light" : "dark"} ground</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:${ink}"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
     grid3.append(fig);
@@ -403,6 +423,14 @@ function paintReal(step, phase, t) {
     if (r.scene.comp === "move") { r.extra.w = realW ?? closeness(state.ex, r.scene.version, t); key = step + "|" + r.extra.w.toFixed(3); }
     if (r.shown !== key || r.phase !== phase) { const t0 = performance.now(); drawReal(GL, r.canvas, r.scene, step / STEPS, phase, r.extra); realStats.ms.push(performance.now() - t0); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); r.shown = key; }
     if (r.phase !== phase) { r.cap.textContent = (state.ex.figure.say || state.ex.say)[phase]; r.phase = phase; }
+  }
+}
+function paintTeach(t) {
+  for (const p of teaches) {
+    if (!p.visible) continue;
+    const tt = teachT ?? t, m = teachAt(p.scene, tt);
+    if (p.shown !== m.key) { const t0 = performance.now(); drawTeach(GL, p.canvas, p.scene, tt); realStats.ms.push(performance.now() - t0); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); p.shown = m.key; }
+    const say = captionOf(state.ex, m, ROW_CUES); if (say !== p.said) { p.cap.textContent = say; p.said = say; }
   }
 }
 // ---- stage 3: the whole person, three looks with one camera
@@ -460,7 +488,7 @@ function paint(force) {
     }
     if (p.phase !== phase) { p.cap.textContent = state.ex.say[phase]; p.phase = phase; }
   }
-  if (GL) { paintReal(step, phase, state.t); paintFigures(step, phase); paintCloseups(step, phase); }
+  if (GL) { paintTeach(state.t); paintReal(step, phase, state.t); paintFigures(step, phase); paintCloseups(step, phase); }
 }
 function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
@@ -470,8 +498,8 @@ function tick(now) {
 let seen;
 function watch() {
   seen?.disconnect();
-  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target) || figures.find((q) => q.fig === e.target) || reals.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
-  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig)); figures.forEach((p) => seen.observe(p.fig)); reals.forEach((p) => seen.observe(p.fig));
+  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target) || figures.find((q) => q.fig === e.target) || reals.find((q) => q.fig === e.target) || teaches.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
+  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig)); figures.forEach((p) => seen.observe(p.fig)); reals.forEach((p) => seen.observe(p.fig)); teaches.forEach((p) => seen.observe(p.fig));
 }
 // The stand-in screen is the phone's real size; on a narrower window it is scaled down whole
 function scale() {
@@ -497,7 +525,7 @@ showPlay();
 build();
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; build(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; } };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; } };      // for the screenshot script
 </script>
 </body>
 </html>

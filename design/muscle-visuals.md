@@ -22,6 +22,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Real muscle surfaces (stage 4 trial)** | BodyParts3D's measured surfaces and bones, moved by the model paths, volume and attachments checked; real shapes close up (the lat a whole sheet); A (see-through body, nothing else) puts the eye on them; A and B still teach the movement | The body is still the stage 3 mannequin; middle trapezius and rhomboids 16–40% small, rhomboid minor folds; C's small figure too small to teach |
 | **Stage 4, second round** (drawn as muscle, camera moves in) | Shaded surfaces with fibre lines and tinted tendons; the lat reads as a sheet; one camera shows the whole rep, then the working muscles and their bones (three versions, and the light ground); glute fold fixed; 267 KB gzipped | Fibre lines mostly fade at 402×226; the lat's tendon is hidden at the end of the pull; the row's arm muscles show only while the arm hangs; the squat's close framing gains only 2.5×; the orange weight competes close in |
 | **Stage 4, third round** (the close rep framed on the main muscles) | Close in, the main muscles fill the panel (58–71% covered with the still framing, against round two's 6–9%); the squat turned so the quadriceps and hamstrings separate; the main muscles named with the map's names; the weight greyed | The squat's glutes are seen from the side, a narrow band; upright thighs can't fill a wide panel; page ready about 4 s |
+| **Stage 5** (the row in three shots: set-up, rep, close-up) | One loop from one pose: every contact marked and named, the rep counted with its up / hold / down, the path with both ends, the working arm said; the row's text checked against the pose (12 facts); three camera options | No option shows the palm (only the handle's direction); the floor foot's place and the palm are unstated in the text; a lot of small text at 402 px |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -785,6 +786,92 @@ The page is now ready about 1.5–2 s later than round two's (2.0–2.9 s). Each
 - **Check** (`check.mjs`, all pass, 335 ok): at each of 21 moments where a label shows in full, at least 80% of a 6 px disc round its dot is its group's solid green (no tendon, bone or anything nearer). The least found is 82%, for Upper back at the start of the row at 402×226. Every squat dot has 100%. If a group is dropped, the label check names it.
 - **Cost:** placing the labels now rasterises nine moments instead of five, about 0.4 s a panel in Node (was 0.3 s). Page ready: 4.5–5.6 s across Chromium, Firefox and WebKit at 852×320 and 402×700, up from 3.7–4.7 s. Frames still render in 0.2–8 ms (p95), with no page errors in any of the six.
 - **Not checked:** the motion between the nine sampled moments by eye (the check samples 21); a newcomer's eyes; a real phone.
+
+### Stage 5: the row taught in three shots (2026-11-30)
+
+The single-arm row only. One panel loops three shots, all drawn from the one pose description in `exercises.mjs`, on the light ground. On the page it is the first thing in the stage 4 section ("Stage 5"), with three options that differ only in the camera of the first two shots. The body is still the stage 3 mannequin; nothing was downloaded.
+
+**The loop** (`teach.mjs`; 20.6 s):
+1. **Set-up, held still (3.2 s).** The whole person, the bench and the dumbbell hanging. Each contact is marked in the dumbbell path's ink: a ring lying flat on the bench's top round the left hand and round the left knee, and the right foot's print outlined on the floor. Each is named beside it ("Left hand", "Left knee", "Right foot") on the clear side furthest from the body. The rings are drawn as a dark line over a light one, so they read on the dark bench. Then a 1 s turn to the rep's camera (where the option has one), the marks fading out.
+2. **The rep, whole person, two reps at the row's tempo** (up 1.3 s, a 1 s hold at the top, down 2.0 s, 0.3 s at the bottom). The dumbbell's path shows only now, with a tick at each end and the arrow pointing the way it moves. Top left, under the working-arm line, "Rep 1" / "Rep 2" and a strip of one rep's three parts in proportion to their time ("up", "hold", "down"), filling as the weight goes.
+3. **The close rep**, as round three has it: the still framing on paper, with "Lats" and "Upper back". It glides in at the bottom of the second rep, does one rep, and glides back out to the set-up.
+
+**On the picture the whole time:** "Right arm working · all reps, then switch" (top left; while the camera is in, it moves to the bottom left, out of the muscle labels' way). **Under the picture:** the row's own cues from `library.js`, each at its moment: the set-up line through the set-up, "Let the dumbbell hang, then drive your elbow straight back" on the way up, "Pause for 1 second at the top" in the hold, "Lower slowly without twisting. Do all reps on one side, then switch" on the way down. The close rep keeps stage 4's muscle line.
+
+**The three options** (yaw 0 is square to the bench from the right side; higher yaw turns towards looking along the bench from behind):
+- **A · Today's view:** both shots from yaw 25°, pitch 15°, stage 3's camera.
+- **B · From the side, raised:** both shots from yaw 12°, pitch 35°.
+- **C · Set-up from above, rep from the side:** the set-up from yaw 10°, pitch 50°, then a 1 s turn down to yaw 0°, pitch 12° for the rep.
+
+How I chose them: I shot the set-up at 402×226 from yaw 40, 70, 100 and 130 at pitch 30 and 45, and from 0/25, 15/35, 25/40, 10/50, −20/30 and −35/40. From yaw 40 round to 130 the bench turns end-on, the figure shrinks and the contacts stack on top of each other. From the front (−20, −35) the dumbbell hangs in front of the bench. Near square to the bench, raised, the bench's top shows as a surface the rings can lie on and the foot shows on the floor beside the bench.
+
+**The palm, what I tried.** Close looks at the hand at four times the whole person's scale, from five directions (yaw 10 pitch 30; −60/10; −90/0, end-on; 60/−20, from below and behind; 120/10). None shows a palm. The hand is drawn only as the body's faint outline, with no fingers or palm of its own, so the closest look shows a dumbbell held by an outline. What does carry the grip is **the handle's direction**: side-on, the dumbbell lies along the bench, which is what a neutral grip looks like. That is all the picture says about the palm, so I did not add the close look to the loop.
+
+**Checks** (`check.mjs`; all pass, 395 ok). First, the facts the row's text states, each read from the pose (its solved joints and landmarks, the bench as drawn), not from the numbers that built it:
+
+| Text | Where | Read from the pose |
+|---|---|---|
+| "bench set flat" | follow-along.md, kit note; library.js kit "bench" | the bench's four top corners at 43.0 cm |
+| "One hand and one knee on the bench" | library.js cue 1 | left palm and left knee on the bench's top, inside its edges, at every moment |
+| "Left hand under your shoulder" | follow-along.md | the point under the left shoulder joint lies on the hand (wrist to knuckles), within 1.5 cm |
+| "left knee under your hip" | follow-along.md | the knee joint within 0.3 cm of under the hip joint |
+| "back flat like a table" | library.js cue 1 | ribcage to pelvis 0.0° (limit 3), the trunk 6° from level (limit 15) |
+| "Let the dumbbell hang" | library.js cue 2 | at the start the elbow is 8° bent and the forearm 7° from vertical |
+| "drive your elbow straight back" | library.js cue 2 | the elbow travels 24 cm back and 44 cm up, 2 cm sideways (4% of its travel; limit 30%) |
+| "Pull toward your hip, not your chest" | library.js key | the weight's path points 13° off the hip joint and 32° off the chest (the point between the shoulder joints) |
+| "Pause for 1 second at the top" | library.js cue 3 | in the loop, the weight holds at the top 1.02 s each rep |
+| "Lower slowly" | library.js cue 4 | lowering 4.0 s against 2.6 s up, over the two reps |
+| "without twisting" | library.js cue 4 | the ribcage turns 0.0° (limit 2) |
+| "Do all reps on one side, then switch" | library.js cue 4 | only the right elbow bends (106°; the left 0.0°), and the picture's line names the right arm |
+
+Then the loop, for each option at both sizes: the shots run in order once each; the set-up holds still for at least 2 s with the weight hanging; each rep is counted once and the weight leaves the bottom once and reaches the top once in it; the path with both ends stays in the panel (73–90 px to spare); the three contacts are marked and named inside the panel, apart from each other and the working-arm line; and with the camera in, the working-arm line never overlaps a muscle label.
+
+**Not stated in the text** (the check prints what the pose does; nothing asserts it):
+- **The palm's direction.** The pose has it facing in, toward the bench (its normal −0.01, −0.10, −0.99), the handle running front to back along the bench. The text never says so.
+- **The floor foot's place.** The pose puts it 13 cm out from the bench's edge, 7 cm outside the hip, heel to toe from 9 cm behind the hip to 17 cm in front of it, roughly level with the supporting knee.
+- **How high the elbow goes.** At the top the elbow is 10 cm above the shoulder joint.
+- **The supporting shin and foot.** The shin lies along the bench, rising 1.7 cm off it towards the foot, which hangs past the bench's end. The text names only the knee.
+- **The head:** in line with the trunk (neck −6°, head −8°).
+
+These are what `library.js` would need to say for the picture and the text to be one fact (palm and foot at least). That is the follow-along work's to write, not this stage's.
+
+**The squat's tidy-ups.** On the page, "Tight, still" is marked as the owner's pick. Its Quads label: the dot now goes on the side nearer the camera (the near thigh), and each label sits at the side of the panel from which its leader crosses the least of anything else drawn (the nearer side when that is even). Quads moved to the right side, so its leader runs over open ground to the near thigh. A new check: at mid-rep each leader crosses at most 24 px of anything else, for both exercises, both framings and both sizes (Quads 6–16 px, the edge of its own thigh's next muscle; Glutes 0–12; the row's 0). Nothing else on the squat changed.
+
+**Frame times** (one panel render; the row's three Stage 5 panels scrolled into view, 10 s of play; Playwright on this Mac). No page errors in any of the six. The loop draws the rep at the same 36 positions from bottom to top as every other panel. A first build posed a new moment almost every frame: 8 ms median in Chromium, 13 ms in Firefox.
+
+| Browser | Viewport | Median | p95 | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.3 ms | 9.8 ms | 4.3 s |
+| Chromium | 402×700 | 0.4 ms | 1.4 ms | 4.6 s |
+| Firefox | 852×320 | 6.0 ms | 14.0 ms | 5.8 s |
+| Firefox | 402×700 | 5.0 ms | 9.0 ms | 5.6 s |
+| WebKit | 852×320 | 1.0 ms | 8.0 ms | 4.7 s |
+| WebKit | 402×700 | 1.0 ms | 2.0 ms | 4.9 s |
+
+The p95 is the first loop, posing each position once. The squat's third-round panels, timed again after the label changes, are unchanged: 0.4–4.0 ms median, 1.0–7.0 ms p95, page ready in 4.1–5.8 s, with no page errors.
+
+**Answering the acceptance questions** (my own stills in Chromium at 402×226: the set-up at 1.5 s, the rep at 5.3, 6, 7 and 7.5 s, the glide in at 14.2, the close rep at 17 and the glide out at 20.4, every option; 450×280 at 1.5, 5.3 and 17):
+
+| Question | A · Today's view | B · From the side, raised | C · Set-up from above, rep from the side |
+|---|---|---|---|
+| Where do my other hand, knee and foot go? | **Partly.** All three are marked and named, but at pitch 15° the bench's top is a thin sliver, so the rings are squashed lines, and the foot's print reads as under the bench's near edge, not beside it. | **Readable.** The bench's top shows as a surface with both rings flat on it, and the foot's print is on the floor clearly outside the bench. | **Readable,** the clearest. From above: the hand under the shoulder near the bench's front end, the knee under the hip further back along it, the foot on the floor beside it. |
+| Where does the weight start and end, and along what path? | **Partly.** The path, its two ticks and the arrow read, but the view is 25° off square, so the curve is foreshortened and the start tick sits over the bench's end. | **Partly.** As A, looked at from higher: the start tick and the hanging weight sit over the bench, so "beside the bench" depends on the set-up shot. | **Readable.** The set-up shows the weight hanging beside the bench; the rep, square on, draws the arc up and back toward the hip at full size. From the side the hanging weight overlaps the bench's outline, so the set-up is what places it. |
+| Which way do my palms face? | **Not.** The hand is only an outline and the handle is turned 25° towards the camera; nothing shows the grip. | **Partly.** Only the handle's direction: side-on, it lies along the bench, which is a neutral grip to someone who knows to look. The palm itself does not show. | **Partly.** As B: the handle along the bench in both shots, no palm. |
+| What is one rep? | **Readable.** The count, the up / hold / down strip filling, the cue under the picture changing at each part, and the weight going up and back down once per count. | **Readable,** the same. | **Readable,** the same. |
+
+**What still falls short:**
+- **The palm.** No option shows it. The hand has no shape of its own (the mannequin's hand is a block under the body's faint veil). Showing a palm would take a real hand surface, which is a download and the owner's call. The text also never states the palm, so the picture has nothing to agree with yet.
+- **A lot of words at 402 px.** The working-arm line, the rep strip, three contact names and the dumbbell path's label are all small text (11–12 px). Each is readable in a still; together in motion they may be too much to take in.
+- **The cue under the picture changes every second or so** during the rep (up 1.3 s, hold 1 s). Fine for a glance, too fast to read whole.
+- **The weight at the bottom overlaps the bench** in every side view. Only the set-up from above shows it hanging beside the bench.
+- **The supporting foot hangs off the bench's end**, which no text asks for, and the shin rises 1.7 cm off the bench.
+- **C turns its camera** between the set-up and the rep (1 s). Whether that reads as one scene or as a jump is a question for the motion, not stills.
+
+**Not checked:** a real phone or AirPlay; a newcomer's eyes; the motion watched in real time (stills only, at the moments listed); Firefox's and WebKit's pictures (only their frame times and page errors); the text widths are estimated (0.58 × font size per character for the contact names), not measured.
+
+**My pick: C.** It is the only option where every contact reads, including the floor foot beside the bench, and where the path is drawn at full size. It still can't answer the palm question (only the handle's direction hints at it), and the floor foot's place and the palm are the pose's choices, not the text's.
+
+**Files:** `teach.mjs` (new: the options, the loop, the contact marks, the working-arm line, the rep strip), `real.mjs` (`between` and `drawLabels` exported; the label side and near-side rule; `leaderCrossing`), `index.html` ("Stage 5", the owner's pick marked on the squat), `check.mjs` (Stage 5's checks and the leader check).
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
