@@ -23,7 +23,8 @@ export const LOOKS = {
     help: "stripes", stripeA: "#3ddc97", stripeB: "#4b5260", tendon: "#b7c0cc", tendonShade: "#8b94a1", fibre: "#0a5035", origin: "#6aa8ff", insertion: "#ffb547", shade: 0.74 },
 };
 // registers: schematic is flat colour, no fibre lines; plate shades in two tones and draws the fibres
-export const REGISTERS = { schematic: { twoTone: 0, fibres: 0 }, plate: { twoTone: 1, fibres: 1 } };
+// real (stage 4): smooth shading, for surfaces measured from a body (BodyParts3D), whose form is the point
+export const REGISTERS = { schematic: { twoTone: 0, fibres: 0 }, plate: { twoTone: 1, fibres: 1 }, real: { twoTone: 0, fibres: 0, smooth: 1 } };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
@@ -43,7 +44,7 @@ precision highp float;
 in vec3 vLocal; in vec3 vN; in vec4 vUv;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
-uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR;
+uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth;
 uniform vec4 uPatch[64]; uniform int uPatches;
 out vec4 o;
 void main() {
@@ -63,6 +64,7 @@ void main() {
     }
   }
   vec3 c = mix(lo, hi, lit);
+  if (uSmooth > 0.5 && uKind != 2) c = hi * (0.36 + 0.64 * clamp(l * 0.85 + 0.2, 0.0, 1.0));   // real: the form, lit smoothly
   if (uKind == 0) for (int i = 0; i < 64; i++) {
     if (i >= uPatches) break;
     vec4 p = uPatch[i]; float d = distance(vLocal, p.xyz), e = fwidth(d);
@@ -198,7 +200,7 @@ export function createRenderer() {
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
       gl.useProgram(scene.p); const U = scene.u;
       gl.uniformMatrix3fv(U.uView, false, sc.view3); gl.uniform4f(U.uFit, sc.fit.scale, sc.fit.ox, sc.fit.oy, DEPTH); gl.uniform2f(U.uSize, sc.W, sc.H);
-      gl.uniform1f(U.uTwoTone, R.twoTone); gl.uniform1f(U.uPatchR, 1.0);
+      gl.uniform1f(U.uTwoTone, R.twoTone); gl.uniform1f(U.uSmooth, R.smooth || 0); gl.uniform1f(U.uPatchR, 1.0);
       gl.uniform3fv(U.uOrigin, rgb(L.origin)); gl.uniform3fv(U.uInsertion, rgb(L.insertion));
       gl.uniform3fv(U.uTendon, rgb(L.tendon)); gl.uniform3fv(U.uTendonShade, rgb(L.tendonShade));
       gl.uniform3fv(U.uStripeA, rgb(L.stripeA || "#000000")); gl.uniform3fv(U.uStripeB, rgb(L.stripeB || "#000000")); gl.uniform1f(U.uStripePx, 5 * Math.SQRT2 * k);
@@ -209,10 +211,11 @@ export function createRenderer() {
       const lit = rgb(L.bone), shade = rgb(L.boneShade), quiet = (c) => c.map((v, i) => v + (bg[i] - v) * 0.55);
       if (anatomy) for (const pc of pieces) for (const side of pc.pair ? ["R", "L"] : ["R"]) {
         if (sc.drawSegs && !sc.drawSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.drawSegs, pc.seg))) continue;
+        if (sc.drawPiece && !sc.drawPiece(pc, side)) continue;            // stage 4: pieces a measured bone replaces are left out
         const M = fr.model(pc.seg, side), c = [M[0] * pc.c[0] + M[4] * pc.c[1] + M[8] * pc.c[2] + M[12], M[1] * pc.c[0] + M[5] * pc.c[1] + M[9] * pc.c[2] + M[13], M[2] * pc.c[0] + M[6] * pc.c[1] + M[10] * pc.c[2] + M[14]];
         const q = sc.C.to(c), r = pc.r * sc.fit.scale;
         // a bone outside the region the panel frames is context: lighter, with a lighter outline
-        const ghost = !!sc.focusSegs && !sc.focusSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.focusSegs, pc.seg));
+        const ghost = !!sc.quietBones || (!!sc.focusSegs && !sc.focusSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.focusSegs, pc.seg)));
         const pid = ghost ? (pc.part === "hand" ? (side === "R" ? 240 : 241) : pc.part === "disc" ? 242 : 128 + (ghostId++ % 110))
           : pc.part === "hand" ? (side === "R" ? 250 : 251) : pc.part === "disc" ? 252 : sc.idCycle ? 1 + (id++ % 126) : id++;
         gl.uniform3fv(U.uLit, ghost ? quiet(lit) : lit); gl.uniform3fv(U.uShade, ghost ? quiet(shade) : shade);
@@ -236,7 +239,8 @@ export function createRenderer() {
         gl.uniform1f(U.uStripes, (m.stripes ?? (m.role === "help" && L.help === "stripes")) ? 1 : 0);
         gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
         gl.uniform1f(U.uFibreAlpha, m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35);
-        gl.uniform1f(U.uId, sc.idCycle ? 128 + (mid++ % 118) : id++);      // well under the 250 kept for the hands and discs
+        // well under the 250 kept for the hands and discs; with every skeleton bone quiet (stage 4), the ids under 128 are free
+        gl.uniform1f(U.uId, sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++);
         gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
       }
       gl.colorMask(true, true, true, true);
@@ -257,7 +261,7 @@ export function createRenderer() {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.col); gl.uniform1i(edge.u.uCol, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.dep); gl.uniform1i(edge.u.uDep, 1);
       gl.uniform1f(edge.u.uR, 1.1 * k); gl.uniform1f(edge.u.uJump, 2.0 * 0.5 / DEPTH);
-      gl.uniform3fv(edge.u.uInk, rgb(ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs ? 1 : 0);
+      gl.uniform3fv(edge.u.uInk, rgb(ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs || sc.quietBones ? 1 : 0);
       gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0); gl.uniform1f(edge.u.uEdgesOnly, edgesOnly ? 1 : 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha;
