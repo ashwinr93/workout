@@ -1348,6 +1348,12 @@ Firefox's 95th percentile at 402×700 rose from 14 to 39 ms. Other sessions were
 
 **Not checked:** the motion in real time (stills only); Firefox's and WebKit's pictures (page errors and frame times only); a real phone or AirPlay; the dark ground; a woman.
 
+**A second look, by the session that checked it on staging (2026-11-30).** Checked: `746f16e` is in what staging serves (Deploy Pages run 46483357898 succeeded; a later push by the app's session, `0521610`, includes it and also deployed); `node design/anatomy/check.mjs` passes here; my own stills from staging in Chromium at 402×226 of all four bodies standing and at the set-up, and B in the rep (4.6 s); no page errors. Stills only.
+- **I read the two builds as the write-up does.** A is a lean young man in good shape, a clear step from round one, still slight through the shoulders. B, from behind, is someone who trains: a tapering back, round shoulders, calves and thighs with shape. From the front B's chest stands out as two rounded lumps, which is the one thing that looks wrong.
+- **Bent over in the row the two are hard to tell apart.** The build shows standing, and will show in exercises done upright.
+- **The opening's edge on these bodies:** the shards are gone, but the inside of the skin now shows as a wide brown band round the green, with a few angular pieces by the shoulder. It reads as a cut; it is busier than the opening was on the grey body, and the green is a smaller share of it.
+- **Both are narrower across the shoulders than an average man** (B 1.3 cm under, A 3.4 under). Wider would need MakeHuman's width shapes, not fetched.
+
 **Files:**
 - `tools/from-makehuman.py`: the shapes and their levels; the reduction on round one's muscle shape.
 - `body.mjs`: regenerated.
