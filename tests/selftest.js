@@ -33,18 +33,19 @@
 
   /* ---------- silent stand-ins */
   const textById = Object.fromEntries(allPhrases().map((t) => [clipId(t), t]));
-  const T = { said: [], overlaps: [], deviceSpeech: [], errors: [], playingUntil: 0 };
+  const T = { said: [], overlaps: [], cuts: [], deviceSpeech: [], errors: [], playingUntil: 0, playingText: "" };
   Voice.el.play = function () {
     if (this.src.startsWith("data:")) return Promise.resolve();
     const id = this.src.split("/").pop().replace(".m4a", ""), dur = Voice.manifest[id] || 1;
     if (Date.now() < T.playingUntil - 50) T.overlaps.push(`step ${Workout.cur + 1}: "${textById[id]}"`);
-    T.playingUntil = Date.now() + dur * 1000;
+    T.playingUntil = Date.now() + dur * 1000; T.playingText = textById[id];
     T.said.push({ step: Workout.cur, text: textById[id] || "?" + id });
     const el = this, src = this.src;
     setTimeout(() => { if (el.src === src && T.playingUntil) { T.playingUntil = 0; el.onended && el.onended(); } }, dur * 1000);
     return Promise.resolve();
   };
-  Voice.el.pause = () => { T.playingUntil = 0; };
+  // a clip stopped before its end was cut off mid-sentence
+  Voice.el.pause = () => { if (Date.now() < T.playingUntil - 50) T.cuts.push(`step ${Workout.cur + 1}: "${T.playingText}"`); T.playingUntil = 0; };
   speechSynthesis.speak = (u) => { T.deviceSpeech.push(u.text); setTimeout(() => u.onend && u.onend(), 1500); };
   Beep.play = () => {};
   window.addEventListener("error", (e) => T.errors.push(e.message));
@@ -102,14 +103,20 @@
   /* ---------- a whole session, pressing Done like a person would */
   async function runSession(day, opts) {
     const fails = [];
-    Object.assign(T, { said: [], overlaps: [], deviceSpeech: [], errors: [] });
+    Object.assign(T, { said: [], overlaps: [], cuts: [], deviceSpeech: [], errors: [] });
     FY.reset(); useSound("coach"); store.set("demos", {});
     UI.openDay(day); Workout.start(opts);
     const W = Workout, n = W.steps.length;
     let lastCur = -1, stepStart = 0;
     while ($("finished").hidden) {
       await step();
-      if (W.cur !== lastCur) { lastCur = W.cur; stepStart = Date.now(); }
+      if (W.cur !== lastCur) {
+        lastCur = W.cur; stepStart = Date.now();
+        // a hold gives its own time to get into position (to change sides: swap), never less
+        const st = W.step(), v = st.type === "work" && st.dose.time && variant(st.key, W.variantOf(st.key));
+        if (v) { const want = st.side === "Right side" ? v.swap : v.getIn;
+          if (!(W.timer.phase === "ready" && W.timer.left > want - 1)) fails.push(`step ${W.cur + 1} ${st.key}${st.side ? ` ${st.side}` : ""}: ${Math.round(W.timer.left)} s to get in position, not ${want}`); }
+      }
       const st = W.step();
       if ((Date.now() - stepStart) / 1000 > 400) { fails.push(`step ${W.cur + 1} stuck`); W.go(1); continue; }
       if (st.type === "work" && !st.dose.time && Voice.idle() && Date.now() - Voice.lastEnd > 1500) W.go(1);
@@ -122,6 +129,7 @@
     });
     if (!T.said.some((s) => s.text === SAY.done())) fails.push(`never said "${SAY.done()}"`);
     T.overlaps.forEach((o) => fails.push("overlap " + o));
+    T.cuts.forEach((o) => fails.push("cut off " + o));
     T.deviceSpeech.forEach((t) => fails.push(`no recording for "${t}"`));
     T.errors.forEach((e) => fails.push("JS error " + e));
     $("done-close").click();
@@ -179,7 +187,9 @@
     check(saidSince(n).includes(SAY.name("revlungetwist")), "coach didn't restart the exercise when switched back on");
 
     // 4. Tap Coach again: silence; once more: talks again immediately
-    $("voice-btn").click(); n = T.said.length; await settle(20);
+    $("voice-btn").click(); n = T.said.length;
+    check(!T.playingUntil, "the coach didn't stop at once when switched off");
+    await settle(20);
     check(Sound.mode === "off" && T.said.length === n, "coach still talking after switching it off");
     check(!on("voice-btn") && !on("sound-btn"), "a button still shows on in Off mode");
     $("voice-btn").click(); await settle(6);
@@ -233,7 +243,9 @@
     // 10. Switching to a different variant (pigeon → figure-4): screen and coach follow, choice is remembered
     await reset("coach"); store.set("demos", {});
     Workout.startPreview("pigeon"); await settle(2);
-    n = T.said.length; $("vid-next").click(); await settle(30);
+    n = T.said.length; $("vid-next").click();
+    check(!T.playingUntil, "the coach kept talking over a switch to a different variant");
+    await settle(30);
     const fig = variant("pigeon", 1), pig = variant("pigeon", 0);
     check($("panel").querySelector(".name").textContent === fig.name, "name didn't switch to the figure-4 variant");
     check([...$("cues").children].map((li) => li.textContent).join("|") === fig.cues.join("|"), "cues on screen didn't switch to the figure-4 variant");
@@ -342,6 +354,14 @@
         if (!LEVELS.includes(v.level)) fails.push(`${where}: level must be beginner or intermediate`);
         for (const j of [...(v.easyOn || []), ...(v.loads || [])]) if (!JOINTS[j]) fails.push(`${where}: unknown joint "${j}"`);
         if (!Array.isArray(v.easyOn) || !Array.isArray(v.loads)) fails.push(`${where}: easyOn and loads must be lists`);
+        // kit from the one list, so a day can add it up
+        if (!Array.isArray(v.kit) || [...v.kit, ...v.kitOptional].some((k) => !KIT[k])) fails.push(`${where}: kit must list things from KIT`);
+        else if (v.kit.some((k) => v.kitOptional.includes(k))) fails.push(`${where}: kit is both needed and optional`);
+        // a hold's time to get into position, and to change sides
+        const secs = (x) => Number.isInteger(x) && x >= 3 && x <= 60;
+        if (ex.time && !secs(v.getIn)) fails.push(`${where}: a hold needs getIn (seconds to get into position)`);
+        if (ex.time && ex.perSide && !secs(v.swap)) fails.push(`${where}: a hold done each side needs swap (seconds to change sides)`);
+        if (!ex.time && (v.getIn || v.swap)) fails.push(`${where}: getIn and swap are for holds only`);
         else if (v.easyOn.some((j) => v.loads.includes(j))) fails.push(`${where}: a joint is both easy on and loaded`);
       });
       for (const [dir, back] of [["easier", "harder"], ["harder", "easier"]]) for (const other of ex[dir] || []) {
@@ -357,7 +377,7 @@
   async function exercisesCheck() {
     const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
     for (const k of Object.keys(EX)) {
-      if (!EX[k].gear?.length || EX[k].gear.some((g) => !GEAR[g])) fails.push(`${k}: gear must list kinds from GEAR`);
+      if (!gearOf(k).length) fails.push(`${k}: its kit falls in no kind of GEAR`);
       if (!areasOf(k).length) fails.push(`${k}: main muscles fall in no body area`);
     }
     const F = UI.exFilter, keep = { ...F };
@@ -365,7 +385,7 @@
     check(!$("exercises").hidden && !$("tabbar").hidden, "Exercises tab didn't open with the tab bar");
     check(UI.exerciseMatches().length === Object.keys(EX).length, "with no filters, not every exercise is listed");
     Object.assign(F, { q: "", gear: "bodyweight", area: null });
-    check(UI.exerciseMatches().every((k) => EX[k].gear.includes("bodyweight")), "Bodyweight shows exercises that need kit");
+    check(UI.exerciseMatches().every((k) => gearOf(k).includes("bodyweight")), "Bodyweight shows exercises that need kit");
     Object.assign(F, { gear: "dumbbells" });
     const dbs = UI.exerciseMatches();
     check(dbs.includes("gobletsquat") && dbs.includes("bwsquat") && !dbs.includes("legpress"), "Dumbbells should show dumbbell and bodyweight exercises, not machines");
@@ -561,6 +581,65 @@
     return { name: "Plans tab", steps: PROGRAMS.length, lines: 0, fails: fails.filter(Boolean) };
   }
 
+  /* ---------- before you start (the kit), getting into a hold, and a sentence never cut off */
+  async function followAlongCheck() {
+    const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
+    const names = (text) => text.split(/, | and /).filter(Boolean), kitNamed = (name) => Object.keys(KIT).find((k) => KIT[k].name === name);
+    // the day's "You'll need" line: every exercise's kit (or kit that does its job), and nothing else;
+    // the cool-down's header adds what it needs on top
+    store.set("demos", {});
+    for (const p of PROGRAMS) for (const day of parsePlan(p.link).plan.days.filter((d) => d.kind !== "activity")) {
+      UI.openDay(day);
+      const at = `${p.id} ${day.name}`, line = $("day-kit").textContent, parts = Workout.parts(day);
+      const m = line.match(/^(?:You'll need (.+?)|No equipment needed)(?: · (.+) optional)?$/);
+      if (!m) { check(false, `${at}: the kit line reads "${line}"`); continue; }
+      const listed = names(m[1] || "").map(kitNamed), has = (k) => listed.includes(k) || (KIT[k].by || []).some((b) => listed.includes(b));
+      check(!listed.includes(undefined), `${at}: the kit line names something that isn't in KIT: "${line}"`);
+      for (const e of parts.main) for (const k of variant(e.key).kit) check(has(k), `${at}: the kit line leaves out ${KIT[k].name} (${e.key}): "${line}"`);
+      for (const k of listed) check(parts.main.some((e) => variant(e.key).kit.includes(k)), `${at}: the kit line lists ${KIT[k]?.name}, which no exercise needs`);
+      if (parts.cool.length) {
+        const sub = $("cd-toggle-sub")?.textContent || "";
+        for (const e of parts.cool) for (const k of variant(e.key).kit) check(has(k) || sub.includes(KIT[k].name) || (KIT[k].by || []).some((b) => sub.includes(KIT[b].name)),
+          `${at}: the cool-down's header doesn't say it needs ${KIT[k].name}: "${sub}"`);
+      }
+    }
+    // a hold: +15s gives more time to get in (the hold stays as long), I'm ready starts it at once
+    useSound("coach"); Object.assign(T, { said: [], overlaps: [], cuts: [] });
+    openDay(0); Workout.start({ warm: false, cool: true, label: "hold" });
+    const holdAt = Workout.steps.findIndex((st) => st.type === "work" && st.dose.time && st.side === "Left side");
+    Workout.cur = holdAt; Workout.render(); await settle(0.5);
+    const t = Workout.timer, total = t.total, before = t.left;
+    check(t.phase === "ready" && $("c-pause").textContent === "+15s" && $("c-done").textContent === "I'm ready", "getting into a hold doesn't offer +15s and I'm ready");
+    $("c-pause").click();
+    check(t.left > before + 14.5 && t.total === total, "+15s while getting into position didn't add 15 s, or changed the hold's length");
+    $("c-done").click();
+    check(t.phase === "work" && Math.abs(t.left - total) < 0.5 && $("c-pause").textContent === "Pause" && $("c-done").textContent === "Skip ›", "I'm ready didn't start the hold at once");
+    Workout.exit(); await settle(0.5);
+    // Done during "Remember," lets the Focus finish, and the next step's first line waits for it
+    Object.assign(T, { said: [], overlaps: [], cuts: [] });
+    openDay(0); Workout.start({ warm: false, cool: true, label: "cut" });
+    const first = Workout.step(), vi = Workout.variantOf(first.key);
+    check(await until(() => T.playingUntil && T.said.at(-1)?.text === SAY.remember(), 150), "never got to the Focus on the first set");
+    Workout.go(1);
+    await settle(15);
+    const said = T.said.map((x) => x.text), r = said.lastIndexOf(SAY.remember());
+    check(said[r + 1] === SAY.key(first.key, vi), `Done during "Remember," cut off the Focus (then said "${said[r + 1]}")`);
+    check(said.slice(r + 2).includes(SAY.rest(Workout.step().dur)), "the next step's first line wasn't said after the Focus");
+    // a hold reached while a sentence is still being said still fits its intro and "Go"
+    Voice.sayNow([SAY.remember(), SAY.key(first.key, vi)]); await settle(0.3);
+    const holdNow = Workout.steps.findIndex((st) => st.type === "work" && st.dose.time);
+    const n = T.said.length; Workout.cur = holdNow; Workout.render();
+    await until(() => Workout.timer.phase === "work", 120); await settle(3);
+    check(T.said.slice(n).some((x) => x.text === SAY.go()), "a hold reached mid-sentence lost its \"Go\"");
+    check(!T.cuts.length && !T.overlaps.length, `a sentence was cut off or talked over: ${[...T.cuts, ...T.overlaps].join("; ")}`);
+    // leaving the workout stops the coach at once
+    Voice.sayNow([SAY.key(first.key, vi)]); await settle(0.2);
+    Workout.exit();
+    check(!T.playingUntil, "leaving the workout didn't stop the coach at once");
+    await settle(0.5);
+    return { name: "Kit, holds and whole sentences", steps: 0, lines: 0, fails };
+  }
+
   /* ---------- plan links, the AI message, and a recording for everything a plan can ask for */
   function planCheck() {
     const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
@@ -660,6 +739,13 @@
     el = draw([{ day: "t", at: now - day, mins: 30, plan: id, i: 0 }]); top = el.querySelector(".day-card.today");
     check(/Up next/.test(top.textContent) && top.textContent.includes("Full Body B") && /Rest today/.test(top.textContent), "the day after a session doesn't say rest, then what's next");
     check(/1 of 3/.test(el.querySelector(".round")?.textContent || "") && /Yesterday/.test(el.querySelector(".round").textContent), "this round doesn't show yesterday's session");
+    // a finished day opens like the days to come, says it's done and when, and offers to start again
+    el.querySelector(".round .round-row")?.click();
+    check(!$("day").hidden && $("day-kicker").textContent === "Done · Yesterday" && $("day-title").textContent === start.days[0].name
+      && $("start-btn")?.textContent.startsWith("Start again"), "a finished day in This round doesn't open as done with Start again");
+    el = draw([{ day: "t", at: now - day, mins: 30, plan: id, i: 0 }]);
+    el.querySelector(".coming-row[data-u]")?.click();
+    check(!$("day").hidden && $("start-btn")?.textContent.startsWith("Start workout"), "a day still to come doesn't say Start workout");
     el = draw([{ day: "t", at: now - 10 * day, mins: 30, plan: id, i: 0 }]); top = el.querySelector(".day-card.today");
     check(/Welcome back/.test(top.textContent) && top.textContent.includes("Full Body B"), "coming back after a gap doesn't welcome you back to the next session");
     check(/Workouts done: 1/.test(el.textContent), "the workout count is missing");
@@ -696,6 +782,7 @@
     results.push(await safely("Plans tab", plansCheck));
     results.push(await safely("My week", async () => weekCheck()));
     results.push(await safely("Player extras and files", extrasCheck));
+    results.push(await safely("Kit, holds and whole sentences", followAlongCheck));
     results.push(await safely("Plan links & AI message", async () => planCheck()));
     const sessions = async (plan, which) => {
       for (const i of which) {
