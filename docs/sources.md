@@ -2051,3 +2051,163 @@ preliminary). **Flagged level:** ACE rates the bent-over row "Advanced". **Trim:
 0.5–35.5 s, the set-up as well as the reps (it was 10–24.5 s). Unanswered for want of a source: the best
 torso angle (sources give 45°, 60° and near horizontal, none from a study); what rounding costs in a row;
 shrugging; overhand vs underhand from a study. Couldn't read: NASM's row page (404); NSCA (refused).
+
+## `boxsquat`: Box Squat to Bench
+
+Read 2026-12-01 (session C, seventh batch).
+
+Sources:
+- **ACE**, "Bodyweight Squat" (#135, Beginner) and "Goblet Squat" (#362, Intermediate); **NASM**, "Goblet Squat" and its coaching guide (2026). Certifying bodies; no ACE or NASM page on the box squat itself was found.
+- **The Prehab Guys**, "Box Squat"; **Physitrack**, "How to perform the Box Squat"; **Hinge Health**, "How to do squats" (22 Jul 2025). Physio.
+- **WWL Teaching Hospitals NHS**, "Knee Exercises Level 1" and "Level 2" (v2, Dec 2023); **University Hospital Southampton NHS**, "Knee strengthening exercises" (Apr 2025); **HSS**, "Knee Strengthening Stretches and Exercises from an HSS PT" (28 Apr 2026). NHS and hospital.
+- **University of Sussex Sport**, "Level Three: Goblet Squat"; **Healthline**, "How to Do Box Squats With Proper Form" (T. Edwards, PT, 24 Jun 2022). University; consumer health written by a physio.
+- **Myer et al. 2014** [25506270] (full text), **Fry et al. 2003** [14636100], **Swinton et al. 2012** [22505136], **McBride et al. 2010** [21132859], **Janssen et al. 2002** [12201801], **Yoshioka et al. 2014** [24620992], **Hartmann et al. 2013** [23821469], and the 2024 review "Addressing Biomechanical Errors in the Back Squat for Older Adults" [39584877] (full text).
+
+| Line | Source |
+|---|---|
+| Set-up: close enough to sit without looking back | Prehab Guys ("where you would be able to sit down without looking back"); WWL L1 ("a suitable distance"). |
+| Set-up: a seat that leaves the thighs about level; higher is easier, lower harder | Healthline ("thighs to be close to parallel … Use a taller box to make the exercise easier"); UHS ("easier or harder by changing the height of the chair"); review 2024 (lower the box to progress). |
+| Set-up: feet about shoulder-width, toes slightly out | Prehab Guys ("about shoulder width apart"); ACE ("toes turned slightly outwards"); Myer ("no more than 10-degrees"). |
+| Set-up: arms by your sides, a dumbbell in each hand if used | The demo ("holding right at your side tight to your body"); ACE ("hands by your sides"). |
+| Movement: breathe in, push the hips back and bend the knees: it shifts load from the knees to the hips | ACE ("first shifting your hips backwards then downwards"; "inhaling on the way down"); Myer ("Breaking the hips at the initiation … migrates the load to the hip and posterior chain, which is a more safe strategy for the knees"); WWL L2 ("push pelvis back"). |
+| Movement: lean the chest forward a little, back straight: it balances you | Physitrack ("Counterbalance this by leaning your chest forwards, keeping your back straight"); Prehab Guys; the demo ("Back straight, not upright, forward lean required"). |
+| Movement: breathe out, push through the heels to stand, hips and shoulders together | ACE ("exhale … pushing your feet into the floor through your heels"; "The hips and torso need to rise together"); NASM; Sussex; Myer ("shoulders and hips should rise at the same pace"). ACE and WWL also keep the whole foot down. |
+| Feel: front of the thighs and buttocks | WWL L1 ("using your front thighs and buttock muscles"); Physitrack. |
+| Watch: knees caving in → in line with the toes | NASM ("Allowing knees to cave inward", "knees track over the toes"); WWL ("Knees and toes should be pointing in the same direction"); Healthline. |
+| Watch: chest dropping toward the knees → chest up, back straight | Prehab Guys ("Keep your chest up, don't slouch forward"); NASM ("Drooping the chest"). |
+
+**Focus changed.** Old: "Tap the bench, don't sit down; shins stay vertical". New: "Touch the bench
+lightly, then stand". "Shins stay vertical" is contradicted as a cue: HSS ("Allow knees to move
+naturally over toes … safe for most people"), Physitrack's own box squat ("ensuring your knees travel
+forwards over your toes"), Fry 2003 (holding the knees back moves force "to the hips and low-back
+region") and Myer 2014 (forward knee travel "should be unrestricted"); Swinton and Healthline only
+describe a vertical shin as how the box squat tends to look. "Don't sit down": the demo sits briefly
+("as you sit down and take some of the weight off"); WWL's Level 2 touches without sitting, its
+Level 1 sits "lightly", Healthline sits for a count; no source says a tap is safer than a light sit,
+so the Focus says "touch lightly", which both the demo and the sources fit. The demo still shows its
+own caption "Vertical shins"; the text no longer asks for it. The safety line is supported (Healthline:
+"if you're experiencing pain … select a higher box"; Janssen: a higher seat gave knee moments "up to
+60%" lower; Yoshioka: the effect is above ordinary chair height). The demo is held at the sides, not on
+the shoulders or the chest as the old text said. Tags, level and dose agree with the sources (ACE:
+Beginner; HSS 3 × 8–15); the 90 s rest has no source. Unanswered for want of a source: a seat height in
+centimetres; how far behind the heels; whether a tap or a light sit is kinder to the knees; where to look
+(ACE "slightly up", others neutral). Couldn't read: Human Kinetics' squat page (403); Swinton's full
+text (abstract only, no knee figure).
+
+## `tibraise`: Tibialis Raises, both demos
+
+Read 2026-12-01 (session C, seventh batch). Few high-tier sources describe this exercise; no ACE, NASM
+or NHS page was found.
+
+Sources:
+- **HSS**, "Knee Strengthening Stretches and Exercises from an HSS PT" ("Wall-Lean Toe Raises", 28 Apr 2026). Hospital.
+- **Hinge Health**, "How to Do Tibialis Raises" (26 Jul 2024, reviewed by a physio); **Physitrack**, "Toe raises with support" and "Standing active dorsi-flexion"; **Rehab Hero**, "Wall Lean Toe Raises". Physio.
+- **StrengthLog**, "How to Do Tibialis Raise" and "How to Train Your Tibialis Anterior" (2025); **Fitness Volt** (P. Dale); **Back Muscle Solutions**; **A1 Athlete**. Training sites, lower tier: used only where they agree with each other or with the demo.
+- **Mattock et al. 2021** [34233725]: weaker shin muscles in runners with shin splints, cross-sectional, so cause or effect is unknown. Not used as a reason.
+
+| Line | Source |
+|---|---|
+| Set-up: bottom against a wall, feet a step or so in front | The demos (bottom against the wall, a step out); Hinge ("back against a wall, with your feet about a foot out"); StrengthLog (20–30 cm); Back Muscle Solutions ("one step out"). |
+| Set-up: hinge forward a little, hands on the knees | Both demos ("you'll hinge at those hips, take your hands on your knees"); no written source does this: they keep the back on the wall. |
+| Set-up: legs straight or nearly straight | Physitrack and StrengthLog (straight); Back Muscle Solutions (a slight bend: locking "can be uncomfortable"); demo 1 straight, demo 2 slightly bent. |
+| Set-up: feet nearer the wall is easier: further out, they move through a bigger range | Hinge ("Start with your feet further away from the wall so your feet move through a bigger range of motion" to make it harder); StrengthLog, A1, Fitness Volt agree; demo 1 ("walk your feet slightly closer … this is actually easier"). |
+| Movement: heels on the floor, toes up toward the shins | HSS ("Lift your toes while keeping heels down"); Physitrack; StrengthLog; demo 2's caption ("Drive heels into ground and pull toes to nose"). |
+| Movement: only the ankles move | Fitness Volt ("Keeping your knees straight and stationary"); StrengthLog (back and buttocks stay on the wall). |
+| Movement: pause at the top, then back down | StrengthLog ("Squeeze at the top"); A1 (a pause at the top); Physitrack ("Hold this position, and then control the movement"). |
+| Feel: front of the shins and tops of the feet | Hinge ("the tops of your feet and front of your shins working"). |
+| Watch: swinging the toes up → under control, all the way | StrengthLog ("avoid using momentum to lift your toes; and make sure you're using a full range of motion"). |
+| Watch: heels lifting → keep them planted | StrengthLog ("without letting your heels leave the ground"); HSS. |
+
+**Line corrected:** the old text had the wall distance backwards ("farther from the wall makes it
+easier"); every source and demo 1 say further out is harder. The old set-up ("hips and back against a
+wall") and "quads tight" matched neither demo; no source supports tightening the quads. The Focus
+("Lift your toes high and lower them slowly") is supported: StrengthLog and Rehab Hero ("as high as
+possible"), HSS ("Lower slowly"). The safety line ("If your shins cramp …") is kept and **flagged**: no
+source mentions cramp; the nearest is soreness after the first sessions (Fitness Volt: "start light").
+**Flagged tag:** `easyOn: ["knees"]` has no source either way. Level (StrengthLog: "entry-level") and
+dose (HSS "2 to 3 sets of 12 to 20 reps") are supported; the 30 s rest has no source. Unanswered for want
+of a source: arms and head (the demos rest the hands on the knees); breathing; shoes or barefoot; why the
+demos hinge forward; the mechanical reason further out is harder beyond the range. Couldn't read:
+Fitwill (403); Sword Health (429).
+
+## `ytw`: Y-T-W Raises, and the Incline, with A demo
+
+Read 2026-12-01 (session C, seventh batch).
+
+Sources:
+- **ACE**, "Prone Scapular (Shoulder) Stabilization Series – I, Y, T, W, O Formation" (#249, floor version, Intermediate). Certifying body.
+- **WWL Teaching Hospitals NHS**, "Neck and Upper Back Exercises Level 3" (Jan 2024); **Mass General**, "Shoulder Rotator Cuff and Scapular Strengthening Program". NHS and hospital.
+- **Physitrack**, "Y lift – with dumbbells" and "Prone arm lift with elbows slightly bent (Lower Trapezius)"; **The Prehab Guys**, "Prone Ys". Physio.
+- **University of Sussex Sport**, "T, Y, W Shoulders"; **PureGym**, "Y Raises" (the only source with an incline bench and dumbbells); **Catalyst Athletics**, "YTW". University; gym and coaching sites, lower tier.
+- **Ekstrom et al. 2003** [12774999], **Garcia et al. 2023** [37159974]: the overhead raise (the Y) gives the most lower-trapezius activity. **Yu & Kang 2024** [39084328]: thumbs up (external rotation) raised lower and middle trapezius activity and widened the space under the acromion. **Borms et al. 2022** [35636062]: adding trunk extension raised upper-trapezius activity. **Reinold et al. 2004** [15296366]; **McCabe et al. 2007** [21522201]; **Andersen et al. 2012** [22076101] (abstracts).
+
+| Line | Source |
+|---|---|
+| Set-up: incline bench at about 30–45 degrees | PureGym ("Set up a bench at a 30–45-degree incline"); the demo. No source gives a reason for the angle. |
+| Set-up: chest-down, on the balls of the feet, arms hanging straight down | PureGym ("you are on the balls of your feet. Hold your arms straight down"); the demo. |
+| Set-up: head in line with the spine, chin slightly tucked | ACE ("Align your head with your thoracic (upper) spine"); Sussex; Prehab Guys ("maintaining a chin tuck"). |
+| Movement: Y, thumbs up: the Y works the lower trapezius most | WWL ("arms … over your head in a Y-position"); ACE ("palms facing inward"); Ekstrom 2003 ("maximum EMG activity in the lower trapezius"); Garcia 2023 ("the gold standard"). |
+| Movement: T, thumbs up: leaves the shoulder more room | Mass General ("thumb faces forward … to shoulder height"); ACE ("T formation"); Yu & Kang 2024 ("Shoulder external rotation also significantly increased acromiohumeral distance"). |
+| Movement: W, elbows bent, drawn back and down | ACE ("flexing (bending) your elbows and dropping them to a 45-degree angle to the sides"); WWL ("Do not lift your elbows above your body"); the demo. |
+| Movement: chest stays on the pad: lifting it brings in the upper trapezius | Borms 2022 ("adding trunk extension increased UT activity"). |
+| Movement: breathe out as you lift, no higher than level with the body, lower slowly | ACE ("Gently exhale and slowly lift"); Mass General ("Limit the height … horizontal to the floor"; "slowly lower"); Physitrack ("until your arms are parallel to the ground"); PureGym ("control this descent"). |
+| Rep: all the Ys, then the Ts, then the Ws | The demo (blocks of each letter); Catalyst ("3-5 reps at a time for each position"); ACE (each letter as its own step). |
+| Feel: the muscles around the shoulder blades | Prehab Guys ("the shoulder blade muscles working to pull your arms up"). |
+| Watch: shrugging → start each lift by drawing the shoulder blades back and down | Prehab Guys ("Avoid shrugging"); Physitrack ("a small motion that starts with the shoulder blades"); ACE ("depress and retract your scapulae"). |
+| Watch: arching the lower back → stop where the back starts to arch | Sussex ("take the range of movement to the point where your back starts to arch and no further"); ACE allows "some low back extension" on the floor. |
+| Incline, with A demo: kneel behind the bench, chest on the pad; Y, T, A, W in a row as one rep | The demo only (kneeling, a bench propped on a box, one of each letter per cycle). No source read describes the A or does the letters as a cycle; the line says only what the demo does. |
+
+The Focus ("Use 2–4 kg at most") is kept and **flagged**: no source gives a load in kilograms; they say
+"small plates" or "small weights" (Catalyst) or none (ACE), and PureGym's fix for swinging is to go
+lighter. Both demos lift small weight plates, not dumbbells. The safety line is partly supported:
+lighter weights (PureGym); the hospital sources answer pain by limiting the range ("through a pain-free
+range of motion", Mass General), so "or lift less high" would also be supported. **Flagged tags and
+dose:** `easyOn: ["shoulders"]` is qualified: the Y goes above shoulder height, which early rehab avoids
+(McCabe 2007); ACE rates its floor version Intermediate against "beginner"; Reinold 2004 found the
+supraspinatus and middle deltoid highly active, which the muscles leave out; 2 × 10 of each letter is
+at or above the top of Catalyst's "1-3 sets of 5-10 reps of each position". Unanswered for want of a
+source: a load in kilograms; why 30–45 degrees; the A; where the feet go beyond the balls of the feet.
+Couldn't read: Camargo & Neumann 2019 (reCAPTCHA); the Oxford PROVE page (refused); Carleton's YTW
+page (404); full texts of Borms 2022 and Schory 2016.
+
+## `nordic`: Nordic Hamstring Curl
+
+Read 2026-12-01 (session C, seventh batch).
+
+Sources:
+- **NSCA**, *Exercise Technique Manual for Resistance Training*, 4th ed., "Nordic hamstring curl" (Human Kinetics excerpt, full technique text). Certifying body.
+- **University of Calgary SIPRC** (SHRed Injuries), "Nordic hamstring curl" levels 1–3; **Aspetar Magazine** 105, "The Nordic Hamstring Exercise"; **Kirkendall & Sayers**, *Soccer Anatomy* (Human Kinetics excerpt). University and sports-medicine hospital.
+- **The Prehab Guys**, C. Lindell, "Hamstring Strains" (updated 29 Aug 2025). Physio. **BarBend** (E. Bugera, 2024), lower tier, for the padded anchor only.
+- **Krommes et al. 2017** [29202784] (full text, the Petersen protocol); **Šarabon et al. 2019** [31644582] (full text); **Alt et al. 2023** [35984720] and **2024** [33726613]; **Marušič & Šarabon 2020** [32782761]; **Ishøi et al. 2025** [40056728]; **Petersen et al. 2011** [21825112]; **van der Horst et al. 2015** [25794868]; **van Dyk et al. 2019** [30808663]; **Presland et al. 2018** [29572976]; **Lacome et al. 2020** [31034261]; **Behan et al. 2023** [36651719] (abstracts unless marked).
+
+| Line | Source |
+|---|---|
+| Set-up: kneel on a cushion: for your knees' comfort | Prehab Guys ("something under your knees for comfort"); NSCA ("on a pad"); Aspetar ("Kneel on a soft surface"); the demo (a folded towel). |
+| Set-up: a partner holds the lower legs down, leaning their weight on them | U Calgary ("holding just below the calf muscle, supporting with their own body weight"); NSCA; the demo. |
+| Set-up: without a partner, ankles under something heavy and padded | Prehab Guys ("a partner or weight holding your ankles down"); Aspetar ("use equipment to keep your feet fixed"); BarBend ("a stable padded anchor"). |
+| Set-up: a straight line from knees to head: bending at the hips takes work off the hamstrings | NSCA ("hips extended … a straight line between the ear, hip, and knee"); Prehab Guys ("from your knees to your forehead"); Šarabon 2019 ("Muscle activity decreased or remained similar in all modified variations"); Alt 2023 (hip flexion: hamstring activity −55 to −63%); Marušič 2020. |
+| Set-up: hands in front of the chest, ready to catch | *Soccer Anatomy* ("keep your hands ready to catch your body in a push-up position"); U Calgary ("Hands in front ready to catch their fall"); the demo. |
+| Movement: lean forward from the knees, resisting with the hamstrings | U Calgary ("slowly leans forward from the knees"); Aspetar ("resist the fall with your hamstrings"); NSCA. |
+| Movement: when you can't hold it, catch yourself on your hands | U Calgary ("When no longer able to maintain controlled lean … catching themselves with hands"); Prehab Guys; Aspetar; the demo. |
+| Movement: push off with the hands to come back up: keeps the way up light | Krommes 2017 ("forcefully pushing with their hands to minimize loading in the concentric phase"); NSCA ("performing a push-up motion"); Prehab Guys; the demo. |
+| Feel: the backs of the thighs working hard, the core holding you straight | Prehab Guys ("You will feel your hamstring muscles working very hard … your core muscles working to keep your trunk in a good position"); U Calgary. |
+| Watch: bending at the hips → stay tall from head to knees | U Calgary ("Bending at the hips" → "Stay tall from head to knees"); Prehab Guys. |
+
+The Focus ("Lower as slowly as you can") is supported: U Calgary ("Lean forward slowly until you cannot
+anymore"), Krommes ("brake the forward fall for as long as possible"). The safety line is kept and
+**flagged**: partly supported, U Calgary says strong tension "is normal. It should not be painful"; no
+source mentions cramp. Hip position: the Petersen protocol asks for "hips fixed in a slightly flexed
+position" (Krommes); NSCA, Calgary, Prehab Guys and *Soccer Anatomy* keep them straight, as the demo
+does, so the text follows them. **Flagged level:** "intermediate" is generous for this audience: Prehab
+Guys ("an advanced eccentric strengthening exercise and extremely challenging for the average person"),
+Alt 2023 ("too strenuous for most individuals"), Šarabon ("Only sufficiently strong athletes"); youth
+athlete programmes do start with it. **Flagged dose:** 2 × 5 is Petersen's week 1, but Aspetar, Calgary
+and *Soccer Anatomy* start at 3–5 reps; low volume works as well (Lacome, Presland) with less soreness
+(Behan 2023: "Compliance to large exercise volumes of the NHE is poor"); band-assisted Nordics gave
+"similar strength gains, but with lower hamstring muscle soreness" (Ishøi 2025). **Flagged tags:**
+`loads: ["knees"]` rests only on kneeling pressure (no source names a knee-joint load); no source says the
+calves help. The evidence for the exercise: programmes with it cut hamstring injuries "by up to 51%"
+(van Dyk 2019). Unanswered for want of a source: how to anchor under home furniture and check it won't
+slide; breathing; a lowering time in seconds; rest between sets; what to do about cramp. Couldn't read:
+Aspetar's protocol PDF (too large); full texts of Petersen 2011, van der Horst 2015, van Dyk 2019, Alt
+2023; no NHS or ACE page exists.
