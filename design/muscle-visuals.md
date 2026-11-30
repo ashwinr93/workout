@@ -1112,6 +1112,12 @@ The Mac was less busy than in round three (load average 5 to 12), so Firefox's p
 
 **Files:** `teach.mjs` (the three options in `TEACH`; `rep.top`, the rising camera `repAt`, the grip's height `liftOf`; `windowShown`), `check.mjs` (the measures for all three and the two checks above), `index.html` (the Stage 5 intro: three panels in step).
 
+**A second look, by the session that checked it on staging (2026-11-30).** Checked: staging is at `222d576` (Deploy Pages run 46399775387 succeeded); `node design/anatomy/check.mjs` passes here; my own stills from staging in Chromium at 402×226 (4.6, 5.2, 5.9 and 7.0 s) and 450×280 (5.9 s), the three panels side by side, no page errors. Stills only, and this round is the one where stills say least.
+- **The stills agree with the numbers.** Raised: the green band is about twice as tall at the bottom, the elbow sits below it at the top, and the supporting arm, the hand on the bench and the knee on the bench all show for the whole rep. Rising: the same picture as the raised view at the top, the old side view at the bottom.
+- **Between its two ends the rising view moves the whole scene:** the bench's top appears, the floor's edge climbs about a fifth of the panel's height, and the figure shifts. That happens twice per rep. Whether it reads as "looking over the shoulder" or as a restless picture is the owner's call in motion.
+- **From stills I would take the raised view too.** One snag in it: the lower end of the dumbbell's path lands on the bench's far leg and is hard to pick out there.
+- **Unchanged:** the mannequin's crease lines along the top of the back, in all three views.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
