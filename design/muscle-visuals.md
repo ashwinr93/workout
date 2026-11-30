@@ -31,6 +31,8 @@ So the stage 4 trial is the first picture that has the working muscles in their 
 
 **The row against those questions** (the whole-person rep on staging, round two's stills at 450×280; the assistant's reading): the supporting hand on the bench under the shoulder, the knee and shin on the bench, the flat bench, the level back and the dumbbell's path with both ends marked can all be read. Two cannot: which way the palm faces (the hand is a few pixels; only the dumbbell's direction hints at it), and where the foot on the floor goes sideways from the bench (the side view hides it, and the see-through leg crosses the bench). There is no set-up held still: the rep starts at once. One rep is one loop, uncounted.
 
+**The owner's pick for the squat's close-up (2026-11-30): "Tight, still".** One fixed frame close on the thighs for the whole close rep; the glutes and their label leave the frame as you stand. The following framing is not taken forward. The pick was made on the light-ground panel; the owner has not said light over dark in words, so treat light as the working ground, not as decided. The row has one framing (still). What this leaves for the close-up is small: the "Quads" leader should land on the near thigh.
+
 **Open with the owner:**
 - Stage 1's framing: A (working region) or B (prime movers). Not chosen.
 - Stage 3's look: the assistant suggested "Body with muscles"; the owner answered with the bar above instead, so treat that suggestion as withdrawn.
