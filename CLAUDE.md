@@ -37,6 +37,8 @@ Live: https://workout.ashwinraghavan.com/ (branch `main`). Staging: https://work
 
 ## Product rules (decided with the owner — keep them)
 The full detail and the reasons are in `docs/decisions.md`, one section per feature (named in brackets below). **Read that section before changing the feature**, and update it with the change.
+
+**Open proposal (owner's first follow-along, 2026-11-30):** `design/follow-along.md` proposes one step per exercise, an "Up next" window, exercise text that gives the reason with each instruction, and per-stretch time to get into position. Read it before changing the player, the coach or exercise text; the rules below stand until the owner decides.
 - **One sound at a time:** coach | video | off; coach by default each session; never mute a video on a guess (Sound).
 - **Ad-free demos only:** every new or swapped video passes `ad-scan.mjs`; no ad-blocker or tracking workarounds.
 - **One movement per exercise.** Two movements → two exercises, or one demo showing both. Several demos on one exercise are either/or alternates behind ‹ › (never auto-cycled). A demo showing a different variant gets its own `name`/`key`/`cues`/`stop` (Demo variants).
