@@ -125,6 +125,8 @@ export function fitInfluences(dx = DEPTH_SHIFT, sx = CHEST_DEPTH) {
 }
 const SEG_OF = (n) => (/^f\d\d/.test(n) ? "hand" : n.replace(/[LR]$/, "").replace("forearm2", "forearm"));
 const FITTED = fitInfluences();
+// each body vertex's part: the segment and side of its largest influence (a finger counts as its hand), e.g. "forearmL"
+export const BODY_PART = Array.from({ length: N }, (_, v) => { const n = B.influences[INF[4 * v]]; return SEG_OF(n) + (/[LR]$/.test(n) ? n.slice(-1) : ""); });
 export const INFLUENCES = FITTED.influences, FIT_REPORT = FITTED.report;
 
 // ---------------------------------------------------------------- posing

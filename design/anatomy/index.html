@@ -340,8 +340,8 @@ const OWNER_PICK = { gobletsquat: "fixed" };       // the squat's close rep: the
 const MAP_NAMES = typeof MUSCLES !== "undefined" ? MUSCLES : null;
 const THIRD_WHY = "The same Glide as below: a rep of the whole person, then the close rep. Close in, the camera turns to the view that separates the main muscles and fills the panel with them (cropping what else it must), names them with the muscle map's names, and greys the weight so the green is the brightest thing. The row has no following camera: the back barely moves in the frame, so it came out the same as the still one.";
 // stage 5: the row's teaching panel, one per camera option; its lines under the picture are the row's own cues (library.js)
-const TEACH_WHY = "One panel that loops three shots, all drawn from the one pose: the set-up held still with every contact marked (the supporting hand and knee on the bench, the foot on the floor), two reps of the whole person at the row's pace (the dumbbell's path with a tick at each end, the rep counted, and one rep's three parts in proportion to their time), then the close rep of stage 4's third round, and back out. The working arm is said at the top left throughout; the line under the picture is the row's own cue for that moment. The options differ only in the camera of the first two shots.";
-const ROW_CUES = typeof EX !== "undefined" && EX.sarow ? EX.sarow.cues : null;
+const TEACH_WHY = "One panel that loops three shots, all drawn from the one pose. First the set-up, held still, with the body drawn solid: the supporting hand and knee ringed on the bench and the foot's print on the floor, seen from the front and to the right so the supporting arm shows from shoulder to hand; a closer look at the working hand on the handle comes up in the corner. Then two reps of the whole person at the row's pace, square on, with the dumbbell's path (a tick at each end) and the rep counted on a strip in proportion to its up, hold and down. Then the close rep of stage 4's third round, and back out. The working arm is said at the top left; the line under the picture is the row's own cue for that moment. The options differ in where the working muscles show. (Second round; the first round's three cameras are in the write-up.)";
+const ROW_TEXT = typeof EX !== "undefined" && EX.sarow ? EX.sarow : null;      // the row's set-up, move and why lines
 let teaches = [], teachT = null;
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const plain = (n) => n.replace(/^(right|left) /, "").replace(/ of (right|left) /, " of ");
@@ -430,7 +430,7 @@ function paintTeach(t) {
     if (!p.visible) continue;
     const tt = teachT ?? t, m = teachAt(p.scene, tt);
     if (p.shown !== m.key) { const t0 = performance.now(); drawTeach(GL, p.canvas, p.scene, tt); realStats.ms.push(performance.now() - t0); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); p.shown = m.key; }
-    const say = captionOf(state.ex, m, ROW_CUES); if (say !== p.said) { p.cap.textContent = say; p.said = say; }
+    const say = captionOf(state.ex, m, ROW_TEXT); if (say !== p.said) { p.cap.textContent = say; p.said = say; }
   }
 }
 // ---- stage 3: the whole person, three looks with one camera

@@ -3,20 +3,27 @@
 // 2. The rep, whole person, at the text's pace: the dumbbell's path with both ends, one rep counted as one rep.
 // 3. The muscle close-up as stage 4's third round has it (the still framing, light ground, the muscle map's names).
 // Then back out to the set-up. The working arm is said on the picture throughout.
-import { prepareFigure, drawFigure } from "./figure.mjs";
+import { prepareFigure, drawFigure, paintMuscles, bodyBuffer } from "./figure.mjs";
 import { prepareMove, moveAt, between, drawLabels } from "./real.mjs";
 import { solve, at, repAt, camera } from "./engine.mjs";
 import { LANDMARK } from "./skeleton.mjs";
 import { BENCH } from "./exercises.mjs";
+import { BODY_PART } from "./skin.mjs";
 
-// The options differ only in the camera of shots 1 and 2 (yaw from behind, + to the right; pitch from above)
+// Second round: the body is drawn solid in the two shots whose subject is the body (the set-up and the rep), so a nearer
+// limb covers a farther one and the hands read as hands. The cameras are fixed for both options: the set-up from the
+// front and to the right, where the supporting arm shows from shoulder to hand beside the working arm (from the right
+// side the working arm hangs exactly over it); the rep square on, so the dumbbell's path is drawn at full size. The
+// options differ in where the working muscles show (yaw from behind, + to the right; pitch from above).
+export const SETUP_CAM = { yaw: -25, pitch: 15 }, REP_CAM = { yaw: 0, pitch: 12 };
+// the closer look at the working hand inside the set-up: from the side, level with the hand, so the handle lies across the
+// inset as it lies along the bench, and the fist shows its back and its fingers round the handle
+export const HAND_CAM = { yaw: 0, pitch: 0, zoom: 2.5 };
 export const TEACH = {
-  side: { label: "A · Today's view", note: "the set-up and the rep from behind and to the right, a little from above, as stage 3 chose",
-    setup: { yaw: 25, pitch: 15 }, rep: { yaw: 25, pitch: 15 } },
-  raised: { label: "B · From the side, raised", note: "both shots square to the bench and higher, so its top and the floor beside it show",
-    setup: { yaw: 12, pitch: 35 }, rep: { yaw: 12, pitch: 35 } },
-  mixed: { label: "C · Set-up from above, rep from the side", note: "the set-up from higher still, then the camera comes down level with the bench for the rep, so the dumbbell's path is drawn square on",
-    setup: { yaw: 10, pitch: 50 }, rep: { yaw: 0, pitch: 12 } },
+  solid: { label: "A · Solid body, the muscles close in", note: "the set-up and the rep show the body alone, solid; the working muscles come in only with the close rep",
+    setup: SETUP_CAM, rep: REP_CAM, repBody: "solid", inset: HAND_CAM },
+  cut: { label: "B · Solid body, the muscles in the rep", note: "the set-up shows the body alone, solid; in the rep the skin of the trunk opens where the working muscles lie just under it (no colour on the skin itself), so the real muscles show in place while the limbs stay solid",
+    setup: SETUP_CAM, rep: REP_CAM, repBody: "cut", inset: HAND_CAM },
 };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
@@ -40,7 +47,7 @@ export function contactsOf(ex, F) {
 
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
 // each of the two cameras, each fitted to the whole rep as stage 3 fits its figure
-export function prepareTeach(ex, { W, H, k = 2, option = "side", names = null }) {
+export function prepareTeach(ex, { W, H, k = 2, option = "solid", names = null }) {
   const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names }), O = TEACH[option];
   const framing = (spec) => {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
@@ -50,8 +57,50 @@ export function prepareTeach(ex, { W, H, k = 2, option = "side", names = null })
     const f = { cam, fit, anchor }, q = camera(cam, fit.scale, fit.ox, fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; return f;
   };
   const setup = framing(O.setup), rep = framing(O.rep);
-  return { ...sc, teach: option, setupF: setup, repF: rep, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
+  return { ...sc, teach: option, O, setupF: setup, repF: rep, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
 }
+// ---------------------------------------------------------------- what shows: the solid body and the kit, per 2 px cell
+// Which body part (BODY_PART, e.g. "forearmL"), the weight ("weight") or the bench ("bench") is nearest the camera at each
+// 2 px cell of the panel, with camera C at moment u; or, with `only`, the cells the parts in `only` would cover with
+// nothing else drawn. The set-up check asks how much of the supporting arm and of each contact shows.
+export function partCover(sc, C, u, W, H, only = null) {
+  const CELL = 2, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL), fr = sc.frame(u);
+  const front = new Float32Array(gw * gh).fill(-Infinity), owner = new Array(gw * gh).fill(null);
+  const tri = (A, B, Cc, who) => {
+    const d = (B[1] - Cc[1]) * (A[0] - Cc[0]) + (Cc[0] - B[0]) * (A[1] - Cc[1]); if (!d) return;
+    const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], Cc[0]))), x1 = Math.min(gw - 1, Math.ceil(Math.max(A[0], B[0], Cc[0])));
+    const y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], Cc[1]))), y1 = Math.min(gh - 1, Math.ceil(Math.max(A[1], B[1], Cc[1])));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5, l1 = ((B[1] - Cc[1]) * (px - Cc[0]) + (Cc[0] - B[0]) * (py - Cc[1])) / d, l2 = ((Cc[1] - A[1]) * (px - Cc[0]) + (A[0] - Cc[0]) * (py - Cc[1])) / d, l3 = 1 - l1 - l2;
+      if (l1 < 0 || l2 < 0 || l3 < 0) continue;
+      const z = l1 * A[2] + l2 * B[2] + l3 * Cc[2], k = y * gw + x; if (z > front[k]) { front[k] = z; owner[k] = who; }
+    }
+  };
+  const proj = (x, y, z) => { const q = C.to([x, y, z]); return [q[0] / CELL, q[1] / CELL, q[2]]; };
+  const vb = fr.body.vb, n = vb.length / 10, Q = new Array(n);
+  for (let v = 0; v < n; v++) Q[v] = proj(vb[10 * v], vb[10 * v + 1], vb[10 * v + 2]);
+  const I = fr.body.ib;
+  for (let t = 0; t < I.length; t += 3) { const who = BODY_PART[I[t]]; if (!only || only.has(who)) tri(Q[I[t]], Q[I[t + 1]], Q[I[t + 2]], who); }
+  const mm = fr.muscles;
+  for (const m of mm.list) if (m.role === "prop") {
+    const who = m.backdrop ? "bench" : "weight"; if (only && !only.has(who)) continue;
+    for (let t = m.first / 4, e = t + m.count; t < e; t += 3) { const a = mm.ib[t], b = mm.ib[t + 1], c = mm.ib[t + 2]; tri(proj(mm.vb[10 * a], mm.vb[10 * a + 1], mm.vb[10 * a + 2]), proj(mm.vb[10 * b], mm.vb[10 * b + 1], mm.vb[10 * b + 2]), proj(mm.vb[10 * c], mm.vb[10 * c + 1], mm.vb[10 * c + 2]), who); }
+  }
+  return { CELL, gw, gh, owner };
+}
+// the share of what `parts` would cover alone that they still show with everything drawn (0 to 1), and the cells alone
+export function shownShare(sc, C, u, W, H, parts) {
+  const set = new Set(parts), alone = partCover(sc, C, u, W, H, set), all = partCover(sc, C, u, W, H);
+  let a = 0, s = 0; for (let k = 0; k < alone.owner.length; k++) if (alone.owner[k]) { a++; if (set.has(all.owner[k])) s++; }
+  return { share: a ? s / a : 0, cells: a, shown: s, all };
+}
+// what covers a part where it does not show: { "humerusR": cells, "weight": cells, ... }
+export function coveredBy(sc, C, u, W, H, parts) {
+  const set = new Set(parts), alone = partCover(sc, C, u, W, H, set), all = partCover(sc, C, u, W, H), by = {};
+  for (let k = 0; k < alone.owner.length; k++) if (alone.owner[k] && !set.has(all.owner[k])) by[all.owner[k]] = (by[all.owner[k]] || 0) + 1;
+  return by;
+}
+
 // two framings at g (0 a, 1 b), with the point they hold
 const STEPS = 36;
 function mix(a, b, g) { const m = between(a, b, g); return { ...m, anchor: a.anchor, screen: [0, 1].map((i) => a.screen[i] + (b.screen[i] - a.screen[i]) * g) }; }
@@ -73,19 +122,31 @@ export function teachAt(sc, t) {
   // the rep is drawn at the same 36 positions from bottom to top as every other panel on the page, so each is posed once
   u = Math.round(u * STEPS) / STEPS;
   const atScene = moveAt({ ...sc, whole }, w, u);
-  // the rep's path shows through the rep only: not in the set-up, where the weight just hangs
+  // the rep's path shows through the rep only: not in the set-up, where the weight just hangs; it is not labelled (the
+  // dumbbell travels along it, which says what it is)
   atScene.pathAlpha = shot === "rep" ? Math.min(1, (x - s2) / 0.4) : shot === "in" ? Math.max(0, 1 - 2 * w) : 0;
-  const key = `${shot}|${Math.round(u * 1000)}|${phase}|${(g + w).toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}`;
-  return { shot, u, phase, rep, part, into, w, g, marks, at: atScene, key, x };
+  atScene.pathLabel = false;
+  const inset = shot === "setup" ? ease((x - INSET.from) / INSET.fade) : shot === "turn" ? 1 - ease((x - s1) / 0.3) : 0;
+  const key = `${inset.toFixed(2)}|${shot}|${Math.round(u * 1000)}|${phase}|${(g + w).toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}`;
+  return { shot, u, phase, rep, part, into, w, g, marks, inset, at: atScene, key, x };
 }
 
-// What the line under the picture says: the row's own cues (library.js, passed in), in the order the loop shows them:
-// the set-up line through the set-up, then each cue as the rep reaches it; the close-up keeps stage 4's muscle line
-export function captionOf(ex, m, cues) {
-  if (!cues) return "";
-  if (m.shot === "setup" || m.shot === "turn" || m.shot === "out") return cues[0];
-  if (m.shot === "rep") return m.part === "lift" ? cues[1] : m.part === "top" ? cues[2] : cues[3];
-  return ex.say[m.phase];
+// What the line under the picture says: the exercise's own text from library.js, passed in, in whichever shape it has
+// (the follow-along's set-up and move lists, or the older cues: the first cue for the set-up, the rest as the move). In
+// the order the loop shows it: the first set-up line through the set-up and back out; the turn to the rep, where the
+// move starts ("Start with the dumbbell hanging…"); in the rep, the pull on the way up (the first rep) and how far
+// (the second), the lowering on the way down; the close rep the same, the pull and the lowering. A line with a reason
+// ([text, reason]) shows its text only.
+export function captionOf(ex, m, text) {
+  if (!text) return "";
+  const line = (x) => (Array.isArray(x) ? x[0] : x) || "";
+  const setup = text.setup || (text.cues || []).slice(0, 1), move = text.move || (text.cues || []).slice(1);
+  if (!setup.length && !move.length) return "";
+  const up = (n) => line(move[Math.min(move.length - 2, n)] ?? move[0]), down = line(move[move.length - 1]);
+  if (m.shot === "setup" || m.shot === "out") return line(setup[0]);
+  if (m.shot === "turn") return line(move[0]);
+  if (m.shot === "rep") return m.part === "lift" || m.part === "top" ? up(m.rep) : down;
+  return m.phase === "lift" ? up(1) : down;
 }
 
 const INK = "#3b342a", BG = "#f6f1e7", FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
@@ -97,8 +158,43 @@ function pill(ctx, text, x, y, { size = 11, weight = 600, alpha = 1, fill = BG, 
   ctx.fillStyle = ink; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(text, x + 6, y + h / 2 + 0.5);
   return [x, y, x + w, y + h];
 }
-// The contact marks: a ring flat on the bench round the hand and the knee, the foot's print on the floor, each named
-// beside it on the first side that is clear; in the dumbbell path's ink
+// How the body is drawn at this moment: [from, to, f], the picture `from` cross-faded to `to` by f (0 to 1).
+// "solid": the body alone, opaque; "cut": opaque, with the working muscles showing through the skin over them; "ghost":
+// the close-up's faint body over the muscles and their bones
+export function bodyAt(sc, m) {
+  const rb = sc.O.repBody, f = (v) => Math.max(0, Math.min(1, v));
+  if (m.shot === "setup") return ["solid", "solid", 0];
+  if (m.shot === "turn") return ["solid", rb, rb === "solid" ? 0 : m.g];
+  if (m.shot === "rep") return [rb, rb, 0];
+  if (m.shot === "in") return [rb, "ghost", ease(f(m.w / 0.6))];
+  if (m.shot === "close") return ["ghost", "ghost", 0];
+  return ["ghost", "solid", 1 - ease(f(m.w / 0.6))];
+}
+// the body's colour where it is solid: a warm mid grey on the paper ground, lighter than the bench, darker than the floor
+export const SKIN = "#a69d8f";
+const TRUNK = new Set(["thorax", "lumbar", "pelvis", "neck", "scapulaL", "scapulaR", "clavicleL", "clavicleR"]);
+function cutFrame(sc) {
+  if (sc.cutFrame) return sc.cutFrame;
+  const memo = new Map();
+  return (sc.cutFrame = (u) => {
+    const key = Math.round(u * 1000); let f = memo.get(key); if (f) return f;
+    const f0 = sc.frame(u), vb = f0.body.vb, n = vb.length / 10, P = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
+    const meshes = f0.muscles.posed.filter((p) => p.entry.role !== "bone").map((p) => ({ pos: p.P, role: p.entry.role === "help" ? "help" : "main" }));
+    // windows on the trunk only: the lat's paint reaches the arm's skin by the armpit, and an arm with holes stops reading as an arm
+    const paint = paintMuscles(P, meshes);
+    for (let v = 0; v < n; v++) if (!TRUNK.has(BODY_PART[v])) paint[2 * v] = 0;
+    f = { ...f0, body: bodyBuffer(P, paint) }; memo.set(key, f); return f;
+  });
+}
+function bodyScene(sc, at, mode) {
+  if (mode === "ghost") return at;
+  return { ...at, body: mode, skin: SKIN, ...(mode === "cut" ? { frame: cutFrame(sc) } : {}) };
+}
+
+// The contact marks: a ring flat on the bench round the hand and the knee, the foot's print on the floor, in the dumbbell
+// path's ink. Not named on the picture: the body now shows a hand and a knee as a hand and a knee, and the line under the
+// picture says "One hand and one knee on the bench"
 export function contactMarks(at, contacts) {
   const to = (p) => at.C.to(p), out = [];
   for (const c of contacts) {
@@ -111,66 +207,81 @@ export function contactMarks(at, contacts) {
   return out;
 }
 const LABEL_SIZE = 11;
-export function placeMarkLabels(marks, W, H, taken = [], centre = [W / 2, H / 2]) {
-  const h = LABEL_SIZE + 9, wOf = (t) => Math.ceil(t.length * LABEL_SIZE * 0.58) + 12, boxes = [...taken], out = [];
-  const hit = (b) => b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4 || boxes.some((o) => b[0] < o[2] + 3 && b[2] > o[0] - 3 && b[1] < o[3] + 3 && b[3] > o[1] - 3);
-  for (const m of marks) {
-    const w = wOf(m.what), [x0, y0, x1, y1] = m.box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    const spots = [[cx - w / 2, y1 + 4], [cx - w / 2, y0 - 4 - h], [x1 + 6, cy - h / 2], [x0 - 6 - w, cy - h / 2], [x1 + 6, y1 + 2], [x0 - 6 - w, y1 + 2], [x1 + 6, y0 - h - 2], [x0 - 6 - w, y0 - h - 2]];
-    // the clear spot furthest out from the middle of the figure, so the words sit off the body
-    const away = (b) => Math.hypot((b[0] + b[2]) / 2 - centre[0], (b[1] + b[3]) / 2 - centre[1]);
-    const s = spots.map(([x, y]) => [x, y, x + w, y + h]).filter((b) => !hit(b)).sort((p, q) => away(q) - away(p))[0] || [cx - w / 2, y1 + 4, cx - w / 2 + w, y1 + 4 + h];
-    boxes.push(s); out.push({ ...m, label: s });
-  }
-  return out;
-}
-// the working arm, said at the top left; and through the rep, which rep it is and where in it the weight is
-export function workingText(sc) { return `${sc.sideName} arm working · all reps, then switch`; }
-// (top left; while the camera is in on the muscles, whose names sit at the panel's sides, it moves to the bottom left)
+// the working arm, said at the top left; through the rep, beside it, which rep it is and how far through it the weight is
+export function workingText(sc) { return `${sc.sideName} arm working`; }
+// (while the camera is in on the muscles, whose names sit at the panel's sides, it moves to the bottom left)
 export function chipBoxes(sc, m) {
   const w = Math.ceil(workingText(sc).length * LABEL_SIZE * 0.58) + 12, h = LABEL_SIZE + 9, y = m.w > 0.5 ? sc.H - 6 - h : 8;
   const out = { side: [8, y, 8 + w, y + h], sideAlpha: m.w > 0 ? Math.abs(2 * m.w - 1) : 1 };
-  if (m.shot === "rep") out.rep = [8, out.side[3] + 4, 8 + 150, out.side[3] + 4 + 30];
+  if (m.shot === "rep") out.rep = [8, out.side[3] + 4, 8 + REP_W, out.side[3] + 4 + h];
   return out;
 }
+const REP_W = 112;
 
-// the middle of the figure on screen: halfway between the hips and the shoulders, at the start of the lift
-const figureCentre = (at) => { const F = solve(at.ex.pose(0)), p = [0, 1, 2].map((i) => (F.P.femurR[i] + F.P.femurL[i] + F.P.humerusR[i] + F.P.humerusL[i]) / 4), q = at.C.to(p); return [q[0], q[1]]; };
+// A closer look at the working hand, inside the set-up: a round inset, with a line to the hand, from a camera of its own
+// (sc.O.inset: { yaw, pitch, zoom }, zoom times the whole person's scale), centred on the grip. Nothing on it says which
+// way the palm faces: the text does not say, so the picture only shows what the pose does
+export const INSET = { D: 92, from: 0.9, fade: 0.3 };
+export function insetBox(sc) { const D = INSET.D; return [sc.W - 8 - D, sc.H - 8 - D, sc.W - 8, sc.H - 8]; }
+function insetScene(sc, at, spec) {
+  const D = INSET.D, cam = { yaw: spec.yaw, pitch: spec.pitch }, side = sc.ex.figure.sides[0], g = at0(sc.ex, side);
+  const scale = sc.setupF.fit.scale * spec.zoom, q = camera(cam, scale).to(g), fit = { scale, ox: D / 2 - q[0], oy: D / 2 - q[1] };
+  const C = camera(cam, fit.scale, fit.ox, fit.oy), V = C.V;
+  return { ...bodyScene(sc, at, "solid"), W: D, H: D, cam, fit, C, view3: new Float32Array([V[0][0], V[1][0], V[2][0], V[0][1], V[1][1], V[2][1], V[0][2], V[1][2], V[2][2]]), pathAlpha: 0 };
+}
+const grips = new Map();
+function at0(ex, side) { let g = grips.get(ex.id); if (!g) grips.set(ex.id, g = at(solve(ex.pose(0)), LANDMARK.grip, side)); return g; }
+function drawInset(R, out, sc, at, alpha) {
+  const spec = sc.O.inset, D = INSET.D, k = sc.k, cv = sc.insetCv || (sc.insetCv = document.createElement("canvas"));
+  if (cv.width !== D * k) { cv.width = D * k; cv.height = D * k; }
+  drawFigure(R, cv, insetScene(sc, at, spec), 0, "lift");
+  const [x0, y0] = insetBox(sc), ctx = out.getContext("2d"), g = at.C.to(at0(sc.ex, sc.ex.figure.sides[0]));
+  ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = alpha;
+  // the line from the hand to the inset's rim
+  const cx = x0 + D / 2, cy = y0 + D / 2, d = Math.hypot(g[0] - cx, g[1] - cy), ex = cx + (g[0] - cx) * (D / 2) / d, ey = cy + (g[1] - cy) * (D / 2) / d;
+  ctx.strokeStyle = BG; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(g[0], g[1]); ctx.lineTo(ex, ey); ctx.stroke();
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(g[0], g[1], 7, 0, 2 * Math.PI); ctx.strokeStyle = BG; ctx.lineWidth = 3; ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = 1.1; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, D / 2, 0, 2 * Math.PI); ctx.save(); ctx.clip(); ctx.drawImage(cv, x0, y0, D, D); ctx.restore();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = INK; ctx.stroke();
+  ctx.restore();
+}
+
 export function drawTeach(R, out, sc, t) {
-  const m = teachAt(sc, t), at = m.at;
-  drawFigure(R, out, at, m.u, m.phase);
+  const m = teachAt(sc, t), at = m.at, [from, to, f] = bodyAt(sc, m);
+  drawFigure(R, out, bodyScene(sc, at, f >= 1 ? to : from), m.u, m.phase);
+  if (f > 0 && f < 1) {
+    const tmp = sc.tmp || (sc.tmp = document.createElement("canvas")); if (tmp.width !== out.width || tmp.height !== out.height) { tmp.width = out.width; tmp.height = out.height; }
+    drawFigure(R, tmp, bodyScene(sc, at, to), m.u, m.phase);
+    const c = out.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = f; c.drawImage(tmp, 0, 0); c.restore();
+  }
   if (m.w > 0) drawLabels(out, at, m.u);
   const ctx = out.getContext("2d"), k = sc.k;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
   const chips = chipBoxes(sc, m);
-  if (m.marks > 0) {
-    const marks = placeMarkLabels(contactMarks(at, sc.contacts0), sc.W, sc.H, [chips.side], figureCentre(at));
-    for (const mk of marks) {
-      ctx.beginPath(); mk.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-      ctx.globalAlpha = 0.9 * m.marks; ctx.strokeStyle = BG; ctx.lineWidth = 3.6; ctx.stroke();
-      ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
-      pill(ctx, mk.what, mk.label[0], mk.label[1], { alpha: m.marks });
-    }
+  if (m.marks > 0) for (const mk of contactMarks(at, sc.contacts0)) {
+    ctx.beginPath(); mk.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.globalAlpha = 0.9 * m.marks; ctx.strokeStyle = BG; ctx.lineWidth = 3.6; ctx.stroke();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
   }
   pill(ctx, workingText(sc), chips.side[0], chips.side[1], { alpha: chips.sideAlpha });
   if (m.shot === "rep") drawRepChip(ctx, sc, m, chips.rep);
   ctx.restore();
+  if (m.inset > 0 && sc.O.inset) drawInset(R, out, sc, at, m.inset);
 }
-// "Rep 1", and one rep's three parts as a strip in proportion to their time (up, hold at the top, down slowly), the part
-// the weight is in filled
+// "Rep 1", and one rep as a strip in two parts in proportion to their time (up, and down slowly: the text has no pause
+// at the top, so the turn there counts with the way up), filling as the weight goes; the line under the picture names
+// each part as it comes
 function drawRepChip(ctx, sc, m, box) {
-  const [x0, y0] = box, { lift, top, lower, bottom } = sc.ex.tempo, T = lift + top + lower + bottom;
-  ctx.globalAlpha = 1; ctx.font = `700 12px ${FONT}`; ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "top";
-  ctx.fillText(`Rep ${m.rep}`, x0 + 1, y0);
-  const sx = x0 + 44, wAll = 104, yb = y0 + 3, hb = 7;
-  const parts = [["up", lift], ["hold", top], ["down", lower + bottom]];
+  const [x0, y0, , y1] = box, { lift, top, lower, bottom } = sc.ex.tempo, T = lift + top + lower + bottom;
+  ctx.globalAlpha = 1; ctx.font = `700 12px ${FONT}`; ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(`Rep ${m.rep}`, x0 + 1, (y0 + y1) / 2 + 0.5);
+  const sx = x0 + 44, wAll = REP_W - 46, hb = 7, yb = (y0 + y1) / 2 - hb / 2;
   let x = sx;
-  ctx.font = `600 9.5px ${FONT}`; ctx.textAlign = "center";
-  for (const [name, d] of parts) {
+  for (const d of [lift + top, lower + bottom]) {
     const w = (d / T) * wAll, from = (x - sx) / wAll * T, fill = Math.max(0, Math.min(1, (m.into * T - from) / d));
     ctx.globalAlpha = 0.9; ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, yb, w - 1, hb);
     ctx.fillStyle = INK; ctx.globalAlpha = 0.85; ctx.fillRect(x + 0.5, yb, (w - 1) * fill, hb);
-    ctx.globalAlpha = 1; ctx.fillText(name, x + w / 2, yb + hb + 2);
     x += w;
   }
 }

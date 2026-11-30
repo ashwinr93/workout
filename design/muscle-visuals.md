@@ -23,6 +23,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 4, second round** (drawn as muscle, camera moves in) | Shaded surfaces with fibre lines and tinted tendons; the lat reads as a sheet; one camera shows the whole rep, then the working muscles and their bones (three versions, and the light ground); glute fold fixed; 267 KB gzipped | Fibre lines mostly fade at 402×226; the lat's tendon is hidden at the end of the pull; the row's arm muscles show only while the arm hangs; the squat's close framing gains only 2.5×; the orange weight competes close in |
 | **Stage 4, third round** (the close rep framed on the main muscles) | Close in, the main muscles fill the panel (58–71% covered with the still framing, against round two's 6–9%); the squat turned so the quadriceps and hamstrings separate; the main muscles named with the map's names; the weight greyed | The squat's glutes are seen from the side, a narrow band; upright thighs can't fill a wide panel; page ready about 4 s |
 | **Stage 5** (the row in three shots: set-up, rep, close-up) | One loop from one pose: every contact marked and named, the rep counted with its up / hold / down, the path with both ends, the working arm said; the row's text checked against the pose (12 facts); three camera options | No option shows the palm (only the handle's direction); the floor foot's place and the palm are unstated in the text; a lot of small text at 402 px |
+| **Stage 5, second round** (a solid body in the set-up and the rep) | The body drawn solid, so limbs cover each other and hands are hands; the set-up camera moved so the supporting arm shows (67%, checked by depth, both sizes); a closer look at the working hand shows the grip (a fist round a handle along the bench); fewer words on the picture; the row's new text checked (14 facts from the pose, the slow lowering timed in the loop; no pause at the top, as the text now says); two options: A muscles close in, B muscles through windows in the trunk's skin in the rep | The mannequin's flaws show more when solid (creased, humped shoulders); the palm itself never shows; the set-up's bench top is a narrow band; B's windows are rough at 402 px and the arm hides them at the top |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -880,6 +881,113 @@ The p95 is the first loop, posing each position once. The squat's third-round pa
 - **A lot of small text** (the build session's own point): the working-arm line, the rep strip, three contact names, the path's label and the cue. Each reads in a still.
 - **So the next round is about how the body is drawn in the set-up and the rep:** solid enough that limbs cover each other and the hand shows, with the working muscles kept for the close-up or shown lightly. That runs into the owner's bar on the body itself (a mannequin, neither a man nor a woman), which the male and female MakeHuman targets would address and which needs its own yes.
 - **On the camera, from stills:** C, as the build session picked: the set-up from above is the only one where all three contacts lie on visible surfaces, and its rep draws the path square on. Whether its one-second turn between the two reads as one scene is for the motion.
+
+### Stage 5, second round: a solid body in the set-up and the rep (2026-11-30)
+
+The owner said "Yes, solid body" to the second look's proposal. This round changes how the body is drawn in the set-up and the rep. The loop's three shots, the checks on the text's facts and the close-up are the same as before (the close-up keeps its faint body). The body is still the stage 3 mannequin; nothing was downloaded. On the page, the round-one options (A, B, C cameras) are replaced by this round's two; the round-one record above stays as it was.
+
+**What changed in both options:**
+- **The body is solid in the set-up and the rep.** It is drawn as a surface in a warm mid grey (`#a69d8f`: darker than the floor, lighter than the bench), shaded and outlined. A nearer limb now covers a farther one, and the hands are hands: the hand on the bench shows its fingers, and the hand on the dumbbell closes round the handle. It cross-fades to the faint body as the camera glides in, and back as it glides out.
+- **The set-up's camera moved so the supporting arm shows.** It is now yaw −25°, pitch 15°: from in front of the body and to the right, a little above. The rep keeps C's square-on camera (0°, 12°), with a 1 s turn between them as before. The camera scan below has the reasons.
+- **A closer look at the working hand.** From 0.9 s into the set-up, a 92 px circle in the bottom-right corner shows the hand on the handle at 2.5 times the whole person's scale, side-on and level, with a ring round the hand and a line to the circle. It fades out with the turn.
+- **Fewer words on the picture.** See "Words" below.
+- **No pause at the top.** The follow-along rewrite of the row's text (`library.js`, commit fa56f91) dropped "Pause for 1 second at the top": no source supported it. The row's tempo (`exercises.mjs`) now turns at the top in 0.2 s instead of holding 1 s. It still lifts in 1.3 s and lowers in 2.0 s, with 0.3 s at the bottom. A rep is 3.8 s (was 4.6) and the loop 19.0 s (was 20.6). The rep strip has two parts, up and down, and nothing asserts a pause. Stage 4's row panels share the tempo, so their reps are 0.8 s shorter too.
+- **The line under the picture comes from the new text,** in whichever shape the exercise has (the `setup` and `move` lists, or the older `cues`: the first for the set-up, the rest as the move). The set-up shows the first set-up line. The turn shows the move's first line ("Start with the dumbbell hanging below your shoulder, arm long"). The first rep's way up shows "Breathe out and pull your elbow up, arm close to your side", and the second rep's "Lift until going higher would twist your body". Every lowering shows "Breathe in and lower it slowly, with control, until your arm hangs long again". The close rep, which still used round one's old cues, now uses the same lines.
+
+**The two options** (one round, light ground):
+- **A · Solid body, the muscles close in.** The set-up and the rep show the body alone. The working muscles come in only with the close rep, as round one had them.
+- **B · Solid body, the muscles in the rep.** The set-up is the same as A. In the rep, the skin of the trunk opens where the working muscles lie just under it, so the lats and the upper back show in place, in their real shapes and the map's colours (main green, helpers striped), while the limbs stay solid. Nothing is painted on the skin itself, so there is no glow. The windows are cut on the trunk only: the lat's paint reaches the arm's skin by the armpit, and an arm with holes no longer reads as an arm. No bone shows in a window. The skin is drawn 1.5 cm nearer than it is, so an arm muscle poking a little way through the skin stays under it.
+- **No third option.** The one clearly different idea left is drawing the muscles over the solid skin as an outline. That puts lines on the body, which is what the owner turned down in the glow. It also puts a second set of edges over the limbs, which this round is trying to make read.
+
+**The camera scan** (solid body, set-up at the start, 402×226; how much of each part shows, by a depth-buffer count per 2 px cell; "arm" is the supporting arm, shoulder to hand; "shin" is the supporting shin):
+
+| Camera (yaw/pitch) | Arm | Upper arm | Forearm | Hand | Shin | Floor foot | What covers the arm |
+|---|---|---|---|---|---|---|---|
+| Round one's C set-up, 10/50 | 17% | 6% | 15% | 31% | 82% | 86% | the trunk, the working arm |
+| C's rep camera, 0/12 | 14% | 4% | 0% | 71% | 89% | 96% | the working arm, the trunk |
+| −10/15 | 56% | 34% | 70% | 77% | 79% | 95% | the working arm, the neck |
+| **−25/15 (chosen)** | **67%** | **50%** | **78%** | **77%** | **60%** | **94%** | the neck, the head |
+| −25/30 | 62% | 40% | 71% | 80% | 52% | 92% | the neck, the trunk |
+| −25/45 | 57% | 29% | 63% | 86% | 43% | 89% | the neck, the trunk |
+| −40/30 | 55% | 29% | 72% | 81% | 32% | 91% | the head, the neck |
+| −90/15, end-on from the head | 97% | 97% | 86% | 81% | 0% | 95% | (nothing much) |
+
+From the right side (C's camera and anything near it) the trunk and the working arm hide the supporting arm, solid or not. Turning toward the head end uncovers it, but past −25° the supporting knee and shin disappear behind the body. Raising the camera hides more of both. −25/15 is the one camera where the arm and the shin each show more than half. The price is that the bench's top is seen at a low angle, so the rings on it are flattened ovals.
+
+**A new check** (`check.mjs`, both options, both sizes): at the set-up, at least half of the supporting arm (shoulder to hand) shows, and the supporting hand, the knee and the floor foot each show at least half. The knee is counted as a disc round the knee joint, since the knee's front is face-down on the bench. Cells under the hand's circle count as covered. It passes: arm 67%, hand 77–80%, knee 55–62%, foot 94–95%. The contact marks are also checked to sit clear of the working-arm line and the hand's circle.
+
+**The grip.** With the hand solid, I tried the whole person first, then a closer look (the second look's suggestion).
+- **The whole person at 402×226:** the fist round the handle is about 10 px, and the handle lies along the bench. That says "neutral grip" only to someone who knows to look at the handle. No palm.
+- **The closer look, three cameras at 2.5× and 5×:** end-on along the bench (−90/0), the plate covers the hand. At 5× the circle holds only a plate or a few knuckles. Side-on and level at 2.5× (chosen): a closed fist with its fingers wrapped round the handle, its back toward the viewer, the handle running along the bench.
+- **Does it read at 402×226?** **The palm itself, no:** no view shows it, because it is pressed to the handle. **The grip, yes, in the closer look:** a fist round a handle that runs along the bench, its back to the viewer. Seen from this side, that is what a palm facing in looks like, and someone could copy it. The pose's palm faces in, toward the bench (normal −0.01, −0.10, −0.99). The text still doesn't state the palm, so nothing is asserted about it and the check only prints it.
+
+**Words.** On the picture at 402 px now: "Right arm working" (top left), "Rep 1" with a three-part strip under it (no words on the strip), and the dumbbell's path (arrow and end ticks, no label). The cue line sits under the picture. What went:
+- **The three contact names** ("Left hand", "Left knee", "Right foot"). The rings and the foot's print stay. The caption under the set-up names the hand and the knee ("Hand and knee of one side on the bench, the hand under your shoulder, the knee under your hip"), and the foot's print is the only mark on the floor.
+- **"· all reps, then switch"** after the working arm. It is the row's `rep` line in the text, so the coach and the step say it. The picture still says which arm.
+- **"up", "hold", "down"** on the strip. The strip's three parts keep their proportions, and the caption changes with each part.
+- **The path's label.** The arrow and its ticks say it.
+
+**The row's text** was rewritten by the follow-along work during this round (`library.js`: `setup`, `move`, `rep`, `why`, `feel`, `watch`, `key` in place of `cues`). The facts check was rewritten to read the new lines. Every fact it states passes (14 checks on the pose, plus the slow lowering timed in the loop), and this table supersedes round one's:
+
+| Text (`library.js` row) | Read from the pose |
+|---|---|
+| kit "bench", "set flat" | the bench's four top corners at 43.0 cm |
+| "Hand and knee of one side on the bench" | the left palm and the left knee on the bench's top, inside its edges, at every moment |
+| "the hand under your shoulder, the knee under your hip" | hand within 1.5 cm (limit 3), knee within 0.3 cm (limit 4) |
+| "Stand your other foot flat on the floor" | the right heel, the ball of the foot and the toe at most 0.00 cm off the floor (limit 1) |
+| "Brace your stomach before you lift" | not shown: nothing in a picture can show a brace (noted, not asserted) |
+| "Back flat, eyes on the floor a little ahead" | ribcage to pelvis 0.0° (limit 3), trunk 6° from level (limit 15) |
+| "eyes on the floor a little ahead" | the face points at the floor 25 cm past the top of the head (limit 60) |
+| "Start with the dumbbell hanging below your shoulder, arm long" | elbow 8° bent, forearm 7° from vertical, the grip 5.3 cm from under the shoulder joint (limit 8) |
+| "pull your elbow up, arm close to your side" | the elbow rises 44 cm (and 24 cm back); the upper arm at most 16° out from the side (limit 20) |
+| key "Pull toward your hip, not your chest" | the path points 13° off the hip, 32° off the chest |
+| "Lift until going higher would twist your body"; watch "Twisting your chest open…" | the ribcage turns 0.0° and stays level side to side 0.0° (limits 2) |
+| watch "Swinging the weight up with your body" | hips and the supporting shoulder move 0.00 cm at most (limit 0.5) |
+| "lower it slowly… until your arm hangs long again" | the hand ends within 0.000 cm of its start; in the loop, lowering 4.0 s against 2.6 s up over the two reps |
+| (no pause at the top) | nothing asserted; the check prints the time at the top, 0.43 s on the 36-step positions, the turn from up to down |
+| rep "Do all your reps on one arm, then switch" | only the right elbow bends (106°; the left 0.0°), and the picture says "Right arm working" |
+| feel "…upper back and down the side of your back" | the close-up names "Lats" and "Upper back" (the map's names) |
+
+Still not stated in the text (printed, not asserted): the palm (above); where the floor foot stands (13 cm out from the bench's edge, 7 cm outside the hip); the supporting shin lying along the bench with the foot past its end; the elbow 10 cm above the shoulder joint at the top; the shoulder joints 2.9 cm apart in height at the top.
+
+**Frame times** (as round one: the row's two Stage 5 panels in view, 10 s of play, one panel render; no page errors in any of the six):
+
+| Browser | Viewport | Median | p95 | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.3 ms | 15.7 ms | 4.4 s |
+| Chromium | 402×700 | 0.3 ms | 16.3 ms | 4.2 s |
+| Firefox | 852×320 | 3.0 ms | 15.0 ms | 5.5 s |
+| Firefox | 402×700 | 3.0 ms | 16.0 ms | 5.9 s |
+| WebKit | 852×320 | 1.0 ms | 11.0 ms | 4.6 s |
+| WebKit | 402×700 | 1.0 ms | 11.0 ms | 4.6 s |
+
+The medians are as round one's. The p95 is higher (11–16 ms, against 1.4–14): the first loop poses each position once, and B's cutaway also paints the body's skin from the muscles at each new position (36 of them, then kept).
+
+**Answering the owner's questions** (my own stills in Chromium at 402×226: the set-up at 2 s, the rep at 5 s (lifting), 6 s (the top), 8.6 s (the bottom of rep 1) and 13 s (rep 2), both options; 852×320 at 2 and 8.6 s. These were taken with round one's 1 s hold at the top. After the text dropped the pause, I took A again at 2, 3.7, 5, 6.5, 9 and 15 s to check the new lines under the picture and the two-part strip. The poses are the same, only their timing moved.) The set-up is the same in A and B, so the first two questions have one answer.
+
+| Question | A · muscles close in | B · muscles in the rep |
+|---|---|---|
+| **Where does my other arm go?** | **Readable.** At the set-up both arms show side by side: the supporting arm straight from the shoulder down to the hand flat on the bench, ringed; the working arm hanging in front of it with the weight. In the rep, side-on, the supporting arm shows whole beyond the working arm. | **Readable,** the same set-up. In the rep at the top, the working arm crosses the back, as in A. |
+| **Which way do my palms face?** | **The grip reads, the palm doesn't.** The supporting hand lies flat on the bench, so that palm is down. The working hand reads only in the closer look: a fist round a handle that runs along the bench, its back to the viewer. In the whole person the fist is about 10 px. | **The same:** the closer look is in the set-up, which B shares. |
+| Where do my hand, knee and foot go? | **Readable.** The hand and the knee are ringed on the bench, the knee under the hip, and the foot's print is on the floor beside the bench. The caption names the hand and the knee. At pitch 15° the rings are flattened ovals. | **Readable,** the same. |
+| Where does the weight start and end, and along what path? | **Readable.** The set-up shows the weight hanging below the shoulder, beside the bench. The rep, square on, draws the arc up and back toward the hip, with a tick at each end. Side-on, the weight at the bottom overlaps the bench's outline, so the set-up is what places it beside the bench. | **Readable,** the same. |
+| What is one rep? | **Readable.** "Rep 1" / "Rep 2", the strip filling through its three parts, the caption changing at each part, the weight going up and back once per count. | **Readable,** the same. |
+| Which muscles work, and where? | Only in the close rep (named "Lats", "Upper back"), as round one. | **In the rep too.** At the bottom of the rep, where the arm hangs clear of the back, the lats and the upper back show green on the back, with fibre lines, in place. At the top the working arm covers most of them, now only for the 0.2 s turn. The window's edges are jagged at 402 px (the cut follows the skin's triangles), and a few striped helpers show at its edges. |
+
+**What still falls short:**
+- **The mannequin.** A solid body makes its flaws easier to see. The upper back and shoulders have creases and a humped outline; the trunk is neither a man's nor a woman's; the face is blank. Neither the humped shoulders nor the hips' stretching is cheap to fix. Both come from the skin being blended linearly between the bones (`skin.mjs`; see stage 3's second look), and fixing them means corrective shapes or another way of blending. At 402 px the hips read cleanly in these poses. The shoulders show as a few dark crease lines across the upper back. The male and female MakeHuman targets would address the body itself, and that needs its own yes.
+- **The palm itself never shows,** only the fist and the handle's direction. Showing it would take an open hand, which is not how the row is done.
+- **The set-up camera's bench is low.** At pitch 15° the bench's top is a narrow band, and the hand and knee rings are thin ovals. They read in a still at 402 px but less clearly than round one's C from above, which hid the supporting arm. The two can't be had in one camera; the scan shows why.
+- **B's windows** have jagged edges at phone size. At the top of the pull, when the working muscles are working hardest, the arm hides them.
+- **The weight at the bottom overlaps the bench** in the square-on rep (as in round one).
+- **The supporting foot hangs off the bench's end,** which no text asks for.
+- **The closer look's circle covers the bench's corner** for the set-up's 2.3 s. The check keeps the contacts clear of it.
+
+**Not checked:** a real phone or AirPlay; a newcomer's eyes; the motion watched in real time (stills only); Firefox's and WebKit's pictures (only their frame times and page errors); the dark ground (this round is light ground only).
+
+**My pick: A.** The solid body is what makes the set-up teach, and A keeps the rep's subject the movement, with the muscles in a shot of their own. B's windows show the right muscles in the right place, but at 402 px their edges are rough and the arm hides them at the top. It adds a second thing to look at in the shot where the eye should follow the weight.
+
+**Files:** `teach.mjs` (the two options, the set-up camera, the hand's closer look, the solid and cut bodies, fewer words, `partCover` / `shownShare` / `coveredBy`), `gl.mjs` (the "cut" body: windows on the main muscles' paint, no skin paint, no bones, the skin's 1.5 cm lead), `figure.mjs` (`paintMuscles` and `bodyBuffer` exported; no path label when asked), `skin.mjs` (`BODY_PART`: each body vertex's segment), `check.mjs` (the facts against the new text; the set-up's visibility check), `index.html` (the Stage 5 intro; the row's text read from `library.js`).
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
