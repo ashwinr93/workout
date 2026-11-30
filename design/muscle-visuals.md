@@ -1049,6 +1049,11 @@ The Mac was busy while these ran (load average 16 to 21, from other work), so th
 
 **Files:** `teach.mjs` (one option; `CUT`, `cutPaint`, `windowOutline`; round two's paint kept as `roughPaint` for the comparison), `gl.mjs` (the rim, `uRim` and `uRimPx`; no helpers in the cutaway), `check.mjs` (the edge check), `index.html` (the Stage 5 intro: one loop; "up and down").
 
+**A second look, by the session that checked it on staging (2026-11-30).** Checked: staging is at `c050d85` (Deploy Pages run 46396555527 succeeded); `node design/anatomy/check.mjs` passes here; my own stills from staging in Chromium at 402×226 (2.0, 4.6, 5.0, 5.9 and 7.2 s) and 450×280 (5.0 s), no page errors, and the window enlarged four times beside round two's. Stills only, again.
+- **The cut itself is clean.** The lower edge across the lats is one curve with a thin rim, and the striped scraps are gone. The write-up above describes it fairly.
+- **The area by the shoulder still looks untidy, and the cut is not the cause.** What is left there is the mannequin's crease lines along the top of the back, the arm's outline crossing the window, and at 7.2 s a few small green islands between the arm and the neck. Someone looking for "smooth edges" may still see a rough patch at that end.
+- **The muscle is a thin band in this shot.** The rep camera is side-on, so the back's surface is seen nearly edge-on and the window is a strip about a fifth of the body's length; at the top of the pull the arm covers most of it. Raising the rep camera as the weight rises (the build session's first idea above) would help both, at the cost of a moving camera in the shot that shows the path. Not built; it needs the owner's eye on the loop in motion first.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
