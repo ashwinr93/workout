@@ -22,7 +22,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 
 So no single picture yet meets all three tests. The close-up has the fidelity of data but not of shape and does not teach the movement; the whole body teaches the movement but shows the muscles as a glow. **The gap is one picture that has a realistic body, the working muscles in their real shapes and the bones in question, with the attention on them.**
 
-**The next decision: where real muscle surfaces come from.** Surveyed on 2026-11-30; the section below ("Where real muscle surfaces come from") has every candidate, the recommendation (BodyParts3D release 3.0, tried on the two exercises) and what was not examined. The owner has not picked yet, and nothing has been downloaded or built.
+**The next decision: where real muscle surfaces come from.** Surveyed on 2026-11-30; the section below ("Where real muscle surfaces come from") has every candidate, the recommendation (BodyParts3D release 3.0, tried on the two exercises) and what was not examined. The owner said yes to the trial; the archive is downloaded and nothing is built yet.
 
 **Open with the owner:**
 - Stage 1's framing: A (working region) or B (prime movers). Not chosen.
@@ -30,7 +30,7 @@ So no single picture yet meets all three tests. The close-up has the fidelity of
 - Nothing has been seen on a real phone or over AirPlay.
 - Nobody new to exercise has looked at any of it. A minute with one such person would tell more than another accuracy round.
 
-**Source files.** The downloaded model files the generators read are in `design/anatomy/sources/` (ignored locally through `.git/info/exclude`, never committed or deployed): `opensim/` (Gait 2392, Arm26, 55 bone meshes), `tsm/` (the thoracoscapular model) and `makehuman/` (base.obj, default.mhskel, default_weights.mhw; all three state CC0 inside). They are untrusted downloads: read them with `python3 -I`, keep scripts out of that folder. Each download was approved by the owner by name; a new file needs a new yes, given in the session that fetches it.
+**Source files.** The downloaded model files the generators read are in `design/anatomy/sources/` (ignored locally through `.git/info/exclude`, never committed or deployed): `opensim/` (Gait 2392, Arm26, 55 bone meshes), `tsm/` (the thoracoscapular model) `makehuman/` (base.obj, default.mhskel, default_weights.mhw; all three state CC0 inside) and `bodyparts3d/` (release 3.0, see the survey section). They are untrusted downloads: read them with `python3 -I`, keep scripts out of that folder. Each download was approved by the owner by name; a new file needs a new yes, given in the session that fetches it.
 
 **How the work was run, and what went wrong:** one session checked each stage for the owner and sent the building to side sessions on Opus. Two things to avoid next time: an approval relayed to another session is refused there (do the approved action where the owner said yes), and a task was briefly started twice in one checkout (check for an existing card before starting a session).
 
@@ -72,6 +72,14 @@ Nothing found is all three of openly licensed, one surface per muscle, and rigge
 - `BodyParts3D_3.0_obj_99.zip`, 134,113,358 bytes, from `https://dbarchive.biosciencedbc.jp/data/bodyparts3d/20110915/` (DBCLS's own archive; the whole release at its "99%" reduction, about a fifth of the triangles of the 95% set).
 - Or, smaller but from a third party's copy: 30 files, 72 MB, from `github.com/Kevin-Mattheus-Moerman/BodyParts3D`, `assets/BodyParts3D_data/stl/` (release 3.0 at 95%, binary STL, right side). Muscles, squat (34.5 MB): FMA38928 rectus femoris, FMA38930 vastus lateralis, FMA38932 vastus medialis, FMA38934 vastus intermedius, FMA22328 gluteus maximus, FMA22330 gluteus medius, FMA22358 semitendinosus, FMA22448 semimembranosus, FMA45888 and FMA45891 biceps femoris, FMA22459 adductor magnus. Muscles, row (26.7 MB): FMA13358 latissimus dorsi, FMA13381 and FMA13383 rhomboids, FMA33584 transverse trapezius, FMA34684 spinal deltoid, FMA37686 and FMA37684 biceps brachii, FMA37668 brachialis, FMA38486 brachioradialis. Bones (10.8 MB): FMA16586 hip bone, FMA16202 sacrum, FMA24474 femur, FMA24477 tibia, FMA24486 patella, FMA13395 scapula, FMA13322 clavicle, FMA23130 humerus, FMA23464 radius, FMA23467 ulna. Ribs and vertebrae are further files.
 - For a male and a female body (optional, separate yes): six MakeHuman target files, 2.49 MB, `makehuman/data/targets/macrodetails/{african,asian,caucasian}-{male,female}-young.target`. A body is the base mesh plus a third of each of the three; a script can do it.
+
+**The owner said yes to the trial (2026-11-30), and the archive is on disk.** `design/anatomy/sources/bodyparts3d/` (ignored by git): `BodyParts3D_3.0_obj_99.zip` (134,113,358 bytes, checksums pass), `obj/` (its 934 OBJ files unpacked, 427 MB, one per structure, named by id) and `parts_list_e.txt` (id and English name, from the same release folder). Read from the files:
+- Every OBJ's header says "BodyParts3D, Copyright(C) 2010-2011 The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan". So the files themselves say share-alike; label anything made from them that way until DBCLS says otherwise.
+- Units are mm; z is up; x below zero is the body's right; y above zero is the back.
+- Triangles at this reduction: right latissimus dorsi 45,594, vastus lateralis 19,112, rhomboid major 9,650, gluteus maximus 6,844, long head of biceps 6,452; scapula 22,650, humerus 3,252, femur 2,598, hip bone 1,942. The bones are finer than ours but not by much, except the shoulder blade.
+- The zip's entry names use backslashes; unpack by base name.
+
+The build has not started: it is a proposed side session ("Real muscle surfaces: BodyParts3D trial") waiting for the owner to start it.
 
 **Not examined, or could not be read:**
 - **No mesh from any source has been looked at.** Whether BodyParts3D's muscles look realistic at our sizes, and how lumpy or holed they are, is unknown until the trial.
