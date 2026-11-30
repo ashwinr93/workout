@@ -12,7 +12,7 @@ import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
-import { TEACH, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox } from "./teach.mjs";
+import { TEACH, SHOT, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
 import { readFileSync } from "fs";
 import { runInNewContext } from "vm";
@@ -473,6 +473,16 @@ console.log("\nThe muscles on the bones");
     // close in, the working-arm line moves out of the muscle labels' way
     let hit = 0; for (const m of ms.filter((q) => q.w > 0)) { const c = chipBoxes(sc, m); if (c.sideAlpha > 0.01) for (const l of labelsAt(m.at, m.u)) if (!apart(c.side, l.box)) hit++; }
     ok(hit === 0, `${name}: with the camera in, the working-arm line stays clear of the muscle labels`, `${hit} moments overlapping`);
+    // the window's edge (the owner's "smooth edges"): traced as the shader cuts it, through the rep's first lift and
+    // lowering, and measured as its length against its length smoothed over 6 px. That counts the window's real corners
+    // as well as zigzag, and ignores what covers the edge, so it can't prove the edge looks smooth (the stills do that);
+    // what it can say is that the edge is one piece and, at every moment, zigzags less than round two's cut did at its best
+    if (TEACH[option].repBody === "cut") {
+      const at = [4.5, 5.0, 5.6, 6.5, 7.2], now = at.map((t) => windowOutline(sc, t)), was = at.map((t) => windowOutline(sc, t, { rough: true }));
+      const r = (o) => o.length / o.smoothed, worst = Math.max(...now.map(r)), wasBest = Math.min(...was.map(r));
+      ok(worst <= wasBest - 0.02 && now.every((o) => o.pieces === 1 && o.scraps === 0), `${name}: the window's edge is one piece and zigzags less than round two's`,
+        `at most ${((worst - 1) * 100).toFixed(1)}% longer than smoothed over 6 px (limit: 2 points under round two's best; round two's cut ${((wasBest - 1) * 100).toFixed(1)}-${((Math.max(...was.map(r)) - 1) * 100).toFixed(1)}%), ${now.map((o) => o.pieces).join("/")} pieces, at ${at.join(", ")} s`);
+    }
   }
 }
 

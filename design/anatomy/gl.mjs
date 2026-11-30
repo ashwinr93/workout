@@ -51,7 +51,8 @@ precision highp float;
 in vec3 vLocal; in vec3 vN; in vec4 vUv;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
-uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut;
+uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx;
+uniform vec3 uRim;
 uniform vec4 uPatch[64]; uniform int uPatches;
 out vec4 o;
 void main() {
@@ -95,6 +96,9 @@ void main() {
     }
     if (uCut < 0.5) b = mix(b, uStripeA, vUv.x);                 // (the cutaway paints nothing on the skin: no glow)
     c = b * (0.6 + 0.4 * clamp(l * 0.8 + 0.3, 0.0, 1.0));
+    // the cutaway's rim: a thin dark line along the window's edge, a constant uRimPx wide on screen, so the window reads
+    // as an opening in the skin (the field's slope across the pixel, fwidth, turns its distance to 0.5 into pixels)
+    if (uCut > 0.5) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
   }
   // fibre lines: constant across-coordinate, so they run with the fibres. In the anatomy register a tendon carries them
   // too, half as strong and in its own shade: it is fibrous, which is what sets it apart from the smooth bone it meets
@@ -255,6 +259,7 @@ export function createRenderer() {
       let mid = 0;
       for (const m of mm.list) {
         if (!anatomy && m.role !== "prop") continue;
+        if (mode === "cut" && m.role === "help") continue;            // the cutaway: helpers stay under the skin (no scraps at the window's edge)
         if (mode === "cut" && m.role === "bone") continue;            // the cutaway: no bone in the windows
         if (sc.hideProps && m.role === "prop" && m.backdrop) continue;     // stage 4's moving camera: close in, the bench goes; the weight stays
         if (veil) gl.colorMask(false, false, false, false); else gl.colorMask(true, true, true, true);     // the veil's props: depth only
@@ -279,7 +284,7 @@ export function createRenderer() {
         if (bodyIb !== fr.body.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, fr.body.ib, gl.STATIC_DRAW); bodyIb = fr.body.ib; }
         gl.uniform1i(U.uKind, 2); gl.uniform1f(U.uStripes, 0); gl.uniform1f(U.uFibres, 0);
         const c = rgb(veil ? sc.veil.color : sc.skin); gl.uniform3fv(U.uLit, c); gl.uniform3fv(U.uShade, c); gl.uniform1f(U.uId, 253);
-        gl.uniform1f(U.uCut, mode === "cut" && !veil ? 1 : 0);
+        gl.uniform1f(U.uCut, mode === "cut" && !veil ? 1 : 0); gl.uniform3fv(U.uRim, rgb(L.ink)); gl.uniform1f(U.uRimPx, 1.6 * k);
         // the cutaway: the skin wins over a muscle that pokes a little way through it, so muscle shows only in a window
         gl.uniform1f(U.uLead, mode === "cut" && !veil ? CUT_LEAD : 0);
         gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);

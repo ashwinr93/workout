@@ -8,7 +8,7 @@ import { prepareMove, moveAt, between, drawLabels } from "./real.mjs";
 import { solve, at, repAt, camera } from "./engine.mjs";
 import { LANDMARK } from "./skeleton.mjs";
 import { BENCH } from "./exercises.mjs";
-import { BODY_PART } from "./skin.mjs";
+import { BODY_PART, BODY_INDEX } from "./skin.mjs";
 
 // Second round: the body is drawn solid in the two shots whose subject is the body (the set-up and the rep), so a nearer
 // limb covers a farther one and the hands read as hands. The cameras are fixed for both options: the set-up from the
@@ -19,10 +19,10 @@ export const SETUP_CAM = { yaw: -25, pitch: 15 }, REP_CAM = { yaw: 0, pitch: 12 
 // the closer look at the working hand inside the set-up: from the side, level with the hand, so the handle lies across the
 // inset as it lies along the bench, and the fist shows its back and its fingers round the handle
 export const HAND_CAM = { yaw: 0, pitch: 0, zoom: 2.5 };
+// The owner's pick (third round, "B, smooth edges"): one loop, the round-two option B. Round two's A (the body alone
+// until the close rep, repBody "solid") is in muscle-visuals.md's record; the code still draws it if asked.
 export const TEACH = {
-  solid: { label: "A · Solid body, the muscles close in", note: "the set-up and the rep show the body alone, solid; the working muscles come in only with the close rep",
-    setup: SETUP_CAM, rep: REP_CAM, repBody: "solid", inset: HAND_CAM },
-  cut: { label: "B · Solid body, the muscles in the rep", note: "the set-up shows the body alone, solid; in the rep the skin of the trunk opens where the working muscles lie just under it (no colour on the skin itself), so the real muscles show in place while the limbs stay solid",
+  cut: { label: "Solid body, the muscles in the rep (the owner's pick)", note: "the set-up shows the body alone, solid; in the rep the skin of the trunk opens where the working muscles lie just under it, along a smooth edge with a thin rim, so the real muscles show in place while the limbs stay solid",
     setup: SETUP_CAM, rep: REP_CAM, repBody: "cut", inset: HAND_CAM },
 };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
@@ -47,7 +47,7 @@ export function contactsOf(ex, F) {
 
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
 // each of the two cameras, each fitted to the whole rep as stage 3 fits its figure
-export function prepareTeach(ex, { W, H, k = 2, option = "solid", names = null }) {
+export function prepareTeach(ex, { W, H, k = 2, option = "cut", names = null }) {
   const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names }), O = TEACH[option];
   const framing = (spec) => {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
@@ -173,6 +173,94 @@ export function bodyAt(sc, m) {
 // the body's colour where it is solid: a warm mid grey on the paper ground, lighter than the bench, darker than the floor
 export const SKIN = "#a69d8f";
 const TRUNK = new Set(["thorax", "lumbar", "pelvis", "neck", "scapulaL", "scapulaR", "clavicleL", "clavicleR"]);
+// The cutaway's window, as a smooth field on the body's vertices: 0.5 where the skin is CUT.at cm from a main working
+// muscle's surface, rising toward the muscle and falling away from it along a CUT.ramp cm ramp, so between two vertices
+// the field is still a slope, not a step. The shader cuts each pixel where the field, interpolated across the triangle,
+// passes 0.5, so the window's edge is a contour through the triangles rather than a path along their edges. Then a few
+// passes of averaging over each vertex's neighbours (the arms, legs and head held at 0: windows on the trunk only, since
+// an arm with holes stops reading as an arm) round off the contour's corners.
+export const CUT = { at: 5, ramp: 8, passes: 3 };
+let RING = null;
+function rings() {
+  if (RING) return RING;
+  const n = BODY_PART.length, sets = Array.from({ length: n }, () => new Set());
+  for (let t = 0; t < BODY_INDEX.length; t += 3) for (let i = 0; i < 3; i++) { const a = BODY_INDEX[t + i], b = BODY_INDEX[t + (i + 1) % 3]; sets[a].add(b); sets[b].add(a); }
+  const start = new Uint32Array(n + 1); sets.forEach((s, v) => (start[v + 1] = start[v] + s.size));
+  const list = new Uint32Array(start[n]); sets.forEach((s, v) => { let k = start[v]; for (const w of s) list[k++] = w; });
+  return (RING = { start, list });
+}
+export function cutPaint(P, main) {
+  const n = P.length / 3, cell = CUT.at + CUT.ramp / 2, grid = new Map(), far = cell;
+  const keyOf = (x, y, z) => Math.floor(x / cell) + "," + Math.floor(y / cell) + "," + Math.floor(z / cell);
+  for (const pos of main) for (let v = 0; v < pos.length; v += 3) { const k = keyOf(pos[v], pos[v + 1], pos[v + 2]); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(pos[v], pos[v + 1], pos[v + 2]); }
+  let f = new Float32Array(n);
+  const free = new Uint8Array(n);
+  for (let v = 0; v < n; v++) {
+    if (!TRUNK.has(BODY_PART[v])) continue;
+    free[v] = 1;
+    const x = P[3 * v], y = P[3 * v + 1], z = P[3 * v + 2], cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
+    let d = far;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+      const a = grid.get((cx + i) + "," + (cy + j) + "," + (cz + k)); if (!a) continue;
+      for (let q = 0; q < a.length; q += 3) { const e = Math.hypot(a[q] - x, a[q + 1] - y, a[q + 2] - z); if (e < d) d = e; }
+    }
+    f[v] = Math.max(0, Math.min(1, 0.5 + (CUT.at - d) / CUT.ramp));
+  }
+  const { start, list } = rings(); let g = new Float32Array(n);
+  for (let p = 0; p < CUT.passes; p++) {
+    for (let v = 0; v < n; v++) {
+      if (!free[v]) { g[v] = 0; continue; }
+      let sum = f[v], c = 1; for (let k = start[v]; k < start[v + 1]; k++) { sum += f[list[k]]; c++; }
+      g[v] = sum / c;
+    }
+    [f, g] = [g, f];
+  }
+  const out = new Float32Array(n * 2); for (let v = 0; v < n; v++) out[2 * v] = f[v];
+  return out;
+}
+// round two's cut, kept for the before-and-after measure: the stage 3 paint (steep, 1.5 cm ramp), arm paint zeroed
+function roughPaint(P, f0) {
+  const meshes = f0.muscles.posed.filter((p) => p.entry.role !== "bone").map((p) => ({ pos: p.P, role: p.entry.role === "help" ? "help" : "main" }));
+  const paint = paintMuscles(P, meshes);
+  for (let v = 0; v < P.length / 3; v++) if (!TRUNK.has(BODY_PART[v])) paint[2 * v] = 0;
+  return paint;
+}
+// The window's edge at moment t, as the shader draws it: the 0.5 contour of the field, triangle by triangle, joined into
+// lines and projected into the panel (px). Hidden parts are included (nothing here knows what covers what). For the
+// check: { pieces, length, smoothed } with smoothed the length after averaging each point with its neighbours within
+// `span` px along the line, so length / smoothed is how much the edge zigzags (1 is a smooth curve).
+export function windowOutline(sc, t, { rough = false, span = 6 } = {}) {
+  const m = teachAt(sc, t), f0 = sc.frame(m.u), vb = f0.body.vb, n = vb.length / 10, P = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
+  const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
+  const paint = rough ? roughPaint(P, f0) : cutPaint(P, main), F = (v) => paint[2 * v] - 0.5;
+  const C = m.at.C, pt = new Map(), next = new Map(), add = (a, b) => { (next.get(a) || next.set(a, []).get(a)).push(b); };
+  const cross = (a, b) => {
+    const key = a < b ? a + "," + b : b + "," + a; if (pt.has(key)) return key;
+    const s = F(a) / (F(a) - F(b)), q = [0, 1, 2].map((i) => P[3 * a + i] + (P[3 * b + i] - P[3 * a + i]) * s);
+    pt.set(key, C.to(q)); return key;
+  };
+  for (let t3 = 0; t3 < BODY_INDEX.length; t3 += 3) {
+    const v = [BODY_INDEX[t3], BODY_INDEX[t3 + 1], BODY_INDEX[t3 + 2]], e = [];
+    for (let i = 0; i < 3; i++) { const a = v[i], b = v[(i + 1) % 3]; if ((F(a) > 0) !== (F(b) > 0)) e.push(cross(a, b)); }
+    if (e.length === 2) { add(e[0], e[1]); add(e[1], e[0]); }
+  }
+  const seen = new Set(), lines = [];
+  for (const k0 of next.keys()) {
+    if (seen.has(k0)) continue;
+    let k = k0; while (true) { const ends = next.get(k).filter((x) => !seen.has(x)); seen.add(k); if (!lines.length || lines[lines.length - 1].start !== k0) lines.push({ start: k0, pts: [] }); lines[lines.length - 1].pts.push(pt.get(k)); if (!ends.length) break; k = ends[0]; }
+  }
+  let length = 0, smoothed = 0, pieces = 0, scraps = 0;
+  for (const { pts } of lines) {
+    const xy = pts.map((p) => [p[0], p[1]]), seg = [0]; for (let i = 1; i < xy.length; i++) seg.push(seg[i - 1] + Math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]));
+    const L = seg[seg.length - 1]; if (L < 0.5) continue;
+    pieces++; if (L < span) scraps++;
+    const sm = xy.map((_, i) => { let x = 0, y = 0, c = 0; for (let j = 0; j < xy.length; j++) if (Math.abs(seg[j] - seg[i]) <= span / 2) { x += xy[j][0]; y += xy[j][1]; c++; } return [x / c, y / c]; });
+    let Ls = 0; for (let i = 1; i < sm.length; i++) Ls += Math.hypot(sm[i][0] - sm[i - 1][0], sm[i][1] - sm[i - 1][1]);
+    length += L; smoothed += Ls;
+  }
+  return { pieces, scraps, length, smoothed };
+}
 function cutFrame(sc) {
   if (sc.cutFrame) return sc.cutFrame;
   const memo = new Map();
@@ -180,10 +268,8 @@ function cutFrame(sc) {
     const key = Math.round(u * 1000); let f = memo.get(key); if (f) return f;
     const f0 = sc.frame(u), vb = f0.body.vb, n = vb.length / 10, P = new Float32Array(n * 3);
     for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
-    const meshes = f0.muscles.posed.filter((p) => p.entry.role !== "bone").map((p) => ({ pos: p.P, role: p.entry.role === "help" ? "help" : "main" }));
-    // windows on the trunk only: the lat's paint reaches the arm's skin by the armpit, and an arm with holes stops reading as an arm
-    const paint = paintMuscles(P, meshes);
-    for (let v = 0; v < n; v++) if (!TRUNK.has(BODY_PART[v])) paint[2 * v] = 0;
+    const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
+    const paint = sc.roughCut ? roughPaint(P, f0) : cutPaint(P, main);
     f = { ...f0, body: bodyBuffer(P, paint) }; memo.set(key, f); return f;
   });
 }

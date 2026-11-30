@@ -24,6 +24,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 4, third round** (the close rep framed on the main muscles) | Close in, the main muscles fill the panel (58–71% covered with the still framing, against round two's 6–9%); the squat turned so the quadriceps and hamstrings separate; the main muscles named with the map's names; the weight greyed | The squat's glutes are seen from the side, a narrow band; upright thighs can't fill a wide panel; page ready about 4 s |
 | **Stage 5** (the row in three shots: set-up, rep, close-up) | One loop from one pose: every contact marked and named, the rep counted with its up / hold / down, the path with both ends, the working arm said; the row's text checked against the pose (12 facts); three camera options | No option shows the palm (only the handle's direction); the floor foot's place and the palm are unstated in the text; a lot of small text at 402 px |
 | **Stage 5, second round** (a solid body in the set-up and the rep) | The body drawn solid, so limbs cover each other and hands are hands; the set-up camera moved so the supporting arm shows (67%, checked by depth, both sizes); a closer look at the working hand shows the grip (a fist round a handle along the bench); fewer words on the picture; the row's new text checked (14 facts from the pose, the slow lowering timed in the loop; no pause at the top, as the text now says); two options: A muscles close in, B muscles through windows in the trunk's skin in the rep | The mannequin's flaws show more when solid (creased, humped shoulders); the palm itself never shows; the set-up's bench top is a narrow band; B's windows are rough at 402 px and the arm hides them at the top |
+| **Stage 5, third round** (the owner's pick, B, with the window's edge smoothed) | One loop: the set-up solid, the rep with the lats and upper back through the trunk's skin, then the close rep. The window's edge is a smooth contour with a thin rim (zigzag 6–8% against round two's 9–16%, checked), in one piece; no helper scraps | The band along the top of the back still shows the mannequin's creases; at the top of the pull the arm covers the muscle; one notch at the window's lower back end |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -995,6 +996,58 @@ The medians are as round one's. The p95 is higher (11–16 ms, against 1.4–14)
 - **The words are right now:** which arm, the rep count with its strip, one line under the picture.
 - **The weak point has moved to the first test (realistic, high fidelity).** For 11 of the loop's 19 seconds the picture is now a grey shop mannequin: scratchy crease lines across the shoulders, a blank face, a trunk that is neither a man's nor a woman's. The body teaches, but it is not realistic, and in option A it carries no anatomy until the close rep. The male and female MakeHuman targets would fix the trunk's shape (a download, needing the owner's yes in the session that fetches it); the shoulder creases are the skin's blending and would stay.
 - **A or B.** The build session picks A. My lean is B with its window's edge smoothed: it is the only option where the working muscle is in sight, in place, on a body that reads, while the weight moves, which is the owner's second test; A's set-up and rep are a body alone. B's cost is real (a ragged upper edge near the shoulder; the arm covers the muscle at the top of the pull), and it is a taste call that needs the loop watched in motion, which only the owner has the means to do.
+
+### Stage 5, third round: the owner's pick, with the window's edge smoothed (2026-11-30)
+
+The owner picked option B: "B, smooth edges". B is now the row's one loop, with a set-up showing the body solid, a rep with the lats and upper back showing through the trunk's skin, and then the close rep. A is gone from the page; the code can still draw it (`repBody: "solid"`), and its record above stays. Light ground only, nothing downloaded; the muscle map's colours are unchanged.
+
+**The edge: what I chose.** Round two cut the skin where the stage 3 paint passed 0.5. That paint ramps from 0 to 1 over 1.5 cm, which is less than the distance between neighbouring vertices, so most vertices were either fully in or fully out. The cut then ran through the middle of each triangle edge it crossed, and the window's outline stepped along the triangles. This round the cut uses a field of its own (`cutPaint` in `teach.mjs`):
+- **A wide ramp.** The field is 0.5 where the skin is 5 cm from a main working muscle's surface, and it slopes over 8 cm. Neighbouring vertices now carry different values on that slope, so the 0.5 contour, interpolated across each triangle in the shader, runs through the triangles as a line, not along their edges.
+- **A few passes of averaging** (3) over each vertex's neighbours, with the arms, legs and head held at 0. This keeps the windows on the trunk and lets the field fall to 0 smoothly at the armpit, instead of in one step at the arm's border. The passes changed the measured edge only a little; the ramp did most of the work.
+- **A thin rim.** On the skin side of the contour, a dark line 1.6 px wide on screen, in the outline's ink. It is a constant width because the field's slope across each pixel (`fwidth`) turns its distance to 0.5 into pixels. The window reads as an opening in the skin, and the rim covers the one-pixel stair of the raster.
+- **The cut level moved from 3.5 to 5 cm** so the window stays about the size it was. At 3.5 cm with the averaging, the window shrank off the upper back near the spine.
+
+Tried and not kept: a 6 cm cut with a 10 cm ramp and 6 passes. It is no smoother, and its lower edge breaks into short straight runs where the averaging flattens the field.
+
+**The helpers.** In the cutaway the helping muscles (biceps, rear delts, forearms) are no longer drawn, so they stay under the skin. Round two showed scraps of them, striped, at the window's edge by the shoulder. Showing one as a clear shape would mean opening the skin over it as well, which puts holes back in the arm (the rear delts and biceps lie in the arm's skin). So they stay under the skin. The close rep still shows them, striped, as before.
+
+**The check** (`check.mjs`, both sizes): the window's edge is traced the way the shader cuts it (the 0.5 contour, triangle by triangle), joined into lines and projected into the panel. It is measured as its length against its length smoothed over 6 px. Five moments of the first rep (4.5, 5.0, 5.6, 6.5, 7.2 s) are measured, and the check compares them with round two's cut, which it still computes:
+
+| Size | This round (worst moment) | Round two's cut | Pieces |
+|---|---|---|---|
+| 402×226 | 7.6% longer than smoothed | 12.3–15.6% | 1 at every moment (round two: 2 at two moments, with a scrap) |
+| 450×280 | 5.8% | 8.9–12.0% | 1 |
+
+The check passes when the edge is in one piece and, at every moment, 2 points under round two's best. What it can't say: the measure counts the window's real corners as well as zigzag, and it ignores what covers the edge (the arm). So it doesn't prove the edge looks smooth; the stills below do that. It does catch a ragged cut coming back.
+
+**Before and after, my stills** (Chromium, 402×226, the canvas alone, 5.0 s lifting and 7.2 s lowering):
+- **The lower edge,** across the lats, was a stepped line. Now it is one smooth curve with its rim.
+- **By the shoulder,** round two showed striped helper scraps and bits of skin inside the window. Those are gone. At 7.2 s a few small green islands of the upper back still show between the arm and the neck, each with its rim. They are main muscle, seen past the arm.
+- **The top of the back** looks much as before: a grey band with scratchy dark lines between the window and the body's outline. That band is the far half of the back, seen over the spine at the rep camera's 12° pitch, and the lines are the mannequin's shoulder creases (the outline pass drawing its folds). The cut isn't the cause, so smoothing it couldn't fix this.
+- **One notch** remains at the lower edge's back end at 7.2 s, where the window meets the lower back.
+
+**The rest of the loop** (402×226 at 2, 6.5, 9 and 15 s): the set-up and its closer look at the hand, both reps and the close rep are as round two left them. The captions are the row's new text.
+
+**Frame times** (the row's one Stage 5 panel in view, 10 s of play; no page errors in any of the six):
+
+| Browser | Viewport | Median | p95 | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 0.3 ms | 14.0 ms | 4.9 s |
+| Chromium | 402×700 | 0.4 ms | 14.2 ms | 4.9 s |
+| Firefox | 852×320 | 6.0 ms | 25.0 ms | 12.2 s |
+| Firefox | 402×700 | 5.0 ms | 19.0 ms | 17.0 s |
+| WebKit | 852×320 | 1.0 ms | 11.0 ms | 6.7 s |
+| WebKit | 402×700 | 0.0 ms | 11.0 ms | 4.8 s |
+
+The Mac was busy while these ran (load average 16 to 21, from other work), so they aren't comparable with round two's. Firefox's page-ready time doubled, but it is measured before the row's panel is even built, so this round's change doesn't touch it. The new cut paint is cheaper than round two's: 6 ms against 17 ms per rep position in Node (36 positions, each painted once and kept). One run failed at the start because a page wasn't ready yet; a foreground run straight after, and the full run above, had no page errors.
+
+**On the arm covering the muscle at the top of the pull** (not built; the owner didn't ask). The rep camera is square to the bench at 12°, so at the top the upper arm lies across the back. A cheap answer is to raise the rep camera with the weight, from 12° at the bottom to about 30° at the top. Looking more from above puts the raised elbow beside the back rather than over it. It costs a moving camera in the shot that is meant to show the path, so it needs the motion watched. A second answer: keep the camera and let the dumbbell's path take the eye at the top, since the close rep then shows the muscles whole. I'd try the first only if the owner, watching the loop, misses the muscle at the top.
+
+**Not asked for, seen, left alone:** the arm covering the muscle at the top of the pull (above); the mannequin's shoulder creases (the band at the top of the back); the knee's ring half behind the standing thigh; the supporting foot past the bench's end.
+
+**Not checked:** a real phone or AirPlay; the motion in real time (stills only); Firefox's and WebKit's pictures (their frame times and page errors only); the dark ground.
+
+**Files:** `teach.mjs` (one option; `CUT`, `cutPaint`, `windowOutline`; round two's paint kept as `roughPaint` for the comparison), `gl.mjs` (the rim, `uRim` and `uRimPx`; no helpers in the cutaway), `check.mjs` (the edge check), `index.html` (the Stage 5 intro: one loop; "up and down").
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
