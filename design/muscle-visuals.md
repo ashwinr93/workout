@@ -51,6 +51,8 @@ So the stage 4 trial is the first picture that has the working muscles in their 
 
 Neither changes how the body is drawn: the ink crease lines, the flat grey, the blank face and no clothes are part of why it reads as a mannequin, and need their own answer.
 
+**The owner's pick for the body (2026-12-01): "B, ease the chest".** After stage 6's two rounds on staging: the man built from MakeHuman's whole muscle shape and its per-region shapes all the way ("B. Clearly built"), with the chest shape eased back because it stands out as two lumps from the front; drawn with skin shading, a silhouette outline, a face and gym shorts. Still open on it: the opening in the trunk's skin is busier on this body than on the grey one; his shoulders are 1.3 cm narrower than an average man's; no woman yet (her shape files are on disk).
+
 So the row's loop is: the set-up held still with its contacts, two counted reps from the raised view with the muscles in place, then the close rep. Still to see in it: the mannequin's crease lines and neither-man-nor-woman trunk (the male and female MakeHuman targets need the owner's yes in the session that fetches them), a real phone, and a newcomer's eyes.
 
 **Open with the owner:**
