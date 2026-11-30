@@ -445,7 +445,9 @@ const Narration = {
     const name = { texts: [SAY.name(st.key, Workout.variantOf(st.key))] };
     if (st.preview) {
       const d = describe(st.key, Workout.variantOf(st.key));
-      return [name, ...d.setup.map((_, i) => this.line(st, "setup", i)), ...this.movement(st), ...this.later(st)].map((l, i) => (i ? { ...l, gap: 1.2 } : l));
+      const kit = SAY.kit(st.key, Workout.variantOf(st.key));
+      return [name, ...(kit ? [{ texts: [kit], show: ["kit", 0] }] : []), ...d.setup.map((_, i) => this.line(st, "setup", i)), ...this.movement(st), ...this.later(st)]
+        .map((l, i) => (i ? { ...l, gap: 1.2 } : l));
     }
     const move = this.movement(st), later = this.later(st);
     // one set (a warm-up move) is over in well under a minute; several sets take minutes
@@ -1534,21 +1536,22 @@ const UI = {
   // A description line: the instruction, with its reason quieter; a mistake is named as one, then the fix
   lineHtml(part, l) {
     const [a, b] = lineParts(l);
-    if (part === "watch") return `<span class="why">Mistake: ${esc(lowerFirst(a))}.</span> ${esc(b)}`;
+    if (part === "watch") return `<span class="why">Mistake: ${esc(lowerFirst(a))}.</span> ${esc(upperFirst(b))}`;
     return b ? `${esc(a)}<span class="why">: ${esc(b)}</span>` : esc(a);
   },
   SECTIONS: { setup: "Set up", move: "Movement", watch: "Watch for", feel: "Feel" },
   // The description's sections, one line showing at a time (tap a section to see its lines, tap the
-  // line for the next one); the line being spoken is shown as it's said. A preview's set-up lines open
-  // its Movement section (the coach says them in that order). A lone section on the exercise screen
-  // needs no label row (named: false); Up next keeps "Set up" as its heading.
+  // line for the next one); the line being spoken is shown as it's said. A preview's Movement opens
+  // with what Up next would say: the kit, then the set-up (the coach says them in that order). A lone
+  // section on the exercise screen needs no label row (named: false); Up next keeps "Set up" as its heading.
   sections(st, parts, { named = true, merge = false } = {}) {
-    const d = describe(st.key, Workout.variantOf(st.key)), pre = merge ? d.setup : [];
+    const vi = Workout.variantOf(st.key), d = describe(st.key, vi), kit = merge && SAY.kit(st.key, vi);
+    const pre = merge ? [...(kit ? [kit.replace(/\.$/, "")] : []), ...d.setup] : [], nKit = kit ? 1 : 0;
     const lists = { setup: d.setup, move: [...pre, ...d.move, ...(d.rep ? [d.rep] : [])], watch: d.watch, feel: d.feel };
     const kind = (p, i) => (p !== "move" ? p : i < pre.length ? "setup" : i >= pre.length + d.move.length ? "rep" : "move");
     const shown = parts.filter((p) => lists[p].length), label = named || shown.length > 1;
     this.lines = Object.fromEntries(shown.map((p) => [p, lists[p].length]));
-    this.alias = { rep: ["move", pre.length + d.move.length], move: ["move", pre.length], ...(merge ? { setup: ["move", 0] } : {}) };
+    this.alias = { rep: ["move", pre.length + d.move.length], move: ["move", pre.length], ...(merge ? { kit: ["move", 0], setup: ["move", nKit] } : {}) };
     return `<div class="form">
       ${label ? `<div class="tabs" id="tabs" role="tablist">${shown.map((p) => `<button role="tab" data-sec="${p}">${this.SECTIONS[p]}</button>`).join("")}<span class="dots" id="dots"></span></div>` : ""}
       ${shown.map((p) => `<ul class="cues" data-sec="${p}">${lists[p].map((l, i) => `<li>${this.lineHtml(kind(p, i), l)}</li>`).join("")}</ul>`).join("")}
@@ -1610,10 +1613,10 @@ const UI = {
   work(st) {
     const vi = Workout.variantOf(st.key), v = variant(st.key, vi), d = describe(st.key, vi), z = st.dose;
     const hold = z.time && !st.preview, f = st.preview && this.facts(st.key, vi), warm = Workout.inWarmup();
-    const context = st.preview ? `${f.level} · <span class="muscles">${esc(muscleList(v.muscles.main))}</span>`
+    const context = st.preview ? `${f.level}`
       : `<span class="what">${esc(this.where(st))}</span>${!hold && z.sets > 1 && z.rest ? `<span class="rest-line"><span class="sep"> · </span>${esc(restText(z.rest))}</span>` : ""}`;
     const amount = hold ? `<div class="hold" id="hold"><span class="clock" id="clock"></span><span class="hold-side"><span class="state" id="hold-state"></span><span class="sub" id="hold-sub"></span></span></div>`
-      : `<div class="target-row">${this.amountPill(z)}${f ? `<p class="equip">${esc(f.equip)}</p>` : `<span class="muscles">${esc(muscleList(v.muscles.main))}</span>`}</div>`;
+      : `<div class="target-row">${this.amountPill(z)}<span class="muscles">${esc(muscleList(v.muscles.main))}</span></div>`;
     $("panel").innerHTML = `<div class="panel-body">
       <div class="context">${context}</div>
       ${this.head(st, v, amount)}

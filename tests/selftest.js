@@ -139,7 +139,7 @@
       T.said = []; T.overlaps = [];
       Workout.startPreview(key);
       await until(() => Voice.idle(), 120);
-      const d = describe(key, 0), said = T.said.map((s) => s.text), want = [SAY.name(key, 0), ...d.setup.map((_, i) => SAY.line(key, "setup", i, 0)), ...walkthrough(key, 0)];
+      const d = describe(key, 0), said = T.said.map((s) => s.text), want = [SAY.name(key, 0), ...(SAY.kit(key, 0) ? [SAY.kit(key, 0)] : []), ...d.setup.map((_, i) => SAY.line(key, "setup", i, 0)), ...walkthrough(key, 0)];
       if (JSON.stringify(said) !== JSON.stringify(want)) fails.push(`preview ${key}: said ${said.length}/${want.length} lines or wrong order`);
       T.overlaps.forEach((o) => fails.push(`preview ${key} overlap ${o}`));
       Workout.exit(); await settle(1);
@@ -502,6 +502,10 @@
     const files = [...new Set([...PROGRAMS, ...Object.values(OWN_PHOTOS).map((photo) => ({ photo }))].map(photoUrl)),
       "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "manifest.webmanifest", "vendor/umami.js"];
     for (const f of files) { const r = await fetch(f, { method: "HEAD" }).catch(() => null); check(r?.ok, `missing ${f}`); }
+    // every exercise written to the new standard has its sources recorded
+    const sources = await fetch("docs/sources.md").then((r) => (r.ok ? r.text() : "")).catch(() => "");
+    for (const key of Object.keys(EX)) if (EX[key].videos.some((_, vi) => describe(key, vi).written))
+      check(sources.includes(`## \`${key}\``), `${key} is written to the new standard, but docs/sources.md has no section for it`);
     return { name: "Player extras and files", steps: files.length, lines: 0, fails };
   }
 

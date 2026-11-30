@@ -29,6 +29,29 @@
                 (e.g. figure-4 vs pigeon); the screen and the coach then follow that demo }
    Every demo is ad-free and checked by tests/e2e/ad-scan.mjs.
 */
+// Cat-cow's description, shared by its two demos (the main one adds child's pose); sources in docs/sources.md
+const CAT_COW = {
+  setup: [
+    "Start on all fours, hands under your shoulders and knees under your hips",
+    "Gently tighten your stomach and start with your back flat, neither sagging nor arched",
+    "If your knees are sore, kneel on a cushion",
+  ],
+  move: [
+    "Breathe in as you let your belly drop and lift your chest and tailbone",
+    "Breathe out as you round your back up and tuck your chin and tailbone",
+    "Start with small movements and go further only as it feels good",
+  ],
+  rep: "Each dip and round together is one rep",
+  feel: [
+    ["Feel your back move freely, not stretch hard", "this eases your spine"],
+    ["Your wrists should feel comfortable", "if they ache, spread your weight or use your fists"],
+  ],
+  watch: [
+    ["Throwing your head back", "keep your neck long, in line with your back"],
+    ["Squeezing your lower back into the dip", "make the dip smaller"],
+  ],
+};
+
 const EX = {
 
   // ---------- Warm-up ----------
@@ -39,23 +62,14 @@ const EX = {
     type: "mobility", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: ["wrists", "knees"],
     key: "Move slowly, with your breath",
     why: "Loosens the spine and shoulders without putting load on the joints.",
-    cues: [
-      "Start on all fours, hands under shoulders and knees under hips",
-      "Breathe in, let your belly drop, and lift your chest and tailbone",
-      "Breathe out, round your back up, and tuck your chin. That's one rep",
-      "After every second rep, sit your hips back toward your heels with your arms long, then come back up"
-    ],
+    ...CAT_COW,
+    move: [...CAT_COW.move, "After every second rep, sit your hips back toward your heels with your arms long, then come back up"],
     stop: "Stop if you feel sharp back pain. If sitting back hurts your knees, put a cushion behind them.",
     // the main demo does two cat-cows, then child's pose, and again; the alternate is cat-cow alone
     // (it goes on to bird dog after 48 s)
     videos: [
       { id: "Kegpy6v-NfA" },
-      { id: "vuyUwtHl694", name: "Cat-Cow", label: "Cat-cow only", start: 14, end: 48, voice: true,
-        cues: [
-          "Start on all fours, hands under shoulders and knees under hips",
-          "Breathe in, let your belly drop, and lift your chest and tailbone",
-          "Breathe out, round your back up, and tuck your chin. That's one rep"
-        ],
+      { id: "vuyUwtHl694", name: "Cat-Cow", label: "Cat-cow only", start: 14, end: 48, voice: true, ...CAT_COW,
         stop: "Stop if you feel sharp back pain." }
     ]
   },
@@ -167,14 +181,29 @@ const EX = {
     name: "Single-Arm Row", sets: 3, reps: "10–12", unit: "reps each side", rest: 60,
     muscles: { main: ["lats", "upperback"], help: ["biceps", "reardelts", "forearms"] },
     type: "pull", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: [],
-    kit: ["dumbbell", "bench"],
+    kit: ["dumbbell", "bench"], kitNote: "set flat",
     key: "Pull toward your hip, not your chest",
     why: "Keep your back flat and pause for 1 second at the top.",
-    cues: [
-      "One hand and one knee on the bench, back flat like a table",
-      "Let the dumbbell hang, then drive your elbow straight back",
-      "Pause for 1 second at the top",
-      "Lower slowly without twisting. Do all reps on one side, then switch"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Hand and knee of one side on the bench, the hand under your shoulder, the knee under your hip",
+      "Stand your other foot flat on the floor",
+      ["Brace your stomach before you lift", "it stiffens your trunk and steadies your spine"],
+      ["Back flat, eyes on the floor a little ahead", "that spares your neck"],
+    ],
+    move: [
+      "Start with the dumbbell hanging below your shoulder, arm long",
+      ["Breathe out and pull your elbow up, arm close to your side", "that keeps the work in your back"],
+      ["Lift until going higher would twist your body", "that's the top of the range"],
+      "Breathe in and lower it slowly, with control, until your arm hangs long again",
+    ],
+    rep: "Do all your reps on one arm, then switch",
+    feel: [
+      ["Feel it across your upper back and down the side of your back", "those muscles do the pulling"],
+    ],
+    watch: [
+      ["Twisting your chest open as you lift", "keep your shoulders square to the floor"],
+      ["Swinging the weight up with your body", "go lighter and lift slowly"],
     ],
     stop: "If your lower back strains, brace your core harder or use a lighter weight.",
     videos: [
@@ -596,22 +625,37 @@ const EX = {
     kit: [],
     key: "Gentle stretch; no knee pain",
     why: "Stretches the glutes and the deep hip rotators.",
-    cues: [
-      "From all fours, bring the leg you're stretching forward and across under your body",
-      "Slide the other leg straight back",
-      "Sit back into the stretch, keeping your hips square",
-      "Breathe slowly and relax into it"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "From all fours, bring one knee forward to just behind your hand, the shin angled across with the heel near the other hip",
+      "Slide the other leg straight back, the top of the foot on the floor",
+    ],
+    move: [
+      ["Sink your hips toward the floor, keeping them level", "level hips spare the base of your spine a twist"],
+      "Breathe slowly and let your hip relax a little more with each breath out",
+    ],
+    feel: [
+      ["Feel it deep in the buttock and outer hip of your front leg", "the stretch is on the muscles that turn your hip outward"],
+      ["A gentle stretch at the front of your back hip is normal too", "the back leg lengthens your hip flexors"],
+    ],
+    watch: [
+      ["Tipping to one side, the front hip in the air", "a cushion under that hip takes weight off your knee"],
     ],
     stop: "If your front knee hurts, switch to the figure-4 demo.",
     videos: [
       { id: "1o7awuDGzag", name: "Pigeon Pose", label: "Pigeon", start: 1, end: 20, voice: true },
       { id: "xVq2-g_leTI", name: "Figure-4 Stretch", label: "Figure-4", getIn: 15, swap: 8, start: 11, voice: true, level: "beginner", loads: [],
         key: "Gentle stretch; keep your lower back down",
-        cues: [
-          "Lie on your back with both knees bent",
-          "Cross one ankle over the other knee",
-          "Pull the bottom thigh toward your chest",
-          "Breathe slowly and relax into it"
+        setup: [
+          "Lie on your back with both knees bent and your feet flat",
+          "Cross the ankle of the leg you're stretching over the other knee",
+        ],
+        move: [
+          "Reach through and hold the back of the bottom thigh, then gently pull it toward your chest",
+          "Breathe slowly and let the stretch ease a little more with each breath out",
+        ],
+        feel: [
+          ["Feel it in the buttock and hip of the crossed leg", "the stretch is on the muscles that turn your hip outward"],
         ],
         stop: "If you feel it in the knee rather than the hip, ease off." }
     ]

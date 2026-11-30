@@ -50,11 +50,12 @@ const amountText = (d) => `${d.reps}${d.measure === "m" ? " m" : ""} ${d.unit}`;
 const restText = (sec) => (sec >= 60 && sec < 120 ? "Rest a minute or two between sets"
   : `Rest ${sec % 60 ? `${sec} seconds` : `${sec / 60} minutes`} between sets`);
 const lowerFirst = (t) => t[0].toLowerCase() + t.slice(1);
+const upperFirst = (t) => t[0].toUpperCase() + t.slice(1);
 // A description line (library.js, describe) said as one sentence: "Instruction: reason." A mistake is
 // named as one before it is described, and its fix follows at once.
 function lineSpoken(part, l) {
   const [a, b] = lineParts(l);
-  if (part === "watch") return `${sentence(speakable(`A common mistake is ${lowerFirst(a)}`))} ${sentence(speakable(b))}`;
+  if (part === "watch") return `${sentence(speakable(`A common mistake is ${lowerFirst(a)}`))} ${sentence(speakable(upperFirst(b)))}`;
   return sentence(speakable(b ? `${a}: ${b}` : a));
 }
 
