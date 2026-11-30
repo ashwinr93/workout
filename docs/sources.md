@@ -98,3 +98,193 @@ whether a heel nearer the groin spares the knee; why figure-4 is gentler (the sa
 to figure-4 stays, from Yoga Journal's "return to Figure Four"); a clinical list of pigeon's common
 mistakes, so pigeon has one and figure-4 none. The only published harm evidence is for lotus, not
 pigeon (Cramer et al. 2013 [24146758]).
+
+## `rdl`: Romanian Deadlift
+
+Read 2026-11-30 (follow-along session C, first batch). Pages opened directly; papers through their
+PubMed abstracts.
+
+Sources:
+- **NASM**, "Dumbbell Romanian Deadlift", NASM Exercise Library, nasm.org/resource-center/exercise-library/dumbbell-romanian-deadlift; and "Romanian Deadlift Barbell" (its list of mistakes). Certifying body.
+- **ACE**, P. McCall, "The ACE Do it Better Series: The Romanian Deadlift", CERTIFIED, May 2025 (barbell, "one dumbbell in each hand" as an option). Certifying body.
+- **HSS** (Hospital for Special Surgery), "Lower back pain after deadlift" (C. Long MS CSCS, 28 Sep 2022), its RDL section. Hospital guidance.
+- **University of Sussex Sport**, "Romanian Deadlifts (dumbbells)" teaching sheet (2012); **University of Nebraska Medical Center**, RDL video transcript (two dumbbells). University sport and health services.
+- **Schipplein et al. 1995**, Spine [8560338]: the load on the base of the spine rises as the weight moves further in front of the body.
+- **Martín-Fuentes et al. 2020**, PLoS One [32107499], systematic review: in the RDL the lower-back muscles work less than the hamstrings.
+- **Breed et al. 2026**, Br J Sports Med [41730607]: the RDL gave greater peak hamstring force and stretch than any other exercise tested.
+- **von Arx et al. 2021**, Front Bioeng Biotechnol [34805121]: whether a rounded back loads the spine more is "challenged" and not settled; so no line claims an injury cost for rounding.
+
+| Line | Source |
+|---|---|
+| Set-up: feet hip-width, a dumbbell in each hand against the front of the thighs | NASM (hip-width); HSS, Sussex, Nebraska (weights in front of the thighs); the demo. |
+| Set-up: brace, shoulders back and down: keeps the back straight against the pull | NASM ("Engage your core and position your shoulders back and down"); Sussex (the weight in front pulls the body forward, "meaning the core has to stay engaged to maintain a straight spine"). |
+| Movement: hips back as if to tap a wall behind you, back long | HSS ("Hinge your hips backward as if to tap a wall behind you"); NASM ("maintaining a neutral spine"). |
+| Movement: slide the weights down the legs, close: further away they load the lower back more | HSS ("Keep the weights tight against the front of your legs"); ACE ("the farther the bar hovers away from the body, the greater the stress placed on the lower back"); Schipplein 1995. |
+| Movement: lower until the hamstrings stop you, around mid-shin | HSS ("a point where your hamstrings stop you"); NASM ("typically at mid-shin height"). |
+| Movement: eyes follow the floor: keeps the head in line with the spine | HSS ("Your gaze should follow this motion to keep your head aligned with your spine"). |
+| Movement: breathe out, squeeze the glutes, drive the hips forward to stand tall | HSS, RDL section ("Exhale as you squeeze your butt and drive your hips forward"). |
+| Feel: a stretch down the back of the thighs: the hamstrings work hard at full stretch | NASM (hamstring stretch; hamstrings and glutes primary); Breed 2026. |
+| Feel: glutes squeeze as you stand | NASM (glutes primary); Nebraska ("Squeeze the glutes to stand"). |
+| Watch: rounding the back to reach lower → a flat back matters more than depth | NASM ("Prioritize proper spinal alignment over maximum depth"; rounding "removes spinal stability"); HSS ("Do not round your spine to try to get lower"). |
+| Watch: bending the knees into a squat → shins upright, hips back | NASM ("Bending the knees too much, which converts movement into a squat variation"); Nebraska ("shins remain vertical"); ACE. |
+
+The old set-up asked for the pelvis "tucked"; every source has the hips pushed back with a neutral
+or extended spine, which a tuck works against, so it is gone. The Focus and safety line agree with
+the sources. Unanswered for want of a source: when to breathe in (only breathing out on the way up
+is sourced); the toe angle; a tempo; how much knee bend (only a fitness magazine gives a number);
+whether to stand fully at the top (NASM stops just short, HSS and Nebraska stand fully: the line
+says "stand tall", as the demo does); and anything on knee load, so the "easy on the knees" tag has
+no source read here. Couldn't read: NSCA's RDL page and teaching PDF, Physiopedia's hip hinge
+page (all refused automated access).
+
+## `calfraise`: Standing Calf Raises, and the floor demo
+
+Read 2026-11-30 (session C, first batch).
+
+Sources:
+- **ACE**, "Standing Calf Raises (Wall)", ACE Exercise Library; and S. Jo, "Get Stronger Calves With These 5 Exercises" (ACE, 11 Dec 2015, the step version). Certifying body.
+- **NASM**, H. Cherry, "Calf Training: How to Program This Stubborn Muscle Group" (updated 25 Jul 2026); **NSCA** PTQ 8.4, N. Tumminello (2021). Certifying bodies.
+- **Hinge Health**, "How to do a calf raise" (reviewed by D. Peterson PT DPT, 19 Dec 2024). Physio.
+- **Leicestershire Partnership NHS Trust**, "Achilles' Tendinopathy" leaflet (2026); **Newcastle upon Tyne Hospitals NHS FT**, "Achilles Tendinopathy" leaflet (2024); **Kaiser Permanente / Healthwise**, "Achilles Tendon: Exercises" (2026). NHS physio and clinical handouts.
+- **Kassiano et al. 2023**, J Strength Cond Res [37015016]: calf raises in the stretched half of the range grew the gastrocnemius more (+15.2%) than the full range (+6.7%) or the top half (+3.4%), in young women. Two later trials found the difference uncertain or none: **Larsen et al. 2025** [40850937], **Goli et al. 2026** [42006449]. So the line says "may".
+- **Signorile et al. 2002** [12173959], with NASM and NSCA: the gastrocnemius crosses the knee and the soleus doesn't, so knee angle shifts the work; **Hébert-Losier et al. 2012** [22190157] measured only a 4–5% shift, which "might not be enough" to matter. The line says "works best", NASM's words, and claims no more.
+
+| Line | Source |
+|---|---|
+| Set-up: balls of the feet on the edge of a step, heels off, feet hip-width | ACE Jo ("Stand on a step with both heels hanging off the edge"); ACE wall ("feet hip-width apart and facing forward"); the main demo. |
+| Set-up: a hand on a wall or rail; a dumbbell in the other makes it harder | Leicestershire, Kaiser, Hinge, ACE (a hand for balance); the main demo (a hand on the wall, a dumbbell in the other; its title "Dumbbell standing calf raise"). |
+| Set-up: knees straight: the big calf muscle crosses the knee and works best with it straight | ACE Jo, Kaiser (knees straight); NASM ("crosses both the knee and ankle … works best with straight knees"); NSCA; Signorile 2002. |
+| Movement: breathe out and rise as high as you can | ACE wall ("Exhale and slowly lift your heels"); ACE Jo ("as high as possible"). |
+| Movement: breathe in and lower the heels below the step: a full stretch may help the calf grow | ACE wall ("Inhale and slowly lower"); ACE Jo ("lower the heels below the edge of the step"); Kassiano 2023, with Larsen 2025 and Goli 2026 for the "may". |
+| Feel: calves squeeze at the top, stretch at the bottom | Hinge ("you may feel your calf muscles working"; "squeezing your calf muscles" at the top); NASM ("full stretch at the bottom"). |
+| Watch: bouncing at the bottom → pause so the muscle lifts you, not the tendon | NASM ("fast, partial bounces that outsource the work to the Achilles tendon's elasticity"; the pause "removes the bounce and forces the muscle, not the tendon, to produce the movement"). NASM cites no study. |
+| Focus: go slowly, hold the top for 2 seconds (unchanged) | Newcastle ("hold for 2 seconds at the top"); ACE ("Hold your raised position briefly"). |
+| Safety: Achilles hurts with heels below the step → the floor demo | Leicestershire (lowering below a step "can increase pain" in insertional tendinopathy; does them on the flat); Newcastle ("If uncomfortable when heels below the step then remain on" heel raises on the flat). Was "skip the step and use a smaller range": the same advice, now pointing at the demo that does it. |
+| Floor demo: feet hip-width, toes forward; dumbbells at the sides to make it harder | ACE wall; the floor demo (Ironmaster: "grab some dumbbells"). |
+| Floor demo: rise, lower slowly until the heels touch the floor, breathing out up and in down | ACE wall. |
+| Floor demo, watch: bouncing from rep to rep → pause at the bottom | NASM, as above. |
+| Floor demo, Focus: rise all the way up, then lower slowly | ACE wall ("as high as you comfortably can" is Hinge's; "slowly lower" ACE). The 2-second hold isn't used here: the floor demo's own voice says "hold for a half a second". |
+| Floor demo, safety: Achilles hurts → only part of the way, and stop if it still hurts | Hinge ("lift your heels only slightly off the ground"); Kaiser ("Ease off the exercises if you start to have pain"). |
+
+Demo order changed (the stamp comparison): the main demo was the Ironmaster video, which does the
+raise on the flat floor holding dumbbells while the text described a step. The OPEX demo, on a low
+step with a hand on the wall, is now the main one, and the Ironmaster video is the floor variant
+with its own text. Unanswered for want of a source: a reason to keep the toes forward (ACE and
+Hinge treat turned-in or turned-out toes as variations, not mistakes); rolling onto the outside of
+the foot as a mistake (found only for toe walking); the step's height (the old "5–8 cm" had no
+source and is gone); head and eyes; where you should not feel it, beyond the Achilles. Couldn't
+read: Mayo Clinic's calf raise page, Michigan Medicine's heel-raise page (both refused; the same
+Healthwise text was read through Kaiser). NHS Wales's calf guide keeps the heels level with the
+step; its advice was read and is the one dissent on going below it.
+
+## `splitsquat`: Split Squat
+
+Read 2026-11-30 (session C, first batch).
+
+Sources:
+- **Hinge Health**, "How to Do a Split Squat" (reviewed by D. Peterson PT DPT, 12 Dec 2023). Physio; its wording matches the demo's narration.
+- **University of Sussex Sport**, "Split Squat" coaching sheet; **Physitrack**, "Split squat". University sport service and physio platform.
+- **ACE**, "Forward Lunge" and S. Shore-Beck, "4 Lower-body Movements for Beginners" (static-stance lunge, 2015); **NASM**, "Bulgarian Split Squat"; **ISSA**, "Bulgarian Split Squats" (2024). Certifying bodies.
+- **Linsenbardt et al. 1992**, Br J Sports Med [1623367]: holding the breath gave the highest blood pressure response in lifting; breathing in or out on the lift made no difference.
+- **Escamilla et al. 2008**, JOSPT [18978453]: kneecap force and stress rose with knee bend, and were greater with a short step than a long one; **Song et al. 2023** [38026855] (full text): too short a step isn't advised for the knee, a longer one changes little for the thigh. These bear on the safety line.
+- **Farrokhi et al. 2008** [18591759], and PMIDs 34055138 and 40867012: leaning the trunk forward adds glute and hamstring work, and lower-back muscle work.
+- Review, 2024 [38432813]: a knee caving inward loads a smaller area of the kneecap in people with kneecap pain.
+
+| Line | Source |
+|---|---|
+| Set-up: a long step forward, the back heel lifted | Hinge ("take a large step forward with one foot and allow your back heel to rise up off the floor"); the demo. |
+| Set-up: feet hip-width: one foot straight behind the other makes it hard to balance | Physitrack ("feet hip-width apart"); Sussex (a back foot "directly in line with the front foot" is a fault; its cost, "loss of balance"). |
+| Set-up: hands on hips, chest upright | The demo (hands on hips; no source gives a hand position); Sussex, ACE, NASM (upright). |
+| Movement: bend both knees, back knee to just above the floor | Hinge ("bend both knees to lower your back knee towards the floor"); Sussex ("Pause when the back knee is just above the floor"). |
+| Movement: push through both feet to straighten the legs and rise | Hinge and the demo ("push through both feet and straighten both legs"). NASM, ISSA and Sussex push from the front foot; the demo wins on what it shows and says. |
+| Movement: keep breathing: holding the breath raises blood pressure the most | Linsenbardt 1992. No source read gives a direction (in or out) for this exercise. |
+| Rep: all reps on one leg, then switch | NHS OPAL, Kent and Medway NHS (reps on one leg, then the other). |
+| Feel: front of the thigh and the glute of the front leg | NASM (quadriceps and glutes primary); Sussex; Hinge ("thigh, leg, and hip muscles"). |
+| Watch: front knee caving inward → in line with the toes | NASM ("Allowing the front knee to cave inward"); Physitrack ("Ensure your front knee does not drop inwards"); Sussex ("knees turning in / out"); review 38432813. |
+| Watch: leaning the chest forward → upright: leaning puts more strain on the lower back | NASM ("Leaning excessively forward … increases lower back strain"); PMID 34055138 (more lower-back muscle work with a forward trunk). |
+
+Focus ("Go straight down, not forward") is supported: Sussex ("dropping the hips directly down"),
+ACE (dropping the hips "rather than driving your hips forward" controls the shin's forward travel).
+The safety line is half supported: "not as low" by Escamilla (kneecap stress rises with depth);
+"a longer stance" by Escamilla's short against long step, but Song finds stability suffers beyond
+about one leg-length, so it is left unchanged and flagged, not lengthened. Unanswered for want of a
+source: when to breathe in or out; a tempo; heel or mid-foot weight on the front foot; why a front
+heel lifting matters (listed as a fault, no cost given); the hands-on-hips position (only the
+demo). The old "knee not past the toes" idea is not used: the evidence says a little forward
+travel is normal (Fry et al. 2003 [14636100], a two-leg squat). Couldn't read: tn.gov's squat and
+lunge page (refused).
+
+## `planktaps`: Plank with Shoulder Taps
+
+Read 2026-11-30 (session C, first batch).
+
+Sources:
+- **NHS Ayrshire & Arran**, "Exercises for painful and weak shoulders", Shoulder taps (PDF). NHS physio.
+- **Physitrack**, "Straight-arm plank with alternating shoulder taps"; **The Prehab Guys**, "Tall Plank Shoulder Tap" and its on-knees version. Physio platforms.
+- **NASM**, H. Cherry, "The Plank: Coaching Progressions and Variations" (updated 25 Jul 2026), and "Straight-Arm Plank", NASM Exercise Library. Certifying body.
+- **ACE**, "Single Arm Plank" and "Front Plank", ACE Exercise Library. Certifying body.
+- **Harvard Health**, M. Solan, "Straight talk on planking" (13 Nov 2019); **Cleveland Clinic**, K. Lawton MEd, "Why You Should Start Doing Planks" (18 Nov 2021). Hospital guidance.
+- **Okubo et al. 2010**, JOSPT [21041966]: lifting a hand (and a leg) in a plank raised deep abdominal (transversus abdominis) work and made the two sides work unevenly. No paper measured the shoulder tap's trunk muscles directly.
+- **Can et al. 2024**, J Strength Cond Res [37815235]: in shoulder taps the serratus anterior and middle and lower trapezius work more than the upper trapezius.
+
+| Line | Source |
+|---|---|
+| Set-up: high plank, hands under the shoulders, arms straight: the shoulders bear weight best there | Physitrack, NHS, NASM ("hands placed directly under your shoulders"); NASM (hands too far forward or back "compromises shoulder mechanics"). |
+| Set-up: feet a little wider than the hips: a wider base makes it easier to stay steady | ACE single-arm plank (feet "wider than shoulder-width"); The Prehab Guys ("If it is too hard for your core, widen your feet"). |
+| Set-up: brace, squeeze the glutes, straight from head to heels | NASM ("a straight line from head to heels"; "Squeeze your glutes"); ACE ("Squeeze the thighs and glutes"); Cleveland Clinic. |
+| Movement: shift the weight onto one hand, tap that shoulder with the other | Physitrack, NHS ("Shift your weight onto one arm and tap your shoulder with your opposite hand"). |
+| Movement: tap slowly: the work is staying steady, not going fast | The Prehab Guys ("slowly lift one arm"); NASM ("Success is measured by maintaining stability rather than completing repetitions quickly"). |
+| Movement: keep breathing steadily | ACE ("Continue to breath"); Harvard ("Take steady, even breaths"); NASM (breath-holding listed as a mistake). |
+| Feel: core and shoulders: with a hand up, the trunk has to resist a twist | NASM (shoulder taps as "an anti-rotation challenge"; "Removing a point of contact increases stabilization demands"); Okubo 2010; The Prehab Guys (front of the shoulders, under the shoulder blades, the core); Can 2024. |
+| Watch: hips sagging → squeeze the glutes, pull the ribs down | NASM ("Allowing the hips to drop"; fixes "Squeeze your glutes", "Pull your ribs down"); ACE ("Avoid any arching (sagging) in your low back"). |
+| Watch: hips piking up to make it easier → back into one straight line | NASM ("Clients may raise their hips to reduce the challenge"; "Bring your body into one straight line"). |
+| Safety: wrists or lower back hurt → knees, and stop if it still hurts | NHS (knees, or a table or wall, as the easier version); Harvard (back pain: the plank on your knees); ACE (low-back pain: stop). "And stop if it still hurts" was added: ACE says to stop rather than modify for back pain. No source names wrist pain and the knees together. |
+
+The Focus ("Keep your hips square; no rocking") is supported: NASM ("Keep the hips quiet"), NHS
+("keep pelvis as level as possible"), Physitrack ("keep your hips level"). The sources shift the
+weight onto the supporting arm, so "no rocking" means the hips, not a frozen upper body; the
+movement line says so. The demo's end was trimmed from 13 s to 12.4 s: the channel's watermark
+fades in at about 12.7 s (seen in the stamp comparison). Unanswered for want of a source: a paper
+on feet width and stability; when to breathe in or out on a tap; where to look (sources differ:
+down, slightly forward, "up through the eyebrows"), so no line says. Couldn't read:
+muscleandstrength.com (refused), Banner Health (fetch error), a WWL NHS leaflet whose exercises are
+pictures only, Can 2024's full text (paywalled).
+
+## `gobletsquat`: Goblet Squat
+
+Read 2026-11-30 (session C, first batch).
+
+Sources:
+- **ACE**, "Goblet Squat" (#362) and "Bodyweight Squat" (#135), ACE Exercise Library. Certifying body.
+- **NASM**, "Goblet Squat", NASM Exercise Library; H. Cherry, "The Goblet Squat: A Trainer's Coaching and Programming Guide" (updated Aug 2026). Certifying body.
+- **Cleveland Clinic**, M. Kampert DO, "Squats: How To Do Them and Why They Rock" (16 Jan 2026); **Hinge Health**, "How to do squats" (22 Jul 2025). Hospital and physio guidance, the general squat.
+- **University of Sussex Sport**, "Level Three: Goblet Squat" coaching sheet; **Human Kinetics**, excerpt from K. Carr, *Prescribing Movement as Medicine*, "How to do a goblet squat". University sport service and textbook.
+- **Kubo et al. 2019**, Eur J Appl Physiol [31230110]: after 10 weeks, full squats grew the gluteus maximus and adductors more than half squats; the quadriceps grew about the same.
+- **Hartmann et al. 2013**, Sports Med [23821469], review: deep squats "do not contribute increased risk of injury to passive tissues" when learnt well with progressive loads.
+- **Forman et al. 2023**, Int J Sports Phys Ther [37795322] (full text): a knee caving inward loads the knee unevenly and "may increase the risk" of knee injury; the evidence is mixed. So the line gives a fix, not an injury claim.
+- **Fry et al. 2003**, J Strength Cond Res [14636100]: stopping the knees going forward moves load to the hips and lower back; knees slightly past the toes may be appropriate. So no line says "keep your knees behind your toes".
+- **Macrum et al. 2012**, J Sport Rehabil [22100617]: restricting the ankle's bend increased knee caving; the nearest evidence for the heels line.
+
+| Line | Source |
+|---|---|
+| Set-up: feet a little wider than the hips, toes turned slightly out | ACE bodyweight ("slightly wider than hip-width", "toes turned slightly outwards"); Cleveland ("toes pointed slightly outward"); NASM (hip- to shoulder-width); the demo ("just outside the hips, toes slightly out"). Sources range from toes straight to slightly out; Almosnino 2013 [23462440] found the difference not clinically relevant in healthy people, so no reason is given. |
+| Set-up: dumbbell upright against the chest, just under the chin: the weight in front helps you stay upright | ACE ("a dumbbell in a vertical position directly in front of the chest"); Sussex ("up close to the chest just below the chin"); NASM guide ("the front load naturally uprights the torso"); the demo. |
+| Set-up: elbows tucked, brace the core: keeps the spine steady | ACE goblet ("elbows close to the rib cage"); NASM ("elbows tucked"; "Cue them to brace"); ACE bodyweight ("Stiffen your core … to stabilize your spine"). |
+| Movement: breathe in, send the hips back and down | ACE bodyweight ("first shifting your hips backwards then downwards"; "inhaling on the way down"); Cleveland ("Inhale as you lower"); the demo ("sit the hips back and down"). The old "sit down between your heels" had no source and is gone. |
+| Movement: lower until the thighs pass level with the floor: going deeper works the glutes more | NASM ("approximately parallel … or deeper if mobility allows"); ACE goblet ("until the hips are below the knees"); the demo ("just below parallel"); Kubo 2019; Hartmann 2013 for deep not being riskier for healthy knees. |
+| Movement: breathe out, push both feet into the floor to stand tall | ACE goblet ("push both feet into the floor"); Cleveland and ACE bodyweight (breathe out on the way up); the demo (stands to full extension). |
+| Feel: front of the thighs and the glutes | NASM, Sussex (quadriceps and gluteus maximus primary); Collins 2021 [34341315]. |
+| Feel: core and upper back, holding the weight | NASM guide ("clients feel their core and upper back more than in a bodyweight squat"). |
+| Watch: knees caving in → push them out in line with the toes | NASM ("Knees caving in", fix "knees track over the toes"); ACE bodyweight ("aligned over the second toe"); Cleveland; Sussex; the demo ("drive the knees out"); Forman 2023. |
+| Watch: heels lifting or the lower back rounding at the bottom → stop just above that depth | ACE bodyweight (lower "until your heels begin to lift off the floor, or until your torso begins to round"); NASM guide ("as deep as the client can go without the low back rounding"); Sussex ("heels coming off the floor"). |
+
+The Focus ("Chest tall; elbows inside your knees") is supported: NASM, Human Kinetics ("your
+elbows come to the inside of your knees"), Sussex (elbows "directly above or inside the knees").
+The safety line agrees with Cleveland (deeper "if you're not experiencing pain") and Hinge Health;
+Cleveland adds that sharp or sudden pain means seeing a professional. The demo's end was trimmed
+from 27 s to 26.4 s: an end card comes in at about 26.7 s (seen in the stamp comparison).
+Unanswered for want of a source: a tempo; a reason to prefer one toe angle; why heels lifting
+matters (only Macrum's restricted-ankle study is near it); where to look; whether weight sits
+on the heels (NASM, Cleveland, the demo's "back half of the foot") or across the whole foot (ACE),
+so the line says "both feet". Couldn't read: Mayo Clinic's squat video page (403), Mayo Clinic
+Care Network's squat mistakes article (refused); Physitrack's goblet squat page wasn't opened.

@@ -283,11 +283,25 @@ const EX = {
     kit: ["dumbbells"],
     key: "Hinge at the hips with soft knees",
     why: "Puts no shear on the knee and protects the kneecap tendon.",
-    cues: [
-      "Stand tall with your chest up, shoulders back, core tight, and pelvis tucked",
-      "Push your hips back as if touching a wall behind you",
-      "Lower until you feel the hamstring stretch; stop before your back rounds",
-      "Drive your hips forward to stand. Let your eyes follow down so your neck stays neutral"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Feet hip-width apart, a dumbbell in each hand against the front of your thighs",
+      ["Brace your stomach and draw your shoulders back and down", "that keeps your back straight against the pull"],
+    ],
+    move: [
+      "Push your hips back as if to tap a wall behind you, your back long",
+      ["Slide the weights down your legs, close to them", "further away, they load your lower back more"],
+      "Lower until your hamstrings stop you, around mid-shin",
+      ["Let your eyes follow the floor as you go down", "that keeps your head in line with your spine"],
+      "Breathe out as you squeeze your glutes and drive your hips forward to stand tall",
+    ],
+    feel: [
+      ["A stretch down the back of your thighs as you lower", "your hamstrings work hard at full stretch"],
+      "Your glutes squeezing as you stand",
+    ],
+    watch: [
+      ["Rounding your back to reach lower", "a flat back matters more than depth"],
+      ["Bending your knees into a squat", "keep your shins upright and push your hips back"],
     ],
     stop: "If your lower back rounds or hurts, stop higher up the shin.",
     videos: [
@@ -335,18 +349,47 @@ const EX = {
     name: "Standing Calf Raises", sets: 3, reps: "15", unit: "reps", rest: 45,
     muscles: { main: ["calves"], help: [] },
     type: "calves", level: "beginner", easyOn: ["knees"], loads: ["ankles"],
-    kit: ["step"],
+    kit: ["step"], kitOptional: ["dumbbell"],
     key: "Go slowly and hold the top for 2 seconds",
     why: "Builds ankle and Achilles stability.",
-    cues: [
-      "Stand with the balls of your feet on a step about 5–8 cm high, heels hanging off",
-      "Breathe out and rise as high as you can",
-      "Lower slowly until your heels are below the step or touch the floor"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Balls of your feet on the edge of a step, heels off, feet hip-width apart",
+      "One hand on a wall or rail; a dumbbell in the other makes it harder",
+      ["Keep your knees straight", "the big calf muscle crosses the knee and works best with it straight"],
     ],
-    stop: "If your Achilles hurts, skip the step and use a smaller range.",
+    move: [
+      "Breathe out and rise as high as you can",
+      ["Breathe in and lower your heels below the step", "a full stretch may help the calf grow"],
+    ],
+    feel: [
+      "Feel your calves squeeze at the top and stretch at the bottom",
+    ],
+    watch: [
+      ["Bouncing at the bottom", "pause so your muscle lifts you, not your tendon"],
+    ],
+    stop: "If your Achilles hurts with your heels below the step, switch to the floor demo.",
+    // the main demo is on a step, as the text says; the floor demo (Ironmaster) is the gentler version
     videos: [
-      { id: "SRUtMJ0tE2A", start: 2, end: 23, voice: true },
-      { id: "ADIDoYt_ko4", label: "Alternate", end: 9.8 }
+      { id: "ADIDoYt_ko4", end: 9.8 },
+      { id: "SRUtMJ0tE2A", name: "Calf Raises on the Floor", label: "On the floor", start: 2, end: 23, voice: true,
+        kit: [], kitOptional: ["dumbbells"],
+        key: "Rise all the way up, then lower slowly",
+        setup: [
+          "Stand tall on the floor, feet hip-width apart and toes forward",
+          "Hold a dumbbell in each hand at your sides if you want it harder",
+        ],
+        move: [
+          "Breathe out and rise as high as you can onto the balls of your feet",
+          "Breathe in and lower slowly until your heels touch the floor",
+        ],
+        feel: [
+          "Feel your calves squeeze at the top",
+        ],
+        watch: [
+          ["Bouncing from rep to rep", "pause at the bottom so your muscle does the lifting"],
+        ],
+        stop: "If your Achilles hurts, rise only part of the way, and stop if it still hurts." }
     ]
   },
   planktaps: {
@@ -356,14 +399,27 @@ const EX = {
     kit: [],
     key: "Keep your hips square; no rocking",
     why: "Keeps the spine from twisting. Tap slowly.",
-    cues: [
-      "Start in a high plank, hands under shoulders, body braced in a straight line",
-      "Set your feet wider for more stability",
-      "Slowly tap one hand to the opposite shoulder, alternating sides"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["High plank, hands under your shoulders, arms straight", "your shoulders bear weight best there"],
+      ["Set your feet a little wider than your hips", "a wider base makes it easier to stay steady"],
+      "Brace your stomach and squeeze your glutes, your body straight from head to heels",
     ],
-    stop: "If your wrists or lower back hurt, drop to your knees.",
+    move: [
+      "Shift your weight onto one hand and tap that shoulder with the other",
+      ["Tap slowly, side to side", "the work is staying steady, not going fast"],
+      "Keep breathing steadily the whole time",
+    ],
+    feel: [
+      ["Feel your core and shoulders working", "with a hand up, your trunk has to resist a twist"],
+    ],
+    watch: [
+      ["Hips sagging toward the floor", "squeeze your glutes and pull your ribs down"],
+      ["Hips piking up to make it easier", "lower them back into one straight line"],
+    ],
+    stop: "If your wrists or lower back hurt, drop to your knees, and stop if it still hurts.",
     videos: [
-      { id: "0PrTUpElJ44", start: 4, end: 13 }
+      { id: "0PrTUpElJ44", start: 4, end: 12.4 }
     ]
   },
 
@@ -758,15 +814,28 @@ const EX = {
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "upperback"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], easier: ["bwsquat"], harder: ["bbsquat"],
     key: "Chest tall; elbows inside your knees",
-    cues: [
-      "Hold one dumbbell upright against your chest, elbows pointing down",
-      "Set your feet a little wider than your hips, toes slightly out",
-      "Sit down between your heels, keeping your chest tall",
-      "Drive through your feet to stand"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Feet a little wider than your hips, toes turned slightly out",
+      ["Hold one dumbbell upright against your chest, just under your chin", "the weight in front helps you stay upright"],
+      ["Tuck your elbows in and brace your core", "that keeps your spine steady"],
+    ],
+    move: [
+      "Breathe in and send your hips back and down",
+      ["Lower until your thighs pass level with the floor", "going deeper works your glutes more"],
+      "Breathe out and push both feet into the floor to stand tall",
+    ],
+    feel: [
+      "The front of your thighs and your glutes",
+      "Your core and upper back, holding the weight up",
+    ],
+    watch: [
+      ["Knees caving in", "push them out in line with your toes"],
+      ["Heels lifting or your lower back rounding at the bottom", "stop just above that depth"],
     ],
     stop: "If your knees or lower back hurt, don't go as deep.",
     videos: [
-      { id: "2LnkzQ7paAc", start: 2, end: 27, voice: true }
+      { id: "2LnkzQ7paAc", start: 2, end: 26.4, voice: true }
     ]
   },
   splitsquat: {
@@ -775,11 +844,24 @@ const EX = {
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "calves"] },
     type: "lunge", level: "beginner", easyOn: [], loads: ["knees"], easier: ["stepup"], harder: ["dbrevlunge"],
     key: "Go straight down, not forward",
-    cues: [
-      "Stand in a long split stance, one foot forward and the back foot on its toes",
-      "Keep your hands on your hips and your chest upright",
-      "Lower straight down until your back knee nearly touches the floor",
-      "Push through your front foot to rise. Do all reps on one side, then switch"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Take a long step forward with one foot and let your back heel lift",
+      ["Keep your feet hip-width apart", "one foot straight behind the other makes it hard to balance"],
+      "Hands on your hips, chest upright",
+    ],
+    move: [
+      "Bend both knees and lower your back knee until it's just above the floor",
+      "Push through both feet to straighten your legs and rise",
+      ["Keep breathing as you go", "holding your breath raises your blood pressure the most"],
+    ],
+    rep: "Do all your reps on one leg, then switch",
+    feel: [
+      "Feel it in the front of your thigh and your glute on the front leg",
+    ],
+    watch: [
+      ["Your front knee caving inward", "keep it in line with your toes"],
+      ["Leaning your chest forward", "stay upright: leaning puts more strain on your lower back"],
     ],
     stop: "If your front knee hurts, take a longer stance and don't go as low.",
     videos: [
