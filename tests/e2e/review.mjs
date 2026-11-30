@@ -5,6 +5,7 @@
 //   --base  review a deployed copy (e.g. https://workout.ashwinraghavan.com/staging/) instead of this folder
 // Screens are opened by tests/review.js (index.html?review=…).
 import { chromium, webkit } from "playwright";
+import { launch } from "./quiet.mjs";
 import { execFileSync } from "node:child_process";
 import http from "node:http";
 import fs from "node:fs";
@@ -44,7 +45,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const shots = {};   // device → [[name, file]]
 
 async function browserShots(device, type, context) {
-  const browser = await type.launch({ args: type === chromium ? ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] : [] });
+  const browser = await launch(type, { args: type === chromium ? ["--autoplay-policy=no-user-gesture-required"] : [] });
   const page = await (await browser.newContext(context)).newPage();
   shots[device] = [];
   for (const n of names) {
@@ -76,7 +77,7 @@ async function simulatorShots() {
 
 // one image per device: every screen side by side, labelled
 async function sheets() {
-  const browser = await chromium.launch();
+  const browser = await launch(chromium);
   const page = await browser.newPage({ viewport: { width: 1800, height: 1000 } });
   for (const [device, list] of Object.entries(shots)) {
     const w = device === "iphone-portrait" ? 260 : 560;

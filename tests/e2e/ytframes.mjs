@@ -1,6 +1,7 @@
 // What trims.mjs and demo-text.mjs share: every demo in the library, and a page with the real YouTube
 // player on it that takes a frame at any second of a demo.
 import { chromium } from "playwright";
+import { launch } from "./quiet.mjs";
 import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -27,7 +28,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function openPlayer() {
   const server = http.createServer((req, res) => { res.writeHead(200, { "Content-Type": "text/html" }); res.end(PAGE); });
   await new Promise((r) => server.listen(0, r));
-  const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] });
+  const browser = await launch(chromium, { args: ["--autoplay-policy=no-user-gesture-required"] });
   const page = await browser.newPage({ viewport: { width: 480, height: 270 } });
   await page.goto(`http://localhost:${server.address().port}/`);
   await page.waitForFunction(() => window.ready, null, { timeout: 30000 });

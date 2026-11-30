@@ -9,6 +9,7 @@
 // can you always tell what to do, which exercise you're on and how much of it, and whether you're
 // getting ready, working, holding or changing sides?
 import { chromium } from "playwright";
+import { launch } from "./quiet.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -47,7 +48,7 @@ const says = (page) => page.evaluate(() => {
 });
 
 const log = [];
-const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required", "--mute-audio"] });
+const browser = await launch(chromium, { args: ["--autoplay-policy=no-user-gesture-required"] });
 for (const [name, viewport] of [["portrait", { width: 393, height: 852 }], ["landscape", { width: 852, height: 393 }]]) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await page.addInitScript(() => localStorage.setItem("plan", "null"));   // the owner's week
