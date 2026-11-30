@@ -81,9 +81,10 @@ Sources:
 
 | Line | Source |
 |---|---|
-| Set-up (pigeon): knee to just behind the hand, shin angled across, heel near the other hip | Yoga Journal (shin on a diagonal, heel near the opposite hip bone); Hinge Health (front knee bent about 90°, in front of the hip). |
+| Set-up (pigeon): sit with one leg folded in front, knee bent, shin angled across the body | The demo ("take one leg out in front of you and fold it across the body"); Yoga Journal (shin on a diagonal); Hinge Health (front knee bent about 90°, in front of the hip). Until 2026-11-30 this line began "From all fours" and put the heel "near the other hip" (Yoga Journal); the demo-stamp comparison (session C) showed the demo getting in from sitting and bringing the heel "close to the groin". The sources and the demo disagree on the heel, so the line no longer says where it goes. |
 | Set-up (pigeon): other leg straight back | The demo (checked on its thumbnail stills); Yoga Journal. |
 | Movement (pigeon): sink the hips, level: spares the base of the spine a twist | Yoga Journal (square hips reduce torque on the sacrum). |
+| Movement (pigeon): stay tall, or walk the hands forward and fold over the front leg | The demo ("either having your torso nice and upright or by folding forward"). No reason given. |
 | Movement: breathe slowly, relax a little more each breath out | The demos. No reason given. |
 | Feel (pigeon): buttock and outer hip of the front leg: the muscles that turn the hip outward | Kaiser/Healthwise ("in your buttock and hip"); Yoga Journal (the outer hip rotators, gluteus maximus and piriformis); Itsuda 2024, Gulledge 2014. |
 | Feel (pigeon): front of the back hip: the back leg lengthens the hip flexors | Yoga Journal (psoas); Hinge Health (hip flexors). |
