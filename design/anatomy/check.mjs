@@ -11,7 +11,9 @@ import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFr
 import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
-import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL } from "./real.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
+import { TEACH, SHOT, prepareTeach, teachAt, teachLength, contactMarks, placeMarkLabels, chipBoxes, workingText } from "./teach.mjs";
+import { BENCH } from "./exercises.mjs";
 import { readFileSync } from "fs";
 import { runInNewContext } from "vm";
 import { poseBody, fitInfluences, windingNumber, BODY_INDEX, BODY_SIZE, DEPTH_SHIFT, CHEST_DEPTH } from "./skin.mjs";
@@ -327,6 +329,11 @@ console.log("\nThe muscles on the bones");
       }
       ok(thin >= LABEL_FILL, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: each dot sits in its muscle's solid green whenever its label shows`, `at least ${(100 * thin).toFixed(0)}% of a ${LABEL_R} px disc round the dot (limit ${100 * LABEL_FILL}%; least at ${where})`);
       ok(!badBox && !overlap && !early, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the labels and what they point at stay in the panel, clear of the caption, apart, and only with the camera in`, `${badBox} out, ${overlap} overlapping, ${early} shown early`);
+      // a leader runs to its dot without crossing anything else drawn (another muscle, a bone, the other limb) at mid-rep
+      const atM = moveAt(sc, 1, 0.5), mM = coverMap(sc, atM.C, 0.5, W, H), cross = labelsAt(atM, 0.5).map((L) => {
+        const l = sc.labels.find((x) => x.text === L.text), from = L.to[0] < L.box[0] ? [L.box[0], (L.box[1] + L.box[3]) / 2] : [L.box[2], (L.box[1] + L.box[3]) / 2];
+        return [L.text, leaderCrossing(mM, new Set([l.pi]), from, L.to) * mM.CELL]; });
+      ok(cross.every(([, c]) => c <= 24), `${ex.name}, ${size}, ${FRAMINGS[framing].label}: each label's leader crosses at most 24 px of anything else at mid-rep`, cross.map(([t, c]) => `${t} ${c} px`).join(", "));
     }
   }
   // when the camera moves: only over the pause at the bottom (each move centred on it; the cut inside it, where nothing
@@ -342,6 +349,103 @@ console.log("\nThe muscles on the bones");
     let turns = 0; for (let k = 1; k < ws.length; k++) if ((ws[k] > 0.5) !== (ws[k - 1] > 0.5)) turns++;
     ok(inRange && mid === 1 && wholeMid === 0 && far <= limit && turns === 2 && Math.abs(closeness(ex, version, 0) - closeness(ex, version, L)) < 1e-9,
       `${ex.name}, ${V.label}: the camera moves in and back once a loop, only around the pause at the bottom`, `furthest from the pause's middle ${far.toFixed(2)} s (limit ${limit.toFixed(2)})${V.glide ? "" : `; the pause is ${T.bottom} s`}`);
+  }
+}
+
+{
+  // Stage 5: the row taught in three shots (teach.mjs). First the facts the row's own text states (library.js: its cues;
+  // design/follow-along.md: "Left hand under your shoulder, left knee under your hip", the kit note "bench set flat"),
+  // each read from the pose, not from the constants that built it; then the loop that shows them.
+  console.log("\nStage 5: the row's text, read from its pose");
+  const ex = EXERCISES.find((e) => e.id === "sarow"), LIB = (() => { const box = {}; runInNewContext(readFileSync(new URL("../../library.js", import.meta.url), "utf8") + "\n;this.EX = EX;", box); return box.EX; })().sarow;
+  note(`library.js: kit ${LIB.kit.join(", ")}; "${LIB.key}"; ${LIB.cues.map((c) => `"${c}"`).join("; ")}`);
+  const work = ex.figure.sides[0], other = work === "R" ? "L" : "R", Fs = []; for (let i = 0; i <= STEPS; i++) Fs.push(solve(ex.pose(i / STEPS)));
+  const L = (F, n, s) => at(F, LANDMARK[n], s), axis = (F, seg, side, v) => { const o = at(F, [seg, 0, 0, 0], side), q = at(F, [seg, ...v], side); return [0, 1, 2].map((i) => q[i] - o[i]); };
+  const deg = (a, b) => (Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b))))) * 180) / Math.PI;
+  const turn = (A, B) => { let tr = 0; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) tr += A[i][j] * B[i][j]; return (Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180) / Math.PI; };
+  // the bench: its top as drawn (the backdrop prop's points), and its top face level
+  const top = ex.props.filter((p) => p.backdrop).sort((a, b) => b.pts.length - a.pts.length)[0], ys = top.pts.map((q) => q[1]), yTop = Math.max(...ys) + top.pts[0][3];
+  const xs = top.pts.map((q) => q[0]), zs = top.pts.map((q) => q[2]), onTop = (p) => p[0] >= Math.min(...xs) && p[0] <= Math.max(...xs) && p[2] >= Math.min(...zs) && p[2] <= Math.max(...zs) && Math.abs(p[1] - yTop) <= 1.5;
+  const topYs = top.pts.filter((q) => q[1] === Math.max(...ys)).map((q) => q[1]);
+  ok(LIB.kit.includes("bench") && topYs.length >= 4 && Math.max(...topYs) - Math.min(...topYs) < 0.01, `"bench set flat" (follow-along.md's kit note; library.js kit: bench): the bench's top is level`, `${topYs.length} corners at ${yTop.toFixed(1)} cm`);
+  // "One hand and one knee on the bench"
+  const handOn = Fs.every((F) => onTop(L(F, "palm", other))), kneeOn = Fs.every((F) => onTop(L(F, "kneeFront", other)));
+  ok(handOn && kneeOn, `"${LIB.cues[0].split(",")[0]}": the ${other === "L" ? "left" : "right"} palm and knee rest on the bench's top, inside its edges, through the rep`);
+  const shin = Math.max(...Fs.map((F) => L(F, "shinFront", other)[1] - yTop));
+  note(`not stated: the shin lies along the bench, rising ${shin.toFixed(1)} cm off it toward the foot, which hangs past the bench's end`);
+  // "Left hand under your shoulder, left knee under your hip" (follow-along.md): the point under the shoulder falls on the hand
+  // (between the wrist and the knuckles), the knee joint is under the hip joint
+  const flat = (p) => [p[0], p[2]], segDist = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2))); return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]); };
+  const under = Math.max(...Fs.map((F) => segDist(flat(F.P["humerus" + other]), flat(F.P["hand" + other]), flat(L(F, "knuckle", other)))));
+  const kneeHip = Math.max(...Fs.map((F) => Math.hypot(...[0, 2].map((i) => F.P["tibia" + other][i] - F.P["femur" + other][i]))));
+  ok(under <= 3, `"Left hand under your shoulder": the point under the shoulder joint lies on the hand, wrist to knuckles`, `within ${under.toFixed(1)} cm (limit 3)`);
+  ok(kneeHip <= 4, `"left knee under your hip": the knee joint is under the hip joint`, `within ${kneeHip.toFixed(1)} cm across the floor (limit 4)`);
+  // "back flat like a table": the spine does not bend (ribcage to pelvis), and the trunk is close to level
+  const bend = Math.max(...Fs.map((F) => turn(F.R.pelvis, F.R.thorax))), level = Math.max(...Fs.map((F) => Math.abs(90 - deg(axis(F, "thorax", "R", [0, 1, 0]), [0, 1, 0]))));
+  ok(bend <= 3 && level <= 15, `"back flat like a table": the spine stays straight and the trunk close to level through the rep`, `ribcage to pelvis ${bend.toFixed(1)} degrees (limit 3), trunk ${level.toFixed(1)} degrees from level (limit 15)`);
+  // "Let the dumbbell hang": at the start the arm hangs straight, the forearm vertical
+  const F0 = Fs[0], F1 = Fs[STEPS], fore0 = sub(F0.P["hand" + work], F0.P["forearm" + work]);
+  ok(angles(F0, work).elbow <= 15 && deg(fore0, [0, -1, 0]) <= 10, `"Let the dumbbell hang": at the start the ${work === "R" ? "right" : "left"} arm hangs nearly straight, the forearm vertical`, `elbow ${angles(F0, work).elbow.toFixed(0)} degrees bent, forearm ${deg(fore0, [0, -1, 0]).toFixed(0)} degrees from vertical`);
+  // "drive your elbow straight back": the elbow travels back and up, little to the side
+  const e0 = F0.P["forearm" + work], e1 = F1.P["forearm" + work], de = sub(e1, e0), side = Math.abs(de[2]) / len(de);
+  ok(de[0] < -5 && side <= 0.3, `"drive your elbow straight back": the elbow travels back toward the hips, little to the side`, `${(-de[0]).toFixed(0)} cm back, ${de[1].toFixed(0)} cm up, ${Math.abs(de[2]).toFixed(0)} cm sideways (${(side * 100).toFixed(0)}% of its travel; limit 30%)`);
+  // "Pull toward your hip, not your chest": the weight's path from the bottom to the top points nearer the hip joint than the
+  // chest (the point between the shoulder joints)
+  const g0 = L(F0, "grip", work), g1 = L(F1, "grip", work), dir = sub(g1, g0), hip = F0.P["femur" + work], chest = [0, 1, 2].map((i) => (F0.P.humerusR[i] + F0.P.humerusL[i]) / 2);
+  const toHip = deg(dir, sub(hip, g0)), toChest = deg(dir, sub(chest, g0));
+  ok(toHip < toChest, `"${LIB.key}": the weight rises toward the hip, not the chest`, `its path points ${toHip.toFixed(0)} degrees off the hip and ${toChest.toFixed(0)} degrees off the chest`);
+  // "Lower slowly without twisting": the ribcage does not turn through the rep
+  const twist = Math.max(...Fs.map((F) => turn(F0.R.thorax, F.R.thorax)));
+  ok(twist <= 2, `"Lower slowly without twisting": the ribcage keeps its place through the rep`, `turns ${twist.toFixed(1)} degrees at most (limit 2)`);
+  // "Do all reps on one side, then switch": only one arm moves, and the picture names it
+  const moved = (s) => Math.abs(angles(F1, s).elbow - angles(F0, s).elbow), mover = moved("R") > moved("L") ? "R" : "L";
+  ok(mover === work && moved(other) < 1 && /^Right arm/.test(workingText({ sideName: mover === "R" ? "Right" : "Left" })), `"Do all reps on one side, then switch": one arm works, and the picture says which`, `"${workingText({ sideName: mover === "R" ? "Right" : "Left" })}"; the ${mover === "R" ? "right" : "left"} elbow bends ${moved(mover).toFixed(0)} degrees, the other ${moved(other).toFixed(1)}`);
+  // what the picture needs and neither text states: shown as the pose has it, not asserted
+  const palm = axis(F0, "hand", work, [1, 0, 0]), handle = axis(F0, "hand", work, [0, 0, 1]);
+  note(`not stated in the text, shown as the pose has it: the palm faces ${palm[2] < -0.7 ? "in, toward the bench" : palm[2] > 0.7 ? "out, away from the bench" : palm[1] < -0.7 ? "down" : "back or forward"} (its normal ${palm.map((v) => v.toFixed(2)).join(", ")}); the handle runs ${Math.abs(handle[0]) > 0.9 ? "front to back, along the bench" : "across the bench"}`);
+  const heel = L(F0, "heel", work), toe = L(F0, "toe", work), knee = L(F0, "kneeFront", other);
+  note(`not stated: the floor foot is ${(Math.min(heel[2], toe[2]) - Math.max(...zs)).toFixed(0)} cm out from the bench's edge, ${Math.abs(heel[2] - hip[2]).toFixed(0)} cm outside the hip, heel to toe ${heel[0].toFixed(0)} to ${toe[0].toFixed(0)} cm along the bench (the supporting knee is at ${knee[0].toFixed(0)}, the hip at ${hip[0].toFixed(0)})`);
+  const elbowTop = F1.P["forearm" + work], back = F1.P["humerus" + work];
+  note(`not stated: at the top the elbow is ${(elbowTop[1] - back[1]).toFixed(0)} cm ${elbowTop[1] >= back[1] ? "above" : "below"} the shoulder joint; the head lines up with the trunk (neck ${ex.pose(0).spine.neck}, head ${ex.pose(0).spine.head} degrees)`);
+
+  console.log("\nStage 5: the loop that teaches it");
+  const PANELS = { landscape: [450, 280], portrait: [402, 226] };
+  const T = ex.tempo, rep = T.lower + T.bottom + T.lift + T.top, Ltot = teachLength(ex);
+  for (const [size, [W, H]] of Object.entries(PANELS)) for (const option of Object.keys(TEACH)) {
+    const sc = prepareTeach(ex, { W, H, k: 1, option, names: null }), name = `${TEACH[option].label}, ${size}`;
+    const ms = []; for (let t = 0; t < Ltot; t += 0.005) ms.push(teachAt(sc, t));
+    // the shots in order, once each: set-up, (turn), rep, in, close, out
+    const order = ms.map((m) => m.shot).filter((s, i, a) => i === 0 || s !== a[i - 1]);
+    ok(order.join(" ") === "setup turn rep in close out", `${name}: the loop runs set-up, rep, close-up, and back out, once each`, order.join(" → "));
+    // the set-up holds still with the weight hanging, for a couple of seconds
+    const held = ms.filter((m) => m.shot === "setup"), still = held.every((m) => m.u === 0 && m.w === 0);
+    ok(still && held.length * 0.005 >= 2, `${name}: the set-up holds still, the weight hanging, for at least 2 s`, `${(held.length * 0.005).toFixed(1)} s`);
+    // one rep reads as one rep: the count goes up once per rep, only as the weight leaves the bottom; each rep rises once
+    // and comes back; the pause at the top is the text's second; the lowering slower than the lift
+    const reps = ms.filter((m) => m.shot === "rep"), counts = [...new Set(reps.map((m) => m.rep))];
+    let onePeak = true, pause = Infinity, lower = 0, lift = 0;
+    for (const n of counts) {
+      const r = reps.filter((m) => m.rep === n), us = r.map((m) => m.u), atTop = r.filter((m) => m.u >= 0.9999).length * 0.005;
+      // it leaves the bottom once and reaches the top once
+      // (sampled every 5 ms: a sample may fall just after the rep's start, so "at the bottom" is within 0.001 of it)
+      let leaves = 0, tops = 0; for (let i = 1; i < us.length; i++) { if (us[i - 1] < 0.001 && us[i] >= 0.001) leaves++; if (us[i - 1] < 0.9999 && us[i] >= 0.9999) tops++; }
+      if (leaves !== 1 || tops !== 1 || us[0] >= 0.001 || us[us.length - 1] >= 0.001) { onePeak = false; note(`rep ${n}: leaves ${leaves}, tops ${tops}, starts ${us[0]}, ends ${us[us.length - 1]}`); }
+      pause = Math.min(pause, atTop);
+      lower += r.filter((m) => m.part === "lower").length; lift += r.filter((m) => m.part === "lift").length;
+    }
+    ok(counts.join(",") === Array.from({ length: SHOT.reps }, (_, i) => i + 1).join(",") && onePeak, `${name}: each rep is counted once, and in it the weight rises once from the bottom and comes back`, `reps ${counts.join(", ")}`);
+    ok(pause >= 1 - 0.01 && lower > lift, `${name}: "Pause for 1 second at the top" and "Lower slowly": the weight holds at the top for the second and lowers slower than it rises`, `held ${pause.toFixed(2)} s; lowering ${(lower * 0.005).toFixed(1)} s against ${(lift * 0.005).toFixed(1)} s up`);
+    // the path, both ends, in the panel through the rep
+    let pathOut = -1e9; for (const m of reps) for (const q of m.at.path.map((p) => m.at.C.to(p))) pathOut = Math.max(pathOut, -q[0], -q[1], q[0] - W, q[1] - H);
+    ok(pathOut <= -2 && reps.every((m) => m.at.pathAlpha > 0 || m.into < 0.1), `${name}: the dumbbell's path, both ends, is in the panel through the rep`, `${(-pathOut).toFixed(0)} px to spare`);
+    // every contact marked and named in the panel during the set-up, the names apart and clear of the working-arm line
+    const m0 = teachAt(sc, 1.5), chips = chipBoxes(sc, m0), marks = placeMarkLabels(contactMarks(m0.at, sc.contacts0), W, H, [chips.side]);
+    const inside = (b) => b[0] >= 0 && b[1] >= 0 && b[2] <= W && b[3] <= H, apart = (a, b) => a[2] <= b[0] || b[2] <= a[0] || a[3] <= b[1] || b[3] <= a[1];
+    const boxes = [chips.side, ...marks.map((k) => k.label)], clear = boxes.every((a, i) => boxes.every((b, j) => i === j || apart(a, b)));
+    ok(marks.length === 3 && marks.every((k) => inside(k.box) && inside(k.label)) && clear, `${name}: the set-up marks the supporting hand, the knee and the floor foot, each named, in the panel and apart`, marks.map((k) => k.what).join(", "));
+    // close in, the working-arm line moves out of the muscle labels' way
+    let hit = 0; for (const m of ms.filter((q) => q.w > 0)) { const c = chipBoxes(sc, m); if (c.sideAlpha > 0.01) for (const l of labelsAt(m.at, m.u)) if (!apart(c.side, l.box)) hit++; }
+    ok(hit === 0, `${name}: with the camera in, the working-arm line stays clear of the muscle labels`, `${hit} moments overlapping`);
   }
 }
 
