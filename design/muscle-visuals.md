@@ -359,6 +359,70 @@ Its own landmarks, compared with this skeleton's:
 
 **Not examined:** their site and library (by rule); WebGL smoothness on the phone and over AirPlay; whether a line render of 300-triangle bones (tibia, pelvis) looks coarse close up (finer `*_rv.vtp` versions exist in the same folder); none of the 12 posts shows a squat or a two-joint muscle such as rectus femoris, so how to show "this muscle is working but not shortening" is still ours to design.
 
+### Stage 3: first look, the whole person (2026-11-30)
+**What it is for:** someone who has never done the exercise, with the sound off, can copy it from the picture alone: how the body is placed, what the equipment is and where it goes, where the hands and feet go (in the row, also where the knee and hand on the bench go), and where the lift starts and ends and which way it moves. Which muscles work comes second.
+
+**Built.** It is the first section of `design/anatomy/index.html`. Both exercises are drawn whole, head to feet, with the dumbbell, the bench (row) and the floor. Three looks share one camera, side by side:
+- **Skeleton:** the bone meshes, with only the working muscles of the close-up (main solid green, helping striped).
+- **Muscle figure:** every muscle path in the three model files on both sides, 82 per side:
+  - 46 from Gait 2392
+  - 6 from Arm26
+  - 30 from the thoracoscapular model, leaving out its biceps and long triceps, which Arm26 already has
+
+  The muscles are drawn in the muscle map's body grey (#4b5260), with the working groups in the app's colours on the side that works. Each is a tube along its model path, and its volume is the model's own numbers: maximum isometric force ÷ 61 N/cm² × optimal fibre length. The 61 N/cm² is Arnold et al. 2010, the specific tension used to set Gait 2392's forces; it is applied to Arm26 and the thoracoscapular model too, and their own values were not looked up. The volume is spread along the whole path as a spindle, because the models give no belly length. The models' muscles add up to about 18,300 cm³ for both sides, and at that size the figure reads as a bundle of cords rather than a body.
+- **Body outline:** the skeleton look inside the earlier SVG options' outline: ANSUR II girths and breadths (`FLESH`, `HAND`), with some circles placed along the bones to agree with the measured points around them ([m]). It is a convex hull round each body part, not a surface.
+
+**The views**, one camera through the whole rep. The reason is on the page and in `exercises.mjs` as `figure.why`:
+- **Goblet squat: from the front-right, half-way round (yaw -45°, pitch 6°).** Both feet and knees show, so you can see the stance width and the knees following the toes. The side shows the depth and that the dumbbell stays at the chest. Side-on (-10°) hides the far leg; from the front, the depth can't be seen.
+- **Single-arm row: from behind and to the right, a little from above (yaw 25°, pitch 15°).** The bench runs across the picture: the left knee and shin lie along it and the left hand rests at its far end. The right foot is on the floor beside it. The dumbbell hangs clear of the bench and rises to the hip. From the front-right (-30°), the dumbbell at the bottom sits among the bench's legs and reads as if it were under the bench.
+- **The dumbbell's path:** a line set off to one side (`figure.arrow`), with ticks at the start and end of the lift and the arrowhead pointing the way it is moving now.
+- **The phase line** ("Standing up: …") sits under the picture, not over it, so the feet and floor stay clear.
+
+**Checks:**
+- `check.mjs` has a new block, "The whole person (stage 3)". It checks:
+  - head to feet, the equipment and the path stay inside the panel at all 21 moments, for both exercises, both sizes and all three looks (8 px to spare everywhere, which is the fit's margin)
+  - every model muscle has a path and a volume
+  - every frame's numbers are real
+- All checks pass, the contact checks included.
+- Stage 1's close-ups still draw the same after the `gl.mjs` changes. These were compared against the last commit, same moment, side by side: three panes match pixel for pixel, and the rest differ only by a 1–2 px shift of the page layout (the new section above them).
+
+**Frame rate:** three live figure panels, 5 s of play, measured with each look drawn on its own.
+
+| Browser | Frame rate | Per-render time |
+|---|---|---|
+| Chromium (headless, software WebGL) | 60 fps | muscle figure about 12 ms, skeleton and outline about 7 ms; the first moment of each look about 115 ms while its geometry builds |
+| Firefox | 120 fps | 1–3 ms |
+| WebKit | 59 fps | about 1 ms |
+
+There were no page errors. It has not been checked on a phone or over AirPlay.
+
+**Judged as a newcomer, in the app's real rest screen, at both sizes, at the start and end of the lift** (scratch `in-app-fig.mjs`):
+- **The row reads.** You can see the knee and shin along the bench, the hand at its far end, the standing foot, and the dumbbell pulled to the hip.
+- **The squat reads, but it is small.** One camera has to hold the person standing, so at 402×226 the figure is about 130 px tall. The stance, the depth and the dumbbell at the chest read. The arms and dumbbell overlap the chest, so "elbows inside your knees" is not visible.
+- **Of the three looks, the body outline reads most as a person.** The skeleton reads as anatomy. The muscle figure is dark and busy at this size.
+
+**What is missing.** Nothing was filled in by hand. From the three models (also on the page, from `figure.mjs` `MISSING`):
+- Nothing below the elbow but Arm26's brachialis: no forearm or hand muscles.
+- No neck, beyond the upper trapezius and the levator scapulae.
+- No rectus abdominis or transversus at the front of the trunk. Gait 2392 has one external and one internal oblique, and one line of erector spinae for the whole back of the spine.
+- No muscles of the head and face, and none inside the foot.
+- Gait 2392 and Arm26 draw each muscle as one or a few lines where the body has a sheet. Their wrapping surfaces are not read, so some lines cut across a joint; only muscles that run over the ribcage are pushed out over it.
+- The hands are still the bone meshes: at 2 px per cm a finger is a pixel wide.
+
+**A better route needs a download (named, not fetched):** the MakeHuman base mesh, an open rigged human body.
+- Its licence, read from the project's LICENSE.md on GitHub (makehumancommunity/makehuman, master branch): "The base mesh and proxies", targets, poses and the other bundled assets are released under CC0 1.0 Universal. Of exported models it says "there is no limitation on what you can do with this combined output". Third-party assets from its asset repositories keep their own licences, and the program code is AGPL v3, so nothing should be copied from its code.
+- What it would give: a real skin surface and hands, posed by our skeleton, in place of the convex outline.
+- Its own site's licence pages could not be read (one returned 404, one failed), so the wording comes from the repo files.
+- It needs the owner's go-ahead.
+
+**Files:**
+- `figure.mjs`: the scenes, looks, floor, arrow and `figureBox`.
+- `allmuscles.mjs`: generated by `tools/from-opensim.py` with its 8-argument form.
+- In `gl.mjs`: the `figure` look, transparent clear, per-muscle fill and stripes, and id cycling for the many muscles.
+- In `engine.mjs`: `skinParts`.
+- In `exercises.mjs`: `figure` per exercise.
+- In `check.mjs`: the framing block.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.

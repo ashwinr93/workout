@@ -94,6 +94,13 @@
   .cu .key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 8px; vertical-align: -1px; }
   .nogl { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
   h2.older { max-width: 960px; margin: 18px auto 0; padding: 0 14px; }
+  /* ---- stage 3: the whole person, first look ---- */
+  section.whole { max-width: 1440px; margin: 0 auto; padding: 18px 14px 4px; }
+  section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
+  .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
+  .fig-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px 0 12px; vertical-align: -2px; }
+  section.whole li { color: var(--muted); margin-bottom: 4px; }
+  .cu p.under { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--text); min-height: 1.45em; }   /* under the picture: the feet and the floor stay clear */
 </style>
 </head>
 <body>
@@ -114,6 +121,20 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole">
+  <h2>Stage 3, first look: the whole person</h2>
+  <p>The whole rep, head to feet, with the dumbbell, the bench and the floor, at the size of the player's video area. The test: could someone who has never done the exercise copy it from this picture alone, with the sound off? So it has to show where the body is, where the equipment goes, where the hands and feet (and in the row the knee and hand on the bench) go, and where the lift starts and ends. The line beside the dumbbell is its path, from the start of the lift to the end, with the arrow pointing the way it is moving now. Which muscles work comes second.</p>
+  <p class="why" id="fig-why"></p>
+  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#4b5260"></i>the rest (muscle figure only)</p>
+  <div id="fig-live" class="cu-grid"></div>
+  <details>
+    <summary>What each look is drawn from, and what is missing</summary>
+    <p><b>Skeleton</b>: the bone meshes of Gait 2392, Arm26 and the thoracoscapular shoulder model, with the working muscles of the close-up (muscles.mjs).</p>
+    <p><b>Muscle figure</b>: <span id="fig-count"></span> Each tube's volume is the model's own maximum isometric force divided by a specific tension of <span id="fig-tension"></span> N/cm² (Arnold et al. 2010: the value used to set Gait 2392's forces), times its optimal fibre length; the volume is spread along the whole path as a spindle, since the models give no belly length. The models' muscles are thinner than a real body's at that tension, so the figure reads as a bundle of cords, not a body. What the three models don't have is left out, not drawn in by hand:</p>
+    <ul id="fig-missing"></ul>
+    <p><b>Body outline</b>: the outline of the earlier SVG options. Its girths and breadths are ANSUR II's (the US Army's 2012 anthropometric survey: the means of the 1,177 men 171.5–176.5 cm tall); some of the circles are placed along the bones to agree with the measured points around them, marked [m] in skeleton.mjs. It is a convex outline round each body part, not a surface: a rigged body mesh would do better, and none is downloaded.</p>
+  </details>
+</section>
 <section class="closeup">
   <h2>Stage 1: the close-up from the bone meshes</h2>
   <p>The same rep, drawn with WebGL from the bone meshes of the two OpenSim models (Delp's Gait 2392 and Arm26, CC BY 3.0). Spindle muscles thicken as they shorten, keeping their volume; sheet muscles change outline and show their fibres converging on the tendon. Patches on the bones mark where each drawn muscle starts (blue) and ends (amber). Each picture is the rest screen's panel at the chosen size.</p>
@@ -153,6 +174,7 @@ import { EXERCISES } from "./exercises.mjs";
 import { study, fit, draw, repAt, STYLES } from "./engine.mjs";
 import { MUSCLES as ANATOMY } from "./muscles.mjs";
 import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
+import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION } from "./figure.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -228,7 +250,7 @@ function build() {
   // the table of lengths
   const rows = info.muscles.filter((x) => x.side === "R").map((x) => `<tr><td>${ANATOMY[x.key].name}</td><td>${NAMES[x.group]}${x.role === "help" ? " (helping)" : ""}</td><td class="n">${x.L0.toFixed(1)} → ${x.L1.toFixed(1)} cm</td><td class="n">${x.change > 0 ? "+" : ""}${(x.change * 100).toFixed(0)}%</td></tr>`);
   document.getElementById("lengths").innerHTML = `<tr><th>Muscle</th><th>On screen as</th><th class="n">Start → end of the lift</th><th class="n">Change</th></tr>` + rows.join("");
-  buildCloseup(info);
+  buildFigures(); buildCloseup(info);
   watch(); scale(); paint(true);
 }
 
@@ -270,6 +292,35 @@ function buildCloseup(info) {
     GL.render(p.canvas, still, u, "light", "plate");
   }
 }
+// ---- stage 3: the whole person, three looks with one camera
+const figStats = { renders: 0, ms: [] };
+let figures = [];
+function buildFigures() {
+  const live = document.getElementById("fig-live"), ex = state.ex, [W, H] = SIZES[state.size].panel;
+  live.innerHTML = ""; figures = []; live.style.setProperty("--pw", W + "px");
+  document.getElementById("fig-why").innerHTML = `<b>${ex.name}, the view:</b> ${ex.figure.why}`;
+  if (!GL) { live.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the figure can't be drawn here.</p>`; return; }
+  const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
+  for (const [look, { label, note }] of Object.entries(FIGURE_LOOKS)) {
+    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+    live.append(fig);
+    figures.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), scene: prepareFigure(ex, { W, H, look, k }), shown: -1, phase: "", visible: true });
+  }
+}
+function paintFigures(step, phase) {
+  for (const f of figures) {
+    if (!f.visible) continue;
+    if (f.shown !== step || f.phase !== phase) { const t0 = performance.now(); drawFigure(GL, f.canvas, f.scene, step / STEPS, phase); figStats.ms.push(performance.now() - t0); figStats.renders++; if (figStats.ms.length > 400) figStats.ms.shift(); f.shown = step; }
+    if (f.phase !== phase) { f.cap.textContent = state.ex.say[phase]; f.phase = phase; }
+  }
+}
+{
+  const per = {}; for (const m of FIGURE_MUSCLES) per[m.model] = (per[m.model] || 0) + 1;
+  document.getElementById("fig-count").textContent = `every muscle path in the three model files, both sides: ${Object.entries(per).map(([k, n]) => `${n} from ${MODEL_NAMES[k]}`).join(", ")} (the thoracoscapular model's biceps and long triceps are left out, as Arm26 already has them), each drawn in the muscle map's body grey, with the working groups in the app's colours on the side that works.`;
+  document.getElementById("fig-tension").textContent = SPECIFIC_TENSION;
+  document.getElementById("fig-missing").innerHTML = MISSING.map((m) => `<li>${m}</li>`).join("");
+}
 function paintCloseups(step, phase) {
   for (const c of closeups) {
     if (!c.visible) continue;
@@ -294,7 +345,7 @@ function paint(force) {
     }
     if (p.phase !== phase) { p.cap.textContent = state.ex.say[phase]; p.phase = phase; }
   }
-  if (GL) paintCloseups(step, phase);
+  if (GL) { paintFigures(step, phase); paintCloseups(step, phase); }
 }
 function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
@@ -304,8 +355,8 @@ function tick(now) {
 let seen;
 function watch() {
   seen?.disconnect();
-  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
-  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig));
+  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target) || figures.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
+  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig)); figures.forEach((p) => seen.observe(p.fig));
 }
 // The stand-in screen is the phone's real size; on a narrower window it is scaled down whole
 function scale() {
@@ -331,7 +382,7 @@ showPlay();
 build();
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; build(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats };      // for the screenshot script
 </script>
 </body>
 </html>
