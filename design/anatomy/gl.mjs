@@ -86,6 +86,7 @@ void main() {
   }
   // stage 5's cutaway: the body's skin is left out where a main working muscle lies just under it, so the muscle itself
   // shows (helping muscles stay under the skin, so the arm stays whole)
+  float inside = 0.0;
   if (uKind == 2 && uCut > 0.5 && vUv.x > 0.5) discard;
   if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
     vec3 b = uLit;
@@ -109,6 +110,10 @@ void main() {
     // the cutaway's rim: a thin dark line along the window's edge, a constant uRimPx wide on screen, so the window reads
     // as an opening in the skin (the field's slope across the pixel, fwidth, turns its distance to 0.5 into pixels)
     if (uCut > 0.5) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
+    // stage 6: through the window the inside of the skin shows (its back faces). Lit as skin it read as shards of skin
+    // standing in the opening; drawn as one unlit cavity tone, id 254, with no ink between two of its pixels, it reads as
+    // the inside of the body, in shadow behind the muscles
+    if (uCut > 0.5 && uSkinLook > 0.5 && !gl_FrontFacing) { c = uLit * 0.6; inside = 1.0; }
   }
   // fibre lines: constant across-coordinate, so they run with the fibres. In the anatomy register a tendon carries them
   // too, half as strong and in its own shade: it is fibrous, which is what sets it apart from the smooth bone it meets
@@ -119,7 +124,7 @@ void main() {
     float keep = uSmooth > 1.5 ? 1.0 - smoothstep(0.3, 0.45, fw) : 1.0;
     c = mix(c, tendon ? uTendonShade * 0.8 : uFibre, (1.0 - clamp(d - 0.35, 0.0, 1.0)) * uFibreAlpha * keep * (tendon ? 0.5 : 1.0));
   }
-  o = vec4(c, uId / 255.0);
+  o = vec4(c, (inside > 0.5 ? 254.0 : uId) / 255.0);
 }`;
 const EDGE_VS = `#version 300 es
 in vec2 aXy; out vec2 vT;
@@ -137,6 +142,7 @@ void main() {
     float a = float(i) * 0.5235988;
     vec2 t = vT + vec2(cos(a), sin(a)) * uR * px;
     vec4 c2 = texture(uCol, t); float d2 = texture(uDep, t).r;
+    if (abs(c.a * 255.0 - 254.0) < 0.5 && abs(c2.a - c.a) < 0.5 / 255.0) continue;   // the inside of the skin (stage 6): no ink within it
     // stage 6: the body against itself (id 253 both sides) is outlined only where it passes behind itself: the depth's
     // jump beyond what its slope across the opposite sample predicts, so a fold seen edge-on draws no line
     if (uBodyJump > 0.0 && abs(c.a * 255.0 - 253.0) < 0.5 && abs(c2.a - c.a) < 0.5 / 255.0) {
