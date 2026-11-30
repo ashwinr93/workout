@@ -44,6 +44,11 @@
   "compared": "2026-11-30",
   "note": "arm across at shoulder height, held at the outside of the elbow, as narrated"
  },
+ "csrow/ym-Mp8tCF00": {
+  "stamp": "d85d5215",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ },
  "doorway/CEQMx4zFwYs": {
   "stamp": "b32d5ac4",
   "compared": "2026-11-30",
@@ -54,6 +59,16 @@
   "compared": "2026-11-30",
   "note": "Matches: dumbbell upright under the chin, feet just outside the hips, hips back and down, just below parallel. End trimmed 27 → 26.4 (end card)."
  },
+ "hammercurl/1Z6XiaBxwHQ": {
+  "stamp": "d44f6f5c",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ },
+ "hammercurl/cbRSu8Ws_hs": {
+  "stamp": "c1506dae",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ },
  "hip9090/F1XdXdCjERk": {
   "stamp": "f48dc066",
   "compared": "2026-11-30",
@@ -63,6 +78,16 @@
   "stamp": "09a14480",
   "compared": "2026-11-30",
   "note": "demo 1 hands behind, back knee first; demo 2 hands clasped, retrimmed 6.4-15.4 to drop title and end card"
+ },
+ "inclinepress/2SU_K4-knrc": {
+  "stamp": "47f5b592",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ },
+ "inclinepress/g4tj2lnUgpM": {
+  "stamp": "16896f1b",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
  },
  "lyinghamstring/5P3E8Pec_L8": {
   "stamp": "3fbd2f5a",
@@ -114,6 +139,11 @@
   "compared": "2026-11-30",
   "note": "session C: set-up, path, rep and kit match the frames and captions"
  },
+ "seatedohp/7oH0algsdww": {
+  "stamp": "dde5e286",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ },
  "splitsquat/qW5OGJ62ZjY": {
   "stamp": "2c3dbaa5",
   "compared": "2026-11-30",
@@ -123,5 +153,15 @@
   "stamp": "880ac05b",
   "compared": "2026-11-30",
   "note": "under, then hand behind the head with elbow up, looking up, as narrated"
+ },
+ "triceps/HADoxgsslvw": {
+  "stamp": "d9ac0ced",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ },
+ "triceps/Py4I0J6i2kY": {
+  "stamp": "e89704aa",
+  "compared": "2026-11-30",
+  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
  }
 }

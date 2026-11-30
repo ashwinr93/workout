@@ -206,15 +206,26 @@ const EX = {
     name: "Neutral-Grip Incline Press", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["chest", "delts"], help: ["triceps"] },
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: ["elbows"], easier: ["floorpress"],
-    kit: ["dumbbells", "adjbench"],
+    kit: ["dumbbells", "adjbench"], kitNote: "set to a low incline",
     key: "Bench at 30°–45°, palms facing each other",
     why: "Avoids pinching the shoulder. Keep your elbows at 45°.",
-    cues: [
-      "Set the bench to a low incline, 30–45°",
-      "Start with the dumbbells on your knees, then lie back and kick them up",
-      "Pull your shoulder blades together. A slight natural arch is fine",
-      "Lower to chest level with elbows about 45° from your body",
-      "Press up in a slight arc so the dumbbells finish over your shoulders"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Sit with a dumbbell upright on each knee, then lie back and kick them up to your chest",
+      ["Turn your palms to face each other", "physio guidance suggests this grip for sore shoulders"],
+      ["Feet flat, a little wider than your shoulders", "that gives you a stable base"],
+      ["Squeeze your shoulder blades together and into the bench", "that steadies your shoulders"],
+    ],
+    move: [
+      "Breathe in and lower the dumbbells to the sides of your chest",
+      ["Elbows about 45° out from your body", "flared wide, they stress the shoulder"],
+      "Breathe out and press up in a slight arc, to finish over your shoulders",
+    ],
+    feel: [
+      ["Feel it in your upper chest", "on a steeper bench, your shoulders take over"],
+    ],
+    watch: [
+      ["Bouncing at the bottom", "lower with control: bouncing risks injury"],
     ],
     stop: "If you feel a pinch at the front of the shoulder, don't lower as far, or use a lighter weight.",
     videos: [
@@ -279,18 +290,30 @@ const EX = {
     name: "Chest-Supported Incline Row", sets: 3, reps: "12–15", unit: "reps", rest: 60,
     muscles: { main: ["upperback", "lats"], help: ["reardelts", "biceps"] },
     type: "pull", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["bbrow"],
-    kit: ["dumbbells", "adjbench"],
+    kit: ["dumbbells", "adjbench"], kitNote: "set to about 45°",
     key: "Keep your chest glued to the bench",
     why: "Resting your chest on the bench takes strain off the lower back.",
-    cues: [
-      "Set the bench to 30–45° and lie chest-down, arms hanging straight",
-      "Let your shoulders stretch fully at the bottom",
-      "Row the dumbbells toward your hips and squeeze your shoulder blades at the top",
-      "Lower slowly, and don't shrug"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Lie chest-down, your head above the pad", "the bench holds you up, sparing your lower back"],
+      "The balls of your feet on the floor behind you",
+      "Let the dumbbells hang at arm's length, handles turned halfway in",
+    ],
+    move: [
+      "Breathe out and drive your elbows back, about 45° out from your sides",
+      "Row until your upper arms line up with your body, shoulder blades squeezed together",
+      "Breathe in and lower slowly until your arms hang long again",
+    ],
+    feel: [
+      "Feel it across your upper back and the backs of your shoulders",
+    ],
+    watch: [
+      ["Lifting your chest off the pad to heave the weight", "that's momentum: go lighter"],
+      ["Shrugging your shoulders up toward your ears", "keep your neck long and relaxed"],
     ],
     stop: "If your neck tenses up, tuck your chin and keep your shoulders down.",
     videos: [
-      { id: "ym-Mp8tCF00", start: 8, end: 71, voice: true }
+      { id: "ym-Mp8tCF00", start: 20.5, end: 46.5, voice: true }
     ]
   },
   facepull: {
@@ -547,13 +570,25 @@ const EX = {
     name: "Seated Neutral Overhead Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["delts"], help: ["triceps", "traps"] },
     type: "pushup", level: "intermediate", easyOn: ["lowerback"], loads: ["shoulders"], harder: ["ohp"],
-    kit: ["dumbbells", "bench"],
-    key: "Press slightly forward, not out to the sides",
+    kit: ["dumbbells", "adjbench"], kitNote: "set upright",
+    key: "Elbows forward, not out to the sides",
     why: "Palms facing in, elbows slightly forward, core braced.",
-    cues: [
-      "Sit upright with your back supported and kick the dumbbells up to shoulder height",
-      "Palms face each other, elbows slightly in front of your body",
-      "Lower back to shoulder level. Keep your ribs down and don't arch"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Sit with a dumbbell on each knee, then kick them up to your shoulders",
+      ["Back against the bench, feet flat on the floor", "your feet steady your body"],
+      ["Palms facing each other, elbows a little forward", "that's more comfortable for the shoulder"],
+    ],
+    move: [
+      "Breathe out and press up until your arms are almost straight",
+      ["Breathe in and lower with control to shoulder level", "overhead, the shoulder is less stable"],
+    ],
+    feel: [
+      "Feel it in your shoulders, with the backs of your arms helping",
+    ],
+    watch: [
+      ["Your lower back arching as you press", "brace your stomach, or go lighter"],
+      ["Shrugging your shoulders up", "keep your neck long and relaxed"],
     ],
     stop: "If your shoulder pinches, shorten the range.",
     videos: [
@@ -590,18 +625,30 @@ const EX = {
     name: "Incline Hammer Curls", sets: 3, reps: "12", unit: "reps", rest: 60,
     muscles: { main: ["biceps", "forearms"], help: [] },
     type: "arms", level: "beginner", easyOn: ["elbows", "wrists"], loads: [],
-    kit: ["dumbbells", "adjbench"],
+    kit: ["dumbbells", "adjbench"], kitNote: "set to about 60°",
     key: "Palms facing in; keep your upper arms still",
     why: "The neutral grip protects the elbow and shoulder tendons.",
-    cues: [
-      "Set the bench to 45–60° and let your arms hang straight down",
-      "Curl up with your thumbs pointing up",
-      "Don't swing or lean back",
-      "Lower slowly all the way down"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Sit back on the bench, feet flat on the floor",
+      ["Press your upper back and shoulders into the bench", "that stops you swinging the weight"],
+      ["Let your arms hang straight, a little behind you", "that stretches your biceps' long head"],
+    ],
+    move: [
+      "Breathe out and curl one dumbbell up toward your shoulder, thumb up",
+      "Breathe in and lower it slowly until your arm is straight, without locking the elbow",
+      "Then curl the other arm",
+    ],
+    rep: "One rep is one curl with each arm",
+    feel: [
+      "Feel it in the front of your upper arm and along the top of your forearm",
+    ],
+    watch: [
+      ["Shoulders lifting off the bench to swing the weight", "go lighter, back against the bench"],
     ],
     stop: "If the front of your shoulder strains at the bottom, raise the bench.",
     videos: [
-      { id: "1Z6XiaBxwHQ", end: 11 },
+      { id: "1Z6XiaBxwHQ", end: 10.3 },
       { id: "cbRSu8Ws_hs", label: "Alternate", start: 8, end: 46, voice: true }
     ]
   },
@@ -612,22 +659,44 @@ const EX = {
     kit: ["dumbbells"],
     key: "Keep your elbows tucked in",
     why: "Stop right away if your shoulder pinches.",
-    cues: [
-      "Lie on your back, dumbbells over your chest, palms facing each other",
-      "Angle your arms slightly back toward your head",
-      "Bend only at the elbows and lower just past 90°",
-      "Press back up; your upper arms stay still"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your back, knees bent and feet flat, a dumbbell in each hand",
+      "Press the dumbbells up over your chest, palms facing each other",
+      "Then tip your arms back a little, so the weights are over your eyes",
+    ],
+    move: [
+      "Breathe in and bend only your elbows, lowering the weights beside your head",
+      "Lower until your elbows are bent a little past a right angle",
+      "Breathe out and straighten your arms to press back up",
+    ],
+    feel: [
+      "Feel it along the back of your upper arms",
+    ],
+    watch: [
+      ["Your upper arms drifting back as you lower", "stop lowering at that point"],
+      ["Letting the weights drop fast", "control them: most injuries come from moving too fast"],
     ],
     stop: "If your shoulder pinches, stop right away.",
     videos: [
       { id: "Py4I0J6i2kY", name: "Floor Triceps Extensions", label: "Floor", voice: true },
-      { id: "HADoxgsslvw", name: "Overhead Triceps Extensions", kit: ["dumbbell"], label: "Overhead", end: 8, level: "intermediate",
+      { id: "HADoxgsslvw", name: "Overhead Triceps Extensions", kit: ["dumbbell", "chair"], label: "Overhead", end: 8, level: "intermediate",
         loads: ["elbows", "shoulders"],
-        cues: [
-          "Sit tall and hold one dumbbell overhead with both hands",
-          "Keep your elbows pointing forward, close to your head",
-          "Lower the dumbbell behind your head by bending your elbows",
-          "Straighten your arms fully; your upper arms stay still"
+        setup: [
+          "Sit tall on the end of a bench, feet flat on the floor",
+          "Hold one dumbbell overhead with both hands",
+          ["Draw your ribs down and brace your stomach", "that stops your back arching as you lower"],
+        ],
+        move: [
+          "Breathe in and bend your elbows to lower the weight behind your head",
+          "Breathe out and straighten your arms to press it back up",
+        ],
+        feel: [
+          ["Feel the backs of your arms stretch at the bottom", "trained stretched, the triceps grew more in a trial"],
+        ],
+        watch: [
+          ["Your upper arms dropping back as you lower", "stop lowering at that point"],
+          ["Your lower back arching", "go lighter so your ribs stay down"],
         ],
         stop: "If your shoulder pinches, stop right away and switch to the floor version." }
     ]
