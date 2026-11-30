@@ -1571,16 +1571,35 @@ const EX = {
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback", "abs"] },
     type: "squat", level: "intermediate", easyOn: [], loads: ["knees", "lowerback"], easier: ["gobletsquat"],
     key: "Chest up; knees out over your toes",
-    cues: [
-      "Squeeze your shoulder blades together to make a shelf and rest the bar across your upper back",
-      "Stand up to lift the bar and take small steps back",
-      "Set your feet about shoulder-width apart, toes turned out slightly",
-      "Keep your eyes and chest up and push your knees out as you go down",
-      "Press through the ground to stand back up"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Set the hooks so the bar sits just below your shoulders", "so you lift it off by standing up"],
+      ["Set the safety arms just below your lowest squat", "to catch the bar if you get stuck"],
+      ["Load both sides evenly and put collars on", "they keep the plates from sliding"],
+      "Grip a little wider than your shoulders",
+      ["Squeeze your shoulder blades together", "that makes a firm shelf for the bar"],
+      "Duck under, rest the bar on that shelf, stand up and take a couple of small steps back",
+      "Feet about shoulder-width apart, toes turned slightly out",
+    ],
+    move: [
+      "Breathe in, brace, and send your hips back and down",
+      ["Eyes ahead or slightly up, head in line with your back", "looking down tips your chest forward"],
+      ["Lower until your thighs are level with the floor", "going deeper works your glutes more"],
+      "Breathe out and push through your whole foot to stand up",
+    ],
+    rep: "After your last rep, walk forward and set the bar back in the hooks",
+    feel: [
+      "The front of your thighs and your glutes",
+      "Your inner thighs too, the deeper you go",
+    ],
+    watch: [
+      ["Hips rising before your chest as you stand", "lift your hips and shoulders together"],
+      ["Lower back rounding at the bottom", "stop just above that depth"],
+      ["Heels lifting", "keep your weight over your whole foot"],
     ],
     stop: "Squat inside a rack with the safety bars set. If your knees or back hurt, lower the weight and the depth.",
     videos: [
-      { id: "ZaSetOZFo-k", start: 16, end: 55, voice: true }
+      { id: "ZaSetOZFo-k", start: 15, end: 55, voice: true }
     ]
   },
   deadlift: {
@@ -1589,16 +1608,34 @@ const EX = {
     muscles: { main: ["glutes", "hams", "lowerback"], help: ["quads", "traps", "forearms", "upperback"] },
     type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], easier: ["rdl"],
     key: "Back flat; bar stays close to your legs",
-    cues: [
-      "Stand with the bar over the middle of your feet",
-      "Push your hips back and bend your knees to grip the bar just outside your legs",
-      "Lift your chest and flatten your back to take the slack out of the bar",
-      "Push the floor away and stand tall, keeping the bar close to your legs",
-      "Lower it the same way"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand with the bar over the middle of your feet, shins close to it",
+      "Feet about hip-width apart, toes turned slightly out",
+      "Push your hips back and bend your knees to reach the bar",
+      ["Grip it just outside your legs, both palms facing you", "an underhand grip risks tearing a biceps"],
+      "Hips a little higher than your knees, shoulders over the bar",
+      ["Lift your chest and pull your shoulders down to take the slack out", "that keeps your lower back steady"],
+    ],
+    move: [
+      "Breathe in, brace, and push the floor away",
+      "Hips and shoulders rise together",
+      "Breathe out as you stand tall and squeeze your glutes",
+      "Lower it by pushing your hips back first, then bending your knees",
+      "Pause at the bottom and brace again before the next rep",
+    ],
+    feel: [
+      "Your glutes and the backs of your thighs",
+      ["Your grip", "your forearms hold the bar"],
+    ],
+    watch: [
+      ["Hips shooting up before your chest", "lift your chest and hips together"],
+      ["Jerking the bar off the floor", "take the slack out first, then push"],
+      ["Leaning back at the top", "stand tall with your ribs over your hips"],
     ],
     stop: "If your lower back rounds or hurts, stop and lighten the weight.",
     videos: [
-      { id: "S5JSZKURFPo", start: 17, end: 45, voice: true }
+      { id: "S5JSZKURFPo", start: 5.5, end: 51.5, voice: true }
     ]
   },
   benchpress: {
@@ -1607,11 +1644,26 @@ const EX = {
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "intermediate", easyOn: [], loads: ["shoulders"], easier: ["chestpress"],
     key: "Shoulder blades squeezed together, feet planted",
-    cues: [
-      "Lie on the bench with your eyes under the bar and your feet flat on the floor",
-      "Grip the bar a little wider than your shoulders",
-      "Lower the bar to the middle of your chest with your elbows angled in",
-      "Press it back up over your shoulders"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      ["Set the hooks just below your reach lying down", "so you can unrack without sitting up"],
+      ["Set the safety arms just below your chest", "if you get stuck, you can set the bar down on them"],
+      "Lie with your eyes under the bar, feet flat on the floor",
+      ["Grip a little wider than your shoulders, thumbs wrapped round", "that braces your wrists"],
+      "Straighten your arms to lift the bar off, and bring it over your shoulders",
+    ],
+    move: [
+      "Breathe in and lower the bar slowly to the middle of your chest",
+      "Breathe out and press it back up over your shoulders",
+    ],
+    rep: "After your last rep, move the bar back to touch the uprights, then lower it onto the hooks",
+    feel: [
+      "Across your chest and the backs of your arms",
+    ],
+    watch: [
+      ["Elbows flaring straight out to the sides", "angle them in toward your body"],
+      ["Bouncing the bar off your chest", "lower it under control"],
+      ["Hips lifting off the bench", "keep them down and press through your feet"],
     ],
     stop: "Use a spotter or safety arms. If your shoulder hurts at the bottom, lower the weight.",
     videos: [
@@ -1624,15 +1676,31 @@ const EX = {
     muscles: { main: ["delts", "triceps"], help: ["traps", "upperback", "abs"] },
     type: "pushup", level: "intermediate", easyOn: [], loads: ["shoulders", "lowerback"], easier: ["seatedohp"],
     key: "Squeeze your glutes; don't lean back",
-    cues: [
-      "Hold the bar at your collarbones, hands just outside your shoulders",
-      "Squeeze your glutes and brace your stomach",
-      "Press the bar straight up, moving your head back out of the way",
-      "Finish with the bar over your head, then lower it back to your chest"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Set the hooks so the bar sits at upper-chest height",
+      "Grip just outside your shoulders, palms facing forward",
+      "Bend your knees a little, bring the bar to your upper chest, then stand and step back",
+      "Feet about shoulder-width apart",
+      ["Brace your stomach and pull your ribs down", "that protects your lower back"],
+    ],
+    move: [
+      "Breathe in with the bar resting on your upper chest",
+      "Breathe out and press it straight up, moving your head back out of its way",
+      "Finish with your arms straight and your biceps by your ears",
+      "Breathe in and lower it slowly to your upper chest",
+      ["Keep your knees still", "using your legs turns it into a different lift"],
+    ],
+    feel: [
+      "The fronts and sides of your shoulders, and the backs of your arms",
+    ],
+    watch: [
+      ["The bar drifting forward", "press it straight up and bring your head through"],
+      ["Elbows pointing at the floor at the start", "let them drift a little in front of the bar"],
     ],
     stop: "If your lower back arches or your shoulder pinches, use a lighter weight.",
     videos: [
-      { id: "afR3tPH6y_g", start: 7, end: 42, voice: true }
+      { id: "afR3tPH6y_g", end: 42.5, voice: true }
     ]
   },
   bbrow: {
@@ -1641,15 +1709,28 @@ const EX = {
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts", "lowerback", "forearms"] },
     type: "pull", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["csrow"],
     key: "Flat back; pull to your lower ribs",
-    cues: [
-      "Hold the bar with your hands just outside your legs",
-      "Push your hips back and lean forward with a flat back",
-      "Pull the bar to your lower ribs",
-      "Lower it slowly with control"
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lift the bar off the rack, or from the floor as you would a deadlift",
+      "Feet hip-width apart, hands just wider than your hips, palms facing you",
+      "Bend your knees a little and hinge forward from your hips",
+      ["Look at the floor just ahead of your feet", "that keeps your head in line with your back"],
+      "Breathe in and brace your stomach",
+    ],
+    move: [
+      "Breathe out and pull, elbows going back toward your hips",
+      "Breathe in and lower the bar slowly until your arms are straight",
+    ],
+    feel: [
+      "Around and between your shoulder blades, and your biceps",
+    ],
+    watch: [
+      ["Standing up more as you pull", "hold your lean and use a lighter weight"],
+      ["Throwing the weight up", "use a weight you can move smoothly"],
     ],
     stop: "If your lower back aches, don't lean as far forward.",
     videos: [
-      { id: "rqTOAM8WoeM", start: 10, end: 24.5, voice: true }
+      { id: "rqTOAM8WoeM", start: 0.5, end: 35.5, voice: true }
     ]
   },
 
