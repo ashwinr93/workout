@@ -521,3 +521,5 @@ export function repAt(ex, t) {
 
 // For mesh.mjs: one fibre's path in the world, and strand i of n filled in between a muscle's fibres
 export { fibre as fibreWorld, strand as strandOf, obstacleFrame, pushOut };
+// For figure.mjs: the skin's outline (ANSUR II girths and breadths, FLESH), one SVG path per part, in camera C
+export { flesh as skinParts };

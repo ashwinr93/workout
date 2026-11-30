@@ -105,7 +105,10 @@ const squat = (() => {
     sides: ["R"], hands: { R: "open", L: "open" },      // muscles are drawn on the near leg only; the far leg's would hide behind it
     pose, props: dumbbell("thorax", bell, "y"),
     tempo: { lower: 2.0, bottom: 0.3, lift: 1.4, top: 0.7 },
-    cam: { yaw: -22, pitch: 5 }, closeUp: { focus: ["glutmax", "vaslat", "rectfem"], cam: { yaw: -22, pitch: 5 }, zoom: 0.9 },
+    cam: { yaw: -22, pitch: 5 },
+    figure: { cam: { yaw: -45, pitch: 6 }, sides: ["R", "L"], arrow: [24, 0, 0],
+      why: "From the front and to the right, half-way round. Both feet and both knees show, so you can see how wide the feet are and that the knees follow the toes; the side shows how deep the hips go and that the dumbbell stays at the chest. Straight from the side hides the far leg; straight from the front hides the depth." },
+    closeUp: { focus: ["glutmax", "vaslat", "rectfem"], cam: { yaw: -22, pitch: 5 }, zoom: 0.9 },
     say: { lift: "Standing up: quads and glutes shorten", lower: "Lowering: quads and glutes lengthen under load" },
     load: (F) => [{ kg: DUMBBELL.kg, at: bellAt(F) }],
     // what must touch what: [name, gap in cm]
@@ -162,7 +165,10 @@ const row = (() => {
       { backdrop: true, pts: [x0, x1].flatMap((x) => [z0, z1].flatMap((z) => [yt, yb].map((yy) => [x, yy, z, 2.5]))) },
       ...dumbbell("hand", grip, "z", "R")],
     tempo: { lower: 2.0, bottom: 0.3, lift: 1.3, top: 1.0 },      // library.js: "Pause for 1 second at the top"
-    cam: { yaw: 38, pitch: 22 }, closeUp: { focus: ["lat", "rhomboids", "midtrap"], cam: { yaw: 46, pitch: 30 }, zoom: 0.7 },
+    cam: { yaw: 38, pitch: 22 },
+    figure: { cam: { yaw: 25, pitch: 15 }, sides: ["R"], arrow: [18, 0, 0],
+      why: "From behind and to the right, a little from above. The bench runs across the picture with the left knee and shin along it and the left hand at its far end, the right foot is on the floor beside it, and the dumbbell hangs clear of the bench and rises to the hip. From the front and to the right, the dumbbell at the bottom sits among the bench's legs and reads as if it were under the bench." },
+    closeUp: { focus: ["lat", "rhomboids", "midtrap"], cam: { yaw: 46, pitch: 30 }, zoom: 0.7 },
     say: { lift: "Pulling: lats and upper back shorten", lower: "Lowering: lats and upper back lengthen under load" },
     load: (F) => [{ kg: DUMBBELL.kg, at: landmark(F, "grip", "R") }],
     contacts: (F) => [

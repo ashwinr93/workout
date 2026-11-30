@@ -18,6 +18,9 @@ export const LOOKS = {
     help: "#ecd2c6", tendon: "#f4ecdc", tendonShade: "#d8cab0", fibre: "#5e180f", origin: "#2f6fd6", insertion: "#d48a00", shade: 0.84 },
   dark: { bg: "#0d1015", ink: "#030405", bone: "#69717e", boneShade: "#4c535f", relaxed: "#1c8a5f", contracted: "#3ddc97", passive: "#27755a",
     help: "stripes", stripeA: "#3ddc97", stripeB: "#4b5260", tendon: "#b7c0cc", tendonShade: "#8b94a1", fibre: "#0a5035", origin: "#6aa8ff", insertion: "#ffb547", shade: 0.74 },
+  // stage 3's whole-body figure: the app's player ground, the muscle map's colours (main solid, helping striped)
+  figure: { bg: "#0d1015", ink: "#030405", bone: "#a9b1bc", boneShade: "#7d8693", relaxed: "#3ddc97", contracted: "#3ddc97", passive: "#3ddc97",
+    help: "stripes", stripeA: "#3ddc97", stripeB: "#4b5260", tendon: "#b7c0cc", tendonShade: "#8b94a1", fibre: "#0a5035", origin: "#6aa8ff", insertion: "#ffb547", shade: 0.74 },
 };
 // registers: schematic is flat colour, no fibre lines; plate shades in two tones and draws the fibres
 export const REGISTERS = { schematic: { twoTone: 0, fibres: 0 }, plate: { twoTone: 1, fibres: 1 } };
@@ -77,12 +80,12 @@ in vec2 aXy; out vec2 vT;
 void main() { vT = aXy * 0.5 + 0.5; gl_Position = vec4(aXy, 0.0, 1.0); }`;
 const EDGE_FS = `#version 300 es
 precision highp float;
-in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost; uniform vec3 uInk, uBg;
+in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClear; uniform vec3 uInk, uBg;
 out vec4 o;
 void main() {
   vec2 px = 1.0 / vec2(textureSize(uCol, 0));
   vec4 c = texture(uCol, vT); float d = texture(uDep, vT).r;
-  if (d >= 1.0) { o = vec4(uBg, 1.0); return; }
+  if (d >= 1.0) { o = uClear > 0.5 ? vec4(0.0) : vec4(uBg, 1.0); return; }      // clear: the layers drawn under the picture show
   float edge = 0.0;
   for (int i = 0; i < 12; i++) {
     float a = float(i) * 0.5235988;
@@ -98,7 +101,7 @@ void main() {
 // ---------------------------------------------------------------- the renderer
 export function createRenderer() {
   const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: "low-power" });
   if (!gl) return null;
   const compile = (vs, fs) => {
     const p = gl.createProgram();
@@ -194,7 +197,7 @@ export function createRenderer() {
       // a bone outside the region the panel frames is context: lighter, with a lighter outline
       const ghost = !!sc.focusSegs && !sc.focusSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.focusSegs, pc.seg));
       const pid = ghost ? (pc.part === "hand" ? (side === "R" ? 240 : 241) : pc.part === "disc" ? 242 : 128 + (ghostId++ % 110))
-        : pc.part === "hand" ? (side === "R" ? 250 : 251) : pc.part === "disc" ? 252 : id++;
+        : pc.part === "hand" ? (side === "R" ? 250 : 251) : pc.part === "disc" ? 252 : sc.idCycle ? 1 + (id++ % 126) : id++;
       gl.uniform3fv(U.uLit, ghost ? quiet(lit) : lit); gl.uniform3fv(U.uShade, ghost ? quiet(shade) : shade);
       if (q[0] < -r || q[0] > sc.W + r || q[1] < -r || q[1] > sc.H + r) continue;     // off the panel
       const P = sc.patches[pc.seg + side] || [];
@@ -207,13 +210,14 @@ export function createRenderer() {
     gl.bindVertexArray(muscleVao); gl.bindBuffer(gl.ARRAY_BUFFER, mvb); gl.bufferData(gl.ARRAY_BUFFER, mm.vb, gl.STREAM_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mm.ib, gl.STREAM_DRAW);
     gl.uniform1i(U.uKind, 1); gl.uniformMatrix4fv(U.uModel, false, ID); gl.uniform1i(U.uPatches, 0);
+    let mid = 0;
     for (const m of mm.list) {
-      const fill = m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
+      const fill = m.fill ? rgb(m.fill) : m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
       gl.uniform3fv(U.uLit, fill); gl.uniform3fv(U.uShade, fill.map((v) => v * L.shade));
-      gl.uniform1f(U.uStripes, m.role === "help" && L.help === "stripes" ? 1 : 0);
+      gl.uniform1f(U.uStripes, (m.stripes ?? (m.role === "help" && L.help === "stripes")) ? 1 : 0);
       gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
       gl.uniform1f(U.uFibreAlpha, m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35);
-      gl.uniform1f(U.uId, id++);                           // well under the 250 kept for the hands and discs
+      gl.uniform1f(U.uId, sc.idCycle ? 128 + (mid++ % 118) : id++);      // well under the 250 kept for the hands and discs
       gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
     }
     // outline pass, to the canvas
@@ -222,10 +226,10 @@ export function createRenderer() {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.col); gl.uniform1i(edge.u.uCol, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.dep); gl.uniform1i(edge.u.uDep, 1);
     gl.uniform1f(edge.u.uR, 1.1 * k); gl.uniform1f(edge.u.uJump, 2.0 * 0.5 / DEPTH);
-    gl.uniform3fv(edge.u.uInk, rgb(L.ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs ? 1 : 0);
+    gl.uniform3fv(edge.u.uInk, rgb(L.ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs ? 1 : 0); gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
     const ctx = out.getContext("2d");
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
     ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height);
     return { bones: drawn, muscles: mm.list.length };
   }
@@ -357,7 +361,7 @@ const rigidInverse = (M) => {                  // a rotation (or a mirrored one)
 };
 const xform = (M, p, w) => [0, 1, 2].map((r) => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + w * M[12 + r]);
 // A segment's neutral-to-world matrix in frame F (column-major mat4); the left side's mirror is in it
-function modelOfF(F, seg, side) {
+export function modelOfF(F, seg, side) {
   const o = at(F, [seg, 0, 0, 0], side), x = at(F, [seg, 1, 0, 0], side), y = at(F, [seg, 0, 1, 0], side), z = at(F, [seg, 0, 0, 1], side);
   return new Float32Array([x[0] - o[0], x[1] - o[1], x[2] - o[2], 0, y[0] - o[0], y[1] - o[1], y[2] - o[2], 0, z[0] - o[0], z[1] - o[1], z[2] - o[2], 0, o[0], o[1], o[2], 1]);
 }

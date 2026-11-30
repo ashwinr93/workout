@@ -9,6 +9,7 @@ import { HJC, ASIS_MID, PATELLAR_LIGAMENT, SHOULDER, ELBOW } from "./gait2392.mj
 import { TSM_REGISTRATION, TSM_LANDMARKS, TSM_GH } from "./tsm.mjs";
 import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFrame } from "./mesh.mjs";
 import { closeupScenes, regionBox } from "./gl.mjs";
+import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 
 let failed = 0;
 const n1 = (v) => (v >= 0 ? " " : "") + v.toFixed(1);
@@ -158,6 +159,24 @@ console.log("\nThe muscles on the bones");
     }
     const bone = (u) => { const M = S.pair.frame(u).model(S.originSeg, "R"); return S.pair.C.to([M[12], M[13], M[14]]); }, a = bone(0), b = bone(1);
     ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.5, `${ex.name}, ${size}: the pair holds the ${S.originSeg} in one place`, `moves ${Math.hypot(a[0] - b[0], a[1] - b[1]).toFixed(2)} px`);
+  }
+}
+{
+  // Stage 3, the whole person (figure.mjs): head to feet, the equipment and the dumbbell's path stay inside the panel
+  // at every moment of the rep, with one camera, in every look; every muscle has a volume; every frame's numbers are real
+  console.log("\nThe whole person (stage 3)");
+  const bad = FIGURE_MUSCLES.filter((m) => !(m.volume > 0) || m.pts.length < 2);
+  ok(!bad.length, `all ${FIGURE_MUSCLES.length} model muscles have a path and a volume`, bad.map((m) => m.name).join(", "));
+  const PANELS = { landscape: [450, 280], portrait: [402, 226] };
+  for (const ex of EXERCISES) for (const [size, [W, H]] of Object.entries(PANELS)) for (const look of Object.keys(FIGURE_LOOKS)) {
+    const sc = prepareFigure(ex, { W, H, look, k: 1 }); let worst = -1e9, nan = 0;
+    for (let i = 0; i <= STEPS; i++) {
+      const u = i / STEPS, b = figureBox(sc, u);
+      for (const p of sc.path) { const q = sc.C.to(p); b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); }
+      worst = Math.max(worst, -b[0], -b[1], b[2] - W, b[3] - H);
+      if (sc.frame(u).muscles.vb.some((v) => !Number.isFinite(v))) nan++;
+    }
+    ok(worst <= 0 && !nan, `${ex.name}, ${size}, ${look}: head to feet, the equipment and the path stay in the panel; every frame's numbers are real`, `${worst <= 0 ? (-worst).toFixed(1) + " px to spare" : worst.toFixed(1) + " px out"}${nan ? `, ${nan} frames with broken numbers` : ""}`);
   }
 }
 

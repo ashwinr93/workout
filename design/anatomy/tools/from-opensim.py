@@ -538,3 +538,78 @@ if len(sys.argv) > 7:
         w_('export const TSM_PATHS = {\n%s\n};\n' % '\n'.join('  %s: %s,' % (m, jsd(P_[m][0])) for m in NAMES))
         w_('export const TSM_LENGTHS = { %s };\n' % ', '.join('%s: [%s, %s]' % (m, round(P_[m][1]['optimal_fiber_length'], 4), round(P_[m][1]['tendon_slack_length'], 4)) for m in NAMES))
     print('// tsm.mjs: %s' % '; '.join(REG.values()), file=sys.stderr)
+
+# ---- allmuscles.mjs: every muscle of the three models, for the whole-body figure (only when its path is given) ----
+# python3 -I tools/from-opensim.py gait2392.osim arm26.osim Geometry bones.mjs TSM.osim TSM-Geometry tsm.mjs allmuscles.mjs > gait2392.mjs
+# Each path is read as the model writes it and moved exactly as above; nothing is placed by hand. Wrapping surfaces are
+# not read here (the figure draws straight lines between the points; the page says so). Each muscle also carries its
+# maximum isometric force (N), optimal fibre length and tendon slack length (cm, as in the model file, unscaled): the
+# figure sizes each muscle from them. Gait 2392's left side and the TSM's TRIlong, BIC_long and BIC_brevis are left out
+# (the left mirrors the right; Arm26 already gives the triceps and biceps). The TSM's clavicle is registered like its
+# scapula, by the clavicle mesh it shares with Arm26.
+if len(sys.argv) > 8:
+    gsub = dict(SEG); gsub.update({'calcn_r': 'foot', 'toes_r': 'foot', 'torso': 'torso'})
+    def g_point(bn, loc):
+        if bn == 'calcn_r': return ['foot'] + to_global('tibia_r', [loc[k] + cal[k] for k in range(3)])
+        if bn == 'toes_r': return ['foot'] + to_global('tibia_r', [loc[k] + toe[k] for k in range(3)])
+        if bn == 'torso': return ['torso'] + [r2(v) for v in torso(loc)]       # the figure puts it on the lumbar or thorax by height
+        return [SEG[bn]] + to_global(bn, loc)
+    def prm(b, keys=('max_isometric_force', 'optimal_fiber_length', 'tendon_slack_length')):
+        v = [float(re.search(r'<%s>([^<]+)<' % k, b).group(1)) for k in keys]
+        return [round(v[0], 1), round(100 * v[1], 2), round(100 * v[2], 2)]
+    ALL, gsrc = [], open(sys.argv[1]).read()
+    for mname, b in re.findall(r'<Thelen2003Muscle name="([^"]+)_r">(.*?)</Thelen2003Muscle>', gsrc, re.S):
+        pts = []
+        for kind, _, pb in re.findall(r'<(PathPoint|ConditionalPathPoint|MovingPathPoint) name="([^"]+)">(.*?)</\1>', b, re.S):
+            bn = re.search(r'<socket_parent_frame>\s*([^<]+)<', pb).group(1).strip().split('/')[-1]
+            if kind == 'MovingPathPoint':
+                if mname not in patella: raise SystemExit('unexpected moving point in ' + mname)
+                pts.append(['tibia', 'patella']); continue
+            row = g_point(bn, [float(v) for v in re.search(r'<location>([^<]+)</location>', pb).group(1).split()])
+            if kind == 'ConditionalPathPoint':
+                coord = re.search(r'<socket_coordinate>\s*([^<]+)<', pb).group(1).strip().split('/')[-1]
+                lo, hi = [float(v) for v in re.search(r'<range>([^<]+)</range>', pb).group(1).split()]
+                if coord == 'knee_angle_r': row += [r2(-math.degrees(hi)), r2(-math.degrees(lo))]
+                elif coord == 'hip_flexion_r': row.append({'hip': [r2(math.degrees(lo)), r2(math.degrees(hi))]})
+                else: raise SystemExit('unexpected coordinate ' + coord)
+            pts.append(row)
+        ALL.append(['D', mname, prm(b), pts])
+    for mname in ['BIClong', 'BICshort', 'BRA', 'TRIlong', 'TRIlat', 'TRImed']:
+        b = re.search(r'<(\w+Muscle\w*) name="%s">(.*?)</\1>' % mname, arm, re.S).group(2)
+        pts = []
+        for _, pb in re.findall(r'<PathPoint name="([^"]+)">(.*?)</PathPoint>', b, re.S):
+            loc = [float(v) for v in re.search(r'<location>([^<]+)</location>', pb).group(1).split()]
+            pts.append(arm_global(re.search(r'<socket_parent_frame>\s*([^<]+)<', pb).group(1).strip().split('/')[-1], loc))
+        ALL.append(['H', mname, prm(b), pts])
+    # the TSM's clavicle: the same mesh as Arm26's, vertex for vertex, turned and moved
+    K['clavicle'] = scale_of('clavicle')
+    TC, AC = tvtp('clavicle.vtp'), vtp('ground_r_clavicle.vtp')[0]
+    if len(TC) != len(AC): raise SystemExit('the TSM clavicle mesh is not Arm26\'s')
+    Rc, tc = horn(TC, AC)
+    onc = lambda p: [sum(Rc[k][c] * p[c] for c in range(3)) + tc[k] for k in range(3)]
+    res_c = max(vlen(vsub(onc(a), b)) for a, b in zip(TC, AC))
+    if res_c > 1e-4: raise SystemExit('the TSM clavicle mesh does not fit Arm26\'s: %.4f mm' % (1000 * res_c))
+    TO['clavicle'] = lambda g: arm_global('base', onc(g))[1:]
+    SKIP = {'TRIlong', 'BIC_long', 'BIC_brevis'}
+    for mname, b in re.findall(r'<Millard2012EquilibriumMuscle name="([^"]+)">(.*?)</Millard2012EquilibriumMuscle>', tsm, re.S):
+        if mname in SKIP: continue
+        pts = []
+        for kind, _, pb in re.findall(r'<(PathPoint|ConditionalPathPoint|MovingPathPoint) name="([^"]+)">(.*?)</\1>', b, re.S):
+            bn = re.search(r'<socket_parent_frame>([^<]+)<', pb).group(1).split('/')[-1]
+            if kind == 'PathPoint':
+                pts.append([bn] + TO[bn](unscale(bn, [float(v) for v in re.search(r'<location>([^<]+)<', pb).group(1).split()]))); continue
+            pts.append(P_[mname][0][len(pts)] if mname in P_ else None)       # the lat's moving points, read above
+            if pts[-1] is None: raise SystemExit('unexpected moving point in ' + mname)
+        ALL.append(['T', mname, prm(b), pts])
+    with open(sys.argv[8], 'w') as fo:
+        w_ = fo.write
+        w_('// GENERATED by tools/from-opensim.py: every muscle path of the three models, for the whole-body figure. Do not edit by hand.\n')
+        w_('// D: Gait 2392 (Delp et al. 1990; CC BY 3.0), right side. H: Arm26 (after Holzbaur et al. 2005; CC BY 3.0). T: the\n')
+        w_('// thoracoscapular shoulder model (Seth et al. 2019; CC BY 4.0). Credits and the moves applied are as in gait2392.mjs,\n')
+        w_('// bones.mjs and tsm.mjs; the TSM clavicle is Arm26\'s clavicle mesh turned and moved, all %d vertices within %.4f mm.\n' % (len(TC), 1000 * res_c))
+        w_('// Points are [segment, x, y, z] in neutral global cm, as engine.mjs reads them ("torso" is Gait 2392\'s one trunk body);\n')
+        w_('// two more numbers: only on the path between those knee flexions; { hip: [lo, hi] }: only between those hip flexions;\n')
+        w_('// { elv }: a moving point (tsm.mjs). Wrapping surfaces are not included.\n')
+        w_('// Each: [model, name, [max isometric force N, optimal fibre length cm, tendon slack length cm], path]\n')
+        w_('export const ALL_MUSCLES = [\n%s\n];\n' % '\n'.join('  %s,' % jsd(a).replace('"hip"', 'hip') for a in ALL))
+    print('// allmuscles.mjs: %d muscles' % len(ALL), file=sys.stderr)
