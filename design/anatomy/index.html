@@ -122,17 +122,22 @@
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
 <section class="whole">
-  <h2>Stage 3, first look: the whole person</h2>
+  <h2>Stage 3: the whole person</h2>
   <p>The whole rep, head to feet, with the dumbbell, the bench and the floor, at the size of the player's video area. The test: could someone who has never done the exercise copy it from this picture alone, with the sound off? So it has to show where the body is, where the equipment goes, where the hands and feet (and in the row the knee and hand on the bench) go, and where the lift starts and ends. The line beside the dumbbell is its path, from the start of the lift to the end, with the arrow pointing the way it is moving now. Which muscles work comes second.</p>
   <p class="why" id="fig-why"></p>
   <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#4b5260"></i>the rest (muscle figure only)</p>
+  <h3>Second look: a real body</h3>
+  <p>MakeHuman's base mesh (CC0), cut down to <span id="fig-body-size"></span>, fitted to this skeleton's proportions and posed by it through the whole rep: three ways of drawing it with the anatomy. The hand that holds the dumbbell's handle closes round it.</p>
+  <div id="fig-body" class="cu-grid"></div>
+  <h3>First look: the skeleton, the model muscles, the outline</h3>
   <div id="fig-live" class="cu-grid"></div>
   <details>
     <summary>What each look is drawn from, and what is missing</summary>
     <p><b>Skeleton</b>: the bone meshes of Gait 2392, Arm26 and the thoracoscapular shoulder model, with the working muscles of the close-up (muscles.mjs).</p>
     <p><b>Muscle figure</b>: <span id="fig-count"></span> Each tube's volume is the model's own maximum isometric force divided by a specific tension of <span id="fig-tension"></span> N/cm² (Arnold et al. 2010: the value used to set Gait 2392's forces), times its optimal fibre length; the volume is spread along the whole path as a spindle, since the models give no belly length. The models' muscles are thinner than a real body's at that tension, so the figure reads as a bundle of cords, not a body. What the three models don't have is left out, not drawn in by hand:</p>
     <ul id="fig-missing"></ul>
-    <p><b>Body outline</b>: the outline of the earlier SVG options. Its girths and breadths are ANSUR II's (the US Army's 2012 anthropometric survey: the means of the 1,177 men 171.5–176.5 cm tall); some of the circles are placed along the bones to agree with the measured points around them, marked [m] in skeleton.mjs. It is a convex outline round each body part, not a surface: a rigged body mesh would do better, and none is downloaded.</p>
+    <p><b>See-through body, Body with muscles, Body</b>: the body group of MakeHuman's base mesh (<code>base.obj</code>, whose header says it "was explicitly released as CC0 in september 2020"), with MakeHuman's default skeleton and its weights (<code>default.mhskel</code> and <code>default_weights.mhw</code>, both <code>"license": "CC0"</code>; copyright Data Collection AB, Joel Palmius, Jonas Hauquier). <code>tools/from-makehuman.py</code> keeps the body (no helper, joint, clothes or hair geometry), gathers MakeHuman's bones into this skeleton's segments and cuts the mesh down by quadric edge collapse (Garland and Heckbert 1997); <code>skin.mjs</code> scales it to this skeleton's stature, moves it back by the depth that leaves the fewest bone points outside it, turns and stretches each limb so that MakeHuman's joints land on these, and blends the segments' movements at each vertex. A muscle is painted on the body where its surface (as the close-up draws it) comes within <span id="fig-paint"></span> cm of the skin. The body keeps the base mesh's own shape (its header: "basemesh hm08"), which reads as neither clearly a man's nor a woman's: MakeHuman makes its people by reshaping this mesh with other data files, and none of those were downloaded.</p>
+    <p><b>Body outline</b>: the outline of the earlier SVG options. Its girths and breadths are ANSUR II's (the US Army's 2012 anthropometric survey: the means of the 1,177 men 171.5–176.5 cm tall); some of the circles are placed along the bones to agree with the measured points around them, marked [m] in skeleton.mjs. It is a convex outline round each body part, not a surface.</p>
   </details>
 </section>
 <section class="closeup">
@@ -174,7 +179,8 @@ import { EXERCISES } from "./exercises.mjs";
 import { study, fit, draw, repAt, STYLES } from "./engine.mjs";
 import { MUSCLES as ANATOMY } from "./muscles.mjs";
 import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
-import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION } from "./figure.mjs";
+import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION, PAINT } from "./figure.mjs";
+import { BODY_SIZE } from "./skin.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -296,15 +302,15 @@ function buildCloseup(info) {
 const figStats = { renders: 0, ms: [] };
 let figures = [];
 function buildFigures() {
-  const live = document.getElementById("fig-live"), ex = state.ex, [W, H] = SIZES[state.size].panel;
-  live.innerHTML = ""; figures = []; live.style.setProperty("--pw", W + "px");
+  const live = document.getElementById("fig-live"), body = document.getElementById("fig-body"), ex = state.ex, [W, H] = SIZES[state.size].panel;
+  live.innerHTML = ""; body.innerHTML = ""; figures = []; for (const g of [live, body]) g.style.setProperty("--pw", W + "px");
   document.getElementById("fig-why").innerHTML = `<b>${ex.name}, the view:</b> ${ex.figure.why}`;
-  if (!GL) { live.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the figure can't be drawn here.</p>`; return; }
+  if (!GL) { for (const g of [live, body]) g.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the figure can't be drawn here.</p>`; return; }
   const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
-  for (const [look, { label, note }] of Object.entries(FIGURE_LOOKS)) {
+  for (const [look, { label, note, round }] of Object.entries(FIGURE_LOOKS)) {
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
-    live.append(fig);
+    (round === 2 ? body : live).append(fig);
     figures.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), scene: prepareFigure(ex, { W, H, look, k }), shown: -1, phase: "", visible: true });
   }
 }
@@ -319,6 +325,8 @@ function paintFigures(step, phase) {
   const per = {}; for (const m of FIGURE_MUSCLES) per[m.model] = (per[m.model] || 0) + 1;
   document.getElementById("fig-count").textContent = `every muscle path in the three model files, both sides: ${Object.entries(per).map(([k, n]) => `${n} from ${MODEL_NAMES[k]}`).join(", ")} (the thoracoscapular model's biceps and long triceps are left out, as Arm26 already has them), each drawn in the muscle map's body grey, with the working groups in the app's colours on the side that works.`;
   document.getElementById("fig-tension").textContent = SPECIFIC_TENSION;
+  document.getElementById("fig-paint").textContent = PAINT;
+  document.getElementById("fig-body-size").textContent = `${BODY_SIZE.vertices.toLocaleString("en-GB")} points and ${BODY_SIZE.triangles.toLocaleString("en-GB")} triangles`;
   document.getElementById("fig-missing").innerHTML = MISSING.map((m) => `<li>${m}</li>`).join("");
 }
 function paintCloseups(step, phase) {

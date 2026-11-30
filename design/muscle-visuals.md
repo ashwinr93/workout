@@ -416,11 +416,7 @@ There were no page errors. It has not been checked on a phone or over AirPlay.
 - **Left as it is: the squat fills about a quarter of the wide panel.** The one camera has to hold the person standing at full height in a 1.6:1 panel, so the height sets the scale. Making it bigger means a different framing (for example, two figures side by side), not a tweak.
 - **Left as it is: the 82-muscle look is hard to tell from the skeleton on the dark background.**
 
-**A better route needs a download (named, not fetched):** the MakeHuman base mesh, an open rigged human body.
-- Its licence, read from the project's LICENSE.md on GitHub (makehumancommunity/makehuman, master branch): "The base mesh and proxies", targets, poses and the other bundled assets are released under CC0 1.0 Universal. Of exported models it says "there is no limitation on what you can do with this combined output". Third-party assets from its asset repositories keep their own licences, and the program code is AGPL v3, so nothing should be copied from its code.
-- What it would give: a real skin surface and hands, posed by our skeleton, in place of the convex outline.
-- Its own site's licence pages could not be read (one returned 404, one failed), so the wording comes from the repo files.
-- It needs the owner's go-ahead.
+**A better route: MakeHuman's base mesh.** The owner said yes to downloading it; it is the second look, below.
 
 **Files:**
 - `figure.mjs`: the scenes, looks, floor, arrow and `figureBox`.
@@ -429,6 +425,61 @@ There were no page errors. It has not been checked on a phone or over AirPlay.
 - In `engine.mjs`: `skinParts`.
 - In `exercises.mjs`: `figure` per exercise.
 - In `check.mjs`: the framing block.
+
+### Stage 3: second look, a real body (2026-11-30)
+**What it is:** the whole person drawn with a real skin surface in place of the convex outline. It is the first grid of the stage 3 section of `design/anatomy/index.html`, above the first look, which stays as it was (the 82-muscle look included). Three ways of drawing it, side by side, one camera each, both exercises, through the whole rep:
+- **See-through body:** the body at 35% over the skeleton and the working muscles, with its outline drawn solid.
+- **Body with muscles:** a solid body in the muscle map's grey (#4b5260), with only the working muscles painted on its skin: main solid green, helping striped.
+- **Body:** the form alone, in a lighter grey (#6b7482).
+
+**Where the mesh comes from.** MakeHuman's base mesh, its default skeleton and that skeleton's skinning weights, three files from github.com/makehumancommunity/makehuman (master), `makehuman/data/`: `3dobjs/base.obj`, `rigs/default.mhskel`, `rigs/default_weights.mhw`. The owner downloaded them; they were read as untrusted files with `python3 -I`.
+- **Licence, from the files themselves:** `base.obj`'s header says it "was explicitly released as CC0 in september 2020"; both JSON files carry `"license": "CC0"`. Copyright Data Collection AB, Joel Palmius, Jonas Hauquier. This replaces the earlier caveat, which rested on the repository's LICENSE.md because the project's own licence pages could not be read.
+- **Nothing is copied from MakeHuman's program code (AGPL).** The tool reads the files as they show themselves (an OBJ; JSON with joints as lists of vertex indices, weights as [vertex, weight] pairs). Only the generated, reduced mesh is committed; the downloads are not.
+
+**How it is made** (`tools/from-makehuman.py`, then `skin.mjs`):
+- The tool keeps only the "body" group (no helper, joint, clothes or hair geometry): 13,380 vertices, a closed surface. It turns MakeHuman's axes into ours and gathers its bones' weights into the influences our skeleton drives (pelvis, lumbar, thorax, neck, head; per side clavicle, scapula, humerus, forearm at each end, hand, each finger bone, femur, tibia, foot), keeping the four largest per vertex. It reduces the mesh by quadric-error edge collapses (Garland & Heckbert 1997) to 3,500 vertices and 6,996 triangles; a collapse that would fold a triangle over or join two sheets is skipped.
+- **The fit** (`skin.mjs`, `fitInfluences`): the mesh is scaled to our stature (×1.067). Each limb segment is mapped from MakeHuman's joints onto ours (shoulder to elbow, elbow to wrist, wrist to the middle fingertip, hip to knee, knee to ankle, heel to toe on the floor), so its proportions become our skeleton's. The forearm's twist between the elbow and the wrist (96° in MakeHuman's rest pose) is shared out, half at mid-forearm, and pronation turns the forearm skin with our forearm.
+- Two numbers are scanned, not chosen: the body sits 5.5 cm further back (MakeHuman's hip joint is the centre of the thigh's top ring, in front of a real hip joint centre, so the spine and sacrum stood out of the back), and the chest, neck and shoulder girdle are 1.15× deeper front to back (our ribcage is deeper). That pair leaves the fewest of 698 sampled bone points outside the skin when standing (47).
+- **The hand holding the dumbbell closes round the handle.** Each finger bone turns about its joint until the next joint reaches the handle's surface plus the finger's half-thickness.
+- **The muscles on the skin** are painted where a working muscle's mesh lies within 3.5 cm of the skin (main wins over helping).
+
+**What the mesh does badly:**
+- **Hips and shoulders stretch.** Linear blend skinning: the worst skin edge stretches 6.5× its standing length in the squat and 5.5× in the row, and squashes to 0.07× (row). The extreme edges sit at the hips (between pelvis and thigh), the shoulders (where the arm leaves the trunk: MakeHuman's rest pose holds the upper arms out at about 40°) and the elbows' inner fold. At these sizes it does not show as tears or holes; the row's shoulders look a little humped.
+- **Bones show through in places.** The collarbone's joint with the breastbone sits up to 2.5 cm in front of the skin in every pose. The ninth ribs show up to 3.7 cm at the bottom of the squat. Our bone hand is rigid and open, so inside the closed fist its fingers show up to 6.6 cm (only in the see-through look). Standing, 12 sampled skull and jaw points sit up to 3 cm outside the head.
+- **The body is neither clearly a man's nor a woman's.** It is the base mesh's own shape (header: "basemesh hm08"). MakeHuman makes its people by reshaping this mesh with its "targets" files; none were downloaded.
+- **The head has no face to speak of** at these sizes; it reads as a mannequin's.
+
+**Size:** `body.mjs` is 126,473 bytes raw, 63,465 gzipped; `skin.mjs` is 16,329 raw, 6,216 gzipped.
+
+**Frame rate** (six figure panels playing, 5 s; per-render time warm, each look on its own, the 450×280 panel at 2×):
+
+| Browser | Frame rate | See-through | With muscles / body |
+|---|---|---|---|
+| Chromium (headless, software WebGL) | 60 fps | about 14 ms | about 4 ms |
+| Firefox | 127 fps | about 4 ms | about 1 ms |
+| WebKit | 67 fps | about 1 ms | under 1 ms |
+
+The see-through look costs most: it draws the scene twice and the outline three times. No page errors. Not checked on a phone or over AirPlay.
+
+**Checks** (`check.mjs`, "The body on the skeleton (stage 3)"); the bounds are regression guards set a little above what the fit measured, not targets:
+- The fit's two numbers leave no more bone points outside than any neighbour (±0.5 cm, ±0.05).
+- At all 21 moments of both exercises: every joint centre is inside the skin, except the collarbone's joint with the breastbone, which stays within 3 cm; at most 17% of sampled bone points show through (13.0% squat, 14.9% row at worst); no bone but the hand shows more than 4.5 cm (3.7); the hand bones at most 7.5 cm (6.6); no edge stretches past 7.5× or squashes below 0.05×.
+- The framing block now covers the three new looks: head to feet, equipment and path stay in the panel at both sizes, and the body's numbers are real in every frame.
+
+**Judged as a newcomer** (both exercises, 450×280 and 402×226, start and end of the lift):
+- **All three read as a person** at both sizes: head, hands round the dumbbell, feet on the floor or the bench. The row's knee on the bench, hand at its far end and standing foot read better than in the first look.
+- **Body with muscles reads best.** It says "a person doing this, and these are the muscles": the thighs and buttocks in the squat; the back and rear shoulder in the row, with the arm striped. The squat's buttock paint, seen side-on when standing, reads as a smear over the hip.
+- **The see-through body is busy** at these sizes: the skeleton's lines and the body's outline compete, and the open bone fingers poke out of the fist.
+- **The body alone** is the clearest picture of the position but says nothing about muscles.
+- **Still true from the first look:** the squat is small in the wide panel, because one camera has to hold the person standing.
+
+**Files:**
+- `tools/from-makehuman.py`: reads the three files, writes `body.mjs` (run with `python3 -I`; its usage line is in the file).
+- `body.mjs`: generated; positions, triangles, four influences per vertex, the bones' heads and tails.
+- `skin.mjs`: the fit, posing (linear blend skinning), normals, the winding number test the checks use, and the grip.
+- In `figure.mjs`: the three looks, painting, and the body in `figureBox`.
+- In `gl.mjs`: the body's shading (`uKind` 2) and the see-through passes.
+- In `check.mjs`: "The body on the skeleton (stage 3)".
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

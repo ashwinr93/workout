@@ -41,7 +41,7 @@ void main() {
 const SCENE_FS = `#version 300 es
 precision highp float;
 in vec3 vLocal; in vec3 vN; in vec4 vUv;
-uniform int uKind;                 // 0 bone, 1 muscle
+uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
 uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR;
 uniform vec4 uPatch[64]; uniform int uPatches;
@@ -69,6 +69,16 @@ void main() {
     float a = 1.0 - smoothstep(uPatchR - e, uPatchR + e, d);
     c = mix(c, (p.w < 0.5 ? uOrigin : uInsertion) * mix(0.82, 1.0, lit), a);
   }
+  if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
+    vec3 b = uLit;
+    if (vUv.y > 0.0) {
+      float s = fract((gl_FragCoord.x + gl_FragCoord.y) / uStripePx), aa = 1.5 / uStripePx;
+      float g = smoothstep(0.0, aa, s) * (1.0 - smoothstep(0.44 - aa, 0.44, s));
+      b = mix(b, mix(uStripeB, uStripeA, g), vUv.y);
+    }
+    b = mix(b, uStripeA, vUv.x);
+    c = b * (0.6 + 0.4 * clamp(l * 0.8 + 0.3, 0.0, 1.0));
+  }
   if (uKind == 1 && uFibres > 0.0 && !tendon) {             // fibre lines: constant across-coordinate, so they run with the fibres
     float f = vUv.y * uFibres, d = abs(fract(f + 0.5) - 0.5) / max(fwidth(f), 1e-4);
     c = mix(c, uFibre, (1.0 - clamp(d - 0.35, 0.0, 1.0)) * uFibreAlpha);
@@ -80,12 +90,12 @@ in vec2 aXy; out vec2 vT;
 void main() { vT = aXy * 0.5 + 0.5; gl_Position = vec4(aXy, 0.0, 1.0); }`;
 const EDGE_FS = `#version 300 es
 precision highp float;
-in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClear; uniform vec3 uInk, uBg;
+in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClear, uEdgesOnly; uniform vec3 uInk, uBg;
 out vec4 o;
 void main() {
   vec2 px = 1.0 / vec2(textureSize(uCol, 0));
   vec4 c = texture(uCol, vT); float d = texture(uDep, vT).r;
-  if (d >= 1.0) { o = uClear > 0.5 ? vec4(0.0) : vec4(uBg, 1.0); return; }      // clear: the layers drawn under the picture show
+  if (d >= 1.0 || (uClear > 0.5 && c.a < 0.5 / 255.0)) { o = uClear > 0.5 ? vec4(0.0) : vec4(uBg, 1.0); return; }   // clear: the layers under the picture show (id 0: drawn for its depth only)
   float edge = 0.0;
   for (int i = 0; i < 12; i++) {
     float a = float(i) * 0.5235988;
@@ -95,7 +105,7 @@ void main() {
   }
   float id = c.a * 255.0;                                   // ids 128 to 247 are context bones, drawn quieter
   vec3 ink = uGhost > 0.5 && id > 127.5 && id < 247.5 ? mix(uInk, uBg, 0.62) : uInk;
-  o = vec4(mix(c.rgb, ink, edge), 1.0);
+  o = uEdgesOnly > 0.5 ? vec4(ink * edge, edge) : vec4(mix(c.rgb, ink, edge), 1.0);   // edges only: the outline alone, premultiplied
 }`;
 
 // ---------------------------------------------------------------- the renderer
@@ -148,6 +158,10 @@ export function createRenderer() {
   const mvb = gl.createBuffer(), mib = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, mvb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mib);
   for (const [name, size, off] of [["aPos", 3, 0], ["aNrm", 3, 12], ["aUv", 4, 24]]) { gl.enableVertexAttribArray(scene.a(name)); gl.vertexAttribPointer(scene.a(name), size, gl.FLOAT, false, 40, off); }
+  const bodyVao = gl.createVertexArray(); gl.bindVertexArray(bodyVao);         // stage 3's body surface: same layout as the muscles
+  const bvb = gl.createBuffer(), bib = gl.createBuffer(); let bodyIb = null;
+  gl.bindBuffer(gl.ARRAY_BUFFER, bvb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib);
+  for (const [name, size, off] of [["aPos", 3, 0], ["aNrm", 3, 12], ["aUv", 4, 24]]) { gl.enableVertexAttribArray(scene.a(name)); gl.vertexAttribPointer(scene.a(name), size, gl.FLOAT, false, 40, off); }
   const quadVao = gl.createVertexArray(); gl.bindVertexArray(quadVao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(edge.a("aXy")); gl.vertexAttribPointer(edge.a("aXy"), 2, gl.FLOAT, false, 0, 0);
@@ -169,69 +183,89 @@ export function createRenderer() {
   const DEPTH = 300;                                        // cm either side of the world's origin, front to back
   const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
-  // Render one picture of `sc` (from prepare) at lift fraction u into a 2D canvas
+  // Render one picture of `sc` (from prepare) at lift fraction u into a 2D canvas.
+  // sc.body (stage 3, with the frame's `body` buffers): "solid" draws the body's surface instead of the bones and
+  // muscles (the props stay); "ghost" draws the bones and muscles, then over them the body alone, faint (sc.veil.alpha),
+  // and its outline at full strength. The props hide the body behind them but are not veiled themselves.
   function render(out, sc, u, lookName, registerName) {
     const L = LOOKS[lookName], R = REGISTERS[registerName], k = sc.k, W = Math.round(sc.W * k), H = Math.round(sc.H * k);
-    const fr = sc.frame(u), t = target(W, H);
+    const fr = sc.frame(u), t = target(W, H), bg = rgb(L.bg), mode = fr.body ? sc.body : null;
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
-    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, W, H);
-    const bg = rgb(L.bg); gl.clearColor(bg[0], bg[1], bg[2], 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE);
-    gl.useProgram(scene.p); const U = scene.u;
-    gl.uniformMatrix3fv(U.uView, false, sc.view3); gl.uniform4f(U.uFit, sc.fit.scale, sc.fit.ox, sc.fit.oy, DEPTH); gl.uniform2f(U.uSize, sc.W, sc.H);
-    gl.uniform1f(U.uTwoTone, R.twoTone); gl.uniform1f(U.uPatchR, 1.0);
-    gl.uniform3fv(U.uOrigin, rgb(L.origin)); gl.uniform3fv(U.uInsertion, rgb(L.insertion));
-    gl.uniform3fv(U.uTendon, rgb(L.tendon)); gl.uniform3fv(U.uTendonShade, rgb(L.tendonShade));
-    gl.uniform3fv(U.uStripeA, rgb(L.stripeA || "#000000")); gl.uniform3fv(U.uStripeB, rgb(L.stripeB || "#000000")); gl.uniform1f(U.uStripePx, 5 * Math.SQRT2 * k);
-    let id = 1;
-    // bones
-    gl.bindVertexArray(boneVao); gl.uniform1i(U.uKind, 0); gl.uniform1f(U.uFibres, 0); gl.uniform1f(U.uStripes, 0);
-    gl.uniform3fv(U.uLit, rgb(L.bone)); gl.uniform3fv(U.uShade, rgb(L.boneShade));
-    gl.vertexAttrib4f(scene.a("aUv"), 0, 0, 0, 0);
-    let drawn = 0, ghostId = 0;
-    const lit = rgb(L.bone), shade = rgb(L.boneShade), quiet = (c) => c.map((v, i) => v + (bg[i] - v) * 0.55);
-    for (const pc of pieces) for (const side of pc.pair ? ["R", "L"] : ["R"]) {
-      if (sc.drawSegs && !sc.drawSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.drawSegs, pc.seg))) continue;
-      const M = fr.model(pc.seg, side), c = [M[0] * pc.c[0] + M[4] * pc.c[1] + M[8] * pc.c[2] + M[12], M[1] * pc.c[0] + M[5] * pc.c[1] + M[9] * pc.c[2] + M[13], M[2] * pc.c[0] + M[6] * pc.c[1] + M[10] * pc.c[2] + M[14]];
-      const q = sc.C.to(c), r = pc.r * sc.fit.scale;
-      // a bone outside the region the panel frames is context: lighter, with a lighter outline
-      const ghost = !!sc.focusSegs && !sc.focusSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.focusSegs, pc.seg));
-      const pid = ghost ? (pc.part === "hand" ? (side === "R" ? 240 : 241) : pc.part === "disc" ? 242 : 128 + (ghostId++ % 110))
-        : pc.part === "hand" ? (side === "R" ? 250 : 251) : pc.part === "disc" ? 252 : sc.idCycle ? 1 + (id++ % 126) : id++;
-      gl.uniform3fv(U.uLit, ghost ? quiet(lit) : lit); gl.uniform3fv(U.uShade, ghost ? quiet(shade) : shade);
-      if (q[0] < -r || q[0] > sc.W + r || q[1] < -r || q[1] > sc.H + r) continue;     // off the panel
-      const P = sc.patches[pc.seg + side] || [];
-      gl.uniform4fv(U.uPatch, P.length ? P : new Float32Array(4)); gl.uniform1i(U.uPatches, P.length / 4);
-      gl.uniformMatrix4fv(U.uModel, false, M); gl.uniform1f(U.uId, pid);
-      gl.drawElements(gl.TRIANGLES, pc.count, gl.UNSIGNED_INT, pc.first); drawn++;
-    }
-    // muscles
-    const mm = fr.muscles;
-    gl.bindVertexArray(muscleVao); gl.bindBuffer(gl.ARRAY_BUFFER, mvb); gl.bufferData(gl.ARRAY_BUFFER, mm.vb, gl.STREAM_DRAW);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mm.ib, gl.STREAM_DRAW);
-    gl.uniform1i(U.uKind, 1); gl.uniformMatrix4fv(U.uModel, false, ID); gl.uniform1i(U.uPatches, 0);
-    let mid = 0;
-    for (const m of mm.list) {
-      const fill = m.fill ? rgb(m.fill) : m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
-      gl.uniform3fv(U.uLit, fill); gl.uniform3fv(U.uShade, fill.map((v) => v * L.shade));
-      gl.uniform1f(U.uStripes, (m.stripes ?? (m.role === "help" && L.help === "stripes")) ? 1 : 0);
-      gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
-      gl.uniform1f(U.uFibreAlpha, m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35);
-      gl.uniform1f(U.uId, sc.idCycle ? 128 + (mid++ % 118) : id++);      // well under the 250 kept for the hands and discs
-      gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
-    }
-    // outline pass, to the canvas
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST);
-    gl.useProgram(edge.p); gl.bindVertexArray(quadVao);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.col); gl.uniform1i(edge.u.uCol, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.dep); gl.uniform1i(edge.u.uDep, 1);
-    gl.uniform1f(edge.u.uR, 1.1 * k); gl.uniform1f(edge.u.uJump, 2.0 * 0.5 / DEPTH);
-    gl.uniform3fv(edge.u.uInk, rgb(L.ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs ? 1 : 0); gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
     const ctx = out.getContext("2d");
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height);
-    return { bones: drawn, muscles: mm.list.length };
+    const pass = (anatomy, body, veil) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, W, H);
+      gl.clearColor(bg[0], bg[1], bg[2], 0); gl.clearDepth(1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
+      gl.useProgram(scene.p); const U = scene.u;
+      gl.uniformMatrix3fv(U.uView, false, sc.view3); gl.uniform4f(U.uFit, sc.fit.scale, sc.fit.ox, sc.fit.oy, DEPTH); gl.uniform2f(U.uSize, sc.W, sc.H);
+      gl.uniform1f(U.uTwoTone, R.twoTone); gl.uniform1f(U.uPatchR, 1.0);
+      gl.uniform3fv(U.uOrigin, rgb(L.origin)); gl.uniform3fv(U.uInsertion, rgb(L.insertion));
+      gl.uniform3fv(U.uTendon, rgb(L.tendon)); gl.uniform3fv(U.uTendonShade, rgb(L.tendonShade));
+      gl.uniform3fv(U.uStripeA, rgb(L.stripeA || "#000000")); gl.uniform3fv(U.uStripeB, rgb(L.stripeB || "#000000")); gl.uniform1f(U.uStripePx, 5 * Math.SQRT2 * k);
+      let id = 1, drawn = 0, ghostId = 0;
+      // bones
+      gl.bindVertexArray(boneVao); gl.uniform1i(U.uKind, 0); gl.uniform1f(U.uFibres, 0); gl.uniform1f(U.uStripes, 0);
+      gl.vertexAttrib4f(scene.a("aUv"), 0, 0, 0, 0);
+      const lit = rgb(L.bone), shade = rgb(L.boneShade), quiet = (c) => c.map((v, i) => v + (bg[i] - v) * 0.55);
+      if (anatomy) for (const pc of pieces) for (const side of pc.pair ? ["R", "L"] : ["R"]) {
+        if (sc.drawSegs && !sc.drawSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.drawSegs, pc.seg))) continue;
+        const M = fr.model(pc.seg, side), c = [M[0] * pc.c[0] + M[4] * pc.c[1] + M[8] * pc.c[2] + M[12], M[1] * pc.c[0] + M[5] * pc.c[1] + M[9] * pc.c[2] + M[13], M[2] * pc.c[0] + M[6] * pc.c[1] + M[10] * pc.c[2] + M[14]];
+        const q = sc.C.to(c), r = pc.r * sc.fit.scale;
+        // a bone outside the region the panel frames is context: lighter, with a lighter outline
+        const ghost = !!sc.focusSegs && !sc.focusSegs.has(pc.seg + side) && !(!pc.pair && anySide(sc.focusSegs, pc.seg));
+        const pid = ghost ? (pc.part === "hand" ? (side === "R" ? 240 : 241) : pc.part === "disc" ? 242 : 128 + (ghostId++ % 110))
+          : pc.part === "hand" ? (side === "R" ? 250 : 251) : pc.part === "disc" ? 252 : sc.idCycle ? 1 + (id++ % 126) : id++;
+        gl.uniform3fv(U.uLit, ghost ? quiet(lit) : lit); gl.uniform3fv(U.uShade, ghost ? quiet(shade) : shade);
+        if (q[0] < -r || q[0] > sc.W + r || q[1] < -r || q[1] > sc.H + r) continue;     // off the panel
+        const P = sc.patches[pc.seg + side] || [];
+        gl.uniform4fv(U.uPatch, P.length ? P : new Float32Array(4)); gl.uniform1i(U.uPatches, P.length / 4);
+        gl.uniformMatrix4fv(U.uModel, false, M); gl.uniform1f(U.uId, pid);
+        gl.drawElements(gl.TRIANGLES, pc.count, gl.UNSIGNED_INT, pc.first); drawn++;
+      }
+      // muscles (and the props, which ride in the same buffer)
+      const mm = fr.muscles;
+      gl.bindVertexArray(muscleVao); gl.bindBuffer(gl.ARRAY_BUFFER, mvb); gl.bufferData(gl.ARRAY_BUFFER, mm.vb, gl.STREAM_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mm.ib, gl.STREAM_DRAW);
+      gl.uniform1i(U.uKind, 1); gl.uniformMatrix4fv(U.uModel, false, ID); gl.uniform1i(U.uPatches, 0);
+      let mid = 0;
+      for (const m of mm.list) {
+        if (!anatomy && m.role !== "prop") continue;
+        if (veil) gl.colorMask(false, false, false, false); else gl.colorMask(true, true, true, true);     // the veil's props: depth only
+        const fill = m.fill ? rgb(m.fill) : m.role === "active" ? mixc(rgb(L.relaxed), rgb(L.contracted), m.c) : m.role === "passive" ? rgb(L.passive) : L.help === "stripes" ? [0, 0, 0] : rgb(L.help);
+        gl.uniform3fv(U.uLit, fill); gl.uniform3fv(U.uShade, fill.map((v) => v * L.shade));
+        gl.uniform1f(U.uStripes, (m.stripes ?? (m.role === "help" && L.help === "stripes")) ? 1 : 0);
+        gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
+        gl.uniform1f(U.uFibreAlpha, m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35);
+        gl.uniform1f(U.uId, sc.idCycle ? 128 + (mid++ % 118) : id++);      // well under the 250 kept for the hands and discs
+        gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
+      }
+      gl.colorMask(true, true, true, true);
+      // the body's surface, opaque, with its own id
+      if (body) {
+        gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); gl.bufferData(gl.ARRAY_BUFFER, fr.body.vb, gl.STREAM_DRAW);
+        if (bodyIb !== fr.body.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, fr.body.ib, gl.STATIC_DRAW); bodyIb = fr.body.ib; }
+        gl.uniform1i(U.uKind, 2); gl.uniform1f(U.uStripes, 0); gl.uniform1f(U.uFibres, 0);
+        const c = rgb(veil ? sc.veil.color : sc.skin); gl.uniform3fv(U.uLit, c); gl.uniform3fv(U.uShade, c); gl.uniform1f(U.uId, 253);
+        gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
+      }
+      return drawn;
+    };
+    // the outline pass, to the canvas: the picture with its outlines, or the outlines alone
+    const outline = (ink, edgesOnly, alpha) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(edge.p); gl.bindVertexArray(quadVao);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.col); gl.uniform1i(edge.u.uCol, 0);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.dep); gl.uniform1i(edge.u.uDep, 1);
+      gl.uniform1f(edge.u.uR, 1.1 * k); gl.uniform1f(edge.u.uJump, 2.0 * 0.5 / DEPTH);
+      gl.uniform3fv(edge.u.uInk, rgb(ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs ? 1 : 0);
+      gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0); gl.uniform1f(edge.u.uEdgesOnly, edgesOnly ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha;
+      ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height); ctx.globalAlpha = 1;
+    };
+    const drawn = pass(mode !== "solid", mode === "solid", false); outline(L.ink, false, 1);
+    if (mode === "ghost") { pass(false, true, true); outline(sc.veil.ink, false, sc.veil.alpha); outline(sc.veil.ink, true, 1); }
+    return { bones: drawn, muscles: fr.muscles.list.length };
   }
 
   const debug = gl.getExtension("WEBGL_debug_renderer_info");

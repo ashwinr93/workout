@@ -1,0 +1,159 @@
+"""Reduce MakeHuman's base mesh to a small skinned body for stage 3's whole-body figure (design/anatomy/body.mjs).
+
+    python3 -I design/anatomy/tools/from-makehuman.py <dir with base.obj, default.mhskel, default_weights.mhw> <vertices> > design/anatomy/body.mjs
+
+Reads three data files from github.com/makehumancommunity/makehuman (master), makehuman/data/:
+  3dobjs/base.obj              the base mesh; its header: "was explicitly released as CC0 in september 2020"
+  rigs/default.mhskel          the default skeleton, "license": "CC0"
+  rigs/default_weights.mhw     its skinning weights, "license": "CC0"
+Copyright Data Collection AB, Joel Palmius, Jonas Hauquier. Nothing here comes from MakeHuman's program code (AGPL):
+the formats are read as their files show them (an OBJ; JSON with joints as lists of vertex indices and weights as
+[vertex, weight] pairs per bone).
+
+What it does:
+  1. keeps only the "body" group (no helper, joint, clothes or hair geometry), split into triangles
+  2. turns MakeHuman's axes (Y up, facing +Z, the person's left at +X, decimetres) into ours (X forward, Y up, Z to the
+     person's right, cm): ours = (z, y, -x) * 10. Nothing is scaled or fitted to our skeleton here: body.mjs's reader
+     (figure.mjs) does that, so this tool never needs re-running when the skeleton changes
+  3. gathers the weights of MakeHuman's bones into the influences our skeleton can drive (GROUP below) and keeps each
+     vertex's four largest, summing to 255
+  4. reduces the mesh by edge collapses ordered by quadric error (Garland & Heckbert 1997, "Surface simplification using
+     quadric error metrics"), each vertex kept where one end of its edge was, so its weights stay its own. A collapse
+     that would fold a triangle over, or join two sheets, is skipped
+  5. writes the bones' heads and tails (each the mean of its joint's vertices, as the .mhskel defines them) for the fit
+"""
+import base64, heapq, json, math, re, struct, sys
+
+src, target = sys.argv[1], int(sys.argv[2])
+
+# ---------------------------------------------------------------- read
+V, faces, group = [], [], None
+with open(src + "/base.obj", encoding="utf-8", errors="replace") as f:
+    for line in f:
+        if line.startswith("v "):
+            x, y, z = (float(t) for t in line.split()[1:4]); V.append((z * 10, y * 10, -x * 10))
+        elif line.startswith("g "): group = line.split(None, 1)[1].strip()
+        elif line.startswith("f ") and group == "body": faces.append([int(t.split("/")[0]) - 1 for t in line.split()[1:]])
+skel = json.load(open(src + "/default.mhskel", encoding="utf-8"))
+weights = json.load(open(src + "/default_weights.mhw", encoding="utf-8"))["weights"]
+
+def joint(name):
+    idx = skel["joints"][name]; return tuple(sum(V[i][k] for i in idx) / len(idx) for k in range(3))
+BONES = {b: [joint(d["head"]), joint(d["tail"])] for b, d in skel["bones"].items()}
+
+# ---------------------------------------------------------------- MakeHuman's bones -> our influences
+# Ours: pelvis, lumbar, thorax, neck, head; per side clavicle, scapula, humerus, forearm (elbow end), forearm2 (wrist
+# end, which takes half the forearm's twist), hand, each finger bone (f<finger><bone>, 1 thumb to 5 little; for a grip),
+# femur, tibia, foot. Spine: MakeHuman's spine05/04 lie below our L5/S1 joint, spine03 between it and T12/L1, spine02/01
+# above (body.mjs's reader prints how far each pair of joints is apart).
+def ours(b):
+    m = re.match(r"^(.*)\.([LR])$", b); base, side = (m.group(1), m.group(2)) if m else (b, "")
+    if base in ("root", "spine05", "spine04", "pelvis"): return "pelvis"
+    if base == "spine03": return "lumbar"
+    if base in ("spine02", "spine01", "breast"): return "thorax"
+    if base.startswith("neck"): return "neck"
+    if base in ("clavicle",): return "clavicle" + side
+    if base == "shoulder01": return "scapula" + side
+    if base.startswith("upperarm"): return "humerus" + side
+    if base == "lowerarm01": return "forearm" + side
+    if base == "lowerarm02": return "forearm2" + side
+    if base in ("wrist",) or base.startswith("metacarpal"): return "hand" + side
+    m2 = re.match(r"^finger(\d)-(\d)$", base)
+    if m2: return "f" + m2.group(1) + m2.group(2) + side
+    if base.startswith("upperleg"): return "femur" + side
+    if base.startswith("lowerleg"): return "tibia" + side
+    if base == "foot" or base.startswith("toe"): return "foot" + side
+    if base in ("head", "jaw", "eye", "tongue00") or re.match(r"^(levator|oculi|orbicularis|oris|risorius|special|tongue)", base): return "head"
+    raise SystemExit("no influence for bone " + b)
+NAMES = sorted({ours(b) for b in weights})
+GI = {n: i for i, n in enumerate(NAMES)}
+W = [dict() for _ in V]
+for b, lst in weights.items():
+    g = GI[ours(b)]
+    for i, w in lst:
+        if i < len(W): W[i][g] = W[i].get(g, 0.0) + w
+
+# ---------------------------------------------------------------- the body group alone, as triangles
+used = sorted({i for f in faces for i in f}); remap = {o: n for n, o in enumerate(used)}
+P = [list(V[i]) for i in used]; WV = [W[i] for i in used]
+def d2(a, b): return sum((P[a][k] - P[b][k]) ** 2 for k in range(3))
+T = []
+for f in faces:
+    q = [remap[i] for i in f]
+    if len(q) == 3: T.append(q)
+    elif d2(q[0], q[2]) <= d2(q[1], q[3]): T += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
+    else: T += [[q[0], q[1], q[3]], [q[1], q[2], q[3]]]
+
+# ---------------------------------------------------------------- reduce
+def sub(a, b): return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+def cross(a, b): return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+def normal(t):
+    n = cross(sub(P[t[1]], P[t[0]]), sub(P[t[2]], P[t[0]])); l = math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+    return [c / l for c in n] if l > 1e-12 else None
+Q = [[0.0] * 10 for _ in P]
+for t in T:
+    n = normal(t)
+    if not n: continue
+    d = -sum(n[k] * P[t[0]][k] for k in range(3)); a, b, c = n
+    plane = [a * a, a * b, a * c, a * d, b * b, b * c, b * d, c * c, c * d, d * d]
+    for v in t:
+        for k in range(10): Q[v][k] += plane[k]
+def err(q, p):
+    x, y, z = p
+    return q[0] * x * x + 2 * q[1] * x * y + 2 * q[2] * x * z + 2 * q[3] * x + q[4] * y * y + 2 * q[5] * y * z + 2 * q[6] * y + q[7] * z * z + 2 * q[8] * z + q[9]
+alive = [True] * len(T); vf = [set() for _ in P]
+for i, t in enumerate(T):
+    for v in t: vf[v].add(i)
+def nbrs(v): return {u for f in vf[v] for u in T[f] if u != v}
+stamp = [0] * len(P); heap = []
+def push(a, b):
+    q = [Q[a][k] + Q[b][k] for k in range(10)]
+    ca, cb = err(q, P[a]), err(q, P[b])
+    keep, gone, c = (a, b, ca) if ca <= cb else (b, a, cb)
+    heapq.heappush(heap, (c, keep, gone, stamp[keep], stamp[gone]))
+for v in range(len(P)):
+    for u in nbrs(v):
+        if v < u: push(v, u)
+count = len(P)
+while count > target and heap:
+    c, keep, gone, sk, sg = heapq.heappop(heap)
+    if stamp[keep] != sk or stamp[gone] != sg: continue
+    shared = vf[keep] & vf[gone]
+    if len(nbrs(keep) & nbrs(gone)) != 2 or len(shared) != 2: continue      # the link condition: stays one closed sheet
+    ok = True
+    for f in vf[gone] - shared:                                              # no triangle may fold over or go flat
+        t = T[f]; n0 = normal(t); t2 = [keep if v == gone else v for v in t]
+        old = P[gone]; P[gone] = P[keep]; n1 = normal(t2); P[gone] = old
+        if not n0 or not n1 or n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] < 0.3: ok = False; break
+    if not ok: continue
+    for f in shared: alive[f] = False; [vf[v].discard(f) for v in T[f]]
+    for f in vf[gone]: T[f] = [keep if v == gone else v for v in T[f]]; vf[keep].add(f)
+    vf[gone] = set(); Q[keep] = [Q[keep][k] + Q[gone][k] for k in range(10)]
+    stamp[keep] += 1; stamp[gone] += 1; count -= 1
+    for u in nbrs(keep): push(keep, u)
+
+# ---------------------------------------------------------------- write
+keepv = sorted({v for i, t in enumerate(T) if alive[i] for v in t}); nid = {o: n for n, o in enumerate(keepv)}
+tris = [[nid[v] for v in t] for i, t in enumerate(T) if alive[i]]
+lo = [min(P[v][k] for v in keepv) for k in range(3)]; hi = [max(P[v][k] for v in keepv) for k in range(3)]
+step = [(hi[k] - lo[k]) / 65535 for k in range(3)]
+pos = b"".join(struct.pack("<3H", *[round((P[v][k] - lo[k]) / step[k]) for k in range(3)]) for v in keepv)
+inf, wt = bytearray(), bytearray()
+for v in keepv:
+    top = sorted(WV[v].items(), key=lambda t: -t[1])[:4]; s = sum(w for _, w in top)
+    q = [round(w / s * 255) for _, w in top]; q[0] += 255 - sum(q)
+    top += [(0, 0.0)] * (4 - len(top)); q += [0] * (4 - len(q))
+    inf += bytes(g for g, _ in top); wt += bytes(q)
+idx = b"".join(struct.pack("<3H", *t) for t in tris)
+b64 = lambda b: base64.b64encode(bytes(b)).decode()
+r2 = lambda p: [round(c, 2) for c in p]
+need = {b: [r2(BONES[b][0]), r2(BONES[b][1])] for b in sorted(BONES) if not re.match(r"^(levator|oculi|orbicularis|oris|risorius|special|tongue|temporalis|eye|jaw|toe)", b)}
+print("// Generated by tools/from-makehuman.py from MakeHuman's base mesh, default skeleton and its weights (all CC0;")
+print("// copyright Data Collection AB, Joel Palmius, Jonas Hauquier). Do not edit: re-run the tool.")
+print(f"// The body group only, reduced from {len(P)} vertices and {len(T)} triangles to {len(keepv)} and {len(tris)}.")
+print("// Positions are MakeHuman's rest pose in our axes and cm, unfitted: figure.mjs fits them to our skeleton.")
+print("export const BODY_MESH = " + json.dumps({
+    "vertices": len(keepv), "triangles": len(tris), "lo": r2(lo), "step": [round(s, 8) for s in step],
+    "pos": b64(pos), "idx": b64(idx), "inf": b64(inf), "wt": b64(wt), "influences": NAMES, "bones": need,
+}, separators=(",", ":")) + ";")
+print(f"{len(P)} -> {len(keepv)} vertices, {len(tris)} triangles", file=sys.stderr)
