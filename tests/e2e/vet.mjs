@@ -4,6 +4,7 @@
 //   node vet.mjs --out <dir> ID1 ID2 ...
 // Writes <dir>/<id>.png (frames with their timestamps) and <dir>/<id>.txt (details).
 import { chromium } from "playwright";
+import { launch } from "./quiet.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -11,7 +12,7 @@ const argv = process.argv.slice(2), oi = argv.indexOf("--out");
 const OUT = oi >= 0 ? argv[oi + 1] : "vet-out";
 const ids = argv.filter((a, i) => !a.startsWith("--") && i !== oi + 1);
 fs.mkdirSync(OUT, { recursive: true });
-const browser = await chromium.launch();
+const browser = await launch(chromium);
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
 for (const id of ids) {

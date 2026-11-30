@@ -3,12 +3,13 @@
 // square; the ring sits inside the middle 80% that every shape keeps.
 //   cd tests/e2e && node icons.mjs
 import { chromium } from "playwright";
+import { launch } from "./quiet.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const svg = fs.readFileSync(path.join(ROOT, "icons/icon.svg"), "utf8");
-const browser = await chromium.launch();
+const browser = await launch(chromium);
 const square = svg.replace(/rx="112"/, 'rx="0"');
 for (const [name, size] of [["icon-180", 180], ["icon-192", 192], ["icon-512", 512], ["icon-maskable-512", 512]]) {
   const page = await browser.newPage({ viewport: { width: size, height: size } });

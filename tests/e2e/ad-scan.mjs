@@ -4,6 +4,7 @@
 //   node ad-scan.mjs ID1 ID2 ...     just these (e.g. candidates for a swap)
 // "AD" = the player's data includes ad slots for this video (the channel runs ads), or an ad played.
 import { chromium } from "playwright";
+import { launch } from "./quiet.mjs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -20,7 +21,7 @@ if (!ids.length) {
   ids = Object.keys(label);
 }
 
-const browser = await chromium.launch({ headless: !process.argv.includes("--headed"), args: ["--autoplay-policy=no-user-gesture-required"] });
+const browser = await launch(chromium, { headless: !process.argv.includes("--headed"), args: ["--autoplay-policy=no-user-gesture-required"] });
 const results = [];
 for (const id of ids) {
   let adSeen = 0, slow = 0, keysSeen = 0, talk = false;

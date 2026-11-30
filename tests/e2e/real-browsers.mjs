@@ -6,6 +6,7 @@
 //   node real-browsers.mjs [--quick]     (--quick: fewer videos timed)
 // Browsers use their normal "no sound without a user gesture" autoplay rules.
 import { chromium, firefox, webkit } from "playwright";
+import { launch } from "./quiet.mjs";
 import http from "node:http";
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -41,7 +42,7 @@ async function waitFor(page, fn, ms) {
 async function runBrowser(name, launcher, opts) {
   const lines = [], fail = (m) => lines.push("  ✗ " + m), pass = (m) => lines.push("  ✓ " + m);
   let browser;
-  try { browser = await launcher.launch(opts); }
+  try { browser = await launch(launcher, opts); }
   catch (e) {
     const why = e.message.split("\n").find((l) => /error|could not|cannot|failed/i.test(l) && !l.includes("browserType.launch")) || "";
     return `✗ ${name}\n  ✗ browser didn't launch: ${e.message.split("\n")[0]}\n${why ? "    " + why.trim() + "\n" : ""}` +
@@ -112,6 +113,10 @@ async function runBrowser(name, launcher, opts) {
     await sleep(3500);
     p = await player(page);
     !p.muted && p.state === 1 ? pass("tap Video: video plays with sound") : fail(`tap Video: muted=${p.muted} state=${p.state} hint=${p.hint}`);
+    // quiet.mjs keeps WebKit's demo at volume 0 while the player reports sound on (Chrome and Firefox are muted at their output)
+    const ytFrame = page.frames().find((f) => f.url().includes("youtube"));
+    const real = ytFrame && await ytFrame.evaluate(() => [...document.querySelectorAll("video")].map((v) => v.__realVolume ? v.__realVolume() : null)).catch(() => null);
+    if (real && real.length && real[0] !== null) real.every((v) => v === 0) ? pass("demo silent on this Mac while it plays with sound") : fail(`demo audible on this Mac (volume ${real.join(", ")})`);
     const saidBefore = (await diag(page)).filter((l) => l.includes("said:")).length;
 
     // advance with I'm ready / All sets done until another exercise whose demo has a voice
@@ -166,12 +171,13 @@ async function runBrowser(name, launcher, opts) {
   return `${lines.some((l) => l.includes("✗")) ? "✗" : "✓"} ${name}\n${lines.join("\n")}`;
 }
 
-const out = [];
-// Muted at the output: the checks read the player's state (muted or not, playing or not), never the
-// speakers, so nothing plays on the Mac running them (the owner's ask, 2026-11-30). WebKit has no
-// such switch.
-out.push(await runBrowser("Chrome", chromium, { args: ["--autoplay-policy=document-user-activation-required", "--mute-audio"] }));
-out.push(await runBrowser("Firefox", firefox, { firefoxUserPrefs: { "media.autoplay.default": 1, "media.volume_scale": "0.0" } }));
+// Every script starts its browsers through quiet.mjs, so no test run plays on the owner's speakers.
+const loud = fs.readdirSync(import.meta.dirname).filter((n) => n.endsWith(".mjs") && !n.startsWith(".") && n !== "quiet.mjs")
+  .filter((n) => /\.(launch|launchPersistentContext|launchServer|connectOverCDP)\(/.test(fs.readFileSync(path.join(import.meta.dirname, n), "utf8")));
+const out = [loud.length ? `✗ test browsers start silent: ${loud.join(", ")} launch a browser without quiet.mjs` : "✓ test browsers start silent (every script launches through quiet.mjs)"];
+// Muted by quiet.mjs: the checks read the player's state (muted or not, playing or not), never the speakers.
+out.push(await runBrowser("Chrome", chromium, { args: ["--autoplay-policy=document-user-activation-required"] }));
+out.push(await runBrowser("Firefox", firefox, { firefoxUserPrefs: { "media.autoplay.default": 1 } }));
 out.push(await runBrowser("WebKit (Safari engine)", webkit, {}));
 console.log(out.join("\n"));
 server.close();

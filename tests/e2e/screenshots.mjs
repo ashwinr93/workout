@@ -1,6 +1,7 @@
 // Screenshots for the README (docs/*.png), taken from the real app with real YouTube.
 //   cd tests/e2e && node screenshots.mjs
 import { chromium } from "playwright";
+import { launch } from "./quiet.mjs";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,7 +21,7 @@ const BASE = `http://localhost:${server.address().port}/index.html`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ args: ["--mute-audio", "--autoplay-policy=no-user-gesture-required"] });
+const browser = await launch(chromium, { args: ["--autoplay-policy=no-user-gesture-required"] });
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 async function open(viewport) {
