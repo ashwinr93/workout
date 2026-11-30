@@ -1,6 +1,38 @@
 # Muscle visualisations: research (Nov 2026)
 
-Goal (owner): while exercising, see the muscles an exercise works, in an anatomical, moving view, to help the mind-muscle connection. Inspiration: AnatoBase. Status: researched, not started; next step is a style prototype (below).
+Goal (owner): while exercising, see the muscles an exercise works, in an anatomical, moving view, to help the mind-muscle connection. Inspiration: AnatoBase. Status: a prototype is on staging in three stages; the next section says where it stands.
+
+## Where this stands, and the owner's bar (2026-11-30; read this first)
+
+**The bar, in the owner's words (2026-11-30):** "i just don't want a body for a body's sake. it should be realistic and high fidelity while clearly bringing attention to the muscles and bones in question for the exercise and being instructive enough for a new user".
+
+Read as three tests (the reading is the assistant's, not the owner's):
+1. **Realistic and high fidelity.** Real surface shapes for the body, the muscles and the bones. Not tubes, glows, hulls or a mannequin.
+2. **Attention on the muscles and bones in question.** The working muscles and the bones they attach to are the focal point of the picture; the rest of the body is there to place them and recedes.
+3. **Instructive for a new user.** Someone who has never done the exercise can copy it from the picture with the sound off (the stage 3 test).
+
+**What is on staging against that bar** (https://workout.ashwinraghavan.com/staging/design/anatomy/, commit `ba00bd8`; production has none of it):
+
+| Piece | Passes | Falls short |
+|---|---|---|
+| Bones (OpenSim meshes) | Real shapes | Hip bone is coarse (242 triangles; finer `*_rv.vtp` exist, not downloaded) |
+| Working muscles (stage 1 close-up) | Lengths and attachments from published models, checked | Drawn as spindles and sheets built from a path, not a muscle's real surface; the lat is only its upper fibres |
+| Whole body (stage 3, MakeHuman mesh) | A person; both exercises can be copied from it | A mannequin with almost no face, neither male nor female; skin stretches at hips and shoulders (row's shoulders look humped); low contrast on the dark panel; the squat is small in the wide panel |
+| Muscles on the whole body | Shows where to feel it | A soft green glow on the skin, not a muscle shape; no bones in the "Body with muscles" look |
+
+So no single picture yet meets all three tests. The close-up has the fidelity of data but not of shape and does not teach the movement; the whole body teaches the movement but shows the muscles as a glow. **The gap is one picture that has a realistic body, the working muscles in their real shapes and the bones in question, with the attention on them.**
+
+**The next decision, not yet researched:** where real muscle surfaces come from. Candidates named so far and not examined: anatomical mesh sets with every muscle as its own surface (BodyParts3D, Z-Anatomy; both believed to be share-alike licences, which matters for a site that serves them), MakeHuman's "targets" for a male and a female body (listed as CC0 in its LICENSE.md, not downloaded), and the bought CGTrader rig above (licence question open). This is a "which should I pick" question for the owner, so survey first: every candidate against all three tests and the licence, each provider's own pages read, and what was not examined named.
+
+**Open with the owner:**
+- Stage 1's framing: A (working region) or B (prime movers). Not chosen.
+- Stage 3's look: the assistant suggested "Body with muscles"; the owner answered with the bar above instead, so treat that suggestion as withdrawn.
+- Nothing has been seen on a real phone or over AirPlay.
+- Nobody new to exercise has looked at any of it. A minute with one such person would tell more than another accuracy round.
+
+**Source files.** The downloaded model files the generators read are in `design/anatomy/sources/` (ignored locally through `.git/info/exclude`, never committed or deployed): `opensim/` (Gait 2392, Arm26, 55 bone meshes), `tsm/` (the thoracoscapular model) and `makehuman/` (base.obj, default.mhskel, default_weights.mhw; all three state CC0 inside). They are untrusted downloads: read them with `python3 -I`, keep scripts out of that folder. Each download was approved by the owner by name; a new file needs a new yes, given in the session that fetches it.
+
+**How the work was run, and what went wrong:** one session checked each stage for the owner and sent the building to side sessions on Opus. Two things to avoid next time: an approval relayed to another session is refused there (do the approved action where the owner said yes), and a task was briefly started twice in one checkout (check for an existing card before starting a session).
 
 ## What the evidence says the visual is for
 - Focusing on the target muscle (an "internal focus") grew the elbow flexors more than focusing on the weight did, in an 8-week trial with 30 untrained men: 12.4% vs 6.9% thicker. The quads showed no clear difference, and strength gains didn't differ ([PubMed 29533715](https://pubmed.ncbi.nlm.nih.gov/29533715/)).
