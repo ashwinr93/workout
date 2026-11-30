@@ -167,8 +167,11 @@ async function runBrowser(name, launcher, opts) {
 }
 
 const out = [];
-out.push(await runBrowser("Chrome", chromium, { args: ["--autoplay-policy=document-user-activation-required"] }));
-out.push(await runBrowser("Firefox", firefox, { firefoxUserPrefs: { "media.autoplay.default": 1 } }));
+// Muted at the output: the checks read the player's state (muted or not, playing or not), never the
+// speakers, so nothing plays on the Mac running them (the owner's ask, 2026-11-30). WebKit has no
+// such switch.
+out.push(await runBrowser("Chrome", chromium, { args: ["--autoplay-policy=document-user-activation-required", "--mute-audio"] }));
+out.push(await runBrowser("Firefox", firefox, { firefoxUserPrefs: { "media.autoplay.default": 1, "media.volume_scale": "0.0" } }));
 out.push(await runBrowser("WebKit (Safari engine)", webkit, {}));
 console.log(out.join("\n"));
 server.close();
