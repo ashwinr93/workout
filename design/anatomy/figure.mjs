@@ -300,7 +300,7 @@ export function drawFigure(R, out, sc, u, phase) {
     }).sort((a, b) => a.z - b.z);
     for (const it of items) { ctx.strokeStyle = C.skinLine; ctx.lineWidth = 1.6; ctx.stroke(it.path); ctx.fillStyle = it.far ? C.skinFar : C.skin; ctx.fill(it.path); }
   }
-  R.render(out, sc, u, "figure", "schematic");
+  R.render(out, sc, u, sc.lookName || "figure", sc.register || "schematic");
   // the dumbbell's path, start to end, with ticks at both ends and the arrow pointing the way it is moving now
   ctx.setTransform(sx, 0, 0, sy, 0, 0);
   const q = sc.path.map(to), dir = phase === "lower" ? -1 : 1;

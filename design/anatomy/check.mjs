@@ -10,6 +10,8 @@ import { TSM_REGISTRATION, TSM_LANDMARKS, TSM_GH } from "./tsm.mjs";
 import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFrame } from "./mesh.mjs";
 import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
+import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf } from "./real.mjs";
 import { poseBody, fitInfluences, windingNumber, BODY_INDEX, BODY_SIZE, DEPTH_SHIFT, CHEST_DEPTH } from "./skin.mjs";
 
 let failed = 0;
@@ -179,6 +181,85 @@ console.log("\nThe muscles on the bones");
       if (fr.muscles.vb.some((v) => !Number.isFinite(v)) || (fr.body && fr.body.vb.some((v) => !Number.isFinite(v)))) nan++;
     }
     ok(worst <= 0 && !nan, `${ex.name}, ${size}, ${look}: head to feet, the equipment and the path stay in the panel; every frame's numbers are real`, `${worst <= 0 ? (-worst).toFixed(1) + " px to spare" : worst.toFixed(1) + " px out"}${nan ? `, ${nan} frames with broken numbers` : ""}`);
+  }
+}
+
+{
+  // Stage 4, real muscle surfaces (surface.mjs, real.mjs): BodyParts3D's measured surfaces, fitted onto this skeleton and
+  // moved by each muscle's model path. Bounds are set from what the trial measured (design/muscle-visuals.md, stage 4),
+  // each with its reason; they catch a fit or a pose that breaks a muscle, not a perfect one.
+  console.log("\nReal muscle surfaces (stage 4)");
+  // the bones' fits: BodyParts3D's bones onto this skeleton's (scaled along the long bones only), measured 0.32-0.93 cm
+  for (const [g, f] of Object.entries(FITS)) ok(f.rms <= 1.0, `BodyParts3D's ${g} fits this skeleton's`, `rms ${f.rms.toFixed(2)} cm, scale ${f.scale.toFixed(3)} along, ${(f.girth ?? f.scale).toFixed(3)} across (limit 1.0 cm)`);
+  // a thin strip that is known to lose volume (it folds as the shoulder blade comes in; the volume factor is capped)
+  const VOLUME_KEPT = { "right rhomboid minor": [0.75, "a 3 mm strip, 2.6 cm3: it folds as the shoulder blade draws in, and the volume factor is capped at 1.6"] };
+  const RATIO_KEPT = { "right rhomboid minor": [1.8, "the same fold: it shortens ahead of its path early in the pull, then ends 3 points short of it"] };
+  for (const ex of EXERCISES) {
+    const work = workingOf(ex), frames = [];
+    for (let i = 0; i <= STEPS; i++) frames.push(solve(ex.pose(i / STEPS)));
+    for (const m of work) for (const surf of m.surfaces) {
+      const what = `${ex.name}, ${m.side === "L" ? "left" : "right"} ${surf.name.replace(/\bright /g, "")}`, b = binding(surf);
+      const ends = new Set(b.ends.flat()), V0 = volumeOf(surf.pos, surf.idx);
+      let nan = 0, vol = 0, drift = [], L = [], M = [];
+      for (const F of frames) {
+        const P = poseSurface(F, surf, m.side);
+        if (P.some((x) => !Number.isFinite(x))) nan++;
+        vol = Math.max(vol, Math.abs(volumeOf(P, surf.idx) / V0 - 1));
+        L.push(surfaceLength(P, surf)); M.push(pathLength(F, surf, m.side));
+        // the attachments: where it lies on the bones its path ends on, against riding that bone rigidly
+        for (const [seg, idx] of Object.entries(surf.foot)) {
+          if (!ends.has(seg)) continue;
+          const c = carrier(F, seg, m.side);
+          for (const v of idx) {
+            const x = [surf.pos[3 * v], surf.pos[3 * v + 1], surf.pos[3 * v + 2]], q = [0, 1, 2].map((r) => c.L[0][r] * x[0] + c.L[1][r] * x[1] + c.L[2][r] * x[2] + c.t[r]);
+            drift.push(Math.hypot(P[3 * v] - q[0], P[3 * v + 1] - q[1], P[3 * v + 2] - q[2]));
+          }
+        }
+      }
+      ok(!nan, `${what}: every frame's numbers are real`, nan ? `${nan} frames broken` : "");
+      const kept = VOLUME_KEPT[surf.name];
+      if (kept) { console.log(`  kept  ${what}: volume within ${(vol * 100).toFixed(0)}% (${kept[1]})`); ok(vol <= kept[0], "  ...and it has not got worse", `limit ${kept[0] * 100}%`); }
+      else ok(vol <= 0.05, `${what}: keeps its volume`, `within ${(vol * 100).toFixed(1)}% of ${V0.toFixed(0)} cm3 (limit 5%)`);
+      // the surface's length follows its path's: an attachment along a bone rides the bone and doesn't shorten, so a
+      // muscle attached along much of its length (vastus intermedius on the femur, rhomboid major on the shoulder
+      // blade's border) shortens less than its path; it must stay within 4 points of the path's change, or move the
+      // same way by 40-160% of it
+      const ls = L.map((x) => x / L[0] - 1), ms = M.map((x) => x / M[0] - 1);
+      let worst = 0, ratio = 1;
+      for (let i = 0; i <= STEPS; i++) {
+        // within 4 points of the path always passes (a ratio of two small changes says little); beyond, the ratio counts
+        const gap = Math.abs(ls[i] - ms[i]);
+        if (gap <= 0.04) continue;
+        if (Math.abs(ms[i]) > 0.05) { const r = ls[i] / ms[i]; if (Math.abs(r - 1) > Math.abs(ratio - 1)) ratio = r; }
+        else worst = Math.max(worst, gap);
+      }
+      const rk = RATIO_KEPT[surf.name];
+      if (rk) { console.log(`  kept  ${what}: length ratio ${ratio.toFixed(2)} to its path's (${rk[1]})`); ok(ratio >= 0.4 && ratio <= rk[0], "  ...and it has not got worse", `limit 0.4-${rk[0]}`); }
+      else ok(ratio >= 0.4 && ratio <= 1.6 && worst <= 0.04, `${what}: its length follows its path's`, `surface ${(ls[STEPS] * 100).toFixed(1)}%, path ${(ms[STEPS] * 100).toFixed(1)}% start to end; ${ratio !== 1 ? `worst ratio ${ratio.toFixed(2)} (limit 0.4-1.6)` : "within 4 points throughout"}${worst ? `, ${(worst * 100).toFixed(1)} points apart where the path barely moves (limit 4)` : ""}`);
+      if (drift.length) {
+        drift.sort((a, b) => a - b);
+        const p95 = drift[Math.floor(drift.length * 0.95)], max = drift[drift.length - 1];
+        ok(p95 <= 2.5 && max <= 4, `${what}: its attachments stay on their bones`, `drift p95 ${p95.toFixed(2)} cm, max ${max.toFixed(2)} cm (limits 2.5 and 4; the vasti glide most, near the knee)`);
+      }
+    }
+  }
+  // the pictures stay inside their panels: A and B (the whole person, stage 3's camera, which its own check covers, plus
+  // the real surfaces), C's close-up (the working muscles) and C's small figure
+  const PANELS = { landscape: [450, 280], portrait: [402, 226] };
+  const out = (C, pts, W, H, b = [1e9, 1e9, -1e9, -1e9]) => { for (let v = 0; v < pts.length; v += 3) { const q = C.to([pts[v], pts[v + 1], pts[v + 2]]); b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); } return Math.max(-b[0], -b[1], b[2] - W, b[3] - H); };
+  for (const ex of EXERCISES) for (const [size, [W, H]] of Object.entries(PANELS)) {
+    const [a, w2] = closeSplit(W);
+    const scenes = [...Object.keys(COMPOSITIONS).filter((c) => c !== "close").map((c) => [COMPOSITIONS[c].label, prepareReal(ex, { W, H, k: 1, comp: c }), W, false]),
+      ["C · the close-up", prepareClose(ex, { W: a, H, k: 1 }), a, true], ["C · the small figure", prepareReal(ex, { W: w2, H, k: 1, comp: "bones" }), w2, false]];
+    for (const [label, sc, w, musclesOnly] of scenes) {
+      let worst = -1e9;
+      for (let i = 0; i <= STEPS; i++) {
+        const u = i / STEPS, fr = sc.frame(u);
+        if (!musclesOnly) { const b = figureBox(sc, u); worst = Math.max(worst, -b[0], -b[1], b[2] - w, b[3] - H); }
+        for (const p of fr.muscles.posed) if (!musclesOnly || p.entry.role !== "bone") worst = Math.max(worst, out(sc.C, p.P, w, H));
+      }
+      ok(worst <= 0, `${ex.name}, ${size}, ${label}: ${musclesOnly ? "the working muscles stay" : "the whole person, the equipment and the real surfaces stay"} in the panel through the rep`, worst <= 0 ? `${(-worst).toFixed(1)} px to spare` : `${worst.toFixed(1)} px out`);
+    }
   }
 }
 

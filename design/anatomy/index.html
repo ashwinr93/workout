@@ -121,6 +121,24 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="real">
+  <h2>Stage 4: real muscle surfaces (a trial)</h2>
+  <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too; the rest of the skeleton and the body recede. Three ways of composing it, the same rep in each.</p>
+  <p class="why" id="real-why"></p>
+  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#a9b1bc"></i>their bones<i style="background:#535960"></i>the rest of the skeleton</p>
+  <p id="real-names"></p>
+  <div id="real-figs" class="cu-grid"></div>
+  <h3>The real surface beside today's shape</h3>
+  <p>At the start of the lift, framed alike: on the left the shape the earlier stages build round the muscle's path (a spindle, or a sheet between its fibres) on the model's own bones; on the right BodyParts3D's surface for the same muscle, on BodyParts3D's bones.</p>
+  <div id="real-compare" class="cu-grid"></div>
+  <details>
+    <summary>Where the surfaces come from, how they move, and the credit</summary>
+    <p><b>Source.</b> BodyParts3D release 3.0, the archive's "99%" set of OBJ surfaces: one adult Japanese man, segmented from a full-body scan by the Database Center for Life Science. <b><span id="real-credit"></span></b> (<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">licence</a>). The reduced meshes on this page are a derivative and are shared under the same licence.</p>
+    <p><b>Fitting.</b> Each group of his bones is fitted to the same bones of this skeleton (a rotation, a scale and a shift; the long bones scale along their length only, so a thigh keeps his girth and takes this skeleton's length). Each muscle is carried by the fits of the bones it touches, blended by how near each vertex lies to them, then reduced to <span id="real-tris"></span> triangles in all (<span id="real-bones"></span> for the bones).</p>
+    <p><b>Posing.</b> Each surface is bound, in the standing pose, to its muscle's drawn path: a spindle's one line, a sheet's row of lines. Each vertex keeps where along the lines it lies and its offset from the two lines either side of it, in a frame that travels along each line, tied to the bone at each end. Through the rep the lines are the model's: along a line the offset stretches with it, across by the inverse square root of the stretch. Near each end (the last tenth of the path) and within 1.5 cm of the bones its path ends on, a vertex rides those bones instead, so attachments stay put. Riding a bone doesn't shorten, so every frame the offsets across the lines are scaled together, by one factor for the whole muscle, until it encloses its standing volume. The checks (check.mjs) hold every surface's volume within 5% (the rhomboid minor, a 3 mm strip, is the one exception), its length to its path's, and its attachments to their bones.</p>
+    <p><b>Left out.</b> The short head of the biceps femoris and the brachialis have no path in the models, so they have no surface here; the vastus intermedius and semimembranosus are drawn though the earlier stages hid them, because a real surface shows where they come to the surface.</p>
+  </details>
+</section>
 <section class="whole">
   <h2>Stage 3: the whole person</h2>
   <p>The whole rep, head to feet, with the dumbbell, the bench and the floor, at the size of the player's video area. The test: could someone who has never done the exercise copy it from this picture alone, with the sound off? So it has to show where the body is, where the equipment goes, where the hands and feet (and in the row the knee and hand on the bench) go, and where the lift starts and ends. The line beside the dumbbell is its path, from the start of the lift to the end, with the arrow pointing the way it is moving now. Which muscles work comes second.</p>
@@ -181,6 +199,8 @@ import { MUSCLES as ANATOMY } from "./muscles.mjs";
 import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
 import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION, PAINT } from "./figure.mjs";
 import { BODY_SIZE } from "./skin.mjs";
+import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare } from "./real.mjs";
+import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -256,7 +276,7 @@ function build() {
   // the table of lengths
   const rows = info.muscles.filter((x) => x.side === "R").map((x) => `<tr><td>${ANATOMY[x.key].name}</td><td>${NAMES[x.group]}${x.role === "help" ? " (helping)" : ""}</td><td class="n">${x.L0.toFixed(1)} → ${x.L1.toFixed(1)} cm</td><td class="n">${x.change > 0 ? "+" : ""}${(x.change * 100).toFixed(0)}%</td></tr>`);
   document.getElementById("lengths").innerHTML = `<tr><th>Muscle</th><th>On screen as</th><th class="n">Start → end of the lift</th><th class="n">Change</th></tr>` + rows.join("");
-  buildFigures(); buildCloseup(info);
+  buildReal(); buildFigures(); buildCloseup(info);
   watch(); scale(); paint(true);
 }
 
@@ -296,6 +316,58 @@ function buildCloseup(info) {
   for (const [u, label, note] of [[0, "Relaxed", `start of the lift, drawn ${e.a.toFixed(1)} cm`], [1, "Contracted", `end of the lift, drawn ${e.b.toFixed(1)} cm`]]) {
     const p = pane("light", label, " · " + note, W, H); pair.append(p.fig); p.cap.textContent = pm.name;
     GL.render(p.canvas, still, u, "light", "plate");
+  }
+}
+// ---- stage 4: real muscle surfaces, three compositions
+const realStats = { renders: 0, ms: [] };
+let reals = [];
+const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const plain = (n) => n.replace(/^(right|left) /, "").replace(/ of (right|left) /, " of ");
+function buildReal() {
+  const grid = document.getElementById("real-figs"), cmp = document.getElementById("real-compare"), ex = state.ex, [W, H] = SIZES[state.size].panel;
+  grid.innerHTML = ""; cmp.innerHTML = ""; reals = []; for (const g of [grid, cmp]) g.style.setProperty("--pw", W + "px");
+  document.getElementById("real-why").innerHTML = `<b>The test:</b> does it look real; is the eye drawn to the working muscles and their bones; could someone new copy the exercise from it with the sound off?`;
+  document.getElementById("real-credit").textContent = CREDIT;
+  document.getElementById("real-tris").textContent = SURFACES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
+  document.getElementById("real-bones").textContent = REAL_BONES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
+  if (!GL) { grid.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the surfaces can't be drawn here.</p>`; return; }
+  const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
+  let names = null;
+  for (const [comp, { label, note }] of Object.entries(COMPOSITIONS)) {
+    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+    grid.append(fig);
+    const r = { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: -1, phase: "", visible: true, extra: null };
+    if (comp === "close") {
+      const [a, b] = closeSplit(W), cv1 = document.createElement("canvas"), cv2 = document.createElement("canvas");
+      cv1.width = a * k; cv1.height = H * k; cv2.width = b * k; cv2.height = H * k;
+      r.scene = { comp, W, H }; r.extra = { close: prepareClose(ex, { W: a, H, k }), small: prepareReal(ex, { W: b, H, k, comp: "bones" }), cv1, cv2 };
+    } else r.scene = prepareReal(ex, { W, H, k, comp });
+    names ||= r.scene.work || r.extra?.close.work;
+    reals.push(r);
+  }
+  const by = (role) => [...new Set(names.filter((m) => (m.role === "help") === role && m.side === "R").flatMap((m) => m.surfaces.map((s) => plain(s.name))))].join(", ");
+  document.getElementById("real-names").innerHTML = `<b>${ex.name}.</b> Main: ${by(false)}. Helping (striped): ${by(true)}.`;
+  // the comparison stills: one spindle and one sheet
+  for (const [key, exId] of [["vaslat", "gobletsquat"], ["lat", "sarow"]]) {
+    const e2 = EXERCISES.find((e) => e.id === exId);
+    for (const kind of ["path", "real"]) {
+      const sc = prepareCompare(e2, key, kind, { W: Math.round(W / 2), H, k });
+      const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+      const nm = plain(SURFACES.find((s) => s.key === key).name);
+      fig.innerHTML = `<figcaption><b>${sentence(nm)}</b>${kind === "path" ? "today: built round its path" : "BodyParts3D's surface"}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${Math.round(W / 2) * k}" height="${H * k}"></canvas></div>`;
+      fig.style.setProperty("--pw", Math.round(W / 2) + "px"); cmp.append(fig);
+      GL.render(prepBg(fig.querySelector("canvas")), sc, 0, "figure", "real");
+    }
+  }
+  cmp.style.setProperty("--pw", Math.round(W / 2) + "px");
+}
+function prepBg(cv) { const c = cv.getContext("2d"); c.fillStyle = LOOKS.figure.bg; c.fillRect(0, 0, cv.width, cv.height); return cv; }
+function paintReal(step, phase) {
+  for (const r of reals) {
+    if (!r.visible) continue;
+    if (r.shown !== step || r.phase !== phase) { const t0 = performance.now(); drawReal(GL, r.canvas, r.scene, step / STEPS, phase, r.extra); realStats.ms.push(performance.now() - t0); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); r.shown = step; }
+    if (r.phase !== phase) { r.cap.textContent = (state.ex.figure.say || state.ex.say)[phase]; r.phase = phase; }
   }
 }
 // ---- stage 3: the whole person, three looks with one camera
@@ -353,7 +425,7 @@ function paint(force) {
     }
     if (p.phase !== phase) { p.cap.textContent = state.ex.say[phase]; p.phase = phase; }
   }
-  if (GL) { paintFigures(step, phase); paintCloseups(step, phase); }
+  if (GL) { paintReal(step, phase); paintFigures(step, phase); paintCloseups(step, phase); }
 }
 function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
@@ -363,8 +435,8 @@ function tick(now) {
 let seen;
 function watch() {
   seen?.disconnect();
-  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target) || figures.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
-  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig)); figures.forEach((p) => seen.observe(p.fig));
+  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target) || figures.find((q) => q.fig === e.target) || reals.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
+  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig)); figures.forEach((p) => seen.observe(p.fig)); reals.forEach((p) => seen.observe(p.fig));
 }
 // The stand-in screen is the phone's real size; on a narrower window it is scaled down whole
 function scale() {
@@ -390,7 +462,7 @@ showPlay();
 build();
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; build(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats };      // for the screenshot script
 </script>
 </body>
 </html>

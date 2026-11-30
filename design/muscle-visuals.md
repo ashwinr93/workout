@@ -11,18 +11,19 @@ Read as three tests (the reading is the assistant's, not the owner's):
 2. **Attention on the muscles and bones in question.** The working muscles and the bones they attach to are the focal point of the picture; the rest of the body is there to place them and recedes.
 3. **Instructive for a new user.** Someone who has never done the exercise can copy it from the picture with the sound off (the stage 3 test).
 
-**What is on staging against that bar** (https://workout.ashwinraghavan.com/staging/design/anatomy/, commit `ba00bd8`; production has none of it):
+**What is on staging against that bar** (https://workout.ashwinraghavan.com/staging/design/anatomy/; production has none of it):
 
 | Piece | Passes | Falls short |
 |---|---|---|
-| Bones (OpenSim meshes) | Real shapes | Hip bone is coarse (242 triangles; finer `*_rv.vtp` exist, not downloaded) |
+| Bones (OpenSim meshes) | Real shapes | Hip bone is coarse (242 triangles); stage 4 replaces the bones in question with BodyParts3D's |
 | Working muscles (stage 1 close-up) | Lengths and attachments from published models, checked | Drawn as spindles and sheets built from a path, not a muscle's real surface; the lat is only its upper fibres |
 | Whole body (stage 3, MakeHuman mesh) | A person; both exercises can be copied from it | A mannequin with almost no face, neither male nor female; skin stretches at hips and shoulders (row's shoulders look humped); low contrast on the dark panel; the squat is small in the wide panel |
-| Muscles on the whole body | Shows where to feel it | A soft green glow on the skin, not a muscle shape; no bones in the "Body with muscles" look |
+| Muscles on the whole body (stage 3) | Shows where to feel it | A soft green glow on the skin, not a muscle shape; no bones in the "Body with muscles" look |
+| **Real muscle surfaces (stage 4 trial)** | BodyParts3D's measured surfaces and bones, moved by the model paths, volume and attachments checked; real shapes close up (the lat a whole sheet); A (see-through body, nothing else) puts the eye on them; A and B still teach the movement | The body is still the stage 3 mannequin; glute bunches at the squat's bottom; row's arm muscles barely show at 402×226; middle trapezius and rhomboids 16–40% small, rhomboid minor folds; 374 KB gzipped; C's small figure too small to teach |
 
-So no single picture yet meets all three tests. The close-up has the fidelity of data but not of shape and does not teach the movement; the whole body teaches the movement but shows the muscles as a glow. **The gap is one picture that has a realistic body, the working muscles in their real shapes and the bones in question, with the attention on them.**
+So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
-**The next decision: where real muscle surfaces come from.** Surveyed on 2026-11-30; the section below ("Where real muscle surfaces come from") has every candidate, the recommendation (BodyParts3D release 3.0, tried on the two exercises) and what was not examined. The owner said yes to the trial; the archive is downloaded and nothing is built yet.
+**The next decision: is BodyParts3D real enough?** Surveyed on 2026-11-30 (the section "Where real muscle surfaces come from" has every candidate and what was not examined); the owner said yes to trying BodyParts3D release 3.0 on the two exercises, and that trial is built and on staging (stage 4), waiting for the owner's look: which composition (A, B or C), and whether the muscles are real enough to carry on with the other exercises.
 
 **Open with the owner:**
 - Stage 1's framing: A (working region) or B (prime movers). Not chosen.
@@ -568,6 +569,69 @@ The see-through look costs most: it draws the scene twice and the outline three 
 - In `figure.mjs`: the three looks, painting, and the body in `figureBox`.
 - In `gl.mjs`: the body's shading (`uKind` 2) and the see-through passes.
 - In `check.mjs`: "The body on the skeleton (stage 3)".
+
+### Stage 4: real muscle surfaces, trial (2026-11-30)
+
+**What it is:** the working muscles of the two exercises as BodyParts3D's measured surfaces, moved through the rep by their model paths, with BodyParts3D's bones for the bones in question. It is the new first section of `design/anatomy/index.html` ("Stage 4: real muscle surfaces (a trial)"); the earlier sections stay below it. Three compositions side by side, at 450×280 (landscape) and 402×226 (portrait):
+- **A · See-through body:** only the working muscles and their bones, inside the MakeHuman body at 30%, outline solid. No other bones.
+- **B · On the skeleton:** the working muscles on the whole skeleton (the bones not in question quiet), the body only an outline.
+- **C · Close-up beside the whole person:** the working muscles and their bones up close (62% of the panel, the exercise's close-up camera, no equipment), and the whole rep small beside them (B's look).
+
+Below them, "The real surface beside today's shape": the vastus lateralis (a spindle) and the latissimus dorsi (a sheet), each as the earlier stages build it round its path on OpenSim's bones and as BodyParts3D's surface on BodyParts3D's bones, at the start of the lift.
+
+**Source and licence.** BodyParts3D release 3.0, the "99%" OBJ set, one adult Japanese man (see the survey section above). Credit, on the page and in the tool's header: "BodyParts3D, Copyright(C) 2010-2011 The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan"; the reduced meshes are a derivative, shared under the same licence. DBCLS's own page has said CC BY 4.0 since 2025-02-27, but the files say share-alike, so the derivative is labelled share-alike.
+
+**How it is made** (`tools/from-bodyparts3d.py` → `bp3d.mjs`; `surface.mjs`; `real.mjs`):
+- **Bones fitted to ours.** Each group of his bones is fitted to the same bones of this skeleton by a similarity (rotation, one scale, shift; closest-point pairs both ways, worst 10% trimmed). The long bones (femur, tibia, humerus, forearm, collarbone) are then refitted with the scale along their length only, so a thigh keeps his girth and takes our length. The spine's thorax, lumbar and neck share one fit. Fits, rms: spine 0.84 cm (scale 0.924), pelvis 0.93 (1.027), femur 0.62 (1.100 along), tibia 0.76 (1.129 along), scapula 0.56 (0.930), collarbone 0.32 (0.779 along), humerus 0.39 (1.024 along), forearm 0.50 (1.072 along).
+- **Muscles carried by the bones they touch.** Each muscle is carried only by the fits of the bone groups it comes within 1 cm of, each vertex blending them by how near it lies (weights fall off over 1.5 cm). Carrying it by every nearby fit squashed the short head of the biceps to half its volume; this way the arm muscles keep theirs (98 → 101 cm³, 75 → 76).
+- **Reduced** to 28,700 muscle triangles (500–3,200 a muscle) and 23,082 bone triangles; every surface stays closed.
+- **Posing** (`surface.mjs`): each surface is bound in the standing pose to its muscle's drawn strands (a spindle's one path; a sheet's row of strands). A vertex keeps where along the strands it lies and its offset from the two strands either side, each in a frame that travels along that strand, tied to the bone at each end. Through the rep the strands are the model's; along a strand the offset stretches with it, across by 1/√stretch. In the last tenth of the path at each end, and within 1.5 cm of the bones its path ends on (fully within 3 mm), a vertex rides those bones instead. Riding a bone doesn't shorten, so every frame the across offsets are scaled by one factor for the whole muscle until it encloses its standing volume (secant method, factor kept within 0.7–1.6).
+- **Muscle lengths are the models' unchanged**; the surfaces follow them.
+- Drawn with the stage 3 renderer, in the muscle map's colours (main solid #3ddc97, helping striped #3ddc97/#4b5260), a smooth register (no fibre lines; real surfaces carry their own shape).
+
+**Checks** (`check.mjs`, "Real muscle surfaces (stage 4)"; bounds from what the trial measured, each with its reason; all pass, 261 ok in the whole file):
+- Every bone group's fit within 1.0 cm rms.
+- Every working surface, both sides of the squat, 21 moments: numbers finite; volume within 5% (measured ≤ 3.6%, adductor magnus); length follows its path's (within 4 points, or moving the same way by 40–160% of the path's change: a muscle attached along its bone, such as the vastus intermedius on the femur (−15.7% against −26.5%) or the rhomboid major on the shoulder blade (−11.9% against −26.6%), shortens less than its path); attachments drift from riding their bones rigidly by p95 ≤ 2.5 cm, max ≤ 4 (worst: vastus medialis 2.40 / 3.60 cm, near the knee).
+- **Kept, not hidden:** the rhomboid minor (a 3 mm strip, 2.6 cm³) folds as the shoulder blade draws in: volume off by up to 52%, length ratio 1.73 early in the pull. Guarded against getting worse (75%, 1.8).
+- Pictures in their panels: A, B, C's close-up (the working muscles) and C's small figure, both sizes, every moment: 8–21 px to spare.
+
+**Size:** `bp3d.mjs` is 641,237 bytes raw, 374,277 gzipped (float positions in base64 compress poorly; quantising to 16 bits would roughly halve it; not done). Binding all surfaces at load takes about 0.9–1.6 s in Node.
+
+**Frame times** (one panel render, including posing the first time a moment is shown; 6 s of play, the section scrolled into view):
+
+| Browser | Viewport | Median | p95 | Page ready |
+|---|---|---|---|---|
+| Chromium (Metal) | 852×320 | 1.6 ms | 11.7 ms | 1.2 s |
+| Chromium | 402×700 | 6.6 ms | 19.8 ms | 1.1 s |
+| Firefox | 852×320 | 9.0 ms | 18.0 ms | 1.4 s |
+| Firefox | 402×700 | 8.0 ms | 28.0 ms | 1.4 s |
+| WebKit | 852×320 | 2.0 ms | 10.0 ms | 1.5 s |
+| WebKit | 402×700 | 4.0 ms | 17.0 ms | 1.4 s |
+
+No page errors in any of the six.
+
+**How it looks, judged against the three tests** (my own screenshots, Chromium, 450×280 and 402×226, start and end of the lift; Firefox and WebKit were measured, not looked at):
+- **Real?** Yes for the muscles, close up. The quadriceps, the striped hamstrings and the adductor read as real muscles in their places, and the lat is a real sheet from the pelvis to the arm, which the path-built shape never was (it showed only its upper fibres). The vastus lateralis side by side is close to today's spindle: the gain is in the sheets, the overlaps and the bones. The body around them is still MakeHuman's mannequin.
+- **Attention?** A draws the eye to the green best: nothing but the working muscles and their bones inside a grey body. B's quiet skeleton competes a little. C's close-up is the strongest picture of the muscles.
+- **Could a newcomer copy it?** From A and B, yes, as in stage 3 (same body, camera, equipment and path). C's close-up alone does not teach the movement, and its small figure is small (the row's is about a third of the panel, and the "dumbbell's path" label crowds it).
+- **What doesn't work:**
+  - At the bottom of the squat the gluteus maximus bunches at the hip crease, seen side-on in the close-up.
+  - At 402×226 the row's arm muscles (biceps, brachioradialis) hardly show in A and B; the back muscles carry the picture.
+  - The squat is small in the wide panel (one camera holds the person standing), as in stage 3.
+  - The middle trapezius and rhomboids are 16–40% smaller than in BodyParts3D: this skeleton's shoulder blade sits closer to the spine than his, and the fit carries them with it.
+  - No surface for the short head of the biceps femoris or the brachialis (no path in the models).
+  - One body, a man's; the left side is the right mirrored.
+
+**Bones: worth using for the bones in question.** BodyParts3D's bones fit this skeleton within 0.32–0.93 cm rms and are far finer than OpenSim's (the hip bone is no longer 242 triangles). The existing attachment checks (stage 1, on OpenSim's bones) still pass, and the surfaces' attachments ride BodyParts3D's bones within the bounds above. The one large mismatch is the collarbone (scaled 0.779 along). Replacing the whole skeleton was not tried.
+
+**Not checked:** a real phone or AirPlay; a newcomer's eyes; Firefox's and WebKit's pictures (only their frame times and errors); the portrait squat screenshots; the left side of the squat by eye (checked by numbers only).
+
+**Files:**
+- `tools/from-bodyparts3d.py`: fits, carries, reduces; writes `bp3d.mjs` (run with `python3 -I`; about 3 minutes; usage in the file).
+- `bp3d.mjs`: generated; fits, muscle and bone surfaces, footprints.
+- `surface.mjs`: binding, posing, the volume factor, the length and volume measures the checks use.
+- `real.mjs`: the three compositions, the close-up's framing, the side-by-side comparison.
+- In `gl.mjs`: the smooth "real" register, quiet bones, a filter for the OpenSim pieces a measured bone replaces. In `figure.mjs`: the register passes through. In `check.mjs`: "Real muscle surfaces (stage 4)".
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

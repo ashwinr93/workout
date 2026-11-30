@@ -1,0 +1,185 @@
+// Stage 4: the working muscles as real surfaces (BodyParts3D, posed by surface.mjs), on their own bones (BodyParts3D
+// too), with the rest of the person receding: the skeleton's other bones quiet, the body (MakeHuman, skin.mjs) a veil or
+// an outline. Scenes for gl.mjs's renderer, built on stage 3's figure (figure.mjs) for its camera, framing, props,
+// floor and the dumbbell's path. No DOM here except the canvases the page hands in.
+import { prepareFigure, drawFigure } from "./figure.mjs";
+import { SURFACES, REAL_BONES, poseSurface, poseBone, normals, binding } from "./surface.mjs";
+import { solve, camera, study } from "./engine.mjs";
+import { muscleMesh, drawnLength } from "./mesh.mjs";
+import { MUSCLES } from "./muscles.mjs";
+import { LOOKS } from "./gl.mjs";
+
+const GREEN = "#3ddc97", BONE = LOOKS.figure.bone;
+export const COMPOSITIONS = {
+  see: { label: "A · See-through body", note: "only the working muscles and their bones, inside a faint body", veil: { color: "#c9d0da", alpha: 0.3, ink: "#aab3bf" }, restOfSkeleton: false },
+  bones: { label: "B · On the skeleton", note: "the working muscles on the whole skeleton, the rest of it quiet; the body only an outline", veil: { color: "#c9d0da", alpha: 0, ink: "#6b7482" }, restOfSkeleton: true },
+  close: { label: "C · Close-up beside the whole person", note: "the working muscles up close, the whole rep small beside them", veil: { color: "#c9d0da", alpha: 0, ink: "#6b7482" } },
+};
+
+// The working muscles of an exercise on the sides its figure works: [{ key, side, role, surfaces }] (a muscle may be
+// several surfaces: the rhomboids are major and minor)
+export function workingOf(ex) {
+  const info = study({ ...ex, sides: ex.figure.sides });
+  return info.muscles.map((m) => ({ ...m, surfaces: SURFACES.filter((s) => s.key === m.key) })).filter((m) => m.surfaces.length);
+}
+// The bones in question: the segments the working surfaces ride at their ends or touch (footprints), per side
+export function bonesInQuestion(work) {
+  const segs = new Set();
+  for (const m of work) for (const s of m.surfaces) {
+    const b = binding(s);
+    for (const [o, i] of b.ends) { segs.add(o + m.side); segs.add(i + m.side); }
+    for (const seg of Object.keys(s.foot)) segs.add(seg + m.side);
+  }
+  // the spine's three segments are one fit and one picture: any of them in question brings the others
+  for (const side of ["R", "L"]) if (["thorax", "lumbar", "neck"].some((g) => segs.has(g + side))) for (const g of ["thorax", "lumbar", "neck"]) segs.add(g + side);
+  return segs;
+}
+// BodyParts3D's pelvis holds both hip bones and the sacrum, and its spine is whole: drawn once, unmirrored. Everything
+// else is the right side's bone, mirrored for the left.
+const AXIAL = new Set(["pelvis", "thorax", "lumbar", "neck"]);
+function realBonesFor(segs) {
+  const out = [];
+  for (const b of REAL_BONES) {
+    if (AXIAL.has(b.seg)) {
+      if (segs.has(b.seg + "R") || segs.has(b.seg + "L")) out.push({ bone: b, side: "R" });
+    } else for (const side of ["R", "L"]) if (segs.has(b.seg + side) || (b.seg === "patella" && segs.has("tibia" + side))) out.push({ bone: b, side });
+  }
+  return out;
+}
+// The skeleton's own pieces a measured bone replaces (they are not drawn): the bones in question, but for the left
+// ribs and the breastbone (BodyParts3D's right ribs only are used, and its breastbone has no rib cartilage)
+function replaced(segs) {
+  return (pc, side) => {
+    if (AXIAL.has(pc.seg)) {
+      if (!(segs.has(pc.seg + "R") || segs.has(pc.seg + "L"))) return true;
+      if (pc.part === "sternum" || /^rib\d+L$/.test(pc.part) || pc.part === "disc" || /^C[1-6]$/.test(pc.part)) return true;
+      return false;
+    }
+    return !segs.has(pc.seg + side);
+  };
+}
+
+// ---------------------------------------------------------------- one frame's buffers
+function buffers(F, work, bones, props) {
+  const items = [];
+  let nv = 0, ni = 0;
+  const posed = [];
+  for (const m of work) for (const s of m.surfaces) {
+    const P = poseSurface(F, s, m.side), N = normals(P, s.idx, m.side);
+    posed.push({ P, N, idx: s.idx, entry: { role: m.role === "help" ? "help" : "active", fill: m.role === "help" ? null : GREEN, stripes: m.role === "help", key: m.key, name: s.name, side: m.side } });
+  }
+  for (const { bone, side } of bones) {
+    const P = poseBone(F, bone, side), N = normals(P, bone.idx, side);
+    posed.push({ P, N, idx: bone.idx, entry: { role: "bone", fill: BONE, stripes: false, key: "bone", name: bone.name, side } });
+  }
+  for (const p of posed) { nv += p.P.length / 3; ni += p.idx.length; }
+  const pv = props ? props.nv : 0, pi = props ? props.ni : 0;
+  const vb = new Float32Array((nv + pv) * 10), ib = new Uint32Array(ni + pi);
+  let vo = 0, io = 0;
+  for (const p of posed) {
+    const n = p.P.length / 3;
+    for (let v = 0; v < n; v++) { const o = (vo + v) * 10; vb[o] = p.P[3 * v]; vb[o + 1] = p.P[3 * v + 1]; vb[o + 2] = p.P[3 * v + 2]; vb[o + 3] = p.N[3 * v]; vb[o + 4] = p.N[3 * v + 1]; vb[o + 5] = p.N[3 * v + 2]; vb[o + 6] = 0.5; }
+    for (let t = 0; t < p.idx.length; t++) ib[io + t] = p.idx[t] + vo;
+    items.push({ c: 1, fibres: 0, ...p.entry, first: io * 4, count: p.idx.length, v0: vo, nv: n });
+    vo += n; io += p.idx.length;
+  }
+  if (props) {
+    vb.set(props.vb, vo * 10);
+    for (let t = 0; t < props.ib.length; t++) ib[io + t] = props.ib[t] + vo;
+    for (const it of props.list) items.push({ ...it, first: (io + it.first / 4) * 4, v0: vo + it.v0 });
+  }
+  return { vb, ib, list: items, posed };
+}
+// the props (dumbbell, bench) out of a stage 3 frame's buffers, renumbered from zero
+function propsOf(mm) {
+  const list = mm.list.filter((m) => m.role === "prop"); if (!list.length) return null;
+  const v0 = Math.min(...list.map((m) => m.v0)), v1 = Math.max(...list.map((m) => m.v0 + m.nv));
+  const i0 = Math.min(...list.map((m) => m.first / 4)), i1 = Math.max(...list.map((m) => m.first / 4 + m.count));
+  const vb = mm.vb.slice(v0 * 10, v1 * 10), ib = new Uint32Array(i1 - i0);
+  for (let t = 0; t < ib.length; t++) ib[t] = mm.ib[i0 + t] - v0;
+  return { vb, ib, nv: v1 - v0, ni: i1 - i0, list: list.map((m) => ({ ...m, first: (m.first / 4 - i0) * 4, v0: m.v0 - v0 })) };
+}
+
+// ---------------------------------------------------------------- scenes
+// The whole person (compositions A and B, and C's small figure): stage 3's frame and camera, its body as a veil
+export function prepareReal(ex, { W, H, k = 2, comp = "see" }) {
+  const base = prepareFigure(ex, { W, H, look: "form", k }), work = workingOf(ex), segs = bonesInQuestion(work), bones = realBonesFor(segs);
+  const frames = new Map();
+  const frame = (u) => {
+    const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;
+    const f0 = base.frame(u), mm = buffers(f0.F, work, bones, propsOf(f0.muscles));
+    f = { F: f0.F, model: f0.model, muscles: mm, body: f0.body }; frames.set(key, f); return f;
+  };
+  return { ...base, frame, comp, work, segs, bones, body: "ghost", veil: COMPOSITIONS[comp].veil, quietBones: true,
+    drawPiece: COMPOSITIONS[comp].restOfSkeleton === false ? () => false : replaced(segs), register: "real", lookName: "figure" };
+}
+// The close-up: the working muscles and their bones over the whole rep, with the exercise's close-up camera; nothing
+// else but the body's outline (the equipment and the other bones are in the small figure beside it)
+export function prepareClose(ex, { W, H, k = 2, pad = 10 }) {
+  const work = workingOf(ex), segs = bonesInQuestion(work), bones = realBonesFor(segs), cam = ex.closeUp.cam, C0 = camera(cam);
+  const box = [1e9, 1e9, -1e9, -1e9];
+  for (let i = 0; i <= 6; i++) {
+    const F = solve(ex.pose(i / 6)), mm = buffers(F, work, [], null);
+    for (const p of mm.posed) for (let v = 0; v < p.P.length; v += 12) { const q = C0.to([p.P[v], p.P[v + 1], p.P[v + 2]]); box[0] = Math.min(box[0], q[0]); box[1] = Math.min(box[1], q[1]); box[2] = Math.max(box[2], q[0]); box[3] = Math.max(box[3], q[1]); }
+  }
+  const bw = box[2] - box[0], bh = box[3] - box[1], scale = Math.min((W - 2 * pad) / bw, (H - 2 * pad - 18) / bh);
+  const fit = { scale, ox: W / 2 - (box[0] + box[2]) / 2 * scale, oy: (H - 18) / 2 - (box[1] + box[3]) / 2 * scale };
+  const Cam = camera(cam, fit.scale, fit.ox, fit.oy), V = Cam.V;
+  const view3 = new Float32Array([V[0][0], V[1][0], V[2][0], V[0][1], V[1][1], V[2][1], V[0][2], V[1][2], V[2][2]]);
+  const base = prepareFigure(ex, { W, H, look: "form", k });          // for the body (the veil's outline) and the props
+  const frames = new Map();
+  const frame = (u) => {
+    const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;
+    const f0 = base.frame(u), mm = buffers(f0.F, work, bones, null);
+    f = { F: f0.F, model: f0.model, muscles: mm, body: f0.body }; frames.set(key, f); return f;
+  };
+  return { ex, W, H, k, fit, C: Cam, view3, frame, patches: {}, drawSegs: new Set(), focusSegs: null, idCycle: true, clear: true, body: "ghost",
+    veil: COMPOSITIONS.close.veil, quietBones: true, drawPiece: replaced(segs), register: "real", lookName: "figure", work, segs, bones };
+}
+// Draw one moment of a composition into `out`. C: the close-up on the left, the whole person small on the right
+export function drawReal(R, out, sc, u, phase, extra) {
+  if (sc.comp !== "close") return drawFigure(R, out, sc, u, phase);
+  const { close, small, cv1, cv2 } = extra, ctx = out.getContext("2d");
+  R.render(prepBg(cv1, close), close, u, "figure", "real");
+  drawFigure(R, cv2, small, u, phase);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = LOOKS.figure.bg; ctx.fillRect(0, 0, out.width, out.height);
+  ctx.drawImage(cv1, 0, 0); ctx.drawImage(cv2, cv1.width, 0);
+  ctx.fillStyle = "#2a313c"; ctx.fillRect(cv1.width, 0, Math.max(1, Math.round(out.width / sc.W)), out.height);
+}
+function prepBg(cv, sc) { const c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = LOOKS.figure.bg; c.fillRect(0, 0, cv.width, cv.height); return cv; }
+// The split for composition C at a panel size: [close-up width, figure width]
+export const closeSplit = (W) => { const a = Math.round(W * 0.62); return [a, W - a]; };
+
+// ---------------------------------------------------------------- the comparison: today's path-built shape and the real surface
+// One muscle at the start of the lift (u = 0), on the right side, with the bones its ends ride on; both versions framed
+// alike so they can be laid side by side. kind: "path" (mesh.mjs on the skeleton's bones) or "real" (BodyParts3D on its own)
+export function prepareCompare(ex, key, kind, { W, H, k = 2, pad = 12 }) {
+  const surfs = SURFACES.filter((s) => s.key === key), work = [{ key, side: "R", role: "active", surfaces: surfs }];
+  const segs = bonesInQuestion(work), bones = realBonesFor(segs), F = solve(ex.pose(0)), F1 = solve(ex.pose(1));
+  const L0 = Math.max(drawnLength(F, key, "R"), drawnLength(F1, key, "R")), path = muscleMesh(F, key, "R", L0);
+  const real = buffers(F, work, bones, null);
+  const cam = ex.closeUp.cam, C0 = camera(cam), box = [1e9, 1e9, -1e9, -1e9];
+  const grow = (x, y, z) => { const q = C0.to([x, y, z]); box[0] = Math.min(box[0], q[0]); box[1] = Math.min(box[1], q[1]); box[2] = Math.max(box[2], q[0]); box[3] = Math.max(box[3], q[1]); };
+  for (const p of real.posed.filter((p) => p.entry.role !== "bone")) for (let v = 0; v < p.P.length; v += 3) grow(p.P[v], p.P[v + 1], p.P[v + 2]);
+  for (let v = 0; v < path.pos.length; v += 3) grow(path.pos[v], path.pos[v + 1], path.pos[v + 2]);
+  const m = 0.25 * Math.max(box[2] - box[0], box[3] - box[1]); box[0] -= m; box[1] -= m; box[2] += m; box[3] += m;
+  const scale = Math.min((W - 2 * pad) / (box[2] - box[0]), (H - 2 * pad) / (box[3] - box[1]));
+  const fit = { scale, ox: W / 2 - (box[0] + box[2]) / 2 * scale, oy: H / 2 - (box[1] + box[3]) / 2 * scale };
+  const Cam = camera(cam, fit.scale, fit.ox, fit.oy), V = Cam.V;
+  const view3 = new Float32Array([V[0][0], V[1][0], V[2][0], V[0][1], V[1][1], V[2][1], V[0][2], V[1][2], V[2][2]]);
+  let mm;
+  if (kind === "real") mm = real;
+  else {
+    const n = path.pos.length / 3, vb = new Float32Array(n * 10);
+    for (let v = 0; v < n; v++) vb.set([path.pos[3 * v], path.pos[3 * v + 1], path.pos[3 * v + 2], path.nrm[3 * v], path.nrm[3 * v + 1], path.nrm[3 * v + 2], path.uv[4 * v], path.uv[4 * v + 1], path.uv[4 * v + 2], path.uv[4 * v + 3]], v * 10);
+    mm = { vb, ib: new Uint32Array(path.idx), list: [{ c: 1, fibres: 0, role: "active", fill: GREEN, stripes: false, key, side: "R", first: 0, count: path.idx.length, v0: 0, nv: n }] };
+  }
+  const models = new Map(), modelOf = (seg, side) => { const n = seg + side; let M = models.get(n); if (!M) models.set(n, M = modelMat(F, seg, side)); return M; };
+  const ends = new Set([...segs].map((s) => s.slice(0, -1)));
+  const fr = { F, model: modelOf, muscles: mm, body: null };
+  return { ex, W, H, k, fit, C: Cam, view3, frame: () => fr, patches: {}, idCycle: true, clear: true, body: null,
+    // path: the skeleton's own bones the muscle rides on, in full; real: BodyParts3D's bones, and none of the skeleton's
+    drawSegs: kind === "path" ? new Set([...segs].filter((s) => s.endsWith("R"))) : new Set(), drawPiece: kind === "path" ? (pc) => ends.has(pc.seg) : () => false,
+    quietBones: false, register: "real", lookName: "figure" };
+}
+import { modelOfF as modelMat } from "./gl.mjs";
