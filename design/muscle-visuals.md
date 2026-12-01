@@ -1717,6 +1717,15 @@ The broader body is another 323 KB gzipped, and only if picked. `body.mjs` carri
 
 So the standing body can be agreed once the shoulders are picked. Before it is every exercise's model I would still want: the supporting hand flat, the lying pose resting, a strip of the arm going up in steps, and shoes and shorts (both CC BY downloads, the owner's yes by name). The armpit crease and the belly fold are the route's ceiling unless a corrective shape is made from data we do not have.
 
+### The staging page tidied, and the body's small fixes (2026-12-01)
+
+**Asked (the owner, 2026-12-01):** "could you clean up the staging site a bit? every time i end up having to open the link and then switch the tab to single arm row to see what you're talking about. to be clear i don't want you to remove the entire evolution of the model." The average shoulders (`builtWide`) are the model's body; the broader one is not taken forward.
+
+**The page** (`anatomy/index.html`):
+- **Opens on the current work.** With no parameters it shows the single-arm row and "Now": the body as agreed, the row's loop and the pose sheet, nothing else. The link holds the exercise and size (`?ex=row|squat&size=land|port`) and the section (`#now`, `#now-loop`, `#now-sheet`, `#evolution`, a stage such as `#stage7-2`, or any heading's id); the controls keep the address in step, every heading has a `#` link carrying both, and a pasted link opens whatever holds its section and keeps it in view while the panels above it are drawn. Links given before this (`#person`, `#body6`, `#real`) still land on their stage.
+- **"How it got here":** every stage and round, newest first, closed, each with its date and one line on what it tried and what was learned. A stage draws its panels only when opened (on opening, only Now's 11 canvases are drawn; Now is ready in about 1.5–2 s here). Nothing was removed; stage 7's first round and stage 6's first two rounds, whose code is no longer on the page, show their stills.
+- **The evolution strip** (`anatomy/evolution/`, with a README naming the commit for each): eleven milestones from the first SVG prototype to today, each standing (three-quarter front, 600×800) and at the top of the row's first pull (800×500), from the same two cameras, each drawn by its own commit's code served from a `git archive` export. Two lineups put them side by side. The SVG prototype only ever drew the exercises, so it has no standing still.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.

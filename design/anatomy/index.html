@@ -102,6 +102,27 @@
   section.whole li { color: var(--muted); margin-bottom: 4px; }
   .cu p.under { margin: 6px 0 0; font-size: 13px; font-weight: 700; color: var(--text); min-height: 1.45em; }   /* under the picture: the feet and the floor stay clear */
   .cu p.measure { margin: 4px 0 0; font-size: 12px; color: var(--muted, #8a8f98); }
+  /* ---- Now, the history, the links ---- */
+  .when { font-weight: 500; font-size: 13px; color: var(--faint); margin-left: 8px; white-space: nowrap; }
+  section[id], h2, h3, h4, details.stage { scroll-margin-top: var(--bar, 62px); }      /* below the sticky bar, whatever its height */
+  @media (max-width: 600px) { .bar .long { display: none; } .bar > div { gap: 6px; padding: 6px 10px; } .seg button, .play { padding: 7px 8px; } }
+  a.hash, .hash { color: var(--faint); text-decoration: none; margin-left: 6px; font-weight: 500; }
+  a.hash:hover, a.hash:focus-visible { color: var(--rest); }
+  section.whole > details.stage { max-width: none; padding: 12px 16px; }
+  details.stage > summary .line { display: block; max-width: 900px; margin-top: 4px; font-weight: 400; font-size: 13.5px; color: var(--muted); }
+  details.stage[open] > summary { margin-bottom: 12px; }
+  details.stage > p, details.stage > h3, details.stage > details { max-width: 960px; }
+  details details { background: var(--panel-2); }
+  #now > p { max-width: 760px; }
+  .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 200px); gap: 14px; overflow-x: auto; padding: 4px 0 12px; margin: 8px 0 18px; overscroll-behavior-x: contain; }
+  .strip figure, .stills figure { margin: 0; }
+  .strip img, .stills img { display: block; width: 100%; height: auto; border-radius: 6px; background: #efe9df; margin-bottom: 6px; }
+  .strip figcaption, .stills figcaption { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .strip figcaption b, .stills figcaption b { display: block; color: var(--text); font-size: 13.5px; }
+  .strip code, .stills code { font-size: 11.5px; color: var(--faint); }
+  .strip .nostand { aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 6px; color: var(--faint); font-size: 12px; margin-bottom: 6px; }
+  .stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  .stills .pair { display: grid; grid-template-columns: 3fr 4fr; gap: 6px; align-items: end; }
 </style>
 </head>
 <body>
@@ -112,120 +133,158 @@
 </defs></svg>
 
 <header>
-  <h1>Anatomy animation: a prototype</h1>
-  <p>One rep of two exercises, drawn from a skeleton and muscle attachments rather than from video. Each option below sits where the rest screen now shows a dimmed still of the next exercise. Nothing here is wired into the app.</p>
+  <h1>Anatomy: the model's body</h1>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#now">Now</a> is what is being decided; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
   <span class="seg" id="pick-size" role="group" aria-label="Screen">
-    <button data-size="land" aria-pressed="true">Landscape 852×320</button><button data-size="port" aria-pressed="false">Portrait 402×700</button>
+    <button data-size="land" aria-pressed="true">Landscape<span class="long"> 852×320</span></button><button data-size="port" aria-pressed="false">Portrait<span class="long"> 402×700</span></button>
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
-<section class="whole" id="person">
-  <h2>Stage 7, second round: the shoulder, the frame and one-tone skin</h2>
-  <p id="person-why"></p>
-  <h3>The raised shoulder, close up: before, and round two in each blending</h3>
-  <p id="person-blend-why"></p>
-  <div id="person-blend" class="cu-grid"></div>
-  <h3>The frame: ANSUR's average shoulders and one level broader</h3>
-  <p id="person-width-why"></p>
-  <div id="person-width" class="cu-grid"></div>
-  <h3>The row's loop: before and round two</h3>
-  <div id="person-loop" class="cu-grid"></div>
-  <p class="measure" id="person-cost"></p>
-  <h3>The pose sheet, large</h3>
-  <p id="person-sheet-why"></p>
-  <div id="person-sheet"></div>
-  <h3>The pose sheet at the phone's panel size (402×226)</h3>
-  <div id="person-phone"></div>
+<section class="whole" id="now">
+  <h2>Now: the model's body <span class="when">2026-12-01</span></h2>
+  <p class="why" id="now-why"></p>
+  <h3 id="now-loop">The row's loop</h3>
+  <div id="now-loop-grid" class="cu-grid"></div>
+  <h3 id="now-sheet">The pose sheet</h3>
+  <p id="now-sheet-why"></p>
+  <div id="now-sheet-grid"></div>
 </section>
-<section class="whole" id="body6">
-  <h2>Stage 6: the body</h2>
-  <p id="body6-why"></p>
-  <div id="body6-figs" class="cu-grid"></div>
-</section>
-<section class="whole" id="real">
-  <h2>Stage 4: real muscle surfaces (a trial)</h2>
-  <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too.</p>
-  <p class="why" id="real-why"></p>
-  <p id="real-names"></p>
-  <h3>Stage 5: the row taught in three shots</h3>
-  <p id="teach-why"></p>
-  <div id="teach-figs" class="cu-grid"></div>
-  <h3>Third round: the close rep framed on the main muscles</h3>
-  <p id="real3-why"></p>
-  <div id="real3-figs" class="cu-grid"></div>
-  <h3>Second round: drawn as muscle, with a camera that moves in</h3>
-  <p>Each surface is now modelled for its form, with fibre lines that run along its own muscle's strands (on the main muscles only: on a helping muscle they would cross its stripes into a grid, and the stripes are what say "helping") and tendons where stage 1's sources put them, in a pale tint of the muscle's green so a tendon reads as the muscle's own end rather than more bone. One panel shows the whole person doing a rep, then moves in to the working muscles and their bones for the next, and back out; every move is centred on the pause at the bottom of the rep. Close in, the body stays as a faint filled shape with no outline, the bench fades into the ground and the weight in the hand stays, so the movement can still be followed with the sound off. Three versions of the move on the dark ground, and the first again on the light ground (stage 1's paper, with its ivory bones).</p>
-  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles, fibre lines along them<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#cfeadf"></i>tendon<i style="background:#a9b1bc"></i>their bones</p>
-  <div id="real2-figs" class="cu-grid"></div>
-  <h3>First round (2026-11-30): three still compositions</h3>
-  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#a9b1bc"></i>their bones<i style="background:#535960"></i>the rest of the skeleton</p>
-  <div id="real-figs" class="cu-grid"></div>
-  <h3>The real surface beside today's shape</h3>
-  <p>At the start of the lift, framed alike: on the left the shape the earlier stages build round the muscle's path (a spindle, or a sheet between its fibres) on the model's own bones; on the right BodyParts3D's surface for the same muscle, on BodyParts3D's bones.</p>
-  <div id="real-compare" class="cu-grid"></div>
-  <details>
-    <summary>Where the surfaces come from, how they move, and the credit</summary>
-    <p><b>Source.</b> BodyParts3D release 3.0, the archive's "99%" set of OBJ surfaces: one adult Japanese man, segmented from a full-body scan by the Database Center for Life Science. <b><span id="real-credit"></span></b> (<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">licence</a>). The reduced meshes on this page are a derivative and are shared under the same licence.</p>
-    <p><b>Fitting.</b> Each group of his bones is fitted to the same bones of this skeleton (a rotation, a scale and a shift; the long bones scale along their length only, so a thigh keeps his girth and takes this skeleton's length). Each muscle is carried by the fits of the bones it touches, blended by how near each vertex lies to them, then reduced to <span id="real-tris"></span> triangles in all (<span id="real-bones"></span> for the bones).</p>
-    <p><b>Posing.</b> Each surface is bound, in the standing pose, to its muscle's drawn path: a spindle's one line, a sheet's row of lines. Each vertex keeps where along the lines it lies and its offset from the two lines either side of it, in a frame that travels along each line, tied to the bone at each end. Through the rep the lines are the model's, with their corners rounded (where a path wraps a bone it can turn 90 degrees between two points, and a surface laid round so sharp a corner folds over itself on the inside; the gluteus maximus did, at the bottom of the squat): along a line the offset stretches with it, across by the inverse square root of the stretch. Near each end (the last tenth of the path) and within 1.5 cm of the bones its path ends on, a vertex rides those bones instead, so attachments stay put. Riding a bone doesn't shorten, so every frame the offsets across the lines are scaled together, by one factor for the whole muscle, until it encloses its standing volume. The checks (check.mjs) hold every surface's volume within 5% (the rhomboid minor, a 3 mm strip, is the one exception), its length to its path's, and its attachments to their bones.</p>
-    <p><b>Left out.</b> The short head of the biceps femoris and the brachialis have no path in the models, so they have no surface here; the vastus intermedius and semimembranosus are drawn though the earlier stages hid them, because a real surface shows where they come to the surface.</p>
+<section class="whole" id="history">
+  <h2>How it got here</h2>
+  <p>Every stage and round, newest first. Each opens in place and draws its panels only then.</p>
+  <h3 id="evolution">The body, milestone by milestone</h3>
+  <p id="evolution-why"></p>
+  <div class="strip" id="evolution-strip"></div>
+
+  <details class="stage" id="stage7-2" data-build="stage7-2">
+    <summary><b>Stage 7, second round: the shoulder, the frame and one-tone skin</b> <span class="when">2026-12-01</span><span class="line">Tried the shoulder blade and collarbone sharing a raised arm, ANSUR's average shoulders and one level broader, and one skin tone. Learned: the chest's wedge at a raised arm shrinks to a crease at the armpit, linear blending stays, and the owner picked the average shoulders.</span></summary>
+    <p id="person-why"></p>
+    <h3 id="person-blend">The raised shoulder, close up: before, and round two in each blending</h3>
+    <p id="person-blend-why"></p>
+    <div id="person-blend-grid" class="cu-grid"></div>
+    <h3 id="person-width">The frame: ANSUR's average shoulders and one level broader</h3>
+    <p id="person-width-why"></p>
+    <div id="person-width-grid" class="cu-grid"></div>
+    <h3 id="person-loop">The row's loop: before and round two</h3>
+    <div id="person-loop-grid" class="cu-grid"></div>
+    <p class="measure" id="person-cost"></p>
+    <h3 id="person-sheet">The pose sheet, large</h3>
+    <p id="person-sheet-why"></p>
+    <div id="person-sheet-grid"></div>
+    <h3 id="person-phone">The pose sheet at the phone's panel size (402×226)</h3>
+    <div id="person-phone-grid"></div>
+  </details>
+  <details class="stage" id="stage7-1">
+    <summary><b>Stage 7, first round: the body as a person</b> <span class="when">2026-12-01</span><span class="line">Tried MakeHuman's own hair, brows, eyes and lashes on B with a shadow on the floor (option 1), then its whole mesh with a photographic skin (option 2). Learned: the head makes him a young man rather than a mannequin; the owner picked option 2 with the skin evened.</span></summary>
+    <div class="stills" data-stills="stage7-1"></div>
+  </details>
+  <details class="stage" id="stage6-3" data-build="stage6-3">
+    <summary><b>Stage 6, third round: B with the chest eased</b> <span class="when">2026-12-01</span><span class="line">Tried B's chest at three-quarters and at half. Learned: the half reads as fit without two lumps from the front; it became the model's body (the owner: "B, ease the chest").</span></summary>
+    <p id="body6-why"></p>
+    <div id="body6-figs" class="cu-grid"></div>
+  </details>
+  <details class="stage" id="stage6-2">
+    <summary><b>Stage 6, second round: a gym build</b> <span class="when">2026-11-30</span><span class="line">Tried MakeHuman's per-region muscle shapes on the young man: A trains regularly, B clearly built. Learned: B reads as someone who trains; its chest stood out from the front, and the shoulders were still under the average.</span></summary>
+    <div class="stills" data-stills="stage6-2"></div>
+  </details>
+  <details class="stage" id="stage6-1">
+    <summary><b>Stage 6, first round: the body</b> <span class="when">2026-11-30</span><span class="line">Tried three bodies beside the grey mannequin: MakeHuman's young man at half and at full muscle, and the scanned man's own skin. Learned: a shaded skin, a face and shorts turn the mannequin into a person, but none yet looked like someone who trains.</span></summary>
+    <div class="stills" data-stills="stage6-1"></div>
+  </details>
+  <details class="stage" id="stage5" data-build="stage5">
+    <summary><b>Stage 5: the row taught in three shots</b> <span class="when">2026-11-30</span><span class="line">Tried one loop from one pose: the set-up with its contacts, two counted reps, then the close rep; five rounds settled a solid body, the muscles through a smooth opening in the skin, and the rep seen from 40° above. Learned: the body teaches the row, but it was a grey shop mannequin.</span></summary>
+    <p id="teach-why"></p>
+    <div id="teach-figs" class="cu-grid"></div>
+  </details>
+  <details class="stage" id="stage4-3" data-build="stage4-3">
+    <summary><b>Stage 4, third round: the close rep framed on the main muscles</b> <span class="when">2026-11-30</span><span class="line">Tried framing the close rep so the main muscles fill the panel, named with the muscle map's names. Learned: 58–71% of the panel is the working muscle against 6–9% before; the owner picked the still framing for the squat.</span></summary>
+    <p id="real3-why"></p>
+    <div id="real3-figs" class="cu-grid"></div>
+  </details>
+  <details class="stage" id="stage4-2" data-build="stage4-2">
+    <summary><b>Stage 4, second round: drawn as muscle, a camera that moves in</b> <span class="when">2026-11-30</span><span class="line">Tried shading, fibre lines and tendons, and one camera that moves from the whole rep to the working muscles. Learned: the lat reads as a sheet, but fibre lines fade at the phone's size and the close view gained too little.</span></summary>
+    <p>Each surface is now modelled for its form, with fibre lines that run along its own muscle's strands (on the main muscles only: on a helping muscle they would cross its stripes into a grid, and the stripes are what say "helping") and tendons where stage 1's sources put them, in a pale tint of the muscle's green so a tendon reads as the muscle's own end rather than more bone. One panel shows the whole person doing a rep, then moves in to the working muscles and their bones for the next, and back out; every move is centred on the pause at the bottom of the rep. Close in, the body stays as a faint filled shape with no outline, the bench fades into the ground and the weight in the hand stays, so the movement can still be followed with the sound off. Three versions of the move on the dark ground, and the first again on the light ground (stage 1's paper, with its ivory bones).</p>
+    <p class="fig-key"><i style="background:#3ddc97"></i>main muscles, fibre lines along them<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#cfeadf"></i>tendon<i style="background:#a9b1bc"></i>their bones</p>
+    <div id="real2-figs" class="cu-grid"></div>
+  </details>
+  <details class="stage" id="stage4-1" data-build="stage4-1">
+    <summary><b>Stage 4: real muscle surfaces (a trial)</b> <span class="when">2026-11-30</span><span class="line">Tried BodyParts3D's measured muscle and bone surfaces, moved by the models' muscle paths. Learned: close up they are real muscles in their places (the lat a whole sheet); the body around them was still the mannequin.</span></summary>
+    <p>The working muscles as surfaces measured from a real man's body (BodyParts3D), not built from a line: each is fitted onto this skeleton by the bones it lies on, and moved through the rep by its own muscle path from the published models, so it shortens by the measured amount and keeps its volume. Their bones are BodyParts3D's too.</p>
+    <p class="why" id="real-why"></p>
+    <p id="real-names"></p>
+    <h3 id="real-first">First round: three still compositions</h3>
+    <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#a9b1bc"></i>their bones<i style="background:#535960"></i>the rest of the skeleton</p>
+    <div id="real-figs" class="cu-grid"></div>
+    <h3 id="real-compare-head">The real surface beside the shape built round the path</h3>
+    <p>At the start of the lift, framed alike: on the left the shape the earlier stages build round the muscle's path (a spindle, or a sheet between its fibres) on the model's own bones; on the right BodyParts3D's surface for the same muscle, on BodyParts3D's bones.</p>
+    <div id="real-compare" class="cu-grid"></div>
+    <details>
+      <summary>Where the surfaces come from, how they move, and the credit</summary>
+      <p><b>Source.</b> BodyParts3D release 3.0, the archive's "99%" set of OBJ surfaces: one adult Japanese man, segmented from a full-body scan by the Database Center for Life Science. <b><span id="real-credit"></span></b> (<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">licence</a>). The reduced meshes on this page are a derivative and are shared under the same licence.</p>
+      <p><b>Fitting.</b> Each group of his bones is fitted to the same bones of this skeleton (a rotation, a scale and a shift; the long bones scale along their length only, so a thigh keeps his girth and takes this skeleton's length). Each muscle is carried by the fits of the bones it touches, blended by how near each vertex lies to them, then reduced to <span id="real-tris"></span> triangles in all (<span id="real-bones"></span> for the bones).</p>
+      <p><b>Posing.</b> Each surface is bound, in the standing pose, to its muscle's drawn path: a spindle's one line, a sheet's row of lines. Each vertex keeps where along the lines it lies and its offset from the two lines either side of it, in a frame that travels along each line, tied to the bone at each end. Through the rep the lines are the model's, with their corners rounded (where a path wraps a bone it can turn 90 degrees between two points, and a surface laid round so sharp a corner folds over itself on the inside; the gluteus maximus did, at the bottom of the squat): along a line the offset stretches with it, across by the inverse square root of the stretch. Near each end (the last tenth of the path) and within 1.5 cm of the bones its path ends on, a vertex rides those bones instead, so attachments stay put. Riding a bone doesn't shorten, so every frame the offsets across the lines are scaled together, by one factor for the whole muscle, until it encloses its standing volume. The checks (check.mjs) hold every surface's volume within 5% (the rhomboid minor, a 3 mm strip, is the one exception), its length to its path's, and its attachments to their bones.</p>
+      <p><b>Left out.</b> The short head of the biceps femoris and the brachialis have no path in the models, so they have no surface here; the vastus intermedius and semimembranosus are drawn though the earlier stages hid them, because a real surface shows where they come to the surface.</p>
+    </details>
+  </details>
+  <details class="stage" id="stage3-2" data-build="stage3-2">
+    <summary><b>Stage 3, second look: a real body</b> <span class="when">2026-11-30</span><span class="line">Tried MakeHuman's CC0 base mesh, fitted to the skeleton and posed by it, three ways with the anatomy. Learned: both exercises can be copied from it, but it is a mannequin, neither a man nor a woman.</span></summary>
+    <p>MakeHuman's base mesh (CC0), cut down to <span id="fig-body-size"></span>, fitted to this skeleton's proportions and posed by it through the whole rep: three ways of drawing it with the anatomy. The hand that holds the dumbbell's handle closes round it.</p>
+    <p class="why" data-fig-why></p>
+    <div id="fig-body" class="cu-grid"></div>
+  </details>
+  <details class="stage" id="stage3-1" data-build="stage3-1">
+    <summary><b>Stage 3, first look: the whole person</b> <span class="when">2026-11-30</span><span class="line">Tried the whole rep head to feet, with the weight, the bench and the floor: the skeleton, the models' muscles as tubes, and an outline. Learned: the test is whether someone new could copy it with the sound off; the muscle figure reads as cords, not a body.</span></summary>
+    <p>The whole rep, head to feet, with the dumbbell, the bench and the floor, at the size of the player's video area. The test: could someone who has never done the exercise copy it from this picture alone, with the sound off? So it has to show where the body is, where the equipment goes, where the hands and feet (and in the row the knee and hand on the bench) go, and where the lift starts and ends. The line beside the dumbbell is its path, from the start of the lift to the end, with the arrow pointing the way it is moving now. Which muscles work comes second.</p>
+    <p class="why" data-fig-why></p>
+    <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#4b5260"></i>the rest (muscle figure only)</p>
+    <div id="fig-live" class="cu-grid"></div>
+    <details>
+      <summary>What each look is drawn from, and what is missing</summary>
+      <p><b>Skeleton</b>: the bone meshes of Gait 2392, Arm26 and the thoracoscapular shoulder model, with the working muscles of the close-up (muscles.mjs).</p>
+      <p><b>Muscle figure</b>: <span id="fig-count"></span> Each tube's volume is the model's own maximum isometric force divided by a specific tension of <span id="fig-tension"></span> N/cm² (Arnold et al. 2010: the value used to set Gait 2392's forces), times its optimal fibre length; the volume is spread along the whole path as a spindle, since the models give no belly length. The models' muscles are thinner than a real body's at that tension, so the figure reads as a bundle of cords, not a body. What the three models don't have is left out, not drawn in by hand:</p>
+      <ul id="fig-missing"></ul>
+      <p><b>See-through body, Body with muscles, Body</b>: the body group of MakeHuman's base mesh (<code>base.obj</code>, whose header says it "was explicitly released as CC0 in september 2020"), with MakeHuman's default skeleton and its weights (<code>default.mhskel</code> and <code>default_weights.mhw</code>, both <code>"license": "CC0"</code>; copyright Data Collection AB, Joel Palmius, Jonas Hauquier). <code>tools/from-makehuman.py</code> keeps the body (no helper, joint, clothes or hair geometry), gathers MakeHuman's bones into this skeleton's segments and cuts the mesh down by quadric edge collapse (Garland and Heckbert 1997); <code>skin.mjs</code> scales it to this skeleton's stature, moves it back by the depth that leaves the fewest bone points outside it, turns and stretches each limb so that MakeHuman's joints land on these, and blends the segments' movements at each vertex. A muscle is painted on the body where its surface (as the close-up draws it) comes within <span id="fig-paint"></span> cm of the skin. The body keeps the base mesh's own shape (its header: "basemesh hm08"), which reads as neither clearly a man's nor a woman's: MakeHuman makes its people by reshaping this mesh with other data files, and none of those were downloaded.</p>
+      <p><b>Body outline</b>: the outline of the earlier SVG options. Its girths and breadths are ANSUR II's (the US Army's 2012 anthropometric survey: the means of the 1,177 men 171.5–176.5 cm tall); some of the circles are placed along the bones to agree with the measured points around them, marked [m] in skeleton.mjs. It is a convex outline round each body part, not a surface.</p>
+    </details>
+  </details>
+  <details class="stage closeup" id="stage1" data-build="stage1">
+    <summary><b>Stage 1: the close-up from the bone meshes</b> <span class="when">2026-11-29</span><span class="line">Tried the working muscles on the bone meshes of two published models, drawn with WebGL. Learned: the owner picked the plate register (fibre lines, shaded bones) on a light ground; muscles built from a path are not a real muscle's shape.</span></summary>
+    <p>The same rep, drawn with WebGL from the bone meshes of the two OpenSim models (Delp's Gait 2392 and Arm26, CC BY 3.0). Spindle muscles thicken as they shorten, keeping their volume; sheet muscles change outline and show their fibres converging on the tendon. Patches on the bones mark where each drawn muscle starts (blue) and ends (amber). Each picture is the rest screen's panel at the chosen size.</p>
+    <h3 id="cu-framing">Framing: how tight?</h3>
+    <p>Both hold one camera through the whole rep and keep the bottom strip clear for the caption. Bones outside the framed region are drawn lighter, as context. <b>A</b> frames the working region: every main muscle and the bones it attaches to. <b>B</b> frames only the muscles of the first main group (the quads in the squat, the lat in the row), so their bones and everything else may run off the edge. In a squat the hips travel about 40 cm, and a camera that never moves has to take in that whole range, so the squat stays small in A.</p>
+    <div id="cu-frame" class="cu-grid"></div>
+    <h3 id="cu-looks">Looks, in framing A</h3>
+    <div id="cu-live" class="cu-grid"></div>
+    <h3 id="cu-prime">The prime mover, relaxed and contracted</h3>
+    <p id="cu-pair-note"></p>
+    <div id="cu-pair" class="cu-grid"></div>
+  </details>
+  <details class="stage" id="prototype" data-build="prototype">
+    <summary><b>The first prototype: the SVG drawing</b> <span class="when">2026-11-29</span><span class="line">Tried one rep drawn in SVG from a skeleton and muscle attachments, four ways, in the rest screen. Learned: the model's lengths and balance check out, but a drawing from circles is not anatomy; the owner asked for something closer to an illustration.</span></summary>
+    <p>One rep of two exercises, drawn from a skeleton and muscle attachments rather than from video. Each option sits where the rest screen showed a dimmed still of the next exercise.</p>
+    <main id="stage"></main>
+    <details open>
+      <summary>What the model says about this exercise</summary>
+      <p style="margin-top:8px">Each muscle's length is measured along its path from origin to insertion, at the start and the end of the lift. A main muscle that shortens by 5% or more is drawn in full colour.</p>
+      <table id="lengths"></table>
+    </details>
+    <details>
+      <summary>What is measured and what is modelled</summary>
+      <ul>
+        <li><b>Segment lengths and masses:</b> de Leva 1996, Table 4, men.</li>
+        <li><b>Pelvis, thigh and shin, their muscle paths, the kneecap's track:</b> Delp 1990, read from the OpenSim Gait 2392 model (CC BY 3.0). The biceps is from OpenSim's Arm26.</li>
+        <li><b>The lat, rhomboids, middle trapezius and rear deltoid, and what they wrap over:</b> the thoracoscapular shoulder model (Seth et al. 2019, CC BY 4.0), read by the same tool. Its bones are the same meshes, so each point lands on the bone it was placed on. Their shoulder flexion moment arms are checked against Ackland et al. 2008's cadaver measurements, and the rear deltoid misses at 90° and 120° of flexion: kept as published, not tuned.</li>
+        <li><b>Outline of the body:</b> girths and breadths from the ANSUR II survey, men of the same height.</li>
+        <li><b>Bone meshes in the close-up:</b> the OpenSim Gait 2392 model (Delp et al. 1990) and Arm26 (after Holzbaur et al. 2005), CC BY 3.0, thinned and placed with the muscle paths by <code>tools/from-opensim.py</code>. Every attachment point lies within 1 cm of its bone (one measured point, the biceps femoris insertion, at 1.14 cm, kept as published).</li>
+        <li><b>Modelled, not measured:</b> the brachioradialis's coordinates (its attachment sites are from anatomy texts; where on this skeleton they sit is this model's own), the shapes of the bones in the SVG options, and the two movements themselves: nobody has published joint angles for a goblet squat or a one-arm dumbbell row, so each is held inside ranges measured on the nearest studied movement.</li>
+        <li>The checks (<code>node design/anatomy/check.mjs</code>) confirm that main muscles shorten through the lift, the body balances over its support, hands and feet stay planted, and joints stay inside the cited ranges. Sources are cited in the data files.</li>
+      </ul>
+    </details>
   </details>
 </section>
-<section class="whole">
-  <h2>Stage 3: the whole person</h2>
-  <p>The whole rep, head to feet, with the dumbbell, the bench and the floor, at the size of the player's video area. The test: could someone who has never done the exercise copy it from this picture alone, with the sound off? So it has to show where the body is, where the equipment goes, where the hands and feet (and in the row the knee and hand on the bench) go, and where the lift starts and ends. The line beside the dumbbell is its path, from the start of the lift to the end, with the arrow pointing the way it is moving now. Which muscles work comes second.</p>
-  <p class="why" id="fig-why"></p>
-  <p class="fig-key"><i style="background:#3ddc97"></i>main muscles<i style="background:repeating-linear-gradient(45deg,#3ddc97 0 3px,#4b5260 3px 6px)"></i>helping<i style="background:#4b5260"></i>the rest (muscle figure only)</p>
-  <h3>Second look: a real body</h3>
-  <p>MakeHuman's base mesh (CC0), cut down to <span id="fig-body-size"></span>, fitted to this skeleton's proportions and posed by it through the whole rep: three ways of drawing it with the anatomy. The hand that holds the dumbbell's handle closes round it.</p>
-  <div id="fig-body" class="cu-grid"></div>
-  <h3>First look: the skeleton, the model muscles, the outline</h3>
-  <div id="fig-live" class="cu-grid"></div>
-  <details>
-    <summary>What each look is drawn from, and what is missing</summary>
-    <p><b>Skeleton</b>: the bone meshes of Gait 2392, Arm26 and the thoracoscapular shoulder model, with the working muscles of the close-up (muscles.mjs).</p>
-    <p><b>Muscle figure</b>: <span id="fig-count"></span> Each tube's volume is the model's own maximum isometric force divided by a specific tension of <span id="fig-tension"></span> N/cm² (Arnold et al. 2010: the value used to set Gait 2392's forces), times its optimal fibre length; the volume is spread along the whole path as a spindle, since the models give no belly length. The models' muscles are thinner than a real body's at that tension, so the figure reads as a bundle of cords, not a body. What the three models don't have is left out, not drawn in by hand:</p>
-    <ul id="fig-missing"></ul>
-    <p><b>See-through body, Body with muscles, Body</b>: the body group of MakeHuman's base mesh (<code>base.obj</code>, whose header says it "was explicitly released as CC0 in september 2020"), with MakeHuman's default skeleton and its weights (<code>default.mhskel</code> and <code>default_weights.mhw</code>, both <code>"license": "CC0"</code>; copyright Data Collection AB, Joel Palmius, Jonas Hauquier). <code>tools/from-makehuman.py</code> keeps the body (no helper, joint, clothes or hair geometry), gathers MakeHuman's bones into this skeleton's segments and cuts the mesh down by quadric edge collapse (Garland and Heckbert 1997); <code>skin.mjs</code> scales it to this skeleton's stature, moves it back by the depth that leaves the fewest bone points outside it, turns and stretches each limb so that MakeHuman's joints land on these, and blends the segments' movements at each vertex. A muscle is painted on the body where its surface (as the close-up draws it) comes within <span id="fig-paint"></span> cm of the skin. The body keeps the base mesh's own shape (its header: "basemesh hm08"), which reads as neither clearly a man's nor a woman's: MakeHuman makes its people by reshaping this mesh with other data files, and none of those were downloaded.</p>
-    <p><b>Body outline</b>: the outline of the earlier SVG options. Its girths and breadths are ANSUR II's (the US Army's 2012 anthropometric survey: the means of the 1,177 men 171.5–176.5 cm tall); some of the circles are placed along the bones to agree with the measured points around them, marked [m] in skeleton.mjs. It is a convex outline round each body part, not a surface.</p>
-  </details>
-</section>
-<section class="closeup">
-  <h2>Stage 1: the close-up from the bone meshes</h2>
-  <p>The same rep, drawn with WebGL from the bone meshes of the two OpenSim models (Delp's Gait 2392 and Arm26, CC BY 3.0). Spindle muscles thicken as they shorten, keeping their volume; sheet muscles change outline and show their fibres converging on the tendon. Patches on the bones mark where each drawn muscle starts (blue) and ends (amber). Each picture is the rest screen's panel at the chosen size.</p>
-  <h3>Framing: how tight?</h3>
-  <p>Both hold one camera through the whole rep and keep the bottom strip clear for the caption. Bones outside the framed region are drawn lighter, as context. <b>A</b> frames the working region: every main muscle and the bones it attaches to. <b>B</b> frames only the muscles of the first main group (the quads in the squat, the lat in the row), so their bones and everything else may run off the edge. In a squat the hips travel about 40 cm, and a camera that never moves has to take in that whole range, so the squat stays small in A.</p>
-  <div id="cu-frame" class="cu-grid"></div>
-  <h3>Looks, in framing A</h3>
-  <div id="cu-live" class="cu-grid"></div>
-  <h2>The prime mover, relaxed and contracted</h2>
-  <p id="cu-pair-note"></p>
-  <div id="cu-pair" class="cu-grid"></div>
-</section>
-<h2 class="older">Earlier options: the SVG drawing</h2>
-<main id="stage"></main>
-<footer>
-  <details open>
-    <summary>What the model says about this exercise</summary>
-    <p style="margin-top:8px">Each muscle's length is measured along its path from origin to insertion, at the start and the end of the lift. A main muscle that shortens by 5% or more is drawn in full colour.</p>
-    <table id="lengths"></table>
-  </details>
-  <details>
-    <summary>What is measured and what is modelled</summary>
-    <ul>
-      <li><b>Segment lengths and masses:</b> de Leva 1996, Table 4, men.</li>
-      <li><b>Pelvis, thigh and shin, their muscle paths, the kneecap's track:</b> Delp 1990, read from the OpenSim Gait 2392 model (CC BY 3.0). The biceps is from OpenSim's Arm26.</li>
-      <li><b>The lat, rhomboids, middle trapezius and rear deltoid, and what they wrap over:</b> the thoracoscapular shoulder model (Seth et al. 2019, CC BY 4.0), read by the same tool. Its bones are the same meshes, so each point lands on the bone it was placed on. Their shoulder flexion moment arms are checked against Ackland et al. 2008's cadaver measurements, and the rear deltoid misses at 90° and 120° of flexion: kept as published, not tuned.</li>
-      <li><b>Outline of the body:</b> girths and breadths from the ANSUR II survey, men of the same height.</li>
-      <li><b>Bone meshes in the close-up:</b> the OpenSim Gait 2392 model (Delp et al. 1990) and Arm26 (after Holzbaur et al. 2005), CC BY 3.0, thinned and placed with the muscle paths by <code>tools/from-opensim.py</code>. Every attachment point lies within 1 cm of its bone (one measured point, the biceps femoris insertion, at 1.14 cm, kept as published).</li>
-      <li><b>Modelled, not measured:</b> the brachioradialis's coordinates (its attachment sites are from anatomy texts; where on this skeleton they sit is this model's own), the shapes of the bones in the SVG options, and the two movements themselves: nobody has published joint angles for a goblet squat or a one-arm dumbbell row, so each is held inside ranges measured on the nearest studied movement.</li>
-      <li>The checks (<code>node design/anatomy/check.mjs</code>) confirm that main muscles shorten through the lift, the body balances over its support, hands and feet stay planted, and joints stay inside the cited ranges. Sources are cited in the data files.</li>
-    </ul>
-  </details>
-</footer>
 
 <script src="../../library.js"></script>     <!-- the muscle map's names (MUSCLES), for the third round's labels -->
 <script type="module">
@@ -251,7 +310,10 @@ const OPTIONS = [
   { id: "form", style: "form", title: "D · Form only", note: "No anatomy: could this one day be the demo itself?" },
 ];
 const STEPS = 36;                         // drawn positions between the bottom and the top of a rep
-const state = { ex: EXERCISES[0], size: "land", playing: !matchMedia("(prefers-reduced-motion: reduce)").matches, t: 0, last: 0 };
+// The link holds the exercise and the size (?ex=row&size=land) and the section (#now-sheet); with none, the current work
+const EX_KEYS = { row: "sarow", squat: "gobletsquat" }, keyOf = (ex) => Object.keys(EX_KEYS).find((k) => EX_KEYS[k] === ex.id);
+const QUERY = new URLSearchParams(location.search);
+const state = { ex: EXERCISES.find((e) => e.id === EX_KEYS[QUERY.get("ex")]) || EXERCISES.find((e) => e.id === "sarow"), size: SIZES[QUERY.get("size")] ? QUERY.get("size") : "land", playing: !matchMedia("(prefers-reduced-motion: reduce)").matches, t: 0, last: 0 };
 let figure = null, panels = [];
 const list = (groups) => groups.map((g) => NAMES[g]).join(", ").replace(/^(.)(.*)$/, (m, a, b) => a + b.toLowerCase());
 
@@ -268,7 +330,8 @@ function badge(m) {
   return `<svg viewBox="${box.map(Math.round).join(" ")}" aria-hidden="true">${figure[view].parts.map(([n, d]) => `<path d="${d}" fill="${COLORS[role(n)]}"/>`).join("")}</svg>`;
 }
 
-function build() {
+// ---- the first prototype: the SVG drawing, four options in the rest screen
+function buildSvg() {
   const ex = state.ex, size = SIZES[state.size], [PW, PH] = size.panel, info = study(ex), m = ex.muscles;
   const stage = document.getElementById("stage"); stage.innerHTML = ""; panels = [];
   for (const opt of OPTIONS) {
@@ -315,9 +378,8 @@ function build() {
   // the table of lengths
   const rows = info.muscles.filter((x) => x.side === "R").map((x) => `<tr><td>${ANATOMY[x.key].name}</td><td>${NAMES[x.group]}${x.role === "help" ? " (helping)" : ""}</td><td class="n">${x.L0.toFixed(1)} → ${x.L1.toFixed(1)} cm</td><td class="n">${x.change > 0 ? "+" : ""}${(x.change * 100).toFixed(0)}%</td></tr>`);
   document.getElementById("lengths").innerHTML = `<tr><th>Muscle</th><th>On screen as</th><th class="n">Start → end of the lift</th><th class="n">Change</th></tr>` + rows.join("");
-  buildReal(); buildFigures(); buildCloseup(info);
-  watch(); scale(); paint(true);
-  buildPerson();
+  for (const p of panels) seen.observe(p.fig);
+  scale(); paint(true);
 }
 
 // ---- stage 1: the WebGL close-up
@@ -333,7 +395,7 @@ function pane(look, label, note, w, h) {
     <div class="pane" style="background:${L.bg};--paper:${L.bg}d9;color:${ink}"><canvas width="${Math.round(w * dpr)}" height="${Math.round(h * dpr)}"></canvas><span class="phase"></span></div>`;
   return { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".phase"), k: Math.max(2, dpr) };
 }
-function buildCloseup(info) {
+function buildCloseup() {
   const live = document.getElementById("cu-live"), framing = document.getElementById("cu-frame"), pair = document.getElementById("cu-pair"), ex = state.ex, [W, H] = SIZES[state.size].panel;
   live.innerHTML = ""; framing.innerHTML = ""; pair.innerHTML = ""; closeups = [];
   for (const g of [live, framing, pair]) g.style.setProperty("--pw", W + "px");
@@ -357,6 +419,7 @@ function buildCloseup(info) {
     const p = pane("light", label, " · " + note, W, H); pair.append(p.fig); p.cap.textContent = pm.name;
     GL.render(p.canvas, still, u, "light", "plate");
   }
+  for (const c of closeups) seen.observe(c.fig);
 }
 // ---- stage 4: real muscle surfaces, three compositions
 const realStats = { renders: 0, ms: [] };
@@ -378,70 +441,95 @@ const ROW_TEXT = typeof EX !== "undefined" && EX.sarow ? EX.sarow : null;      /
 let teaches = [], teachT = null;
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const plain = (n) => n.replace(/^(right|left) /, "").replace(/ of (right|left) /, " of ");
-function buildReal() {
-  const grid = document.getElementById("real-figs"), cmp = document.getElementById("real-compare"), ex = state.ex, [W, H] = SIZES[state.size].panel;
-  const grid2 = document.getElementById("real2-figs"), grid3 = document.getElementById("real3-figs");
-  const gridT = document.getElementById("teach-figs");
-  grid.innerHTML = ""; cmp.innerHTML = ""; grid2.innerHTML = ""; grid3.innerHTML = ""; gridT.innerHTML = ""; reals = []; teaches = []; for (const g of [grid, cmp, grid2, grid3, gridT]) g.style.setProperty("--pw", W + "px");
-  document.getElementById("real-why").innerHTML = `<b>The test:</b> does it look real; is the eye drawn to the working muscles and their bones; could someone new copy the exercise from it with the sound off?`;
-  document.getElementById("real-credit").textContent = CREDIT;
-  document.getElementById("real-tris").textContent = SURFACES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
-  document.getElementById("real-bones").textContent = REAL_BONES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
-  if (!GL) { grid.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the surfaces can't be drawn here.</p>`; return; }
-  const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
-  let names = null;
-  // stage 5: the row only
+// helpers for the sections: a section's own entries in a shared list, a grid emptied at the panel's width
+const own = (list, sec) => list.filter((p) => p.sec !== sec);
+const gridOf = (id, w = SIZES[state.size].panel[0]) => { const g = document.getElementById(id); g.innerHTML = ""; g.style.setProperty("--pw", w + "px"); return g; };
+const kOf = () => Math.max(2, Math.min(3, devicePixelRatio || 1));
+const NOGL = `<p class="nogl">This browser has no WebGL 2, so this can't be drawn here.</p>`;
+const rowOnly = (what, id) => `<p class="nogl">${what} is the single-arm row only: <a href="${hrefFor(id, "row")}">show it on the row</a>.</p>`;
+// stage 5: the row's teaching panel
+function buildTeach() {
+  const sec = "stage5", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), gridT = gridOf("teach-figs");
+  teaches = own(teaches, sec);
   document.getElementById("teach-why").innerHTML = TEACH_WHY;
-  if (ex.id !== "sarow") gridT.innerHTML = `<p class="nogl">Stage 5 is the single-arm row only: choose it above.</p>`;
-  else for (const [option, { label, note }] of Object.entries(TEACH)) {
+  if (!GL) { gridT.innerHTML = NOGL; return; }
+  if (ex.id !== "sarow") { gridT.innerHTML = rowOnly("Stage 5", sec); return; }
+  for (const [option, { label, note }] of Object.entries(TEACH)) {
     const bg = GROUNDS.paper.bg, fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
     gridT.append(fig);
-    teaches.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeach(ex, { W, H, k, option, names: MAP_NAMES }) });
+    teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeach(ex, { W, H, k, option, names: MAP_NAMES }) });
+    seen.observe(fig);
   }
-  // stage 6: the body's options, each standing (three-quarter front and back); the chosen one is stage 5's loop's body
-  const gridB = document.getElementById("body6-figs"); gridB.innerHTML = ""; gridB.style.setProperty("--pw", W + "px");
+}
+// stage 6, third round: the body's options, each standing (three-quarter front and back)
+function buildBody6() {
+  const sec = "stage6-3", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), gridB = gridOf("body6-figs");
   document.getElementById("body6-why").innerHTML = BODY_WHY;
-  if (ex.id !== "sarow") gridB.innerHTML = `<p class="nogl">Stage 6 is shown on the single-arm row only: choose it above.</p>`;
-  else for (const [body, { label, note }] of Object.entries(BODIES)) {
+  if (!GL) { gridB.innerHTML = NOGL; return; }
+  if (ex.id !== "sarow") { gridB.innerHTML = rowOnly("Stage 6", sec); return; }
+  for (const [body, { label, note }] of Object.entries(BODIES)) {
     const bg = GROUNDS.paper.bg, fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-    const m = bodyMeasures(body), cm = (x) => x.toFixed(1);
+    const m = bodyMeasures(body);
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption>` +
       `<div class="pane" style="background:${bg};display:flex"><canvas data-view="front" width="${(W >> 1) * k}" height="${H * k}" style="width:${W >> 1}px;height:${H}px"></canvas><canvas data-view="back" width="${(W >> 1) * k}" height="${H * k}" style="width:${W >> 1}px;height:${H}px"></canvas></div>` +
       `<p class="measure">${MEASURE_TEXT(m)}</p>`;
     gridB.append(fig);
     for (const cv of fig.querySelectorAll("canvas[data-view]")) drawStanding(GL, cv, prepareStanding(ex, body, cv.dataset.view, { W: W >> 1, H, k }));
   }
-  // the third round: the close rep framed on the main muscles; the light ground first, one dark panel to compare
+}
+// a moving panel of stage 4 (second and third rounds)
+function movePanel(sec, grid, title, note, ground, scene) {
+  const [W, H] = SIZES[state.size].panel, k = kOf(), bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
+  const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+  fig.innerHTML = `<figcaption><b>${title}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:${ink}"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+  grid.append(fig);
+  reals.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", phase: "", visible: true, scene, extra: { w: 0 } });
+  seen.observe(fig);
+}
+// stage 4, third round: the close rep framed on the main muscles; the light ground first, one dark panel to compare
+function buildReal3() {
+  const sec = "stage4-3", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid3 = gridOf("real3-figs");
+  reals = own(reals, sec);
   document.getElementById("real3-why").innerHTML = THIRD_WHY;
+  if (!GL) { grid3.innerHTML = NOGL; return; }
   for (const [framing, ground] of THIRD[ex.id]) {
-    const { note } = FRAMINGS[framing], bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
     const label = FRAMINGS[framing].label + (OWNER_PICK[ex.id] === framing ? " (the owner's pick)" : "");
-    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-    fig.innerHTML = `<figcaption><b>${label} · ${ground === "paper" ? "light" : "dark"} ground</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:${ink}"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
-    grid3.append(fig);
-    reals.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", phase: "", visible: true, scene: prepareMove(ex, { W, H, k, version: "glide", ground, framing, names: MAP_NAMES }), extra: { w: 0 } });
+    movePanel(sec, grid3, `${label} · ${ground === "paper" ? "light" : "dark"} ground`, FRAMINGS[framing].note, ground, prepareMove(ex, { W, H, k, version: "glide", ground, framing, names: MAP_NAMES }));
   }
-  // the second round: the moving camera, three versions on dark, the first on paper
+}
+// stage 4, second round: the moving camera, three versions on dark, the first on paper
+function buildReal2() {
+  const sec = "stage4-2", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid2 = gridOf("real2-figs");
+  reals = own(reals, sec);
+  if (!GL) { grid2.innerHTML = NOGL; return; }
   for (const [version, ground] of [["glide", "dark"], ["cut", "dark"], ["long", "dark"], ["glide", "paper"]]) {
-    const { label, note } = VERSIONS[version], bg = GROUNDS[ground].bg, ink = ground === "paper" ? "#3b342a" : "#eef1f5";
-    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-    fig.innerHTML = `<figcaption><b>${label}${ground === "paper" ? " · light ground" : ""}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:${ink}"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
-    grid2.append(fig);
-    reals.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", phase: "", visible: true, scene: prepareMove(ex, { W, H, k, version, ground }), extra: { w: 0 } });
+    const { label, note } = VERSIONS[version];
+    movePanel(sec, grid2, label + (ground === "paper" ? " · light ground" : ""), note, ground, prepareMove(ex, { W, H, k, version, ground }));
   }
+}
+// stage 4, first round: three still compositions, and the real surface beside the shape built round the path
+function buildReal1() {
+  const sec = "stage4-1", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid = gridOf("real-figs"), cmp = gridOf("real-compare", Math.round(W / 2));
+  reals = own(reals, sec);
+  document.getElementById("real-why").innerHTML = `<b>The test:</b> does it look real; is the eye drawn to the working muscles and their bones; could someone new copy the exercise from it with the sound off?`;
+  document.getElementById("real-credit").textContent = CREDIT;
+  document.getElementById("real-tris").textContent = SURFACES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
+  document.getElementById("real-bones").textContent = REAL_BONES.reduce((a, s) => a + s.idx.length / 3, 0).toLocaleString("en-GB");
+  if (!GL) { grid.innerHTML = NOGL; return; }
+  let names = null;
   for (const [comp, { label, note }] of Object.entries(COMPOSITIONS)) {
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
     grid.append(fig);
-    const r = { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: -1, phase: "", visible: true, extra: null };
+    const r = { sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: -1, phase: "", visible: true, extra: null };
     if (comp === "close") {
       const [a, b] = closeSplit(W), cv1 = document.createElement("canvas"), cv2 = document.createElement("canvas");
       cv1.width = a * k; cv1.height = H * k; cv2.width = b * k; cv2.height = H * k;
       r.scene = { comp, W, H }; r.extra = { close: prepareClose(ex, { W: a, H, k }), small: prepareReal(ex, { W: b, H, k, comp: "bones" }), cv1, cv2 };
     } else r.scene = prepareReal(ex, { W, H, k, comp });
     names ||= r.scene.work || r.extra?.close.work;
-    reals.push(r);
+    reals.push(r); seen.observe(fig);
   }
   const by = (role) => [...new Set(names.filter((m) => (m.role === "help") === role && m.side === "R").flatMap((m) => m.surfaces.map((s) => plain(s.name))))].join(", ");
   document.getElementById("real-names").innerHTML = `<b>${ex.name}.</b> Main: ${by(false)}. Helping (striped): ${by(true)}.`;
@@ -452,12 +540,11 @@ function buildReal() {
       const sc = prepareCompare(e2, key, kind, { W: Math.round(W / 2), H, k });
       const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
       const nm = plain(SURFACES.find((s) => s.key === key).name);
-      fig.innerHTML = `<figcaption><b>${sentence(nm)}</b>${kind === "path" ? "today: built round its path" : "BodyParts3D's surface"}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${Math.round(W / 2) * k}" height="${H * k}"></canvas></div>`;
-      fig.style.setProperty("--pw", Math.round(W / 2) + "px"); cmp.append(fig);
+      fig.innerHTML = `<figcaption><b>${sentence(nm)}</b>${kind === "path" ? "built round its path" : "BodyParts3D's surface"}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${Math.round(W / 2) * k}" height="${H * k}"></canvas></div>`;
+      cmp.append(fig);
       GL.render(prepBg(fig.querySelector("canvas")), sc, 0, "figure", "real");
     }
   }
-  cmp.style.setProperty("--pw", Math.round(W / 2) + "px");
 }
 function prepBg(cv) { const c = cv.getContext("2d"); c.fillStyle = LOOKS.figure.bg; c.fillRect(0, 0, cv.width, cv.height); return cv; }
 // ---------------------------------------------------------------- stage 7: the body as a person (sheet.mjs)
@@ -469,7 +556,8 @@ const SHEET_WHY = "Ten still poses, before and round two: standing from the fron
 let personBuilt = null;
 const kb = (n) => (n / 1024).toFixed(0) + " KB";
 async function buildPerson() {
-  const gridL = document.getElementById("person-loop"), sheet = document.getElementById("person-sheet"), phone = document.getElementById("person-phone"), blendG = document.getElementById("person-blend"), widthG = document.getElementById("person-width");
+  const gridL = document.getElementById("person-loop-grid"), sheet = document.getElementById("person-sheet-grid"), phone = document.getElementById("person-phone-grid"), blendG = document.getElementById("person-blend-grid"), widthG = document.getElementById("person-width-grid");
+  teaches = own(teaches, "stage7-2");
   document.getElementById("person-why").innerHTML = PERSON_WHY; document.getElementById("person-sheet-why").textContent = SHEET_WHY; document.getElementById("person-blend-why").textContent = BLEND_WHY;
   document.getElementById("person-width-why").textContent = WIDTH_WHY;
   if (!GL) { gridL.innerHTML = `<p class="nogl">This browser has no WebGL 2.</p>`; return; }
@@ -500,14 +588,14 @@ async function buildPerson() {
     cell(widthG, "front", option, 360, 420, { title: O.label, note: `<br>shoulders ${cm(m.shoulder)}, chest ${cm(m.chest)}, waist ${cm(m.waist)}, hips ${cm(m.hip)}; shoulders to waist ${m.shoulderToWaist}` });
   }
   // the row's loop, before and after
-  if (ex.id !== "sarow") gridL.innerHTML = `<p class="nogl">The loop is the single-arm row only: choose it above.</p>`;
+  if (ex.id !== "sarow") gridL.innerHTML = rowOnly("The loop", "person-loop");
   else for (const option of ["before", "after"]) {
     const { label, note } = PERSON_OPTIONS[option], fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p><p class="measure" data-cost></p>`;
     gridL.append(fig);
-    const p = { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, option, ms: [], cost: fig.querySelector("[data-cost]"),
+    const p = { sec: "stage7-2", fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, option, ms: [], cost: fig.querySelector("[data-cost]"),
       scene: prepareTeachPerson(Ls[option], option, ex, { W, H, k, option: "raised", names: MAP_NAMES }) };
-    teaches.push(p); seen?.observe(fig);
+    teaches.push(p); seen.observe(fig);
   }
   // the sheet: a row per pose, a column per option (the broader frame only where it says so); then the phone's size
   const sheetMs = { before: [], after: [], wider: [] };
@@ -558,17 +646,18 @@ function paintTeach(t) {
 // ---- stage 3: the whole person, three looks with one camera
 const figStats = { renders: 0, ms: [] };
 let figures = [];
-function buildFigures() {
-  const live = document.getElementById("fig-live"), body = document.getElementById("fig-body"), ex = state.ex, [W, H] = SIZES[state.size].panel;
-  live.innerHTML = ""; body.innerHTML = ""; figures = []; for (const g of [live, body]) g.style.setProperty("--pw", W + "px");
-  document.getElementById("fig-why").innerHTML = `<b>${ex.name}, the view:</b> ${ex.figure.why}`;
-  if (!GL) { for (const g of [live, body]) g.innerHTML = `<p class="nogl">This browser has no WebGL 2, so the figure can't be drawn here.</p>`; return; }
-  const k = Math.max(2, Math.min(3, devicePixelRatio || 1));
-  for (const [look, { label, note, round }] of Object.entries(FIGURE_LOOKS)) {
+function buildFigures(round) {
+  const sec = "stage3-" + round, ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid = gridOf(round === 2 ? "fig-body" : "fig-live");
+  figures = own(figures, sec);
+  for (const p of document.querySelectorAll("[data-fig-why]")) p.innerHTML = `<b>${ex.name}, the view:</b> ${ex.figure.why}`;
+  if (!GL) { grid.innerHTML = NOGL; return; }
+  for (const [look, { label, note, round: r }] of Object.entries(FIGURE_LOOKS)) {
+    if ((r === 2) !== (round === 2)) continue;
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:#0d1015;--paper:#0d1015d9;color:#eef1f5"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
-    (round === 2 ? body : live).append(fig);
-    figures.push({ fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), scene: prepareFigure(ex, { W, H, look, k }), shown: -1, phase: "", visible: true });
+    grid.append(fig);
+    figures.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), scene: prepareFigure(ex, { W, H, look, k }), shown: -1, phase: "", visible: true });
+    seen.observe(fig);
   }
 }
 function paintFigures(step, phase) {
@@ -616,13 +705,8 @@ function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
   state.last = now; requestAnimationFrame(tick);
 }
-// Only the options in view are animated
-let seen;
-function watch() {
-  seen?.disconnect();
-  seen = new IntersectionObserver((es) => { for (const e of es) { const p = panels.find((q) => q.fig === e.target) || closeups.find((q) => q.fig === e.target) || figures.find((q) => q.fig === e.target) || reals.find((q) => q.fig === e.target) || teaches.find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
-  panels.forEach((p) => seen.observe(p.fig)); closeups.forEach((p) => seen.observe(p.fig)); figures.forEach((p) => seen.observe(p.fig)); reals.forEach((p) => seen.observe(p.fig)); teaches.forEach((p) => seen.observe(p.fig));
-}
+// Only the panels in view are animated (a closed section's panels are never in view)
+const seen = new IntersectionObserver((es) => { for (const e of es) { const p = [panels, closeups, figures, reals, teaches].flat().find((q) => q.fig === e.target); if (p) p.visible = e.isIntersecting; } }, { rootMargin: "80px" });
 // The stand-in screen is the phone's real size; on a narrower window it is scaled down whole
 function scale() {
   const size = SIZES[state.size], k = Math.min(1, (document.documentElement.clientWidth - 28) / size.W);
@@ -630,12 +714,110 @@ function scale() {
 }
 addEventListener("resize", scale);
 
+// ---------------------------------------------------------------- Now: the model's body as it stands
+const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> MakeHuman's young man built up, the chest at half, with ANSUR II's average shoulders (50.9 cm across), one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. <b>Still to come:</b> looking real overall (the realism roadmap).";
+const NOW_SHEET_WHY = "Ten still poses at 420×420: standing from the front and from behind, the right arm overhead and out to the side, both arms pressed overhead and forward, the bottom of the goblet squat, a hip hinge, lying on the back, and the top of the row.";
+const nowBody = () => { const O = PERSON_OPTIONS.after; return loadPerson({ body: true, shape: O.shape, skin: O.skin }); };
+let nowBuilt = null, nowSheetDone = false;
+async function buildNow() {
+  const sec = "now", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid = gridOf("now-loop-grid"), bg = GROUNDS.paper.bg;
+  teaches = own(teaches, sec);
+  document.getElementById("now-why").innerHTML = NOW_WHY;
+  if (!GL) { grid.innerHTML = NOGL; return; }
+  if (ex.id !== "sarow") { grid.innerHTML = rowOnly("The loop", "now-loop"); return; }
+  const token = nowBuilt = {}, L = await nowBody(); if (token !== nowBuilt) return;
+  const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+  fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+  grid.append(fig);
+  teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeachPerson(L, "after", ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
+  seen.observe(fig);
+}
+async function buildNowSheet() {
+  document.getElementById("now-sheet-why").textContent = NOW_SHEET_WHY;
+  const box = document.getElementById("now-sheet-grid"); box.innerHTML = "";
+  if (!GL) { box.innerHTML = NOGL; return; }
+  const L = await nowBody(), k = kOf(), bg = GROUNDS.paper.bg, grid = document.createElement("div");
+  grid.className = "cu-grid"; grid.style.setProperty("--pw", "420px"); box.append(grid);
+  for (const id of Object.keys(PERSON_POSES)) {
+    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${PERSON_POSES[id].label}</b></figcaption><div class="pane" style="background:${bg}"><canvas width="${420 * k}" height="${420 * k}"></canvas></div>`;
+    grid.append(fig);
+    drawSheet(GL, fig.querySelector("canvas"), prepareSheet(L, "after", id, { W: 420, H: 420, k }));
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  nowSheetDone = true;
+}
+
+// ---------------------------------------------------------------- the evolution strip: stills kept as files (evolution/)
+// Each milestone's body in the same two views where it can be drawn: standing, three-quarter from the front, and the row's rep.
+// Stills of bodies no longer drawn on this page were made from the commit named, served from an export of its files.
+const EVOLUTION = [
+  { n: "01-prototype", stage: "prototype", date: "2026-11-29", commit: "3bdff9a", title: "The first prototype", line: "An SVG drawing from a skeleton, muscle paths and an outline of circles (option A, the anatomy plate). It only ever drew the two exercises, so there is no standing still.", views: ["rep"] },
+  { n: "02-grey", stage: "stage6-1", date: "2026-11-30", commit: "2dc1396", title: "The grey mannequin", line: "MakeHuman's base mesh, fitted to the skeleton in stage 3: neither a man nor a woman, no face." },
+  { n: "03-athletic", stage: "stage6-1", date: "2026-11-30", commit: "2dc1396", title: "The first real body", line: "MakeHuman's young man at half muscle, with a shaded skin, a face and gym shorts (stage 6, option 1)." },
+  { n: "04-muscular", stage: "stage6-1", date: "2026-11-30", commit: "2dc1396", title: "More muscular", line: "The same man at full muscle (stage 6, option 2)." },
+  { n: "05-scan", stage: "stage6-1", date: "2026-11-30", commit: "2dc1396", title: "The scanned man's skin", line: "MakeHuman's mesh laid onto the BodyParts3D man's own skin from the trunk down (stage 6, option 3)." },
+  { n: "06-regular", stage: "stage6-2", date: "2026-11-30", commit: "746f16e", title: "A: trains regularly", line: "MakeHuman's per-region muscle shapes at half." },
+  { n: "07-built", stage: "stage6-2", date: "2026-11-30", commit: "746f16e", title: "B: clearly built", line: "The region shapes all the way: a V back, deltoids and calves." },
+  { n: "08-eased", stage: "stage6-3", date: "2026-12-01", commit: "d44e490", title: "B, the chest eased", line: "The chest at half: the model's body from here on (the owner's pick)." },
+  { n: "09-head", stage: "stage7-1", date: "2026-12-01", commit: "11d1698", title: "The head and the shadow", line: "MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor (stage 7, option 1)." },
+  { n: "10-skin", stage: "stage7-1", date: "2026-12-01", commit: "11d1698", title: "The skin", line: "The whole mesh with a photographic skin (stage 7, option 2; the owner's pick, then evened)." },
+  { n: "11-today", stage: "now", date: "2026-12-01", commit: "c397ac3", title: "Today", line: "ANSUR's average shoulders, one skin tone, the shoulder blade turning with the arm, the hands at rest." },
+];
+const EVOLUTION_WHY = "Each milestone's body standing (three-quarter from the front) and at the top of the row's first pull, every one from the same two cameras and drawn by the code of the commit named. All of them side by side: <a href=\"evolution/lineup-standing.jpg\">standing</a>, <a href=\"evolution/lineup-rep.jpg\">the rep</a>.";
+function buildEvolution() {
+  document.getElementById("evolution-why").innerHTML = EVOLUTION_WHY;
+  const imgs = (m) => (m.views || ["stand", "rep"]).map((v) => `<img src="evolution/${m.n}-${v}.jpg" alt="${m.title}, ${v === "rep" ? "the top of the row's pull" : "standing"}" width="${v === "rep" ? 800 : 600}" height="${v === "rep" ? 500 : 800}" loading="lazy">`).join("");
+  const caption = (m) => `<figcaption><b>${m.title}</b>${m.date} · ${m.line} <code>${m.commit}</code></figcaption>`;
+  document.getElementById("evolution-strip").innerHTML = EVOLUTION.map((m) => `<figure>${(m.views || []).includes("stand") || !m.views ? "" : '<div class="nostand">no standing still</div>'}${imgs(m)}${caption(m)}</figure>`).join("");
+  for (const box of document.querySelectorAll("[data-stills]")) box.innerHTML = EVOLUTION.filter((m) => m.stage === box.dataset.stills).map((m) => `<figure><div class="pair">${imgs(m)}</div>${caption(m)}</figure>`).join("");
+}
+
+// ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
+const BUILD = { now: buildNow, "now-sheet": buildNowSheet, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+  "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
+const FIXED = new Set(["now-sheet"]);        // the same for every exercise and size
+const built = new Set();
+function ensure(sec) { if (built.has(sec)) return; built.add(sec); BUILD[sec](); }
+function rebuild() { for (const sec of built) if (!FIXED.has(sec)) BUILD[sec](); }
+for (const d of document.querySelectorAll("details.stage[data-build]")) d.addEventListener("toggle", () => { if (d.open) ensure(d.dataset.build); });
+
+// ---------------------------------------------------------------- links: the controls keep the address in step; every heading links to itself
+function hrefFor(id, ex = keyOf(state.ex), size = state.size) { return `?ex=${ex}&size=${size}${id ? "#" + id : ""}`; }
+function syncLinks() {
+  for (const a of document.querySelectorAll("a.hash")) a.href = hrefFor(a.dataset.to);
+  history.replaceState(history.state, "", hrefFor(location.hash.slice(1)));
+}
+for (const el of document.querySelectorAll("section[id] > h2, h3[id], details.stage[id] > summary")) {
+  const id = el.id || el.parentElement.id, a = document.createElement("a");
+  a.className = "hash"; a.dataset.to = id; a.textContent = "#"; a.setAttribute("aria-label", "Link to this section");
+  if (el.tagName === "SUMMARY") el.querySelector("b").after(a); else if (el.querySelector(".when")) el.querySelector(".when").before(a); else el.append(a);
+}
+// Land on the section named in the address: open what holds it, and keep it in view while the panels above it are drawn,
+// until the reader scrolls (or after 15 s)
+let landing = null;
+const OLD_IDS = { person: "stage7-2", body6: "stage6-3", real: "stage4-1", "teach-figs": "stage5" };     // links given before the page was tidied (2026-12-01)
+function land(id) {
+  landing?.(); const el = id && document.getElementById(OLD_IDS[id] || id); if (!el) return;
+  for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+  const go = () => el.scrollIntoView({ block: "start" }), until = performance.now() + 15000;
+  const ro = new ResizeObserver(() => { if (performance.now() < until) go(); else stop(); });
+  const stop = () => { ro.disconnect(); for (const e of STOP) removeEventListener(e, stop); landing = null; };
+  const STOP = ["wheel", "touchmove", "keydown", "mousedown"];
+  for (const e of STOP) addEventListener(e, stop, { passive: true });
+  ro.observe(document.body); go(); landing = stop;
+}
+addEventListener("hashchange", () => land(location.hash.slice(1)));
+
 const pick = document.getElementById("pick-exercise");
-pick.innerHTML = EXERCISES.map((e, i) => `<button data-ex="${i}" aria-pressed="${i === 0}">${e.name}</button>`).join("");
+pick.innerHTML = EXERCISES.map((e, i) => `<button data-ex="${i}" aria-pressed="${e === state.ex}">${e.name.replace(/^(\S+) /, '<span class="long">$1 </span>')}</button>`).join("");
+const barHeight = () => document.documentElement.style.setProperty("--bar", document.querySelector(".bar").offsetHeight + 8 + "px");
+barHeight(); addEventListener("resize", barHeight);
+for (const b of document.querySelectorAll("#pick-size button")) b.setAttribute("aria-pressed", b.dataset.size === state.size);
 const choose = (group, attr, apply) => group.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   for (const o of group.children) o.setAttribute("aria-pressed", o === b);
-  apply(b.dataset[attr]); state.t = 0; build();
+  apply(b.dataset[attr]); state.t = 0; rebuild(); syncLinks();
 });
 choose(pick, "ex", (i) => { state.ex = EXERCISES[i]; });
 choose(document.getElementById("pick-size"), "size", (s) => { state.size = s; });
@@ -644,10 +826,13 @@ const showPlay = () => { play.textContent = state.playing ? "Pause" : "Play"; pl
 play.addEventListener("click", () => { state.playing = !state.playing; showPlay(); });
 showPlay();
 
-build();
+buildEvolution();
+ensure("now"); ensure("now-sheet");
+syncLinks();
+land(location.hash.slice(1));
 requestAnimationFrame(tick);
-fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; build(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b") };      // for the screenshot script
+fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; if (built.has("prototype")) buildSvg(); }).catch(() => {});
+window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), nowReady: () => nowSheetDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>
