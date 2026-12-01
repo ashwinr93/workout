@@ -252,6 +252,38 @@ export function contactShadow(ctx, sc, pts) {
   ctx.drawImage(c, 0, 0, W, H, 0, 0, W * 4, H * 4); ctx.restore();
 }
 
+// ---------------------------------------------------------------- the cast shadow on the floor (the light round, 2026-12-01)
+// A large light overhead, as in a studio: what is above a patch of floor shades it, softer the higher it is. The body's
+// lowest point over each 3 cm cell of floor (its posed vertices), and the bench's pad as a slab, each a disc on the floor
+// that grows and fades with its height; drawn at an eighth of the panel's size and scaled up, which softens it.
+// occluders: [{ y, x: [lo, hi], z: [lo, hi] }] (a prop's underside)
+export function castPoints(P, occluders = []) {
+  const cell = 3, low = new Map();
+  for (let v = 0; v < P.length; v += 3) {
+    const y = P[v + 1]; if (y < 2) continue;                     // at the floor: the contact shadow's
+    const k = Math.round(P[v] / cell) * 4096 + Math.round(P[v + 2] / cell), c = low.get(k);
+    if (c === undefined || y < c[3]) low.set(k, [P[v], 0, P[v + 2], y]);
+  }
+  const out = [...low.values()];
+  for (const o of occluders) for (let x = o.x[0] + 2; x <= o.x[1] - 2; x += 4) for (let z = o.z[0] + 2; z <= o.z[1] - 2; z += 4) out.push([x, 0, z, o.y]);
+  return out;
+}
+export function castShadow(ctx, sc, pts, alpha) {
+  if (!pts || !pts.length) return;
+  const W = Math.ceil(sc.W / 8), H = Math.ceil(sc.H / 8), c = sc.castCanvas || (sc.castCanvas = document.createElement("canvas"));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+  const o = sc.C.to([0, 0, 0]), ex = sc.C.to([1, 0, 0]), ez = sc.C.to([0, 0, 1]);
+  x.fillStyle = "#000";
+  for (const [px, , pz, h] of pts) {
+    const r = 2 + h * 0.12, a = 0.07 / (1 + h / 25), p = sc.C.to([px, 0, pz]);
+    x.setTransform((ex[0] - o[0]) * r / 8, (ex[1] - o[1]) * r / 8, (ez[0] - o[0]) * r / 8, (ez[1] - o[1]) * r / 8, p[0] / 8, p[1] / 8);
+    x.globalAlpha = a; x.beginPath(); x.arc(0, 0, 1, 0, 2 * Math.PI); x.fill();
+  }
+  ctx.save(); ctx.globalAlpha = alpha; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(c, 0, 0, W, H, 0, 0, W * 8, H * 8); ctx.restore();
+}
+
 // ---------------------------------------------------------------- relaxed fingers, and a hand round what it holds
 // The hand at rest: each finger (index to little; the thumb stays) bent a little at each joint, more toward the little
 // finger (the hand's resting "cascade"). The angles are [m], a choice, not a measurement. Turned about each joint, across

@@ -17,7 +17,7 @@ import { EXERCISES, BENCH } from "./exercises.mjs";
 import { GROUNDS } from "./real.mjs";
 import { MODEL_BODY, prepareTeach } from "./teach.mjs";
 import { SWEEPS, SWEEP_STEPS } from "./audit.mjs";
-import { loadPerson, personFrame, contactPoints, contactShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
+import { loadPerson, personFrame, contactPoints, contactShadow, castPoints, castShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
 
 const ROUND_TWO = { head: true, whole: true, skin: "skinEven", rhythm: true, posture: true, hands: HAND, wrap: true, soft: true };
@@ -29,7 +29,10 @@ export const OPTIONS = {
   // shape fitted to ANSUR II's men (owner, 2026-12-01: "Go with B"); its rep is seen from B's own camera (teach.mjs SHAPE_REP)
   // stage 10 at half strength (owner, 2026-12-01: "after moves as smoothly as before. and yes go ahead"): the skin follows
   // the muscles under it at half, the knee and elbow keep their volume, and the free hands take the measured relaxed hand
-  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG },
+  // step 5, the finish (owner, 2026-12-01: "The pale trainers with white socks, and the loose shorts"; hair and face as they were)
+  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves, in pale trainers with white socks and loose shorts", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" } },
+  // Now before step 5: bare feet, the shorts painted on the skin
+  before11: { label: "Before", note: ": Now before step 5, barefoot, the shorts painted on the skin", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG },
   // Now as it was before stage 10 (the bones alone carry the skin; the hands' resting curl a choice)
   before10: { label: "Before", note: ": Now before stage 10, the skin carried by the bones alone", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
   // stage 10: Now with the skin following the muscles under it as he moves (moves.mjs), at two strengths
@@ -50,7 +53,7 @@ export const OPTIONS = {
   fittedLean: { label: "B · Leaner", note: ": the same search with the heavier shape held to 0.2, more of the region muscle shapes kept, and the girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
 };
 // Step 5, the finish (finish.mjs; owner's go-ahead 2026-12-01): Now with each item's options, one item at a time
-const NOW_LOOK = OPTIONS.now;
+const NOW_LOOK = OPTIONS.before11;          // each item tried on Now as it was before step 5
 export const FINISH_OPTIONS = {
   shoesPale: { ...NOW_LOOK, label: "Pale trainers", note: ", white socks", finish: { shoes: "pale", socks: true } },
   shoesDark: { ...NOW_LOOK, label: "Dark trainers", note: ", a pale sole and white socks", finish: { shoes: "dark", socks: true } },
@@ -63,10 +66,25 @@ export const FINISH_OPTIONS = {
   handsOpen: { ...NOW_LOOK, label: "The raised hand open", note: ": every free hand takes the hanging hand's measured curl", hands: { ...HANG, up: "hanging" } },
 };
 Object.assign(OPTIONS, FINISH_OPTIONS);
+// The light round (owner, 2026-12-01: "now, improve it"; judged against the photographed frames in photo/, at the landscape
+// panel's size). A: the body shades itself (the key's shadow deeper, the light from below darker, so the underside of the
+// trunk, between the arm and the chest and behind the knee go dark) and casts a soft shadow on the bench, the dumbbell and
+// the floor (person.mjs castShadow). B: A in MakeHuman's own varying skin, tinted to a tone nearer the photograph's,
+// lighter and less orange (its skin measured 0.56 light, 0.25 saturated at this size, Now's 0.44, 0.34); the variation
+// alone could not be told from A at this size. C: B under a studio's light: a large soft white light high in front, a
+// neutral room, more exposure and less of the warm scatter. Every figure here is a choice of look [m], not a measure.
+const SHADE = { ink: 0, keyFloor: 0.1, keyBias: 0.6, ao: 0.7, propShade: 0.45, ground: [0.1, 0.09, 0.08], sky: [0.5, 0.49, 0.48] };
+const STUDIO = { ...SHADE, key: { dir: [-0.2, 0.9, 0.4], col: [1, 1, 1], power: 1.05 }, fill: { dir: [0.7, 0.1, 0.7], col: [1, 1, 1], power: 0.35 }, sky: [0.52, 0.52, 0.52], soft: 4, exposure: 1.2, sss: 0.5 };
+export const LIGHT_OPTIONS = {
+  lightA: { ...OPTIONS.now, label: "A · Shadows", note: ": the body shading itself, and a soft shadow on the bench and the floor", real: SHADE, cast: { alpha: 0.45 } },
+  lightB: { ...OPTIONS.now, label: "B · Shadows and skin", note: ": A with a varying skin in a lighter, less orange tone", real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" },
+  lightC: { ...OPTIONS.now, label: "C · Studio light", note: ": B under a large soft white light high in front", real: STUDIO, cast: { alpha: 0.5 }, skin: "skin", tone: "#cfa58e" },
+};
+Object.assign(OPTIONS, LIGHT_OPTIONS);
 // the person a look needs loaded (loadPerson's options)
 export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves, swap: o.swap || null }; };
 // a look's own settings for the skin's light (gl.mjs REAL), copied per scene so the page can change one panel's
-const realOf = (o) => (o.real ? { ...MODEL_BODY.look, real: { ...o.real } } : MODEL_BODY.look);
+const realOf = (o) => (o.real ? { ...MODEL_BODY.look, ...(o.tone ? { skin: o.tone } : {}), real: { ...o.real } } : MODEL_BODY.look);
 // the blending the options use: linear. With the shoulder blade turning under the raised arm, linear's wedge down the
 // side of the chest shrinks to a short crease at the armpit; dual quaternions still fold the skin there into a flap
 // for the arm straight overhead (the close-ups on the page)
@@ -252,6 +270,7 @@ function personParts(L, o, ex, F, pose, blend, paint, key) {
     const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0, moves: o.moves || 0, finish: o.finish || null });
     const shadowP = pf.body ? pf.body.P : P, surf = surfacesOf(ex), pts = contactPoints(shadowP, surf);
     out.person = { pieces: pf.pieces, body: pf.body || null, floor: pts[0], soft: !!o.soft };
+    if (o.cast) out.person.cast = castPoints(shadowP, surf.length > 1 ? [{ y: BENCH.top - BENCH.pad, x: BENCH.x, z: BENCH.z }] : []);
     if (pts[1] && pts[1].length) {                     // the bench: the lowest point in each 4 cm cell, then the 48 lowest
       const cells = new Map();
       for (const q of pts[1]) { const k = Math.round(q[0] / 4) + "," + Math.round(q[2] / 4), c = cells.get(k); if (!c || q[3] < c[3]) cells.set(k, q); }
@@ -261,6 +280,9 @@ function personParts(L, o, ex, F, pose, blend, paint, key) {
   }
   return out;
 }
+
+// what goes on the floor under the picture: the contact shadow, and the light round's cast shadow where the option has one
+const underlayOf = (o) => (ctx, fr, u, s) => { if (!fr.person) return; if (o.cast) castShadow(ctx, s, fr.person.cast, o.cast.alpha); contactShadow(ctx, s, fr.person.floor); };
 
 // ---------------------------------------------------------------- the pose sheet
 // one pose in one option: a figure scene (stage 3's "form" look with stage 6's skin), its body and pieces our own.
@@ -286,8 +308,8 @@ export function prepareSheet(L, option, id, { W, H, k = 2, blend, close = false 
     const f0 = base(u), pose = ex.pose(u), parts = personParts(L, o, ex, f0.F, pose, blend, null, key);
     memo.set(u, f = { ...f0, body: parts.reduced, person: parts.person || null }); return f;
   };
-  return { ...sc, frame, body: "solid", skin: MODEL_BODY.look.skin, bodyLook: realOf(o), pathAlpha: 0, bgColor: G.bg, colors: G.colors, lookName: G.look, gl: G.gl,
-    underlay: o.head ? (ctx, fr, u, s) => fr.person && contactShadow(ctx, s, fr.person.floor) : null };
+  return { ...sc, frame, body: "solid", skin: o.tone || MODEL_BODY.look.skin, bodyLook: realOf(o), pathAlpha: 0, bgColor: G.bg, colors: G.colors, lookName: G.look, gl: G.gl,
+    underlay: o.head ? underlayOf(o) : null };
 }
 export function drawSheet(R, out, sc) { drawFigure(R, out, sc, 0, "lift"); }
 
@@ -304,8 +326,9 @@ export function prepareTeachPerson(L, option, ex0, opts) {
     memo.set(k, f = { ...f0, body: parts.reduced, person: parts.person || null }); return f;
   };
   sc.personCut = (f0, paint, u) => personParts(L, o, ex, f0.F, ex.pose(u), blend, paint, key).person;
-  sc.underlay = (ctx, fr, u, s) => fr.person && contactShadow(ctx, s, fr.person.floor);
+  sc.underlay = underlayOf(o);
   if (o.real) sc.bodyLook = { ...sc.bodyLook, real: { ...o.real } };
+  if (o.tone) { sc.bodyLook = { ...sc.bodyLook, skin: o.tone }; sc.skinColour = o.tone; }
   return sc;
 }
 
