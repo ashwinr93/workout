@@ -46,12 +46,12 @@ export const SKIN_TONE = "#c49a7c", SHORTS_COLOUR = "#3e4a5e";
 export const MODEL_BODY = { shape: "builtChest50", look: { skin: SKIN_TONE, shorts: SHORTS_COLOUR }, rep: { ...REP_CAMS.raised, yaw: REP_CAMS.raised.yaw - 7 },
   setup: { ...SETUP_CAM, yaw: SETUP_CAM.yaw - 5 } };
 // Stage 9: the shapes fitted to ANSUR II (skin.mjs, "fitted" and "fittedLean") have a fuller working arm and more over
-// the back, and from the model's view the arm covers the window at the top of the pull (61% of round five's muscle shown
-// on "fitted", 73% on "fittedLean"). Their rep is seen turned back toward square on, the least turn that shows at least
-// 80% (check.mjs, stage 9): "fitted" 80-94% (no margin at the top), "fittedLean" 89-98%. What it costs: the supporting arm shows
-// less (17-38% on "fitted", 32-45% on "fittedLean", against half on the model's body). A real choice, put to the owner
-// (design/muscle-visuals.md, Stage 9).
-export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: -2 }, fittedLean: { ...REP_CAMS.raised, yaw: -8 } };
+// the back, and from the model's view the arm covers the window at the top of the pull (60% of round five's muscle shown
+// on "fitted", 67% on "fittedLean"). Their rep is seen turned back toward square on, the least turn that shows at least
+// 80% with a margin (check.mjs, stage 9): "fitted" not turned at all, 83-96%; "fittedLean" turned 6°, 84-95%. What it
+// costs: the supporting arm shows less (16-38% on "fitted", 29-44% on "fittedLean", against half on the model's body). A
+// real choice, put to the owner (design/muscle-visuals.md, Stage 9).
+export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: { ...REP_CAMS.raised, yaw: -6 } };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };

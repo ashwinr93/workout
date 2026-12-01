@@ -727,20 +727,21 @@ for (const [k, v] of Object.entries({ ...BONES_SRC, ...MOVES })) console.log(`  
 // SWEEPS): the volume near the joint, a ring either side and the chest's depth stay within audit.mjs's SWEEP_LIMITS,
 // except the known faults below (the share of the standing value then), each of which fails if it gets 0.03 worse.
 // Known at stage 9 (design/muscle-visuals.md, Stage 9): the skeleton's heights (taller than the survey's sample, the
-// shoulders high, the upper arm short), and what the targets on disk cannot reach (wrist, hand, waist, thigh); the elbow
+// shoulders high, the upper arm short), the hand's round (no target moves it) and small misses of a tenth to a third of a
+// deviation where the search traded one measure against another; the elbow
 // and knee lose volume at full bend (a linear-blend skin; the movement round's corrective shapes are the fix).
 {
   const { auditShape, SWEEP_LIMITS } = await import("./audit.mjs");
   const KNOWN = {
     fitted: {
-      out: { stature: [177.7, 1.45], acromialheight: [148.4, 1.85], waistheightomphalion: [107.6, 0.26], kneeheightmidpatella: [53.1, 1.98], headlength: [20.8, 0.49], neckcircumference: [43.3, 0.51], shouldercircumference: [126.0, 0.52], chestbreadth: [32.5, 0.20], waistdepth: [20.3, -0.01], waistcircumference: [82.1, -0.07], hipbreadth: [35.7, 0.13], bicepscircumferenceflexed: [40.7, 0.52], acromionradialelength: [31.4, -0.67], wristcircumference: [16.1, -0.80], handcircumference: [19.6, -0.80], thighcircumference: [60.8, -0.24], footlength: [25.8, -0.19] },
-      sweeps: { "elbow 140 collapses": 0.74, "knee 81 collapses": 0.78, "knee 108 collapses": 0.62, "knee 135 collapses": 0.47 },
-      arm: { bottom: 0.17, "mid-lift": 0.30, top: 0.37 },
+      out: { stature: [177.7, 1.45], acromialheight: [148.4, 1.85], waistheightomphalion: [107.6, 0.26], kneeheightmidpatella: [53.1, 1.98], headlength: [20.8, 0.49], shouldercircumference: [125.5, 0.44], chestbreadth: [32.4, 0.13], hipbreadth: [35.7, 0.14], bicepscircumferenceflexed: [39.2, 0.05], acromionradialelength: [31.4, -0.66], handcircumference: [19.6, -0.80], footlength: [25.8, -0.19] },
+      sweeps: { "elbow 140 collapses": 0.75, "hipF 96 bunches": 1.15, "knee 54 collapses": 0.84, "knee 81 collapses": 0.77, "knee 108 collapses": 0.62, "knee 135 collapses": 0.47 },
+      arm: { bottom: 0.16, "mid-lift": 0.31, top: 0.38 },
     },
     fittedLean: {
-      out: { stature: [177.7, 1.45], acromialheight: [148.4, 1.85], waistheightomphalion: [107.6, 0.26], kneeheightmidpatella: [53.1, 1.98], headlength: [20.8, 0.49], shouldercircumference: [123.8, 0.15], waistdepth: [19.9, -0.13], waistcircumference: [80.9, -0.18], hipbreadth: [36.0, 0.25], acromionradialelength: [31.4, -0.66], wristcircumference: [14.9, -2.21], handcircumference: [19.6, -0.80], thighcircumference: [59.5, -0.49], lowerthighcircumference: [40.6, -0.05], anklecircumference: [21.3, -0.17], footlength: [25.8, -0.19] },
-      sweeps: { "elbow 140 collapses": 0.74, "knee 81 collapses": 0.76, "knee 108 collapses": 0.64, "knee 135 collapses": 0.47, "knee 135 ring a thins": 0.85 },
-      arm: { bottom: 0.34, "mid-lift": 0.42, top: 0.45 },
+      out: { stature: [177.7, 1.45], acromialheight: [148.4, 1.85], waistheightomphalion: [107.6, 0.26], kneeheightmidpatella: [53.1, 1.98], headlength: [20.8, 0.48], neckcircumference: [38.9, -0.31], shouldercircumference: [123.1, 0.02], chestcircumference: [96.8, -0.05], hipbreadth: [36.1, 0.33], acromionradialelength: [31.4, -0.66], handcircumference: [19.6, -0.80], thighcircumference: [61.8, -0.06], lowerthighcircumference: [40.0, -0.23], footlength: [25.8, -0.19] },
+      sweeps: { "elbow 140 collapses": 0.76, "hipF 96 bunches": 1.16, "knee 81 collapses": 0.76, "knee 108 collapses": 0.63, "knee 135 collapses": 0.47 },
+      arm: { bottom: 0.29, "mid-lift": 0.40, top: 0.44 },
     },
   };
   for (const [shape, K] of Object.entries(KNOWN)) {
