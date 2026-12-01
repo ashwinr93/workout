@@ -1700,6 +1700,19 @@ The broader body is another 323 KB gzipped, and only if picked. `body.mjs` carri
 
 **Stills:** `stage7-round2-stills/` in the shared notes folder.
 
+**A second look, by the session that checked it on staging (2026-12-01; my own stills from staging at c397ac3: the three standing bodies, the blending close-ups, the row's loop at two moments, six of the ten poses large and one at the phone's size; `check.mjs` passes; stills only).** Against the owner's words, "an actual fit person who works out in the gym":
+
+- **Standing, he now is one.** Arms at his sides, shoulders over the hips, one skin tone, a hairline with no stipple. From behind the back reads as trained. This is the first body in the project I would not call a model.
+- **The broader level (52.4 cm, shoulders to waist 2.0) reads more as a gym-goer than the average (50.9, 1.94)**; the average reads as a fit man of ordinary frame. Both hold up. The owner's pick.
+- **The raised arm is mended enough for a panel, not for a close-up.** Out to the side and both arms pressed overhead are clean. One arm straight overhead keeps a short dark crease at the armpit and a faint ridge down the side of the chest, visible in the close-up, small on the sheet. Only 90° and 170° were drawn: nothing shows the angles between, so sliding or popping on the way up is unknown.
+- **Seen from the side with the arms up, the chest juts.** Its depth is 5.3 cm over ANSUR's mean (round three's measure), and the pose shows it as a barrel chest. Not asked for in the brief; new here.
+- **The goblet grip holds the weight now.** The belly still folds over the shorts at the bottom of the squat (said by the builder; needs a corrective shape).
+- **A step back: the supporting hand on the bench.** The resting curl is applied to it too, so the fingers lift and claw where round one's lay flat. A hand taking weight should be flat.
+- **Lying is still the weakest pose.** The trunk rests, but the body slopes, the heels sit above their own shadows and the low back still shows daylight.
+- Barefoot with painted shorts, as before: with the body this far along, it is now the plainest thing separating him from a person in a gym.
+
+So the standing body can be agreed once the shoulders are picked. Before it is every exercise's model I would still want: the supporting hand flat, the lying pose resting, a strip of the arm going up in steps, and shoes and shorts (both CC BY downloads, the owner's yes by name). The armpit crease and the belly fold are the route's ceiling unless a corrective shape is made from data we do not have.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
