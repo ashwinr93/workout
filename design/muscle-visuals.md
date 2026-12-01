@@ -2053,6 +2053,8 @@ The owner picked B in the build session ("Go with B"), gave his yes there to the
 - **Still wrong, all step 4's:** the arm out to the side and forward looks plugged in, with the shoulders bunching when both arms come forward; a crease from the armpit with one arm overhead; the raised and hanging free hands claw.
 - Not looked at here: the joint strips, Firefox and WebKit pictures, the motion, a real phone.
 
+**Step 4 agreed (owner: "Yes, start it", 2026-12-01):** how he changes shape as he moves: the raised arm (out to the side, forward, overhead), the knee and elbow in a deep bend, the hip, the belly's fold over the shorts, and open hands for free arms. From the muscle surfaces already under the skin first; Meta's MHR only as a fallback, a download the owner approves in the build session. The strip's still of B is added with it.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
