@@ -177,6 +177,8 @@ export function shapeInfluences(name = "today") {
 // each body vertex's part: the segment and side of its largest influence (a finger counts as its hand), e.g. "forearmL"
 export const BODY_PART = Array.from({ length: N }, (_, v) => { const n = B.influences[INF[4 * v]]; return SEG_OF(n) + (/[LR]$/.test(n) ? n.slice(-1) : ""); });
 export const INFLUENCES = FITTED.influences, FIT_REPORT = FITTED.report;
+// a shape's rest positions on the reduced mesh (stage 7 carries the reduced mesh's fields over to the whole mesh)
+export const shapeRest = (name) => shapeOf(name).REST;
 
 // ---------------------------------------------------------------- posing
 // The world positions of the body's vertices in frame F (engine.mjs solve) for pose `pose`: Float32Array, 3 per vertex
@@ -185,20 +187,70 @@ const m4a = (M, A) => {                    // column-major mat4 times an affine 
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) L[3 * r + c] = M[r] * A.L[c] + M[4 + r] * A.L[3 + c] + M[8 + r] * A.L[6 + c];
   return { L, t: [0, 1, 2].map((r) => M[r] * A.t[0] + M[4 + r] * A.t[1] + M[8 + r] * A.t[2] + M[12 + r]) };
 };
-export function poseBody(F, pose, out = new Float32Array(N * 3), influences = INFLUENCES) {
-  const REST = influences.shape.REST;
-  const mats = influences.map((inf) => {
-    const M = modelOfF(F, inf.seg, inf.side);
-    if (inf.twist === null) return m4a(M, inf.A);
+// Stage 7: `opts.mesh` poses another mesh in the same rest pose with the same influences ({ N, REST, INF, WT }: the
+// whole-resolution body or the head's pieces, person.mjs); `opts.blend` "dq" blends the segments' movements as dual
+// quaternions (Kavan et al. 2008, "Geometric skinning with approximate dual quaternion blending") instead of linearly.
+// The fit maps (A_i) are not rigid (they scale and stretch), so they are still blended linearly, into the neutral pose;
+// only each segment's rigid movement from there (M_i, with the forearm's twist) is blended as a dual quaternion, so a
+// joint turned far (the shoulder overhead, the hip in a squat) no longer pulls its skin in toward the bone.
+export const BLEND = { mode: "linear" };
+const quatOf = (R) => {                    // row-major 3x3 rotation -> unit quaternion [w, x, y, z]
+  const [a, b, c, d, e, f, g, h, i] = R, tr = a + e + i; let q;
+  if (tr > 0) { const s = Math.sqrt(tr + 1) * 2; q = [s / 4, (h - f) / s, (c - g) / s, (d - b) / s]; }
+  else if (a > e && a > i) { const s = Math.sqrt(1 + a - e - i) * 2; q = [(h - f) / s, s / 4, (b + d) / s, (c + g) / s]; }
+  else if (e > i) { const s = Math.sqrt(1 + e - a - i) * 2; q = [(c - g) / s, (b + d) / s, s / 4, (f + h) / s]; }
+  else { const s = Math.sqrt(1 + i - a - e) * 2; q = [(d - b) / s, (c + g) / s, (f + h) / s, s / 4]; }
+  const l = Math.hypot(...q); return q.map((x) => x / l);
+};
+const MIRROR = { L: [1, 0, 0, 0, 1, 0, 0, 0, -1], t: [0, 0, 0] };
+export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
+  const mesh = opts.mesh || null, n = mesh ? mesh.N : N, REST = mesh ? mesh.REST : influences.shape.REST, I4 = mesh ? mesh.INF : INF, W4 = mesh ? mesh.WT : WT;
+  if (!out) out = new Float32Array(n * 3);
+  const twistOf = (inf) => {
+    if (inf.twist === null) return null;
     // engine.mjs turns the forearm by its pronation about its own long axis: take back all of it at the elbow, half mid-way
     const pron = ((pose[inf.side] || {}).pron || 0) * (1 - inf.twist), j = JOINT.forearm;       // sign checked against the elbow's hinge
-    return m4a(M, compose(turnAbout(j, sub(JOINT.hand, j), pron), inf.A));
-  });
-  for (let v = 0; v < N; v++) {
+    return turnAbout(j, sub(JOINT.hand, j), pron);
+  };
+  if ((opts.blend || BLEND.mode) === "dq") {
+    // each influence: its fit A' (into neutral) and its rigid movement M' (a rotation and a shift), with a mirror (the
+    // left side's frames) moved from M into A, since a dual quaternion holds no mirror
+    const parts = influences.map((inf) => {
+      const M = modelOfF(F, inf.seg, inf.side), tw = twistOf(inf);
+      let R = m4a(M, tw || { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] }), A = inf.A;
+      const L = R.L, det = L[0] * (L[4] * L[8] - L[5] * L[7]) - L[1] * (L[3] * L[8] - L[5] * L[6]) + L[2] * (L[3] * L[7] - L[4] * L[6]);
+      if (det < 0) { R = { L: L.map((v, i) => (i % 3 === 2 ? -v : v)), t: R.t }; A = compose(MIRROR, A); }
+      const q = quatOf(R.L), [tx, ty, tz] = R.t;                     // dual part: half the shift (as a pure quaternion) times q
+      const d = [-0.5 * (tx * q[1] + ty * q[2] + tz * q[3]), 0.5 * (tx * q[0] + ty * q[3] - tz * q[2]), 0.5 * (-tx * q[3] + ty * q[0] + tz * q[1]), 0.5 * (tx * q[2] - ty * q[1] + tz * q[0])];
+      return { A, q, d };
+    });
+    for (let v = 0; v < n; v++) {
+      const x = REST[3 * v], y = REST[3 * v + 1], z = REST[3 * v + 2];
+      let nx = 0, ny = 0, nz = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, e0 = 0, e1 = 0, e2 = 0, e3 = 0, q0 = null;
+      for (let k = 0; k < 4; k++) {
+        const w = W4[4 * v + k]; if (!w) continue;
+        const p = parts[I4[4 * v + k]], f = w / 255, L = p.A.L, q = p.q, d = p.d;
+        nx += f * (L[0] * x + L[1] * y + L[2] * z + p.A.t[0]); ny += f * (L[3] * x + L[4] * y + L[5] * z + p.A.t[1]); nz += f * (L[6] * x + L[7] * y + L[8] * z + p.A.t[2]);
+        if (!q0) q0 = q;
+        const s = q[0] * q0[0] + q[1] * q0[1] + q[2] * q0[2] + q[3] * q0[3] < 0 ? -f : f;   // the shorter way round
+        b0 += s * q[0]; b1 += s * q[1]; b2 += s * q[2]; b3 += s * q[3]; e0 += s * d[0]; e1 += s * d[1]; e2 += s * d[2]; e3 += s * d[3];
+      }
+      const l = Math.hypot(b0, b1, b2, b3) || 1; b0 /= l; b1 /= l; b2 /= l; b3 /= l; e0 /= l; e1 /= l; e2 /= l; e3 /= l;
+      // turn n by b, then shift by 2 (b0 e_v - e0 b_v + b_v x e_v)
+      const cx = b2 * nz - b3 * ny + b0 * nx, cy = b3 * nx - b1 * nz + b0 * ny, cz = b1 * ny - b2 * nx + b0 * nz;
+      const rx = nx + 2 * (b2 * cz - b3 * cy), ry = ny + 2 * (b3 * cx - b1 * cz), rz = nz + 2 * (b1 * cy - b2 * cx);
+      out[3 * v] = rx + 2 * (b0 * e1 - e0 * b1 + b2 * e3 - b3 * e2);
+      out[3 * v + 1] = ry + 2 * (b0 * e2 - e0 * b2 + b3 * e1 - b1 * e3);
+      out[3 * v + 2] = rz + 2 * (b0 * e3 - e0 * b3 + b1 * e2 - b2 * e1);
+    }
+    return out;
+  }
+  const mats = influences.map((inf) => { const M = modelOfF(F, inf.seg, inf.side), tw = twistOf(inf); return m4a(M, tw ? compose(tw, inf.A) : inf.A); });
+  for (let v = 0; v < n; v++) {
     const x = REST[3 * v], y = REST[3 * v + 1], z = REST[3 * v + 2]; let px = 0, py = 0, pz = 0;
     for (let k = 0; k < 4; k++) {
-      const w = WT[4 * v + k]; if (!w) continue;
-      const A = mats[INF[4 * v + k]], f = w / 255, L = A.L;
+      const w = W4[4 * v + k]; if (!w) continue;
+      const A = mats[I4[4 * v + k]], f = w / 255, L = A.L;
       px += f * (L[0] * x + L[1] * y + L[2] * z + A.t[0]); py += f * (L[3] * x + L[4] * y + L[5] * z + A.t[1]); pz += f * (L[6] * x + L[7] * y + L[8] * z + A.t[2]);
     }
     out[3 * v] = px; out[3 * v + 1] = py; out[3 * v + 2] = pz;
@@ -206,8 +258,8 @@ export function poseBody(F, pose, out = new Float32Array(N * 3), influences = IN
   return out;
 }
 // Smooth normals of posed positions (area-weighted, summed at each corner)
-export function bodyNormals(P, out = new Float32Array(N * 3)) {
-  out.fill(0); const I = BODY_INDEX;
+export function bodyNormals(P, out = new Float32Array(P.length), I = BODY_INDEX) {
+  out.fill(0);
   for (let t = 0; t < I.length; t += 3) {
     const i = I[t] * 3, j = I[t + 1] * 3, k = I[t + 2] * 3;
     const ux = P[j] - P[i], uy = P[j + 1] - P[i + 1], uz = P[j + 2] - P[i + 2], wx = P[k] - P[i], wy = P[k + 1] - P[i + 1], wz = P[k + 2] - P[i + 2];

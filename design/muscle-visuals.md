@@ -30,6 +30,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 6** (the body: three options beside today's, standing and in the row's loop) | No shape drawn by hand: MakeHuman's young man at half and at full muscle, and the same mesh laid onto the scanned BodyParts3D man's own skin from the trunk down. A shaded tan skin outlined at its silhouette only (no creases across the shoulders and back), a face, gym shorts as a region of the skin; the opening, the hand on the handle, the contacts and every check still hold on each (the rep's view turned 15° for their deeper chests) | None yet looks like someone who trains: slim, thin arms, narrow shoulders (MakeHuman's lean muscle target); no hair; the chest bulge under the working arm remains; motion unjudged (stills only) |
 | **Stage 6, second round** (a gym build: A trains regularly, B clearly built, round one's man beside them) | Still no shape drawn by hand: MakeHuman's own per-region muscle shapes (shoulders, arms, chest, back, legs) on the young man. B has a V back, deltoids and calves you would take for someone who trains, and is at or above ANSUR II's mean on chest and upper arm, below it on waist. The shards at the opening's edge are gone (the inside of the skin is one shadowed tone). Every check holds on both (B's rep turned 17°); no page errors in three browsers | Shoulders still under the mean on both (B −1.3 cm, A −3.4), thighs 4–6 cm under; B's chest reads heavy from the front three-quarter; in the squat's bottom the far shoulder bunches in front of the chest; no hair; motion unjudged (stills only) |
 | **Stage 6, third round** (B with the chest eased, as the model's body in stage 5's loop) | B's chest at three-quarters and at half beside B as it was, standing; the half is the model's body and draws stage 5's loop (rep turned 17°, set-up 30° so the knee on the bench shows). The opening shows only muscle: the skin opens only where a working muscle is behind it on screen, so it reads skin, rim, muscle (muscle 37–48% of the opening before, 99.9% after); 83–87% of round five's muscle in view. Every check holds; no page errors in three browsers | Shoulders 1.3 cm under the mean; the squat's far-shoulder lump; no woman yet; the upper back's opening is a thin strip at the top of the pull; motion unjudged (stills only) |
+| **Stage 7** (the body as a person: a pose sheet, blending, two options beside today's B) | No hair or face drawn by hand: MakeHuman's hair, brows, eyes and lashes fitted to B by its own reference points make him a young man, not a mannequin; a contact shadow puts him on the floor; option 2 adds the whole 13,380-vertex mesh and a photographic skin (navel, nipples, lips). Seven poses at two sizes; no page errors in three browsers | Option 1 about 390 KB over the wire, option 2 about 870 KB; at the raised shoulder neither linear nor dual-quaternion blending is good enough; shoulders still 1.3 cm under the mean (target not fetched); the photographic skin's legs look flushed; motion unjudged (stills only) |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -1486,6 +1487,109 @@ Run time 87 s, peak 1.2 GB.
 - `gl.mjs`: the stencil-masked opening (`CUT_MASK`); targets now carry a stencil; a probe to read back what was drawn.
 - `index.html`: stage 5's and stage 6's text; stage 6 standing only.
 - `check.mjs`: stage 6 on the model body against round five's; stage 5's edge check split between round five's body and the opening as drawn.
+
+### Stage 7: the body as a person (2026-12-01)
+
+**Asked (the owner, 2026-12-01):** "ask yourself if this is the best you can do wrt the body and if there is anything more you would want to do to make the body seem more realistic. this will be the work which becomes the model for all other exercises so it is important we get this right and only then proceed". Then, to starting a body realism round: "Yes, start it".
+
+**Built** (`index.html`, the section "Stage 7: the body as a person"), all on B with the chest at half (`builtChest50`, round three's model body; the owner has not picked a level yet):
+- **A pose sheet:** seven still poses, each in today's look and the two options, at 420×420 and at the phone's panel size, 402×226. The poses are:
+  - standing, from the front and from behind
+  - the right arm straight overhead
+  - the bottom of the goblet squat
+  - a hip hinge (trunk 60° forward)
+  - lying on the back with the arms pressed straight up
+  - the top of the row
+- **Blending close-ups:** linear against dual quaternions at the raised shoulder and the squat's hip, on today's look and on option 2.
+- **The row's loop:** stage 5's loop three times, side by side: today, option 1 and option 2.
+
+**Downloads (the owner's yes, in this session):** "Asset zip, 267 MB": MakeHuman's system assets, CC0. The zip's own index was read, then only the entries needed were fetched by byte range, 24.4 MB over the wire. They were read with `python3 -I` from `sources/makehuman/` (git-ignored):
+- the base mesh, its weights and the modifier targets B uses
+- hair short01–04
+- eyebrow001, eyelashes01
+- eyes low-poly with the brown iris
+- the young light-skinned male skin
+- the proxy male_muscle_13290
+
+The owner did not approve the three small GitHub files I asked about (the high-poly eyes, `measure-shoulder-dist-incr`, and the finger-spread targets).
+
+**The options** (`person.mjs`, built by `tools/person.py`; no shape, hair or face drawn by hand):
+- **Option 1, head and ground:**
+  - **Head:** MakeHuman's short02 hair (a brown crop; short01 is black and larger, 03 and 04 are long fringes), eyebrow001, the low-poly eyes with a brown iris, and eyelashes01. Each is fitted to B's shape through its own `.mhclo` reference points (three base vertices, weights and an offset scaled per axis) and moved by weights carried from those vertices.
+  - **Edges:** hair and brows have soft edges, made by a 4×4 dithered cut-out. The renderer's alpha channel holds ids, so it cannot blend.
+  - **Contact shadow:** soft, drawn under the picture on the floor, and darkening the bench's top under the knee and hand in the row.
+  - **Hands:** relaxed where they hold nothing.
+  - **Otherwise:** today's mesh and flat skin.
+- **Option 2:** option 1 on MakeHuman's whole body mesh, 13,380 vertices instead of 3,500, with the young light-skinned man's skin texture on the mesh's own UVs. The texture is tinted so its mean matches today's skin tone. The cutaway window's field is carried from the reduced mesh to the whole mesh through the nearest reduced triangle.
+- **Today's B** is beside them as the baseline.
+
+**What each gained** (my reading of the stills; the owner has not seen them):
+- **Option 1:**
+  - At the panel size, the head is the biggest change: he is a young man with hair and a face, not a mannequin.
+  - The shadow puts the feet and the lying body on the floor; on the bench it is faint.
+  - Lightly relaxed hands still read as open at the panel size.
+- **Option 2:**
+  - Close in, the face reads as a person (lips, brows, skin tone), and the chest has nipples and the navel shows.
+  - At 402×226 it differs little from option 1.
+  - The texture's knees and shins are redder than its trunk, so the legs look flushed.
+  - The photographic skin sits beside flat-coloured muscles and an ink outline without clashing in the row (the window still reads skin, rim, muscle), but it is a second visual language. Judge it in the loop.
+
+**Bytes added** (GitHub Pages gzips the modules; images as they are):
+
+| | Raw | Over the wire |
+|---|---|---|
+| Option 1: `person-head.mjs` 96 KB, hair 254 KB, brows 27 KB, lashes 48 KB, eyes 11 KB | 436 KB | about 390 KB |
+| Option 2: option 1 + `person-body.mjs` 581 KB + skin 158 KB | 1,175 KB | about 870 KB |
+| Shared code: `person.mjs`, `sheet.mjs` | 25 KB | 10 KB |
+
+- The hair's PNG is the largest single piece. A palette-quantised PNG would likely halve it; not tried.
+- **Loading** took 0.2 s with a warm cache and 2.3–2.9 s on the first load from the local server.
+
+**Drawing cost** (Chromium on Metal, this Mac):
+- A still of the sheet, from posing until the GPU had finished, took 3–6 ms in every option, with no clear difference between them.
+- In the row's loop at 402×226, 90 moments each, the median was 0.5–2 ms and the slowest one in twenty was 22–26 ms. The slow moments include posing, and are much the same for all three options.
+- Firefox and WebKit took 2–7 ms per still.
+- None of this was measured on a phone.
+
+**Blending: dual quaternions against linear.** `skin.mjs` gains `poseBody(…, {blend: "dq"})`, which needed two adjustments:
+- Each segment's map is made rigid, and the left side's mirror is folded into the rest fit.
+- The neutral pose was checked to come out unchanged (max difference 0).
+
+What the close-ups show:
+- **Raised shoulder: neither is good enough.** Linear pinches the armpit into a sharp crease. Dual quaternions keep the upper arm full, but fold the skin below the armpit into a flap running down the side of the chest, with an outline along it; that reads worse.
+- **Squat hip:** the two barely differ. Dual quaternions round the buttock slightly.
+- **So the options keep linear blending** (`sheet.mjs` `PERSON_BLEND`).
+- **Mending the shoulder** needs corrective shapes for the raised arm, or weights painted for it. MakeHuman's system assets include neither.
+
+**Fingers:** relaxed by posing the rig rather than with a target. Fingers 2–5 bend about the line through their knuckles: 15°, 25° and 10° at the three joints, a little more toward the little finger (`RELAX` in `person.mjs`). These are my own numbers [m], chosen to look at rest; nothing published was used.
+
+**Not done:**
+- **Shoulders to ANSUR's 50.9 cm:** not possible this round. MakeHuman's shoulder-width target is on GitHub only, and that fetch was not approved.
+- **male_muscle_13290:** looked at, not used. It is a re-topology with muscle-shaped edge loops, but it has no weights of its own; they would have to be interpolated from the base mesh, as the clothes are. The base mesh's own 13,380-vertex body was used instead.
+- **Sports shoes and men's shorts:** MakeHuman's "Shoes 02" (100 MB) and "Pants 03" (46 MB) are CC BY. They are proposed only, for later: real shoes would stop him looking barefoot in a gym, and real shorts would replace the shorts painted on the skin. Neither was asked for.
+- **The lying pose:** the lower back arches off the floor. The rig has no contact with the floor, so the trunk bows.
+
+**Checks:**
+- `node design/anatomy/check.mjs` passes; it uses linear blending, unchanged.
+- No page errors in Chromium, Firefox or WebKit (all through `quiet.mjs`).
+- Pictures checked in Chromium (sheet, phone sheet, close-ups, loop) and the loop in Firefox and WebKit.
+
+**Not checked:**
+- the motion in real time
+- a real phone
+
+**Stills:** in the shared notes folder under `stage7-stills/`.
+
+**Files:**
+- `tools/person.py`: writes `person-head.mjs` and `person-body.mjs` from the sources.
+- `person/`: the textures, resized with `sips`.
+- `person.mjs`: loading, posing, the shadow and the relaxed hands.
+- `sheet.mjs`: the poses, the options and the loop.
+- `skin.mjs`: dual quaternions, and a mesh argument for `poseBody`.
+- `gl.mjs`: textures, the pieces, the dithered edge and the bench's shadow.
+- `figure.mjs`: the `underlay` hook.
+- `teach.mjs`: the `personCut` hook.
+- `index.html`: the section.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**

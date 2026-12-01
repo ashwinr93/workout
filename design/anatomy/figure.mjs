@@ -293,6 +293,7 @@ export function drawFigure(R, out, sc, u, phase) {
   ctx.fillStyle = C.floor; ctx.fillRect(0, y0, sc.W, sc.H - y0);
   ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(sc.W, y1); ctx.strokeStyle = C.floorLine; ctx.lineWidth = 1.2; ctx.stroke();
   const fr = sc.frame(u);
+  if (sc.underlay) { ctx.save(); sc.underlay(ctx, fr, u, sc); ctx.restore(); }      // stage 7: the contact shadow on the floor, under the picture
   if (sc.look === "shell") {
     const parts = skinParts(fr.F, sc.C, sc.ex), groups = {};
     const near = sc.C.to(fr.F.P.femurR)[2] >= sc.C.to(fr.F.P.femurL)[2] ? "R" : "L";

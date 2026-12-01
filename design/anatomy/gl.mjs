@@ -36,24 +36,28 @@ const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
 // ---------------------------------------------------------------- shaders
 const SCENE_VS = `#version 300 es
-in vec3 aPos; in vec3 aNrm; in vec4 aUv;
+in vec3 aPos; in vec3 aNrm; in vec4 aUv; in vec2 aTex;
 uniform mat4 uModel; uniform mat3 uView; uniform vec4 uFit; uniform vec2 uSize;
 uniform float uLead;               // cm the surface is drawn nearer than it is (the cutaway's skin over the muscles)
-out vec3 vLocal; out vec3 vN; out vec4 vUv;
+out vec3 vLocal; out vec3 vN; out vec4 vUv; out vec2 vTex;
 void main() {
   vec3 w = (uModel * vec4(aPos, 1.0)).xyz, q = uView * w;
   vec2 s = vec2(uFit.y + q.x * uFit.x, uFit.z - q.y * uFit.x);
   gl_Position = vec4(s.x / uSize.x * 2.0 - 1.0, 1.0 - s.y / uSize.y * 2.0, -(q.z + uLead) / uFit.w, 1.0);
-  vLocal = aPos; vN = uView * (mat3(uModel) * aNrm); vUv = aUv;
+  vLocal = aPos; vN = uView * (mat3(uModel) * aNrm); vUv = aUv; vTex = aTex;
 }`;
 const SCENE_FS = `#version 300 es
 precision highp float;
-in vec3 vLocal; in vec3 vN; in vec4 vUv;
+in vec3 vLocal; in vec3 vN; in vec4 vUv; in vec2 vTex;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
 uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx, uSkinLook, uShorts, uClosed;
 uniform vec3 uRim, uShortsCol;
 uniform vec4 uPatch[64]; uniform int uPatches;
+// stage 7: a texture on the body or a piece of the head (uTexOn 1: its colour times uTexTint; 2: the same, cut out where
+// its alpha is under a half: hair, eyebrows, eyelashes), and the contact shadow on a prop's top (uShade: points, w = height)
+uniform sampler2D uTex; uniform float uTexOn; uniform vec3 uTexTint;
+uniform vec4 uShadePts[48]; uniform int uShades; uniform float uShadeReach, uShadeAlpha;
 out vec4 o;
 void main() {
   vec3 n = length(vN) < 1e-4 ? vec3(0.0, 0.0, 1.0) : normalize(vN);
@@ -91,6 +95,15 @@ void main() {
   if (uKind == 2 && uCut > 0.5 && uClosed < 0.5 && vUv.x > 0.5) discard;
   if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
     vec3 b = uLit;
+    if (uTexOn > 0.5) {
+      vec4 tx = texture(uTex, vTex);
+      // a soft edge without blending (the target's alpha holds the ids): each pixel kept where the texture's alpha beats
+      // a 4x4 ordered-dither threshold, so at the drawing's 2x size, shown at 1x, the edge reads as partly covered
+      if (uTexOn > 1.5) { ivec2 q = ivec2(gl_FragCoord.xy) % 4; int i = q.x + 4 * q.y;
+        float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+        if (tx.a < (bayer[i] + 0.5) / 16.0) discard; }
+      b = tx.rgb * uTexTint;
+    }
     // stage 6's gym shorts: a region of the skin itself (vUv.z, cm inside the shorts' edges, from figure.mjs), its hem a
     // contour through the triangles as the cutaway's window is
     float shorts = uShorts > 0.5 ? clamp(vUv.z / max(fwidth(vUv.z), 1e-5) + 0.5, 0.0, 1.0) : 0.0;
@@ -124,6 +137,15 @@ void main() {
     // a spindle's round coordinate wraps from 1 to 0
     float keep = uSmooth > 1.5 ? 1.0 - smoothstep(0.3, 0.45, fw) : 1.0;
     c = mix(c, tendon ? uTendonShade * 0.8 : uFibre, (1.0 - clamp(d - 0.35, 0.0, 1.0)) * uFibreAlpha * keep * (tendon ? 0.5 : 1.0));
+  }
+  if (uKind == 1 && uShades > 0) {                          // stage 7: the body's contact shadow on the bench
+    float sh = 0.0;
+    for (int i = 0; i < 48; i++) {
+      if (i >= uShades) break;
+      vec4 p = uShadePts[i]; float r = 4.0 + p.w * 1.2, d = distance(vLocal.xz, p.xz) / r, dy = abs(vLocal.y - p.y);
+      sh = max(sh, (1.0 - smoothstep(0.0, 1.0, d)) * pow(1.0 - p.w / uShadeReach, 2.0) * (1.0 - smoothstep(0.5, 3.0, dy)));
+    }
+    c *= 1.0 - uShadeAlpha * sh;
   }
   o = vec4(c, (inside > 0.5 ? 254.0 : uId) / 255.0);
 }`;
@@ -212,9 +234,31 @@ export function createRenderer() {
   gl.bindBuffer(gl.ARRAY_BUFFER, mvb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mib);
   for (const [name, size, off] of [["aPos", 3, 0], ["aNrm", 3, 12], ["aUv", 4, 24]]) { gl.enableVertexAttribArray(scene.a(name)); gl.vertexAttribPointer(scene.a(name), size, gl.FLOAT, false, 40, off); }
   const bodyVao = gl.createVertexArray(); gl.bindVertexArray(bodyVao);         // stage 3's body surface: same layout as the muscles
-  const bvb = gl.createBuffer(), bib = gl.createBuffer(); let bodyIb = null;
+  const bvb = gl.createBuffer(), bib = gl.createBuffer(), btb = gl.createBuffer(); let bodyIb = null, bodyTex = null;
   gl.bindBuffer(gl.ARRAY_BUFFER, bvb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib);
   for (const [name, size, off] of [["aPos", 3, 0], ["aNrm", 3, 12], ["aUv", 4, 24]]) { gl.enableVertexAttribArray(scene.a(name)); gl.vertexAttribPointer(scene.a(name), size, gl.FLOAT, false, 40, off); }
+  const aTex = scene.a("aTex");
+  gl.bindBuffer(gl.ARRAY_BUFFER, btb); gl.vertexAttribPointer(aTex, 2, gl.FLOAT, false, 8, 0);
+  // stage 7: the head's pieces (person.mjs), each with its own buffers, drawn after the body
+  const pieceVao = gl.createVertexArray(); gl.bindVertexArray(pieceVao);
+  const pvb = gl.createBuffer(), pib = gl.createBuffer(), ptb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib);
+  for (const [name, size, off] of [["aPos", 3, 0], ["aNrm", 3, 12], ["aUv", 4, 24]]) { gl.enableVertexAttribArray(scene.a(name)); gl.vertexAttribPointer(scene.a(name), size, gl.FLOAT, false, 40, off); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.enableVertexAttribArray(aTex); gl.vertexAttribPointer(aTex, 2, gl.FLOAT, false, 8, 0);
+  // stage 7's textures, made once per image (flipped, so MakeHuman's texture coordinates, 0 at the bottom, read right)
+  const textures = new Map();
+  const textureOf = (im) => {
+    let x = textures.get(im); if (x) return x;
+    x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    textures.set(im, x); return x;
+  };
+  const useTexture = (U, im, mode, tint) => {
+    if (!im) { gl.uniform1f(U.uTexOn, 0); return; }
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, textureOf(im)); gl.uniform1i(U.uTex, 3);
+    gl.uniform1f(U.uTexOn, mode); gl.uniform3fv(U.uTexTint, tint || [1, 1, 1]);
+  };
   const quadVao = gl.createVertexArray(); gl.bindVertexArray(quadVao);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(edge.a("aXy")); gl.vertexAttribPointer(edge.a("aXy"), 2, gl.FLOAT, false, 0, 0);
@@ -260,6 +304,7 @@ export function createRenderer() {
       gl.disable(gl.STENCIL_TEST);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
       gl.useProgram(scene.p); const U = scene.u;
+      gl.uniform1i(U.uTex, 3); gl.uniform1f(U.uTexOn, 0);      // stage 7's textures live on unit 3 only (never a target's)
       gl.uniformMatrix3fv(U.uView, false, sc.view3); gl.uniform4f(U.uFit, sc.fit.scale, sc.fit.ox, sc.fit.oy, DEPTH); gl.uniform2f(U.uSize, sc.W, sc.H);
       gl.uniform1f(U.uTwoTone, R.twoTone); gl.uniform1f(U.uSmooth, R.smooth || 0); gl.uniform1f(U.uPatchR, 1.0);
       gl.uniform3fv(U.uOrigin, rgb(L.origin)); gl.uniform3fv(U.uInsertion, rgb(L.insertion));
@@ -292,6 +337,8 @@ export function createRenderer() {
       gl.bindVertexArray(muscleVao); gl.bindBuffer(gl.ARRAY_BUFFER, mvb); gl.bufferData(gl.ARRAY_BUFFER, mm.vb, gl.STREAM_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mm.ib, gl.STREAM_DRAW);
       gl.uniform1i(U.uKind, 1); gl.uniformMatrix4fv(U.uModel, false, ID); gl.uniform1i(U.uPatches, 0);
+      const benchShade = !veil && sc.bodyLook && fr.person && fr.person.benchShade;    // stage 7: the contact shadow on the bench
+      gl.uniform1i(U.uShades, 0);
       let mid = 0;
       for (const m of mm.list) {
         if (!anatomy && m.role !== "prop") continue;
@@ -306,6 +353,8 @@ export function createRenderer() {
           for (let i = 0; i < 3; i++) { fill[i] += (y - fill[i]) * 0.85 * f; fill[i] += (bg[i] - fill[i]) * 0.4 * f; }
         }
         gl.uniform3fv(U.uLit, fill); gl.uniform3fv(U.uShade, fill.map((v) => v * L.shade));
+        if (benchShade && benchShade.pts.length && m.role === "prop" && m.backdrop) { gl.uniform4fv(U.uShadePts, benchShade.pts); gl.uniform1i(U.uShades, benchShade.pts.length / 4); gl.uniform1f(U.uShadeReach, benchShade.reach); gl.uniform1f(U.uShadeAlpha, benchShade.alpha); }
+        else gl.uniform1i(U.uShades, 0);
         gl.uniform1f(U.uStripes, (m.stripes ?? (m.role === "help" && L.help === "stripes")) ? 1 : 0);
         gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
         gl.uniform1f(U.uFibreAlpha, m.fibreAlpha ?? (m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35));
@@ -318,9 +367,16 @@ export function createRenderer() {
       gl.disable(gl.STENCIL_TEST);
       gl.colorMask(true, true, true, true);
       // the body's surface, opaque, with its own id
+      gl.uniform1i(U.uShades, 0);
+      // stage 7 (fr.person, person.mjs): the whole mesh with its skin texture in place of the reduced one, and the head's
+      // pieces after it; only where the body is drawn as skin (not the see-through veil)
+      const person = !veil && sc.bodyLook && fr.person ? fr.person : null, BB = person && person.body ? person.body : fr.body;
       if (body) {
-        gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); gl.bufferData(gl.ARRAY_BUFFER, fr.body.vb, gl.STREAM_DRAW);
-        if (bodyIb !== fr.body.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, fr.body.ib, gl.STATIC_DRAW); bodyIb = fr.body.ib; }
+        gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); gl.bufferData(gl.ARRAY_BUFFER, BB.vb, gl.STREAM_DRAW);
+        if (bodyIb !== BB.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, BB.ib, gl.STATIC_DRAW); bodyIb = BB.ib; }
+        if (BB.tex) { if (bodyTex !== BB.tex) { gl.bindBuffer(gl.ARRAY_BUFFER, btb); gl.bufferData(gl.ARRAY_BUFFER, BB.tex, gl.STATIC_DRAW); bodyTex = BB.tex; } gl.enableVertexAttribArray(aTex); }
+        else { gl.disableVertexAttribArray(aTex); gl.vertexAttrib2f(aTex, 0, 0); }
+        useTexture(U, BB.image || null, 1, BB.tint ? rgb(sc.skin).map((v, i) => v / BB.tint[i]) : null);
         gl.uniform1i(U.uKind, 2); gl.uniform1f(U.uStripes, 0); gl.uniform1f(U.uFibres, 0);
         const c = rgb(veil ? sc.veil.color : sc.skin); gl.uniform3fv(U.uLit, c); gl.uniform3fv(U.uShade, c); gl.uniform1f(U.uId, 253);
         gl.uniform1f(U.uCut, mode === "cut" && !veil ? 1 : 0);
@@ -329,13 +385,26 @@ export function createRenderer() {
         gl.uniform3fv(U.uShortsCol, rgb(skinLook && skinLook.shorts ? skinLook.shorts : "#000000")); gl.uniform3fv(U.uRim, rgb(L.ink)); gl.uniform1f(U.uRimPx, 1.6 * k);
         // the cutaway: the skin wins over a muscle that pokes a little way through it, so muscle shows only in a window
         gl.uniform1f(U.uLead, mode === "cut" && !veil ? CUT_LEAD : 0);
-        if (!masked) gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
+        if (!masked) gl.drawElements(gl.TRIANGLES, BB.ib.length, gl.UNSIGNED_INT, 0);
         else {
           gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
-          gl.stencilFunc(gl.EQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 0); gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
-          gl.stencilFunc(gl.NOTEQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 1); gl.drawElements(gl.TRIANGLES, fr.body.ib.length, gl.UNSIGNED_INT, 0);
+          gl.stencilFunc(gl.EQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 0); gl.drawElements(gl.TRIANGLES, BB.ib.length, gl.UNSIGNED_INT, 0);
+          gl.stencilFunc(gl.NOTEQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 1); gl.drawElements(gl.TRIANGLES, BB.ib.length, gl.UNSIGNED_INT, 0);
           gl.disable(gl.STENCIL_TEST);
         }
+        // the head's pieces: lit as the skin is, in their own textures, the body's id (so no ink between them and the
+        // skin, only round the head's outline), never cut
+        if (person) {
+          gl.bindVertexArray(pieceVao); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uClosed, 1); gl.uniform1f(U.uShorts, 0);
+          for (const pc of person.pieces) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW);
+            gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.bufferData(gl.ARRAY_BUFFER, pc.tex, gl.STREAM_DRAW);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pc.ib, gl.STREAM_DRAW);
+            useTexture(U, pc.image, pc.alpha ? 2 : 1, null);
+            gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+          }
+        }
+        gl.uniform1f(U.uTexOn, 0);
         gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uSkinLook, 0); gl.uniform1f(U.uShorts, 0); gl.uniform1f(U.uClosed, 0);
       }
       return drawn;
