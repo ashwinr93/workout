@@ -50,7 +50,9 @@ export const MODEL_BODY = { shape: "builtChest50", look: { skin: SKIN_TONE, shor
 // on "fitted", 67% on "fittedLean"). Their rep is seen turned back toward square on, the least turn that shows at least
 // 80% with a margin (check.mjs, stage 9): "fitted" not turned at all, 83-96%; "fittedLean" turned 6°, 84-95%. What it
 // costs: the supporting arm shows less (16-38% on "fitted", 29-44% on "fittedLean", against half on the model's body). A
-// real choice, put to the owner (design/muscle-visuals.md, Stage 9).
+// real choice, put to the owner (design/muscle-visuals.md, Stage 9). The owner picked "fittedLean" (2026-12-01: "Go with
+// B"): it is Now's body (sheet.mjs OPTIONS.now), seen from its own rep camera here and MODEL_BODY's set-up camera.
+// MODEL_BODY itself stays the body stages 5 and 6 drew.
 export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: { ...REP_CAMS.raised, yaw: -6 } };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };

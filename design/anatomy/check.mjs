@@ -768,6 +768,10 @@ for (const [k, v] of Object.entries({ ...BONES_SRC, ...MOVES })) console.log(`  
       ok(ws.every((w) => P[w].arm >= K.arm[w] - 0.03), `${shape}, ${size}: the supporting arm shows no less than it did at stage 9 (a known cost of the turn; stage 6 asks half of the model's body)`, `arm ${ws.map((w) => (P[w].arm * 100).toFixed(0) + "%").join("/")} (known ${ws.map((w) => (K.arm[w] * 100).toFixed(0) + "%").join("/")})`);
       let spare = 1e9; for (let t = SHOT.setup; t <= SHOT.setup + SHOT.turn + 2 * (ex.tempo.lower + ex.tempo.bottom + ex.tempo.lift + ex.tempo.top); t += 0.02) { const m = teachAt(sc, t); if (m.shot !== "turn" && m.shot !== "rep") continue; const b = figureBox(m.at, m.u); spare = Math.min(spare, b[0], b[1], W - b[2], H - b[3]); }
       ok(spare >= 0, `${shape}, ${size}: through the turn and the rep, the body, the bench and the weight stay in the panel`, `${spare.toFixed(0)} px to spare at the tightest`);
+      // the set-up (the model's set-up camera, as stage 6 checks it): the supporting arm, its hand and the floor foot show
+      const C0 = teachAt(sc, 1.5).at.C, set = (parts) => shownShare(sc, C0, 0, W, H, parts).share;
+      const arm = set(ARM), hand = set(["hand" + other]), foot = set(["foot" + ex.figure.sides[0]]);
+      ok(arm >= 0.5 && hand >= 0.5 && foot >= 0.5, `${shape}, ${size}: at the set-up the supporting arm, its hand and the floor foot each show`, `arm ${(arm * 100).toFixed(0)}%, hand ${(hand * 100).toFixed(0)}%, foot ${(foot * 100).toFixed(0)}% (limits 50%)`);
     }
   }
 }
