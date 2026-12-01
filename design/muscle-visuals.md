@@ -2251,6 +2251,15 @@ Asked which look to build on, the drawn body or the photographed one, the owner:
 
 Steps 1 and 2 asked of the build session, 2026-12-01.
 
+**Steps 1 and 2 on staging (`cedc1fd`), my own look (2026-12-01).** Now is dressed (pale trainers, white socks, loose shorts) and a new first section, `#light`, shows three options beside Now and the photographed frame at 450 x 281: A shadows (the body shading itself, his shadow on the bench, a soft shadow on the floor), B the same with MakeHuman's varying skin map in a lighter, less orange tone, C B under a large soft white light high in front. C plays as the loop. Checked in WebKit at 402 x 760: the link lands on the section, both panels play from about 6 s, the page's line reads 301 of 301 frames on time, no errors, no sideways scroll; the stills build as the reader scrolls to them. First-time cost of a moment there: Now 26 ms, A 28, B 25, C 24.
+
+What the stills show at panel size:
+- **The gain is real but modest.** The soft floor shadow is the plainest change: the bench and the man stand on the floor where Now's seem to float. The lighter, less orange skin of B and C is nearer the photograph's and the green opening stands out more on it. A alone looks darker and muddier than Now. B and C are hard to tell apart in the row; C is the cleaner of the two.
+- **C's cost:** in standing and the squat his knees and thighs turn pink-red under the white light, a little sunburnt.
+- **The trainers read as white socks** in every pose: white shoe on white sock, no sole line, no shape, where the photograph's are black shoes. The dark pair with a pale sole from the finish round may read as shoes; to be shown at this size.
+- **What now separates him most from the photograph** is no longer his skin: the block dumbbell and slab bench, and the two-tone cream ground with its hard horizon line against the photograph's one pale backdrop.
+- **Pick (mine and the build session's): C,** with the knees' redness eased. Not yet seen by the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
