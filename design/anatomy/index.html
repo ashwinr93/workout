@@ -108,6 +108,7 @@
   h2.older { max-width: 960px; margin: 18px auto 0; padding: 0 14px; }
   /* ---- stage 3: the whole person, first look ---- */
   section.whole { max-width: 1440px; margin: 0 auto; padding: 18px 14px 4px; }
+  #photo { padding-top: 4px; } #photo-grid { margin-top: 4px; }      /* the loop whole on screen at 852×393 */
   .fin-grid { grid-template-columns: repeat(auto-fill, min(100%, 450px)); justify-content: start; }      /* the finish: every panel at the app's 450 px, never stretched */
   section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
   .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
@@ -156,7 +157,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#finish">Step 5, the finish</a> (shoes, shorts as cloth, hair and face, each beside Now at the phone's panel size) is built and on hold while a photographed look is tried; nothing to pick yet. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#photo">The photographed look</a> is a test: the row's rep as photographs made over our posed model, our muscles on top, beside our drawn body. <a href="#finish">Step 5, the finish</a> (shoes, shorts as cloth, hair and face, each beside Now at the phone's panel size) is built and on hold while a photographed look is tried; nothing to pick yet. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -165,6 +166,11 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="photo">
+  <div id="photo-grid" class="cu-grid fin-grid"></div>
+  <h2>Test: a photographed look <span class="when">2026-12-01</span></h2>
+  <p class="why" id="photo-why"></p>
+</section>
 <section class="whole" id="finish">
   <h2>Step 5: the finish <span class="when">2026-12-01</span></h2>
   <p class="why" id="finish-why"></p>
@@ -397,7 +403,7 @@ import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL
 import { BODY_SIZE } from "./skin.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
-import { TEACH, MODEL_BODY, SHAPE_REP, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
+import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { auditShape, MEASURES as WHOLE_MEASURES, KINDS as WHOLE_KINDS, SWEEPS as WHOLE_SWEEPS } from "./audit.mjs";
 import { ANSUR_N } from "./ansur.mjs";
@@ -806,7 +812,7 @@ function paint(force) {
   if (GL) { paintTeach(state.t); paintReal(step, phase, state.t); paintFigures(step, phase); paintCloseups(step, phase); }
 }
 function tick(now) {
-  if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); }
+  if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); paintPhoto(); }
   state.last = now; requestAnimationFrame(tick);
 }
 // Only the panels in view are animated (a closed section's panels are never in view)
@@ -964,6 +970,39 @@ async function buildWholeJoints() {
     }
   }
   wholeJointsDone = true;
+}
+
+// ---------------------------------------------------------------- a test: the photographed look (2026-12-01)
+// seven photographs an image model made over our posed still of the row's rep (the orchestrating session's, from
+// sources/photo-test/loop/frames/), each named by the rep's lift per mille when the model was posed, with our own opening
+// pasted at our position. Played on the page's clock through the rep alone, showing the frame whose lift is nearest the
+// rep's at each moment, beside Now drawing the same moment
+const PHOTO_FRAMES = [0, 139, 278, 472, 639, 806, 944], PHOTO = [450, 281];
+const PHOTO_WHY = "<b>What this is:</b> a test of a different way to make him look real. Our model poses him for the row's rep; an image model makes a photograph over that still, the parts that do not move kept from one base photograph, and our working muscles, from data, are pasted on top at our own position. Seven photographs, played through the rep on Now's timing (up, a short hold, down, a short hold), beside our drawn body at the same moment. "
+  + "<b>Known and accepted for this test:</b> seven frames, so it steps rather than glides; the dumbbell's look varies a little; the image model's mark sits bottom right. The photographs were made on the build before d53f516, so they do not sit pixel-exact on today's Now. Pause in the bar stops both.";
+let photo = null;
+async function buildPhoto() {
+  document.getElementById("photo-why").innerHTML = PHOTO_WHY;
+  const grid = document.getElementById("photo-grid"), [W, H] = PHOTO, k = kOf(), bg = GROUNDS.paper.bg; grid.innerHTML = ""; grid.style.setProperty("--pw", W + "px");
+  const fig = (cap, w, h) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+    f.innerHTML = `<figcaption><b>${cap}</b></figcaption><div class="pane" style="background:${bg}"><canvas width="${w}" height="${h}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f; };
+  const fp = fig("Test: photographed look, our muscles on top", 900, 562), fd = fig("Now: our drawn body", W * k, H * k);
+  const imgs = await Promise.all(PHOTO_FRAMES.map((n) => new Promise((ok, no) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); im.onerror = no; im.src = `photo/f-${String(n).padStart(4, "0")}.jpg`; })));
+  const L = GL ? await loadPerson(personOf("now")) : null, ex = EXERCISES.find((e) => e.id === "sarow");
+  if (!GL) fd.querySelector(".pane").innerHTML = NOGL;
+  photo = { imgs, ex, photo: fp.querySelector("canvas"), drawn: GL ? fd.querySelector("canvas") : null, shown: "", visible: true, frame: -1,
+    sc: GL ? prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) : null };
+  new IntersectionObserver((es) => { photo.visible = es.some((e) => e.isIntersecting); }, { rootMargin: "80px" }).observe(grid);
+  paintPhoto();
+}
+// the rep's moment on the page's clock: Now's loop from the end of the turn, one rep long, round and round
+function paintPhoto() {
+  if (!photo || !photo.visible) return;
+  const { lift, top, lower, bottom } = photo.ex.tempo, T = lift + top + lower + bottom, x = SHOT.setup + SHOT.turn + ((state.t % T) + T) % T;
+  const m = photo.sc ? teachAt(photo.sc, x) : null, u = m ? m.u : 0;
+  const i = PHOTO_FRAMES.reduce((b, n, j) => (Math.abs(n - u * 1000) < Math.abs(PHOTO_FRAMES[b] - u * 1000) ? j : b), 0);
+  if (i !== photo.frame) { photo.photo.getContext("2d").drawImage(photo.imgs[i], 0, 0, 900, 562); photo.frame = i; }
+  if (photo.drawn && m.key !== photo.shown) { drawTeach(GL, photo.drawn, photo.sc, x, { bare: true }); photo.shown = m.key; }
 }
 
 // ---------------------------------------------------------------- step 5: the finish (finish.mjs, MakeHuman's own pieces)
@@ -1189,9 +1228,9 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set(), pending = new Set();
 // a closed stage's own loop is built with it
 const WITH = { moves: ["moves-row"], whole: ["whole-row"] };
@@ -1248,7 +1287,7 @@ play.addEventListener("click", () => { state.playing = !state.playing; showPlay(
 showPlay();
 
 buildEvolution();
-ensure("finish"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
+ensure("photo"); ensure("finish"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
 syncLinks();
 land(location.hash.slice(1));
 requestAnimationFrame(tick);
@@ -1262,7 +1301,7 @@ async function repStill({ body = "solid", bare = true, t = null, option = "now",
   cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc);
   drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k };
 }
-window.PROTOTYPE = { repStill, state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { repStill, photo: () => photo, state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>
