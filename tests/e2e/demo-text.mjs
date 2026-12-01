@@ -72,7 +72,7 @@ for (const d of chosen) {
     ${part("Set up", desc.setup)}${part("Movement", desc.move)}${desc.rep ? `<h4>Rep</h4><ul>${line(desc.rep)}</ul>` : ""}
     ${part("Feel", desc.feel)}${part("Watch for", desc.watch, true)}
     <p style="color:#e9b86b"><b>Safety:</b> ${esc(desc.stop)}</p>
-    <p style="color:#888">${desc.written ? "Written to the new standard" : "Old cues (first is the set-up)"} · stamp ${d.stamp}${was ? (was.stamp === d.stamp ? ` · compared ${was.compared}` : ` · CHANGED since compared ${was.compared}`) : " · not compared yet"}</p>`;
+    <p style="color:#888">Stamp ${d.stamp}${was ? (was.stamp === d.stamp ? ` · compared ${was.compared}` : ` · CHANGED since compared ${was.compared}`) : " · not compared yet"}</p>`;
   const html = `<body style="margin:0;background:#1b1b1b;color:#ddd;font:15px/1.35 sans-serif;padding:10px;display:flex;gap:14px">
     <div style="width:470px;flex:none">${text}</div>
     <div style="display:grid;grid-template-columns:repeat(3,300px);gap:6px;align-content:start">${frames.map((f) =>

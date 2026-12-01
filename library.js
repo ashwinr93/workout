@@ -19,12 +19,11 @@
    The AI prompt lists all of these, so a plan can be balanced and steer around sore joints.
      key    the Focus: the one thing that matters most (shown prominently, said last as "Remember, …")
      setup, move, rep?, feel, watch   the description, each line with its reason (see describe() below)
-     cues   (not yet rewritten exercises) step-by-step form cues, in the order the demo shows them
      stop   when to back off (joint safety)
      videos main demo first, then alternates:
             { id: YouTube id, label?, start?/end? (seconds, trims intros/outros),
               voice?: true if someone talks in it (otherwise the coach speaks even in Video mode),
-              name?/key?/cues?/setup?/move?/rep?/feel?/watch?/stop?/muscles?/level?/easyOn?/loads?/kit?/getIn?/swap?: set when the demo is a different
+              name?/key?/setup?/move?/rep?/feel?/watch?/stop?/muscles?/level?/easyOn?/loads?/kit?/getIn?/swap?: set when the demo is a different
                 variant of the exercise
                 (e.g. figure-4 vs pigeon); the screen and the coach then follow that demo }
    Every demo is ad-free and checked by tests/e2e/ad-scan.mjs.
@@ -377,7 +376,7 @@ const EX = {
   rdl: {
     name: "Romanian Deadlift", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },
-    type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], easier: ["slbridge", "sumodl"], harder: ["deadlift"],
+    type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["slbridge", "sumodl"], harder: ["deadlift"],
     kit: ["dumbbells"],
     key: "Hinge at the hips with soft knees",
     // sources for every reason and mistake: docs/sources.md
@@ -438,7 +437,7 @@ const EX = {
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["rdl"], easier: ["glutebridge"],
     kit: [],
-    key: "Squeeze for 2 seconds at the top",
+    key: "Squeeze your glute at the top",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Lie on your back, knees bent, arms flat on the floor at your sides",
@@ -615,7 +614,7 @@ const EX = {
   tibraise: {
     name: "Tibialis Raises", sets: 2, reps: "20", unit: "reps", rest: 30,
     muscles: { main: ["shins"], help: [] },
-    type: "calves", level: "beginner", easyOn: ["knees"], loads: [],
+    type: "calves", level: "beginner", easyOn: [], loads: [],
     kit: ["wall"],
     key: "Lift your toes high and lower them slowly",
     // sources for every reason and mistake: docs/sources.md
@@ -803,7 +802,7 @@ const EX = {
     muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
     kit: ["adjbench"], kitOptional: ["dumbbells"],
-    key: "Use 2–4 kg at most",
+    key: "Use light dumbbells",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Set an incline bench to about 30 to 45 degrees",
@@ -1076,7 +1075,7 @@ const EX = {
   hamstring: {
     name: "Hamstring Doorway Stretch", sets: 1, time: 60, perSide: true, rest: 10, getIn: 20, swap: 15,
     muscles: { main: ["hams"], help: ["calves"] },
-    type: "stretch", level: "beginner", easyOn: ["lowerback"], loads: [],
+    type: "stretch", level: "beginner", easyOn: [], loads: [],
     kit: ["doorway"],
     key: "Keep your hips and lower back still",
     // sources for every reason and mistake: docs/sources.md
@@ -1330,8 +1329,8 @@ const EX = {
     // sources for every reason and mistake: docs/sources.md
     setup: [
       ["Check the band for nicks or tears", "a damaged band can snap"],
-      ["Anchor it low on a closed door that opens away from you", "so the band can't pull it open"],
-      "Sit facing the door, legs out in front, feet against it",
+      "Sit on the floor, legs out in front",
+      "Fold the band in half and loop it round the arches of your feet",
       "Hold an end in each hand, arms straight",
     ],
     move: [
@@ -1349,26 +1348,13 @@ const EX = {
     ],
     stop: "If your lower back aches, bend your knees a little more.",
     videos: [
-      { id: "aafaCFMvDKk", start: 10, end: 44, kit: ["band", "door"] },
-      { id: "b3035OyY4c8", label: "Band round your feet", start: 14, end: 73, voice: true,
+      { id: "b3035OyY4c8", start: 14, end: 73, voice: true },
+      { id: "aafaCFMvDKk", label: "Band on a door", start: 10, end: 44, kit: ["band", "door"],
         setup: [
           ["Check the band for nicks or tears", "a damaged band can snap"],
-          "Sit on the floor, legs out in front",
-          "Fold the band in half and loop it round the arches of your feet",
+          ["Anchor it low on a closed door that opens away from you", "so the band can't pull it open"],
+          "Sit facing the door, legs out in front, feet against it",
           "Hold an end in each hand, arms straight",
-        ],
-        move: [
-          "Breathe out and pull your hands toward your lower ribs",
-          "Keep your elbows close to your sides",
-          "Squeeze your shoulder blades together at the end",
-          ["Breathe in and let your arms straighten slowly", "so the band can't snap back"],
-        ],
-        feel: [
-          "Feel it in your upper back, the backs of your shoulders and your biceps",
-        ],
-        watch: [
-          ["Rounding your back", "lift your chest and sit up tall"],
-          ["Shrugging your shoulders up", "keep them relaxed and down"],
         ] }
     ]
   },
@@ -1376,7 +1362,7 @@ const EX = {
     name: "Glute Bridge", sets: 3, reps: "12", unit: "reps", rest: 45,
     kit: [],
     muscles: { main: ["glutes"], help: ["hams"] },
-    type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["slbridge"],
+    type: "hinge", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["slbridge"],
     key: "Squeeze your glutes at the top; don't arch your back",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1466,7 +1452,7 @@ const EX = {
     name: "Kneeling Side Plank", sets: 2, time: 30, perSide: true, rest: 30, getIn: 10, swap: 8,
     kit: [],
     muscles: { main: ["obliques"], help: ["abs", "glutes", "delts"] },
-    type: "core", level: "beginner", easyOn: ["lowerback"], loads: [],
+    type: "core", level: "beginner", easyOn: ["lowerback"], loads: ["shoulders"],
     key: "Hips up and forward; don't let them sag",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1685,7 +1671,7 @@ const EX = {
     name: "Barbell Deadlift", sets: 3, reps: "5", unit: "reps", rest: 180,
     kit: ["barbell"],
     muscles: { main: ["glutes", "hams", "lowerback"], help: ["quads", "traps", "forearms", "upperback"] },
-    type: "hinge", level: "intermediate", easyOn: ["knees"], loads: ["lowerback"], easier: ["rdl"],
+    type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["rdl"],
     key: "Back flat; bar stays close to your legs",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1721,7 +1707,7 @@ const EX = {
     name: "Barbell Bench Press", sets: 3, reps: "6–8", unit: "reps", rest: 180,
     kit: ["barbell", "bench", "rack"],
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
-    type: "push", level: "intermediate", easyOn: [], loads: ["shoulders"], easier: ["chestpress"],
+    type: "push", level: "intermediate", easyOn: [], loads: ["shoulders", "elbows"], easier: ["chestpress"],
     key: "Shoulder blades squeezed together, feet planted",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1744,7 +1730,7 @@ const EX = {
       ["Bouncing the bar off your chest", "lower it under control"],
       ["Hips lifting off the bench", "keep them down and press through your feet"],
     ],
-    stop: "Use a spotter or safety arms. If your shoulder hurts at the bottom, lower the weight.",
+    stop: "Use a spotter or safety arms. If your shoulder hurts at the bottom, stop a little above your chest.",
     videos: [
       { id: "xS3MqdFppiY", start: 5 }
     ]
@@ -1908,7 +1894,7 @@ const EX = {
   },
   // ---------- Injury prevention for field sports ----------
   nordic: {
-    name: "Nordic Hamstring Curl", sets: 2, reps: "5", unit: "reps", rest: 90,
+    name: "Nordic Hamstring Curl", sets: 1, reps: "5", unit: "reps", rest: 90,
     kit: ["anchor", "cushion"],
     muscles: { main: ["hams"], help: ["glutes", "calves"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["knees"],
@@ -2049,17 +2035,18 @@ const ACTIVITIES = {
 };
 
 // An exercise as done with demo `vi`. A demo can be a different variant of the exercise
-// (figure-4 instead of pigeon) with its own name, Focus, cues and safety note; otherwise
+// (figure-4 instead of pigeon) with its own name, Focus, description and safety note; otherwise
 // it shows the same movement and the exercise's own text applies.
 function variant(key, vi = 0) {
   const ex = EX[key], v = ex.videos[vi] || {};
-  return { name: v.name || ex.name, key: v.key || ex.key, cues: v.cues || ex.cues, stop: v.stop || ex.stop,
+  return { name: v.name || ex.name, key: v.key || ex.key, stop: v.stop || ex.stop,
     muscles: v.muscles || ex.muscles, level: v.level || ex.level, easyOn: v.easyOn || ex.easyOn, loads: v.loads || ex.loads,
     kit: v.kit || ex.kit, kitOptional: v.kitOptional || ex.kitOptional || [], kitNote: v.kitNote ?? ex.kitNote,
     getIn: v.getIn || ex.getIn, swap: v.swap || ex.swap,
     spoken: v.name ? speakable(v.name) : SPOKEN_NAMES[key] || ex.name };
 }
-const isVariant = (v) => !!(v.name || v.cues || v.key || v.move);
+// A demo that changes what's said about the exercise: its name, Focus or any part of the description
+const isVariant = (v) => ["name", "key", "setup", "move", "rep", "feel", "watch", "stop", "kit"].some((f) => v[f]);
 
 /* An exercise's description, as the player shows it and the coach says it (design/follow-along.md):
      setup  where everything goes             move   what moves, from where to where, how fast
@@ -2069,15 +2056,12 @@ const isVariant = (v) => !!(v.name || v.cues || v.key || v.move);
    A line is [instruction, reason], shown with the reason quieter and spoken as one sentence
    ("Left hand under your shoulder: that keeps your back level."), or plain text where there's no
    reason worth giving. Every reason and mistake comes from a source (docs/sources.md).
-   Exercises not yet written this way still have the older `cues`; this is the one place they are
-   read: the first cue (where you start) is the set-up, the rest the movement. Session C replaces
-   them one exercise at a time. A variant demo has its own parts (or its own cues) on its video. */
+   A variant demo that shows a different movement writes its own description on its video (its `move`
+   and whichever other parts it needs); one that only sets up differently gives just its `setup`. */
 function describe(key, vi = 0) {
-  const ex = EX[key], v = ex.videos[vi] || {}, vr = variant(key, vi);
-  const own = v.move ? v : v.cues ? null : ex.move ? ex : null;     // the parts, written to the new standard
-  if (own) return { setup: own.setup || [], move: own.move, rep: own.rep || null, feel: own.feel || [], watch: own.watch || [],
-    focus: vr.key, stop: vr.stop, written: true };
-  return { setup: vr.cues.slice(0, 1), move: vr.cues.slice(1), rep: null, feel: [], watch: [], focus: vr.key, stop: vr.stop, written: false };
+  const ex = EX[key], v = ex.videos[vi] || {}, vr = variant(key, vi), part = (f) => (v.move ? v[f] : v[f] || ex[f]);
+  return { setup: part("setup") || [], move: part("move"), rep: part("rep") || null, feel: part("feel") || [],
+    watch: part("watch") || [], focus: vr.key, stop: vr.stop };
 }
 // A line's two halves: what to do (or the mistake), and the reason (or the fix)
 const lineParts = (l) => (Array.isArray(l) ? l : [l, ""]);

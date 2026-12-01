@@ -326,11 +326,10 @@
         if (/\b[A-Z]{2,}\b/.test(t.replace(/\b(Y-T-W)\b/g, ""))) fails.push(`${where} ${field}: ALL-CAPS word: "${t}"`);
         if (/[.:]$/.test(t.trim()) && field !== "stop") fails.push(`${where} ${field}: ends with "${t.trim().slice(-1)}" (the screen and the coach add it)`);
       }
-      if (!d.written) return;
       for (const [field, t] of [["focus", d.focus], ...lines.filter(([f]) => !f.startsWith("watch")).map(([f, l]) => [f, lineParts(l)[0]])])
         if (/^(don't|do not|never|avoid|no)\b/i.test(t)) fails.push(`${where} ${field}: says what not to do; say what to do (a mistake goes under watch): "${t}"`);
       for (const [f, l] of lines.filter(([f]) => f.startsWith("watch"))) if (!Array.isArray(l) || !l[1]) fails.push(`${where} ${f}: a mistake needs its fix: [mistake, fix]`);
-      if (!d.setup.length || !d.move.length) fails.push(`${where}: written to the new standard, but no set-up or movement`);
+      if (!d.setup.length || !d.move?.length) fails.push(`${where}: no set-up or movement`);
     });
     return { name: "Wording", steps: 0, lines: 0, fails };
   }
@@ -518,10 +517,9 @@
     const files = [...new Set([...PROGRAMS, ...Object.values(OWN_PHOTOS).map((photo) => ({ photo }))].map(photoUrl)),
       "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "manifest.webmanifest", "vendor/umami.js"];
     for (const f of files) { const r = await fetch(f, { method: "HEAD" }).catch(() => null); check(r?.ok, `missing ${f}`); }
-    // every exercise written to the new standard has its sources recorded
+    // every exercise has its sources recorded
     const sources = await fetch("docs/sources.md").then((r) => (r.ok ? r.text() : "")).catch(() => "");
-    for (const key of Object.keys(EX)) if (EX[key].videos.some((_, vi) => describe(key, vi).written))
-      check(sources.includes(`## \`${key}\``), `${key} is written to the new standard, but docs/sources.md has no section for it`);
+    for (const key of Object.keys(EX)) check(sources.includes(`## \`${key}\``), `docs/sources.md has no section for ${key}`);
     return { name: "Player extras and files", steps: files.length, lines: 0, fails };
   }
 
@@ -652,7 +650,7 @@
     const swapLeft = t().left; $("c-pause").click();
     check(t().left > swapLeft + 14.5, "+15s while changing sides didn't add 15 s");
     $("c-done").click();
-    check(t().phase === "hold" && Workout.part().side === "Right side", "I'm ready while changing sides didn't start the second side");
+    check(t().phase === "hold" && Workout.part().side === "Second side", "I'm ready while changing sides didn't start the second side");
     Workout.exit(); await settle(0.5);
     // All sets done during "Remember," lets the Focus finish, and Up next's first line waits for it
     Object.assign(T, { said: [], overlaps: [], cuts: [] });

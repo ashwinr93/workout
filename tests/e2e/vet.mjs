@@ -1,6 +1,6 @@
 // Look inside candidate demo videos before adding them: title, channel, length, whether someone
 // talks, and a contact sheet of frames across the whole video for trimming
-// intros/outros and writing cues that match what the demo shows.
+// intros/outros and writing text that matches what the demo shows.
 //   node vet.mjs --out <dir> ID1 ID2 ...
 // Writes <dir>/<id>.png (frames with their timestamps) and <dir>/<id>.txt (details).
 import { chromium } from "playwright";

@@ -79,7 +79,7 @@ const SAY = {
   setOf: (s, n) => `Set ${NUM_WORDS[s]} of ${NUM_WORDS[n]}.`,
   remember: () => "Remember,",               // leads into the Focus cue, said last
   lastSet: () => "Last set.",
-  side: (side) => sentence(side),            // "Left side." / "Right side."
+  side: (side) => sentence(side),            // "First side." / "Second side."
   switchSides: () => "Switch sides.",
   go: () => "Go.",
   tenLeft: () => "Ten seconds left.",
@@ -121,7 +121,7 @@ function allPhrases() {
   }
   for (let n = 1; n <= DOSE.sets.max; n++) for (let s = 1; s <= n; s++) out.add(SAY.setOf(s, n));
   for (let n = 2; n <= DOSE.sets.max; n++) out.add(SAY.sets(n));
-  [SAY.side("Left side"), SAY.side("Right side"), SAY.remember(), SAY.lastSet(), SAY.switchSides(), SAY.go(), SAY.tenLeft(),
+  [SAY.side("First side"), SAY.side("Second side"), SAY.remember(), SAY.lastSet(), SAY.switchSides(), SAY.go(), SAY.tenLeft(),
    SAY.nextUp(), SAY.firstUp(), SAY.tenToGo(), SAY.done()].forEach((t) => out.add(t));
   return [...out];
 }
