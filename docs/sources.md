@@ -160,6 +160,8 @@ says "stand tall", as the demo does); and anything on knee load, so the "easy on
 no source read here. Couldn't read: NSCA's RDL page and teaching PDF, Physiopedia's hip hinge
 page (all refused automated access).
 
+**Decided (owner, 2026-12-01):** "easy on the knees" removed: no source supports it either way.
+
 ## `calfraise`: Standing Calf Raises, and the floor demo
 
 Read 2026-11-30 (session C, first batch).
@@ -1107,6 +1109,8 @@ want of a source: why hold at the top; the ball; breathing specific to one leg. 
 Functional Movement Systems' "Leg Lock Bridge" (only one sentence renders); CommonSpirit's
 single-leg bridge page; Tobey & Mike 2018 (not found).
 
+**Decided (owner, 2026-12-01):** Focus "Squeeze your glute at the top": the 2 seconds had no source (sources hold 3–6 s and give no reason to hold).
+
 ## `suitcase`: Suitcase Carries, both demos
 
 Read 2026-11-30 (session C, fourth batch).
@@ -1295,6 +1299,8 @@ source: head position; heels or whole foot (conflicting studies); a reason to ho
 knee load. Couldn't read: Ho, Takeshita and Kim beyond their abstracts; no two-leg ACE entry was
 found.
 
+**Decided (owner, 2026-12-01):** "easy on the knees" removed: no source supports it either way.
+
 ## `deadbug`: Dead Bug
 
 Read 2026-11-30 (session C, fifth batch).
@@ -1424,6 +1430,8 @@ kneeling pressure on the bottom knee. Couldn't read: no Cleveland Clinic side pl
 of Michigan and HealthLinkBC's Healthwise copies (refused; Kaiser's copy read); full texts of Ekstrom
 2007, Choi 2020, Kinney 2020.
 
+**Decided (owner, 2026-12-01):** now `loads: ["shoulders"]` (Choi 2020).
+
 ## `curlup`: McGill Curl-Up
 
 Read 2026-11-30 (session C, fifth batch).
@@ -1552,6 +1560,8 @@ band sits and whether to wear shoes; how much to bend the knees; what rounding o
 reason for elbows close in this row; any study of a seated band row (none found). Couldn't read: Mayo
 Clinic's seated row (refuses automated access); Royal Devon NHS band leaflet (403); no NASM or
 Cleveland Clinic band row page found.
+
+**Decided (owner, 2026-12-01):** the feet-loop demo is now the main one, since the door demo leans back on every pull, against the Focus; the door demo keeps its own set-up (anchor and door) as a variant.
 
 ## `bandpulldown`: Band Pulldown
 
@@ -1930,6 +1940,8 @@ not a contradiction. Unanswered for want of a source: how high to raise the bar 
 how-to; that the deadlift is safe with knee pain. Couldn't read: Starting Strength (403); IWF equipment
 rules (403); Escamilla 2000, Choe 2021 and Kapicioglu 2021 beyond their abstracts.
 
+**Decided (owner, 2026-12-01):** "easy on the knees" removed: no source says it.
+
 ## `benchpress`: Barbell Bench Press
 
 Read 2026-11-30 (session C, sixth batch).
@@ -1974,6 +1986,8 @@ text says nothing. **Demo:** music only; the start stays at 5 s (title card befo
 a source: reracking from a certifying body or physio; a measured safest elbow angle (Noteboom: 45° raised
 one shoulder force); rest between sets. Couldn't read: Green & Comfort 2007 (403, not in PubMed); Rogue's
 rack guide (403); Starting Strength (refused); the US Army fact sheet (certificate error).
+
+**Decided (owner, 2026-12-01):** now loads the elbows too (Western, The Prehab Guys, NASM); the safety line ends "stop a little above your chest", the physios' first suggestion, instead of "lower the weight".
 
 ## `ohp`: Barbell Overhead Press
 
@@ -2130,6 +2144,8 @@ of a source: arms and head (the demos rest the hands on the knees); breathing; s
 demos hinge forward; the mechanical reason further out is harder beyond the range. Couldn't read:
 Fitwill (403); Sword Health (429).
 
+**Decided (owner, 2026-12-01):** "easy on the knees" removed: no source supports it either way.
+
 ## `ytw`: Y-T-W Raises, and the Incline, with A demo
 
 Read 2026-12-01 (session C, seventh batch).
@@ -2169,6 +2185,8 @@ at or above the top of Catalyst's "1-3 sets of 5-10 reps of each position". Unan
 source: a load in kilograms; why 30–45 degrees; the A; where the feet go beyond the balls of the feet.
 Couldn't read: Camargo & Neumann 2019 (reCAPTCHA); the Oxford PROVE page (refused); Carleton's YTW
 page (404); full texts of Borms 2022 and Schory 2016.
+
+**Decided (owner, 2026-12-01):** Focus "Use light dumbbells": sources say light, never a weight in kilos.
 
 ## `nordic`: Nordic Hamstring Curl
 
@@ -2211,6 +2229,8 @@ calves help. The evidence for the exercise: programmes with it cut hamstring inj
 slide; breathing; a lowering time in seconds; rest between sets; what to do about cramp. Couldn't read:
 Aspetar's protocol PDF (too large); full texts of Petersen 2011, van der Horst 2015, van Dyk 2019, Alt
 2023; no NHS or ACE page exists.
+
+**Decided (owner, 2026-12-01):** default one set of five (was 2 × 5): the cited programmes start at 3–5 reps, five is the fewest a plan can give (`DOSE`), and low volume works as well with less soreness. The level stays "intermediate" (the app has two levels).
 
 ## `copenhagen`: Copenhagen Plank (short lever, on a bench)
 
@@ -2366,3 +2386,5 @@ and talks about turning it in or out; the text describes neither. Unanswered for
 the down leg stays straight; how to get in from sitting; head and arms (only ACE gives the arms); a
 doorway too narrow for the hips. Couldn't read: HealthLinkBC and Michigan Medicine (refuse automated
 access); NewYork-Presbyterian (Cloudflare); Kaiser's video page (no transcript; read via Ascension).
+
+**Decided (owner, 2026-12-01):** "easy on the lower back" removed: no source supports it either way.

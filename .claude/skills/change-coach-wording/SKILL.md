@@ -1,6 +1,6 @@
 ---
 name: change-coach-wording
-description: Use when changing anything the coach says or the screen shows as exercise text in Workout Coach — an exercise's cues, Focus (key) or safety line (stop) in library.js, or a coach phrase in speech.js — including new exercises' text. Covers the wording rules and re-recording the voice clips.
+description: Use when changing anything the coach says or the screen shows as exercise text in Workout Coach — an exercise's description (setup, move, rep, feel, watch), Focus (key) or safety line (stop) in library.js, or a coach phrase in speech.js — including new exercises' text. Covers the wording rules and re-recording the voice clips.
 ---
 
 # Changing the coach's wording
@@ -8,12 +8,12 @@ description: Use when changing anything the coach says or the screen shows as ex
 Every line the coach can say is a pre-recorded clip, so a text change isn't finished until its clip exists.
 
 ## 1. Edit the text
-- Exercise text is in `library.js`: `cues` (in the order the demo shows them), `key` (the Focus: the one cue that matters most), `stop` (safety). A demo that shows a different variant has its own `name`/`key`/`cues`/`stop` on its video entry.
+- Exercise text is in `library.js`: the description (`setup`, `move`, `rep?`, `feel`, `watch`; each line `[instruction, reason]` or plain, a watch line `[mistake, fix]`, every reason and mistake sourced in `docs/sources.md`), `key` (the Focus: the one thing that matters most) and `stop` (safety). A demo that shows a different variant has its own `name`/`key`/description/`stop` on its video entry; one that only sets up differently has just its own `setup`. After a change, compare the demo again (`node tests/e2e/demo-text.mjs <key>`, then `--stamp`).
 - Coach phrases are in `speech.js` (`SAY`); spoken name fixes are in `SPOKEN_NAMES`.
 
 ## 2. Keep to the wording rules
 - It must read well on screen *and* sound natural spoken: no bracketed asides, no pose-name labels ("Cow: …", "Y: …"), just the instruction; "First… / Next… / Finally…" for sequences; no ALL-CAPS emphasis; no "DB" prefix in names.
-- Cues match what the demo shows and says; where a demo contradicts the PDF's joint-safety guidance, the PDF wins.
+- The text matches what the demo shows and says; where a demo contradicts the PDF's joint-safety guidance, the PDF wins.
 - Cues never restate the Focus; each adds something new (the coach says the Focus last as "Remember, …").
 - Pacing rules are in `docs/decisions.md` (Coach pacing).
 

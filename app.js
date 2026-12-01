@@ -433,7 +433,7 @@ const Narration = {
       { texts: [SAY.works(st.key, vi)], gap: 0.5 },
       kit && { texts: [kit], gap: 0.5 },
       ...d.setup.map((_, i) => ({ ...this.line(st, "setup", i), gap: 1 })),
-      z.time && z.perSide ? { texts: [SAY.side("Left side")], gap: 0.8 } : null,
+      z.time && z.perSide ? { texts: [SAY.side("First side")], gap: 0.8 } : null,
     ].filter(Boolean);
     // the hold starts on its own when this ends: a warning first, when there's room
     if (z.time) lines.push({ texts: [SAY.tenToGo()], when: () => Workout.timer.phase === "next" && Workout.timer.left <= 10.5, late: 2 });
@@ -586,7 +586,7 @@ const Workout = {
   // ends with time to get back into position
   phases(st) {
     const d = st.dose, v = variant(st.key, this.variantOf(st.key)), out = [];
-    for (let set = 1; set <= d.sets; set++) (d.perSide ? ["Left side", "Right side"] : [null]).forEach((side, i) => {
+    for (let set = 1; set <= d.sets; set++) (d.perSide ? ["First side", "Second side"] : [null]).forEach((side, i) => {
       if (i) out.push({ kind: "swap", set, side, dur: v.swap });
       else if (set > 1) out.push({ kind: "rest", set, side, dur: Math.max(d.rest || 0, v.getIn) });
       out.push({ kind: "hold", set, side, dur: d.time });

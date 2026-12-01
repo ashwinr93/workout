@@ -15,11 +15,13 @@
  },
  "bandrow/aafaCFMvDKk": {
   "stamp": "e3a0e650",
-  "compared": "2026-11-30"
+  "compared": "2026-12-01",
+  "note": "Feet-loop demo now the main one; door demo keeps its set-up (owner, 2026-12-01)"
  },
  "bandrow/b3035OyY4c8": {
   "stamp": "b13530cd",
-  "compared": "2026-11-30"
+  "compared": "2026-12-01",
+  "note": "Feet-loop demo now the main one; door demo keeps its set-up (owner, 2026-12-01)"
  },
  "bbrow/rqTOAM8WoeM": {
   "stamp": "5e1fe0a6",
@@ -32,9 +34,9 @@
   "note": "session C batch 6: frames compared with the new text"
  },
  "benchpress/xS3MqdFppiY": {
-  "stamp": "74f9ced2",
-  "compared": "2026-11-30",
-  "note": "session C batch 6: frames compared with the new text"
+  "stamp": "b836fa6e",
+  "compared": "2026-12-01",
+  "note": "Safety line: stop a little above the chest (owner, 2026-12-01)"
  },
  "birddog/xEDnlOxeJH4": {
   "stamp": "4af19eb1",
@@ -307,12 +309,14 @@
   "compared": "2026-11-30"
  },
  "slbridge/AVAXhy6pl7o": {
-  "stamp": "253b1577",
-  "compared": "2026-11-30"
+  "stamp": "3ba874c5",
+  "compared": "2026-12-01",
+  "note": "Focus without a number (owner, 2026-12-01)"
  },
  "slbridge/vdmlNaXSjd4": {
-  "stamp": "68bb765b",
-  "compared": "2026-11-30"
+  "stamp": "45dfb1e9",
+  "compared": "2026-12-01",
+  "note": "Focus without a number (owner, 2026-12-01)"
  },
  "splitsquat/qW5OGJ62ZjY": {
   "stamp": "2c3dbaa5",
@@ -375,11 +379,13 @@
   "compared": "2026-11-30"
  },
  "ytw/OFQduBFpDrY": {
-  "stamp": "329a6342",
-  "compared": "2026-11-30"
+  "stamp": "b5e1f803",
+  "compared": "2026-12-01",
+  "note": "Focus without a number (owner, 2026-12-01)"
  },
  "ytw/WAnSCSJbQYw": {
-  "stamp": "1b43a657",
-  "compared": "2026-11-30"
+  "stamp": "6fc5c67c",
+  "compared": "2026-12-01",
+  "note": "Focus without a number (owner, 2026-12-01)"
  }
 }
