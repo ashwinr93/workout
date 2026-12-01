@@ -16,7 +16,7 @@ import { LANDMARK, BODY } from "./skeleton.mjs";
 import { EXERCISES, BENCH } from "./exercises.mjs";
 import { GROUNDS } from "./real.mjs";
 import { MODEL_BODY, prepareTeach } from "./teach.mjs";
-import { loadPerson, personFrame, contactPoints, contactShadow, relaxedInfluences, heldCylinder, SHADOW, RELAX, HAND } from "./person.mjs";
+import { loadPerson, personFrame, contactPoints, contactShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
 
 const ROUND_TWO = { head: true, whole: true, skin: "skinEven", rhythm: true, posture: true, hands: HAND, wrap: true, soft: true };
@@ -24,6 +24,7 @@ export const OPTIONS = {
   before: { label: "Before: round one's option 2", note: " (the chest at half, round one's skin tinted to today's tone, the arm raised at the shoulder joint alone, the hands MakeHuman's spread a little curled)",
     head: true, whole: true, shape: "builtChest50", skin: "skin", rhythm: false, posture: false, hands: RELAX, wrap: false, soft: false },
   after: { label: "Round two", note: ": ANSUR's average shoulders, one skin tone, the shoulder blade sharing the raise, arms and hands at rest", ...ROUND_TWO, shape: "builtWide" },
+  now: { label: "Now", note: ": round two with the supporting hand laid flat on the bench and lying at rest on the floor", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide" },
   wider: { label: "Round two, one level broader", note: ": the same with broader shoulders", ...ROUND_TWO, shape: "builtWider", only: ["front", "back"] },
 };
 // the blending the options use: linear. With the shoulder blade turning under the raised arm, linear's wedge down the
@@ -46,15 +47,21 @@ const hinge = (o) => {
   return { pelvis: { x: HINGE.back, y: STAND_Y - HINGE.drop, lean: HINGE.lean }, spine: { neck: -10, head: -15 }, R: arm, L: arm,
     reach: { legR: { ankle: [0, BODY.ankleHeight, 9], pole: [1, 0, 0.1] }, legL: { ankle: [0, BODY.ankleHeight, -9], pole: [1, 0, -0.1] } } };
 };
-// lying on the back, the arms pressed straight up (as at the top of a floor press), legs straight: the pelvis turned
-// 90 degrees back, then lowered until the lowest point of the body is on the floor (placed() below). Round one's lay on
-// the shoulder blades and buttocks with the low back arched and the calves in the air; round two [m] eases the lumbar
-// curve 10 degrees, tips the pelvis 2 further back, opens the hips 8 and points the feet 20, so the upper back, the
-// buttocks and the calves all rest on the floor (chosen from side views, not measured)
-const SUPINE = { lumbar: 10, lean: -92, hip: -8, ankle: -20 };
+// lying on the back, the arms pressed straight up (as at the top of a floor press): the pelvis turned about 90 degrees
+// back, then lowered until the lowest point of the body is on the floor (placed() below). Round one's lay on the shoulder
+// blades and buttocks with the low back arched and the calves in the air; round two's first try (lumbar 10, lean -92,
+// hip -8, ankle -20, chosen from side views) rested on the calves alone and sloped, the upper back 3.5 cm up, the
+// buttocks 4.6, the heels 1.7, the head 16 (SUPINE_TWO, kept for round two's panels). Option `rest`, Now's [m]: fitted to the mesh: the lowest skin (|z| < 14 cm) under the head,
+// upper back, buttocks, calves and heels, and the deepest gap under the low back, the angles searched within easy
+// ranges (neck -16 to 10, feet pointed 15 to 30, knees 0 to 12) for the contacts on the floor, the low back within 1.5
+// and the head near it. Found: back, buttocks and heels 0 to 0.1, calves 0.6, head 2.9 (the neck at its limit); the
+// low back's arch stays 4.0 deep whatever the angles (the mesh's own lumbar curve, in the skin, which the one lumbar
+// joint cannot flatten; flesh settling on the floor is the roadmap's)
+const SUPINE = { lumbar: 13, thorax: -9.5, lean: -90.5, hip: 1.5, knee: 11.5, ankle: -28.5, neck: -16, head: -9.5 };
+const SUPINE_TWO = { lumbar: 10, thorax: 0, lean: -92, hip: -8, knee: 0, ankle: -20, neck: 0, head: 6 };     // round two's, kept for its panels
 const supine = (o) => {
-  const arm = { shoulder: [90, 0, 0], pron: 90 }, leg = o.posture ? { hip: [SUPINE.hip, 0, 0], ankle: SUPINE.ankle } : {};
-  return { pelvis: { x: 0, y: 12, lean: o.posture ? SUPINE.lean : -90 }, spine: { head: 6, ...(o.posture ? { lumbar: SUPINE.lumbar } : {}) }, R: { ...arm, ...leg }, L: { ...arm, ...leg } };
+  const arm = { shoulder: [90, 0, 0], pron: 90 }, q = o.rest ? SUPINE : SUPINE_TWO, leg = o.posture ? { hip: [q.hip, 0, 0], knee: q.knee, ankle: q.ankle } : {};
+  return { pelvis: { x: 0, y: 12, lean: o.posture ? q.lean : -90 }, spine: o.posture ? { lumbar: q.lumbar, thorax: q.thorax, neck: q.neck, head: q.head } : { head: 6 }, R: { ...arm, ...leg }, L: { ...arm, ...leg } };
 };
 // the arms raised: round one raised it at the shoulder joint with the collarbone up 20 degrees (its own fix); round two
 // leaves the girdle to the rhythm
@@ -72,7 +79,19 @@ export const POSES = {
   rowtop: { label: "The top of the row", ex: row, pose: () => row.pose(1), cam: row.figure.cam },
 };
 // an option's own pose: the shoulder rhythm and the frame added to whatever the pose or exercise asks
-const dressed = (o, p) => ({ ...p, rhythm: !!o.rhythm, frame: frameOf(o.shape) });
+// LAY: a flat hand bearing weight (the row's hand on the bench), set on the surface by this mesh's palm rather than by
+// the figure's palm landmark. MakeHuman's palm skin is not parallel to the hand's axis: posed level, the palm stood 1.4
+// to 3.3 cm off the bench and the fingers 3 to 4, propped on a thumb sunk 1.2 cm in. Pitched `tilt` degrees, fingers
+// down, the palm and fingers lie level, about 1 cm up; the straight arm cannot reach lower, so the trunk sinks `sink`
+// degrees about the knee on the bench (the exercise's own sink). The palm's skin then lies within 0.5 cm of the pad,
+// the fingers within 1.2 and the thumb 1 to 2 up (relaxedInfluences lays them; heldPlane). Found by mapping the posed
+// mesh's underside on a 2 cm grid. Option `lay` (Now's; round two's panels keep their hand as it was)
+const LAY = { tilt: 13, sink: 1 };
+const laid = (reach) => Object.fromEntries(Object.entries(reach).map(([k, r]) => [k, r.flat === undefined || r.flat === false ? r : { ...r, tilt: LAY.tilt }]));
+const dressed = (o, p, ex) => {
+  if (o.lay && p.reach) { p = { ...p, reach: laid(p.reach) }; if (ex && ex.sink) p = ex.sink(p, LAY.sink); }
+  return { ...p, rhythm: !!o.rhythm, frame: frameOf(o.shape) };
+};
 
 // The option's influences for a body posed at F: the shape's, the hands that hold nothing relaxed, and (round two) the
 // goblet's open hands wrapped round the weight's top head, found once from the first frame (the arms ride on the chest)
@@ -81,13 +100,27 @@ function influencesOf(ex, o, F, key) {
   let inf = influencesFor(ex, o.shape);
   if (!o.hands) return inf;
   const free = ["R", "L"].filter((s) => !ex.hands || !ex.hands[s]);
-  let wrap = {};
+  let wrap = {}, lay = {};
   if (o.wrap) {
     wrap = wraps.get(key);
     if (!wrap) { wraps.set(key, wrap = heldBy(ex, F)); }
   }
-  return relaxedInfluences(inf, free, { angles: o.hands, wrap });
+  // an "open" hand that holds nothing bears weight (the row's hand on the bench): laid flat on the level surface under
+  // its palm; found once from the first frame, as the wrap is (the hand stays planted through the rep)
+  if (o.lay) {
+    lay = lays.get(key);
+    if (!lay) {
+      lay = {};
+      for (const s of ["R", "L"]) if (ex.hands && ex.hands[s] === "open" && !wrap[s]) {
+        const palm = at(F, LANDMARK.palm, s), top = surfacesOf(ex).reduce((b, q) => (Math.abs(q.y - palm[1]) < Math.abs(b.y - palm[1]) ? q : b));
+        lay[s] = heldPlane(F, at, s, { point: [palm[0], top.y, palm[2]], normal: [0, 1, 0] });
+      }
+      lays.set(key, lay);
+    }
+  }
+  return relaxedInfluences(inf, free, { angles: o.hands, wrap, lay });
 }
+const lays = new Map();
 // a hand marked "open" against a dumbbell on another segment (the goblet): its top head, from the props, as a capped
 // cylinder out to the hexagon's corners (so no finger sinks into one)
 function heldBy(ex, F) {
@@ -105,12 +138,23 @@ function heldBy(ex, F) {
   return out;
 }
 
+// The right arm going up in steps, to the side and to the front, each its own pose kept apart from the sheet's list,
+// close on the shoulder: to see whether the shoulder slides or pops between the two angles the sheet draws (out to the
+// side at 90, overhead at 170). The side raise seen from the front, the front raise from his right
+export const STEPS = { angles: [0, 30, 60, 90, 120, 150, 170], zoom: 2.6,
+  planes: { side: { label: "to the side", cam: { yaw: -72, pitch: 6 }, shoulder: (a) => [0, a, 0], pron: 90 }, front: { label: "to the front", cam: { yaw: -10, pitch: 6 }, shoulder: (a) => [a, 0, 0], pron: 0 } } };
+const steps = {};
+for (const [plane, d] of Object.entries(STEPS.planes)) for (const a of STEPS.angles) {
+  steps[`${plane}-${a}`] = { label: `${a}° ${d.label}`, ex: null, pose: (o) => raised(o, { shoulder: d.shoulder(a), pron: d.pron }), cam: d.cam, close: { lm: "humerus", side: "R", zoom: STEPS.zoom } };
+}
+export const STEP_IDS = Object.keys(steps);
+const poseDef = (id) => POSES[id] || steps[id];
 const placed = new Map();
 function poseOf(id, option) {
   const key = id + "|" + option; let p = placed.get(key); if (p) return p;
   const o = OPTIONS[option];
-  p = dressed(o, POSES[id].pose(o));
-  if (POSES[id].floor) {                                 // set the body down on the floor
+  p = dressed(o, poseDef(id).pose(o), poseDef(id).ex);
+  if (poseDef(id).floor) {                               // set the body down on the floor
     const F = solve(p), P = poseBody(F, p, undefined, influencesOf(exOf(id), o, F, key));
     let lo = Infinity; for (let v = 1; v < P.length; v += 3) lo = Math.min(lo, P[v]);
     p = { ...p, pelvis: { ...p.pelvis, y: p.pelvis.y - lo } };
@@ -120,7 +164,7 @@ function poseOf(id, option) {
 const exs = new Map();
 function exOf(id, option) {
   const key = id + "|" + option; let e = exs.get(key); if (e) return e;
-  const P = POSES[id], base = P.ex || squat;
+  const P = poseDef(id), base = P.ex || squat;
   e = { ...base, id: "sheet-" + id, pose: () => poseOf(id, option), props: P.ex ? P.ex.props : [], hands: P.ex ? P.ex.hands : {}, muscles: { main: [], help: [] },
     figure: { ...base.figure, cam: P.cam, sides: [], arrow: [0, 0, 0] } };
   exs.set(key, e); return e;
@@ -156,11 +200,11 @@ export function prepareSheet(L, option, id, { W, H, k = 2, blend, close = false 
   blend ||= PERSON_BLEND.mode;
   let sc = prepareFigure(ex, { W, H, look: "form", k, pad: 10, shape });
   if (close) {                                           // a close-up: the camera centred on the joint, zoomed in
-    const c = close === true ? POSES[id].close : close, F = solve(poseOf(id, option)), j = F.P[c.lm + c.side] || F.P[c.lm], anchor = [j[0] + (c.dx || 0), j[1] + (c.dy || 0), j[2]], scale = sc.fit.scale * c.zoom;
-    const cam = c.cam || POSES[id].cam, q = camera(cam, scale).to(anchor), fit = { scale, ox: W / 2 - q[0], oy: H / 2 - q[1] };
+    const c = close === true ? poseDef(id).close : close, F = solve(poseOf(id, option)), j = F.P[c.lm + c.side] || F.P[c.lm], anchor = [j[0] + (c.dx || 0), j[1] + (c.dy || 0), j[2]], scale = sc.fit.scale * c.zoom;
+    const cam = c.cam || poseDef(id).cam, q = camera(cam, scale).to(anchor), fit = { scale, ox: W / 2 - q[0], oy: H / 2 - q[1] };
     sc = { ...sc, fit, C: camera(cam, fit.scale, fit.ox, fit.oy) };
   }
-  if (POSES[id].floor) {                                 // lying down: the floor runs under the whole body, not only the feet
+  if (poseDef(id).floor) {                               // lying down: the floor runs under the whole body, not only the feet
     const p = poseOf(id, option), P = poseBody(solve(p), p, undefined, influencesFor(ex, shape)), m = 14;
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let v = 0; v < P.length; v += 3) { x0 = Math.min(x0, P[v]); x1 = Math.max(x1, P[v]); z0 = Math.min(z0, P[v + 2]); z1 = Math.max(z1, P[v + 2]); }
@@ -182,7 +226,7 @@ export function drawSheet(R, out, sc) { drawFigure(R, out, sc, 0, "lift"); }
 // and frame, its frames gain the person; the cutaway's frames carry the window's field onto the whole mesh (teach.mjs
 // calls sc.personCut)
 export function prepareTeachPerson(L, option, ex0, opts) {
-  const o = OPTIONS[option], ex = { ...ex0, pose: (u) => dressed(o, ex0.pose(u)) }, sc = prepareTeach(ex, { ...opts, shape: o.shape }), key = ex.id + "|" + option;
+  const o = OPTIONS[option], ex = { ...ex0, pose: (u) => dressed(o, ex0.pose(u), ex0) }, sc = prepareTeach(ex, { ...opts, shape: o.shape }), key = ex.id + "|" + option;
   const blend = PERSON_BLEND.mode, base = sc.frame, memo = new Map();
   sc.frame = (u) => {
     const k = Math.round(u * 1000); let f = memo.get(k); if (f) return f;

@@ -193,8 +193,14 @@ export function contactShadow(ctx, sc, pts) {
 // (`thick`, [m]) from the surface; one that never comes that close stops where it comes closest (gripInfluences' rule,
 // with the hand's own flexion axis instead of a handle's)
 export const RELAX = { mcp: [15, 4], pip: [25, 5], dip: [10, 0], close: 0 };
-export const HAND = { mcp: [14, 4], pip: [22, 5], dip: [10, 2], close: 0.75, thumb: 15, thick: 0.9, most: 110 };
-export function relaxedInfluences(influences, sides = ["R", "L"], { angles = RELAX, wrap = {} } = {}) {
+// lay: a hand laid flat bends each finger joint this much past level (knuckle, middle, end), since the mesh's finger
+// thins toward the tip and its underside would otherwise rise off the surface (measured: 1 to 2 cm at the tips)
+export const HAND = { mcp: [14, 4], pip: [22, 5], dip: [10, 2], close: 0.75, thumb: 15, thick: 0.9, most: 110, lay: [10, 4, 0] };
+// lay: a hand that bears weight on a surface (the row's supporting hand on the bench), given as a signed distance above
+// that surface in the hand's coordinates (heldPlane): the fingers are not curled but laid level with it, bone by bone
+// (by direction, not by joint height: MakeHuman's finger bones run well above the finger's underside), then bent
+// angles.lay past level; the thumb turns about the hand's length until its tip is level with its base
+export function relaxedInfluences(influences, sides = ["R", "L"], { angles = RELAX, wrap = {}, lay = {} } = {}) {
   const out = influences.slice(); out.shape = influences.shape;
   const S = influences.shape, ap = (A, p) => [0, 1, 2].map((r) => A.L[3 * r] * p[0] + A.L[3 * r + 1] * p[1] + A.L[3 * r + 2] * p[2] + A.t[r]);
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
@@ -206,23 +212,29 @@ export function relaxedInfluences(influences, sides = ["R", "L"], { angles = REL
     return { L, t: sub(pivot, [0, 1, 2].map((r) => L[3 * r] * pivot[0] + L[3 * r + 1] * pivot[1] + L[3 * r + 2] * pivot[2])) };
   };
   const compose = (A, B) => ({ L: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => A.L[3 * r] * B.L[c] + A.L[3 * r + 1] * B.L[3 + c] + A.L[3 * r + 2] * B.L[6 + c])), t: ap(A, B.t) });
-  const all = [...new Set([...sides, ...Object.keys(wrap)])];
+  const all = [...new Set([...sides, ...Object.keys(wrap), ...Object.keys(lay)])];
   for (const side of all) {
-    const hand = influences.find((i) => i.name === "hand" + side).A, bone = (n, e = 0) => ap(hand, S.bones[n][e]), dist = wrap[side];
+    const hand = influences.find((i) => i.name === "hand" + side).A, bone = (n, e = 0) => ap(hand, S.bones[n][e]), dist = wrap[side], flat = lay[side];
     // the palm's side: the hand's surface normal, from the index and little knuckles and the wrist (toward the palm is
     // where the fingertip's flexion goes: checked below by the tip moving that way)
     const ix = bone(`finger2-1.${side}`), lt = bone(`finger5-1.${side}`), across = unit(sub(ix, lt));
     const middle = unit(sub(bone("finger3-2." + side), bone("finger3-1." + side)));
-    if (angles.thumb) {                                  // the thumb toward the index: the way that brings its tip nearer
+    if (angles.thumb && !flat) {                         // the thumb toward the index: the way that brings its tip nearer
       const pts = [1, 2, 3].map((k) => bone(`finger1-${k}.${side}`)).concat([bone(`finger1-3.${side}`, 1)]), normal = cross(across, middle);
       const near = (g) => Math.hypot(...sub(ap(turn(pts[0], normal, g), pts[3]), ix)), R = turn(pts[0], normal, near(5) < near(-5) ? angles.thumb : -angles.thumb);
+      for (let k = 1; k <= 3; k++) { const n = out.findIndex((i) => i.name === `f1${k}${side}`); out[n] = { ...out[n], A: compose(R, hand) }; }
+    } else if (flat) {                                   // laid flat: the thumb turns about the hand's length, the least
+      // either way, until its tip is level with its base (MakeHuman's rests below the palm, which would sink it)
+      const base = bone(`finger1-1.${side}`), tip = bone(`finger1-3.${side}`, 1), h = (g) => Math.abs(flat(ap(turn(base, middle, g), tip)) - flat(base));
+      let best = 0; for (let g = 1; g <= 60; g++) for (const t of [g, -g]) if (h(t) < h(best) - 0.05) best = t;
+      const R = turn(base, middle, best);
       for (let k = 1; k <= 3; k++) { const n = out.findIndex((i) => i.name === `f1${k}${side}`); out[n] = { ...out[n], A: compose(R, hand) }; }
     }
     for (let f = 2; f <= 5; f++) {
       const name = (k) => `finger${f}-${k}.${side}`, deg = [angles.mcp[0] + angles.mcp[1] * (f - 2), angles.pip[0] + angles.pip[1] * (f - 2), angles.dip[0] + angles.dip[1] * (f - 2)];
       let pts = [1, 2, 3].map((k) => bone(name(k))).concat([bone(name(3), 1)]);
       let T = { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
-      if (angles.close && f !== 3) {                     // drawn toward the middle finger, about the knuckle
+      if (angles.close && f !== 3 && !flat) {                     // drawn toward the middle finger, about the knuckle
         const d = unit(sub(pts[1], pts[0])), ax = cross(d, middle), a = Math.asin(Math.min(1, Math.hypot(...ax))) / Math.PI * 180;
         if (a > 0.5) { const R = turn(pts[0], ax, angles.close * a); T = R; pts = pts.map((p) => ap(R, p)); }
       }
@@ -231,7 +243,11 @@ export function relaxedInfluences(influences, sides = ["R", "L"], { angles = REL
       const test = ap(turn(pts[0], across, 10), pts[3]), sign = test[0] > pts[3][0] ? 1 : -1;
       for (let k = 0; k < 3; k++) {
         let a = deg[k];
-        if (dist) {                                      // the wrap: the least turn that brings the next joint to the surface
+        if (flat) {                                      // laid flat: the turn, either way, that sets the bone level with the surface
+          let best = 0, bestE = Infinity;
+          for (let g = -45; g <= 75; g++) { const e = Math.abs(flat(ap(turn(pts[k], across, sign * g), pts[k + 1])) - flat(pts[k])); if (e < bestE) { bestE = e; best = g; } }
+          a = best + (angles.lay ? angles.lay[k] : 0);
+        } else if (dist) {                               // the wrap: the least turn that brings the next joint to the surface
           let best = 0, bestD = Infinity;
           for (let g = 0; g <= angles.most; g++) {
             const e = dist(ap(turn(pts[k], across, sign * g), pts[k + 1]));
@@ -247,6 +263,13 @@ export function relaxedInfluences(influences, sides = ["R", "L"], { angles = REL
     }
   }
   return out;
+}
+// A surface a hand rests on, as a signed distance above it in that hand's coordinates at pose F: the plane through
+// `point` (world) with the upward normal `normal` (world)
+export function heldPlane(F, at, side, { point, normal }) {
+  const o = at(F, ["hand", 0, 0, 0], side), M = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => at(F, ["hand", ...e], side).map((x, i) => x - o[i]));
+  const c = M.map((m) => m[0] * (point[0] - o[0]) + m[1] * (point[1] - o[1]) + m[2] * (point[2] - o[2])), n = M.map((m) => m[0] * normal[0] + m[1] * normal[1] + m[2] * normal[2]);
+  return (p) => (p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1] + (p[2] - c[2]) * n[2];
 }
 // What a hand holds, as a distance in that hand's coordinates: a capped cylinder (a dumbbell's head) given on any
 // segment, carried into the hand's frame at pose F. Used where the hand stays put against it (the goblet's cupped hands

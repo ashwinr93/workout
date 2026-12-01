@@ -154,6 +154,9 @@ const row = (() => {
   const [y] = settle((x) => [landmark(solve(make(x[0], 0)), "kneeFront", "L")[1] - BENCH.top], [BENCH.top + BODY.thigh + 5]);
   hand[0] = solve(make(y, 0.5)).P.humerusL[0];
   const pose = (u) => make(y, u);
+  // a body whose supporting arm reaches less far (a person's mesh, its palm skin standing off the hand's axis): the trunk
+  // tips `deg` further toward level about the knee on the bench, the hanging forearm kept plumb
+  const sink = (p, deg) => ({ ...p, pelvis: { ...p.pelvis, lean: p.pelvis.lean + deg }, L: { ...p.L, hip: [p.L.hip[0] + deg, ...p.L.hip.slice(1)] }, R: { ...p.R, elbow: p.R.elbow + deg } });
   const grip = LANDMARK.grip.slice(1);
   const z0 = BENCH.z[0] + 2.5, z1 = BENCH.z[1] - 2.5, x0 = BENCH.x[0] + 2.5, x1 = BENCH.x[1] - 2.5, yt = BENCH.top - 2.5, yb = BENCH.top - BENCH.pad + 2.5;
   const leg = (x) => ({ backdrop: true, pts: [[x, BENCH.top - BENCH.pad, -9, 2.2], [x, 2, -9, 2.2], [x, 2, z0 - 3, 2], [x, 2, z1 + 3, 2]] });
@@ -161,7 +164,7 @@ const row = (() => {
     id: "sarow", name: "Single-Arm Row", focus: "Pull toward your hip, not your chest", facts: "Beginner · Dumbbell, bench · Easy on lower back, shoulders",
     muscles: { main: ["lats", "upperback"], help: ["biceps", "reardelts", "forearms"] },     // library.js
     sides: ["R"], hands: { R: "fist", L: "open" },
-    pose,
+    pose, sink,
     props: [leg(BENCH.x[0] + 16), leg(BENCH.x[1] - 16),
       { backdrop: true, pts: [x0, x1].flatMap((x) => [z0, z1].flatMap((z) => [yt, yb].map((yy) => [x, yy, z, 2.5]))) },
       ...dumbbell("hand", grip, "z", "R")],
