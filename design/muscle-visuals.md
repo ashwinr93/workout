@@ -1832,6 +1832,30 @@ Rows: standing from the front, three-quarter and behind; the row's set-up; the r
 - Möller and Trumbore (1997), for the ray casts.
 - BodyParts3D (DBCLS, CC BY-SA 2.1 JP), the muscle surfaces.
 
+### Stage 8, first round and the small fixes: a second look (2026-12-01)
+
+The orchestrating session's own stills from staging (`d1fc827`, Chrome through `quiet.mjs`, 1440 px wide at 2×, and the links opened at 402 px), not the build session's report.
+
+**The realism round**
+- **B is the step.** In every view he gains volume and warmth: the legs and arms turn, the shorts read as cloth, the rep no longer looks cut from paper. Nothing in B is worse than A.
+- **C at half adds a little and costs nothing:** the forearm, the knee and the thigh's edge standing and in the squat. On the trunk it adds almost nothing (it only cuts in there), so the abdomen is as smooth as before.
+- **C at full is out:** lumps on the thighs in the squat, streaks and a dark mark on the shin standing.
+- **The outline off is the larger change in how real he reads.** With it he is a lit drawing; without it, a rendered person. The opening keeps its own ink and still reads as a deliberate window in the rep, with B and with C at half. Thinner is a halfway that keeps the drawn look.
+- **The rep with the opening holds together** in B and C: the fear that real skin beside flat green would read as a sticker did not come true in these stills.
+- **New, and small:** B's fill light gives the skin a grey-green cast in shadow in places (the chest and jaw at the squat's bottom).
+- **Not changed by any option, and now the most visible faults:** the chest still juts in side view with the arms up, in the hinge and lying (a shape fault, not a light one); the back's lower edge of the lats reads as a hump from behind; the face is a mask; no shoes, shorts painted on.
+- **Honest level:** a lit game character, clearly better than this morning, still not "an actual fit person". The route's ceiling stands.
+- **Cost not confirmed:** the page's own timer read a median 64 ms a moment in this headless run (software drawing), against the build session's 5 ms on the Mac's GPU. Neither is a phone.
+- The links land on their sections at phone width (`#look-real`, `#now-raise`), the row selected, no sideways scroll; on a phone the four bodies sit two by two at 183 px each.
+- A slip for the next build: `id="real-why"` is now on the page twice (the new section and stage 4's).
+
+**The small fixes** (`8317f0e`)
+- **The supporting hand lies flat on the bench**, in the sheet's row and in the rep. Fixed.
+- **Lying, he rests on the floor**: back, buttocks, calves and heels down, shadow under him. Fixed for a panel; the chest stands high and the low back arches, as the build session says.
+- **The arm going up:** smooth from 0 to 90°. From 120° the deltoid flattens and a web of skin runs from the chest to the arm; at 150 and 170° the arm rises from a thin root. Nothing pops. This is the armpit's corrective on the roadmap (item 4), not a pose error.
+
+**Recommendation to the owner:** take C at half with the outline round the skin off as the model's look; then the next round goes at what light cannot fix, the trunk's shape (the chest's depth, the abdomen) and the raised arm's armpit, before hair, face and shoes.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
