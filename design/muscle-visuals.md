@@ -1488,6 +1488,8 @@ Run time 87 s, peak 1.2 GB.
 - `index.html`: stage 5's and stage 6's text; stage 6 standing only.
 - `check.mjs`: stage 6 on the model body against round five's; stage 5's edge check split between round five's body and the opening as drawn.
 
+**A second look at round three, by the session that checked it on staging (2026-12-01, my own stills at d44e490's page as served in 11d1698).** The chest at half is the one that reads as a trained chest and not as two lumps; three-quarters still stands proud of the ribs from the front. Half is the working level until the owner says otherwise (not picked in words yet). The opening is the cleanest it has been: green muscle only inside it, no brown band, no loose pieces by the shoulder. In the rep from the raised view the chest still hangs as one round lump between the arms; that is the pose seen from above and behind, not the chest shape, and it is the same at all three levels.
+
 ### Stage 7: the body as a person (2026-12-01)
 
 **Asked (the owner, 2026-12-01):** "ask yourself if this is the best you can do wrt the body and if there is anything more you would want to do to make the body seem more realistic. this will be the work which becomes the model for all other exercises so it is important we get this right and only then proceed". Then, to starting a body realism round: "Yes, start it".
@@ -1590,6 +1592,21 @@ What the close-ups show:
 - `figure.mjs`: the `underlay` hook.
 - `teach.mjs`: the `personCut` hook.
 - `index.html`: the section.
+
+**A second look, by the session that checked it on staging (2026-12-01; my own stills from staging at 11d1698: the row's loop at four moments, five of the seven poses large, two at the phone's size, the blending close-ups; `check.mjs` passes; stills only, the motion not watched).** Against the owner's words, "an actual fit person who works out in the gym":
+
+What the round gained:
+- **The head is the gain.** With hair, brows and eyes he is a young man at every size, the phone's included. The contact shadow puts him on the floor and on the bench. Neither needed a hand-drawn line.
+- **The skin texture does not fight the flat muscles** in the rep; the opening reads as before. Close up, the chest, navel and face are a person's. At the phone's size options 1 and 2 are nearly the same picture.
+
+What still falls short, by how much it matters for a body every exercise will use:
+1. **The arm overhead is broken in every option.** The armpit folds and the chest is pulled into a ridge up to the arm; dual quaternions swap the pinch for a flap. Every press, pulldown and overhead stretch would show it. Not yet looked into: how the raise is shared between the bones. A real arm overhead takes about a third of its angle at the shoulder blade and collarbone (Ludewig 2009, already cited in `check.mjs`); if the mesh's arm bone takes nearly all of it, no blending can look right, and that is cheaper to mend than corrective shapes. MakeHuman's `upperarm01` and `upperarm02` are also one bone here (`from-makehuman.py`), so a twist cannot be spread along the arm. A guess until the angles are printed.
+2. **He reads as a slim youth, not a gym-goer, when standing.** The shoulders are narrow for the head (49.6 cm against 50.9), the arms hang behind the hips with the hands turned out, and the fingers are still open claws: on the goblet squat they lie spread on the weight and do not hold it.
+3. **Deep bends show a soft belly.** At the bottom of the squat the stomach folds over the shorts like a paunch; lying down, the back arches and he does not rest on the floor.
+4. **Option 2's skin is three tones**: a pale trunk, darker arms, and red knees and shins that read as sunburn in the rep. It needs evening before it can be the model's skin. The hair's edge is jagged close up (not at the phone's size).
+5. Barefoot, with the shorts painted on, as before.
+
+So: a clear step, not yet the body to build every exercise on. The shoulder (1) decides that more than the skin does.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
