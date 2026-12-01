@@ -2162,6 +2162,47 @@ No page errors in Chrome, Firefox or WebKit (`quiet.mjs`). B's stills, from comm
 - **A lever we hold that the post's author did not:** our model knows which pixels moved between two poses, so the still parts of every frame can be taken from one photograph and only the moving parts from each new one; that should remove the shimmer where nothing moves.
 - **Next, proposed to the owner:** the rep as a loop, about six more frames made the same way and played on a staging page at the panel's size, so it can be judged moving and on his phone. The hand-built finish (step 5) stays on hold: this picture already has the shoes, cloth, hair and face.
 
+### Step 5: the finish, built from data; stage 10 applied (2026-12-01)
+Built to the brief relayed at 19:06 (the owner: "after moves as smoothly as before. and yes go ahead"). The hold on step 5 recorded above at 19:21 and 19:30 reached this session only once the build was done. It is on staging as a comparison for the photographed look and as its fallback; nothing here asks the owner to choose until the orchestrating session says so. Page: `design/anatomy/index.html?ex=row&size=land#finish`.
+
+**Part 1, applied.**
+- **Now is stage 10 at half strength:** the muscle-bound skin at half, the knee and elbow blended as built, hands that hold nothing relaxed. "Before" is kept as `before10`. `#moves` is closed into the history like the other stages, with the owner's pick written in. `check.mjs` passes (below).
+- **The two page faults are fixed.**
+  - (1) Deep links land at phone width. The page counts its pending builds (a stage's own loop is built with it). It holds the section in view until no build is pending and the page has been still for 1.5 s, or the reader scrolls, for two minutes at most. At 402 px, `#finish`, `#finish-shorts`, `#now-loop` and `#moves-row` each end with their heading under the bar (Chrome, 10-12 s on this Mac).
+  - (2) Now's loop carries the timing line, as the closed stages' loops do.
+
+**Step 5, the round.** Every option sits beside Now at the landscape panel's 450×280 (never stretched; three to a row on a wide screen, one under another on a phone). It is shown on the whole man, standing three-quarter, at the row's rep with the opening, and at the squat's bottom. Each item leads with the pose where its difference is plainest. Nothing is drawn by hand and nothing was downloaded: `finish.mjs` makes clothes from his own mesh, and the other pieces come from the MakeHuman assets already in `sources/` (CC0).
+
+- **How a garment is made.** It is a region of the skin, cut along its zero contour through the triangles. It is moved out along the rest normals, then smoothed so it bridges the skin's folds (Taubin), never nearer the skin than its offset. Its open edges are turned in, so a hem or a collar shows its thickness. It takes the skin's influences and its stage-10 moves, so it is posed with him. Every figure that is a choice about the clothes, not a measure of him, is marked [m] in the code.
+- **Shoes (pale; dark with a pale sole; both with white socks).** These are the plainest change at panel size, in every pose. Bare feet read as unfinished; either shoe reads as a man dressed to train. Both are low and close-fitting, with no laces or seams.
+- **Shorts as cloth (close, the hem 1.25 cm off the thigh; loose, 2.35 cm).** Close is hard to tell from Now. Loose shows its hem standing off the thigh in the squat and reads as gym shorts. There are no folds: the cloth follows the skin, not gravity.
+- **Hair (MakeHuman's short01, fuller with a side part; short04, cropped).** Both are shown in Now's brown: each texture is scaled by the ratio of Now's hair's mean colour to its own, so only the style differs. They show at the row's rep, where the head is largest, and only just elsewhere. short03 (an auburn bowl cut) was dropped.
+- **Face (MakeHuman's eyebrow003, the only face piece MakeHuman offers).** Not seen at panel size: the head is about 40 px high there. A close-up row explains what changed and is labelled as not the evidence. Recommendation: leave the face.
+- **The raised free hand (Now's loose fist; held at rest; open as it hangs).** The three are nearly the same at panel size, so there is nothing to choose. One look, as asked.
+
+**Cost.** Drawing one moment of the row's loop at 450×280, k = 2: 20 moments through the loop, the median, measured by the page itself (`#finish`'s timing line).
+
+| | Chrome (Metal) | WebKit | Firefox* |
+|---|---|---|---|
+| Now (stage 10 at half) | 17.9-18.3 ms | 16 ms | 28 ms |
+| + pale trainers | 20.5-21.1 ms (+2.6-2.8) | 20 ms | 26 ms |
+| + loose shorts | 19.7-21.0 ms (+1.4-2.7) | 19 ms | 40 ms |
+| short01 hair | 17.2-18.1 ms (none) | 16 ms | 27 ms |
+
+\*Firefox's clock is coarse (1 ms) and its numbers jump between runs.
+
+The garments are posed every moment, which is their whole cost. No phone has run these. Shoes and shorts together would add about 4-5 ms on this Mac.
+
+**Bytes.**
+- Clothes: `finish.mjs` is 12.6 KB (4.7 KB gzipped) and needs no data.
+- A hair swap: the chosen one only. short01 is 111 KB of mesh plus a 313 KB texture; short04 is 33 KB plus 273 KB.
+- The brows are 6 KB plus 30 KB.
+- In all, 780 KB of new files are on the page for the comparison. Only what is picked would ship.
+
+**Held (the orchestrating session, 2026-12-01):** Part 2 stops here, committed whole, until the photographed-look test is decided; the page says so. **For that test:** `PROTOTYPE.repStill({ body, bare, t, option, size, k })` on the page returns the row's rep as one PNG (data URL) from the loop's own camera and moment. `body` is `"solid"` (the skin alone), `"cut"` (with the opening) or `"ghost"`; `bare` (the default) leaves off the labels and chips; the rep's arrow stays (it is part of the figure). Two calls, solid and cut, give matching stills: only the opening's pixels differ.
+
+**Recommendation, if the hand-built finish goes ahead:** the pale trainers, which is the only change that clearly reads at panel size; the loose shorts, if the squat matters; hair and face left as they are.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.

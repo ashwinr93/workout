@@ -294,7 +294,7 @@ void main() {}`;
 export const REAL = {
   key: { dir: [-0.4, 0.75, 0.52], col: [1.0, 0.97, 0.93], power: 1.0 }, fill: { dir: [0.8, 0.2, 0.55], col: [0.95, 0.92, 0.9], power: 0.3 },
   rim: { dir: [0.55, 0.38, -0.74], col: [1.0, 0.96, 0.9], power: 0.5 }, sky: [0.44, 0.43, 0.42], ground: [0.24, 0.21, 0.18],
-  exposure: 1.0, sss: 1, spec: 1, pieceSpec: 0.3, cavity: 0.6, ao: 0.4, soft: 2.4, ink: 1, litMuscles: false,
+  exposure: 1.0, sss: 1, spec: 1, pieceSpec: 0.3, clothSpec: 0.25, cavity: 0.6, ao: 0.4, soft: 2.4, ink: 1, litMuscles: false,
 };
 const SHADOW_SIZE = 1024;
 const unit3 = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
@@ -452,6 +452,12 @@ export function createRenderer() {
       gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); if (bodyVb !== caster.vb) { gl.bufferData(gl.ARRAY_BUFFER, caster.vb, gl.STREAM_DRAW); bodyVb = caster.vb; }
       if (bodyIb !== caster.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, caster.ib, gl.STATIC_DRAW); bodyIb = caster.ib; }
       gl.drawElements(gl.TRIANGLES, caster.ib.length, gl.UNSIGNED_INT, 0);
+      // step 5: what he wears casts its shadow too (a hem's on the thigh)
+      const worn = fr.person.pieces.filter((pc) => pc.cloth);
+      if (worn.length) {
+        gl.bindVertexArray(pieceVao);
+        for (const pc of worn) { gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pc.ib, gl.STREAM_DRAW); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0); }
+      }
       gl.bindVertexArray(null);
     }
     const realUniforms = (U) => {
@@ -575,7 +581,25 @@ export function createRenderer() {
             gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW);
             gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.bufferData(gl.ARRAY_BUFFER, pc.tex, gl.STREAM_DRAW);
             gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pc.ib, gl.STREAM_DRAW);
-            useTexture(U, pc.image, pc.alpha ? (person.soft ? 3 : 2) : 1, null);
+            if (pc.cloth) {                              // step 5's clothes and shoes (finish.mjs): one colour, the sole in a
+              // second by the shorts' slot; no scatter, a cloth's dull sheen; cut by the cutaway's window as the skin is
+              useTexture(U, null);
+              gl.uniform3fv(U.uLit, rgb(pc.cloth.colour || (skinLook && skinLook.shorts) || "#3e4a5e")); gl.uniform1f(U.uShorts, pc.cloth.second ? 1 : 0);
+              if (pc.cloth.second) gl.uniform3fv(U.uShortsCol, rgb(pc.cloth.second));
+              if (RL) { gl.uniform1f(U.uSss, 0); gl.uniform1f(U.uSpec, RL.clothSpec); }
+              const cut = mode === "cut" && !veil; gl.uniform1f(U.uCut, cut ? 1 : 0); gl.uniform1f(U.uLead, cut ? CUT_LEAD : 0);
+              if (!cut || !masked) { gl.uniform1f(U.uClosed, cut ? 0 : 1); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0); }
+              else {
+                gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+                gl.stencilFunc(gl.EQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 0); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+                gl.stencilFunc(gl.NOTEQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 1); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+                gl.disable(gl.STENCIL_TEST);
+              }
+              gl.uniform3fv(U.uLit, c); gl.uniform1f(U.uShorts, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uClosed, 1);
+              if (RL) { gl.uniform1f(U.uSss, RL.sss); gl.uniform1f(U.uSpec, RL.pieceSpec); }
+              continue;
+            }
+            useTexture(U, pc.image, pc.alpha ? (person.soft ? 3 : 2) : 1, pc.tint || null);
             gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
           }
           if (person.soft) {                                 // the soft edge's fringe: blended, no depth written
@@ -585,7 +609,7 @@ export function createRenderer() {
               gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW);
               gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.bufferData(gl.ARRAY_BUFFER, pc.tex, gl.STREAM_DRAW);
               gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pc.ib, gl.STREAM_DRAW);
-              useTexture(U, pc.image, 4, null);
+              useTexture(U, pc.image, 4, pc.tint || null);
               gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
             }
             gl.disable(gl.BLEND); gl.depthMask(true);

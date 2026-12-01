@@ -108,6 +108,7 @@
   h2.older { max-width: 960px; margin: 18px auto 0; padding: 0 14px; }
   /* ---- stage 3: the whole person, first look ---- */
   section.whole { max-width: 1440px; margin: 0 auto; padding: 18px 14px 4px; }
+  .fin-grid { grid-template-columns: repeat(auto-fill, min(100%, 450px)); justify-content: start; }      /* the finish: every panel at the app's 450 px, never stretched */
   section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
   .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
   .fig-key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px 0 12px; vertical-align: -2px; }
@@ -155,7 +156,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#moves">Stage 10</a> is how he changes shape as he moves (not in Now until you agree). <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#finish">Step 5, the finish</a> (shoes, shorts as cloth, hair and face, each beside Now at the phone's panel size) is built and on hold while a photographed look is tried; nothing to pick yet. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -164,45 +165,25 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
-<section class="whole" id="moves">
-  <h2>Stage 10: how he changes shape as he moves <span class="when">2026-12-01</span></h2>
-  <p class="why" id="moves-why"></p>
-  <h3 id="moves-measured">Measured as he moves</h3>
-  <p id="moves-table-why"></p>
-  <div id="moves-table-box" style="overflow-x:auto"></div>
-  <h3 id="moves-owner">Your two panels</h3>
-  <div id="moves-owner-grid"></div>
-  <h3 id="moves-forward">Both arms forward</h3>
-  <div id="moves-forward-grid"></div>
-  <h3 id="moves-steps">The arm going up in steps</h3>
-  <div id="moves-steps-grid"></div>
-  <h3 id="moves-bends">The squat's bottom, the elbow at full bend, the hinge</h3>
-  <div id="moves-bends-grid"></div>
-  <h3 id="moves-row">The row's rep with the opening</h3>
-  <div id="moves-row-grid" class="cu-grid"></div>
-</section>
-<section class="whole" id="whole-body">
-  <h2>Stage 9: his whole body, measured <span class="when">2026-12-01</span></h2>
-  <p class="why" id="whole-why"></p>
-  <h3 id="whole-table">Measured against the average man</h3>
-  <p id="whole-table-why"></p>
-  <div id="whole-table-box" style="overflow-x:auto"></div>
-  <h3 id="whole-views">Standing, from the front, the side and behind</h3>
-  <div id="whole-views-grid"></div>
-  <h3 id="whole-poses">The hardest poses, from his right and three-quarter</h3>
-  <p id="whole-poses-why"></p>
-  <div id="whole-poses-grid"></div>
-  <h3 id="whole-row">The row's rep with the opening</h3>
-  <p id="whole-row-why"></p>
-  <div id="whole-row-grid" class="cu-grid"></div>
-  <h3 id="whole-raised">The two raised-arm panels</h3>
-  <p id="whole-raised-why"></p>
-  <div id="whole-raised-grid"></div>
-  <details class="stage" id="whole-joints" data-build="whole-joints">
-    <summary><b>The joints, bent through their range</b><span class="line">Each joint the exercises bend, at rest and in five steps to the end of its range, close on the joint, on A and B; under each, the girth just above and below it, and the chest's depth for the spine and hip.</span></summary>
-    <p id="whole-joints-why"></p>
-    <div id="whole-joints-grid"></div>
-  </details>
+<section class="whole" id="finish">
+  <h2>Step 5: the finish <span class="when">2026-12-01</span></h2>
+  <p class="why" id="finish-why"></p>
+  <p class="measure" id="finish-cost">Timing the finish: after its pictures are drawn…</p>
+  <h3 id="finish-shoes">Feet in training shoes</h3>
+  <p id="finish-shoes-why"></p>
+  <div id="finish-shoes-grid"></div>
+  <h3 id="finish-shorts">Shorts as cloth</h3>
+  <p id="finish-shorts-why"></p>
+  <div id="finish-shorts-grid"></div>
+  <h3 id="finish-hair">Hair</h3>
+  <p id="finish-hair-why"></p>
+  <div id="finish-hair-grid"></div>
+  <h3 id="finish-face">Face</h3>
+  <p id="finish-face-why"></p>
+  <div id="finish-face-grid"></div>
+  <h3 id="finish-hand">The raised free hand</h3>
+  <p id="finish-hand-why"></p>
+  <div id="finish-hand-grid"></div>
 </section>
 <section class="whole" id="now">
   <h2>Now: the model's body <span class="when">2026-12-01</span></h2>
@@ -222,6 +203,48 @@
   <h3 id="evolution">The body, milestone by milestone</h3>
   <p id="evolution-why"></p>
   <div class="strip" id="evolution-strip"></div>
+
+  <details class="stage" id="moves" data-build="moves">
+    <summary><b>Stage 10: how he changes shape as he moves</b> <span class="when">2026-12-01</span><span class="line">Tried the skin following the muscles under it as he moves, the knee and elbow keeping their volume, and measured relaxed hands, at full and half strength. Learned: at the panel's size it cannot be told from before (the owner), full strength leaves a ledge at the armpit close up, and the phone draws it as smoothly; the owner took it at half strength as the model's body.</span></summary>
+    <p class="why" id="moves-why"></p>
+    <h3 id="moves-measured">Measured as he moves</h3>
+    <p id="moves-table-why"></p>
+    <div id="moves-table-box" style="overflow-x:auto"></div>
+    <h3 id="moves-owner">Your two panels</h3>
+    <div id="moves-owner-grid"></div>
+    <h3 id="moves-forward">Both arms forward</h3>
+    <div id="moves-forward-grid"></div>
+    <h3 id="moves-steps">The arm going up in steps</h3>
+    <div id="moves-steps-grid"></div>
+    <h3 id="moves-bends">The squat's bottom, the elbow at full bend, the hinge</h3>
+    <div id="moves-bends-grid"></div>
+    <h3 id="moves-row">The row's rep with the opening</h3>
+    <div id="moves-row-grid" class="cu-grid"></div>
+  </details>
+
+  <details class="stage" id="whole-body" data-build="whole">
+    <summary><b>Stage 9: his whole body, measured</b> <span class="when">2026-12-01</span><span class="line">Measured every part of him against ANSUR II's men of his height and brought him into band with MakeHuman's own shapes, two ways (A in band, B leaner). Learned: standing they differ by 2.4 cm at most; the owner picked B, now the model's body.</span></summary>
+    <p class="why" id="whole-why"></p>
+    <h3 id="whole-table">Measured against the average man</h3>
+    <p id="whole-table-why"></p>
+    <div id="whole-table-box" style="overflow-x:auto"></div>
+    <h3 id="whole-views">Standing, from the front, the side and behind</h3>
+    <div id="whole-views-grid"></div>
+    <h3 id="whole-poses">The hardest poses, from his right and three-quarter</h3>
+    <p id="whole-poses-why"></p>
+    <div id="whole-poses-grid"></div>
+    <h3 id="whole-row">The row's rep with the opening</h3>
+    <p id="whole-row-why"></p>
+    <div id="whole-row-grid" class="cu-grid"></div>
+    <h3 id="whole-raised">The two raised-arm panels</h3>
+    <p id="whole-raised-why"></p>
+    <div id="whole-raised-grid"></div>
+    <details class="stage" id="whole-joints" data-build="whole-joints">
+      <summary><b>The joints, bent through their range</b><span class="line">Each joint the exercises bend, at rest and in five steps to the end of its range, close on the joint, on A and B; under each, the girth just above and below it, and the chest's depth for the spine and hip.</span></summary>
+      <p id="whole-joints-why"></p>
+      <div id="whole-joints-grid"></div>
+    </details>
+  </details>
 
   <details class="stage" id="look-real" data-build="look-real">
     <summary><b>Stage 8: making him look real, first round</b> <span class="when">2026-12-01</span><span class="line">Tried light and skin (B) on today's body (A), and the muscle shape under the skin at half and full (C), with the outline round the skin as drawn, thinner or off. Learned: the light is the clear step, full-strength shape is lumpy; the owner took C at half with no outline round the skin as the model's look.</span></summary>
@@ -808,12 +831,13 @@ const WHOLE_JOINTS_WHY = "Under each still: the angle, then the girth just above
 const WHOLE_ROW_WHY = "<b>A real choice.</b> A and B have a fuller working arm and more over the back than the body before, and from its view of the rep (turned 17° toward the supporting arm) the working arm covers the opening at the top of the pull: of round five's muscle in the window, A shows 60% at the top and B 67% (the check asks for 80%). Turned back toward square on, the opening shows again (A not turned: 83-96%; B turned 6°: 84-95%), but the supporting arm is more hidden behind the trunk (A 16-38% of it shown, B 29-44%, against half before). The first two panels are turned back; the third is B from the old view, for the other side of the choice. <b>Picked:</b> B turned 6°, Now's view from here on.";
 let wholeDone = false, wholeJointsDone = false, wholeRows = null;
 // ---------------------------------------------------------------- stage 10: how he changes shape as he moves (moves.mjs)
-const MOVES_OPTS = ["now", "moves", "movesHalf"], MOVES_NAME = { now: "Before", moves: "After", movesHalf: "After, half strength" };
+const MOVES_OPTS = ["before10", "moves", "movesHalf"], MOVES_NAME = { before10: "Before", moves: "After", movesHalf: "After, half strength" };
 const MOVES_WHY = "<b>What this is:</b> B, the model's body, changing shape as he moves, from data, with nothing drawn by hand. "
   + "<b>1.</b> The skin over 58 of BodyParts3D's muscles follows them. Each muscle's line between its attachments carries the skin over it. As the muscle lengthens it thins, and as it shortens it thickens, keeping its volume. Standing, nothing moves. "
   + "<b>2.</b> The knee and the elbow are blended as dual quaternions (Kavan and others, 2008), so a hinge bent far folds less skin in. They are pushed out at their sides by the amount, measured at each angle, that keeps the volume near the joint (after Rohmer and others, 2009). "
   + "<b>3.</b> Hands that hold nothing take a measured relaxed hand (Neff and Seidel, 2006: the fingers' angles with gravity along the hand and across it). "
-  + "<b>Before</b> is Now; <b>After</b> is all three at full strength; <b>half strength</b> is the one real choice. Now stays as it is until you agree. "
+  + "<b>Before</b> is the body as it was; <b>After</b> is all three at full strength; <b>half strength</b> was the one real choice. "
+  + "<b>Picked (the owner, 2026-12-01): half strength</b>, now the model's body (<a href='#now'>Now</a>). At the panel's size he could not tell Before from After (\"i honestly can't tell the difference\"); close up, full strength leaves a ledge at the armpit at 90° and a step in the outline at 150-170° that half does not; on his iPhone After moved as smoothly as Before. "
   + "<b>Fixed:</b> as the arm rises, the chest is pulled long and thin (its depth falls 4% to the side and 6% forward, where the bones alone kept it), and the pectoral's edge draws into the arm as the front fold of the armpit. The hanging hands open. "
   + "<b>Better, not right:</b> the knee bent far (at 135° it keeps 66% of its volume, up from 47%; the thigh and calf still pass into each other). The front fold of the armpit shows a small notch at 90°. "
   + "<b>Not moved:</b> the elbow at full bend (77%, as before); the hip's bunching at 96° (116%, as before); the shoulders bunching with both arms forward; the deltoid's cap and the armpit's hollow; the belly's fold over the shorts in the squat (the skin has no contact with itself, so a fold cannot form). "
@@ -852,7 +876,7 @@ async function buildMovesRow() {
   if (!GL) { grid.innerHTML = NOGL; return; }
   if (ex.id !== "sarow") { grid.innerHTML = rowOnly("The loop", "moves-row"); return; }
   const token = movesRowBuilt = {}, Ls = await movesBodies(); if (token !== movesRowBuilt) return;
-  for (const o of ["now", "moves"]) {
+  for (const o of ["before10", "moves"]) {
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${MOVES_NAME[o]}</b>${ex.name}, the set-up, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
     grid.append(fig);
@@ -942,8 +966,73 @@ async function buildWholeJoints() {
   wholeJointsDone = true;
 }
 
+// ---------------------------------------------------------------- step 5: the finish (finish.mjs, MakeHuman's own pieces)
+// every option on the whole man at the landscape phone's panel (450×280), in poses the exercises use, beside Now; each
+// item's rows lead with the pose where the difference is plainest at that size. A close-up only explains
+const FIN = [450, 280];
+const FINISH_POSE = { threeq: "standing three-quarter", rep: "the row's rep with the opening", squat: "the goblet squat's bottom", press: "both arms pressed overhead", overhead: "the right arm straight overhead" };
+const FINISH_ITEMS = [
+  { id: "finish-shoes", opts: ["now", "shoesPale", "shoesDark"], poses: ["threeq", "squat", "rep"] },
+  { id: "finish-shorts", opts: ["now", "shortsFitted", "shortsLoose"], poses: ["squat", "threeq", "rep"] },
+  { id: "finish-hair", opts: ["now", "hairShort01", "hairShort04"], poses: ["rep", "threeq", "squat"] },
+  { id: "finish-face", opts: ["now", "brows3"], poses: ["threeq", "rep"], close: { lm: "head", zoom: 6, dy: 2 } },
+  { id: "finish-hand", opts: ["now", "handsLevel", "handsOpen"], poses: ["overhead", "press"] },
+];
+const FINISH_NAME = (o) => o === "now" ? "Now" : PERSON_OPTIONS[o].label;
+const FINISH_WHY = "<b>What this is:</b> step 5 of the whole-body plan, what he wears and what finishes him, each item beside Now and judged where the app shows him: the landscape phone's panel, 450×280, on the whole man, in poses the exercises use (the rule from stage 10: a change that cannot be seen at that size is not a change). "
+  + "Nothing is drawn by hand and nothing was downloaded. The clothes are made from his own mesh (MakeHuman's, CC0): a garment is a region of his skin, cut along its edge, moved out from the skin and smoothed so it bridges the skin's folds as cloth does, with its edge turned in so a hem or a collar shows its thickness; it moves with the skin's own joints. The hair and brows are MakeHuman's own pieces (CC0), fitted to him by MakeHuman's own fitting data. "
+  + "<b>Seen at this size:</b> the shoes plainly, the loose shorts' hem in the squat, the hair's shape at the row's rep. <b>Not seen:</b> the face (the head is a few dozen pixels high), the raised hand's grip. "
+  + "Every figure marked [m] is a choice about the clothes, not a measure of him. <b>On hold (2026-12-01):</b> a photographed look over the posed model is being tried first; if it works, it replaces most of this. Nothing here is to be picked yet.";
+const FINISH_ITEM_WHY = {
+  "finish-shoes": "<b>From the foot's own mesh:</b> below a collar 6.5 cm above the floor at the heel and 9 cm at the instep, a trainer's upper 0.7 cm off the skin with the toes bridged, the bottom 2.8 cm a sole standing 0.5 cm proud, and a white sock 4.5 cm above the collar [m]. "
+    + "<b>Pale</b> is a grey trainer with a white sole; <b>dark</b> a near-black one with a pale sole [m]. <b>Seen:</b> the plainest change in this round, at every pose: bare feet read as unfinished, both shoes as a man dressed to train. Both are low and close, a running shoe rather than a court shoe; the toes are bridged but the shoe has no laces or seams.",
+  "finish-shorts": "<b>The shorts' own region</b> (painted on the skin since stage 6, from the waist to half way down the thigh) as cloth: a waistband 3.5 cm deep, the legs standing off toward the hem, less on the inner thigh [m]. <b>Close</b>: the hem 1.25 cm off the thigh. <b>Loose</b>: 2.35 cm, as gym shorts stand. "
+    + "<b>Seen:</b> close barely differs from Now at this size. Loose shows its hem standing off the thigh in the squat and from behind at the row, and reads as gym shorts; standing, it is a slightly fuller outline. <b>Not:</b> folds and creases (the cloth follows the skin, not gravity).",
+  "finish-hair": "<b>MakeHuman's own short hair pieces</b> (CC0), fitted to his head by their own data and shown in Now's brown (each texture's colour scaled to Now's hair's), so only the style differs. <b>Now</b> is MakeHuman's short02; <b>short01</b> is fuller on top with a side part; <b>short04</b> is cropped close. "
+    + "<b>Seen:</b> at the row's rep, where the head is largest, the outline differs (short01 rounder and fuller, short04 close to the skull); standing and in the squat, only just. A third, short03, was an auburn bowl cut and is left out.",
+  "finish-face": "<b>Tried:</b> MakeHuman's other brows (eyebrow003, beside Now's eyebrow001), the only part of the face MakeHuman offers as a piece. <b>Not seen at this size:</b> in the whole-man panels the head is about 40 pixels high and the brows a few; the last row is a close-up, to show what changed, and is not the evidence. "
+    + "The face is left as it is: nothing in the face shows where the app shows him.",
+  "finish-hand": "<b>The raised free hand</b> now closes to a loose fist as the arm goes overhead (stage 10's relaxed hand, the fingers' angles with gravity along the hand). <b>At rest:</b> the fingers held as they are with the arm level, curling no further overhead. <b>Open:</b> the hand as it hangs, kept open overhead. "
+    + "<b>Seen:</b> at this size, the three are nearly the same; the fist is a few pixels at the top of the arm. One look, as asked: nothing here to choose.",
+};
+let finishDone = false, finishStats = null;
+const FINISH_ROW = () => EXERCISES.find((e) => e.id === "sarow");
+async function buildFinish() {
+  document.getElementById("finish-why").innerHTML = FINISH_WHY;
+  for (const it of FINISH_ITEMS) document.getElementById(it.id + "-why").innerHTML = FINISH_ITEM_WHY[it.id];
+  if (!GL) { for (const it of FINISH_ITEMS) document.getElementById(it.id + "-grid").innerHTML = NOGL; return; }
+  const [W, H] = FIN, k = kOf(), bg = GROUNDS.paper.bg, row = FINISH_ROW(), ms = {};
+  const time = (o, f) => { const t0 = performance.now(); f(); (ms[o] ||= []).push(performance.now() - t0); };
+  const fig = (grid, label) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+    f.innerHTML = `<figcaption>${label}</figcaption><div class="pane" style="background:${bg}"><canvas width="${W * k}" height="${H * k}"></canvas></div>`; grid.append(f); return f.querySelector("canvas"); };
+  for (const it of FINISH_ITEMS) {
+    const box = document.getElementById(it.id + "-grid"); box.innerHTML = "";
+    const Ls = await Promise.all(it.opts.map((o) => loadPerson(personOf(o))));
+    const rows = it.poses.map((p) => [p, false]).concat(it.close ? [[it.poses[0], it.close]] : []);
+    for (const [pose, close] of rows) {
+      const grid = document.createElement("div"); grid.className = "cu-grid fin-grid"; grid.style.setProperty("--pw", W + "px"); box.append(grid);
+      for (const [i, o] of it.opts.entries()) {
+        const cv = fig(grid, `<b>${FINISH_NAME(o)}</b>${close ? "close-up (explains; not the evidence)" : FINISH_POSE[pose]}`);
+        if (pose === "rep") { const sc = prepareTeachPerson(Ls[i], o, row, { W, H, k, option: "raised", names: MAP_NAMES }); drawTeach(GL, cv, sc, repMoment(sc)); }
+        else drawSheet(GL, cv, prepareSheet(Ls[i], o, pose, { W, H, k, close }));
+        await yieldFrame();
+      }
+    }
+  }
+  // the cost: one moment of the row's loop drawn again and again, Now beside each clothed option (the garments are posed
+  // every moment), at this panel's size
+  const L0 = await loadPerson(personOf("now")), cost = [["now", L0], ["shoesPale", L0], ["shortsLoose", L0], ["hairShort01", await loadPerson(personOf("hairShort01"))]], cv = document.createElement("canvas");
+  cv.width = W * k; cv.height = H * k;
+  for (const [o, L] of cost) { const sc = prepareTeachPerson(L, o, row, { W, H, k, option: "raised", names: MAP_NAMES });
+    for (let n = 0; n < 24; n++) { time(o, () => drawTeach(GL, cv, sc, 0.3 + n * 0.371)); if (n % 6 === 5) await yieldFrame(); } }
+  const med = (a) => { const b = a.slice(4).sort((x, y) => x - y); return b[b.length >> 1]; };
+  finishStats = Object.fromEntries(cost.map(([o]) => [o, med(ms[o])]));
+  document.getElementById("finish-cost").innerHTML = "<b>Drawing one moment of the row's loop at this size</b> (20 moments through the loop, the median, on this device): " + cost.map(([o]) => `${FINISH_NAME(o)} ${finishStats[o].toFixed(1)} ms`).join(", ") + ".";
+  finishDone = true;
+}
+
 // ---------------------------------------------------------------- Now: the model's body as it stands
-const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> stage 9's B (the owner: \"Go with B\"), MakeHuman's young man brought to ANSUR II's men of his height with MakeHuman's own shapes: every soft measure in its band or within half a deviation of it but the hand's round, the chest 26.1 cm deep, one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. The row's rep is seen turned 6° toward the supporting arm (17° before), so the opening shows its working muscles past his fuller arm; the supporting arm shows 29-44% of itself, against half before. The row's supporting hand lies flat on the bench, and lying on his back he rests on the floor. <b>Its look, the owner's pick from stage 8:</b> lit as skin in a room's light, the skin shaped at half by the muscles under it (BodyParts3D), no outline round the skin; the opening, the muscles and the bones keep their drawing. <b>Still to come:</b> the raised arm (proposed, not agreed), his height and where the shoulders sit (the skeleton's), and the knee and elbow pinching at a deep bend.";
+const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> stage 9's B (the owner: \"Go with B\"), MakeHuman's young man brought to ANSUR II's men of his height with MakeHuman's own shapes: every soft measure in its band or within half a deviation of it but the hand's round, the chest 26.1 cm deep, one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. The row's rep is seen turned 6° toward the supporting arm, so the opening shows its working muscles past his fuller arm. The row's supporting hand lies flat on the bench, and lying on his back he rests on the floor. <b>Its look, the owner's pick from stage 8:</b> lit as skin in a room's light, the skin shaped at half by the muscles under it (BodyParts3D), no outline round the skin; the opening, the muscles and the bones keep their drawing. <b>As he moves, stage 10 at half strength</b> (the owner, 2026-12-01: \"after moves as smoothly as before. and yes go ahead\"): the skin over 58 muscles follows them at half, so the chest thins as the arm rises; the knee and elbow keep more of their volume bent far; hands that hold nothing take a measured relaxed hand. <b>Still to come:</b> the finish (<a href='#finish'>step 5</a>, above), his height and where the shoulders sit (the skeleton's); known and left: the shoulders bunching with both arms forward, the belly's fold over the shorts, the elbow's point at full bend.";
 const NOW_SHEET_WHY = "Ten still poses at 420×420: standing from the front and from behind, the right arm overhead and out to the side, both arms pressed overhead and forward, the bottom of the goblet squat, a hip hinge, lying on the back, and the top of the row.";
 const nowBody = () => loadPerson(personOf("now"));
 let nowBuilt = null, nowSheetDone = false;
@@ -955,9 +1044,9 @@ async function buildNow() {
   if (ex.id !== "sarow") { grid.innerHTML = rowOnly("The loop", "now-loop"); return; }
   const token = nowBuilt = {}, L = await nowBody(); if (token !== nowBuilt) return;
   const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-  fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+  fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p><p class="measure" data-cost>Drawing one moment of the loop: timing after 30 moments…</p>`;
   grid.append(fig);
-  teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
+  teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, ms: [], cost: fig.querySelector("[data-cost]"), scene: prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
   seen.observe(fig);
 }
 async function buildNowSheet() {
@@ -1100,12 +1189,15 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
-const built = new Set();
-function ensure(sec) { if (built.has(sec)) return; built.add(sec); BUILD[sec](); }
-function rebuild() { for (const sec of built) if (!FIXED.has(sec)) BUILD[sec](); }
+const FIXED = new Set(["finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const built = new Set(), pending = new Set();
+// a closed stage's own loop is built with it
+const WITH = { moves: ["moves-row"], whole: ["whole-row"] };
+function track(p) { const q = Promise.resolve(p).catch((e) => console.error(e)); pending.add(q); q.finally(() => { pending.delete(q); landing?.settle(); }); }
+function ensure(sec) { if (built.has(sec)) return; built.add(sec); track(BUILD[sec]()); for (const w of WITH[sec] || []) ensure(w); }
+function rebuild() { for (const sec of built) if (!FIXED.has(sec)) track(BUILD[sec]()); }
 for (const d of document.querySelectorAll("details.stage[data-build]")) d.addEventListener("toggle", () => { if (d.open) ensure(d.dataset.build); });
 
 // ---------------------------------------------------------------- links: the controls keep the address in step; every heading links to itself
@@ -1119,19 +1211,22 @@ for (const el of document.querySelectorAll("section[id] > h2, h3[id], details.st
   a.className = "hash"; a.dataset.to = id; a.textContent = "#"; a.setAttribute("aria-label", "Link to this section");
   if (el.tagName === "SUMMARY") el.querySelector("b").after(a); else if (el.querySelector(".when")) el.querySelector(".when").before(a); else el.append(a);
 }
-// Land on the section named in the address: open what holds it, and keep it in view while the panels above it are drawn,
-// until the reader scrolls (or after 15 s)
+// Land on the section named in the address: open what holds it, and keep it in view while the panels above it are drawn:
+// until every build has finished and the page has kept its height for a second and a half, or the reader scrolls
+// (a phone drawing the rows above took longer than the 15 s this used to allow; 2026-12-01). At most two minutes
 let landing = null;
 const OLD_IDS = { person: "stage7-2", body6: "stage6-3", real: "stage4-1", "teach-figs": "stage5" };     // links given before the page was tidied (2026-12-01)
 function land(id) {
   landing?.(); const el = id && document.getElementById(OLD_IDS[id] || id); if (!el) return;
   for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
-  const go = () => el.scrollIntoView({ block: "start" }), until = performance.now() + 15000;
-  const ro = new ResizeObserver(() => { if (performance.now() < until) go(); else stop(); });
-  const stop = () => { ro.disconnect(); for (const e of STOP) removeEventListener(e, stop); landing = null; };
+  const go = () => el.scrollIntoView({ block: "start" }), until = performance.now() + 120000;
+  let quiet = null;
+  const settle = () => { clearTimeout(quiet); if (!pending.size) quiet = setTimeout(() => { go(); stop(); }, 1500); };
+  const ro = new ResizeObserver(() => { if (performance.now() < until) { go(); settle(); } else stop(); });
+  const stop = () => { ro.disconnect(); clearTimeout(quiet); for (const e of STOP) removeEventListener(e, stop); landing = null; };
   const STOP = ["wheel", "touchmove", "keydown", "mousedown"];
   for (const e of STOP) addEventListener(e, stop, { passive: true });
-  ro.observe(document.body); go(); landing = stop;
+  ro.observe(document.body); go(); landing = Object.assign(stop, { settle }); settle();
 }
 addEventListener("hashchange", () => land(location.hash.slice(1)));
 
@@ -1153,12 +1248,21 @@ play.addEventListener("click", () => { state.playing = !state.playing; showPlay(
 showPlay();
 
 buildEvolution();
-ensure("moves"); ensure("moves-row"); ensure("whole"); ensure("whole-row"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
+ensure("finish"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
 syncLinks();
 land(location.hash.slice(1));
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; if (built.has("prototype")) buildSvg(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+// the photographed-look test: the row's rep as one still from the loop's own camera, as a PNG data URL. body "solid" (the
+// skin alone), "cut" (with the opening) or "ghost" (the muscles and bones under a faint body); bare: no labels or chips;
+// t: a moment of the loop (default the rep's top); option: a look from sheet.mjs (default Now); size: "land" | "port"
+async function repStill({ body = "solid", bare = true, t = null, option = "now", size = state.size, k = kOf() } = {}) {
+  const [W, H] = SIZES[size].panel, ex = EXERCISES.find((e) => e.id === "sarow"), L = await loadPerson(personOf(option));
+  const sc = prepareTeachPerson(L, option, ex, { W, H, k, option: "raised", names: MAP_NAMES }), cv = document.createElement("canvas");
+  cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc);
+  drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k };
+}
+window.PROTOTYPE = { repStill, state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>

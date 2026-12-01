@@ -432,14 +432,17 @@ function drawInset(R, out, sc, at, alpha) {
   ctx.restore();
 }
 
-export function drawTeach(R, out, sc, t) {
-  const m = teachAt(sc, t), at = m.at, [from, to, f] = bodyAt(sc, m);
+// { body, bare } (the photographed-look test's matching stills): body "solid" | "cut" | "ghost" draws the whole moment
+// that way, from the same camera; bare leaves off the labels, chips, contact marks and inset
+export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
+  const m = teachAt(sc, t), at = m.at, [from, to, f] = body ? [body, body, 0] : bodyAt(sc, m);
   drawFigure(R, out, bodyScene(sc, at, f >= 1 ? to : from), m.u, m.phase);
   if (f > 0 && f < 1) {
     const tmp = sc.tmp || (sc.tmp = document.createElement("canvas")); if (tmp.width !== out.width || tmp.height !== out.height) { tmp.width = out.width; tmp.height = out.height; }
     drawFigure(R, tmp, bodyScene(sc, at, to), m.u, m.phase);
     const c = out.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = f; c.drawImage(tmp, 0, 0); c.restore();
   }
+  if (bare) return;
   if (m.w > 0) drawLabels(out, at, m.u);
   const ctx = out.getContext("2d"), k = sc.k;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
