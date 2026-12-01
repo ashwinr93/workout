@@ -2203,6 +2203,17 @@ The garments are posed every moment, which is their whole cost. No phone has run
 
 **Recommendation, if the hand-built finish goes ahead:** the pale trainers, which is the only change that clearly reads at panel size; the loose shorts, if the squat matters; hair and face left as they are.
 
+### The photographed look as a loop: half made (2026-12-01)
+
+The owner said "Yes, the loop": the row's whole rep as photographs, playable at the panel's size. Where it stands:
+
+- **Frames that exist (4 of 7):** lift 0, 639, 806 and 944 per mille. Each follows our model's pose, shows the same man, and our opening lands on skin (95 to 100% of its pixels). Missing: 139, 278 and 472, the lower half of the rep, so nothing plays smoothly yet and nothing is on staging.
+- **Wording that works:** our render is the image to turn into a photograph ("keep its pose exactly... as close to pixel for pixel as you can"), and an earlier photograph is only the look to match. The other way round (edit the photograph, render as a guide) let the arm drift to the wrong height. One request per fresh chat: in a running chat the model reused its previous picture instead of the new pose.
+- **Assembly works** (`build_loop.py`, kept with the frames in the git-ignored `design/anatomy/sources/photo-test/loop/`): still parts of every frame come from one base photograph, only what our own stills say moved comes from that frame's photograph (colours matched to the base first), our opening pasted on top. No seams visible at the panel's size on the four frames.
+- **What limits it:** the consumer Gemini app failed about half the requests ("I encountered an error"), most when two ran at once or several followed quickly; it looks like a rate limit and it gives no reason. A dependable source of frames is an open question before this could cover every exercise.
+- **Google's terms, read from Google's own pages** (India versions served; not legal advice): Google "won't claim ownership" of generated content; use in a public or commercial product is not addressed for the Gemini app; no rule found that requires keeping the visible mark or that forbids removing it, and none that requires a label, though passing AI content off as human-made "in order to deceive" is barred. The API's terms were not read. The visible mark is left in every frame.
+- **Next:** make 139, 278 and 472 (one per fresh chat, spaced out), rebuild, then have the build session put the loop on a staging page and check it at phone width.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
