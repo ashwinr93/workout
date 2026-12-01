@@ -5,7 +5,7 @@
 // Then back out to the set-up. The working arm is said on the picture throughout.
 import { prepareFigure, drawFigure, paintMuscles, bodyBuffer } from "./figure.mjs";
 import { prepareMove, moveAt, between, drawLabels } from "./real.mjs";
-import { solve, at, repAt, camera } from "./engine.mjs";
+import { solve, at, repAt, EASES, camera } from "./engine.mjs";
 import { LANDMARK } from "./skeleton.mjs";
 import { BENCH } from "./exercises.mjs";
 import { BODY_PART, BODY_INDEX } from "./skin.mjs";
@@ -204,17 +204,20 @@ export function teachAt(sc, t) {
   const ex = sc.ex, T = repLength(ex), L = teachLength(ex), x = ((t % L) + L) % L;
   const s1 = SHOT.setup, s2 = s1 + SHOT.turn, s3 = s2 + SHOT.reps * T, s4 = s3 + SHOT.glideIn, s5 = s4 + SHOT.closeReps * T;
   let shot, u = 0, phase = "lift", rep = 0, whole, w = 0, marks = 0, g = 0, part = null, into = 0;
+  // step 4 (2026-12-02): sc.motion = { fps, timing }: the rep's moment taken at fps steps a second, through EASES[timing]
+  const M = sc.motion || {}, repOf = (y) => repAt(ex, M.fps ? Math.floor(y * M.fps + 1e-6) / M.fps : y, EASES[M.timing || "smooth"]);
   if (x < s1) { shot = "setup"; whole = sc.setupF; marks = Math.min(1, x / 0.4); }
   else if (x < s2) { shot = "turn"; g = ease((x - s1) / SHOT.turn); whole = mix(sc.setupF, sc.repAt(0), g); marks = 1 - Math.min(1, (x - s1) / 0.5); }
   else if (x < s3) {
-    shot = "rep"; const y = x - s2; rep = Math.floor(y / T) + 1; ({ u, phase } = repAt(ex, y));
+    shot = "rep"; const y = x - s2; rep = Math.floor(y / T) + 1; ({ u, phase } = repOf(y));
     const { lift, top, lower } = ex.tempo, r = y % T; part = r < lift ? "lift" : r < lift + top ? "top" : r < lift + top + lower ? "lower" : "bottom";
     into = r / T;
   } else if (x < s4) { shot = "in"; whole = sc.repAt(0); w = ease((x - s3) / SHOT.glideIn); }
-  else if (x < s5) { shot = "close"; whole = sc.repAt(0); w = 1; ({ u, phase } = repAt(ex, x - s4)); }
+  else if (x < s5) { shot = "close"; whole = sc.repAt(0); w = 1; ({ u, phase } = repOf(x - s4)); }
   else { shot = "out"; whole = sc.setupF; w = 1 - ease((x - s5) / SHOT.glideOut); marks = Math.max(0, ((x - s5) / SHOT.glideOut - 0.7) / 0.3); }
-  // the rep is drawn at the same 36 positions from bottom to top as every other panel on the page, so each is posed once
-  u = Math.round(u * STEPS) / STEPS;
+  // the rep is drawn at the same 36 positions from bottom to top as every other panel on the page, so each is posed once;
+  // step 4's options (sc.motion) instead pose it at moments evenly spaced in time, fps a second
+  if (!M.fps) u = Math.round(u * STEPS) / STEPS;
   // the rep's camera follows the weight (the rising option; the others hold still); the path is drawn with it, so it
   // stays on the weight
   if (shot === "rep") whole = sc.repAt(u);

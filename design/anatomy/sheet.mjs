@@ -21,7 +21,7 @@ import { SWEEPS, SWEEP_STEPS } from "./audit.mjs";
 import { loadPerson, personFrame, contactPoints, contactShadow, castPoints, castShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
 
-const SHADE = { ink: 0, keyFloor: 0.1, keyBias: 0.6, ao: 0.7, propShade: 0.45, ground: [0.1, 0.09, 0.08], sky: [0.5, 0.49, 0.48] };
+const SHADE = { ink: 0, propInk: 0.3, keyFloor: 0.1, keyBias: 0.6, ao: 0.7, propShade: 0.45, ground: [0.1, 0.09, 0.08], sky: [0.5, 0.49, 0.48] };
 const STUDIO = { ...SHADE, key: { dir: [-0.2, 0.9, 0.4], col: [1, 1, 1], power: 1.05 }, fill: { dir: [0.7, 0.1, 0.7], col: [1, 1, 1], power: 0.35 }, sky: [0.52, 0.52, 0.52], soft: 4, exposure: 1.2, sss: 0.5 };
 const ROUND_TWO = { head: true, whole: true, skin: "skinEven", rhythm: true, posture: true, hands: HAND, wrap: true, soft: true };
 export const OPTIONS = {
@@ -35,7 +35,9 @@ export const OPTIONS = {
   // step 5, the finish (owner, 2026-12-01: "The pale trainers with white socks, and the loose shorts"; hair and face as they were)
   // the light round's B (owner, 2026-12-01: "B, shadows and skin"): the body shading itself, his shadow on the bench and the
   // floor, MakeHuman's varying skin in a lighter, less orange tone
-  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves, in pale trainers with white socks and loose shorts, the body shading itself and casting a soft shadow, the skin varying in a lighter tone", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" }, real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" },
+  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves, in dark trainers with pale soles, white socks and loose shorts, the body shading itself and casting a soft shadow, the skin varying in a lighter tone, on a navy padded bench with a satin steel dumbbell, before one seamless pale backdrop", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "dark", socks: true, shorts: "loose" }, real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" , kit: "studio_platesSatin", ground: "seamless" },
+  // Now before step 3: pale trainers, the bench and dumbbell as blocks, the cream wall and floor
+  before13: { label: "Before", note: ": Now before step 3: pale trainers, the bench and dumbbell as blocks, a cream wall and floor", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" }, real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e"  },
   // Now before the light round's B: dressed, evenly lit in one warm tan
   before12: { label: "Before", note: ": Now before the light round, evenly lit in one warm tan", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" } },
   // Now before step 5: bare feet, the shorts painted on the skin
@@ -90,17 +92,35 @@ Object.assign(OPTIONS, LIGHT_OPTIONS);
 // light (B), one change at a time; "kit" draws kit.mjs's bench and dumbbell in place of the exercise's own (his pose,
 // hands and framing keep the exercise's), "ground" paints another ground (GROUND_LOOKS)
 export const STEP3_OPTIONS = {
-  shoeDark: { ...OPTIONS.now, label: "Dark pair, pale sole", note: ": the dark trainers with the pale sole from the finish round, white socks", finish: { ...OPTIONS.now.finish, shoes: "dark" } },
-  shoeSole: { ...OPTIONS.now, label: "Pale pair, dark sole", note: ": the pale trainers on a charcoal sole, white socks", finish: { ...OPTIONS.now.finish, shoes: "paleDarkSole" } },
-  shoeSock: { ...OPTIONS.now, label: "Pale pair, dark sole, grey socks", note: ": the pale trainers on a charcoal sole, mid-grey socks", finish: { ...OPTIONS.now.finish, shoes: "paleDarkSole", socks: "grey" } },
-  kitStudio: { ...OPTIONS.now, label: "Navy pad, black frame, chrome", note: ": the bench and dumbbell remade to real dimensions: a navy vinyl pad on a black steel frame, a chrome dumbbell", kit: "studio" },
-  kitIron: { ...OPTIONS.now, label: "Black pad, grey frame, cast iron", note: ": the bench and dumbbell remade to real dimensions: a black vinyl pad on a grey-painted steel frame, a dark cast-iron dumbbell", kit: "iron" },
-  groundSeamless: { ...OPTIONS.now, label: "Seamless pale", note: ": one pale cool backdrop curving from floor to wall, no line", ground: "seamless" },
-  groundDark: { ...OPTIONS.now, label: "Dark", note: ": one graphite backdrop curving from floor to wall, no line", ground: "dark" },
+  // the close of the round (2026-12-02): the chosen kit's dumbbell heads, as the round showed them (round, 5 mm edges,
+  // chrome: they read as cubes), and tried again: round with wide edges, six-sided, and two plates face to face, in satin
+  // steel; the owner's picks with each
+  headRound: { ...OPTIONS.before13, label: "Round, satin", note: ": round heads with 1.8 cm edges, satin steel", kit: "studio_roundSatin" },
+  headHex: { ...OPTIONS.before13, label: "Six-sided, satin", note: ": six-sided heads, corners on the same 10.2 cm, satin steel", kit: "studio_hexSatin" },
+  headPlates: { ...OPTIONS.before13, label: "Two plates, satin", note: ": each head two plates face to face, satin steel", kit: "studio_platesSatin" },
+  shoeDark: { ...OPTIONS.before13, label: "Dark pair, pale sole", note: ": the dark trainers with the pale sole from the finish round, white socks", finish: { ...OPTIONS.before13.finish, shoes: "dark" } },
+  shoeSole: { ...OPTIONS.before13, label: "Pale pair, dark sole", note: ": the pale trainers on a charcoal sole, white socks", finish: { ...OPTIONS.before13.finish, shoes: "paleDarkSole" } },
+  shoeSock: { ...OPTIONS.before13, label: "Pale pair, dark sole, grey socks", note: ": the pale trainers on a charcoal sole, mid-grey socks", finish: { ...OPTIONS.before13.finish, shoes: "paleDarkSole", socks: "grey" } },
+  kitStudio: { ...OPTIONS.before13, label: "Navy pad, black frame, chrome", note: ": the bench and dumbbell remade to real dimensions: a navy vinyl pad on a black steel frame, a chrome dumbbell", kit: "studio" },
+  kitIron: { ...OPTIONS.before13, label: "Black pad, grey frame, cast iron", note: ": the bench and dumbbell remade to real dimensions: a black vinyl pad on a grey-painted steel frame, a dark cast-iron dumbbell", kit: "iron" },
+  groundSeamless: { ...OPTIONS.before13, label: "Seamless pale", note: ": one pale cool backdrop curving from floor to wall, no line", ground: "seamless" },
+  groundDark: { ...OPTIONS.before13, label: "Dark", note: ": one graphite backdrop curving from floor to wall, no line", ground: "dark" },
 };
 // my picks together, played as the round's loop
-STEP3_OPTIONS.pick3 = { ...OPTIONS.now, label: "My picks together", note: ": the dark pair, the navy bench with the chrome dumbbell, the seamless pale ground", finish: STEP3_OPTIONS.shoeDark.finish, kit: "studio", ground: "seamless" };
+STEP3_OPTIONS.pick3 = { ...OPTIONS.before13, label: "My picks together", note: ": the dark pair, the navy bench with the chrome dumbbell, the seamless pale ground", finish: STEP3_OPTIONS.shoeDark.finish, kit: "studio", ground: "seamless" };
 Object.assign(OPTIONS, STEP3_OPTIONS);
+// Step 4 (2026-12-02): how he moves in the row. Now's pose already moves the shoulder blade (Ludewig 2009's rhythm with
+// the arm's elevation, and the collarbone drawn back from 10 degrees forward to 12 back [m]) and keeps the forearm plumb, so
+// the weight goes up and back toward the hip; the rest of him is still, as library.js asks (no twisting, no swinging).
+// What these change is only when he is where: Now poses the rep at 36 positions from bottom to top, so near each end,
+// where the weight moves slowly, one position holds for several frames and then steps; these pose it at moments evenly
+// spaced in time (teach.mjs sc.motion), with the speed easing in and out as Now's ("smooth") or as the minimum-jerk
+// profile (engine.mjs EASES)
+export const STEP4_OPTIONS = {
+  moveEven: { ...OPTIONS.now, label: "Posed 30 times a second", note: ": Now's movement and timing, posed at moments evenly spaced in time, 30 a second, instead of at 36 positions", motion: { fps: 30 } },
+  moveJerk: { ...OPTIONS.now, label: "And minimum-jerk timing", note: ": posed 30 times a second, the weight speeding up and slowing down as the minimum-jerk profile (Flash & Hogan 1985)", motion: { fps: 30, timing: "minjerk" } },
+};
+Object.assign(OPTIONS, STEP4_OPTIONS);
 // the grounds [m]: one backdrop, lightest where the floor turns up into the wall (where a sweep catches the most light)
 // and darker towards the top of the panel and towards the camera; no horizon line. ink: the colour of the panel's text
 export const GROUND_LOOKS = {
@@ -365,6 +385,7 @@ export function prepareTeachPerson(L, option, ex0, opts) {
   if (o.real) sc.bodyLook = { ...sc.bodyLook, real: { ...o.real } };
   if (o.tone) { sc.bodyLook = { ...sc.bodyLook, skin: o.tone }; sc.skinColour = o.tone; }
   if (o.ground) { sc.groundPaint = groundOf(o); sc.ink = GROUND_LOOKS[o.ground].ink; }
+  if (o.motion) sc.motion = o.motion;
   return sc;
 }
 

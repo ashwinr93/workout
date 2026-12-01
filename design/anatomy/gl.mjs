@@ -237,6 +237,8 @@ in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClea
 // close by on screen (the arm by the trunk, the thighs, under the chin): screen-space occlusion over 0.6 to 4 cm, uCm
 // render pixels to the cm, the depth's units to the cm 2 x 300
 uniform float uSkinInk, uAO, uCm;
+// step 3: uPropInk scales the outline round a prop lit as its material (ids 243 to 246; kit.mjs), as uSkinInk the skin's
+uniform float uPropInk;
 out vec4 o;
 void main() {
   vec2 px = 1.0 / vec2(textureSize(uCol, 0));
@@ -244,7 +246,9 @@ void main() {
   if (d >= 1.0 || (uClear > 0.5 && c.a < 0.5 / 255.0)) { o = uClear > 0.5 ? vec4(0.0) : vec4(uBg, 1.0); return; }   // clear: the layers under the picture show (id 0: drawn for its depth only)
   float edge = 0.0, id0 = c.a * 255.0, R = uR;
   bool skin = abs(id0 - 253.0) < 0.5 || abs(id0 - 254.0) < 0.5;
-  if (skin) R *= uSkinInk;
+  bool lit = id0 > 242.5 && id0 < 246.5;
+  float inkK = skin ? uSkinInk : lit ? uPropInk : 1.0;
+  R *= inkK;
   for (int i = 0; i < 12; i++) {
     if (R < 0.05) break;
     float a = float(i) * 0.5235988;
@@ -276,7 +280,7 @@ void main() {
   // the skin's own edge with its outline thinned or off: the pixels along it take a share of what lies past it, more
   // the more of their eight neighbours are past it (a corner of a stair step most), so the steps soften as anti-aliasing
   // would; with the outline drawn the ink covers them
-  if (skin && uSkinInk < 1.0 && uEdgesOnly < 0.5) {
+  if ((skin || lit) && inkK < 1.0 && uEdgesOnly < 0.5) {
     float bgN = 0.0, farN = 0.0; vec3 farC = vec3(0.0);
     for (int i = 0; i < 9; i++) {
       if (i == 4) continue;
@@ -285,7 +289,7 @@ void main() {
       if (d2 >= 1.0 || (uClear > 0.5 && c2.a < 0.5 / 255.0)) bgN += 1.0;
       else if (d2 - d > uJump) { farN += 1.0; farC += c2.rgb; }
     }
-    float k = (1.0 - uSkinInk) * 0.9 / 8.0;
+    float k = (1.0 - inkK) * 0.9 / 8.0;
     if (farN > 0.0) col = mix(col, farC / farN, k * farN);
     if (bgN > 0.0) { if (uClear > 0.5) alpha = 1.0 - k * bgN; else col = mix(col, uBg, k * bgN); }
   }
@@ -318,7 +322,7 @@ export const REAL = {
   exposure: 1.0, sss: 1, spec: 1, pieceSpec: 0.3, clothSpec: 0.25, cavity: 0.6, ao: 0.4, soft: 2.4, ink: 1, litMuscles: false,
   // the light round (2026-12-01), at today's values: the key's shadow on skin never darker than 0.3 of lit, read where it
   // always was; the body casts no shadow on the props
-  keyFloor: 0.3, keyBias: 0, propShade: 0,
+  keyFloor: 0.3, keyBias: 0, propShade: 0, propInk: 1,
 };
 const SHADOW_SIZE = 1024;
 const unit3 = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
@@ -542,7 +546,7 @@ export function createRenderer() {
       gl.uniform1i(U.uKind, 1); gl.uniformMatrix4fv(U.uModel, false, ID); gl.uniform1i(U.uPatches, 0);
       const benchShade = !veil && sc.bodyLook && fr.person && fr.person.benchShade;    // stage 7: the contact shadow on the bench
       gl.uniform1i(U.uShades, 0);
-      let mid = 0;
+      let mid = 0, litN = 0;
       for (const m of mm.list) {
         if (!anatomy && m.role !== "prop") continue;
         if (mode === "cut" && m.role === "help") continue;            // the cutaway: helpers stay under the skin (no scraps at the window's edge)
@@ -562,7 +566,7 @@ export function createRenderer() {
         gl.uniform3fv(U.uFibre, rgb(L.fibre)); gl.uniform1f(U.uFibres, R.fibres ? m.fibres : 0);
         gl.uniform1f(U.uFibreAlpha, m.fibreAlpha ?? (m.role === "active" ? 0.3 + 0.35 * m.c : m.role === "help" && L.help === "stripes" ? 0 : 0.35));
         // well under the 250 kept for the hands and discs; with every skeleton bone quiet (stage 4), the ids under 128 are free
-        const mId = sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++;
+        const mId = RL && m.mat ? 243 + (litN++ % 4) : sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++;
         gl.uniform1f(U.uId, mId); if (sc.probe && m.role === "prop") sc.probe.props.add(mId);
         gl.uniform1f(U.uRealMuscle, RL && RL.litMuscles && !veil && m.role !== "prop" ? 1 : 0);
         gl.uniform4f(U.uPropMat, RL && m.mat ? 1 : 0, m.mat ? m.mat.metal : 0, m.mat ? m.mat.gloss : 1, 0);
@@ -655,7 +659,7 @@ export function createRenderer() {
       gl.uniform1f(edge.u.uBodyJump, sc.bodyLook ? BODY_JUMP * 0.5 / DEPTH : 0);
       gl.uniform3fv(edge.u.uInk, rgb(ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs || sc.quietBones ? 1 : 0);
       gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0); gl.uniform1f(edge.u.uEdgesOnly, edgesOnly ? 1 : 0);
-      gl.uniform1f(edge.u.uSkinInk, RL && !edgesOnly ? RL.ink : 1); gl.uniform1f(edge.u.uAO, RL && !edgesOnly && ink === L.ink ? RL.ao : 0); gl.uniform1f(edge.u.uCm, sc.fit.scale * k);
+      gl.uniform1f(edge.u.uSkinInk, RL && !edgesOnly ? RL.ink : 1); gl.uniform1f(edge.u.uPropInk, RL && !edgesOnly ? RL.propInk ?? 1 : 1); gl.uniform1f(edge.u.uAO, RL && !edgesOnly && ink === L.ink ? RL.ao : 0); gl.uniform1f(edge.u.uCm, sc.fit.scale * k);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha;
       ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height); ctx.globalAlpha = 1;

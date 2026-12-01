@@ -19,8 +19,11 @@
 import { BENCH, AXES, DUMBBELL } from "./exercises.mjs";
 
 const HANDLE_R = 1.6, HEAD_R = DUMBBELL.across / 2;
-// a 10 kg dumbbell's head length for a metal of density rho (g/cm3): handle and two heads, all of that metal
-export const headLength = (rho) => (DUMBBELL.kg * 1000 / rho - Math.PI * HANDLE_R ** 2 * DUMBBELL.handle) / (2 * Math.PI * HEAD_R ** 2);
+// a head's cross-section across its axis: round, or six-sided with its corners on the same 10.2 cm circle
+const AREA = { round: Math.PI * HEAD_R ** 2, plates: Math.PI * HEAD_R ** 2, hex: 1.5 * Math.sqrt(3) * HEAD_R ** 2 };
+// a 10 kg dumbbell's head length for a metal of density rho (g/cm3): handle and two heads, all of that metal (the bevels
+// and the plates' groove, a few percent of the head, not counted)
+export const headLength = (rho, shape = "round") => (DUMBBELL.kg * 1000 / rho - Math.PI * HANDLE_R ** 2 * DUMBBELL.handle) / (2 * AREA[shape]);
 
 // the materials [m]: colour, metal (0 a painted or vinyl surface, 1 bare metal), gloss (the highlight's tightness)
 export const KITS = {
@@ -35,6 +38,12 @@ export const KITS = {
     bell: { colour: "#4a4c50", metal: 1, gloss: 14, rho: 7.2 },
   },
 };
+
+// step 3's close (2026-12-02): the studio kit's dumbbell heads read as cubes at the panel's size (chrome's sharp line
+// between the room above and the floor below splits each head into two faces); tried in satin steel (gloss 22 [m]) round
+// with wide edges, six-sided, and as two plates face to face. Now has the two plates
+for (const [k, bell] of Object.entries({ platesSatin: { head: "plates", bevel: 0.9, gloss: 22 }, roundSatin: { head: "round", bevel: 1.8, gloss: 22 }, hexSatin: { head: "hex", bevel: 0.7, gloss: 22 } }))
+  KITS["studio_" + k] = { ...KITS.studio, label: KITS.studio.label + ", " + k, bell: { ...KITS.studio.bell, ...bell } };
 
 // a box with rounded edges (r) between lo and hi, as the eight spheres of its corners
 const box = (lo, hi, r) => { const pts = []; for (const x of [lo[0] + r, hi[0] - r]) for (const y of [lo[1] + r, hi[1] - r]) for (const z of [lo[2] + r, hi[2] - r]) pts.push([x, y, z, r]); return pts; };
@@ -52,12 +61,21 @@ function bench(K) {
     ]),
   ];
 }
+// the heads (K.bell.head): "round" a cylinder, "plates" two discs face to face, the groove their bevels (as cast plates stacked), "hex"
+// six-sided; e: the edges' rounding [m]
 function dumbbell(K, { seg, c, axis }, side) {
-  const [A, B, C] = AXES[axis], h = DUMBBELL.handle / 2, L = headLength(K.bell.rho), e = 0.5, R = HEAD_R - e;
+  const shape = K.bell.head || "round", e = K.bell.bevel ?? 0.5, [A, B, C] = AXES[axis], h = DUMBBELL.handle / 2, L = headLength(K.bell.rho, shape);
   const p = (a, b, cc, rad) => [seg, c[0] + A[0] * a + B[0] * b + C[0] * cc, c[1] + A[1] * a + B[1] * b + C[1] * cc, c[2] + A[2] * a + B[2] * b + C[2] * cc, rad];
   const m = K.bell, part = (pts) => ({ pts, side, lift: 0.5, part: "dumbbell", smooth: true, colour: m.colour, mat: m });
-  const head = (s) => { const pts = []; for (const a of [h + e, h + L - e]) for (let i = 0; i < 16; i++) pts.push(p(s * a, R * Math.cos(i * Math.PI / 8), R * Math.sin(i * Math.PI / 8), e)); return part(pts); };
-  return [part([p(-h - 1, 0, 0, HANDLE_R), p(h + 1, 0, 0, HANDLE_R)]), head(-1), head(1)];
+  const n = shape === "hex" ? 6 : 16, R = HEAD_R - e;
+  const ring = (a, r) => Array.from({ length: n }, (_, i) => [r * Math.cos((i + (shape === "hex" ? 0.5 : 0)) * 2 * Math.PI / n), r * Math.sin((i + (shape === "hex" ? 0.5 : 0)) * 2 * Math.PI / n)]);
+  const slab = (s, a0, a1) => { const pts = []; for (const a of [a0 + e, a1 - e]) for (const [b, cc] of ring(a, R)) pts.push(p(s * a, b, cc, e)); return part(pts); };
+  const head = (s) => {
+    if (shape !== "plates") return [slab(s, h, h + L)];
+    const w = L / 2;                                                  // two plates face to face: their bevels make the groove
+    return [slab(s, h, h + w), slab(s, h + w, h + L)];
+  };
+  return [part([p(-h - 1, 0, 0, HANDLE_R), p(h + 1, 0, 0, HANDLE_R)]), ...head(-1), ...head(1)];
 }
 // an exercise's props in a kit's look: the bench's pieces replaced by the new bench once, the dumbbell's by the new one
 export function kitProps(props, look) {
