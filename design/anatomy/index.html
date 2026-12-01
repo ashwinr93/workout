@@ -122,6 +122,16 @@
   .strip code, .stills code { font-size: 11.5px; color: var(--faint); }
   .strip .nostand { aspect-ratio: 3 / 4; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); border-radius: 6px; color: var(--faint); font-size: 12px; margin-bottom: 6px; }
   .stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+  /* ---- stage 8: A, B and C side by side */
+  .real-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 14px; max-width: 1240px; }
+  .real-row.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }        /* the row's moments, at the landscape panel's shape */
+  @media (max-width: 700px) { .real-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .real-row.wide { grid-template-columns: 1fr; } }
+  .real-row figure { margin: 0; }
+  .real-row canvas { display: block; width: 100%; height: auto; border-radius: 6px; outline: 1px solid var(--line); }
+  .real-row figcaption { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .real-row .nostand { aspect-ratio: 5 / 6; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; border: 1px dashed var(--line); border-radius: 6px; color: var(--faint); font-size: 12px; }
+  .real-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; font-size: 13.5px; color: var(--muted); }
+  #look-real > p, #look-real > ul { max-width: 820px; }
   .stills .pair { display: grid; grid-template-columns: 3fr 4fr; gap: 6px; align-items: end; }
 </style>
 </head>
@@ -134,7 +144,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#now">Now</a> is what is being decided; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#look-real">Making him look real</a> is what is being decided; <a href="#now">Now</a> is the body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -143,6 +153,19 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="look-real">
+  <h2>Making him look real: first round <span class="when">2026-12-01</span></h2>
+  <p class="why" id="real-why"></p>
+  <div class="real-tools"><span>The outline round the skin (B and C):</span><span class="seg" id="real-ink" role="group" aria-label="The outline round the skin"><button data-ink="1" aria-pressed="true">As drawn</button><button data-ink="0.5" aria-pressed="false">Thinner</button><button data-ink="0" aria-pressed="false">Off</button></span></div>
+  <h3 id="real-side">Side by side</h3>
+  <p id="real-side-why"></p>
+  <div id="real-grid"></div>
+  <h3 id="real-phone">At the landscape phone's size</h3>
+  <p id="real-phone-why"></p>
+  <div id="real-phone-grid" class="cu-grid"></div>
+  <h3 id="real-weak">Still weak</h3>
+  <ul id="real-weak-list"></ul>
+</section>
 <section class="whole" id="now">
   <h2>Now: the model's body <span class="when">2026-12-01</span></h2>
   <p class="why" id="now-why"></p>
@@ -301,7 +324,7 @@ import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareC
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
 import { TEACH, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
-import { OPTIONS as PERSON_OPTIONS, POSES as PERSON_POSES, STEPS as RAISE_STEPS, STEP_IDS as RAISE_IDS, PERSON_BLEND, prepareSheet, drawSheet, prepareTeachPerson, loadPerson, measuresOf } from "./sheet.mjs";
+import { OPTIONS as PERSON_OPTIONS, POSES as PERSON_POSES, STEPS as RAISE_STEPS, STEP_IDS as RAISE_IDS, PERSON_BLEND, prepareSheet, drawSheet, prepareTeachPerson, loadPerson, measuresOf, personOf } from "./sheet.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -567,7 +590,7 @@ async function buildPerson() {
   const token = personBuilt = {}, ex = state.ex, [W, H] = SIZES[state.size].panel, k = Math.max(2, Math.min(3, devicePixelRatio || 1));
   gridL.innerHTML = sheet.innerHTML = phone.innerHTML = blendG.innerHTML = widthG.innerHTML = ""; gridL.style.setProperty("--pw", W + "px"); blendG.style.setProperty("--pw", "300px"); widthG.style.setProperty("--pw", "360px");
   const Ls = {}, t0 = performance.now();
-  const ROUND = Object.entries(PERSON_OPTIONS).filter(([o]) => o !== "now");      // round two's own options (Now's came after it)
+  const ROUND = Object.entries(PERSON_OPTIONS).filter(([o, O]) => o !== "now" && !O.real);      // round two's own options (Now's and stage 8's came after it)
   for (const [o, O] of ROUND) { Ls[o] = await loadPerson({ body: true, shape: O.shape, skin: O.skin }); if (token !== personBuilt) return; }
   const loadMs = Object.values(Ls).reduce((a, L) => a + L.ms, 0), bg = GROUNDS.paper.bg;      // each the first time it was asked for
   // the shoulder close-ups first: they are the point of this round
@@ -644,7 +667,7 @@ function paintTeach(t) {
       const t0 = performance.now(); drawTeach(GL, p.canvas, p.scene, tt); const ms = performance.now() - t0; realStats.ms.push(ms); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); p.shown = m.key;
       if (p.ms) { p.ms.push(ms); if (p.ms.length > 300) p.ms.shift(); if (p.ms.length % 30 === 0) { const b = p.ms.slice().sort((x, y) => x - y); p.cost.textContent = `Drawing one moment of the loop: median ${b[b.length >> 1].toFixed(1)} ms, slowest in twenty ${b[Math.floor(b.length * 0.95)].toFixed(1)} ms (${b.length} moments; a moment's first drawing includes posing it)`; } }
     }
-    const say = captionOf(state.ex, m, ROW_TEXT); if (say !== p.said) { p.cap.textContent = say; p.said = say; }
+    const say = captionOf(p.ex || state.ex, m, ROW_TEXT); if (say !== p.said) { p.cap.textContent = say; p.said = say; }
   }
 }
 // ---- stage 3: the whole person, three looks with one camera
@@ -773,6 +796,81 @@ async function buildNowRaise() {
   nowRaiseDone = n > 0;
 }
 
+// ---------------------------------------------------------------- stage 8: making him look real, first round
+// A today's drawing, B light and skin, C B with the muscles' relief under the skin, gentle and full; the same poses and
+// cameras for each. Always the row, at fixed sizes, so the section is the same for every exercise and size.
+const REAL_WHY = "<b>The question:</b> can today's body look real without changing the body? Same mesh, same poses, same cameras. <b>A</b> is today's drawing. <b>B</b> lights him the way a room would (a key light from above and in front, a cool fill, a rim from behind, sky and floor bounce), adds the skin's soft red glow at the edge of shadow, a two-part sheen, darker creases and the arm's soft shadow on the trunk; the muscles and bones keep their drawing. <b>C</b> is B plus muscle shape under the skin, taken from the BodyParts3D muscle surfaces (not drawn by hand), at half and at full strength. <b>Measured:</b> the chest depth is unchanged in C (31.2 cm across the chest's front and back, the same as A), the shoulders come out 0.2 cm narrower at half strength and 0.5 cm at full. <b>My reading:</b> B is the clear step; C at half adds the knee, the forearm and the shin; C at full is lumpy (streaks on the shins, ridges on the arms), shown anyway. The switch above changes the outline round the skin.";
+const REAL_SIDE_WHY = "Standing from three sides, the row's set-up and its rep, the bottom of the squat and both arms overhead. <b>The rep decides it:</b> real skin beside the opening's flat green. With the outline as drawn it holds together, because the ink round the opening makes it read as a deliberate window, not a sticker. Letting the opening's muscles take the same light (their colours unchanged) shades them a little and does not change that much. Holds together best: B or C at half, the outline off or thinner round the skin, the opening as drawn.";
+const REAL_PHONE_WHY = "The row's loop at the landscape phone's panel (450×280, drawn at the screen's own pixels). <b>Cost on this Mac (Chrome):</b> about 5 ms a moment for A, B and C alike, the slowest in twenty about 8 ms, counted with the picture read back so the graphics card's work is in it; the light's shadow pass and the extra shading cost under half a millisecond. C's muscle shape adds one file, 18 KB, loaded only when C is shown.";
+const REAL_WEAK = [
+  "C at full strength is lumpy: streaks on the shins and ridges along the forearms, where the muscle surfaces sit close under thin skin. Half strength hides most of it.",
+  "Muscle shape only where BodyParts3D's surface muscles lie under the skin (3,019 of 13,380 points): none on the hands, feet, face or neck's front; the trunk only cuts in (grooves between the muscles), so the chest cannot get deeper.",
+  "The outline as drawn picks up C's grooves as short ink marks on the back and the arms; thinner or off removes them.",
+  "No surface detail finer than the mesh (pores, veins, hair): a normal map would add it, not tried in this round.",
+  "The skin texture's seam down the back shows under the new light, as it did in A.",
+  "The shadow's softness is the same everywhere, so the head's shadow on the shoulder is as soft as the arm's on the trunk.",
+  "Still open from earlier: the armpit crease with the arm overhead, and the light is fixed to the camera (the room light from a photographed gym is a separate question for the owner).",
+];
+const REAL_COLS = [["now", "A · Today"], ["real", "B · Light and skin"], ["relief", "C · Muscle shape, gentle"], ["reliefFull", "C · Muscle shape, full"]];
+const REAL_ROWS = [["front", "Standing, from the front"], ["threeq", "Standing, three-quarter"], ["back", "Standing, from behind"], ["setup", "The row's set-up"],
+  ["rep", "The row's rep, with the opening: the one that decides"], ["repLit", "The same rep, the opening's muscles taking the light (their colours unchanged)"], ["squat", "The bottom of the goblet squat"], ["press", "Both arms pressed overhead"]];
+const REAL_CELL = [300, 360];
+const ROW_EX = EXERCISES.find((e) => e.id === "sarow");
+const realState = { ink: 1, cells: [], done: false };
+const realBody = (o) => loadPerson(personOf(o));
+// the moment the rep's pull is highest (the opening is widest there)
+const repMoment = (sc) => { let best = -1, t = 4.3; for (let x = 4.3; x < 9; x += 0.05) { const m = teachAt(sc, x); if (m.shot === "rep" && m.u > best) { best = m.u; t = x; } } return t; };
+function drawRealCell(c) {
+  if (c.sc.bodyLook.real) c.sc.bodyLook.real.ink = realState.ink;
+  if (c.teach) drawTeach(GL, c.canvas, c.sc, c.t); else drawSheet(GL, c.canvas, c.sc);
+}
+async function buildLookReal() {
+  document.getElementById("real-why").innerHTML = REAL_WHY; document.getElementById("real-side-why").innerHTML = REAL_SIDE_WHY;
+  document.getElementById("real-phone-why").innerHTML = REAL_PHONE_WHY; document.getElementById("real-weak-list").innerHTML = REAL_WEAK.map((w) => `<li>${w}</li>`).join("");
+  const grid = document.getElementById("real-grid"), phone = gridOf("real-phone-grid", SIZES.land.panel[0]); grid.innerHTML = "";
+  teaches = own(teaches, "look-real"); realState.cells = [];
+  if (!GL) { grid.innerHTML = NOGL; return; }
+  const Ls = {}, k = kOf(), bg = GROUNDS.paper.bg;
+  for (const [o] of REAL_COLS) Ls[o] = await realBody(o);
+  // the landscape phone's row first (it animates while the stills are drawn)
+  const [PW, PH] = SIZES.land.panel;
+  for (const [o, label] of REAL_COLS.slice(0, 3)) {
+    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${label}</b></figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${PW * k}" height="${PH * k}"></canvas></div><p class="under"></p><p class="measure" data-cost></p>`;
+    phone.append(fig);
+    teaches.push({ sec: "look-real", fig, ex: ROW_EX, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, ms: [], cost: fig.querySelector("[data-cost]"),
+      scene: prepareTeachPerson(Ls[o], o, ROW_EX, { W: PW, H: PH, k, option: "raised", names: MAP_NAMES }) });
+    seen.observe(fig);
+  }
+  for (const [id, title] of REAL_ROWS) {
+    const head = document.createElement("h4"); head.textContent = title; head.style.margin = "10px 0 0";
+    const teach = id === "setup" || id.startsWith("rep"), [w, h] = teach ? SIZES.land.panel : REAL_CELL;
+    const row = document.createElement("div"); row.className = teach ? "real-row wide" : "real-row"; grid.append(head, row);
+    for (const [o, label] of REAL_COLS) {
+      const fig = document.createElement("figure"); row.append(fig);
+      if (id === "repLit" && o === "now") { fig.innerHTML = `<div class="nostand" style="aspect-ratio:${w}/${h}">Today's drawing has no light for the muscles to share</div><figcaption>${label}</figcaption>`; continue; }
+      fig.innerHTML = `<canvas width="${w * k}" height="${h * k}" style="background:${bg}"></canvas><figcaption>${label}</figcaption>`;
+      const canvas = fig.querySelector("canvas");
+      const sc = teach ? prepareTeachPerson(Ls[o], o, ROW_EX, { W: w, H: h, k, option: "raised", names: null }) : prepareSheet(Ls[o], o, id, { W: w, H: h, k });
+      if (id === "repLit" && sc.bodyLook.real) sc.bodyLook.real.litMuscles = true;
+      const c = { canvas, sc, teach, t: id === "setup" ? 1.6 : teach ? repMoment(sc) : 0 };
+      realState.cells.push(c); drawRealCell(c);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  realState.done = true;
+}
+{
+  const g = document.getElementById("real-ink");
+  g.addEventListener("click", async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    for (const o of g.children) o.setAttribute("aria-pressed", o === b);
+    realState.ink = +b.dataset.ink;
+    for (const p of teaches) if (p.sec === "look-real") { if (p.scene.bodyLook.real) p.scene.bodyLook.real.ink = realState.ink; p.shown = ""; }
+    for (const c of realState.cells) { if (c.sc.bodyLook.real) { drawRealCell(c); await new Promise((r) => setTimeout(r, 0)); } }
+  });
+}
+
 // ---------------------------------------------------------------- the evolution strip: stills kept as files (evolution/)
 // Each milestone's body in the same two views where it can be drawn: standing, three-quarter from the front, and the row's rep.
 // Stills of bodies no longer drawn on this page were made from the commit named, served from an export of its files.
@@ -799,9 +897,9 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set();
 function ensure(sec) { if (built.has(sec)) return; built.add(sec); BUILD[sec](); }
 function rebuild() { for (const sec of built) if (!FIXED.has(sec)) BUILD[sec](); }
@@ -852,12 +950,12 @@ play.addEventListener("click", () => { state.playing = !state.playing; showPlay(
 showPlay();
 
 buildEvolution();
-ensure("now"); ensure("now-sheet"); ensure("now-raise");
+ensure("look-real"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
 syncLinks();
 land(location.hash.slice(1));
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; if (built.has("prototype")) buildSvg(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>

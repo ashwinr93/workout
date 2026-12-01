@@ -35,6 +35,9 @@ Re-run it if bones.mjs changes (the fits are to its bones).
 import base64, heapq, json, math, os, re, struct, sys
 
 src, bones_path = sys.argv[1], sys.argv[2]
+# --skin <out.json>: instead of bp3d.mjs, write the muscles that lie under the skin (SKIN below) carried into our skeleton
+# by the same fits, for tools/relief.mjs (stage 8: the skin shaped by the muscles under it). Not shipped: an input
+SKIN_OUT = sys.argv[sys.argv.index("--skin") + 1] if "--skin" in sys.argv else None
 FOOT = 3.0          # mm: a muscle vertex this close to a bone, in the file's own body, is part of its attachment
 TOUCH = 10.0        # mm: a muscle is carried only by the bone groups it comes this close to (its own bones, in effect)
 
@@ -361,6 +364,30 @@ def carry(p, segs):
     out = [0.0, 0.0, 0.0]
     for s, ws in w.items(): out = addv(out, mulv(apply(FITS[s], p), ws / tw))
     return out
+# stage 8: the muscles the skin lies on (right side), whole muscles or their parts as BodyParts3D divides them, each
+# reduced to about 3,000 triangles: the shoulder, chest, back, belly, arm, forearm, hip, thigh and leg muscles that
+# reach the surface, and the deep ones under them (the first surface a ray from the skin meets is the one it follows)
+SKIN = ["FMA34690", "FMA79979", "FMA45874", "FMA13398", "FMA13377", "FMA13336", "FMA34680", "FMA34682", "FMA34684", "FMA33581",
+        "FMA33584", "FMA33586", "FMA13408", "FMA32547", "FMA32551", "FMA13358", "FMA13381", "FMA13383", "FMA37686", "FMA37684",
+        "FMA37695", "FMA37697", "FMA37699", "FMA37668", "FMA37665", "FMA38486", "FMA38560", "FMA38460", "FMA38463", "FMA38617",
+        "FMA38619", "FMA38638", "FMA38495", "FMA38498", "FMA38501", "BP45", "BP47", "FMA37705", "FMA22328", "FMA22330",
+        "FMA22425", "FMA22354", "FMA38928", "FMA38930", "FMA38932", "FMA22358", "FMA22448", "FMA45888", "FMA22459", "FMA22456",
+        "FMA43883", "FMA22450", "FMA22544", "FMA22548", "FMA22552", "FMA45957", "FMA45960", "FMA22558"]
+if SKIN_OUT:
+    out = []
+    for id in SKIN:
+        P, T = read_obj(id); t0 = len(T)
+        P, T = reduce(P, T, 3000)
+        touch = set()
+        for p in P:
+            for s in SEGS:
+                if SURF[s].dist(p, rmax=2) <= TOUCH / 10: touch.add(s)
+        if "femur" in touch: touch.add("patella")
+        out.append({"id": id, "name": NAMES.get(id, id), "P": [[round(c, 3) for c in carry(p, touch)] for p in P], "T": T})
+        print("skin %s %-45s %6d -> %5d triangles, carried by %s" % (id, NAMES.get(id, id), t0, len(T), sorted(touch)), file=sys.stderr)
+    json.dump(out, open(SKIN_OUT, "w"), separators=(",", ":"))
+    sys.exit(0)
+
 OUT_M = []
 for id, key, target in MUSCLES:
     P, T = read_obj(id); nb, nm = boundary(T)

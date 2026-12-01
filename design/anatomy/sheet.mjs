@@ -26,7 +26,16 @@ export const OPTIONS = {
   after: { label: "Round two", note: ": ANSUR's average shoulders, one skin tone, the shoulder blade sharing the raise, arms and hands at rest", ...ROUND_TWO, shape: "builtWide" },
   now: { label: "Now", note: ": round two with the supporting hand laid flat on the bench and lying at rest on the floor", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide" },
   wider: { label: "Round two, one level broader", note: ": the same with broader shoulders", ...ROUND_TWO, shape: "builtWider", only: ["front", "back"] },
+  // stage 8, the first round of making him look real: Now's body and poses, B lit as skin in a room's light (gl.mjs
+  // REAL), C the same with the skin shaped by the muscles under it (tools/relief.mjs), at two shares of the relief
+  real: { label: "B · Light and skin", note: ": Now in linear light from a room-like rig, tone-mapped, the skin's sheen, scatter and creases, the arm's shadow", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {} },
+  relief: { label: "C · Muscle shape, gentle", note: ": B with the skin following the muscles under it, at half their relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 0.5 },
+  reliefFull: { label: "C · Muscle shape, full", note: ": B with the skin following the muscles under it, their whole relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 1 },
 };
+// the person a look needs loaded (loadPerson's options)
+export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief }; };
+// a look's own settings for the skin's light (gl.mjs REAL), copied per scene so the page can change one panel's
+const realOf = (o) => (o.real ? { ...MODEL_BODY.look, real: { ...o.real } } : MODEL_BODY.look);
 // the blending the options use: linear. With the shoulder blade turning under the raised arm, linear's wedge down the
 // side of the chest shrinks to a short crease at the armpit; dual quaternions still fold the skin there into a flap
 // for the arm straight overhead (the close-ups on the page)
@@ -148,7 +157,9 @@ for (const [plane, d] of Object.entries(STEPS.planes)) for (const a of STEPS.ang
   steps[`${plane}-${a}`] = { label: `${a}° ${d.label}`, ex: null, pose: (o) => raised(o, { shoulder: d.shoulder(a), pron: d.pron }), cam: d.cam, close: { lm: "humerus", side: "R", zoom: STEPS.zoom } };
 }
 export const STEP_IDS = Object.keys(steps);
-const poseDef = (id) => POSES[id] || steps[id];
+// stage 8's own: standing, seen three-quarter from the front (his right)
+export const REAL_POSES = { threeq: { label: "Standing, three-quarter", ex: null, pose: (o) => stand(o), cam: { yaw: -35, pitch: 6 } } };
+const poseDef = (id) => POSES[id] || steps[id] || REAL_POSES[id];
 const placed = new Map();
 function poseOf(id, option) {
   const key = id + "|" + option; let p = placed.get(key); if (p) return p;
@@ -179,7 +190,7 @@ function personParts(L, o, ex, F, pose, blend, paint, key) {
   const P = poseBody(F, pose, undefined, inf, { blend });
   const out = { reduced: bodyBuffer(P, paint, shape) };
   if (o.head) {
-    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape });
+    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0 });
     const shadowP = pf.body ? pf.body.P : P, surf = surfacesOf(ex), pts = contactPoints(shadowP, surf);
     out.person = { pieces: pf.pieces, body: pf.body || null, floor: pts[0], soft: !!o.soft };
     if (pts[1] && pts[1].length) {                     // the bench: the lowest point in each 4 cm cell, then the 48 lowest
@@ -216,7 +227,7 @@ export function prepareSheet(L, option, id, { W, H, k = 2, blend, close = false 
     const f0 = base(u), pose = ex.pose(u), parts = personParts(L, o, ex, f0.F, pose, blend, null, key);
     memo.set(u, f = { ...f0, body: parts.reduced, person: parts.person || null }); return f;
   };
-  return { ...sc, frame, body: "solid", skin: MODEL_BODY.look.skin, bodyLook: MODEL_BODY.look, pathAlpha: 0, bgColor: G.bg, colors: G.colors, lookName: G.look, gl: G.gl,
+  return { ...sc, frame, body: "solid", skin: MODEL_BODY.look.skin, bodyLook: realOf(o), pathAlpha: 0, bgColor: G.bg, colors: G.colors, lookName: G.look, gl: G.gl,
     underlay: o.head ? (ctx, fr, u, s) => fr.person && contactShadow(ctx, s, fr.person.floor) : null };
 }
 export function drawSheet(R, out, sc) { drawFigure(R, out, sc, 0, "lift"); }
@@ -235,6 +246,7 @@ export function prepareTeachPerson(L, option, ex0, opts) {
   };
   sc.personCut = (f0, paint, u) => personParts(L, o, ex, f0.F, ex.pose(u), blend, paint, key).person;
   sc.underlay = (ctx, fr, u, s) => fr.person && contactShadow(ctx, s, fr.person.floor);
+  if (o.real) sc.bodyLook = { ...sc.bodyLook, real: { ...o.real } };
   return sc;
 }
 

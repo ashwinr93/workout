@@ -13,7 +13,7 @@ import { BODY_MESH } from "./body.mjs";
 
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const u16 = (s) => new Uint16Array(bytes(s).buffer);
-function unpackMesh(D) {
+export function unpackMesh(D) {
   const q = u16(D.pos), N = D.vertices, REST = new Float32Array(N * 3);
   for (let i = 0; i < N * 3; i++) REST[i] = D.lo[i % 3] + q[i] * D.step[i % 3];
   const uvq = u16(D.uv), uv = new Float32Array(uvq.length); for (let i = 0; i < uvq.length; i++) uv[i] = uvq[i] / 65535;
@@ -39,8 +39,9 @@ function meanColour(im) {
 const cache = new Map(), once = (k, f) => cache.get(k) || cache.set(k, f()).get(k);
 // { head, body (null unless asked), images (images.skin: the chosen skin), skinMean, shape, ms } ; base: the page's URL
 // to resolve against; shape: which whole mesh; skin: which texture (a TEXTURES name)
-export async function loadPerson({ body = false, base = "", shape = "builtChest50", skin = "skin" } = {}) {
-  const key = [body, shape, skin].join("|");
+// relief (stage 8): also the skin's relief from the muscles under it (relief-<shape>.mjs), for personFrame's `relief`
+export async function loadPerson({ body = false, base = "", shape = "builtChest50", skin = "skin", relief = false } = {}) {
+  const key = [body, shape, skin, relief].join("|");
   return once("person|" + key, async () => {
     const t0 = performance.now();
     const head = await once("head", async () => {
@@ -59,7 +60,8 @@ export async function loadPerson({ body = false, base = "", shape = "builtChest5
     const images = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await once("im|" + n, () => image(base + TEXTURES[n]))])));
     if (body) images.skin = images[skin];
     const skinMean = body ? await once("mean|" + skin, async () => meanColour(images.skin)) : null;
-    return { head, body: whole, images, skinMean, shape, ms: performance.now() - t0 };
+    const rel = relief && body ? await once("relief|" + shape, async () => (await import(`./relief-${shape}.mjs`)).RELIEF) : null;
+    return { head, body: whole, images, skinMean, shape, relief: rel, ms: performance.now() - t0 };
   });
 }
 
@@ -113,29 +115,64 @@ function closest(p, a, b, c) {
 const pick = (C, field, stride, v, k) => C.w[3 * v] * field[stride * C.idx[3 * v] + k] + C.w[3 * v + 1] * field[stride * C.idx[3 * v + 1] + k] + C.w[3 * v + 2] * field[stride * C.idx[3 * v + 2] + k];
 
 // ---------------------------------------------------------------- one frame's buffers
-// A mesh posed: { vb (per corner, gl.mjs's body layout: position, normal, paint 2, shorts, 0), tex (per corner), ib }
+// A mesh posed: { vb (per corner, gl.mjs's body layout: position, normal, paint 2, shorts, crease), tex (per corner), ib }
 function buffers(M, P, field) {
-  const Nn = bodyNormals(P, new Float32Array(P.length), M.iv), nc = M.corner.length, vb = new Float32Array(nc * 10);
+  const Nn = bodyNormals(P, new Float32Array(P.length), M.iv), nc = M.corner.length, vb = new Float32Array(nc * 10), cav = field ? crease(M, P, Nn) : null;
   for (let c = 0; c < nc; c++) {
     const v = M.corner[c], o = c * 10;
     vb[o] = P[3 * v]; vb[o + 1] = P[3 * v + 1]; vb[o + 2] = P[3 * v + 2]; vb[o + 3] = Nn[3 * v]; vb[o + 4] = Nn[3 * v + 1]; vb[o + 5] = Nn[3 * v + 2];
-    if (field) { vb[o + 6] = field.paint ? field.paint[2 * v] : 0; vb[o + 7] = field.paint ? field.paint[2 * v + 1] : 0; vb[o + 8] = field.shorts[v]; } else vb[o + 8] = -5;
+    if (field) { vb[o + 6] = field.paint ? field.paint[2 * v] : 0; vb[o + 7] = field.paint ? field.paint[2 * v + 1] : 0; vb[o + 8] = field.shorts[v]; vb[o + 9] = cav[v]; } else vb[o + 8] = -5;
   }
   return { vb, tex: M.uv, ib: M.ib };
 }
+// Stage 8: how deep in a crease each vertex of the posed mesh lies, 0 to 1 (gl.mjs darkens the light that reaches it):
+// how far its neighbours' mean stands out along its normal, over their mean distance (a sphere of radius R gives
+// -e / 2R, a fold of radius r about e / 2r), then smoothed once over the neighbours so a crease reads as a band
+function ringOf(M) {
+  if (M.ring) return M.ring;
+  const sets = Array.from({ length: M.N }, () => new Set());
+  for (let t = 0; t < M.iv.length; t += 3) for (let k = 0; k < 3; k++) { const a = M.iv[t + k], b = M.iv[t + (k + 1) % 3]; sets[a].add(b); sets[b].add(a); }
+  const start = new Uint32Array(M.N + 1); for (let v = 0; v < M.N; v++) start[v + 1] = start[v] + sets[v].size;
+  const list = new Uint32Array(start[M.N]); for (let v = 0; v < M.N; v++) list.set([...sets[v]], start[v]);
+  return (M.ring = { start, list });
+}
+export const CREASE = { from: 0.04, to: 0.5 };
+function crease(M, P, Nn) {
+  const { start, list } = ringOf(M), raw = new Float32Array(M.N), out = new Float32Array(M.N);
+  for (let v = 0; v < M.N; v++) {
+    let mx = 0, my = 0, mz = 0, e = 0; const n = start[v + 1] - start[v]; if (!n) continue;
+    for (let i = start[v]; i < start[v + 1]; i++) { const u = list[i], dx = P[3 * u] - P[3 * v], dy = P[3 * u + 1] - P[3 * v + 1], dz = P[3 * u + 2] - P[3 * v + 2]; mx += dx; my += dy; mz += dz; e += Math.hypot(dx, dy, dz); }
+    const c = (mx * Nn[3 * v] + my * Nn[3 * v + 1] + mz * Nn[3 * v + 2]) / (e || 1);
+    raw[v] = Math.max(0, Math.min(1, (c - CREASE.from) / (CREASE.to - CREASE.from)));
+  }
+  for (let v = 0; v < M.N; v++) { let s = raw[v], n = 1; for (let i = start[v]; i < start[v + 1]; i++) { s += raw[list[i]]; n++; } out[v] = s / n; }
+  return out;
+}
+// Stage 8: the whole mesh with its skin moved out along its rest normal by `share` of the relief (tools/relief.mjs: the
+// muscles' shape under it), before it is posed, so the shape rides with the skin. One per share
+function reliefMesh(M, R, share) {
+  const memo = (M.reliefs ||= new Map()); let out = memo.get(share); if (out) return out;
+  const d = new Int8Array(bytes(R.data).buffer), Nn = bodyNormals(M.REST, new Float32Array(M.REST.length), M.iv), REST = M.REST.slice();
+  for (let v = 0; v < M.N; v++) {
+    const l = Math.hypot(Nn[3 * v], Nn[3 * v + 1], Nn[3 * v + 2]) || 1, m = d[v] * R.step * share / l;
+    REST[3 * v] += Nn[3 * v] * m; REST[3 * v + 1] += Nn[3 * v + 1] * m; REST[3 * v + 2] += Nn[3 * v + 2] * m;
+  }
+  memo.set(share, out = { ...M, REST, ring: undefined, reliefs: undefined }); return out;
+}
 // The person in frame F: `head` pieces always; `whole` the whole mesh instead of the reduced one, with the reduced
-// mesh's paint (2 per reduced vertex: the cutaway's window, or null) carried over. opts: { blend, whole, paint, shape }
-export function personFrame(L, F, pose, influences, { blend, whole = false, paint = null, shape } = {}) {
+// mesh's paint (2 per reduced vertex: the cutaway's window, or null) carried over. opts: { blend, whole, paint, shape,
+// relief (stage 8: the share of the muscles' relief the skin takes, 0 for none) }
+export function personFrame(L, F, pose, influences, { blend, whole = false, paint = null, shape, relief = 0 } = {}) {
   const out = { pieces: [] };
   for (const [name, M] of Object.entries(L.head)) {
     const P = poseBody(F, pose, undefined, influences, { mesh: M, blend });
     out.pieces.push({ name, ...buffers(M, P, null), image: L.images[M.texture], alpha: name !== "eyes" });
   }
   if (whole && L.body) {
-    const M = L.body, C = carry(M, shape), P = poseBody(F, pose, undefined, influences, { mesh: M, blend });
+    const M = L.body, C = carry(M, shape), MR = relief && L.relief ? reliefMesh(M, L.relief, relief) : M, P = poseBody(F, pose, undefined, influences, { mesh: MR, blend });
     const sh = shortsField(shape), shorts = new Float32Array(M.N), pp = paint ? new Float32Array(M.N * 2) : null;
     for (let v = 0; v < M.N; v++) { shorts[v] = pick(C, sh, 1, v, 0); if (pp) { pp[2 * v] = pick(C, paint, 2, v, 0); pp[2 * v + 1] = pick(C, paint, 2, v, 1); } }
-    out.body = { ...buffers(M, P, { paint: pp, shorts }), image: L.images.skin, tint: L.skinMean, P };
+    out.body = { ...buffers(MR, P, { paint: pp, shorts }), image: L.images.skin, tint: L.skinMean, P };
   }
   return out;
 }
