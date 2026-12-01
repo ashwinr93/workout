@@ -2225,6 +2225,14 @@ The owner said "Yes, the loop", then "Yes, finish it": the row's whole rep as ph
 - **Not measured:** his phone. The page carries no reading of its own smoothness in this section, and 66 canvases (about 250 MB at 3x) may cost a phone something this Mac does not show.
 - **Asked of the build session:** build a section only when the reader nears it, not at load; don't start the drawn panel before its scene is ready; a line under the panels that counts frames drawn on time, so the phone reports for itself; a caption saying the seven photographs step.
 
+**The stutter fix, checked on staging (`0992384`, 2026-12-01).** The build session's change: a section is built when the reader comes near it, not at load; the photographed panel shows its first photograph still while the drawn body loads and the rep is posed, then both play together; a line under the panels gives the page's own count of frames on time; the caption says seven photographs step. My own check, WebKit at 402 x 760 and 3x, silently:
+
+- **Opening the `#photo` link:** one wait of 1.75 s in the first 5 s, while the photograph is still showing its first frame; both panels start at about 6 s; from 7.5 s on, 150 frames every 2.5 s with no wait over 22 ms. Two canvases on the page at that point, where there were 66. The page's own line read "Last 5 s: 301 of 301 frames on time; longest wait 22 ms".
+- **The other links still land:** `#now` and `#finish` open on their own sections, with no page errors and no sideways scroll; walking the whole page builds every section.
+- **Left as it is:** opening `#now` or `#finish` still loses frames for about 15 s on this Mac while that section and its neighbours are built (Now's loop plays through it); smooth after. Jumping far down the page in one move can land a section off, because the sections above grow as they are built; a link or a finger's scroll does not.
+- **Landscape phone:** the photographed panel fills the screen and the drawn body is a scroll below it, with the right half empty; side by side would suit that shape.
+- **Not checked:** the owner's phone. The line under the panels is there so the phone says it itself.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
