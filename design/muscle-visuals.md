@@ -2235,6 +2235,22 @@ The owner said "Yes, the loop", then "Yes, finish it": the row's whole rep as ph
 
 **On the owner's phone (2026-12-01, `0992384`):** "initially it took some time to settle. but then it got smooth." The settling is the load: the photograph waits on its first frame while the drawn body is loaded and the rep posed. He then asked what the next steps would be "if i choose the now model"; no choice between the two looks is made yet.
 
+### The look is chosen: Now, improved (owner, 2026-12-01)
+Asked which look to build on, the drawn body or the photographed one, the owner: **"now, improve it."** The photographed frames stay on the page as the reference each round is judged against at panel size; they are no longer a route, so the open questions that belonged to that route (a dependable source of frames, Google's terms, gliding between seven photographs) are closed unless it is reopened.
+
+**The order agreed for improving Now**, each step judged against the photographed frame at the size the app shows:
+1. Dress him: the pale trainers and the loose shorts from step 5's round (built, held until now). Hair and face left as they are.
+2. Light and skin: the body shading itself and casting a soft shadow on the bench and floor; skin whose colour varies. Two or three options in one round.
+3. The bench and the dumbbell, which read as toy blocks beside the photograph's.
+4. How he moves: today only the arm travels.
+5. The squat as the same man, then the woman.
+
+**Said to the owner with it:** this route ends as a well-made 3D figure, not a photograph; if it still does not feel like a real person after steps 1 to 3, the next test is photographed skin on our moving body. And nobody new to exercise has looked yet: put the loop in front of one such person after step 2.
+
+**Aside (owner):** he trains at home barefoot and accepts the model in shoes because others who use the app would wear them.
+
+Steps 1 and 2 asked of the build session, 2026-12-01.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
