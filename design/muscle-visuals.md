@@ -2117,6 +2117,20 @@ No page errors in Chrome, Firefox or WebKit (`quiet.mjs`). B's stills, from comm
 
 **Next, for the owner:** look at `#moves` on staging and say whether the After (full or half) should become Now. The remaining faults would need, in order: contact between the skin and itself, for the belly's fold, the knee and the elbow; a fold at the armpit; and the shoulders' bunching, which is the shoulder blade's rhythm rather than the skin.
 
+**A second look at stage 10, by the session that checked it on staging (2026-12-01, my own stills of `#moves` as served at `5d47122`; the link lands on the section with the row selected, no page errors).** Stills only, in headless Chrome on this Mac; nothing watched moving, nothing on a phone.
+
+- **The owner's two panels.** Right arm out to the side: Before, the chest is drawn out into a smooth web that runs to the arm; After, there is an armpit, the pectoral's edge runs into the arm and the side of the trunk stands under it. Both arms pressed overhead: After, the chest lifts and flattens and the side of the back shows under the arm, where Before was one barrel. Both are the change the owner asked for when he sent those panels.
+- **Full strength overshoots at the armpit.** Close up, at 90° to the side the trunk's side wall stands out past the arm as a ledge with a hard corner, and at 150° and 170° there is a step in the outline where arm and trunk meet, with a sharp ridge running into the armpit. At half strength the ledge is a soft fold at 90° and the outline is clean at 150° and 170°, and the web of Before does not come back. The build session's own note calls this a small notch at 90°; from my stills it is the one thing that would read as a fault to someone new, and it shows at every angle above 90°.
+- **The arms read as trained in After and in half alike.** With the elbow bent 140° and at the squat's bottom the upper arm keeps its bulk and the deltoid and biceps separate; Before it is a smooth tube. This is a gain the measured table does not show.
+- **The knee** is rounder and fuller at the squat's bottom from both cameras; still a little narrow behind the kneecap. The elbow's point is unchanged. The belly's fold over the shorts in the squat and the hinge is unchanged, as the build session says.
+- **The hands.** Hanging in the hinge they are relaxed and open, right. Raised or held up (overhead, forward, the bent elbow) the free hand closes to a loose fist; it no longer claws, but it is more closed than a resting hand and reads as a fist at panel size. Small; worth one look when the hands are opened in step 5.
+- **Both arms forward:** the shoulders still bunch toward the neck, as listed.
+- **The row's loop** at the rep with the opening: the opening and the supporting arm read as before; the back's upper line has more shape. Nothing lost.
+- **Not measured at half:** the table gives the chest's depth for Before and After only, so half strength's flattening is unmeasured (about half of full's 4 to 6%, by construction, not by my check).
+- **The cost stands unverified where it matters:** the frame time rose from a median 17.3 to 22.6 ms on this Mac's GPU, over one frame at 60 a second, and no phone has run it. The owner uses this on an iPhone mirrored to a TV.
+
+**Recommendation to the owner:** take After at half strength as the model's body (the muscle-bound skin at half; the knee, the elbow and the hands as built). Full strength measures better on the chest but puts a ledge in the armpit, which is the place the owner was looking at. Then, before any more shape work, the page's own timer on his iPhone, because a body that cannot keep time on the phone changes what is worth building next.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
