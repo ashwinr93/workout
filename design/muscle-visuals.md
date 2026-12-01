@@ -2233,6 +2233,8 @@ The owner said "Yes, the loop", then "Yes, finish it": the row's whole rep as ph
 - **Landscape phone:** the photographed panel fills the screen and the drawn body is a scroll below it, with the right half empty; side by side would suit that shape.
 - **Not checked:** the owner's phone. The line under the panels is there so the phone says it itself.
 
+**On the owner's phone (2026-12-01, `0992384`):** "initially it took some time to settle. but then it got smooth." The settling is the load: the photograph waits on its first frame while the drawn body is loaded and the rep posed. He then asked what the next steps would be "if i choose the now model"; no choice between the two looks is made yet.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
