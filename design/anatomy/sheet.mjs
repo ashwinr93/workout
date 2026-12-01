@@ -24,11 +24,14 @@ export const OPTIONS = {
   before: { label: "Before: round one's option 2", note: " (the chest at half, round one's skin tinted to today's tone, the arm raised at the shoulder joint alone, the hands MakeHuman's spread a little curled)",
     head: true, whole: true, shape: "builtChest50", skin: "skin", rhythm: false, posture: false, hands: RELAX, wrap: false, soft: false },
   after: { label: "Round two", note: ": ANSUR's average shoulders, one skin tone, the shoulder blade sharing the raise, arms and hands at rest", ...ROUND_TWO, shape: "builtWide" },
-  now: { label: "Now", note: ": round two with the supporting hand laid flat on the bench and lying at rest on the floor", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide" },
+  // the model's body (owner, 2026-12-01: stage 8's C at half with no outline round the skin)
+  now: { label: "Now", note: ": the body lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: { ink: 0 }, relief: 0.5 },
+  // Now as it was drawn before stage 8 (that round's A)
+  drawn: { label: "A · Today", note: ": round two with the supporting hand laid flat on the bench and lying at rest on the floor", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide" },
   wider: { label: "Round two, one level broader", note: ": the same with broader shoulders", ...ROUND_TWO, shape: "builtWider", only: ["front", "back"] },
-  // stage 8, the first round of making him look real: Now's body and poses, B lit as skin in a room's light (gl.mjs
+  // stage 8, the first round of making him look real: A's body and poses, B lit as skin in a room's light (gl.mjs
   // REAL), C the same with the skin shaped by the muscles under it (tools/relief.mjs), at two shares of the relief
-  real: { label: "B · Light and skin", note: ": Now in linear light from a room-like rig, tone-mapped, the skin's sheen, scatter and creases, the arm's shadow", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {} },
+  real: { label: "B · Light and skin", note: ": A in linear light from a room-like rig, tone-mapped, the skin's sheen, scatter and creases, the arm's shadow", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {} },
   relief: { label: "C · Muscle shape, gentle", note: ": B with the skin following the muscles under it, at half their relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 0.5 },
   reliefFull: { label: "C · Muscle shape, full", note: ": B with the skin following the muscles under it, their whole relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 1 },
 };

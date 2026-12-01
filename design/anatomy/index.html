@@ -131,7 +131,6 @@
   .real-row figcaption { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
   .real-row .nostand { aspect-ratio: 5 / 6; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; border: 1px dashed var(--line); border-radius: 6px; color: var(--faint); font-size: 12px; }
   .real-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; font-size: 13.5px; color: var(--muted); }
-  #look-real > p, #look-real > ul { max-width: 820px; }
   .stills .pair { display: grid; grid-template-columns: 3fr 4fr; gap: 6px; align-items: end; }
 </style>
 </head>
@@ -144,7 +143,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#look-real">Making him look real</a> is what is being decided; <a href="#now">Now</a> is the body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -153,19 +152,6 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
-<section class="whole" id="look-real">
-  <h2>Making him look real: first round <span class="when">2026-12-01</span></h2>
-  <p class="why" id="real-why"></p>
-  <div class="real-tools"><span>The outline round the skin (B and C):</span><span class="seg" id="real-ink" role="group" aria-label="The outline round the skin"><button data-ink="1" aria-pressed="true">As drawn</button><button data-ink="0.5" aria-pressed="false">Thinner</button><button data-ink="0" aria-pressed="false">Off</button></span></div>
-  <h3 id="real-side">Side by side</h3>
-  <p id="real-side-why"></p>
-  <div id="real-grid"></div>
-  <h3 id="real-phone">At the landscape phone's size</h3>
-  <p id="real-phone-why"></p>
-  <div id="real-phone-grid" class="cu-grid"></div>
-  <h3 id="real-weak">Still weak</h3>
-  <ul id="real-weak-list"></ul>
-</section>
 <section class="whole" id="now">
   <h2>Now: the model's body <span class="when">2026-12-01</span></h2>
   <p class="why" id="now-why"></p>
@@ -184,6 +170,20 @@
   <h3 id="evolution">The body, milestone by milestone</h3>
   <p id="evolution-why"></p>
   <div class="strip" id="evolution-strip"></div>
+
+  <details class="stage" id="look-real" data-build="look-real">
+    <summary><b>Stage 8: making him look real, first round</b> <span class="when">2026-12-01</span><span class="line">Tried light and skin (B) on today's body (A), and the muscle shape under the skin at half and full (C), with the outline round the skin as drawn, thinner or off. Learned: the light is the clear step, full-strength shape is lumpy; the owner took C at half with no outline round the skin as the model's look.</span></summary>
+    <p class="why" id="look-real-why"></p>
+    <div class="real-tools"><span>The outline round the skin (B and C):</span><span class="seg" id="real-ink" role="group" aria-label="The outline round the skin"><button data-ink="1" aria-pressed="true">As drawn</button><button data-ink="0.5" aria-pressed="false">Thinner</button><button data-ink="0" aria-pressed="false">Off</button></span></div>
+    <h3 id="real-side">Side by side</h3>
+    <p id="real-side-why"></p>
+    <div id="real-grid"></div>
+    <h3 id="real-phone">At the landscape phone's size</h3>
+    <p id="real-phone-why"></p>
+    <div id="real-phone-grid" class="cu-grid"></div>
+    <h3 id="real-weak">Still weak</h3>
+    <ul id="real-weak-list"></ul>
+  </details>
 
   <details class="stage" id="stage7-2" data-build="stage7-2">
     <summary><b>Stage 7, second round: the shoulder, the frame and one-tone skin</b> <span class="when">2026-12-01</span><span class="line">Tried the shoulder blade and collarbone sharing a raised arm, ANSUR's average shoulders and one level broader, and one skin tone. Learned: the chest's wedge at a raised arm shrinks to a crease at the armpit, linear blending stays, and the owner picked the average shoulders.</span></summary>
@@ -590,7 +590,7 @@ async function buildPerson() {
   const token = personBuilt = {}, ex = state.ex, [W, H] = SIZES[state.size].panel, k = Math.max(2, Math.min(3, devicePixelRatio || 1));
   gridL.innerHTML = sheet.innerHTML = phone.innerHTML = blendG.innerHTML = widthG.innerHTML = ""; gridL.style.setProperty("--pw", W + "px"); blendG.style.setProperty("--pw", "300px"); widthG.style.setProperty("--pw", "360px");
   const Ls = {}, t0 = performance.now();
-  const ROUND = Object.entries(PERSON_OPTIONS).filter(([o, O]) => o !== "now" && !O.real);      // round two's own options (Now's and stage 8's came after it)
+  const ROUND = ["before", "after", "wider"].map((o) => [o, PERSON_OPTIONS[o]]);      // round two's own options (Now's and stage 8's came after it)
   for (const [o, O] of ROUND) { Ls[o] = await loadPerson({ body: true, shape: O.shape, skin: O.skin }); if (token !== personBuilt) return; }
   const loadMs = Object.values(Ls).reduce((a, L) => a + L.ms, 0), bg = GROUNDS.paper.bg;      // each the first time it was asked for
   // the shoulder close-ups first: they are the point of this round
@@ -742,9 +742,9 @@ function scale() {
 addEventListener("resize", scale);
 
 // ---------------------------------------------------------------- Now: the model's body as it stands
-const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> MakeHuman's young man built up, the chest at half, with ANSUR II's average shoulders (50.9 cm across), one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. <b>Fixed since:</b> the row's supporting hand lies flat on the bench, and lying on his back he rests on the floor (a 4 cm arch stays under the low back). <b>Still to come:</b> looking real overall (the realism roadmap).";
+const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> MakeHuman's young man built up, the chest at half, with ANSUR II's average shoulders (50.9 cm across), one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. <b>Fixed since:</b> the row's supporting hand lies flat on the bench, and lying on his back he rests on the floor (a 4 cm arch stays under the low back). <b>Its look, the owner's pick from stage 8:</b> lit as skin in a room's light, the skin shaped at half by the muscles under it (BodyParts3D), no outline round the skin; the opening, the muscles and the bones keep their drawing. <b>Still to come:</b> the trunk's shape and the raised arm (proposed, not agreed).";
 const NOW_SHEET_WHY = "Ten still poses at 420×420: standing from the front and from behind, the right arm overhead and out to the side, both arms pressed overhead and forward, the bottom of the goblet squat, a hip hinge, lying on the back, and the top of the row.";
-const nowBody = () => { const O = PERSON_OPTIONS.now; return loadPerson({ body: true, shape: O.shape, skin: O.skin }); };
+const nowBody = () => loadPerson(personOf("now"));
 let nowBuilt = null, nowSheetDone = false;
 async function buildNow() {
   const sec = "now", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid = gridOf("now-loop-grid"), bg = GROUNDS.paper.bg;
@@ -799,7 +799,7 @@ async function buildNowRaise() {
 // ---------------------------------------------------------------- stage 8: making him look real, first round
 // A today's drawing, B light and skin, C B with the muscles' relief under the skin, gentle and full; the same poses and
 // cameras for each. Always the row, at fixed sizes, so the section is the same for every exercise and size.
-const REAL_WHY = "<b>The question:</b> can today's body look real without changing the body? Same mesh, same poses, same cameras. <b>A</b> is today's drawing. <b>B</b> lights him the way a room would (a key light from above and in front, a cool fill, a rim from behind, sky and floor bounce), adds the skin's soft red glow at the edge of shadow, a two-part sheen, darker creases and the arm's soft shadow on the trunk; the muscles and bones keep their drawing. <b>C</b> is B plus muscle shape under the skin, taken from the BodyParts3D muscle surfaces (not drawn by hand), at half and at full strength. <b>Measured:</b> the chest depth is unchanged in C (31.2 cm across the chest's front and back, the same as A), the shoulders come out 0.2 cm narrower at half strength and 0.5 cm at full. <b>My reading:</b> B is the clear step; C at half adds the knee, the forearm and the shin; C at full is lumpy (streaks on the shins, ridges on the arms), shown anyway. The switch above changes the outline round the skin.";
+const REAL_WHY = "<b>The question:</b> can today's body look real without changing the body? Same mesh, same poses, same cameras. <b>A</b> is today's drawing. <b>B</b> lights him the way a room would (a key light from above and in front, a cool fill, a rim from behind, sky and floor bounce), adds the skin's soft red glow at the edge of shadow, a two-part sheen, darker creases and the arm's soft shadow on the trunk; the muscles and bones keep their drawing. <b>C</b> is B plus muscle shape under the skin, taken from the BodyParts3D muscle surfaces (not drawn by hand), at half and at full strength. <b>Measured:</b> the chest depth is unchanged in C (31.2 cm across the chest's front and back, the same as A), the shoulders come out 0.2 cm narrower at half strength and 0.5 cm at full. <b>My reading:</b> B is the clear step; C at half adds the knee, the forearm and the shin; C at full is lumpy (streaks on the shins, ridges on the arms), shown anyway. The switch above changes the outline round the skin. <b>The owner's pick:</b> C at half with the outline off, now the model's body (Now).";
 const REAL_SIDE_WHY = "Standing from three sides, the row's set-up and its rep, the bottom of the squat and both arms overhead. <b>The rep decides it:</b> real skin beside the opening's flat green. With the outline as drawn it holds together, because the ink round the opening makes it read as a deliberate window, not a sticker. Letting the opening's muscles take the same light (their colours unchanged) shades them a little and does not change that much. Holds together best: B or C at half, the outline off or thinner round the skin, the opening as drawn.";
 const REAL_PHONE_WHY = "The row's loop at the landscape phone's panel (450×280, drawn at the screen's own pixels). <b>Cost on this Mac (Chrome):</b> about 5 ms a moment for A, B and C alike, the slowest in twenty about 8 ms, counted with the picture read back so the graphics card's work is in it; the light's shadow pass and the extra shading cost under half a millisecond. C's muscle shape adds one file, 18 KB, loaded only when C is shown.";
 const REAL_WEAK = [
@@ -811,7 +811,7 @@ const REAL_WEAK = [
   "The shadow's softness is the same everywhere, so the head's shadow on the shoulder is as soft as the arm's on the trunk.",
   "Still open from earlier: the armpit crease with the arm overhead, and the light is fixed to the camera (the room light from a photographed gym is a separate question for the owner).",
 ];
-const REAL_COLS = [["now", "A · Today"], ["real", "B · Light and skin"], ["relief", "C · Muscle shape, gentle"], ["reliefFull", "C · Muscle shape, full"]];
+const REAL_COLS = [["drawn", "A · Today"], ["real", "B · Light and skin"], ["relief", "C · Muscle shape, gentle"], ["reliefFull", "C · Muscle shape, full"]];
 const REAL_ROWS = [["front", "Standing, from the front"], ["threeq", "Standing, three-quarter"], ["back", "Standing, from behind"], ["setup", "The row's set-up"],
   ["rep", "The row's rep, with the opening: the one that decides"], ["repLit", "The same rep, the opening's muscles taking the light (their colours unchanged)"], ["squat", "The bottom of the goblet squat"], ["press", "Both arms pressed overhead"]];
 const REAL_CELL = [300, 360];
@@ -825,7 +825,7 @@ function drawRealCell(c) {
   if (c.teach) drawTeach(GL, c.canvas, c.sc, c.t); else drawSheet(GL, c.canvas, c.sc);
 }
 async function buildLookReal() {
-  document.getElementById("real-why").innerHTML = REAL_WHY; document.getElementById("real-side-why").innerHTML = REAL_SIDE_WHY;
+  document.getElementById("look-real-why").innerHTML = REAL_WHY; document.getElementById("real-side-why").innerHTML = REAL_SIDE_WHY;
   document.getElementById("real-phone-why").innerHTML = REAL_PHONE_WHY; document.getElementById("real-weak-list").innerHTML = REAL_WEAK.map((w) => `<li>${w}</li>`).join("");
   const grid = document.getElementById("real-grid"), phone = gridOf("real-phone-grid", SIZES.land.panel[0]); grid.innerHTML = "";
   teaches = own(teaches, "look-real"); realState.cells = [];
@@ -848,7 +848,7 @@ async function buildLookReal() {
     const row = document.createElement("div"); row.className = teach ? "real-row wide" : "real-row"; grid.append(head, row);
     for (const [o, label] of REAL_COLS) {
       const fig = document.createElement("figure"); row.append(fig);
-      if (id === "repLit" && o === "now") { fig.innerHTML = `<div class="nostand" style="aspect-ratio:${w}/${h}">Today's drawing has no light for the muscles to share</div><figcaption>${label}</figcaption>`; continue; }
+      if (id === "repLit" && o === "drawn") { fig.innerHTML = `<div class="nostand" style="aspect-ratio:${w}/${h}">Today's drawing has no light for the muscles to share</div><figcaption>${label}</figcaption>`; continue; }
       fig.innerHTML = `<canvas width="${w * k}" height="${h * k}" style="background:${bg}"></canvas><figcaption>${label}</figcaption>`;
       const canvas = fig.querySelector("canvas");
       const sc = teach ? prepareTeachPerson(Ls[o], o, ROW_EX, { W: w, H: h, k, option: "raised", names: null }) : prepareSheet(Ls[o], o, id, { W: w, H: h, k });
@@ -885,7 +885,8 @@ const EVOLUTION = [
   { n: "08-eased", stage: "stage6-3", date: "2026-12-01", commit: "d44e490", title: "B, the chest eased", line: "The chest at half: the model's body from here on (the owner's pick)." },
   { n: "09-head", stage: "stage7-1", date: "2026-12-01", commit: "11d1698", title: "The head and the shadow", line: "MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor (stage 7, option 1)." },
   { n: "10-skin", stage: "stage7-1", date: "2026-12-01", commit: "11d1698", title: "The skin", line: "The whole mesh with a photographic skin (stage 7, option 2; the owner's pick, then evened)." },
-  { n: "11-today", stage: "now", date: "2026-12-01", commit: "c397ac3", title: "Today", line: "ANSUR's average shoulders, one skin tone, the shoulder blade turning with the arm, the hands at rest." },
+  { n: "11-today", stage: "stage7-2", date: "2026-12-01", commit: "c397ac3", title: "Average shoulders", line: "ANSUR's average shoulders, one skin tone, the shoulder blade turning with the arm, the hands at rest." },
+  { n: "12-look", stage: "now", date: "2026-12-01", commit: "COMMIT", title: "Today: the look", line: "Lit as skin in a room's light, the skin shaped at half by the muscles under it, no outline round the skin (stage 8; the owner's pick)." },
 ];
 const EVOLUTION_WHY = "Each milestone's body standing (three-quarter from the front) and at the top of the row's first pull, every one from the same two cameras and drawn by the code of the commit named. All of them side by side: <a href=\"evolution/lineup-standing.jpg\">standing</a>, <a href=\"evolution/lineup-rep.jpg\">the rep</a>.";
 function buildEvolution() {
@@ -950,7 +951,7 @@ play.addEventListener("click", () => { state.playing = !state.playing; showPlay(
 showPlay();
 
 buildEvolution();
-ensure("look-real"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
+ensure("now"); ensure("now-sheet"); ensure("now-raise");
 syncLinks();
 land(location.hash.slice(1));
 requestAnimationFrame(tick);

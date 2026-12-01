@@ -251,7 +251,24 @@ void main() {
     }
     ao = 1.0 - uAO * occ / 12.0;
   }
-  o = uEdgesOnly > 0.5 ? vec4(ink * edge, edge) : vec4(mix(c.rgb * ao, ink, edge), 1.0);   // edges only: the outline alone, premultiplied
+  vec3 col = c.rgb * ao; float alpha = 1.0;
+  // the skin's own edge with its outline thinned or off: the pixels along it take a share of what lies past it, more
+  // the more of their eight neighbours are past it (a corner of a stair step most), so the steps soften as anti-aliasing
+  // would; with the outline drawn the ink covers them
+  if (skin && uSkinInk < 1.0 && uEdgesOnly < 0.5) {
+    float bgN = 0.0, farN = 0.0; vec3 farC = vec3(0.0);
+    for (int i = 0; i < 9; i++) {
+      if (i == 4) continue;
+      vec2 t = vT + vec2(float(i % 3) - 1.0, float(i / 3) - 1.0) * px;
+      vec4 c2 = texture(uCol, t); float d2 = texture(uDep, t).r;
+      if (d2 >= 1.0 || (uClear > 0.5 && c2.a < 0.5 / 255.0)) bgN += 1.0;
+      else if (d2 - d > uJump) { farN += 1.0; farC += c2.rgb; }
+    }
+    float k = (1.0 - uSkinInk) * 0.9 / 8.0;
+    if (farN > 0.0) col = mix(col, farC / farN, k * farN);
+    if (bgN > 0.0) { if (uClear > 0.5) alpha = 1.0 - k * bgN; else col = mix(col, uBg, k * bgN); }
+  }
+  o = uEdgesOnly > 0.5 ? vec4(ink * edge, edge) : vec4(mix(col, ink, edge) * alpha, alpha);   // edges only: the outline alone; premultiplied
 }`;
 
 // stage 8's shadow map: the body's depth seen from the key light (in the view's frame, so the light stays where it is
@@ -270,13 +287,13 @@ void main() {}`;
 // A body's look (sc.bodyLook.real) for the skin made to read as skin. Every number is [m], chosen by looking, except
 // where a source is named in the shader. Directions are in the view's frame (x right, y up, z toward the viewer):
 //   key: a large soft source up and to the left of the camera (the arm's shadow on the trunk comes from it)
-//   fill: a weak cool one from the right; rim: a warm one behind, to the right, catching the edges
+//   fill: a weak, near-neutral one from the right (a cool one turned the skin olive in shadow); rim: a warm one behind, to the right, catching the edges
 //   sky and ground: the room's light from above and its warmer, darker bounce from the floor
 // The skin's sheen in two lobes, its scatter at the edge of shadow (sss), its creases (cavity, per vertex), the
 // occlusion between parts (ao, on screen) and the outline round it (ink: its width's share, 0 for none)
 export const REAL = {
-  key: { dir: [-0.4, 0.75, 0.52], col: [1.0, 0.97, 0.93], power: 1.0 }, fill: { dir: [0.8, 0.2, 0.55], col: [0.8, 0.86, 0.95], power: 0.3 },
-  rim: { dir: [0.55, 0.38, -0.74], col: [1.0, 0.96, 0.9], power: 0.5 }, sky: [0.42, 0.43, 0.45], ground: [0.24, 0.21, 0.18],
+  key: { dir: [-0.4, 0.75, 0.52], col: [1.0, 0.97, 0.93], power: 1.0 }, fill: { dir: [0.8, 0.2, 0.55], col: [0.95, 0.92, 0.9], power: 0.3 },
+  rim: { dir: [0.55, 0.38, -0.74], col: [1.0, 0.96, 0.9], power: 0.5 }, sky: [0.44, 0.43, 0.42], ground: [0.24, 0.21, 0.18],
   exposure: 1.0, sss: 1, spec: 1, pieceSpec: 0.3, cavity: 0.6, ao: 0.4, soft: 2.4, ink: 1, litMuscles: false,
 };
 const SHADOW_SIZE = 1024;
