@@ -1876,6 +1876,42 @@ Light, skin and the outline do not touch any of these. The second look listed 1 
 - **Free hands** raised or held out get an open resting shape; the curl stays for hands hanging.
 - **Judged in the hardest poses first** (arm out to the side, both overhead, the hinge, lying), from the side, before standing.
 
+### A plan for the whole body, not one part at a time (2026-12-01; proposed)
+
+**The owner asked:** "are you only planning to fix the chest and arms or do you have a plan in place for the entire body?" The honest answer given: until now, no. There was a list of known faults and a roadmap of techniques, and each round fixed what the last picture showed. Only six measures of him have ever been taken (shoulders, chest breadth and depth, waist, hips, upper arm, thigh) and only one joint has been swept through its range (the shoulder). The rest of him has not been checked, so faults there would again be found by the owner in a screenshot.
+
+**Where each part stands** (measured against ANSUR II's mean where a number exists):
+
+| Part | State |
+|---|---|
+| Head, face, hair | Face mask-like; hair a cap; head size not measured |
+| Neck, trapezius | Not measured; the head sinks between the shoulders with the arms overhead |
+| Shoulders | Width at the mean (50.9 cm); the cap is lost as the arm rises |
+| Chest, rib cage | 30.5 cm deep against 25.2; breadth 30.7 against 28.8 |
+| Back | Lower edge of the lats reads as a hump from behind; the texture's seam shows |
+| Abdomen, waist | 29.4 cm against 32.4; smooth; folds over the shorts in the squat |
+| Hips, buttocks | 36.7 cm against 34.3; the fold at the hip not looked at closely |
+| Upper arm | 37.9 cm against 35.7 |
+| Forearm, wrist, elbow | Not measured; the elbow's fold not looked at |
+| Hands | Flat hand and grip work; a raised hand claws |
+| Thigh | 58.3 cm against 62.1 |
+| Knee, calf, ankle, foot | Not measured; barefoot |
+| Skin | One tone, lit; nothing finer than the mesh |
+| Clothes | Shorts painted on; no shoes |
+| Stance | Feet together, stiff |
+| Motion | Never watched, stills only |
+
+**The plan, in order:**
+1. **Audit the whole body once** (cheap, nothing for the owner to pick): about twenty ANSUR II measures covering every segment, head to foot; a strip like the arm's for every joint the exercises bend (elbow, wrist, spine forward, back and twisted, hip, knee, ankle, neck), each with its girths measured through the range; and the list of poses the library's exercises need, so the order of fixing follows what the app will show. One ranked list of faults with numbers comes out.
+2. **The measures become checks** (`check.mjs`): each within a stated band of the mean for a trained man, and each joint's girth and the trunk's depth within bounds through its range. A body that drifts fails the check, and the woman starts under the same checks.
+3. **Rest shape, whole body, to the measures:** the rib cage fitted into the body, then every segment the audit shows out of band (already known: chest, waist, thigh).
+4. **How he changes shape as he moves,** joint by joint in the audit's order, the shoulder first (driven from the posed muscle surfaces; MHR's scan-learned corrections as the fallback, a download).
+5. **Finish:** open hands, feet and shoes, shorts as cloth, hair, face.
+6. **Stance and motion:** a settled stand; the loop watched moving, and on a real phone.
+7. **The woman,** built this way from the start against the female means.
+
+The ceiling recorded above still holds (a good game character, not a photograph); the face is where it will show most.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
