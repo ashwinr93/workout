@@ -358,7 +358,9 @@ function cutFrame(sc) {
     for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
     const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
     const paint = sc.roughCut ? roughPaint(P, f0) : cutPaint(P, main);
-    f = { ...f0, body: bodyBuffer(P, paint, sc.shape) }; memo.set(key, f); return f;
+    f = { ...f0, body: bodyBuffer(P, paint, sc.shape) };
+    if (sc.personCut) f.person = sc.personCut(f0, paint, u);       // stage 7 (sheet.mjs): the person, its window carried over
+    memo.set(key, f); return f;
   });
 }
 function bodyScene(sc, at, mode) {

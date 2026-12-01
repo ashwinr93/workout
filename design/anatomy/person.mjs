@@ -1,0 +1,208 @@
+// Stage 7: the body as a person. Two things the model body (stage 6, skin.mjs on body.mjs's 3,500 vertices) lacks:
+//   the head's pieces: hair, eyebrows, eyes with an iris, eyelashes, MakeHuman's own (tools/person.py, person-head.mjs,
+//     textures in person/), fitted to the shape by MakeHuman's own references and posed by the same influences
+//   the whole mesh: MakeHuman's 13,380 vertices with their texture coordinates (person-body.mjs), so a skin texture
+//     (MakeHuman's young light-skinned man, person/skin.jpg) can lie on it, and the navel, nipples, lips and the line
+//     down the chest it has can show
+// and one thing for the ground: a soft contact shadow where the body is on the floor or the bench (contactShadow).
+// Nothing here is drawn by hand: every shape and texture is MakeHuman's (CC0), and where the whole mesh needs the
+// reduced mesh's per-vertex fields (the cutaway's window, the shorts), they are carried over by where each whole-mesh
+// vertex lies on the reduced surface in the rest pose (`carry`).
+import { poseBody, bodyNormals, shapeRest, shortsField, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
+import { BODY_MESH } from "./body.mjs";
+
+const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const u16 = (s) => new Uint16Array(bytes(s).buffer);
+function unpackMesh(D) {
+  const q = u16(D.pos), N = D.vertices, REST = new Float32Array(N * 3);
+  for (let i = 0; i < N * 3; i++) REST[i] = D.lo[i % 3] + q[i] * D.step[i % 3];
+  const uvq = u16(D.uv), uv = new Float32Array(uvq.length); for (let i = 0; i < uvq.length; i++) uv[i] = uvq[i] / 65535;
+  const corner = Uint32Array.from(u16(D.corner)), ib = Uint32Array.from(u16(D.idx));
+  // the triangles over the vertices themselves (for normals smooth across the texture's seams)
+  const iv = new Uint32Array(ib.length); for (let i = 0; i < ib.length; i++) iv[i] = corner[ib[i]];
+  return { N, REST, INF: bytes(D.inf), WT: bytes(D.wt), corner, uv, ib, iv, texture: D.texture };
+}
+
+// The textures, as images (decoded once); the skin's mean colour, so it can be tinted to stage 6's skin tone
+const TEXTURES = { skin: "person/skin.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
+function image(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("no texture " + src)); im.src = src; }); }
+function meanColour(im) {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 64; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 64, 64);
+  const d = x.getImageData(0, 0, 64, 64).data; let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] > 60) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  return [r / n / 255, g / n / 255, b / n / 255];
+}
+
+let LOADED = null;
+// { head, body (null unless asked), images, skinMean, bytes: { head, body } } ; base: the page's URL to resolve against
+export async function loadPerson({ body = false, base = "" } = {}) {
+  if (LOADED && (!body || LOADED.body)) return LOADED;
+  const t0 = performance.now();
+  const { PERSON_HEAD } = await import("./person-head.mjs");
+  if (PERSON_HEAD.influences.join() !== BODY_MESH.influences.join()) throw new Error("person-head.mjs: its influences are not body.mjs's");
+  const head = Object.fromEntries(Object.entries(PERSON_HEAD.pieces).map(([n, D]) => [n, unpackMesh(D)]));
+  let whole = null;
+  if (body) {
+    const { PERSON_BODY } = await import("./person-body.mjs");
+    if (PERSON_BODY.influences.join() !== BODY_MESH.influences.join()) throw new Error("person-body.mjs: its influences are not body.mjs's");
+    whole = { ...unpackMesh(PERSON_BODY.body), shape: PERSON_BODY.shape };
+  }
+  const names = body ? Object.keys(TEXTURES) : Object.keys(TEXTURES).filter((n) => n !== "skin");
+  const images = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await image(base + TEXTURES[n])])));
+  LOADED = { head, body: whole, images, skinMean: images.skin ? meanColour(images.skin) : null, shape: PERSON_HEAD.shape, ms: performance.now() - t0 };
+  return LOADED;
+}
+
+// ---------------------------------------------------------------- the reduced mesh's fields on the whole mesh
+// Each whole-mesh vertex: the reduced triangle nearest it in the rest pose (searched among the triangles round its
+// nearest reduced vertices) and its barycentric weights there. The reduction kept a subset of MakeHuman's own vertices
+// where they were, so most of the whole mesh lies on or within a few mm of the reduced surface.
+const carried = new Map();
+function carry(M, shape) {
+  let c = carried.get(shape); if (c) return c;
+  const R = shapeRest(shape), n = BODY_SIZE.vertices, I = BODY_INDEX, cell = 3, grid = new Map(), key = (x, y, z) => x + "," + y + "," + z;
+  for (let v = 0; v < n; v++) { const k = key(Math.floor(R[3 * v] / cell), Math.floor(R[3 * v + 1] / cell), Math.floor(R[3 * v + 2] / cell)); (grid.get(k) || grid.set(k, []).get(k)).push(v); }
+  const tris = Array.from({ length: n }, () => []); for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) tris[I[t + k]].push(t);
+  const idx = new Uint32Array(M.N * 3), w = new Float32Array(M.N * 3);
+  const P = (v) => [R[3 * v], R[3 * v + 1], R[3 * v + 2]];
+  for (let v = 0; v < M.N; v++) {
+    const p = [M.REST[3 * v], M.REST[3 * v + 1], M.REST[3 * v + 2]], g = p.map((x) => Math.floor(x / cell)), near = [];
+    for (let r = 1; near.length < 4 && r < 6; r++) {
+      near.length = 0;
+      for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let d = -r; d <= r; d++) for (const u of grid.get(key(g[0] + a, g[1] + b, g[2] + d)) || []) near.push(u);
+    }
+    near.sort((a, b) => dist2(P(a), p) - dist2(P(b), p));
+    let best = Infinity;
+    for (const u of near.slice(0, 4)) for (const t of tris[u]) {
+      const q = closest(p, P(I[t]), P(I[t + 1]), P(I[t + 2]));
+      if (q.d < best) { best = q.d; idx.set([I[t], I[t + 1], I[t + 2]], 3 * v); w.set(q.w, 3 * v); }
+    }
+  }
+  carried.set(shape, c = { idx, w }); return c;
+}
+const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+// the point of triangle abc nearest p: its squared distance and barycentric weights (Ericson, Real-Time Collision Detection, 5.1.5)
+function closest(p, a, b, c) {
+  const s = (x, y) => [x[0] - y[0], x[1] - y[1], x[2] - y[2]], d = (x, y) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
+  const ab = s(b, a), ac = s(c, a), ap = s(p, a), d1 = d(ab, ap), d2 = d(ac, ap);
+  let w;
+  if (d1 <= 0 && d2 <= 0) w = [1, 0, 0];
+  else {
+    const bp = s(p, b), d3 = d(ab, bp), d4 = d(ac, bp), cp = s(p, c), d5 = d(ab, cp), d6 = d(ac, cp);
+    const vc = d1 * d4 - d3 * d2, vb = d5 * d2 - d1 * d6, va = d3 * d6 - d5 * d4;
+    if (d3 >= 0 && d4 <= d3) w = [0, 1, 0];
+    else if (d6 >= 0 && d5 <= d6) w = [0, 0, 1];
+    else if (vc <= 0 && d1 >= 0 && d3 <= 0) { const t = d1 / (d1 - d3); w = [1 - t, t, 0]; }
+    else if (vb <= 0 && d2 >= 0 && d6 <= 0) { const t = d2 / (d2 - d6); w = [1 - t, 0, t]; }
+    else if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const t = (d4 - d3) / ((d4 - d3) + (d5 - d6)); w = [0, 1 - t, t]; }
+    else { const den = 1 / (va + vb + vc); w = [1 - (vb + vc) * den, vb * den, vc * den]; }
+  }
+  const q = [0, 1, 2].map((k) => w[0] * a[k] + w[1] * b[k] + w[2] * c[k]);
+  return { d: dist2(p, q), w };
+}
+const pick = (C, field, stride, v, k) => C.w[3 * v] * field[stride * C.idx[3 * v] + k] + C.w[3 * v + 1] * field[stride * C.idx[3 * v + 1] + k] + C.w[3 * v + 2] * field[stride * C.idx[3 * v + 2] + k];
+
+// ---------------------------------------------------------------- one frame's buffers
+// A mesh posed: { vb (per corner, gl.mjs's body layout: position, normal, paint 2, shorts, 0), tex (per corner), ib }
+function buffers(M, P, field) {
+  const Nn = bodyNormals(P, new Float32Array(P.length), M.iv), nc = M.corner.length, vb = new Float32Array(nc * 10);
+  for (let c = 0; c < nc; c++) {
+    const v = M.corner[c], o = c * 10;
+    vb[o] = P[3 * v]; vb[o + 1] = P[3 * v + 1]; vb[o + 2] = P[3 * v + 2]; vb[o + 3] = Nn[3 * v]; vb[o + 4] = Nn[3 * v + 1]; vb[o + 5] = Nn[3 * v + 2];
+    if (field) { vb[o + 6] = field.paint ? field.paint[2 * v] : 0; vb[o + 7] = field.paint ? field.paint[2 * v + 1] : 0; vb[o + 8] = field.shorts[v]; } else vb[o + 8] = -5;
+  }
+  return { vb, tex: M.uv, ib: M.ib };
+}
+// The person in frame F: `head` pieces always; `whole` the whole mesh instead of the reduced one, with the reduced
+// mesh's paint (2 per reduced vertex: the cutaway's window, or null) carried over. opts: { blend, whole, paint, shape }
+export function personFrame(L, F, pose, influences, { blend, whole = false, paint = null, shape } = {}) {
+  const out = { pieces: [] };
+  for (const [name, M] of Object.entries(L.head)) {
+    const P = poseBody(F, pose, undefined, influences, { mesh: M, blend });
+    out.pieces.push({ name, ...buffers(M, P, null), image: L.images[M.texture], alpha: name !== "eyes" });
+  }
+  if (whole && L.body) {
+    const M = L.body, C = carry(M, shape), P = poseBody(F, pose, undefined, influences, { mesh: M, blend });
+    const sh = shortsField(shape), shorts = new Float32Array(M.N), pp = paint ? new Float32Array(M.N * 2) : null;
+    for (let v = 0; v < M.N; v++) { shorts[v] = pick(C, sh, 1, v, 0); if (pp) { pp[2 * v] = pick(C, paint, 2, v, 0); pp[2 * v + 1] = pick(C, paint, 2, v, 1); } }
+    out.body = { ...buffers(M, P, { paint: pp, shorts }), image: L.images.skin, tint: L.skinMean, P };
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- the contact shadow
+// Where the body is on a surface: the posed vertices within REACH cm above it (the floor, y = 0, or a prop's top face
+// given as { y, x: [lo, hi], z: [lo, hi] }), each a soft disc that grows and fades with its height (so the shadow is
+// darkest right under the contact and the arch of the foot shades less than its heel). Returned as points for the
+// floor (drawn on the 2D canvas under the picture, contactShadow) and for a prop's top (the GL shader darkens the prop
+// round them, gl.mjs uShade).
+export const SHADOW = { reach: 6, alpha: 0.42 };
+export function contactPoints(P, surfaces = [{ y: 0 }]) {
+  const out = surfaces.map(() => []), cell = 1.5, seen = surfaces.map(() => new Set());
+  for (let v = 0; v < P.length; v += 3) {
+    const x = P[v], y = P[v + 1], z = P[v + 2];
+    surfaces.forEach((s, i) => {
+      const h = y - s.y; if (h < -1 || h > SHADOW.reach) return;
+      if (s.x && (x < s.x[0] || x > s.x[1] || z < s.z[0] || z > s.z[1])) return;
+      const k = Math.round(x / cell) + "," + Math.round(z / cell) + "," + Math.round(h);
+      if (seen[i].has(k)) return; seen[i].add(k); out[i].push([x, s.y, z, Math.max(h, 0)]);
+    });
+  }
+  return out;
+}
+// The floor's shadow on the 2D canvas (panel coordinates, before the picture goes over it): drawn at a quarter size in
+// black, then scaled up, which softens it, and laid on at SHADOW.alpha
+export function contactShadow(ctx, sc, pts) {
+  if (!pts.length) return;
+  const W = Math.ceil(sc.W / 4), H = Math.ceil(sc.H / 4), c = sc.shadowCanvas || (sc.shadowCanvas = document.createElement("canvas"));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+  const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+  // the floor plane's axes on screen (the camera is orthographic: a disc on the floor is an ellipse, the same everywhere)
+  const o = sc.C.to([0, 0, 0]), ex = sc.C.to([1, 0, 0]), ez = sc.C.to([0, 0, 1]);
+  x.fillStyle = "#000";
+  for (const [px, , pz, h] of pts) {
+    const r = 2.2 + h * 0.9, a = (1 - h / SHADOW.reach) ** 2 * 0.22, p = sc.C.to([px, 0, pz]);
+    x.setTransform((ex[0] - o[0]) * r / 4, (ex[1] - o[1]) * r / 4, (ez[0] - o[0]) * r / 4, (ez[1] - o[1]) * r / 4, p[0] / 4, p[1] / 4);
+    x.globalAlpha = a; x.beginPath(); x.arc(0, 0, 1, 0, 2 * Math.PI); x.fill();
+  }
+  ctx.save(); ctx.globalAlpha = SHADOW.alpha; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(c, 0, 0, W, H, 0, 0, W * 4, H * 4); ctx.restore();
+}
+
+// ---------------------------------------------------------------- relaxed fingers
+// The hand at rest: each finger (index to little; the thumb stays) bent a little at each joint, more toward the little
+// finger (the hand's resting "cascade"). The angles are [m], a choice, not a measurement: knuckle 15 + 4 per finger,
+// middle joint 25 + 5 per finger, end joint 10 degrees. Turned about each joint, across the hand, toward the palm.
+export const RELAX = { mcp: [15, 4], pip: [25, 5], dip: [10, 0] };
+export function relaxedInfluences(influences, sides = ["R", "L"]) {
+  const out = influences.slice(); out.shape = influences.shape;
+  const S = influences.shape, ap = (A, p) => [0, 1, 2].map((r) => A.L[3 * r] * p[0] + A.L[3 * r + 1] * p[1] + A.L[3 * r + 2] * p[2] + A.t[r]);
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const turn = (pivot, axis, deg) => {
+    const [x, y, z] = unit(axis), a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), C = 1 - c;
+    const L = [c + x * x * C, x * y * C - z * s, x * z * C + y * s, y * x * C + z * s, c + y * y * C, y * z * C - x * s, z * x * C - y * s, z * y * C + x * s, c + z * z * C];
+    return { L, t: sub(pivot, [0, 1, 2].map((r) => L[3 * r] * pivot[0] + L[3 * r + 1] * pivot[1] + L[3 * r + 2] * pivot[2])) };
+  };
+  const compose = (A, B) => ({ L: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => A.L[3 * r] * B.L[c] + A.L[3 * r + 1] * B.L[3 + c] + A.L[3 * r + 2] * B.L[6 + c])), t: ap(A, B.t) });
+  for (const side of sides) {
+    const hand = influences.find((i) => i.name === "hand" + side).A, bone = (n, e = 0) => ap(hand, S.bones[n][e]);
+    // the palm's side: the hand's surface normal, from the index and little knuckles and the wrist (toward the palm is
+    // where the fingertip's flexion goes: checked below by the tip moving that way)
+    const ix = bone(`finger2-1.${side}`), lt = bone(`finger5-1.${side}`), across = unit(sub(ix, lt));
+    for (let f = 2; f <= 5; f++) {
+      const name = (k) => `finger${f}-${k}.${side}`, deg = [RELAX.mcp[0] + RELAX.mcp[1] * (f - 2), RELAX.pip[0] + RELAX.pip[1] * (f - 2), RELAX.dip[0]];
+      let pts = [1, 2, 3].map((k) => bone(name(k))).concat([bone(name(3), 1)]);
+      // which way round `across` is flexion: the way that moves the fingertip toward the palm (our hand frames face the
+      // palm forward, +x, in the anatomical position, for both sides' own coordinates)
+      const test = ap(turn(pts[0], across, 10), pts[3]), sign = test[0] > pts[3][0] ? 1 : -1;
+      let T = { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
+      for (let k = 0; k < 3; k++) {
+        const R = turn(pts[k], across, sign * deg[k]); T = compose(R, T); pts = pts.map((p, i) => (i > k ? ap(R, p) : p));
+        const n = out.findIndex((i) => i.name === `f${f}${k + 1}${side}`);
+        out[n] = { ...out[n], A: compose(T, hand) };
+      }
+    }
+  }
+  return out;
+}
