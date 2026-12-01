@@ -1925,6 +1925,101 @@ The ceiling recorded above still holds (a good game character, not a photograph)
 
 **Agreed (owner: "Yes, start it", 2026-12-01):** steps 1 to 3 as one round: the audit, the checks, and the rest shape for the whole body. Steps 4 to 7 wait for it.
 
+### Stage 9: the whole body, measured and brought into band (2026-12-01)
+
+**What was asked:** steps 1 to 3 of the plan above as one round: audit every segment and joint once, turn the measures into checks, and bring the rest shape of the whole body into band, from data only, without losing the row's opening. Now stays as it is until the owner picks; the section is first on the page (`index.html?ex=row&size=land#whole-body`).
+
+**The data.** ANSUR II, the US Army's anthropometric survey of 2012 (public men's file, 4,082 men), cut to the 1,177 men 171.5-176.5 cm tall, around our skeleton's 174.1 cm (`tools/ansur.py` → `ansur.mjs`: each measure's mean, deviation and 5th/95th percentile; definitions from Gordon et al. 2014, NATICK/TR-15/007). No subject's row is kept.
+
+**How he is measured** (`audit.mjs`): 36 measures, each cut on the standing mesh where the survey takes it: heights from the floor to the skeleton's landmark (C7, the acromion, the navel, the kneecap's middle); girths as the hull of a cut through the skin, level for the trunk and square to the limb for the limbs (the chest at the nipples, the waist at the navel, the hips where the buttocks stand out furthest, the thigh 2 cm under the crotch, the upper arm at its largest 35-65% down it, the wrist and ankle at their smallest); breadths and depths as the same cut's span across and front to back. Each measure's cut is in `audit.mjs` (`MEASURES`, `how`) and on the page (hover a measure).
+
+**The bands** (a trained man of his height, not the survey's average soldier):
+
+| Kind | Band | Why | Measures |
+|---|---|---|---|
+| Frame | mean ± 1 sd | a man of average proportions | heights, lengths, head, shoulders bone to bone, wrist, hands, ankle, feet |
+| Muscle | mean to mean + 1 sd | trained, not a bodybuilder | neck, shoulders across and round, chest depth, thigh, above the knee, calf |
+| Flexed | mean ± 1 sd | the survey tenses the arm; his hangs relaxed | upper arm, forearm |
+| Waist | mean − 1 sd to mean | the survey's men are heavy (BMI 27.7); a trained man carries less fat | waist width, depth, round |
+| Hips | mean − 1 sd to mean + 0.5 sd | the pelvis is bone; less fat over it, more glute | hips, buttocks |
+| Chest width | mean − 1 sd to mean + 2 sd | the survey's calipers sit between the arms; the cut takes the trunk's whole width | chest width |
+| Chest round | mean ± 1 sd | the survey's tape reads a boxier section than a cut's hull (1.95 against 1.6 times width plus depth) | chest round |
+
+**The audit of Now's body, ranked** (how far outside its band, in the survey's deviations; z is from the mean):
+
+| # | Measure | Now | Mean ± sd | Band | Out by |
+|---|---|---|---|---|---|
+| 1 | Wrist, round | 13.9 | 17.5 ± 0.8 | 16.7-18.3 | −3.48 |
+| 2 | Chest, width | 36.7 | 28.8 ± 1.7 | 27.1-32.2 | +2.64 |
+| 3 | Height to the kneecap | 53.1 | 48.3 ± 1.6 | 46.7-49.9 | +1.98 (skeleton) |
+| 4 | Height to the shoulder's tip | 148.4 | 142.7 ± 2.0 | 140.7-144.7 | +1.85 (skeleton) |
+| 5 | Height | 177.7 | 174.0 ± 1.5 | 172.5-175.5 | +1.45 (skeleton, standing on the mesh's feet) |
+| 6 | Calf, round | 45.1 | 39.1 ± 2.8 | 39.1-41.9 | +1.15 |
+| 7 | Chest, front to back | 30.4 | 25.2 ± 2.5 | 25.2-27.7 | +1.06 |
+| 8 | Thigh, round | 56.6 | 62.1 ± 5.4 | 62.1-67.5 | −1.02 |
+| 9 | Ankle, round | 20.4 | 22.8 ± 1.3 | 21.5-24.1 | −0.88 |
+| 10 | Hand, round | 19.6 | 21.2 ± 0.9 | 20.3-22.1 | −0.80 |
+| 11 | Just above the knee | 38.6 | 40.7 ± 2.9 | 40.7-43.6 | −0.73 |
+| 12 | Upper arm, long | 31.4 | 33.2 ± 1.1 | 32.1-34.3 | −0.66 (skeleton) |
+| 13 | Waist, front to back | 18.5 | 23.6 ± 3.3 | 20.3-23.6 | −0.54 |
+| 14 | Hips, round | 90.7 | 101.3 ± 6.9 | 94.4-104.8 | −0.54 |
+| 15 | Head, front to back | 20.8 | 19.9 ± 0.6 | 19.3-20.5 | +0.51 |
+| 16 | Buttocks, front to back | 20.8 | 24.4 ± 2.5 | 21.9-25.6 | −0.43 |
+| 17 | Waist, round | 78.9 | 93.4 ± 10.6 | 82.8-93.4 | −0.37 |
+| 18 | Height to the navel | 107.6 | 104.6 ± 2.4 | 102.2-107.0 | +0.26 |
+| 19 | Shoulders, round | 124.4 | 117.3 ± 5.7 | 117.3-123.0 | +0.25 |
+| 20 | Foot, long | 25.8 | 26.9 ± 0.9 | 26.0-27.8 | −0.19 |
+| 21 | Hips, width | 35.6 | 34.3 ± 2.2 | 32.1-35.4 | +0.08 |
+
+15 measures in band: neck to C7 height, crotch height, head round and width, neck round, shoulders bone to bone and across, chest round, waist width, upper arm and forearm round, forearm long, hand long and wide, foot wide. (The plan's earlier numbers, chest breadth 30.7 and waist 29.4, were stage 6's simpler cuts; chest width cut the survey's way is 36.7.)
+
+**The joints** (`audit.mjs` SWEEPS; each joint from rest to the end of the range the library's exercises use, in five steps, on the right side): the elbow (to 140°), the wrist forward (70°) and back (60°), the spine rounding (60°), arching (25°) and turning (45°), the hip bent with the knee (120°) and out to the side (45°), the knee (135°), the ankle up (20°) and pointed (45°), the neck chin down and up (45°). At each step: the volume inside the skin within a hand's breadth of the joint, the girth just above and below it, and for the spine and hip the chest's depth. **Limits:** the volume and each girth 85-115% of standing, the chest's depth 90-110%. **Found** (the same on both shapes, within 0.02): the knee loses volume from about 80° (78% at 81°, 62-64% at 108°, 47% at 135°) and the elbow at full bend (74% at 140°): the skin is blended linearly between the bones, so a deep bend pinches it; on B the girth just above the knee also thins to 85% at 135°. Everything else stays within its limits. The engine has no side bend of the spine and no turn of the neck, so those are not swept. The shoulder was swept at stage 8.
+
+**The poses the library needs** (shown on the page, side and three-quarter, Now beside A and B): an arm out to the side (lateral raise), both arms overhead (press), the hip hinge (Romanian deadlift), lying on the back (glute bridge, dead bug), the squat's bottom (goblet squat) and the top of the row, plus the row's rep with its opening.
+
+**What was done** (step 3):
+- **The rib cage fitted into the body, not the body deepened round it.** The fit (`skin.mjs`, `fitInfluences`) used to scale the chest's depth 1.25 times so the ribs stayed inside the skin; that is most of why Now's chest was 30.4 cm deep. The new shapes scale it 1.0 (A) and 1.05 (B) and instead move the chest, neck and shoulder girdle's bones forward 0-1 cm (`FIT_DEPTH`'s third number), found by a scan over the fit for the fewest bone points outside the skin: 48 of 698 on A and 51 on B, against Now's 52.
+- **The rest shape from MakeHuman's own targets only** (`tools/from-makehuman.py`, `whole()`): a coordinate search over the weights of the targets already on disk for the fewest and smallest misses against the bands (misses in deviations). Two options came out, because there is a real choice between them:
+  - **A · In band:** MakeHuman's heavier whole-body shape at 0.43, the chest's muscle shape at 0.55, the shoulders' at 0.9 and the thighs' at 0.41. It fills the waist, hips, thighs and wrists.
+  - **B · Leaner:** the heavier shape held to 0.2, with more muscle shape (shoulders 1.0, upper arm 0.3, forearm 0.75, thigh 0.75, lower leg 0.3, neck 0.15, shoulder width 0.2), so the waist, thighs and wrists stay further under.
+
+**Before and after** (out of band by, in deviations; the measures that moved):
+
+| Measure | Now | A | B |
+|---|---|---|---|
+| Chest, front to back | 30.4 (+1.06) | 26.7 (in) | 26.3 (in) |
+| Chest, width | 36.7 (+2.64) | 32.5 (+0.20) | 32.2 (in) |
+| Wrist, round | 13.9 (−3.48) | 16.1 (−0.80) | 14.9 (−2.21) |
+| Calf, round | 45.1 (+1.15) | 41.0 (in) | 40.5 (in) |
+| Thigh, round | 56.6 (−1.02) | 60.8 (−0.24) | 59.5 (−0.49) |
+| Ankle, round | 20.4 (−0.88) | 22.3 (in) | 21.3 (−0.17) |
+| Just above the knee | 38.6 (−0.73) | 42.9 (in) | 40.6 (−0.05) |
+| Waist, front to back | 18.5 (−0.54) | 20.3 (−0.01) | 19.9 (−0.13) |
+| Waist, round | 78.9 (−0.37) | 82.1 (−0.07) | 80.9 (−0.18) |
+| Hips, round | 90.7 (−0.54) | 98.5 (in) | 97.7 (in) |
+| Buttocks, front to back | 20.8 (−0.43) | 24.1 (in) | 23.3 (in) |
+| Hips, width | 35.6 (+0.08) | 35.7 (+0.13) | 36.0 (+0.25) |
+| Shoulders, round | 124.4 (+0.25) | 126.0 (+0.52) | 123.8 (+0.15) |
+| Neck, round | 40.7 (in) | 43.3 (+0.51) | 39.7 (in) |
+| Upper arm, round | 38.8 (in) | 40.7 (+0.52) | 38.0 (in) |
+| **Out of band** | **21 of 36** | **17** | **16** |
+
+**What is left, with numbers** (`check.mjs` holds each as known and fails if it moves a tenth of a deviation further out):
+- **The skeleton's, not the skin's** (both shapes): height 177.7 (+1.45), the shoulder's tip 148.4 (+1.85), the navel 107.6 (+0.26), the kneecap 53.1 (+1.98), the upper arm 31.4 long (−0.66), the head 20.8 front to back (+0.49), the foot 25.8 long (−0.19). The bones are the right lengths for a 174 cm man (`skeleton.mjs`), but the heights land where the mesh's feet and shoulders put them; a skeleton round, not this one.
+- **What the targets on disk cannot reach:** the hand's round (19.6, −0.80; nothing on disk changes it), the wrist on B (14.9, −2.21) and A (16.1, −0.80), the waist just under its band on both (A 82.1 round, B 80.9; the band starts at 82.8), and the thigh under the trained band's floor (A 60.8, B 59.5 against 62.1). MakeHuman has targets for each of these (below); they are not on disk.
+- **What A overshoots** by filling the rest: neck 43.3 (+0.51), shoulders round 126.0 (+0.52), upper arm 40.7 (+0.52), chest width 32.5 (+0.20).
+- **The joints:** the knee and the elbow lose volume in a deep bend (above). The movement round's corrective shapes are the fix.
+
+**The row's opening: a real choice.** A and B have a fuller working arm and more over the back than Now. From Now's view of the rep (turned 17° toward the supporting arm), the working arm covers the opening at the top of the pull: of round five's working muscle in the window, A shows 61-79% and B 73-85% (the check asks 80% at the bottom, mid-lift and top). Neither a different cut depth (the cut 0.2 cm deeper to match their extra depth: no change), nor more lats (A 61 → 63%), nor narrower shoulders (63%) fixed it: the working arm is in the way. Turned back toward square on, the opening shows again (`teach.mjs`, `SHAPE_REP`): A turned 2° shows 80-94% (just at the limit at the top of the pull), B turned 8° shows 89-98%. The cost is the supporting arm: A shows 17-38% of it, B 32-45%, against half on Now. The page shows A and B turned back and B from Now's view, side by side. Nothing leaves the panel either way (8-10 px to spare).
+
+**The two raised-arm panels, with the rest shape alone** (the raised-arm correction is not in this round): little changes at the raised shoulder. The wedge of chest under the arm overhead and the hard crease from the armpit stay in A and B as in Now; A's chest is shallower and its side less full, so the wedge stands out a little less. Out to the side, the deltoid's cap still flattens into the arm. A thin dark rim shows along the top of the far shoulder, clearest in A: the skin's silhouette there, to look at with the raised arm.
+
+**Checks** (`check.mjs`, Stage 9, for A and B): every measure in its band but the known ones; no known one further out; each joint's volume, girths and the chest's depth within limits through its range but the known faults; the row's opening at least 80% of round five's at the bottom, mid-lift and top, from each shape's camera; the supporting arm no less than now; nothing leaving the panel. Now's body keeps every earlier check.
+
+**To go further, a download (needs the owner's yes):** six of MakeHuman's own measure targets, all from github.com/makehumancommunity/makehuman, `makehuman/data/targets/`, CC0: `measure-waist-circ-incr` (27,682 bytes), `measure-hips-circ-incr` (26,447), `measure-thigh-circ-incr` (23,303), `measure-wrist-circ-incr` (12,282), `measure-ankle-circ-incr` (16,414) and `stomach-pregnant-incr` (12,939, the belly's own shape, for the waist's depth). With them the waist, thigh and wrist could come into band without the heavier whole-body shape's side effects (A's neck, shoulders and arm). The woman will need ANSUR II's public women's file the same way.
+
+**Next:** the owner picks A, B or neither (and the row's camera with it); then step 4, how he changes shape as he moves.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.

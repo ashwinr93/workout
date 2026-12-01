@@ -16,6 +16,7 @@ import { LANDMARK, BODY } from "./skeleton.mjs";
 import { EXERCISES, BENCH } from "./exercises.mjs";
 import { GROUNDS } from "./real.mjs";
 import { MODEL_BODY, prepareTeach } from "./teach.mjs";
+import { SWEEPS, SWEEP_STEPS } from "./audit.mjs";
 import { loadPerson, personFrame, contactPoints, contactShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
 
@@ -34,6 +35,9 @@ export const OPTIONS = {
   real: { label: "B · Light and skin", note: ": A in linear light from a room-like rig, tone-mapped, the skin's sheen, scatter and creases, the arm's shadow", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {} },
   relief: { label: "C · Muscle shape, gentle", note: ": B with the skin following the muscles under it, at half their relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 0.5 },
   reliefFull: { label: "C · Muscle shape, full", note: ": B with the skin following the muscles under it, their whole relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 1 },
+  // stage 9: Now's look on the two shapes fitted to ANSUR II (tools/from-makehuman.py)
+  fitted: { label: "A · In band", note: ": the shape fitted to ANSUR II's men, MakeHuman's heavier whole-body shape at 0.43", ...ROUND_TWO, lay: true, rest: true, shape: "fitted", real: { ink: 0 }, relief: 0.5 },
+  fittedLean: { label: "B · Leaner", note: ": the same search with the heavier shape held to 0.2, more of the region muscle shapes kept", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
 };
 // the person a look needs loaded (loadPerson's options)
 export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief }; };
@@ -162,7 +166,24 @@ for (const [plane, d] of Object.entries(STEPS.planes)) for (const a of STEPS.ang
 export const STEP_IDS = Object.keys(steps);
 // stage 8's own: standing, seen three-quarter from the front (his right)
 export const REAL_POSES = { threeq: { label: "Standing, three-quarter", ex: null, pose: (o) => stand(o), cam: { yaw: -35, pitch: 6 } } };
-const poseDef = (id) => POSES[id] || steps[id] || REAL_POSES[id];
+// Stage 9's: standing from his right; the hardest poses from his right as well as as the sheet draws them; and each joint
+// the exercises bend at rest and at the end of its range (audit.mjs SWEEPS), close on the joint
+export const SIDE_CAM = { yaw: -10, pitch: 6 };
+export const WHOLE_POSES = { standside: { label: "Standing, from his right", ex: null, pose: (o) => stand(o), cam: SIDE_CAM } };
+export const HARD = ["side", "press", "hinge", "supine", "squat", "rowtop"];
+for (const id of HARD) WHOLE_POSES[id + "-side"] = { ...POSES[id], label: POSES[id].label + ", from his right", cam: POSES[id].floor ? { yaw: -10, pitch: 16 } : SIDE_CAM };
+const SWEEP_CAM = { hipA: { yaw: -72, pitch: 6 }, spineT: { yaw: -35, pitch: 30 }, wristB: SIDE_CAM, wristF: SIDE_CAM };
+const SWEEP_AT = { forearmR: ["forearm", "R"], handR: ["hand", "R"], femurR: ["femur", "R"], tibiaR: ["tibia", "R"], footR: ["foot", "R"], lumbar: ["lumbar"], thorax: ["thorax"], neck: ["neck"] };
+export const SWEEP_IDS = {};
+for (const s of SWEEPS) {
+  SWEEP_IDS[s.id] = [];
+  for (let i = 0; i <= SWEEP_STEPS; i++) {
+    const a = (s.to * i) / SWEEP_STEPS, id = `sweep-${s.id}-${i}`, [lm, side] = SWEEP_AT[s.at];
+    WHOLE_POSES[id] = { label: `${s.label}, ${Math.abs(a).toFixed(0)}°`, angle: a, ex: null, pose: (o) => stand(o, s.pose(a)), cam: SWEEP_CAM[s.id] || SIDE_CAM, close: { lm, side, zoom: s.r > 10 ? 1.7 : 2.4 } };
+    SWEEP_IDS[s.id].push(id);
+  }
+}
+const poseDef = (id) => POSES[id] || steps[id] || REAL_POSES[id] || WHOLE_POSES[id];
 const placed = new Map();
 function poseOf(id, option) {
   const key = id + "|" + option; let p = placed.get(key); if (p) return p;

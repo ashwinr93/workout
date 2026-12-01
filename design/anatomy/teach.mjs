@@ -45,6 +45,13 @@ export const TEACH = {
 export const SKIN_TONE = "#c49a7c", SHORTS_COLOUR = "#3e4a5e";
 export const MODEL_BODY = { shape: "builtChest50", look: { skin: SKIN_TONE, shorts: SHORTS_COLOUR }, rep: { ...REP_CAMS.raised, yaw: REP_CAMS.raised.yaw - 7 },
   setup: { ...SETUP_CAM, yaw: SETUP_CAM.yaw - 5 } };
+// Stage 9: the shapes fitted to ANSUR II (skin.mjs, "fitted" and "fittedLean") have a fuller working arm and more over
+// the back, and from the model's view the arm covers the window at the top of the pull (61% of round five's muscle shown
+// on "fitted", 73% on "fittedLean"). Their rep is seen turned back toward square on, the least turn that shows at least
+// 80% (check.mjs, stage 9): "fitted" 80-94% (no margin at the top), "fittedLean" 89-98%. What it costs: the supporting arm shows
+// less (17-38% on "fitted", 32-45% on "fittedLean", against half on the model's body). A real choice, put to the owner
+// (design/muscle-visuals.md, Stage 9).
+export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: -2 }, fittedLean: { ...REP_CAMS.raised, yaw: -8 } };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
@@ -72,7 +79,7 @@ export function contactsOf(ex, F) {
 // default to the option's body, MODEL_BODY for "model")
 export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam, setup: setupCam, shape, look }) {
   const M = TEACH[option].body === "model" ? MODEL_BODY : { shape: "today", look: null, rep: null, setup: null };
-  if (shape === undefined) shape = M.shape; if (look === undefined) look = M.look; if (repCam === undefined) repCam = M.rep; if (setupCam === undefined) setupCam = M.setup;
+  if (shape === undefined) shape = M.shape; if (look === undefined) look = M.look; if (repCam === undefined) repCam = SHAPE_REP[shape] || M.rep; if (setupCam === undefined) setupCam = M.setup;
   const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape });
   const O = { ...TEACH[option], ...(repCam ? { rep: repCam } : {}), ...(setupCam ? { setup: setupCam } : {}) };
   const framing = (spec) => {
