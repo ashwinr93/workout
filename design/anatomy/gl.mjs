@@ -91,7 +91,7 @@ void main() {
   // stage 5's cutaway: the body's skin is left out where a main working muscle lies just under it, so the muscle itself
   // shows (helping muscles stay under the skin, so the arm stays whole). uClosed: stage 6's bodies, where no working
   // muscle is behind this pixel on screen (render(), the stencil): the skin stays shut, with no rim
-  float inside = 0.0;
+  float inside = 0.0, fringe = 1.0;
   if (uKind == 2 && uCut > 0.5 && uClosed < 0.5 && vUv.x > 0.5) discard;
   if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
     vec3 b = uLit;
@@ -99,9 +99,15 @@ void main() {
       vec4 tx = texture(uTex, vTex);
       // a soft edge without blending (the target's alpha holds the ids): each pixel kept where the texture's alpha beats
       // a 4x4 ordered-dither threshold, so at the drawing's 2x size, shown at 1x, the edge reads as partly covered
-      if (uTexOn > 1.5) { ivec2 q = ivec2(gl_FragCoord.xy) % 4; int i = q.x + 4 * q.y;
+      if (uTexOn > 1.5 && uTexOn < 2.5) { ivec2 q = ivec2(gl_FragCoord.xy) % 4; int i = q.x + 4 * q.y;
         float bayer[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
         if (tx.a < (bayer[i] + 0.5) / 16.0) discard; }
+      // stage 7, second round: the soft edge in two passes. 3: the solid part only (alpha 0.9 and over), with the body's
+      // id, so the outline goes round it; 4: the rest of the edge, blended over what is there by its own alpha, its
+      // colour only (the target's alpha, the ids, is left as it was: blendFuncSeparate below). Cut at a half instead,
+      // the solid part ended in a hard step
+      if (uTexOn > 2.5 && uTexOn < 3.5 && tx.a < 0.9) discard;
+      if (uTexOn > 3.5) { if (tx.a >= 0.9 || tx.a < 0.02) discard; fringe = tx.a; }
       b = tx.rgb * uTexTint;
     }
     // stage 6's gym shorts: a region of the skin itself (vUv.z, cm inside the shorts' edges, from figure.mjs), its hem a
@@ -147,7 +153,7 @@ void main() {
     }
     c *= 1.0 - uShadeAlpha * sh;
   }
-  o = vec4(c, (inside > 0.5 ? 254.0 : uId) / 255.0);
+  o = vec4(c, uTexOn > 3.5 ? fringe : (inside > 0.5 ? 254.0 : uId) / 255.0);
 }`;
 const EDGE_VS = `#version 300 es
 in vec2 aXy; out vec2 vT;
@@ -400,8 +406,20 @@ export function createRenderer() {
             gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW);
             gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.bufferData(gl.ARRAY_BUFFER, pc.tex, gl.STREAM_DRAW);
             gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pc.ib, gl.STREAM_DRAW);
-            useTexture(U, pc.image, pc.alpha ? 2 : 1, null);
+            useTexture(U, pc.image, pc.alpha ? (person.soft ? 3 : 2) : 1, null);
             gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+          }
+          if (person.soft) {                                 // the soft edge's fringe: blended, no depth written
+            gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false);
+            for (const pc of person.pieces) {
+              if (!pc.alpha) continue;
+              gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW);
+              gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.bufferData(gl.ARRAY_BUFFER, pc.tex, gl.STREAM_DRAW);
+              gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pc.ib, gl.STREAM_DRAW);
+              useTexture(U, pc.image, 4, null);
+              gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+            }
+            gl.disable(gl.BLEND); gl.depthMask(true);
           }
         }
         gl.uniform1f(U.uTexOn, 0);

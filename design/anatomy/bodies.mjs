@@ -5,7 +5,7 @@
 // MODEL_BODY) is the body in stage 5's teaching loop.
 import { prepareFigure, drawFigure } from "./figure.mjs";
 import { solve, at } from "./engine.mjs";
-import { poseBody, shapeInfluences, BODY_PART, BODY_INDEX } from "./skin.mjs";
+import { poseBody, shapeInfluences, BODY_PART, BODY_INDEX, frameOf } from "./skin.mjs";
 import { JOINT, LANDMARK, LEVEL } from "./skeleton.mjs";
 import { GROUNDS } from "./real.mjs";
 import { REP_CAMS, MODEL_BODY, SKIN_TONE, SHORTS_COLOUR } from "./teach.mjs";
@@ -53,7 +53,7 @@ export function drawStanding(R, out, sc) { drawFigure(R, out, sc, 0, "lift"); }
 // the arm's is flexed there, ours relaxed; no spread is on hand, so no percentiles
 export const ANSUR_MEN = { shoulder: 50.9, chest: 28.8, chestDepth: 25.2, waistNavel: 32.4, hip: 34.3, arm: 35.7, thigh: 62.1 };
 export function bodyMeasures(body) {
-  const B = BODIES[body], P = poseBody(solve({ pelvis: { x: 0, y: 0 } }), {}, undefined, shapeInfluences(B.shape));
+  const B = BODIES[body], pose = { pelvis: { x: 0, y: 0 }, frame: frameOf(B.shape) }, P = poseBody(solve(pose), pose, undefined, shapeInfluences(B.shape));
   // where the level plane at y crosses the edges of the parts' triangles: [z, x] points
   const cut = (parts, y) => {
     const pts = [];

@@ -47,11 +47,16 @@ def region(level, vshape, stomach, neck):
     return {**{t: level for t in REGIONS}, "torso-vshape-incr": vshape, "stomach-tone-incr": stomach, "neck-scale-horiz-incr": neck}
 def built(pectoral=1.0):
     return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(1.0, 0.3, 1.0, 0.4), "torso-muscle-pectoral-incr": pectoral}
-SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5)}
+def wide(level): return {**built(0.5), "measure-shoulder-dist-incr": level}     # stage 7, round two (from-makehuman.py)
+SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61)}
 MIX = SHAPES[shape_name]
+def target_file(name):
+    for d in (src + "/targets/", src + "/../measure-shoulder/"):
+        if os.path.exists(d + name + ".target"): return d + name + ".target"
+    raise SystemExit("no target " + name)
 S = [list(p) for p in V]
 for name, w in MIX.items():
-    with open(src + "/targets/" + name + ".target", encoding="utf-8") as f:
+    with open(target_file(name), encoding="utf-8") as f:
         for line in f:
             t = line.split()
             if len(t) != 4 or line.startswith("#"): continue
