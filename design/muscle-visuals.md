@@ -2262,6 +2262,17 @@ What the stills show at panel size:
 
 **The owner's pick for the light (2026-12-01): "B, shadows and skin"**, over C, which was offered first and was my pick and the build session's. Asked of the build session: apply B to Now; then step 3 as one round, two or three options an item at panel size beside the photographed frame: the shoes (the pale pair reads as socks), the bench and dumbbell remade in code to real dimensions, and the ground (two-tone cream with a hard line against the photograph's one pale backdrop).
 
+**B applied and step 3's round on staging (`4ebfab6`), my own look (2026-12-01).** Now is lit with B; a new first section, `#step3`, shows the shoes, the bench and dumbbell (remade in code, `kit.mjs`; nothing downloaded) and the ground, each beside Now and the photographed frame at 450 x 281, and plays the build session's three picks together as the loop. Checked in WebKit at 402 x 760 and 852 x 393: the link lands on the section, the page's line reads 301 or 302 of as many frames on time, no errors, no sideways scroll. First-time cost of a moment in WebKit: Now 29 ms, every option within 2 ms of it.
+
+What the stills show at panel size:
+- **Together, the three picks move the scene much nearer the photograph than the light round moved the man:** dark shoes, a navy bench on a black frame, one pale backdrop.
+- **Shoes:** the dark pair with the pale sole reads as a shoe in the row and the squat; the pale pair on a dark sole reads as a shoe only where the sole shows; with grey socks it reads as a boot. Pick: the dark pair.
+- **Bench and dumbbell:** the navy pad with the chrome dumbbell; the cast-iron one is lost against the black pad. **The dumbbell's heads are still cubes,** and that, more than their colour, is what reads as a toy: real heads are round or six-sided. To be put right when the pick is applied.
+- **Ground:** seamless pale; on the dark ground the bench, the shorts and the floor shadow sink into it. The rep's arrow still reads on the pale ground by its dark edge.
+- **Under B the knees go pink-red in the squat,** as they did under C; left as the owner picked it.
+- The bench is 118 cm long against the powerlifting rule's 122, because his pose was solved on that length; the rule was recalled by the build session, not re-read.
+- Pick (mine and the build session's): all three. Not yet seen by the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
