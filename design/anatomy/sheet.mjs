@@ -36,8 +36,8 @@ export const OPTIONS = {
   relief: { label: "C · Muscle shape, gentle", note: ": B with the skin following the muscles under it, at half their relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 0.5 },
   reliefFull: { label: "C · Muscle shape, full", note: ": B with the skin following the muscles under it, their whole relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 1 },
   // stage 9: Now's look on the two shapes fitted to ANSUR II (tools/from-makehuman.py)
-  fitted: { label: "A · In band", note: ": the shape fitted to ANSUR II's men, MakeHuman's heavier whole-body shape at 0.43", ...ROUND_TWO, lay: true, rest: true, shape: "fitted", real: { ink: 0 }, relief: 0.5 },
-  fittedLean: { label: "B · Leaner", note: ": the same search with the heavier shape held to 0.2, more of the region muscle shapes kept", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
+  fitted: { label: "A · In band", note: ": the shape fitted to ANSUR II's men, MakeHuman's heavier whole-body shape at 0.33 and its girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fitted", real: { ink: 0 }, relief: 0.5 },
+  fittedLean: { label: "B · Leaner", note: ": the same search with the heavier shape held to 0.2, more of the region muscle shapes kept, and the girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
 };
 // the person a look needs loaded (loadPerson's options)
 export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief }; };
@@ -75,8 +75,15 @@ const hinge = (o) => {
 // joint cannot flatten; flesh settling on the floor is the roadmap's)
 const SUPINE = { lumbar: 13, thorax: -9.5, lean: -90.5, hip: 1.5, knee: 11.5, ankle: -28.5, neck: -16, head: -9.5 };
 const SUPINE_TWO = { lumbar: 10, thorax: 0, lean: -92, hip: -8, knee: 0, ankle: -20, neck: 0, head: 6 };     // round two's, kept for its panels
+// Stage 9: the shapes fitted to ANSUR II carry more buttock and less chest than Now's, so Now's angles left them resting on
+// the buttocks alone (A: the upper back 5.6 cm up, the heels 4.4). The same fit, searched again on each one's own mesh
+// (the same ranges, a grid over the low back, upper back, neck and tilt, then one angle at a time): A's back, buttocks and
+// heels 0 to 0.4 cm off the floor, the head 0.1, the calves 3.6 and the low back's arch 6.0 deep; B's 0 to 0.3, the head
+// 0.1, the calves 3.7, the arch 4.5. The bigger buttocks open the arch under the low back, as they do on a real man.
+const SUPINE_FOR = { fitted: { lumbar: 4, thorax: -18, lean: -88, hip: 1, knee: 12, ankle: -15, neck: 8, head: -9 },
+  fittedLean: { lumbar: -4, thorax: -4, lean: -88, hip: 1.5, knee: 12, ankle: -19, neck: 0, head: -6 } };
 const supine = (o) => {
-  const arm = { shoulder: [90, 0, 0], pron: 90 }, q = o.rest ? SUPINE : SUPINE_TWO, leg = o.posture ? { hip: [q.hip, 0, 0], knee: q.knee, ankle: q.ankle } : {};
+  const arm = { shoulder: [90, 0, 0], pron: 90 }, q = o.rest ? SUPINE_FOR[o.shape] || SUPINE : SUPINE_TWO, leg = o.posture ? { hip: [q.hip, 0, 0], knee: q.knee, ankle: q.ankle } : {};
   return { pelvis: { x: 0, y: 12, lean: o.posture ? q.lean : -90 }, spine: o.posture ? { lumbar: q.lumbar, thorax: q.thorax, neck: q.neck, head: q.head } : { head: 6 }, R: { ...arm, ...leg }, L: { ...arm, ...leg } };
 };
 // the arms raised: round one raised it at the shoulder joint with the collarbone up 20 degrees (its own fix); round two

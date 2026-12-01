@@ -49,16 +49,19 @@ def built(pectoral=1.0):
     return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(1.0, 0.3, 1.0, 0.4), "torso-muscle-pectoral-incr": pectoral}
 def wide(level): return {**built(0.5), "measure-shoulder-dist-incr": level}     # stage 7, round two (from-makehuman.py)
 # Stage 9's shapes (tools/from-makehuman.py says how they were found)
-def whole(weight, pectoral, delt, upperarm, lowerarm, upperleg, lowerleg, neck, shoulder):
+def whole(weight, pectoral, delt, upperarm, lowerarm, upperleg, lowerleg, neck, shoulder, buttocks=1.0, tone=0.0, waist=0.0, thigh=0.0, wrist=0.0, ankle=0.0, belly=0.0):
     limbs = {f"{s}-{r}-muscle-incr": w for s in "lr" for r, w in (("upperarm-shoulder", delt), ("upperarm", upperarm), ("lowerarm", lowerarm), ("upperleg", upperleg), ("lowerleg", lowerleg))}
+    # the measure shapes (MakeHuman's own girth sliders, sources/measure-more/, CC0): each only where it is used
+    more = {k: w for k, w in (("measure-waist-circ-incr", waist), ("measure-thigh-circ-incr", thigh), ("measure-wrist-circ-incr", wrist), ("measure-ankle-circ-incr", ankle), ("stomach-pregnant-incr", belly)) if w}
     return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1 - weight, "universal-male-young-maxmuscle-maxweight": weight,
             "torso-muscle-pectoral-incr": pectoral, "torso-muscle-dorsi-incr": 0.0, **limbs, "torso-vshape-incr": 0.0,
-            "stomach-tone-incr": 0.0, "neck-scale-horiz-incr": neck, "measure-shoulder-dist-incr": shoulder, "buttocks-volume-incr": 1.0}
+            "stomach-tone-incr": tone, "neck-scale-horiz-incr": neck, "measure-shoulder-dist-incr": shoulder, "buttocks-volume-incr": buttocks, **more}
 SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61),
-          "fitted": whole(0.43, 0.55, 0.9, 0, 0, 0.41, 0, 0, 0), "fittedLean": whole(0.2, 0.55, 1, 0.3, 0.75, 0.75, 0.3, 0.15, 0.2)}
+          "fitted": whole(0.33, 0.75, 1, 0, 0.3, 0, 0.1, 0, 0.1, tone=1, waist=0.2, thigh=0.6, wrist=0.4, ankle=0.15, belly=0.2),
+          "fittedLean": whole(0.2, 0.4, 1, 0.35, 0.75, 0.4, 0.3, 0.15, 0.15, tone=0.4, waist=0.2, thigh=0.55, wrist=0.5, ankle=0.25, belly=0.2)}
 MIX = SHAPES[shape_name]
 def target_file(name):
-    for d in (src + "/targets/", src + "/../measure-shoulder/"):
+    for d in (src + "/targets/", src + "/../measure-shoulder/", src + "/../measure-more/"):
         if os.path.exists(d + name + ".target"): return d + name + ".target"
     raise SystemExit("no target " + name)
 S = [list(p) for p in V]

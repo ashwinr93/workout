@@ -72,17 +72,25 @@ def wide(level): return {**built(0.5), "measure-shoulder-dist-incr": level}
 # ("maxmuscle-maxweight") is the one target that fills the waist, hips, thighs, wrists and ankles toward the survey's men,
 # who weigh 83.9 kg at this height; with it, the region muscle shapes of the arms, calves and back come off (they had put
 # the calf 2 deviations and the chest's width 4.6 over), the buttocks shape goes in (the buttocks were 1.4 under), and
-# the shoulders keep the deltoid shape. "fitted" takes the heavier shape at 0.43 (every soft measure in band but the
-# wrist, hand, thigh and the waist's depth and round, each within 1.8 deviations); "fittedLean" holds it to 0.2 and keeps
-# more of the region shapes, so more muscle and less fat, at the cost of the waist, thigh and wrist further under
-def whole(weight, pectoral, delt, upperarm, lowerarm, upperleg, lowerleg, neck, shoulder):
+# the shoulders keep the deltoid shape. That left the wrist, waist and thigh under, so (with the owner's yes) six of
+# MakeHuman's own girth targets were fetched into sources/measure-more/ (waist, hips, thigh, wrist, ankle, and the belly's
+# "stomach-pregnant" shape) and the search run again with them: they do the filling, so the heavier shape drops. "fitted"
+# takes it at 0.33 with the girth shapes for the waist, thighs, wrists and ankles and a little belly (every soft measure
+# in band but the hand's round, which no target moves, and three within 0.07 deviations); "fittedLean" holds it to 0.2
+# and keeps more of the region muscle shapes, so more muscle and less fat (the hips 0.3 deviations wide, the thigh and
+# knee 0.2 under). The hips' girth target came out unused in both. Both keep MakeHuman's buttocks shape at 1.0: B's search
+# first took it to 0.65, where the buttocks' cleft closed to 0.05 mm (two skin points meeting), so it is held at 1.0.
+def whole(weight, pectoral, delt, upperarm, lowerarm, upperleg, lowerleg, neck, shoulder, buttocks=1.0, tone=0.0, waist=0.0, thigh=0.0, wrist=0.0, ankle=0.0, belly=0.0):
     limbs = {f"{s}-{r}-muscle-incr": w for s in "lr" for r, w in (("upperarm-shoulder", delt), ("upperarm", upperarm), ("lowerarm", lowerarm), ("upperleg", upperleg), ("lowerleg", lowerleg))}
+    # the measure shapes (MakeHuman's own girth sliders, sources/measure-more/, CC0): each only where it is used
+    more = {k: w for k, w in (("measure-waist-circ-incr", waist), ("measure-thigh-circ-incr", thigh), ("measure-wrist-circ-incr", wrist), ("measure-ankle-circ-incr", ankle), ("stomach-pregnant-incr", belly)) if w}
     return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1 - weight, "universal-male-young-maxmuscle-maxweight": weight,
             "torso-muscle-pectoral-incr": pectoral, "torso-muscle-dorsi-incr": 0.0, **limbs, "torso-vshape-incr": 0.0,
-            "stomach-tone-incr": 0.0, "neck-scale-horiz-incr": neck, "measure-shoulder-dist-incr": shoulder, "buttocks-volume-incr": 1.0}
+            "stomach-tone-incr": tone, "neck-scale-horiz-incr": neck, "measure-shoulder-dist-incr": shoulder, "buttocks-volume-incr": buttocks, **more}
 SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61),
-          "fitted": whole(0.43, 0.55, 0.9, 0, 0, 0.41, 0, 0, 0), "fittedLean": whole(0.2, 0.55, 1, 0.3, 0.75, 0.75, 0.3, 0.15, 0.2)}
-TARGET_DIRS = [src + "/targets/", src + "/../measure-shoulder/"]
+          "fitted": whole(0.33, 0.75, 1, 0, 0.3, 0, 0.1, 0, 0.1, tone=1, waist=0.2, thigh=0.6, wrist=0.4, ankle=0.15, belly=0.2),
+          "fittedLean": whole(0.2, 0.4, 1, 0.35, 0.75, 0.4, 0.3, 0.15, 0.15, tone=0.4, waist=0.2, thigh=0.55, wrist=0.5, ankle=0.25, belly=0.2)}
+TARGET_DIRS = [src + "/targets/", src + "/../measure-shoulder/", src + "/../measure-more/"]
 def target_file(name):
     for d in TARGET_DIRS:
         if __import__("os").path.exists(d + name + ".target"): return d + name + ".target"
