@@ -70,6 +70,10 @@ Not examined, because the pages refused the reader twice: Blender Studio's CC0 "
 
 A risk to show rather than argue: a photographic skin beside flat-coloured muscles and an ink outline may look worse, not better. So the round should put options side by side (the head and a ground shadow on today's flat skin; the same with a skin texture and the full mesh), each on the pose sheet and at phone size.
 
+**The owner on stage 7's second round (2026-12-01), verbatim:** "average shoulder looks ok. the person itself still doesn't look very realistic overall but i am hoping the further roadmap for improvements on the model will improve that". So: the average shoulders (50.9 cm, `builtWide`) are the model's; the broader body is not taken forward. And the bar is still not met: he is correct in more poses, not yet real. The fixes listed in the second look (supporting hand, lying, shoes, shorts) make him more correct and more dressed; none of them changes how real the skin, the face and the light look. That needs its own lever (how he is lit and shaded, where surface detail comes from, or a different source body), surveyed before it is recommended.
+
+**The staging page (owner, 2026-12-01), verbatim:** "could you clean up the staging site a bit? every time i end up having to open the link and then switch the tab to single arm row to see what you're talking about. to be clear i don't want you to remove the entire evolution of the model. i think that is good and something i might use when i talk about the evolution of this app over time." So: a link given to the owner opens on the thing being discussed with nothing to switch; the page leads with what is being decided now; every earlier stage stays, as the model's history.
+
 So the row's loop is: the set-up held still with its contacts, two counted reps from the raised view with the muscles in place, then the close rep. Still to see in it: the mannequin's crease lines and neither-man-nor-woman trunk (the male and female MakeHuman targets need the owner's yes in the session that fetches them), a real phone, and a newcomer's eyes.
 
 **Open with the owner:**
