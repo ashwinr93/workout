@@ -2020,6 +2020,23 @@ The ceiling recorded above still holds (a good game character, not a photograph)
 
 **Next:** the owner picks A, B or neither (and the row's camera with it); then step 4, how he changes shape as he moves.
 
+### The applied look and stage 9: a second look (2026-12-01)
+
+The orchestrating session's own stills from staging (`60ac6bf`, Chrome through `quiet.mjs`, 1440 px wide at 2×), not the build session's report. The link `?ex=row&size=land#whole-body` lands on the section with the row selected; no page errors.
+
+**The look as applied to Now (`dcbeb25`):** lit skin, the muscle shape at half, no ink round the skin, in the row's loop. It reads as picked. The frame time on a phone is still unmeasured.
+
+**Stage 9's shapes**
+- **The trunk is fixed at rest.** From the side, Now's chest stands out in front of him like a shelf; A and B have a chest a man has, with the buttocks and thighs to balance it. This is the largest single gain in how he reads since the head.
+- **The owner's overhead panel, from the side:** the ledge is mostly gone in A and B from the rest shape alone. A wedge of chest still follows the arm up; that is the movement round's.
+- **The arm out to the side:** the trunk under it now looks right; the arm still looks plugged in and the hand still claws, as expected.
+- **A against B.** A reads stocky and a little soft: a thick neck, heavy sloping shoulders, a fuller waist. It gets its numbers by adding MakeHuman's heavier whole-body shape, and it overshoots the neck, shoulders and upper arm doing it. B reads as a fit man who trains. B's cost is in the numbers the eye forgives at this size: wrists 14.9 cm against a band from 16.7, thighs 59.5 against 62.1.
+- **A new fault in both: lying on the back.** The heels hang above their shadows and the buttocks sit below the line of the back. The lying pose was fitted to Now's mesh and has not been fitted again to the new shapes.
+- **The row's rep.** Turned back toward square on (A 2°, B 8°) the opening shows whole, but the picture flattens: the bench is seen from its side and the supporting arm goes behind the trunk. B from Now's view (17°) keeps the picture the owner chose; at the top of the pull the arm covers part of the opening and a clear strip of the lats still shows under it. The 80% line is the check's own, not something the owner asked for.
+- **A thin jagged dark rim** on the far shoulder's top edge, clearest on A.
+
+**Recommendation to the owner:** B. Keep Now's view of the rep (and lower the check's line to what B shows there, with the reason written beside it). Say yes, in the build session, to the six MakeHuman measure shapes it lists (CC0, about 119 KB together), so B's wrists, thighs and waist come into range without A's heaviness. Then fit lying again and go on to step 4.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
