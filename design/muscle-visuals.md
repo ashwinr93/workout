@@ -2217,6 +2217,14 @@ The owner said "Yes, the loop", then "Yes, finish it": the row's whole rep as ph
 - **What my own stills show at that size:** he reads as a photographed man, and beside him the drawn body reads as a game character. The motion steps (seven frames). A faint ghost shows beside the forearm in the lowest frames, where the moving part is feathered into the base. The opening reads as a flat green patch on a photograph, with no bones in view: on this route the teaching part is now the weakest thing in the picture.
 - **Still open:** the owner's own look at it on his phone; whether it can glide (more frames, or frames made between); a dependable source of frames; Google's terms before anything public; a second exercise; the woman.
 
+**The owner's first look on his phone: "both seem to stutter on the phone at the moment"** (2026-12-01, the photographed loop and the drawn body under it). Measured on staging at `c8c03a1`, 402 x 760 at 3x, silently:
+
+- **The cause found: the page builds its other sections while this loop plays.** In WebKit on this Mac (its real GPU), the page drew 7 frames in its first 2.5 s, then 5, 13, 31, 25, 94, with waits of up to 2.4 s between frames; from 15 s on it drew a steady 150 frames every 2.5 s with no wait over 20 ms. A Chromium profile of those 15 s shows the time going to building Finish, Now and the two older sections (posing surfaces, tightening muscles, body normals, the cut's paint), which the page starts at load right after the photo section. A phone takes longer than this Mac over the same work.
+- **Not the cause:** the photo section's own drawing (both panels together, the photographed panel alone and Now's own loop all hold 60 a second once the building is over), and other panels drawing (none is on screen there).
+- **Separate, and expected:** the photographed panel has seven frames for the whole rep, so it steps however fast the page runs. The page did not say so; the owner had no way to tell the stepping from the fault.
+- **Not measured:** his phone. The page carries no reading of its own smoothness in this section, and 66 canvases (about 250 MB at 3x) may cost a phone something this Mac does not show.
+- **Asked of the build session:** build a section only when the reader nears it, not at load; don't start the drawn panel before its scene is ready; a line under the panels that counts frames drawn on time, so the phone reports for itself; a caption saying the seven photographs step.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
