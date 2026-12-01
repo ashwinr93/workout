@@ -1726,7 +1726,7 @@ So the standing body can be agreed once the shoulders are picked. Before it is e
 - **"How it got here":** every stage and round, newest first, closed, each with its date and one line on what it tried and what was learned. A stage draws its panels only when opened (on opening, only Now's 11 canvases are drawn; Now is ready in about 1.5–2 s here). Nothing was removed; stage 7's first round and stage 6's first two rounds, whose code is no longer on the page, show their stills.
 - **The evolution strip** (`anatomy/evolution/`, with a README naming the commit for each): eleven milestones from the first SVG prototype to today, each standing (three-quarter front, 600×800) and at the top of the row's first pull (800×500), from the same two cameras, each drawn by its own commit's code served from a `git archive` export. Two lineups put them side by side. The SVG prototype only ever drew the exercises, so it has no standing still.
 
-### Making him look real: survey and roadmap (2026-12-01; proposed, not agreed)
+### Making him look real: survey and roadmap (2026-12-01; first round agreed)
 
 **Why.** The owner after stage 7's second round: "the person itself still doesn't look very realistic overall but i am hoping the further roadmap for improvements on the model will improve that". The fixes then on the list (hand, lying, shoes, shorts) would not change that. A survey was run by a research agent (Opus, web reading only, nothing downloaded but four small preview images); the orchestrating session checked two of its licences itself on GitHub (`microsoft/Microsoft-Rocketbox` MIT, `facebookresearch/MHR` Apache-2.0). The rest is the agent's reading of the publishers' pages and should be re-read by whoever fetches anything.
 
@@ -1757,6 +1757,10 @@ So the body stays MakeHuman's, which also keeps the muscles and bones registered
 **Not read or verified** (from the agent's own list): Blender's licence line and vertex counts; the Unreal EULA (MetaHuman); FAUST and Dyna's licence pages; whether optimised centres of rotation are patented; MHR's asset files (UVs unconfirmed); `female_muscle_13442`.
 
 **Proposed first round (awaiting the owner):** items 1, 2 and 6 on today's body, side by side with today's, in the rep and on the sheet; and a small trial of item 3 from our own muscle surfaces.
+
+**The owner asked (2026-12-01):** "wouldn't you be able to picture an athletic body and start building it yourself?" The answer given: not freehand (a body shaped from the model's head would be anatomy by guess, and the rule stands that shapes come from data), but yes when steered by data already in the project: the skin pushed to follow the BodyParts3D muscle surfaces beneath it, so the deltoid cap, the lower edge of the chest, the abdomen's grooves and the forearms show as real shape, with the ANSUR measures holding his proportions. That makes item 3 real shape and not only detail painted on the skin. It is untested and may take more than one round to stop looking lumpy. It does not replace light and skin.
+
+**Agreed first round (owner: "Yes, start it", 2026-12-01):** items 1, 2 and 6 as proposed, with the muscle shape sculpted from the muscle surfaces as a second option, all beside today's body, in the rep (with the opening) and on the pose sheet. Any file to fetch (a room's light) is asked of the owner in the build session by name, source and size.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
