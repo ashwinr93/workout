@@ -1700,7 +1700,7 @@ const EX = {
     ],
     stop: "If your lower back rounds or hurts, stop and lighten the weight.",
     videos: [
-      { id: "S5JSZKURFPo", start: 5.5, end: 51.5, voice: true }
+      { id: "yPqv3ejnZvc", start: 0.5, end: 15 }
     ]
   },
   benchpress: {
@@ -1889,7 +1889,7 @@ const EX = {
     ],
     stop: "Don't curl up any higher. If your neck strains, keep your head in line with your shoulders.",
     videos: [
-      { id: "I_drRVYlHbc", start: 5, end: 33, voice: true }
+      { id: "h1qxPsQORW4", start: 5.5, end: 27.5, voice: true }
     ]
   },
   // ---------- Injury prevention for field sports ----------
@@ -1960,8 +1960,8 @@ const EX = {
     setup: [
       "Move the seat so your knees line up with the machine's pivot",
       "Set the leg pad so it sits just above your ankles",
-      ["Lower the thigh pad until it's snug", "that stops your thighs lifting as you curl"],
       ["Put the pin fully in at a light weight", "a half-in pin can let the weights drop"],
+      ["Lower the thigh pad until it's snug", "that stops your thighs lifting as you curl"],
     ],
     move: [
       "Hold the handles and breathe out as you curl your heels down and back under the seat",
@@ -1978,7 +1978,8 @@ const EX = {
     ],
     stop: "If the back of your knee hurts, use a lighter weight and a smaller range.",
     videos: [
-      { id: "TAbolZJ6Lg4", start: 8.5, end: 54, voice: true }
+      { id: "s_S60gTMTl8", start: 6, end: 73.5, voice: true },
+      { id: "3tcjzbziRk0", label: "Alternate", start: 18, end: 45.5, voice: true }
     ]
   },
   legext: {

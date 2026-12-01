@@ -1465,9 +1465,16 @@ strains, keep your head in line with your shoulders." The first half is supporte
 2010). "Tuck your chin" is contradicted by four sources (Opler: "Don't tuck your chin or let your head
 tilt back"; McGill 2009: "neutral neck position"; McGill 2010; Kaiser: "don't press your chin to your
 chest") and supported by two (Prehab Guys: "a slight chin tuck"; Lee 2016); all agree the head must
-not lead. No source names neck strain as the trigger. **Demo mismatch:** the demo's voice says "keep
-your chin tucked at all times", which the new text doesn't say; text can't change what the demo says,
-so it's reported. **Flagged dose:** 3 sets of 6 each side isn't in any source: McGill and Opler use a
+not lead. No source names neck strain as the trigger. **Demo mismatch, fixed (2026-12-01):** the old demo
+(Prime Health Co., `I_drRVYlHbc`) said "keep your chin tucked at all times", which the text deliberately
+doesn't say. It is replaced by Olympia Sports Chiropractor's demo (`h1qxPsQORW4`, Kelly Golob DC, 5.5–27.5 s):
+one knee bent, hands under the low back, head and shoulders lift with the neck neutral, and its voice says
+"keep your spine completely straight from your hips to your neck, do not let your chin tuck forward",
+which agrees with Opler and the safety line. (Table entries citing "the demo" refer to the old one; the new
+one shows the same set-up.) Its "allow no curling in your spine or shoulders" means the
+same small lift as McGill 2009 ("very little motion"). It also offers "keeping your elbows off the ground"
+as a harder version, which the text doesn't cover; nothing contradicts it. The old demo was removed. No
+text changed. **Flagged dose:** 3 sets of 6 each side isn't in any source: McGill and Opler use a
 descending pyramid across the three sets (e.g. 8-6-4, then 10-8-6). The bent knee's reason ("to
 prevent using the hip flexors") comes only from the insurer's leaflet, so the text gives none.
 `easyOn: ["lowerback"]` is supported (McGill 2009; Axler & McGill 1997: the best
@@ -1796,10 +1803,17 @@ The Focus ("Slow on the way back up") is supported: Life Fitness ("Slowly let th
 ("Slowly return"), Prehab Guys, NASM (control both phases). The safety line ("If the back of your knee
 hurts, use a lighter weight and a smaller range.") is kept and **flagged**: no source names pain behind
 the knee; nearest are Cybex VR2's range limiter "for rehab purposes" and ACE's "use a lighter resistance";
-nothing contradicts it. **Demo mismatch:** the demo shows only the set-up (seat, leg pad, thigh pad, pin)
-and no rep, so the movement lines can't be checked against it; it is reported rather than swapped. It now
-starts at 8.5 s, where the seat is adjusted (it started at 17 s, after that), and it is marked as talking
-(it was missing `voice`). Unanswered for want of a source: why the leg pad sits above the heel; a reason
+nothing contradicts it. **Demo mismatch, fixed (2026-12-01):** the old demo (YMCA Calgary, `TAbolZJ6Lg4`)
+showed only the set-up and no rep. It is replaced by Club Connect's Technogym demo (`s_S60gTMTl8`, 6–73.5 s),
+which shows the seat, the leg pad, the pin and the thigh pad, then full reps holding the handles, legs rising
+almost straight. It sets the pin before sitting down and lowering the thigh pad, so the two set-up lines now
+come in that order (wording unchanged, no new clips). Its voice isn't English (YouTube detects Arabic; the end
+card is French), so it is marked as talking but its words couldn't be checked. Mayo Clinic's demo
+(Drugs.com, `3tcjzbziRk0`, 18–45.5 s) is the alternate: reps only, in English ("raise your legs until your
+knees are almost straight but not completely back", "keep your movements smooth and controlled", "you'll feel
+tension in the muscles in the back of your legs"); it ends before the on-screen dose text. The old demo was
+removed (table entries citing "the demo" quote it; the new demo shows the same four set-up steps). Rejected: Life Fitness Pro2 (mostly talk, two reps, the pads hidden behind the stack), Vanderbilt
+(a muscle chart mid-demo, one rep), SilverSneakers and others (long talk between reps). Unanswered for want of a source: why the leg pad sits above the heel; a reason
 for lining the knee up with the pivot; breathing for the seated curl. Couldn't read: Cybex's seated leg
 curl placards (not found).
 
@@ -1923,10 +1937,14 @@ The Focus ("Back flat; bar stays close to your legs") is supported: ACE #6 ("Kee
 NASM, Sussex, UNMC, ACE 2024 ("To reduce the load on the spine, the weight … must be kept as close as
 possible to the body"), the demo. The safety line ("If your lower back rounds or hurts, stop and lighten
 the weight.") is supported: HSS ("Lower the weights"), NASM (excessive weight "that compromises spinal
-position"), Stronger by Science. **Demo mismatch, reported:** the demo drops the hips low, close to a
-squat ("get her bum nice and low … really drop her bum down"), against NASM, Sussex and UNMC; no trim
-removes it (it is the set-up). Stronger by Science notes that the hips rise to their own height before
-the bar leaves the floor, so the lift itself may look right; the set-up doesn't. **Flagged tag:**
+position"), Stronger by Science. **Demo mismatch, fixed (2026-12-01):** the old demo (Runna, `S5JSZKURFPo`)
+dropped the hips low, close to a squat ("get her bum nice and low … really drop her bum down"), against
+NASM, Sussex and UNMC. It is replaced by NASM's own demo (`yPqv3ejnZvc`, 0.5–15 s, silent, side-on): hips
+above the knees, shoulders over the bar, bar close to the legs, back flat, hips and shoulders rising
+together, and a brief stop with the bar on the floor between reps. The old demo was removed; its
+voice was the source for some "the demo" entries in the table above, which now describe the old demo
+only. No text changed. Rejected: PureGym (also "sit back and down", hips low), CrossFit (the camera
+turns and labels cover the frame), ACE's two technique videos (mostly talk and cuts). **Flagged tag:**
 `easyOn: ["knees"]`: no source says the deadlift is easy on the knees. Choe 2021 found a smaller knee
 extensor moment than the back squat (1.18 vs 2.14 Nm/kg) and Progressive Rehab says "we tend to see less
 knee pain with deadlifts than the squat", but Escamilla 2000 shows knee extensor and flexor moments,
