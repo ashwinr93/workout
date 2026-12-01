@@ -166,8 +166,10 @@ export function solve(pose) {
     if (pose.rhythm) { F.elv[side + "ht"] = humeroThoracic(F, side); elbow = place(F.elv[side + "ht"]); }
     F.elbow[side] = elbow;
     set("forearm", "humerus", side, mm(F.R[hum], rz(elbow), ry(s * (a.pron || 0))));
-    const flat = armTo && armTo.flat;          // a hand flat on a surface: palm down, fingers along `flat` degrees of yaw
-    set("hand", "forearm", side, flat !== undefined && flat !== false ? mm(ry(-s * flat), rz(90), ry(180)) : mm(F.R["forearm" + side], rz(a.wrist || 0)));
+    // a hand flat on a surface: palm down, fingers along `flat` degrees of yaw; `tilt` pitches it about its own width
+    // (a body whose palm skin is not parallel to the hand's axis levels it so)
+    const flat = armTo && armTo.flat;
+    set("hand", "forearm", side, flat !== undefined && flat !== false ? mm(ry(-s * flat), rz(90), ry(180), rz(armTo.tilt || 0)) : mm(F.R["forearm" + side], rz(a.wrist || 0)));
     // --- leg
     set("femur", "pelvis", side, I3);
     const fem = "femur" + side, legTo = to["leg" + side];

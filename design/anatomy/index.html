@@ -151,6 +151,9 @@
   <h3 id="now-sheet">The pose sheet</h3>
   <p id="now-sheet-why"></p>
   <div id="now-sheet-grid"></div>
+  <h3 id="now-raise">The arm going up, in steps</h3>
+  <p id="now-raise-why"></p>
+  <div id="now-raise-grid"></div>
 </section>
 <section class="whole" id="history">
   <h2>How it got here</h2>
@@ -298,7 +301,7 @@ import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareC
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
 import { TEACH, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
-import { OPTIONS as PERSON_OPTIONS, POSES as PERSON_POSES, PERSON_BLEND, prepareSheet, drawSheet, prepareTeachPerson, loadPerson, measuresOf } from "./sheet.mjs";
+import { OPTIONS as PERSON_OPTIONS, POSES as PERSON_POSES, STEPS as RAISE_STEPS, STEP_IDS as RAISE_IDS, PERSON_BLEND, prepareSheet, drawSheet, prepareTeachPerson, loadPerson, measuresOf } from "./sheet.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -564,7 +567,8 @@ async function buildPerson() {
   const token = personBuilt = {}, ex = state.ex, [W, H] = SIZES[state.size].panel, k = Math.max(2, Math.min(3, devicePixelRatio || 1));
   gridL.innerHTML = sheet.innerHTML = phone.innerHTML = blendG.innerHTML = widthG.innerHTML = ""; gridL.style.setProperty("--pw", W + "px"); blendG.style.setProperty("--pw", "300px"); widthG.style.setProperty("--pw", "360px");
   const Ls = {}, t0 = performance.now();
-  for (const [o, O] of Object.entries(PERSON_OPTIONS)) { Ls[o] = await loadPerson({ body: true, shape: O.shape, skin: O.skin }); if (token !== personBuilt) return; }
+  const ROUND = Object.entries(PERSON_OPTIONS).filter(([o]) => o !== "now");      // round two's own options (Now's came after it)
+  for (const [o, O] of ROUND) { Ls[o] = await loadPerson({ body: true, shape: O.shape, skin: O.skin }); if (token !== personBuilt) return; }
   const loadMs = Object.values(Ls).reduce((a, L) => a + L.ms, 0), bg = GROUNDS.paper.bg;      // each the first time it was asked for
   // the shoulder close-ups first: they are the point of this round
   const cell = (grid, id, option, w, h, { close = false, blend, title, note = "" } = {}) => {
@@ -603,7 +607,7 @@ async function buildPerson() {
     const row = document.createElement("div"); row.className = "cu-grid"; row.style.setProperty("--pw", w + "px");
     const head = document.createElement("h4"); head.textContent = PERSON_POSES[id].label; head.style.margin = "14px 0 0";
     grid.append(head, row);
-    for (const [option, O] of Object.entries(PERSON_OPTIONS)) {
+    for (const [option, O] of ROUND) {
       if (O.only && !O.only.includes(id)) continue;
       const ms = cell(row, id, option, w, h, { title: O.label }); if (grid === sheet) sheetMs[option].push(ms);
     }
@@ -715,9 +719,9 @@ function scale() {
 addEventListener("resize", scale);
 
 // ---------------------------------------------------------------- Now: the model's body as it stands
-const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> MakeHuman's young man built up, the chest at half, with ANSUR II's average shoulders (50.9 cm across), one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. <b>Still to come:</b> looking real overall (the realism roadmap).";
+const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> MakeHuman's young man built up, the chest at half, with ANSUR II's average shoulders (50.9 cm across), one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. <b>Fixed since:</b> the row's supporting hand lies flat on the bench, and lying on his back he rests on the floor (a 4 cm arch stays under the low back). <b>Still to come:</b> looking real overall (the realism roadmap).";
 const NOW_SHEET_WHY = "Ten still poses at 420×420: standing from the front and from behind, the right arm overhead and out to the side, both arms pressed overhead and forward, the bottom of the goblet squat, a hip hinge, lying on the back, and the top of the row.";
-const nowBody = () => { const O = PERSON_OPTIONS.after; return loadPerson({ body: true, shape: O.shape, skin: O.skin }); };
+const nowBody = () => { const O = PERSON_OPTIONS.now; return loadPerson({ body: true, shape: O.shape, skin: O.skin }); };
 let nowBuilt = null, nowSheetDone = false;
 async function buildNow() {
   const sec = "now", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid = gridOf("now-loop-grid"), bg = GROUNDS.paper.bg;
@@ -729,7 +733,7 @@ async function buildNow() {
   const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
   fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
   grid.append(fig);
-  teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeachPerson(L, "after", ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
+  teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
   seen.observe(fig);
 }
 async function buildNowSheet() {
@@ -742,10 +746,31 @@ async function buildNowSheet() {
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
     fig.innerHTML = `<figcaption><b>${PERSON_POSES[id].label}</b></figcaption><div class="pane" style="background:${bg}"><canvas width="${420 * k}" height="${420 * k}"></canvas></div>`;
     grid.append(fig);
-    drawSheet(GL, fig.querySelector("canvas"), prepareSheet(L, "after", id, { W: 420, H: 420, k }));
+    drawSheet(GL, fig.querySelector("canvas"), prepareSheet(L, "now", id, { W: 420, H: 420, k }));
     await new Promise((r) => setTimeout(r, 0));
   }
   nowSheetDone = true;
+}
+// the right arm going up in steps, close on the shoulder: one strip to the side, one to the front
+const NOW_RAISE_WHY = "The right arm at 0, 30, 60, 90, 120, 150 and 170 degrees, to the side (seen from the front) and to the front (seen from his right), close on the shoulder, to show whether the shoulder slides or pops between the angles the sheet draws (out to the side at 90, overhead at 170). <b>Seen (also checked every 10 degrees from 90 up):</b> it changes smoothly, with no jump between steps. From about 120 the round cap of the deltoid flattens into the arm, and a hard crease runs from the armpit: across the chest in the side raise, behind the arm in the front raise. That is the armpit crease on the realism roadmap, not a pop.";
+let nowRaiseDone = false;
+async function buildNowRaise() {
+  document.getElementById("now-raise-why").innerHTML = NOW_RAISE_WHY;
+  const box = document.getElementById("now-raise-grid"); box.innerHTML = "";
+  if (!GL) { box.innerHTML = NOGL; return; }
+  const L = await nowBody(), k = kOf(), bg = GROUNDS.paper.bg, n = RAISE_STEPS.angles.length;
+  for (const [plane, d] of Object.entries(RAISE_STEPS.planes)) {
+    const head = document.createElement("h4"); head.textContent = `The right arm ${d.label}`; head.style.margin = "10px 0 0";
+    const strip = document.createElement("div"); strip.className = "strip"; box.append(head, strip);
+    for (const id of RAISE_IDS.filter((i) => i.startsWith(plane + "-"))) {
+      const fig = document.createElement("figure");
+      fig.innerHTML = `<div class="pane" style="background:${bg};border-radius:6px"><canvas width="${200 * k}" height="${200 * k}" style="width:100%;height:auto;display:block"></canvas></div><figcaption><b>${id.split("-")[1]}°</b></figcaption>`;
+      strip.append(fig);
+      drawSheet(GL, fig.querySelector("canvas"), prepareSheet(L, "now", id, { W: 200, H: 200, k, close: true }));
+      await new Promise((r) => setTimeout(r, 0));
+    }
+  }
+  nowRaiseDone = n > 0;
 }
 
 // ---------------------------------------------------------------- the evolution strip: stills kept as files (evolution/)
@@ -774,9 +799,9 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { now: buildNow, "now-sheet": buildNowSheet, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["now-sheet"]);        // the same for every exercise and size
+const FIXED = new Set(["now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set();
 function ensure(sec) { if (built.has(sec)) return; built.add(sec); BUILD[sec](); }
 function rebuild() { for (const sec of built) if (!FIXED.has(sec)) BUILD[sec](); }
@@ -827,12 +852,12 @@ play.addEventListener("click", () => { state.playing = !state.playing; showPlay(
 showPlay();
 
 buildEvolution();
-ensure("now"); ensure("now-sheet");
+ensure("now"); ensure("now-sheet"); ensure("now-raise");
 syncLinks();
 land(location.hash.slice(1));
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; if (built.has("prototype")) buildSvg(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), nowReady: () => nowSheetDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>
