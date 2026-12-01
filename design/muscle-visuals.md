@@ -2055,6 +2055,68 @@ The owner picked B in the build session ("Go with B"), gave his yes there to the
 
 **Step 4 agreed (owner: "Yes, start it", 2026-12-01):** how he changes shape as he moves: the raised arm (out to the side, forward, overhead), the knee and elbow in a deep bend, the hip, the belly's fold over the shorts, and open hands for free arms. From the muscle surfaces already under the skin first; Meta's MHR only as a fallback, a download the owner approves in the build session. The strip's still of B is added with it.
 
+### Stage 10: how he changes shape as he moves (2026-12-01)
+
+Step 4 of the whole-body plan, built on B (the model's body). On the page: `#moves`, first; Before is Now, After is the moves at full strength, and half strength beside it. **Now is unchanged until the owner agrees.** No downloads: every shape comes from data already in the repository (BodyParts3D's muscles under the skin, from stage 8) or from published measurements. Meta's MHR was not needed.
+
+What it does (`moves.mjs`, its binding `moves-fittedLean.mjs` from `tools/moves.mjs`):
+- **The skin follows the muscles under it.** For each skin vertex, `tools/moves.mjs` goes straight in to the first of the 58 BodyParts3D skin muscles (as stage 8's relief looks), and binds the vertex to:
+  - that muscle's nearest attachment at each end;
+  - how far along the line between the attachments it lies;
+  - its offset from that line.
+
+  Posed, the line between the attachments moves with the bones. The offset turns with the near bone, then with the line's swing, and comes round to the far bone over the far half. As the muscle lengthens it thins, and as it shortens it thickens (its volume kept, 0.8 to 1.25). The skin slides along the body and moves out only as far as its muscle thickens (0.3 cm slack); it may sink up to 2 cm as its muscle thins. The skin's move is counted from standing, so standing nothing moves. 2,109 of 13,380 vertices are bound. Three things are left to the bones:
+  - the skin under the shorts (cloth does not slide or swell with the muscles: with it, the waistband rode up and bulged with an arm raised);
+  - within 4 to 9 cm of the elbow (there the moves lost volume at full bend);
+  - sheets far from their line (the lat's lower part, the obliques).
+- **The knee and the elbow** are blended as dual quaternions (Kavan and others, 2008; `skin.mjs` `poseBody` `opts.dq`, only where every influence is the knee's or the elbow's bones). Each is then pushed out along its normals near the joint, most on the outside of the bend and none in the crease, by an amount for each angle (every 15°, at most 1.5 cm). The amounts are found by halving against the audit's own volume near the joint (after Rohmer, Hahmann and Cani, 2009, "Exact volume preserving skinning with shape control"). The knee's gain levels off by 1.5 cm (3 cm was no better and looked swollen): the lost volume is the thigh and calf passing into each other, which a push cannot undo.
+- **The free hands** (`person.mjs` `HANG`) take the relaxed hand Neff and Seidel measured (2006, "Modeling relaxed hand shape for character animation", AMDO, Table 2). Each finger joint is set to rest + dev × g:
+  - rest: the angles with the plane of finger flexion level, no gravity on it;
+  - dev: how far gravity opens each joint with the hand hanging straight down;
+  - g: the share of gravity along the hand toward the fingertips.
+
+  This is a straight line through their two measured orientations, a first-order reading of their spring model. The fingers are drawn parallel (their spread is 1, 0, −1.5 and −6°). The thumb's 15° is still a choice. The flat hand and the grips are as they were.
+
+Measured (`audit.mjs` `raiseSweep`; `check.mjs` holds them all):
+
+| | Before (the bones alone) | After |
+|---|---|---|
+| Chest depth on the raised side, arm to the side 0° → 180° | 26.6 → 26.7 cm (holds) | 26.6 → 25.5 (−4%) |
+| The same, arm forward | 26.6 → 25.5 | 26.6 → 24.9 (−6%) |
+| Upper arm's girth 9 cm below the shoulder, most against hanging | 1.06 | 1.07 to the side, 1.04 forward |
+| Knee volume at 81° / 108° / 135° | 76% / 63% / 47% | 80% / 71% / 66% |
+| Elbow volume at 112° / 140° | 87% / 76% | 85% / 77% |
+| Hip bent 96° | 116% | 116% |
+| Standing measures | — | unchanged (to 0.01 cm); the flexed arm's two, taken bent, change by up to 0.2 cm and stay in band |
+
+What changes on screen:
+- **Fixed:** as the arm rises the chest is pulled long and thin, and the pectoral's edge draws into the arm as the armpit's front fold. The hanging hands open.
+- **Better, not right:** the knee bent far (fuller, but the thigh and calf still pass into each other); the armpit's front fold shows a small notch at 90°.
+- **Not moved:**
+  - the elbow at full bend (77%);
+  - the hip's bunching (116%);
+  - the shoulders bunching with both arms forward;
+  - the deltoid's cap and the armpit's hollow (a muscle line can carry skin along and in, but these need the skin to fold);
+  - the crease one arm overhead leaves;
+  - the belly's fold over the shorts at the squat's bottom (the skin has no contact with itself, so no fold can form; that needs collision between the belly and the thighs, a separate piece of work).
+
+Costs:
+- **Frame time**, measured the same way before and after: the row's loop at the landscape panel (450×280 at 3×, Chrome on this Mac's GPU, picture read back) goes from a median 17.3 ms a moment to 22.6. The slowest in twenty goes from 34 to 39. The machine was shared with other sessions; stage 8's 5.3 ms was read another way.
+- **Added page weight:** `moves-fittedLean.mjs` 56 KB (29 KB gzipped) and `moves.mjs` 18 KB (7 KB gzipped), loaded only by the After panels. B's stills in "How it got here" add 70 KB.
+
+Checks: `check.mjs` passes, with stage 10's new checks:
+- standing unchanged;
+- the flexed arm in band;
+- the chest's depth falls through each raise;
+- the arm's girth within 0.9 to 1.1;
+- the joints' sweeps, with the known faults above.
+
+No page errors in Chrome, Firefox or WebKit (`quiet.mjs`). B's stills, from commit `78acf4b`'s own code, are added to "How it got here".
+
+**Not checked:** the motion in real time (stills only); Firefox's and WebKit's pictures (page errors only); a real phone or AirPlay; the row's opening measured on the After skin (the check measures the bones' body; on the page the opening still shows its muscles in After).
+
+**Next, for the owner:** look at `#moves` on staging and say whether the After (full or half) should become Now. The remaining faults would need, in order: contact between the skin and itself, for the belly's fold, the knee and the elbow; a fold at the armpit; and the shoulders' bunching, which is the shoulder blade's rhythm rather than the skin.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.

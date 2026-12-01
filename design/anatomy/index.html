@@ -155,7 +155,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#moves">Stage 10</a> is how he changes shape as he moves (not in Now until you agree). <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -164,6 +164,23 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="moves">
+  <h2>Stage 10: how he changes shape as he moves <span class="when">2026-12-01</span></h2>
+  <p class="why" id="moves-why"></p>
+  <h3 id="moves-measured">Measured as he moves</h3>
+  <p id="moves-table-why"></p>
+  <div id="moves-table-box" style="overflow-x:auto"></div>
+  <h3 id="moves-owner">Your two panels</h3>
+  <div id="moves-owner-grid"></div>
+  <h3 id="moves-forward">Both arms forward</h3>
+  <div id="moves-forward-grid"></div>
+  <h3 id="moves-steps">The arm going up in steps</h3>
+  <div id="moves-steps-grid"></div>
+  <h3 id="moves-bends">The squat's bottom, the elbow at full bend, the hinge</h3>
+  <div id="moves-bends-grid"></div>
+  <h3 id="moves-row">The row's rep with the opening</h3>
+  <div id="moves-row-grid" class="cu-grid"></div>
+</section>
 <section class="whole" id="whole-body">
   <h2>Stage 9: his whole body, measured <span class="when">2026-12-01</span></h2>
   <p class="why" id="whole-why"></p>
@@ -790,6 +807,59 @@ const WHOLE_RAISED_WHY = "The rest shape alone, without the raised-arm correctio
 const WHOLE_JOINTS_WHY = "Under each still: the angle, then the girth just above and just below the joint (cm), and for the spine and hip the chest's depth. check.mjs also measures the volume inside the skin within a hand's breadth of the joint, and holds each joint within 85-115% of its standing volume and girths and the chest within 90-110% of its depth. <b>Found, on both shapes:</b> the knee loses volume from about 80° (77% at 81°, 62% at 108°, 47% at 135°; on A from 54°, 84%) and the elbow at full bend (75% at 140°): the skin is blended linearly between the bones, so a deep bend pinches it. On both, the hip bent to 96° bunches to 115-116% of its standing volume, just past the limit. The wrist, spine (forward, back, turning), hip (bent and out to the side), ankle and neck stay within bounds. The engine has no side bend of the spine and no turn of the neck, so those are not swept. These are the movement round's, not this one's.";
 const WHOLE_ROW_WHY = "<b>A real choice.</b> A and B have a fuller working arm and more over the back than the body before, and from its view of the rep (turned 17° toward the supporting arm) the working arm covers the opening at the top of the pull: of round five's muscle in the window, A shows 60% at the top and B 67% (the check asks for 80%). Turned back toward square on, the opening shows again (A not turned: 83-96%; B turned 6°: 84-95%), but the supporting arm is more hidden behind the trunk (A 16-38% of it shown, B 29-44%, against half before). The first two panels are turned back; the third is B from the old view, for the other side of the choice. <b>Picked:</b> B turned 6°, Now's view from here on.";
 let wholeDone = false, wholeJointsDone = false, wholeRows = null;
+// ---------------------------------------------------------------- stage 10: how he changes shape as he moves (moves.mjs)
+const MOVES_OPTS = ["now", "moves", "movesHalf"], MOVES_NAME = { now: "Before", moves: "After", movesHalf: "After, half strength" };
+const MOVES_WHY = "<b>What this is:</b> B, the model's body, changing shape as he moves, from data, with nothing drawn by hand. "
+  + "<b>1.</b> The skin over 58 of BodyParts3D's muscles follows them. Each muscle's line between its attachments carries the skin over it. As the muscle lengthens it thins, and as it shortens it thickens, keeping its volume. Standing, nothing moves. "
+  + "<b>2.</b> The knee and the elbow are blended as dual quaternions (Kavan and others, 2008), so a hinge bent far folds less skin in. They are pushed out at their sides by the amount, measured at each angle, that keeps the volume near the joint (after Rohmer and others, 2009). "
+  + "<b>3.</b> Hands that hold nothing take a measured relaxed hand (Neff and Seidel, 2006: the fingers' angles with gravity along the hand and across it). "
+  + "<b>Before</b> is Now; <b>After</b> is all three at full strength; <b>half strength</b> is the one real choice. Now stays as it is until you agree. "
+  + "<b>Fixed:</b> as the arm rises, the chest is pulled long and thin (its depth falls 4% to the side and 6% forward, where the bones alone kept it), and the pectoral's edge draws into the arm as the front fold of the armpit. The hanging hands open. "
+  + "<b>Better, not right:</b> the knee bent far (at 135° it keeps 66% of its volume, up from 47%; the thigh and calf still pass into each other). The front fold of the armpit shows a small notch at 90°. "
+  + "<b>Not moved:</b> the elbow at full bend (77%, as before); the hip's bunching at 96° (116%, as before); the shoulders bunching with both arms forward; the deltoid's cap and the armpit's hollow; the belly's fold over the shorts in the squat (the skin has no contact with itself, so a fold cannot form). "
+  + "The skin under the shorts is left to the bones, since cloth does not slide with the muscles under it.";
+const MOVES_TABLE_WHY = "Measured live on this page by audit.mjs, as check.mjs holds it. Each cell is the chest's front-to-back depth on the raised side (cm, at the pectoral's height, 9 cm out from the middle), then the upper arm's girth 9 cm below the shoulder. "
+  + "Through the joints' ranges (check.mjs, the volume within a hand's breadth of the joint, against standing; limits 85-115%), with the moves against the bones alone: "
+  + "knee at 81° 80% (76%), 108° 71% (63%), 135° 66% (47%); elbow at 112° 85% (87%), 140° 77% (76%); hip bent 96° 116% (116%). Standing, every measure is unchanged.";
+let movesDone = false, movesRows = null, movesRowBuilt = null;
+const movesBodies = () => Promise.all(MOVES_OPTS.map((o) => loadPerson(personOf(o))));
+async function buildMoves() {
+  document.getElementById("moves-why").innerHTML = MOVES_WHY;
+  document.getElementById("moves-table-why").innerHTML = MOVES_TABLE_WHY;
+  // the table: the arm's raise, before and after
+  const [r0, r1] = [await auditShape("fittedLean", { sweeps: false, raises: true }), await auditShape("fittedLean", { sweeps: false, raises: true, moves: 1 })];
+  movesRows = { before: r0.raises, after: r1.raises };
+  const angles = r0.raises[0].rows.map((x) => x.angle);
+  const line = (R, plane, name) => `<tr><td>${name}</td>${R.find((p) => p.plane === plane).rows.map((x) => `<td class="n">${x.chest.toFixed(1)}<br><small>${x.arm.toFixed(1)}</small></td>`).join("")}</tr>`;
+  document.getElementById("moves-table-box").innerHTML = `<table class="whole-table"><thead><tr><th>The arm raised</th>${angles.map((a) => `<th class="n">${a}°</th>`).join("")}</tr></thead><tbody>`
+    + ["side", "front"].map((pl) => `<tr class="group"><td colspan="${angles.length + 1}">${pl === "side" ? "To the side" : "Forward"}</td></tr>` + line(r0.raises, pl, "Before") + line(r1.raises, pl, "After")).join("") + `</tbody></table>`;
+  if (!GL) { for (const id of ["moves-owner-grid", "moves-forward-grid", "moves-steps-grid", "moves-bends-grid"]) document.getElementById(id).innerHTML = NOGL; return; }
+  const Ls = await movesBodies(), k = kOf();
+  const row3 = (box, ids, px, close = false) => { const g = document.createElement("div"); g.className = "whole-row3"; box.append(g);
+    return ids.map(([o, id, label]) => { const f = wholeFig(label, px, k); g.append(f); return () => drawSheet(GL, f.querySelector("canvas"), prepareSheet(Ls[MOVES_OPTS.indexOf(o)], o, id, { W: px, H: px, k, close })); }); };
+  const run = async (jobs) => { for (const j of jobs) { j(); await yieldFrame(); } };
+  const rows = async (boxId, list, px = 360) => { const box = document.getElementById(boxId); box.innerHTML = "";
+    for (const [id, how, close] of list) await run(row3(box, MOVES_OPTS.map((o) => [o, id, `<b>${MOVES_NAME[o]}</b>, ${how}`]), px, close)); };
+  await rows("moves-owner-grid", [["side", "right arm out to the side (your panel's camera)"], ["side-side", "the same from his right"], ["press", "both arms pressed overhead (your panel's camera)"], ["press-side", "the same from his right"], ["overhead", "the right arm straight overhead"]]);
+  await rows("moves-forward-grid", [["forward", "both arms forward at shoulder height"], ["forward-side", "the same from his right"]]);
+  await rows("moves-steps-grid", RAISE_IDS.filter((i) => /-(30|90|150|170)$/.test(i)).map((id) => [id, PERSON_POSES[id] ? PERSON_POSES[id].label : id.replace("-", " ") + "°", true]), 260);
+  await rows("moves-bends-grid", [["squat", "the squat's bottom"], ["squat-side", "the squat's bottom from his right"], ["sweep-elbow-5", "the elbow bent 140°", true], ["sweep-knee-5", "the knee bent 135°", true], ["hinge", "the hinge, the hands hanging"]]);
+  movesDone = true;
+}
+async function buildMovesRow() {
+  const sec = "moves-row", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid = gridOf("moves-row-grid"), bg = GROUNDS.paper.bg;
+  teaches = own(teaches, sec);
+  if (!GL) { grid.innerHTML = NOGL; return; }
+  if (ex.id !== "sarow") { grid.innerHTML = rowOnly("The loop", "moves-row"); return; }
+  const token = movesRowBuilt = {}, Ls = await movesBodies(); if (token !== movesRowBuilt) return;
+  for (const o of ["now", "moves"]) {
+    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${MOVES_NAME[o]}</b>${ex.name}, the set-up, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p>`;
+    grid.append(fig);
+    teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, scene: prepareTeachPerson(Ls[MOVES_OPTS.indexOf(o)], o, ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
+    seen.observe(fig);
+  }
+}
 const wholeBodies = () => Promise.all(WHOLE_OPTS.map((o) => loadPerson(personOf(o))));
 const wholeFig = (label, px, k) => { const f = document.createElement("figure"); f.innerHTML = `<figcaption>${label}</figcaption><canvas width="${px * k}" height="${px * k}" style="background:${GROUNDS.paper.bg}"></canvas>`; return f; };
 const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
@@ -1017,7 +1087,8 @@ const EVOLUTION = [
   { n: "09-head", stage: "stage7-1", date: "2026-12-01", commit: "11d1698", title: "The head and the shadow", line: "MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor (stage 7, option 1)." },
   { n: "10-skin", stage: "stage7-1", date: "2026-12-01", commit: "11d1698", title: "The skin", line: "The whole mesh with a photographic skin (stage 7, option 2; the owner's pick, then evened)." },
   { n: "11-today", stage: "stage7-2", date: "2026-12-01", commit: "c397ac3", title: "Average shoulders", line: "ANSUR's average shoulders, one skin tone, the shoulder blade turning with the arm, the hands at rest." },
-  { n: "12-look", stage: "now", date: "2026-12-01", commit: "dcbeb25", title: "Today: the look", line: "Lit as skin in a room's light, the skin shaped at half by the muscles under it, no outline round the skin (stage 8; the owner's pick)." },
+  { n: "12-look", stage: "now", date: "2026-12-01", commit: "dcbeb25", title: "The look", line: "Lit as skin in a room's light, the skin shaped at half by the muscles under it, no outline round the skin (stage 8; the owner's pick)." },
+  { n: "13-picked", stage: "whole", date: "2026-12-01", commit: "78acf4b", title: "Today: B, measured", line: "His whole body measured and brought to the average man's, from ANSUR II, the leaner of two fits (stage 9; the owner's pick)." },
 ];
 const EVOLUTION_WHY = "Each milestone's body standing (three-quarter from the front) and at the top of the row's first pull, every one from the same two cameras and drawn by the code of the commit named. All of them side by side: <a href=\"evolution/lineup-standing.jpg\">standing</a>, <a href=\"evolution/lineup-rep.jpg\">the rep</a>.";
 function buildEvolution() {
@@ -1029,9 +1100,9 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set();
 function ensure(sec) { if (built.has(sec)) return; built.add(sec); BUILD[sec](); }
 function rebuild() { for (const sec of built) if (!FIXED.has(sec)) BUILD[sec](); }
@@ -1082,12 +1153,12 @@ play.addEventListener("click", () => { state.playing = !state.playing; showPlay(
 showPlay();
 
 buildEvolution();
-ensure("whole"); ensure("whole-row"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
+ensure("moves"); ensure("moves-row"); ensure("whole"); ensure("whole-row"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
 syncLinks();
 land(location.hash.slice(1));
 requestAnimationFrame(tick);
 fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d; if (built.has("prototype")) buildSvg(); }).catch(() => {});
-window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>

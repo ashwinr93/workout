@@ -19,7 +19,8 @@ of the commit named, served from an export of that commit's files (`git archive`
 | `09-head-*.jpg` | 2026-12-01 | 11d1698 | The head and the shadow (stage 7, option 1) |
 | `10-skin-*.jpg` | 2026-12-01 | 11d1698 | The whole mesh and a photographic skin (stage 7, option 2) |
 | `11-today-*.jpg` | 2026-12-01 | c397ac3 | Average shoulders, one skin tone, the shoulder blade turning with the arm |
-| `12-look-*.jpg` | 2026-12-01 | dcbeb25 | Today: the look picked from stage 8 (light and skin, the muscle shape at half, no outline round the skin) |
+| `12-look-*.jpg` | 2026-12-01 | dcbeb25 | The look picked from stage 8 (light and skin, the muscle shape at half, no outline round the skin) |
+| `13-picked-*.jpg` | 2026-12-01 | 78acf4b | Today: B, the whole body measured against ANSUR II, the leaner fit (stage 9, the owner's pick) |
 | `lineup-standing.jpg`, `lineup-rep.jpg` | | | Every still above side by side, in order |
 
 Made by a script outside the repository (in the session's scratchpad); to add a milestone, draw it the same way from its

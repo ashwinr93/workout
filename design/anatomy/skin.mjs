@@ -235,10 +235,14 @@ export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
     const pron = ((pose[inf.side] || {}).pron || 0) * (1 - inf.twist), j = JOINT.forearm;       // sign checked against the elbow's hinge
     return turnAbout(j, sub(JOINT.hand, j), pron);
   };
-  if ((opts.blend || BLEND.mode) === "dq") {
+  // Stage 10: `opts.dq`, a set of segment names: a vertex every one of whose influences is in it (the knee's, the
+  // elbow's) is blended as a dual quaternion, every other linearly
+  const dqSet = opts.dq || null, allDq = (opts.blend || BLEND.mode) === "dq";
+  let parts = null, mats = null;
+  if (allDq || dqSet) {
     // each influence: its fit A' (into neutral) and its rigid movement M' (a rotation and a shift), with a mirror (the
     // left side's frames) moved from M into A, since a dual quaternion holds no mirror
-    const parts = influences.map((inf) => {
+    parts = influences.map((inf) => {
       const M = modelOfF(F, inf.seg, inf.side), tw = twistOf(inf);
       let R = m4a(M, tw || { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] }), A = inf.A;
       const L = R.L, det = L[0] * (L[4] * L[8] - L[5] * L[7]) - L[1] * (L[3] * L[8] - L[5] * L[6]) + L[2] * (L[3] * L[7] - L[4] * L[6]);
@@ -247,7 +251,13 @@ export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
       const d = [-0.5 * (tx * q[1] + ty * q[2] + tz * q[3]), 0.5 * (tx * q[0] + ty * q[3] - tz * q[2]), 0.5 * (-tx * q[3] + ty * q[0] + tz * q[1]), 0.5 * (tx * q[2] - ty * q[1] + tz * q[0])];
       return { A, q, d };
     });
-    for (let v = 0; v < n; v++) {
+  }
+  if (!allDq) mats = influences.map((inf) => { const M = modelOfF(F, inf.seg, inf.side), tw = twistOf(inf); return m4a(M, tw ? compose(tw, inf.A) : inf.A); });
+  const useDq = allDq ? null : dqSet ? influences.map((inf) => dqSet.has(inf.seg)) : null;
+  for (let v = 0; v < n; v++) {
+    let dq = allDq;
+    if (useDq) { dq = true; for (let k = 0; k < 4; k++) if (W4[4 * v + k] && !useDq[I4[4 * v + k]]) { dq = false; break; } }
+    if (dq) {
       const x = REST[3 * v], y = REST[3 * v + 1], z = REST[3 * v + 2];
       let nx = 0, ny = 0, nz = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, e0 = 0, e1 = 0, e2 = 0, e3 = 0, q0 = null;
       for (let k = 0; k < 4; k++) {
@@ -265,11 +275,8 @@ export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
       out[3 * v] = rx + 2 * (b0 * e1 - e0 * b1 + b2 * e3 - b3 * e2);
       out[3 * v + 1] = ry + 2 * (b0 * e2 - e0 * b2 + b3 * e1 - b1 * e3);
       out[3 * v + 2] = rz + 2 * (b0 * e3 - e0 * b3 + b1 * e2 - b2 * e1);
+      continue;
     }
-    return out;
-  }
-  const mats = influences.map((inf) => { const M = modelOfF(F, inf.seg, inf.side), tw = twistOf(inf); return m4a(M, tw ? compose(tw, inf.A) : inf.A); });
-  for (let v = 0; v < n; v++) {
     const x = REST[3 * v], y = REST[3 * v + 1], z = REST[3 * v + 2]; let px = 0, py = 0, pz = 0;
     for (let k = 0; k < 4; k++) {
       const w = W4[4 * v + k]; if (!w) continue;
