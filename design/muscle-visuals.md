@@ -1856,6 +1856,26 @@ The orchestrating session's own stills from staging (`d1fc827`, Chrome through `
 
 **Recommendation to the owner:** take C at half with the outline round the skin off as the model's look; then the next round goes at what light cannot fix, the trunk's shape (the chest's depth, the abdomen) and the raised arm's armpit, before hair, face and shoes.
 
+### The model's look is picked; the owner's two poses, critiqued (2026-12-01)
+
+**The pick.** The owner, shown the round: "Go with your pick." So the model's look is C at half (B's light and skin, the muscle shape at half strength) with the outline round the skin off. The opening, the muscles and the bones keep their drawing.
+
+**The owner sent two panels from Now's sheet** (right arm out to the side at shoulder height; both arms pressed overhead) and asked: "how would you critique this and do you already have a plan to fix this". The critique given, most damaging first:
+1. **The trunk is the wrong shape before he moves.** The chest is 30.5 cm deep against ANSUR II's mean of 25.2, the waist 29.4 against 32.4, the thigh 58.3 against 62.1 (stage 6's tables). A fifth too deep in the chest on a waist and legs under the average: a bodybuilder's rib cage on a runner's lower half. Part of that depth is not muscle at all: the fit deepens the chest 1.25 times so the skeleton's ribs stay inside the skin. The body was made to fit the ribs; it should be the other way round.
+2. **Nothing changes shape when the arm goes up.** On a person the chest muscle is pulled long and flat as the arm rises, the rib cage lifts and the belly draws flat. Here the chest keeps its resting bulge and is carried upward, so overhead it becomes a ledge in front and the lats a hump behind. Skinning by blended bones cannot do otherwise.
+3. **The shoulder does not cap the arm.** At shoulder height the arm looks plugged into the trunk; overhead it rises from a thin root with the head sunk between the shoulders.
+4. **The raised hands claw.** The resting curl was fitted for a hand hanging at the side; lifted, it reads as a claw.
+5. **He stands like a mannequin:** feet together, weight even, no settle. Minor beside the rest.
+
+Light, skin and the outline do not touch any of these. The second look listed 1 to 3 but ranked the light first because it was cheap and certain; the owner's picture says shape is what people see.
+
+**The plan proposed (awaiting the owner):**
+- **Rest shape, from measures:** undo the 1.25 deepening and fit the rib cage into the body; bring chest depth to about 26 to 27 cm (the mean plus a trained man's little extra), the waist and thighs up to the mean. Checked by the same slices as stage 6, shown from the side as well as the front.
+- **The raised arm, from our own data first:** the muscle surfaces under the skin already move with the bones. Drive the skin over the chest, lats and deltoid from those posed surfaces as the arm rises, so the chest thins and the deltoid keeps its cap. Checked by numbers at 0, 90, 150 and 170°: chest depth must fall as the arm rises, the upper arm's girth at the shoulder must hold.
+- **If that is not enough:** corrective shapes from Meta's MHR (Apache-2.0), which is learned from scans of real people. A download, and a harder job (two different meshes to match), so second.
+- **Free hands** raised or held out get an open resting shape; the curl stays for hands hanging.
+- **Judged in the hardest poses first** (arm out to the side, both overhead, the hinge, lying), from the side, before standing.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
