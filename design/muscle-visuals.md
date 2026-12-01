@@ -1769,6 +1769,69 @@ So the body stays MakeHuman's, which also keeps the muscles and bones registered
 
 **Agreed first round (owner: "Yes, start it", 2026-12-01):** items 1, 2 and 6 as proposed, with the muscle shape sculpted from the muscle surfaces as a second option, all beside today's body, in the rep (with the opening) and on the pose sheet. Any file to fetch (a room's light) is asked of the owner in the build session by name, source and size.
 
+### Stage 8: making him look real, first round (2026-12-01)
+
+Built on the staging page as its own section, first, above Now: `design/anatomy/index.html?ex=row&size=land#look-real` (not `#real`: that old link still lands on stage 4). Now stays the agreed body. Same mesh (`builtWide`), same poses, same cameras for every column:
+- **A, today:** Now as it is.
+- **B, light and skin.**
+- **C, B plus muscle shape** sculpted from the BodyParts3D muscle surfaces, at half and at full strength.
+
+Rows: standing from the front, three-quarter and behind; the row's set-up; the row's rep with the opening (and the same rep with the opening's muscles lit); the bottom of the goblet squat; both arms overhead. The row's loop plays at the landscape phone's panel for A, B and C at half. One switch sets the outline round the skin: as drawn, thinner, off.
+
+**Method, B (`gl.mjs`, `REAL`; code only, no download):**
+- Linear light, tone mapped with Khronos PBR Neutral, then sRGB. A rig fixed to the camera, like a room: a warm key from above and in front, a cool fill, a rim from behind, sky and floor bounce.
+- Skin: per-channel wrap lighting, so red light reaches past the shadow line (Penner 2011's look, cheaply); a warm penumbra (GPU Gems 3, ch. 14); a two-lobe GGX sheen (Jimenez 2016) with Kelemen visibility and Schlick's Fresnel at 0.028; crease darkening per point from the mesh's own curvature (`person.mjs`, `crease`).
+- The key light's shadow map (1024², 12-tap soft filter): the arm's shadow on the trunk, the head's on the shoulder. A little screen-space occlusion where body meets body.
+- The muscles and bones keep their drawing (flat colours, ink). `litMuscles` lets the opening's muscles take the same light, colours unchanged.
+
+**Method, C (no download):**
+- `tools/from-bodyparts3d.py --skin` carries 58 surface muscles (the pectorals, deltoid, trapezius, latissimus, the arm, forearm, hip, thigh and calf muscles) onto the skeleton with the fits it already uses.
+- `tools/relief.mjs` looks inward from each skin point along its normal to the nearest muscle surface, and keeps the band of that depth between two blurs over the skin (1 cm and 3.5 cm). What is left is the muscle's own shape: the bellies and the grooves between them, not how deep the muscle lies. Capped at ±1.6 cm.
+- On the trunk it only cuts in. Its share of any push outward shrinks as the point's weight on the trunk's bones grows. The first run made the chest 1–2 mm deeper.
+- Written per point as 18 KB (`relief-builtWide.mjs`). The skin is moved along its rest normal before posing, at half (C gentle) or full strength.
+
+**Measured** (whole mesh, standing, my own slices, so not the same numbers as `bodyMeasures`):
+
+| | A | C half | C full |
+|---|---|---|---|
+| Shoulders across | 51.6 cm | 51.4 cm | 51.1 cm |
+| Chest depth | 31.2 cm | 31.2 cm | 31.2 cm |
+
+- The chest does not get deeper.
+- The shoulders narrow by 0.2 cm at half and 0.5 cm at full. The deltoid's edge sits a little deeper than the skin round it.
+
+**Cost:**
+- The row's loop at the landscape panel (450×280 at 3× pixels, Chrome on this Mac, picture read back) takes a median 5.0 ms a moment for A and 5.3 for C, with 7.4 to 8.0 ms as the slowest in twenty.
+- The shadow pass and the shading together add under half a millisecond.
+- Added weight: the 18 KB relief file, loaded only when C is shown, plus about 17 KB of code (shaders and the shadow pass 12.5 KB, the relief and creases 3 KB, the options 1.6 KB).
+
+**What I see:**
+- **B** is the clear step. He has volume, the legs and arms turn, and the shorts read as cloth.
+- **C at half** adds the knee, the forearm, the shin and the line under the chest, and stays smooth.
+- **C at full** is lumpy: streaks on the shins, ridges along the forearms, short ink marks along its grooves on the back with the outline as drawn. Shown anyway.
+- **The deciding view, the rep with the opening:** it holds together. Real skin beside flat green does not read as a sticker, because the ink round the opening frames it as a deliberate window. Lit, the opening's muscles shade a little and change little.
+- What holds together best: B, or C at half, with the outline round the skin thinner or off and the opening as drawn.
+
+**Still weak:**
+- C at full is lumpy.
+- Muscle shape only where surface muscles lie under the skin: 3,019 of 13,380 points, none on the hands, feet, face or the neck's front. The trunk only cuts in.
+- No detail finer than the mesh: no normal map (optional in the brief, not tried).
+- The skin texture's seam down the back shows more under the new light (it was there in A).
+- The penumbra is the same width everywhere.
+- The light is fixed to the camera.
+- Still open from earlier: the armpit crease overhead, the belly fold, the face.
+- A room's light from a photographed gym (a CC0 HDRI, for example Poly Haven's `gym_01`, reduced to under 150 KB) is not fetched. It waits for the owner's yes, by file name, source and size.
+
+**Sources:**
+- Khronos PBR Neutral tone mapper (2024).
+- Penner, "Pre-integrated skin rendering" (SIGGRAPH 2011 course).
+- d'Eon and Luebke, GPU Gems 3, ch. 14 (2007).
+- Jimenez et al., "Separable subsurface scattering" and the dual-lobe skin specular (2015–16).
+- Kelemen and Szirmay-Kalos (2001).
+- Schlick (1994).
+- Möller and Trumbore (1997), for the ray casts.
+- BodyParts3D (DBCLS, CC BY-SA 2.1 JP), the muscle surfaces.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.

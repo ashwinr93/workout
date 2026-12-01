@@ -39,16 +39,16 @@ const SCENE_VS = `#version 300 es
 in vec3 aPos; in vec3 aNrm; in vec4 aUv; in vec2 aTex;
 uniform mat4 uModel; uniform mat3 uView; uniform vec4 uFit; uniform vec2 uSize;
 uniform float uLead;               // cm the surface is drawn nearer than it is (the cutaway's skin over the muscles)
-out vec3 vLocal; out vec3 vN; out vec4 vUv; out vec2 vTex;
+out vec3 vLocal; out vec3 vN; out vec4 vUv; out vec2 vTex; out vec3 vView;
 void main() {
-  vec3 w = (uModel * vec4(aPos, 1.0)).xyz, q = uView * w;
+  vec3 w = (uModel * vec4(aPos, 1.0)).xyz, q = uView * w; vView = q;
   vec2 s = vec2(uFit.y + q.x * uFit.x, uFit.z - q.y * uFit.x);
   gl_Position = vec4(s.x / uSize.x * 2.0 - 1.0, 1.0 - s.y / uSize.y * 2.0, -(q.z + uLead) / uFit.w, 1.0);
   vLocal = aPos; vN = uView * (mat3(uModel) * aNrm); vUv = aUv; vTex = aTex;
 }`;
 const SCENE_FS = `#version 300 es
 precision highp float;
-in vec3 vLocal; in vec3 vN; in vec4 vUv; in vec2 vTex;
+in vec3 vLocal; in vec3 vN; in vec4 vUv; in vec2 vTex; in vec3 vView;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
 uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx, uSkinLook, uShorts, uClosed;
@@ -58,7 +58,56 @@ uniform vec4 uPatch[64]; uniform int uPatches;
 // its alpha is under a half: hair, eyebrows, eyelashes), and the contact shadow on a prop's top (uShade: points, w = height)
 uniform sampler2D uTex; uniform float uTexOn; uniform vec3 uTexTint;
 uniform vec4 uShadePts[48]; uniform int uShades; uniform float uShadeReach, uShadeAlpha;
+// stage 8 (REAL below): the skin in linear light from a room-like rig, tone-mapped; uReal on the body and its pieces
+// (uSpec: the sheen's share, less on hair and eyes), uRealMuscle on the opening's muscles when they take the same light
+uniform float uReal, uRealMuscle, uSpec, uExposure, uShadowOn, uSss, uCavity;
+uniform vec3 uKeyDir, uKeyCol, uFillDir, uFillCol, uRimDir, uRimCol, uSky, uGround;
+uniform highp sampler2DShadow uKeyMap; uniform mat3 uKeyM; uniform vec4 uKeyBox; uniform vec2 uKeyZ; uniform float uKeySoft;
 out vec4 o;
+const vec2 DISC[12] = vec2[12](vec2(-0.326, -0.406), vec2(-0.840, -0.074), vec2(-0.696, 0.457), vec2(-0.203, 0.621), vec2(0.962, -0.195),
+  vec2(0.473, -0.480), vec2(0.519, 0.767), vec2(0.185, -0.893), vec2(0.507, 0.064), vec2(0.896, 0.412), vec2(-0.322, -0.933), vec2(-0.792, -0.598));
+// the key light's shadow: 12 taps of a disc turned by a per-pixel angle (so its steps read as fine grain), each a 2x2
+// comparison; the point pushed out along its normal first, so a surface does not shadow itself
+float keyShadow(vec3 p, vec3 n) {
+  vec3 l = uKeyM * (p + n * 0.7); vec2 uv = (l.xy - uKeyBox.xy) / uKeyBox.zw; float d = (uKeyZ.y - l.z) / (uKeyZ.y - uKeyZ.x) - 0.002;
+  float a = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), c = cos(a), s = sin(a), sum = 0.0;
+  for (int i = 0; i < 12; i++) { vec2 q = mat2(c, s, -s, c) * DISC[i] * uKeySoft / uKeyBox.zw; sum += texture(uKeyMap, vec3(uv + q, d)); }
+  return sum / 12.0;
+}
+float ggx(float nh, float a) { float a2 = a * a, d = nh * nh * (a2 - 1.0) + 1.0; return a2 / (3.14159265 * d * d); }
+// the two-lobe sheen (Jimenez 2016's dual-lobe skin specular, Kelemen's visibility, Schlick's Fresnel with skin's 0.028)
+float sheen(vec3 n, vec3 l) {
+  vec3 h = normalize(l + vec3(0.0, 0.0, 1.0)); float nl = max(dot(n, l), 0.0), nh = max(dot(n, h), 0.0), lh = max(dot(l, h), 1e-3);
+  float F = 0.028 + 0.972 * pow(1.0 - lh, 5.0);
+  return F * mix(ggx(nh, 0.30), ggx(nh, 0.62), 0.85) * nl / (4.0 * lh * lh);
+}
+// Khronos PBR Neutral (2024): colours under about 0.8 pass through, brighter ones roll off toward white
+vec3 neutral(vec3 c) {
+  float x = min(c.r, min(c.g, c.b)), off = x < 0.08 ? x - 6.25 * x * x : 0.04; c -= off;
+  float peak = max(c.r, max(c.g, c.b)); if (peak < 0.76) return c;
+  float d = 0.24, np = 1.0 - d * d / (peak + d - 0.76); c *= np / peak;
+  return mix(c, vec3(np), 1.0 - 1.0 / (0.15 * (peak - np) + 1.0));
+}
+// linear albedo (alb) lit by the rig: key (with its shadow), fill, rim and the room's sky and ground; sss the skin's
+// scatter at the edge of shadow (Penner 2011's look, by per-channel wrap, no lookup table), cav the crease (0 to 1)
+vec3 realLit(vec3 alb, vec3 n, float sss, float spec, float cav) {
+  float nl = dot(n, uKeyDir);
+  vec3 w = vec3(0.40, 0.18, 0.12) * sss, diff = clamp((vec3(nl) + w) / (1.0 + w), 0.0, 1.0);
+  float sh = uShadowOn > 0.5 ? keyShadow(vView, n) : 1.0;
+  // the shadow only where the surface faces the key (past the edge of shadow the wrap is the scatter, not light
+  // through the body); its penumbra warmer, as light scattered in skin is reddened (GPU Gems 3, ch. 14)
+  // and never quite black: a large source is only partly hidden by a blocker this near (a floor, [m], where a
+  // percentage-closer filter of one size cannot widen the penumbra with the distance to the blocker)
+  sh = mix(1.0, 0.3 + 0.7 * sh, smoothstep(-0.05, 0.3, nl));
+  vec3 shc = sss > 0.0 ? vec3(sh, pow(sh, 1.5), pow(sh, 1.8)) : vec3(sh);
+  float ao = 1.0 - uCavity * cav;
+  vec3 c = alb * uKeyCol * diff * shc * mix(1.0, ao, 0.5);
+  c += alb * uFillCol * max(dot(n, uFillDir) * 0.8 + 0.2, 0.0) * ao;
+  c += alb * uRimCol * max(dot(n, uRimDir), 0.0) * ao;
+  c += alb * mix(uGround, uSky, 0.5 + 0.5 * n.y) * ao;
+  c += spec * ao * (uKeyCol * sheen(n, uKeyDir) * shc + uRimCol * sheen(n, uRimDir) + uFillCol * 0.5 * sheen(n, uFillDir));
+  return pow(neutral(c * uExposure), vec3(1.0 / 2.2));
+}
 void main() {
   vec3 n = length(vN) < 1e-4 ? vec3(0.0, 0.0, 1.0) : normalize(vN);
   if (n.z < 0.0) n = -n;                                     // every surface lit from the viewer's side
@@ -82,6 +131,7 @@ void main() {
     vec3 h = normalize(vec3(-0.45, 0.62, 0.64) + vec3(0.0, 0.0, 1.0));
     c = hi * (0.32 + 0.68 * key) * turn + vec3(pow(max(dot(n, h), 0.0), 30.0) * (uKind == 1 ? 0.16 : 0.08));
   }
+  if (uKind == 1 && uRealMuscle > 0.5 && !tendon) c = realLit(pow(hi, vec3(2.2)), n, 0.0, 0.5, 0.0);
   if (uKind == 0) for (int i = 0; i < 64; i++) {
     if (i >= uPatches) break;
     vec4 p = uPatch[i]; float d = distance(vLocal, p.xyz), e = fwidth(d);
@@ -127,6 +177,7 @@ void main() {
       c = b * (0.46 + 0.54 * key) * turn * mix(vec3(1.0, 0.88, 0.84), vec3(1.0), key);              // and a soft sheen
       c += vec3(pow(max(dot(n, h), 0.0), 18.0) * 0.07 * (1.0 - 0.6 * shorts));
     }
+    if (uReal > 0.5) c = realLit(pow(b, vec3(2.2)), n, uSss * (1.0 - shorts), uSpec * (1.0 - 0.8 * shorts), clamp(vUv.w, 0.0, 1.0));
     // the cutaway's rim: a thin dark line along the window's edge, a constant uRimPx wide on screen, so the window reads
     // as an opening in the skin (the field's slope across the pixel, fwidth, turns its distance to 0.5 into pixels)
     if (uCut > 0.5 && uClosed < 0.5) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
@@ -161,21 +212,28 @@ void main() { vT = aXy * 0.5 + 0.5; gl_Position = vec4(aXy, 0.0, 1.0); }`;
 const EDGE_FS = `#version 300 es
 precision highp float;
 in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClear, uEdgesOnly, uBodyJump; uniform vec3 uInk, uBg;
+// stage 8: uSkinInk scales the outline round the skin (0: none); uAO darkens the skin where something nearer lies
+// close by on screen (the arm by the trunk, the thighs, under the chin): screen-space occlusion over 0.6 to 4 cm, uCm
+// render pixels to the cm, the depth's units to the cm 2 x 300
+uniform float uSkinInk, uAO, uCm;
 out vec4 o;
 void main() {
   vec2 px = 1.0 / vec2(textureSize(uCol, 0));
   vec4 c = texture(uCol, vT); float d = texture(uDep, vT).r;
   if (d >= 1.0 || (uClear > 0.5 && c.a < 0.5 / 255.0)) { o = uClear > 0.5 ? vec4(0.0) : vec4(uBg, 1.0); return; }   // clear: the layers under the picture show (id 0: drawn for its depth only)
-  float edge = 0.0;
+  float edge = 0.0, id0 = c.a * 255.0, R = uR;
+  bool skin = abs(id0 - 253.0) < 0.5 || abs(id0 - 254.0) < 0.5;
+  if (skin) R *= uSkinInk;
   for (int i = 0; i < 12; i++) {
+    if (R < 0.05) break;
     float a = float(i) * 0.5235988;
-    vec2 t = vT + vec2(cos(a), sin(a)) * uR * px;
+    vec2 t = vT + vec2(cos(a), sin(a)) * R * px;
     vec4 c2 = texture(uCol, t); float d2 = texture(uDep, t).r;
     if (abs(c.a * 255.0 - 254.0) < 0.5 && abs(c2.a - c.a) < 0.5 / 255.0) continue;   // the inside of the skin (stage 6): no ink within it
     // stage 6: the body against itself (id 253 both sides) is outlined only where it passes behind itself: the depth's
     // jump beyond what its slope across the opposite sample predicts, so a fold seen edge-on draws no line
     if (uBodyJump > 0.0 && abs(c.a * 255.0 - 253.0) < 0.5 && abs(c2.a - c.a) < 0.5 / 255.0) {
-      float dm = texture(uDep, vT - vec2(cos(a), sin(a)) * uR * px).r;
+      float dm = texture(uDep, vT - vec2(cos(a), sin(a)) * R * px).r;
       if (d2 - d - max(d - dm, 0.0) > uBodyJump) edge = 1.0;
       continue;
     }
@@ -183,8 +241,46 @@ void main() {
   }
   float id = c.a * 255.0;                                   // ids 128 to 247 are context bones, drawn quieter
   vec3 ink = uGhost > 0.5 && id > 127.5 && id < 247.5 ? mix(uInk, uBg, 0.62) : uInk;
-  o = uEdgesOnly > 0.5 ? vec4(ink * edge, edge) : vec4(mix(c.rgb, ink, edge), 1.0);   // edges only: the outline alone, premultiplied
+  float ao = 1.0;
+  if (uAO > 0.0 && abs(id0 - 253.0) < 0.5) {
+    float occ = 0.0, a0 = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    for (int i = 0; i < 12; i++) {
+      float a = a0 + float(i) * 2.3999632, r = uCm * (0.6 + 3.4 * (float(i) + 0.5) / 12.0);
+      float dz = (d - texture(uDep, vT + vec2(cos(a), sin(a)) * r * px).r) * 600.0;
+      occ += smoothstep(0.4, 2.5, dz) * (1.0 - smoothstep(10.0, 16.0, dz));
+    }
+    ao = 1.0 - uAO * occ / 12.0;
+  }
+  o = uEdgesOnly > 0.5 ? vec4(ink * edge, edge) : vec4(mix(c.rgb * ao, ink, edge), 1.0);   // edges only: the outline alone, premultiplied
 }`;
+
+// stage 8's shadow map: the body's depth seen from the key light (in the view's frame, so the light stays where it is
+// on screen whichever way the camera looks, as in a photographer's studio)
+const SHADOW_VS = `#version 300 es
+in vec3 aPos; uniform mat3 uView, uKeyM; uniform vec4 uKeyBox; uniform vec2 uKeyZ;
+void main() {
+  vec3 l = uKeyM * (uView * aPos);
+  gl_Position = vec4((l.xy - uKeyBox.xy) / uKeyBox.zw * 2.0 - 1.0, (uKeyZ.y - l.z) / (uKeyZ.y - uKeyZ.x) * 2.0 - 1.0, 1.0);
+}`;
+const SHADOW_FS = `#version 300 es
+precision highp float;
+void main() {}`;
+
+// ---------------------------------------------------------------- stage 8: the light of a room
+// A body's look (sc.bodyLook.real) for the skin made to read as skin. Every number is [m], chosen by looking, except
+// where a source is named in the shader. Directions are in the view's frame (x right, y up, z toward the viewer):
+//   key: a large soft source up and to the left of the camera (the arm's shadow on the trunk comes from it)
+//   fill: a weak cool one from the right; rim: a warm one behind, to the right, catching the edges
+//   sky and ground: the room's light from above and its warmer, darker bounce from the floor
+// The skin's sheen in two lobes, its scatter at the edge of shadow (sss), its creases (cavity, per vertex), the
+// occlusion between parts (ao, on screen) and the outline round it (ink: its width's share, 0 for none)
+export const REAL = {
+  key: { dir: [-0.4, 0.75, 0.52], col: [1.0, 0.97, 0.93], power: 1.0 }, fill: { dir: [0.8, 0.2, 0.55], col: [0.8, 0.86, 0.95], power: 0.3 },
+  rim: { dir: [0.55, 0.38, -0.74], col: [1.0, 0.96, 0.9], power: 0.5 }, sky: [0.42, 0.43, 0.45], ground: [0.24, 0.21, 0.18],
+  exposure: 1.0, sss: 1, spec: 1, pieceSpec: 0.3, cavity: 0.6, ao: 0.4, soft: 2.4, ink: 1, litMuscles: false,
+};
+const SHADOW_SIZE = 1024;
+const unit3 = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
 
 // ---------------------------------------------------------------- the renderer
 // stage 6's cutaway: the skin is opened only where a working muscle is behind it on screen (render()). Off: the window
@@ -207,6 +303,27 @@ export function createRenderer() {
     return { p, u, a: (name) => gl.getAttribLocation(p, name) };
   };
   const scene = compile(SCENE_VS, SCENE_FS), edge = compile(EDGE_VS, EDGE_FS);
+  // stage 8: the shadow map's program reads the scene's vertex arrays, so its position sits where the scene's does
+  const shadowProg = (() => {
+    const p = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, SHADOW_VS], [gl.FRAGMENT_SHADER, SHADOW_FS]]) {
+      const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh);
+    }
+    gl.bindAttribLocation(p, scene.a("aPos"), "aPos"); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}; for (const n of ["uView", "uKeyM", "uKeyBox", "uKeyZ"]) u[n] = gl.getUniformLocation(p, n);
+    return { p, u };
+  })();
+  // its depth texture lives on unit 5 for good (no target's texture is ever there), compared in hardware (2x2)
+  const shadowTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, shadowTex);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const shadowFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0);
 
   // bones: one buffer of positions and smooth normals, one of indices; each piece a range of it
   const pieces = []; let nv = 0, ni = 0;
@@ -240,7 +357,7 @@ export function createRenderer() {
   gl.bindBuffer(gl.ARRAY_BUFFER, mvb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mib);
   for (const [name, size, off] of [["aPos", 3, 0], ["aNrm", 3, 12], ["aUv", 4, 24]]) { gl.enableVertexAttribArray(scene.a(name)); gl.vertexAttribPointer(scene.a(name), size, gl.FLOAT, false, 40, off); }
   const bodyVao = gl.createVertexArray(); gl.bindVertexArray(bodyVao);         // stage 3's body surface: same layout as the muscles
-  const bvb = gl.createBuffer(), bib = gl.createBuffer(), btb = gl.createBuffer(); let bodyIb = null, bodyTex = null;
+  const bvb = gl.createBuffer(), bib = gl.createBuffer(), btb = gl.createBuffer(); let bodyIb = null, bodyTex = null, bodyVb = null;
   gl.bindBuffer(gl.ARRAY_BUFFER, bvb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib);
   for (const [name, size, off] of [["aPos", 3, 0], ["aNrm", 3, 12], ["aUv", 4, 24]]) { gl.enableVertexAttribArray(scene.a(name)); gl.vertexAttribPointer(scene.a(name), size, gl.FLOAT, false, 40, off); }
   const aTex = scene.a("aTex");
@@ -298,6 +415,38 @@ export function createRenderer() {
     const fr = sc.frame(u), t = target(W, H), bg = rgb(L.bg), mode = fr.body ? sc.body : null;
     if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
     const ctx = out.getContext("2d");
+    // stage 8: the key light's shadow map, of the person's body, before the picture
+    const RL = sc.bodyLook && sc.bodyLook.real ? { ...REAL, ...sc.bodyLook.real } : null, caster = RL && fr.person && fr.person.body ? fr.person.body : null;
+    const key = RL ? unit3(RL.key.dir) : null; let keyM = null, keyBox = null, keyZ = null;
+    if (caster) {
+      const Lx = unit3([key[2], 0, -key[0]]), Ly = [key[1] * Lx[2] - key[2] * Lx[1], key[2] * Lx[0] - key[0] * Lx[2], key[0] * Lx[1] - key[1] * Lx[0]], V = sc.view3, vb = caster.vb;
+      keyM = new Float32Array([Lx[0], Ly[0], key[0], Lx[1], Ly[1], key[1], Lx[2], Ly[2], key[2]]);
+      const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      for (let i = 0; i < vb.length; i += 50) {
+        const p = [vb[i], vb[i + 1], vb[i + 2]], q = [0, 1, 2].map((r) => V[r] * p[0] + V[3 + r] * p[1] + V[6 + r] * p[2]);
+        const l = [0, 1, 2].map((r) => keyM[r] * q[0] + keyM[3 + r] * q[1] + keyM[6 + r] * q[2]);
+        for (let k2 = 0; k2 < 3; k2++) { lo[k2] = Math.min(lo[k2], l[k2]); hi[k2] = Math.max(hi[k2], l[k2]); }
+      }
+      keyBox = [lo[0] - 4, lo[1] - 4, hi[0] - lo[0] + 8, hi[1] - lo[1] + 8]; keyZ = [lo[2] - 6, hi[2] + 6];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.STENCIL_TEST);
+      gl.useProgram(shadowProg.p); const SU = shadowProg.u;
+      gl.uniformMatrix3fv(SU.uView, false, V); gl.uniformMatrix3fv(SU.uKeyM, false, keyM); gl.uniform4fv(SU.uKeyBox, keyBox); gl.uniform2fv(SU.uKeyZ, keyZ);
+      gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); if (bodyVb !== caster.vb) { gl.bufferData(gl.ARRAY_BUFFER, caster.vb, gl.STREAM_DRAW); bodyVb = caster.vb; }
+      if (bodyIb !== caster.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, caster.ib, gl.STATIC_DRAW); bodyIb = caster.ib; }
+      gl.drawElements(gl.TRIANGLES, caster.ib.length, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(null);
+    }
+    const realUniforms = (U) => {
+      gl.uniform1i(U.uKeyMap, 5); gl.uniform1f(U.uReal, 0); gl.uniform1f(U.uRealMuscle, 0);
+      if (!RL) { gl.uniform1f(U.uShadowOn, 0); return; }
+      const pw = (l) => l.col.map((c) => c * l.power);
+      gl.uniform3fv(U.uKeyDir, key); gl.uniform3fv(U.uKeyCol, pw(RL.key)); gl.uniform3fv(U.uFillDir, unit3(RL.fill.dir)); gl.uniform3fv(U.uFillCol, pw(RL.fill));
+      gl.uniform3fv(U.uRimDir, unit3(RL.rim.dir)); gl.uniform3fv(U.uRimCol, pw(RL.rim)); gl.uniform3fv(U.uSky, RL.sky); gl.uniform3fv(U.uGround, RL.ground);
+      gl.uniform1f(U.uExposure, RL.exposure); gl.uniform1f(U.uSss, RL.sss); gl.uniform1f(U.uCavity, RL.cavity); gl.uniform1f(U.uSpec, RL.spec);
+      gl.uniform1f(U.uShadowOn, keyM ? 1 : 0); gl.uniform1f(U.uKeySoft, RL.soft);
+      if (keyM) { gl.uniformMatrix3fv(U.uKeyM, false, keyM); gl.uniform4fv(U.uKeyBox, keyBox); gl.uniform2fv(U.uKeyZ, keyZ); }
+    };
     const pass = (anatomy, body, veil) => {
       gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, W, H);
       gl.clearColor(bg[0], bg[1], bg[2], 0); gl.clearDepth(1); gl.clearStencil(0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
@@ -311,6 +460,7 @@ export function createRenderer() {
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
       gl.useProgram(scene.p); const U = scene.u;
       gl.uniform1i(U.uTex, 3); gl.uniform1f(U.uTexOn, 0);      // stage 7's textures live on unit 3 only (never a target's)
+      realUniforms(U);
       gl.uniformMatrix3fv(U.uView, false, sc.view3); gl.uniform4f(U.uFit, sc.fit.scale, sc.fit.ox, sc.fit.oy, DEPTH); gl.uniform2f(U.uSize, sc.W, sc.H);
       gl.uniform1f(U.uTwoTone, R.twoTone); gl.uniform1f(U.uSmooth, R.smooth || 0); gl.uniform1f(U.uPatchR, 1.0);
       gl.uniform3fv(U.uOrigin, rgb(L.origin)); gl.uniform3fv(U.uInsertion, rgb(L.insertion));
@@ -367,10 +517,11 @@ export function createRenderer() {
         // well under the 250 kept for the hands and discs; with every skeleton bone quiet (stage 4), the ids under 128 are free
         const mId = sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++;
         gl.uniform1f(U.uId, mId); if (sc.probe && m.role === "prop") sc.probe.props.add(mId);
+        gl.uniform1f(U.uRealMuscle, RL && RL.litMuscles && !veil && m.role !== "prop" ? 1 : 0);
         if (masked) { if (m.role === "prop") gl.disable(gl.STENCIL_TEST); else { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 0xff); gl.stencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE); } }
         gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
       }
-      gl.disable(gl.STENCIL_TEST);
+      gl.disable(gl.STENCIL_TEST); gl.uniform1f(U.uRealMuscle, 0);
       gl.colorMask(true, true, true, true);
       // the body's surface, opaque, with its own id
       gl.uniform1i(U.uShades, 0);
@@ -378,7 +529,7 @@ export function createRenderer() {
       // pieces after it; only where the body is drawn as skin (not the see-through veil)
       const person = !veil && sc.bodyLook && fr.person ? fr.person : null, BB = person && person.body ? person.body : fr.body;
       if (body) {
-        gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); gl.bufferData(gl.ARRAY_BUFFER, BB.vb, gl.STREAM_DRAW);
+        gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); if (bodyVb !== BB.vb) { gl.bufferData(gl.ARRAY_BUFFER, BB.vb, gl.STREAM_DRAW); bodyVb = BB.vb; }
         if (bodyIb !== BB.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, BB.ib, gl.STATIC_DRAW); bodyIb = BB.ib; }
         if (BB.tex) { if (bodyTex !== BB.tex) { gl.bindBuffer(gl.ARRAY_BUFFER, btb); gl.bufferData(gl.ARRAY_BUFFER, BB.tex, gl.STATIC_DRAW); bodyTex = BB.tex; } gl.enableVertexAttribArray(aTex); }
         else { gl.disableVertexAttribArray(aTex); gl.vertexAttrib2f(aTex, 0, 0); }
@@ -391,6 +542,7 @@ export function createRenderer() {
         gl.uniform3fv(U.uShortsCol, rgb(skinLook && skinLook.shorts ? skinLook.shorts : "#000000")); gl.uniform3fv(U.uRim, rgb(L.ink)); gl.uniform1f(U.uRimPx, 1.6 * k);
         // the cutaway: the skin wins over a muscle that pokes a little way through it, so muscle shows only in a window
         gl.uniform1f(U.uLead, mode === "cut" && !veil ? CUT_LEAD : 0);
+        gl.uniform1f(U.uReal, RL && !veil && person ? 1 : 0); if (RL) gl.uniform1f(U.uSpec, RL.spec);
         if (!masked) gl.drawElements(gl.TRIANGLES, BB.ib.length, gl.UNSIGNED_INT, 0);
         else {
           gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
@@ -401,7 +553,7 @@ export function createRenderer() {
         // the head's pieces: lit as the skin is, in their own textures, the body's id (so no ink between them and the
         // skin, only round the head's outline), never cut
         if (person) {
-          gl.bindVertexArray(pieceVao); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uClosed, 1); gl.uniform1f(U.uShorts, 0);
+          gl.bindVertexArray(pieceVao); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uClosed, 1); gl.uniform1f(U.uShorts, 0); if (RL) gl.uniform1f(U.uSpec, RL.pieceSpec);
           for (const pc of person.pieces) {
             gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW);
             gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.bufferData(gl.ARRAY_BUFFER, pc.tex, gl.STREAM_DRAW);
@@ -423,7 +575,7 @@ export function createRenderer() {
           }
         }
         gl.uniform1f(U.uTexOn, 0);
-        gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uSkinLook, 0); gl.uniform1f(U.uShorts, 0); gl.uniform1f(U.uClosed, 0);
+        gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uSkinLook, 0); gl.uniform1f(U.uShorts, 0); gl.uniform1f(U.uClosed, 0); gl.uniform1f(U.uReal, 0);
       }
       return drawn;
     };
@@ -437,6 +589,7 @@ export function createRenderer() {
       gl.uniform1f(edge.u.uBodyJump, sc.bodyLook ? BODY_JUMP * 0.5 / DEPTH : 0);
       gl.uniform3fv(edge.u.uInk, rgb(ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs || sc.quietBones ? 1 : 0);
       gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0); gl.uniform1f(edge.u.uEdgesOnly, edgesOnly ? 1 : 0);
+      gl.uniform1f(edge.u.uSkinInk, RL && !edgesOnly ? RL.ink : 1); gl.uniform1f(edge.u.uAO, RL && !edgesOnly && ink === L.ink ? RL.ao : 0); gl.uniform1f(edge.u.uCm, sc.fit.scale * k);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha;
       ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height); ctx.globalAlpha = 1;
