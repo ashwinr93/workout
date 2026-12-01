@@ -25,8 +25,11 @@ export const OPTIONS = {
   before: { label: "Before: round one's option 2", note: " (the chest at half, round one's skin tinted to today's tone, the arm raised at the shoulder joint alone, the hands MakeHuman's spread a little curled)",
     head: true, whole: true, shape: "builtChest50", skin: "skin", rhythm: false, posture: false, hands: RELAX, wrap: false, soft: false },
   after: { label: "Round two", note: ": ANSUR's average shoulders, one skin tone, the shoulder blade sharing the raise, arms and hands at rest", ...ROUND_TWO, shape: "builtWide" },
-  // the model's body (owner, 2026-12-01: stage 8's C at half with no outline round the skin)
-  now: { label: "Now", note: ": the body lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: { ink: 0 }, relief: 0.5 },
+  // the model's body: stage 8's look (owner, 2026-12-01: C at half with no outline round the skin) on stage 9's B, the
+  // shape fitted to ANSUR II's men (owner, 2026-12-01: "Go with B"); its rep is seen from B's own camera (teach.mjs SHAPE_REP)
+  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
+  // Now as it was before stage 9: the same look on round two's body with ANSUR's average shoulders
+  was: { label: "Before", note: ": the same look on round two's body, before stage 9 fitted it to ANSUR II", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: { ink: 0 }, relief: 0.5 },
   // Now as it was drawn before stage 8 (that round's A)
   drawn: { label: "A · Today", note: ": round two with the supporting hand laid flat on the bench and lying at rest on the floor", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide" },
   wider: { label: "Round two, one level broader", note: ": the same with broader shoulders", ...ROUND_TWO, shape: "builtWider", only: ["front", "back"] },
@@ -35,7 +38,7 @@ export const OPTIONS = {
   real: { label: "B · Light and skin", note: ": A in linear light from a room-like rig, tone-mapped, the skin's sheen, scatter and creases, the arm's shadow", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {} },
   relief: { label: "C · Muscle shape, gentle", note: ": B with the skin following the muscles under it, at half their relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 0.5 },
   reliefFull: { label: "C · Muscle shape, full", note: ": B with the skin following the muscles under it, their whole relief", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: {}, relief: 1 },
-  // stage 9: Now's look on the two shapes fitted to ANSUR II (tools/from-makehuman.py)
+  // stage 9: the look on the two shapes fitted to ANSUR II (tools/from-makehuman.py); the owner picked B
   fitted: { label: "A · In band", note: ": the shape fitted to ANSUR II's men, MakeHuman's heavier whole-body shape at 0.33 and its girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fitted", real: { ink: 0 }, relief: 0.5 },
   fittedLean: { label: "B · Leaner", note: ": the same search with the heavier shape held to 0.2, more of the region muscle shapes kept, and the girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
 };
