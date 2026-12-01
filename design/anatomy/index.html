@@ -109,6 +109,9 @@
   /* ---- stage 3: the whole person, first look ---- */
   section.whole { max-width: 1440px; margin: 0 auto; padding: 18px 14px 4px; }
   #photo { padding-top: 4px; } #photo-grid { margin-top: 4px; }      /* the loop whole on screen at 852×393 */
+  /* an open section not yet built keeps room for what it will draw, so the sections after it are not "near" at load */
+  #photo-grid:empty { min-height: calc(2 * (min(100vw - 28px, 450px) * 281 / 450 + 30px) + 16px); }
+  [id^="finish-"][id$="-grid"]:empty, #now-loop-grid:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
   .fin-grid { grid-template-columns: repeat(auto-fill, min(100%, 450px)); justify-content: start; }      /* the finish: every panel at the app's 450 px, never stretched */
   section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
   .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
@@ -169,7 +172,7 @@
 <section class="whole" id="photo">
   <div id="photo-grid" class="cu-grid fin-grid"></div>
   <h2>Test: a photographed look <span class="when">2026-12-01</span></h2>
-  <p class="why" id="photo-why"></p>
+  <p class="why" id="photo-why"><b>What this is:</b> a test of a different way to make him look real. Our model poses him for the row's rep; an image model makes a photograph over that still, the parts that do not move kept from one base photograph, and our working muscles, from data, are pasted on top at our own position. Seven photographs, played through the rep on Now's timing (up, a short hold, down, a short hold), beside our drawn body at the same moment. <b>Known and accepted for this test:</b> seven frames, so it steps rather than glides; the dumbbell's look varies a little; the image model's mark sits bottom right. The photographs were made on the build before d53f516, so they do not sit pixel-exact on today's Now. Pause in the bar stops both. The line under the two panels is the page's own count of the frames it drew on time.</p>
 </section>
 <section class="whole" id="finish">
   <h2>Step 5: the finish <span class="when">2026-12-01</span></h2>
@@ -813,6 +816,7 @@ function paint(force) {
 }
 function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); paintPhoto(); }
+  timePhoto(now);
   state.last = now; requestAnimationFrame(tick);
 }
 // Only the panels in view are animated (a closed section's panels are never in view)
@@ -892,7 +896,8 @@ async function buildMovesRow() {
 }
 const wholeBodies = () => Promise.all(WHOLE_OPTS.map((o) => loadPerson(personOf(o))));
 const wholeFig = (label, px, k) => { const f = document.createElement("figure"); f.innerHTML = `<figcaption>${label}</figcaption><canvas width="${px * k}" height="${px * k}" style="background:${GROUNDS.paper.bg}"></canvas>`; return f; };
-const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
+// a build gives up the main thread until the next frame has been drawn, so a loop that plays meanwhile keeps its frames
+const yieldFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 async function buildWhole() {
   document.getElementById("whole-why").innerHTML = WHOLE_WHY;
   document.getElementById("whole-table-why").innerHTML = WHOLE_TABLE_WHY;
@@ -978,31 +983,55 @@ async function buildWholeJoints() {
 // pasted at our position. Played on the page's clock through the rep alone, showing the frame whose lift is nearest the
 // rep's at each moment, beside Now drawing the same moment
 const PHOTO_FRAMES = [0, 139, 278, 472, 639, 806, 944], PHOTO = [450, 281];
-const PHOTO_WHY = "<b>What this is:</b> a test of a different way to make him look real. Our model poses him for the row's rep; an image model makes a photograph over that still, the parts that do not move kept from one base photograph, and our working muscles, from data, are pasted on top at our own position. Seven photographs, played through the rep on Now's timing (up, a short hold, down, a short hold), beside our drawn body at the same moment. "
-  + "<b>Known and accepted for this test:</b> seven frames, so it steps rather than glides; the dumbbell's look varies a little; the image model's mark sits bottom right. The photographs were made on the build before d53f516, so they do not sit pixel-exact on today's Now. Pause in the bar stops both.";
 let photo = null;
 async function buildPhoto() {
-  document.getElementById("photo-why").innerHTML = PHOTO_WHY;
   const grid = document.getElementById("photo-grid"), [W, H] = PHOTO, k = kOf(), bg = GROUNDS.paper.bg; grid.innerHTML = ""; grid.style.setProperty("--pw", W + "px");
   const fig = (cap, w, h) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
-    f.innerHTML = `<figcaption><b>${cap}</b></figcaption><div class="pane" style="background:${bg}"><canvas width="${w}" height="${h}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f; };
-  const fp = fig("Test: photographed look, our muscles on top", 900, 562), fd = fig("Now: our drawn body", W * k, H * k);
+    f.innerHTML = `<figcaption>${cap}</figcaption><div class="pane" style="background:${bg}"><canvas width="${w}" height="${h}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f; };
+  const fp = fig("<b>Test: photographed look, our muscles on top</b>seven photographs for the whole rep, so it steps; the drawn body under it is the smoothness to judge", 900, 562), fd = fig("<b>Now: our drawn body</b>", W * k, H * k);
+  const line = document.createElement("p"); line.className = "measure"; line.textContent = "Getting the rep ready…"; grid.after(line);
   const imgs = await Promise.all(PHOTO_FRAMES.map((n) => new Promise((ok, no) => { const im = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => ok(im)); im.onerror = no; im.src = `photo/f-${String(n).padStart(4, "0")}.jpg`; })));
+  // the first photograph, still, while the drawn body is loaded and every moment of its rep posed; both start together
+  fp.querySelector("canvas").getContext("2d").drawImage(imgs[0], 0, 0, 900, 562);
   const L = GL ? await loadPerson(personOf("now")) : null, ex = EXERCISES.find((e) => e.id === "sarow");
   if (!GL) fd.querySelector(".pane").innerHTML = NOGL;
-  photo = { imgs, ex, photo: fp.querySelector("canvas"), drawn: GL ? fd.querySelector("canvas") : null, shown: "", visible: true, frame: -1,
-    sc: GL ? prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) : null };
-  new IntersectionObserver((es) => { photo.visible = es.some((e) => e.isIntersecting); }, { rootMargin: "80px" }).observe(grid);
+  const sc = GL ? prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) : null, drawn = GL ? fd.querySelector("canvas") : null;
+  // every moment of the rep posed and drawn once, off screen, before either panel plays: the first pass costs no more than
+  // the next (a moment is posed on its first drawing and kept); a frame is left between moments
+  if (sc) {
+    const { lift, top, lower, bottom } = ex.tempo, T = lift + top + lower + bottom, s2 = SHOT.setup + SHOT.turn, moments = new Map(), off = document.createElement("canvas");
+    off.width = drawn.width; off.height = drawn.height;
+    for (let y = 0; y < T; y += 0.01) { const m = teachAt(sc, s2 + y), key = m.u + "|" + m.phase; if (!moments.has(key)) moments.set(key, s2 + y); }
+    let n = 0; for (const x of moments.values()) { drawTeach(GL, off, sc, x, { bare: true }); if (++n % 2 === 0) await yieldFrame(); }
+  }
+  photo = { imgs, ex, sc, line, photo: fp.querySelector("canvas"), drawn, shown: "", visible: true, frame: -1, gaps: [], last: 0, said: 0, t0: state.t, ready: performance.now() };
+  line.textContent = "Playing: the timing shows here after a few seconds.";
+  new IntersectionObserver((es) => { photo.visible = es.some((e) => e.isIntersecting); photo.last = 0; }, { rootMargin: "80px" }).observe(grid);
+  addEventListener("visibilitychange", () => { if (photo) { photo.last = 0; photo.gaps = []; } });
   paintPhoto();
+}
+// what the page can say about its own smoothness: over the last 5 s of play, the frames that came on time (within half a
+// frame of the display's own interval, the median wait), against the frames the display had room for, and the longest wait
+function timePhoto(now) {
+  if (!photo || !photo.visible || !state.playing || document.hidden) { if (photo) photo.last = 0; return; }
+  if (photo.last) photo.gaps.push([now, now - photo.last]);
+  photo.last = now;
+  while (photo.gaps.length && photo.gaps[0][0] < now - 5000) photo.gaps.shift();
+  if (now - photo.said < 1000 || photo.gaps.length < 30) return;
+  photo.said = now;
+  const g = photo.gaps.map((x) => x[1]), med = g.slice().sort((a, b) => a - b)[g.length >> 1], span = g.reduce((a, b) => a + b, 0);
+  const slots = g.map((x) => Math.max(1, Math.round(x / med))), room = slots.reduce((a, b) => a + b, 0), onTime = slots.filter((n) => n === 1).length, worst = Math.max(...g);
+  photo.line.textContent = `Last ${(span / 1000).toFixed(0)} s: ${onTime} of ${room} frames on time; longest wait ${worst.toFixed(0)} ms (this device shows a frame every ${med.toFixed(0)} ms).`;
 }
 // the rep's moment on the page's clock: Now's loop from the end of the turn, one rep long, round and round
 function paintPhoto() {
   if (!photo || !photo.visible) return;
-  const { lift, top, lower, bottom } = photo.ex.tempo, T = lift + top + lower + bottom, x = SHOT.setup + SHOT.turn + ((state.t % T) + T) % T;
+  const { lift, top, lower, bottom } = photo.ex.tempo, T = lift + top + lower + bottom, y = state.t - photo.t0, x = SHOT.setup + SHOT.turn + ((y % T) + T) % T;
   const m = photo.sc ? teachAt(photo.sc, x) : null, u = m ? m.u : 0;
   const i = PHOTO_FRAMES.reduce((b, n, j) => (Math.abs(n - u * 1000) < Math.abs(PHOTO_FRAMES[b] - u * 1000) ? j : b), 0);
   if (i !== photo.frame) { photo.photo.getContext("2d").drawImage(photo.imgs[i], 0, 0, 900, 562); photo.frame = i; }
-  if (photo.drawn && m.key !== photo.shown) { drawTeach(GL, photo.drawn, photo.sc, x, { bare: true }); photo.shown = m.key; }
+  const key = m ? m.u + "|" + m.phase : "";      // bare: only where the body is and which way the weight goes change the picture
+  if (photo.drawn && key !== photo.shown) { drawTeach(GL, photo.drawn, photo.sc, x, { bare: true }); photo.shown = key; }
 }
 
 // ---------------------------------------------------------------- step 5: the finish (finish.mjs, MakeHuman's own pieces)
@@ -1287,7 +1316,20 @@ play.addEventListener("click", () => { state.playing = !state.playing; showPlay(
 showPlay();
 
 buildEvolution();
-ensure("photo"); ensure("finish"); ensure("now"); ensure("now-sheet"); ensure("now-raise");
+// The open sections are built when the reader comes within a screen's reach of them (a link that lands on one scrolls it
+// near), never all at load: a phone opened on #photo builds the photographed loop and nothing else until it is scrolled
+// (2026-12-01: building the rest at load took the loop's frames for 15 s). A closed stage is built when it is opened.
+const NEAR = [["photo", "photo"], ["finish", "finish"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
+const near = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { ensure(e.target.dataset.near); near.unobserve(e.target); } }, { rootMargin: "150px 0px" });
+for (const [sec, id] of NEAR) { const el = document.getElementById(id); el.dataset.near = sec; near.observe(el); }
+// A section above the screen that grows as it is built would push what is being read down: browsers that keep the reader's
+// place themselves (overflow-anchor) do; for the others (Safari) the page scrolls by the growth
+if (!CSS.supports("overflow-anchor", "auto")) {
+  const tall = new Map(), grow = new ResizeObserver((es) => { for (const e of es) {
+    const h = e.target.offsetHeight, was = tall.get(e.target) ?? h; tall.set(e.target, h);
+    if (h !== was && !landing && e.target.getBoundingClientRect().bottom - (h - was) <= 0) scrollBy(0, h - was); } });
+  for (const id of ["photo", "finish", "now"]) grow.observe(document.getElementById(id));
+}
 syncLinks();
 land(location.hash.slice(1));
 requestAnimationFrame(tick);
@@ -1301,7 +1343,7 @@ async function repStill({ body = "solid", bare = true, t = null, option = "now",
   cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc);
   drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k };
 }
-window.PROTOTYPE = { repStill, photo: () => photo, state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { repStill, photo: () => photo, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>
