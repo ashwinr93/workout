@@ -776,5 +776,34 @@ for (const [k, v] of Object.entries({ ...BONES_SRC, ...MOVES })) console.log(`  
   }
 }
 
+// Stage 10: how he changes shape as he moves, on B (moves.mjs: the knee and elbow blended as dual quaternions, the skin
+// following the BodyParts3D muscles under it, the hinges keeping their volume; the free hands from Neff and Seidel's
+// measured relaxed hand). Standing nothing moves: every stage 9 measure taken standing is the same to 0.01 cm (the
+// flexed arm's two are taken bent, so they may change, and stay in band). Through the arm's raise (audit.mjs
+// raiseSweep: to the side and forward, every 30 degrees) the chest's depth on the raised side falls, as a pectoral
+// pulled long and thin does, and the arm's girth below the shoulder stays within 0.9-1.1 of the arm hanging. The joints'
+// sweeps hold the same limits as stage 9, but the known faults below (their share then), each failing if 0.03 worse.
+{
+  const { auditShape, SWEEP_LIMITS } = await import("./audit.mjs");
+  const shape = "fittedLean", KNOWN10 = { "elbow 112 collapses": 0.85, "elbow 140 collapses": 0.77, "hipF 96 bunches": 1.16, "knee 81 collapses": 0.8, "knee 108 collapses": 0.71, "knee 135 collapses": 0.66 };
+  console.log(`\nStage 10: the ${shape} body as he moves`);
+  const r0 = await auditShape(shape, { sweeps: false, raises: true }), r = await auditShape(shape, { moves: 1, raises: true });
+  const flexed = (k) => /flexed/.test(k), moved = r.rows.filter((x, i) => !flexed(x.key) && Math.abs(x.him - r0.rows[i].him) > 0.01);
+  ok(!moved.length, `${shape}: standing, every measure but the flexed arm's is where it was without the moves (to 0.01 cm)`, moved.map((x, i) => `${x.key} ${x.him.toFixed(2)}`).join(", "));
+  const fx = r.rows.filter((x) => flexed(x.key));
+  ok(fx.every((x) => x.ok), `${shape}: the flexed arm's measures stay in their band`, fx.map((x) => `${x.key} ${x.him.toFixed(1)} (band ${x.lo.toFixed(1)}-${x.hi.toFixed(1)})`).join(", "));
+  for (const p of r.raises) {
+    const rows = p.rows, bones = r0.raises.find((q) => q.plane === p.plane).rows, end = rows[rows.length - 1];
+    const rises = rows.filter((x, i) => i && x.chest > rows[i - 1].chest + 0.1);
+    ok(end.chest <= 0.97 * rows[0].chest && !rises.length, `${shape}, the arm raised ${p.plane === "side" ? "to the side" : "forward"}: the chest's depth on its side falls (by 3% or more overhead, never rising more than 1 mm a step)`,
+      `${rows.map((x) => `${x.angle}° ${x.chest.toFixed(1)}`).join(", ")} cm (the bones alone: ${bones.map((x) => x.chest.toFixed(1)).join(", ")})`);
+    ok(rows.every((x) => x.armShare >= 0.9 && x.armShare <= 1.1), `${shape}, the arm raised ${p.plane === "side" ? "to the side" : "forward"}: the arm's girth below the shoulder stays within 0.9-1.1 of hanging`, rows.map((x) => x.armShare.toFixed(2)).join(", "));
+  }
+  const faults = r.sweeps.flatMap((s) => s.faults.map((f) => ({ key: `${s.id} ${f.angle.toFixed(0)} ${f.what}`, by: f.by })));
+  const newF = faults.filter((f) => KNOWN10[f.key] === undefined), worseF = faults.filter((f) => KNOWN10[f.key] !== undefined && Math.abs(f.by - 1) > Math.abs(KNOWN10[f.key] - 1) + 0.03);
+  ok(!newF.length && !worseF.length, `${shape}, moving: through each joint's range the volume near it, a ring either side and the chest's depth stay within ${SWEEP_LIMITS.vol.join("-")}, ${SWEEP_LIMITS.ring.join("-")} and ${SWEEP_LIMITS.depth.join("-")} of standing, but the known faults`, [...newF, ...worseF].map((f) => `${f.key} ${f.by.toFixed(2)}`).join(", "));
+  note(`known: ${faults.map((f) => `${f.key} ${f.by.toFixed(2)}`).join("; ")} (stage 9, the bones alone: knee 135 0.47, elbow 140 0.76)`);
+}
+
 console.log(failed ? `\n${failed} check(s) FAILED` : "\nAll checks pass");
 process.exit(failed ? 1 : 0);

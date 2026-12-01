@@ -17,7 +17,7 @@ import { EXERCISES, BENCH } from "./exercises.mjs";
 import { GROUNDS } from "./real.mjs";
 import { MODEL_BODY, prepareTeach } from "./teach.mjs";
 import { SWEEPS, SWEEP_STEPS } from "./audit.mjs";
-import { loadPerson, personFrame, contactPoints, contactShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND } from "./person.mjs";
+import { loadPerson, personFrame, contactPoints, contactShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
 
 const ROUND_TWO = { head: true, whole: true, skin: "skinEven", rhythm: true, posture: true, hands: HAND, wrap: true, soft: true };
@@ -28,6 +28,9 @@ export const OPTIONS = {
   // the model's body: stage 8's look (owner, 2026-12-01: C at half with no outline round the skin) on stage 9's B, the
   // shape fitted to ANSUR II's men (owner, 2026-12-01: "Go with B"); its rep is seen from B's own camera (teach.mjs SHAPE_REP)
   now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
+  // stage 10: Now with the skin following the muscles under it as he moves (moves.mjs), at two strengths
+  moves: { label: "After · the skin follows the muscles", note: ": Now with the skin carried by the muscles under it as he moves", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 1, hands: HANG },
+  movesHalf: { label: "After, half strength", note: ": the same, the skin taking half of the muscles' say", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG },
   // Now as it was before stage 9: the same look on round two's body with ANSUR's average shoulders
   was: { label: "Before", note: ": the same look on round two's body, before stage 9 fitted it to ANSUR II", ...ROUND_TWO, lay: true, rest: true, shape: "builtWide", real: { ink: 0 }, relief: 0.5 },
   // Now as it was drawn before stage 8 (that round's A)
@@ -43,7 +46,7 @@ export const OPTIONS = {
   fittedLean: { label: "B · Leaner", note: ": the same search with the heavier shape held to 0.2, more of the region muscle shapes kept, and the girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
 };
 // the person a look needs loaded (loadPerson's options)
-export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief }; };
+export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves }; };
 // a look's own settings for the skin's light (gl.mjs REAL), copied per scene so the page can change one panel's
 const realOf = (o) => (o.real ? { ...MODEL_BODY.look, real: { ...o.real } } : MODEL_BODY.look);
 // the blending the options use: linear. With the shoulder blade turning under the raised arm, linear's wedge down the
@@ -144,7 +147,10 @@ function influencesOf(ex, o, F, key) {
       lays.set(key, lay);
     }
   }
-  return relaxedInfluences(inf, free, { angles: o.hands, wrap, lay });
+  // stage 10's free hands (HANG): how much of gravity runs along each hand toward its fingertips (its long axis, col 1,
+  // points back up the arm)
+  const along = {}; for (const s of free) { const R = F.R["hand" + s]; along[s] = R ? R[1][1] : 1; }
+  return relaxedInfluences(inf, free, { angles: o.hands, wrap, lay, along });
 }
 const lays = new Map();
 // a hand marked "open" against a dumbbell on another segment (the goblet): its top head, from the props, as a capped
@@ -181,7 +187,8 @@ export const REAL_POSES = { threeq: { label: "Standing, three-quarter", ex: null
 export const SIDE_CAM = { yaw: -10, pitch: 6 };
 export const WHOLE_POSES = { standside: { label: "Standing, from his right", ex: null, pose: (o) => stand(o), cam: SIDE_CAM } };
 export const HARD = ["side", "press", "hinge", "supine", "squat", "rowtop"];
-for (const id of HARD) WHOLE_POSES[id + "-side"] = { ...POSES[id], label: POSES[id].label + ", from his right", cam: POSES[id].floor ? { yaw: -10, pitch: 16 } : SIDE_CAM };
+// stage 10's own: both arms forward from his right
+for (const id of [...HARD, "forward"]) WHOLE_POSES[id + "-side"] = { ...POSES[id], label: POSES[id].label + ", from his right", cam: POSES[id].floor ? { yaw: -10, pitch: 16 } : SIDE_CAM };
 const SWEEP_CAM = { hipA: { yaw: -72, pitch: 6 }, spineT: { yaw: -35, pitch: 30 }, wristB: SIDE_CAM, wristF: SIDE_CAM };
 const SWEEP_AT = { forearmR: ["forearm", "R"], handR: ["hand", "R"], femurR: ["femur", "R"], tibiaR: ["tibia", "R"], footR: ["foot", "R"], lumbar: ["lumbar"], thorax: ["thorax"], neck: ["neck"] };
 export const SWEEP_IDS = {};
@@ -224,7 +231,7 @@ function personParts(L, o, ex, F, pose, blend, paint, key) {
   const P = poseBody(F, pose, undefined, inf, { blend });
   const out = { reduced: bodyBuffer(P, paint, shape) };
   if (o.head) {
-    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0 });
+    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0, moves: o.moves || 0 });
     const shadowP = pf.body ? pf.body.P : P, surf = surfacesOf(ex), pts = contactPoints(shadowP, surf);
     out.person = { pieces: pf.pieces, body: pf.body || null, floor: pts[0], soft: !!o.soft };
     if (pts[1] && pts[1].length) {                     // the bench: the lowest point in each 4 cm cell, then the 48 lowest

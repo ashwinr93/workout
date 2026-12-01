@@ -261,11 +261,11 @@ export function volumeNear(P, iv, c, r, step = 1.5) {
   return inside * step ** 3;
 }
 // one sweep: rows of { angle, a, b (the rings' girths), vol, depth }. influences: the shape's (skin.mjs shapeInfluences)
-export function sweep(s, mesh, parts, influences, shape, { steps = SWEEP_STEPS, volume = true, grid = 1.5 } = {}) {
+export function sweep(s, mesh, parts, influences, shape, { steps = SWEEP_STEPS, volume = true, grid = 1.5, post = null } = {}) {
   const rows = [], fr = frameOf(shape);
   for (let i = 0; i <= steps; i++) {
     const angle = (s.to * i) / steps, pose = { pelvis: { x: 0, y: 0 }, frame: fr, R: REST_ARM, L: REST_ARM, ...s.pose(angle) }, F = solve(pose);
-    const P = poseBody(F, pose, null, influences, { mesh });
+    const P = poseBody(F, pose, null, influences, { mesh, dq: post && post.dq }); if (post) post(F, P);
     const ringAt = (q) => { const R = F.R[q.seg], axis = unit([R[0][q.col], R[1][q.col], R[2][q.col]]), p = add(F.P[q.from], mul(axis, q.d)); return ring(slice(P, mesh.iv, parts, keepOf[q.keep], p, axis), axis, SIDEWAYS).girth; };
     const row = { angle, a: ringAt(s.rings[0]), b: ringAt(s.rings[1]) };
     if (volume) row.vol = volumeNear(P, mesh.iv, F.P[s.at], s.r, grid);
@@ -292,12 +292,48 @@ export function sweepFaults(rows) {
 // ---------------------------------------------------------------- one shape, whole: the table and the sweeps
 // (check.mjs holds each shape to them; the page draws the table). `grid` is the volume grid's step: check.mjs uses 2.5 cm,
 // coarser than the 1.5 the numbers in design/muscle-visuals.md were first taken at, so its known faults are its own.
-export async function auditShape(shape, { sweeps = true, volume = true, grid = 2.5, only = null } = {}) {
+// moves (stage 10): the share of the skin's following its muscles (moves.mjs), 0 or absent for the bones alone
+export async function auditShape(shape, { sweeps = true, volume = true, grid = 2.5, only = null, moves = 0, raises = false } = {}) {
   const { unpackMesh } = await import("./person.mjs"), { shapeInfluences } = await import("./skin.mjs");
   const { PERSON_BODY } = await import(`./person-body${shape === "builtChest50" ? "" : "-" + shape}.mjs`);
-  const mesh = unpackMesh(PERSON_BODY.body), parts = partsOf(mesh), inf = shapeInfluences(shape);
-  const pose = standPose(shape), F = solve(pose), m = measureBody(poseBody(F, pose, null, inf, { mesh }), mesh, parts, F);
-  const out = { shape, m, rows: audit(m), sweeps: [] };
-  if (sweeps) for (const s of SWEEPS) if (!only || only.includes(s.id)) { const rows = sweep(s, mesh, parts, inf, shape, { volume, grid }); out.sweeps.push({ id: s.id, label: s.label, used: s.used, rows, faults: sweepFaults(rows) }); }
+  const mesh = unpackMesh(PERSON_BODY.body), parts = partsOf(mesh), inf = shapeInfluences(shape), post = moves ? await movesPost(shape, mesh, inf, moves) : null;
+  const pose = standPose(shape), F = solve(pose), P0 = poseBody(F, pose, null, inf, { mesh, dq: post && post.dq }); if (post) post(F, P0);
+  const m = measureBody(P0, mesh, parts, F);
+  const out = { shape, m, rows: audit(m), sweeps: [], moves };
+  if (sweeps) for (const s of SWEEPS) if (!only || only.includes(s.id)) { const rows = sweep(s, mesh, parts, inf, shape, { volume, grid, post }); out.sweeps.push({ id: s.id, label: s.label, used: s.used, rows, faults: sweepFaults(rows) }); }
+  if (raises) out.raises = Object.keys(RAISES).map((plane) => ({ plane, rows: raiseSweep(plane, mesh, parts, inf, shape, post) }));
   return out;
+}
+// the skin following its muscles, as personFrame applies it (moves.mjs), for a mesh posed by the bones
+export async function movesPost(shape, mesh, inf, share) {
+  const { unpackMoves, applyMoves, keepJoints, JOINT_DQ } = await import("./moves.mjs"), { ringOf } = await import("./person.mjs"), { MOVES_DATA } = await import(`./moves-${shape}.mjs`);
+  const D = unpackMoves(MOVES_DATA), rp = { pelvis: { x: 0, y: 0 }, frame: frameOf(shape) }, Prest = poseBody(solve(rp), rp, null, inf, { mesh, blend: "linear" }), ring = ringOf(mesh);
+  return Object.assign((F, P) => { applyMoves(D, F, P, mesh, share, ring, Prest); keepJoints(D, F, P, mesh, share); }, { dq: JOINT_DQ });
+}
+
+// ---------------------------------------------------------------- stage 10: the arm's raise
+// The right arm raised to the side and to the front, every 30 degrees from rest to overhead, with the shoulder's rhythm
+// (engine.mjs) as the sheet draws it. Measured at each step:
+//   chest: the chest's depth on the raised side: the trunk cut 9 cm to the right of the mid-line (the thorax's own axes),
+//     its front-to-back span between 37 and 50 cm up the thorax (the pectoral's height). On a person the pectoral is
+//     pulled long and thin as the arm rises (so this falls); skin carried by blended bones keeps its bulge
+//   arm: the upper arm's girth 9 cm below the shoulder joint, square to the arm (its own skin only): it should hold
+//   pit: how far the armpit's deepest skin is from the shoulder joint, along the trunk's side
+export const RAISES = { side: (a) => ({ shoulder: [0, a, 0], pron: 90 }), front: (a) => ({ shoulder: [a, 0, 0], pron: 0 }) };
+export const RAISE_ANGLES = [0, 30, 60, 90, 120, 150, 180];
+export function raiseSweep(plane, mesh, parts, influences, shape, post = null) {
+  const rows = [], fr = frameOf(shape), TR = (n) => TRUNK.has(n);
+  for (const angle of RAISE_ANGLES) {
+    const pose = { pelvis: { x: 0, y: 0 }, frame: fr, rhythm: true, R: { ...REST_ARM, elbow: 0, ...RAISES[plane](angle) }, L: REST_ARM }, F = solve(pose);
+    const P = poseBody(F, pose, null, influences, { mesh, dq: post && post.dq }); if (post) post(F, P);
+    const T = F.R.thorax, ax = (c) => unit([T[0][c], T[1][c], T[2][c]]), side = ax(2), fwd = ax(0), up = ax(1);
+    const o = at(F, ["thorax", 0, 0, 9], "R"), pts = slice(P, mesh.iv, parts, TR, o, side);
+    const base = at(F, ["thorax", 0, 0, 0], "R"), band = pts.filter((p) => { const h = dot(sub(p, base), up); return h >= 37 && h <= 50; });
+    const xs = band.map((p) => dot(sub(p, base), fwd)), chest = xs.length ? Math.max(...xs) - Math.min(...xs) : 0, front = xs.length ? Math.max(...xs) : 0;
+    const H = F.R.humerusR, ha = unit([H[0][1], H[1][1], H[2][1]]), c = add(F.P.humerusR, mul(ha, -9));
+    const arm = ring(slice(P, mesh.iv, parts, (n) => n === "humerusR", c, ha), ha, fwd).girth;
+    rows.push({ angle, chest, front, arm });
+  }
+  for (const r of rows) { r.chestShare = r.chest / rows[0].chest; r.armShare = r.arm / rows[0].arm; }
+  return rows;
 }
