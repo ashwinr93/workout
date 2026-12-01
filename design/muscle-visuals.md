@@ -2273,6 +2273,8 @@ What the stills show at panel size:
 - The bench is 118 cm long against the powerlifting rule's 122, because his pose was solved on that length; the rule was recalled by the build session, not re-read.
 - Pick (mine and the build session's): all three. Not yet seen by the owner.
 
+**The owner's pick for step 3 (2026-12-02): "Yes, all three"**: the dark shoes with the pale sole, the navy bench with the chrome dumbbell, the seamless pale ground; the dumbbell's heads to be made round or six-sided while applying. Asked of the build session with it: step 4, how he moves in the row, as one round of two or three loops in step at panel size. The motion starts from what the app's own text teaches for the row and from data (the shoulder blade's travel, the weight's path toward the hip, eased timing); nothing animated by eye, and a movement with no data behind it is listed and left out.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
