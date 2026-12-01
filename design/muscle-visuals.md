@@ -1876,7 +1876,7 @@ Light, skin and the outline do not touch any of these. The second look listed 1 
 - **Free hands** raised or held out get an open resting shape; the curl stays for hands hanging.
 - **Judged in the hardest poses first** (arm out to the side, both overhead, the hinge, lying), from the side, before standing.
 
-### A plan for the whole body, not one part at a time (2026-12-01; proposed)
+### A plan for the whole body, not one part at a time (2026-12-01; steps 1 to 3 agreed)
 
 **The owner asked:** "are you only planning to fix the chest and arms or do you have a plan in place for the entire body?" The honest answer given: until now, no. There was a list of known faults and a roadmap of techniques, and each round fixed what the last picture showed. Only six measures of him have ever been taken (shoulders, chest breadth and depth, waist, hips, upper arm, thigh) and only one joint has been swept through its range (the shoulder). The rest of him has not been checked, so faults there would again be found by the owner in a screenshot.
 
@@ -1911,6 +1911,8 @@ Light, skin and the outline do not touch any of these. The second look listed 1 
 7. **The woman,** built this way from the start against the female means.
 
 The ceiling recorded above still holds (a good game character, not a photograph); the face is where it will show most.
+
+**Agreed (owner: "Yes, start it", 2026-12-01):** steps 1 to 3 as one round: the audit, the checks, and the rest shape for the whole body. Steps 4 to 7 wait for it.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
