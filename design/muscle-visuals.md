@@ -2131,6 +2131,14 @@ No page errors in Chrome, Firefox or WebKit (`quiet.mjs`). B's stills, from comm
 
 **Recommendation to the owner:** take After at half strength as the model's body (the muscle-bound skin at half; the knee, the elbow and the hands as built). Full strength measures better on the chest but puts a ledge in the armpit, which is the place the owner was looking at. Then, before any more shape work, the page's own timer on his iPhone, because a body that cannot keep time on the phone changes what is worth building next.
 
+**The owner's reaction to stage 10 (2026-12-01).** Shown `#moves`, he sent the first two rows (his own panel, right arm out to the side, Before / After / After at half strength, and the same from his right) and said: "i honestly can't tell the difference." He is right: at the panel's size those six pictures are the same picture. My second look above was judged from close-ups several times that size (the step-by-step rows), where the ledge and the fold show; the app never shows him that close. What this settles:
+
+- **A change that cannot be seen at the size the app shows the body is not a change.** From here each round is judged first at the panel's size, in the poses the exercises use, and a close-up only explains a difference already visible there.
+- **Where stage 10 does show at the panel's size, from my stills:** the squat's bottom (the upper arm's shape, the knee) and the bent elbow. In the arm-out and arms-overhead panels, which the page leads with, it does not.
+- **So more work on how the skin moves is not worth doing now.** The faults still listed (the shoulders with both arms forward, the belly's fold, the elbow's point) stay listed and are not next.
+- **Whether stage 10 is applied at all** now turns on its cost: it is never worse to look at, at half strength, but it draws each frame about 30% slower on this Mac and is unmeasured on a phone. The owner was asked to watch the two loops under "The row's rep with the opening" on his iPhone and say whether After moves as smoothly as Before. If it does, half strength is applied; if it stutters, it is not.
+- **Owed to the page, with the next brief to the build session:** the link `#moves-row` does not land on its loops at phone width (the heading is 1,286 px below the top once the rows above have drawn), and those two loops carry no timing line (only the closed stages' loops do), so my earlier request for "the frame time the page shows" asked for something the page does not show there.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
