@@ -27,7 +27,7 @@ export function unpackMesh(D) {
 // adds the same skin evened (tools/even-skin.py: its broad tone divided out from its own data, its detail kept)
 const TEXTURES = { skin: "person/skin.jpg", skinEven: "person/skin-even.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
 // the whole mesh, one module per shape (tools/person.py); the head's pieces are the same for every shape
-const BODIES = { builtChest50: "./person-body.mjs", builtWide: "./person-body-builtWide.mjs", builtWider: "./person-body-builtWider.mjs" };
+const BODIES = { builtChest50: "./person-body.mjs", builtWide: "./person-body-builtWide.mjs", builtWider: "./person-body-builtWider.mjs", fitted: "./person-body-fitted.mjs", fittedLean: "./person-body-fittedLean.mjs" };
 function image(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("no texture " + src)); im.src = src; }); }
 function meanColour(im) {
   const c = document.createElement("canvas"); c.width = 64; c.height = 64; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 64, 64);

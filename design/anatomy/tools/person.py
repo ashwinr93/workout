@@ -48,7 +48,14 @@ def region(level, vshape, stomach, neck):
 def built(pectoral=1.0):
     return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(1.0, 0.3, 1.0, 0.4), "torso-muscle-pectoral-incr": pectoral}
 def wide(level): return {**built(0.5), "measure-shoulder-dist-incr": level}     # stage 7, round two (from-makehuman.py)
-SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61)}
+# Stage 9's shapes (tools/from-makehuman.py says how they were found)
+def whole(weight, pectoral, delt, upperarm, lowerarm, upperleg, lowerleg, neck, shoulder):
+    limbs = {f"{s}-{r}-muscle-incr": w for s in "lr" for r, w in (("upperarm-shoulder", delt), ("upperarm", upperarm), ("lowerarm", lowerarm), ("upperleg", upperleg), ("lowerleg", lowerleg))}
+    return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1 - weight, "universal-male-young-maxmuscle-maxweight": weight,
+            "torso-muscle-pectoral-incr": pectoral, "torso-muscle-dorsi-incr": 0.0, **limbs, "torso-vshape-incr": 0.0,
+            "stomach-tone-incr": 0.0, "neck-scale-horiz-incr": neck, "measure-shoulder-dist-incr": shoulder, "buttocks-volume-incr": 1.0}
+SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61),
+          "fitted": whole(0.43, 0.55, 0.9, 0, 0, 0.41, 0, 0, 0), "fittedLean": whole(0.2, 0.55, 1, 0.3, 0.75, 0.75, 0.3, 0.15, 0.2)}
 MIX = SHAPES[shape_name]
 def target_file(name):
     for d in (src + "/targets/", src + "/../measure-shoulder/"):

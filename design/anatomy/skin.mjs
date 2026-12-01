@@ -106,7 +106,12 @@ const STATURE = LANDMARK.vertex[2] - FLOOR;
 // Our chest is deeper, front to back, than MakeHuman's: so the chest, neck and shoulder girdle are also deepened by
 // CHEST_DEPTH about the ribcage's centre. Both numbers are the pair that leaves the fewest bone points outside.
 // Each shape's pair, found by the same scan on each shape (stage 6, 2026-11-30; stage 3 had -5.5 for its own reduction).
-export const FIT_DEPTH = { today: [-6, 1.15], built: [-5, 1.25], builtChest75: [-5, 1.25], builtChest50: [-5, 1.25], builtWide: [-5, 1.25], builtWider: [-5, 1.25] };
+// Stage 9: the fitted shapes (tools/from-makehuman.py) keep their own chest depth, which ANSUR II's band sets: deepening it
+// 1.25 times had made the chest 30.4 cm deep, 2 deviations over the survey's mean (audit.mjs). The ribs are fitted into
+// that chest instead: a third number moves the chest, neck and shoulder girdle forward by that many cm over the bones
+// (MakeHuman's trunk stands further back over its hips than our thorax does over ours), the shift that leaves the fewest
+// bone points outside, scanned as the other two are (check.mjs); sx is the depth the band asks for, not scanned.
+export const FIT_DEPTH = { today: [-6, 1.15], built: [-5, 1.25], builtChest75: [-5, 1.25], builtChest50: [-5, 1.25], builtWide: [-5, 1.25], builtWider: [-5, 1.25], fitted: [-6.5, 1, 0], fittedLean: [-6, 1.05, 1] };
 // Stage 7, round two: shapes with MakeHuman's shoulder-width shape (tools/from-makehuman.py). That shape widens the frame:
 // MakeHuman's shoulder joints move out. Our skeleton's shoulders are ANSUR II's mean, and the fit below pins MakeHuman's
 // joints onto ours, which would undo the widening at the arm and keep it only at the ribs. So these shapes carry a broader
@@ -115,8 +120,11 @@ export const FIT_DEPTH = { today: [-6, 1.15], built: [-5, 1.25], builtChest75: [
 // longer, so the arm's bones, muscles and skin all move out together); the fit takes the same amount off the shoulder
 // blade's skin, which MakeHuman's shape has already moved out
 const WIDENS = { builtWide: "builtChest50", builtWider: "builtChest50" };
+// Stage 9: a shape that mixes in the shoulder-width target with other changes has no shape beside it that differs by that
+// target alone; its broader frame is builtWide's per unit of the target (stage 7 measured it linear in the level)
 export function frameOf(shape) {
-  const base = WIDENS[shape]; if (!base) return 0;
+  const base = WIDENS[shape];
+  if (!base) { const level = B.shapes?.[shape]?.mix?.["measure-shoulder-dist-incr"]; return level ? frameOf("builtWide") * level / B.shapes.builtWide.mix["measure-shoulder-dist-incr"] : 0; }
   const S = shapeOf(shape), B0 = shapeOf(base), scale = STATURE / (S.hi - S.lo);
   return scale * (S.bones["upperarm01.R"][0][2] - B0.bones["upperarm01.R"][0][2]);
 }
@@ -125,19 +133,20 @@ const ours = (seg, side) => (side === "L" ? flip(JOINT[seg]) : JOINT[seg]);
 const oursLm = (name, side) => (side === "L" ? flip(LANDMARK[name].slice(1)) : LANDMARK[name].slice(1));
 const dominant = (v) => B.influences[INF[4 * v]];
 
-export function fitInfluences(dx, sx, shape = "today") {
+export function fitInfluences(dx, sx, shape = "today", tx) {
   const S = shapeOf(shape), REST = S.REST, lo = S.lo, bone = (name, end = 0) => S.bones[name][end];
-  if (dx === undefined) [dx, sx] = FIT_DEPTH[shape] || FIT_DEPTH.today;
+  if (dx === undefined) [dx, sx, tx] = FIT_DEPTH[shape] || FIT_DEPTH.today;
+  tx ??= (FIT_DEPTH[shape] || [])[2] || 0;
   const SCALE = STATURE / (S.hi - S.lo), HIPS = mul(add(bone("upperleg01.L"), bone("upperleg01.R")), 0.5);
   const G = { L: [SCALE, 0, 0, 0, SCALE, 0, 0, 0, SCALE], t: [-SCALE * HIPS[0] + dx, FLOOR - SCALE * lo, -SCALE * HIPS[2]] };
-  const g = (p) => apply(G, p), c = RIBCAGE.c[0], chest = compose({ L: [sx, 0, 0, 0, 1, 0, 0, 0, 1], t: [c - sx * c, 0, 0] }, G);
+  const g = (p) => apply(G, p), c = RIBCAGE.c[0], chest = compose({ L: [sx, 0, 0, 0, 1, 0, 0, 0, 1], t: [c - sx * c + tx, 0, 0] }, G);
   const FIT = {}, REPORT = { stature: STATURE, scale: SCALE, joints: {} };
   for (const n of ["pelvis", "lumbar", "head"]) FIT[n] = G;
   for (const n of ["thorax", "neck"]) FIT[n] = chest;
   for (const side of SIDES) {
     const m = (b, end) => g(bone(b + "." + side, end)), s = side === "R" ? 1 : -1;
     FIT["clavicle" + side] = chest;
-    FIT["scapula" + side] = WIDENS[shape] ? compose({ L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, -s * frameOf(shape)] }, chest) : chest;
+    FIT["scapula" + side] = frameOf(shape) ? compose({ L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, -s * frameOf(shape)] }, chest) : chest;
     // the arm
     const sh = m("upperarm01"), el = m("lowerarm01"), wr = m("wrist"), tip = m("finger3-3", 1), ix = m("finger2-1"), lt = m("finger5-1");
     const hinge = cross(sub(el, sh), sub(wr, el)), hinge1 = [0, 0, 1];            // ours: flexion swings the forearm to +X

@@ -569,9 +569,10 @@ console.log("\nThe muscles on the bones");
   // the fit's two numbers (how far back the body sits, how deep its chest is) are the best of their neighbours
   const F0 = solve({ pelvis: { x: 0, y: 0 } }), pts0 = bonePoints(F0);
   if (FIT_DEPTH[shape]) {
-    const [DX, SX] = FIT_DEPTH[shape], count = (dx, sx) => outside(poseBody(F0, {}, undefined, fitInfluences(dx, sx, shape).influences), pts0).length;
-    const c0 = count(DX, SX), near = [[-0.5, 0], [0.5, 0], [0, -0.05], [0, 0.05]].map(([a, b]) => count(DX + a, SX + b));
-    ok(near.every((c) => c >= c0), `standing, the fit${tag} (body ${-DX} cm back, chest ${SX}x deeper) leaves the fewest bone points outside the skin of its neighbours`, `${c0} of ${pts0.length}; neighbours ${near.join(", ")}`);
+    const [DX, SX, TX] = FIT_DEPTH[shape], count = (dx, sx, tx) => outside(poseBody(F0, {}, undefined, fitInfluences(dx, sx, shape, tx).influences), pts0).length;
+    // (stage 9: a shape with a third number keeps the chest depth ANSUR II's band sets, so its chest is moved, not deepened)
+    const c0 = count(DX, SX, TX), near = (TX === undefined ? [[-0.5, 0, 0], [0.5, 0, 0], [0, -0.05, 0], [0, 0.05, 0]] : [[-0.5, 0, 0], [0.5, 0, 0], [0, 0, -1], [0, 0, 1]]).map(([a, b, c]) => count(DX + a, SX + b, TX === undefined ? undefined : TX + c));
+    ok(near.every((c) => c >= c0), `standing, the fit${tag} (body ${-DX} cm back, chest ${SX}x deeper${TX ? `, ${TX} cm forward` : ""}) leaves the fewest bone points outside the skin of its neighbours`, `${c0} of ${pts0.length}; neighbours ${near.join(", ")}`);
   } else note(`standing${tag}: ${outside(poseBody(F0, {}, undefined, inf), pts0).length} of ${pts0.length} bone points outside the skin`);
   const P0 = poseBody(F0, {}, undefined, inf), rest = []; for (let t = 0; t < I.length; t += 3) for (const [a, b] of [[I[t], I[t + 1]], [I[t + 1], I[t + 2]], [I[t + 2], I[t]]]) rest.push([a, b, Math.hypot(P0[3 * a] - P0[3 * b], P0[3 * a + 1] - P0[3 * b + 1], P0[3 * a + 2] - P0[3 * b + 2])]);
   // (stage 7, second round: a shape with a broader frame is posed with its longer collarbones, as it is drawn)
@@ -718,5 +719,57 @@ for (const ex of EXERCISES) {
 
 console.log("\nSources");
 for (const [k, v] of Object.entries({ ...BONES_SRC, ...MOVES })) console.log(`  ${k}: ${v}`);
+
+// Stage 9: the whole body against ANSUR II's men of our stature (audit.mjs: how each measure is cut, its band and why;
+// ansur.mjs: the means and spreads). Each fitted shape keeps every measure in its band, except those listed as known
+// below with their number then ([cm, how far outside the band in the survey's deviations]); a known one fails if it moves
+// more than a tenth of a deviation further out. Each joint the exercises bend is swept through its range (audit.mjs
+// SWEEPS): the volume near the joint, a ring either side and the chest's depth stay within audit.mjs's SWEEP_LIMITS,
+// except the known faults below (the share of the standing value then), each of which fails if it gets 0.03 worse.
+// Known at stage 9 (design/muscle-visuals.md, Stage 9): the skeleton's heights (taller than the survey's sample, the
+// shoulders high, the upper arm short), and what the targets on disk cannot reach (wrist, hand, waist, thigh); the elbow
+// and knee lose volume at full bend (a linear-blend skin; the movement round's corrective shapes are the fix).
+{
+  const { auditShape, SWEEP_LIMITS } = await import("./audit.mjs");
+  const KNOWN = {
+    fitted: {
+      out: { stature: [177.7, 1.45], acromialheight: [148.4, 1.85], waistheightomphalion: [107.6, 0.26], kneeheightmidpatella: [53.1, 1.98], headlength: [20.8, 0.49], neckcircumference: [43.3, 0.51], shouldercircumference: [126.0, 0.52], chestbreadth: [32.5, 0.20], waistdepth: [20.3, -0.01], waistcircumference: [82.1, -0.07], hipbreadth: [35.7, 0.13], bicepscircumferenceflexed: [40.7, 0.52], acromionradialelength: [31.4, -0.67], wristcircumference: [16.1, -0.80], handcircumference: [19.6, -0.80], thighcircumference: [60.8, -0.24], footlength: [25.8, -0.19] },
+      sweeps: { "elbow 140 collapses": 0.74, "knee 81 collapses": 0.78, "knee 108 collapses": 0.62, "knee 135 collapses": 0.47 },
+      arm: { bottom: 0.17, "mid-lift": 0.30, top: 0.37 },
+    },
+    fittedLean: {
+      out: { stature: [177.7, 1.45], acromialheight: [148.4, 1.85], waistheightomphalion: [107.6, 0.26], kneeheightmidpatella: [53.1, 1.98], headlength: [20.8, 0.49], shouldercircumference: [123.8, 0.15], waistdepth: [19.9, -0.13], waistcircumference: [80.9, -0.18], hipbreadth: [36.0, 0.25], acromionradialelength: [31.4, -0.66], wristcircumference: [14.9, -2.21], handcircumference: [19.6, -0.80], thighcircumference: [59.5, -0.49], lowerthighcircumference: [40.6, -0.05], anklecircumference: [21.3, -0.17], footlength: [25.8, -0.19] },
+      sweeps: { "elbow 140 collapses": 0.74, "knee 81 collapses": 0.76, "knee 108 collapses": 0.64, "knee 135 collapses": 0.47, "knee 135 ring a thins": 0.85 },
+      arm: { bottom: 0.34, "mid-lift": 0.42, top: 0.45 },
+    },
+  };
+  for (const [shape, K] of Object.entries(KNOWN)) {
+    console.log(`\nStage 9: the ${shape} body against ANSUR II`);
+    const r = await auditShape(shape), inBand = r.rows.filter((x) => x.ok), out = r.rows.filter((x) => !x.ok);
+    const fresh = out.filter((x) => !K.out[x.key]), worse = out.filter((x) => K.out[x.key] && Math.abs(x.off) > Math.abs(K.out[x.key][1]) + 0.1);
+    ok(!fresh.length, `${shape}: ${inBand.length} of ${r.rows.length} measures in their band; every other one is a known fault`, fresh.map((x) => `${x.key} ${x.him.toFixed(1)} (band ${x.lo.toFixed(1)}-${x.hi.toFixed(1)})`).join(", "));
+    ok(!worse.length, `${shape}: no known fault has moved further out of its band`, worse.map((x) => `${x.key} ${x.him.toFixed(1)}, ${x.off.toFixed(2)} sd out (was ${K.out[x.key][1]})`).join(", "));
+    note(`known: ${out.map((x) => `${x.label.toLowerCase()} ${x.him.toFixed(1)} (band ${x.lo.toFixed(1)}-${x.hi.toFixed(1)})`).join("; ")}`);
+    const faults = r.sweeps.flatMap((s) => s.faults.map((f) => ({ key: `${s.id} ${f.angle.toFixed(0)} ${f.what}`, by: f.by })));
+    const newF = faults.filter((f) => K.sweeps[f.key] === undefined), worseF = faults.filter((f) => K.sweeps[f.key] !== undefined && Math.abs(f.by - 1) > Math.abs(K.sweeps[f.key] - 1) + 0.03);
+    ok(!newF.length && !worseF.length, `${shape}: through each joint's range (${r.sweeps.map((s) => s.id).join(", ")}), the volume near it, a ring either side and the chest's depth stay within ${SWEEP_LIMITS.vol.join("-")}, ${SWEEP_LIMITS.ring.join("-")} and ${SWEEP_LIMITS.depth.join("-")} of standing, but the known faults`,
+      [...newF, ...worseF].map((f) => `${f.key} ${f.by.toFixed(2)}`).join(", "));
+    note(`known: ${faults.map((f) => `${f.key} ${f.by.toFixed(2)}`).join("; ")}`);
+    // the row's opening still shows its working muscles on this body (as stage 6 checks the model's body), seen from its
+    // own rep camera (teach.mjs, SHAPE_REP: turned back toward square on, since the fuller working arm covers the window
+    // from the model's view); the supporting arm then shows less than stage 6's half: a known cost, held at its share then
+    const ex = EXERCISES.find((e) => e.id === "sarow"), MOM = { bottom: 0, "mid-lift": 0.5, top: 1 }, other = ex.figure.sides[0] === "R" ? "L" : "R";
+    const ARM = ["humerus" + other, "forearm" + other, "hand" + other];
+    for (const [size, [W, H]] of Object.entries({ portrait: [402, 226], landscape: [450, 280] })) {
+      const look = (sc) => Object.fromEntries(Object.entries(MOM).map(([w, u]) => { const a = moveAt({ ...sc, whole: sc.repAt(u) }, 0, u); return [w, { muscle: windowShown(sc, a.C, u, W, H, { mask: true }), arm: shownShare(sc, a.C, u, W, H, ARM).share }]; }));
+      const base = look(prepareTeach(ex, { W, H, k: 1, names: null, shape: "today", look: null, rep: REP_CAMS.raised })), sc = prepareTeach(ex, { W, H, k: 1, names: null, shape }), P = look(sc), ws = Object.keys(MOM);
+      ok(ws.every((w) => P[w].muscle >= 0.8 * base[w].muscle), `${shape}, ${size}: the row's opening shows its working muscles (at least 80% of round five's) at the bottom, mid-lift and the top, seen turned ${-sc.O.rep.yaw}°`, ws.map((w) => `${((100 * P[w].muscle) / base[w].muscle).toFixed(0)}%`).join("/"));
+      ok(ws.every((w) => P[w].arm >= K.arm[w] - 0.03), `${shape}, ${size}: the supporting arm shows no less than it did at stage 9 (a known cost of the turn; stage 6 asks half of the model's body)`, `arm ${ws.map((w) => (P[w].arm * 100).toFixed(0) + "%").join("/")} (known ${ws.map((w) => (K.arm[w] * 100).toFixed(0) + "%").join("/")})`);
+      let spare = 1e9; for (let t = SHOT.setup; t <= SHOT.setup + SHOT.turn + 2 * (ex.tempo.lower + ex.tempo.bottom + ex.tempo.lift + ex.tempo.top); t += 0.02) { const m = teachAt(sc, t); if (m.shot !== "turn" && m.shot !== "rep") continue; const b = figureBox(m.at, m.u); spare = Math.min(spare, b[0], b[1], W - b[2], H - b[3]); }
+      ok(spare >= 0, `${shape}, ${size}: through the turn and the rep, the body, the bench and the weight stay in the panel`, `${spare.toFixed(0)} px to spare at the tightest`);
+    }
+  }
+}
+
 console.log(failed ? `\n${failed} check(s) FAILED` : "\nAll checks pass");
 process.exit(failed ? 1 : 0);

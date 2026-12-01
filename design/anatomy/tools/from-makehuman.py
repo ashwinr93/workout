@@ -65,7 +65,23 @@ def built(pectoral=1.0):
 # 1.0 (bideltoid breadth 51.9 and 54.2 cm, linear in the level, with the broader frame skin.mjs gives them): "builtWide"
 # at ANSUR II's mean, 50.9 cm, and "builtWider" about 1.5 cm over it
 def wide(level): return {**built(0.5), "measure-shoulder-dist-incr": level}
-SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61)}
+# Stage 9: the whole body brought to ANSUR II's men of our stature (design/anatomy/audit.mjs: the measures, their bands and
+# how each is cut on the mesh). The weights below are the result of a search over the targets on disk, each 0 to 1, for
+# the fewest and smallest measures out of band, each miss in deviations of the survey's spread (scratch descent, written
+# up in design/muscle-visuals.md, Stage 9); none is set by eye. What it found: MakeHuman's heavier whole-body shape
+# ("maxmuscle-maxweight") is the one target that fills the waist, hips, thighs, wrists and ankles toward the survey's men,
+# who weigh 83.9 kg at this height; with it, the region muscle shapes of the arms, calves and back come off (they had put
+# the calf 2 deviations and the chest's width 4.6 over), the buttocks shape goes in (the buttocks were 1.4 under), and
+# the shoulders keep the deltoid shape. "fitted" takes the heavier shape at 0.43 (every soft measure in band but the
+# wrist, hand, thigh and the waist's depth and round, each within 1.8 deviations); "fittedLean" holds it to 0.2 and keeps
+# more of the region shapes, so more muscle and less fat, at the cost of the waist, thigh and wrist further under
+def whole(weight, pectoral, delt, upperarm, lowerarm, upperleg, lowerleg, neck, shoulder):
+    limbs = {f"{s}-{r}-muscle-incr": w for s in "lr" for r, w in (("upperarm-shoulder", delt), ("upperarm", upperarm), ("lowerarm", lowerarm), ("upperleg", upperleg), ("lowerleg", lowerleg))}
+    return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1 - weight, "universal-male-young-maxmuscle-maxweight": weight,
+            "torso-muscle-pectoral-incr": pectoral, "torso-muscle-dorsi-incr": 0.0, **limbs, "torso-vshape-incr": 0.0,
+            "stomach-tone-incr": 0.0, "neck-scale-horiz-incr": neck, "measure-shoulder-dist-incr": shoulder, "buttocks-volume-incr": 1.0}
+SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61),
+          "fitted": whole(0.43, 0.55, 0.9, 0, 0, 0.41, 0, 0, 0), "fittedLean": whole(0.2, 0.55, 1, 0.3, 0.75, 0.75, 0.3, 0.15, 0.2)}
 TARGET_DIRS = [src + "/targets/", src + "/../measure-shoulder/"]
 def target_file(name):
     for d in TARGET_DIRS:
