@@ -61,6 +61,9 @@ uniform vec4 uShadePts[48]; uniform int uShades; uniform float uShadeReach, uSha
 // stage 8 (REAL below): the skin in linear light from a room-like rig, tone-mapped; uReal on the body and its pieces
 // (uSpec: the sheen's share, less on hair and eyes), uRealMuscle on the opening's muscles when they take the same light
 uniform float uReal, uRealMuscle, uSpec, uExposure, uShadowOn, uSss, uCavity;
+// the light round (2026-12-01): uKeyFloor how dark the key's shadow goes on skin; uPropShade how far the key's shadow
+// darkens a prop; uKeyBias cm further off the surface before the key's map is read (a deeper shadow shows the map's grain)
+uniform float uKeyFloor, uPropShade, uKeyBias;
 uniform vec3 uKeyDir, uKeyCol, uFillDir, uFillCol, uRimDir, uRimCol, uSky, uGround;
 uniform highp sampler2DShadow uKeyMap; uniform mat3 uKeyM; uniform vec4 uKeyBox; uniform vec2 uKeyZ; uniform float uKeySoft;
 out vec4 o;
@@ -69,7 +72,8 @@ const vec2 DISC[12] = vec2[12](vec2(-0.326, -0.406), vec2(-0.840, -0.074), vec2(
 // the key light's shadow: 12 taps of a disc turned by a per-pixel angle (so its steps read as fine grain), each a 2x2
 // comparison; the point pushed out along its normal first, so a surface does not shadow itself
 float keyShadow(vec3 p, vec3 n) {
-  vec3 l = uKeyM * (p + n * 0.7); vec2 uv = (l.xy - uKeyBox.xy) / uKeyBox.zw; float d = (uKeyZ.y - l.z) / (uKeyZ.y - uKeyZ.x) - 0.002;
+  vec3 l = uKeyM * (p + n * (0.7 + uKeyBias)); vec2 uv = (l.xy - uKeyBox.xy) / uKeyBox.zw; float d = (uKeyZ.y - l.z) / (uKeyZ.y - uKeyZ.x) - 0.002 - uKeyBias / (uKeyZ.y - uKeyZ.x);
+  if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) return 1.0;      // outside the body's own shadow box: lit
   float a = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), c = cos(a), s = sin(a), sum = 0.0;
   for (int i = 0; i < 12; i++) { vec2 q = mat2(c, s, -s, c) * DISC[i] * uKeySoft / uKeyBox.zw; sum += texture(uKeyMap, vec3(uv + q, d)); }
   return sum / 12.0;
@@ -98,7 +102,7 @@ vec3 realLit(vec3 alb, vec3 n, float sss, float spec, float cav) {
   // through the body); its penumbra warmer, as light scattered in skin is reddened (GPU Gems 3, ch. 14)
   // and never quite black: a large source is only partly hidden by a blocker this near (a floor, [m], where a
   // percentage-closer filter of one size cannot widen the penumbra with the distance to the blocker)
-  sh = mix(1.0, 0.3 + 0.7 * sh, smoothstep(-0.05, 0.3, nl));
+  sh = mix(1.0, uKeyFloor + (1.0 - uKeyFloor) * sh, smoothstep(-0.05, 0.3, nl));
   vec3 shc = sss > 0.0 ? vec3(sh, pow(sh, 1.5), pow(sh, 1.8)) : vec3(sh);
   float ao = 1.0 - uCavity * cav;
   vec3 c = alb * uKeyCol * diff * shc * mix(1.0, ao, 0.5);
@@ -204,6 +208,7 @@ void main() {
     }
     c *= 1.0 - uShadeAlpha * sh;
   }
+  if (uKind == 1 && uPropShade > 0.0 && uShadowOn > 0.5) c *= 1.0 - uPropShade * (1.0 - keyShadow(vView, n));   // the body's shadow on a prop
   o = vec4(c, uTexOn > 3.5 ? fringe : (inside > 0.5 ? 254.0 : uId) / 255.0);
 }`;
 const EDGE_VS = `#version 300 es
@@ -295,6 +300,9 @@ export const REAL = {
   key: { dir: [-0.4, 0.75, 0.52], col: [1.0, 0.97, 0.93], power: 1.0 }, fill: { dir: [0.8, 0.2, 0.55], col: [0.95, 0.92, 0.9], power: 0.3 },
   rim: { dir: [0.55, 0.38, -0.74], col: [1.0, 0.96, 0.9], power: 0.5 }, sky: [0.44, 0.43, 0.42], ground: [0.24, 0.21, 0.18],
   exposure: 1.0, sss: 1, spec: 1, pieceSpec: 0.3, clothSpec: 0.25, cavity: 0.6, ao: 0.4, soft: 2.4, ink: 1, litMuscles: false,
+  // the light round (2026-12-01), at today's values: the key's shadow on skin never darker than 0.3 of lit, read where it
+  // always was; the body casts no shadow on the props
+  keyFloor: 0.3, keyBias: 0, propShade: 0,
 };
 const SHADOW_SIZE = 1024;
 const unit3 = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
@@ -444,7 +452,7 @@ export function createRenderer() {
         const l = [0, 1, 2].map((r) => keyM[r] * q[0] + keyM[3 + r] * q[1] + keyM[6 + r] * q[2]);
         for (let k2 = 0; k2 < 3; k2++) { lo[k2] = Math.min(lo[k2], l[k2]); hi[k2] = Math.max(hi[k2], l[k2]); }
       }
-      keyBox = [lo[0] - 4, lo[1] - 4, hi[0] - lo[0] + 8, hi[1] - lo[1] + 8]; keyZ = [lo[2] - 6, hi[2] + 6];
+      keyBox = [lo[0] - 4, lo[1] - 4, hi[0] - lo[0] + 8, hi[1] - lo[1] + 8]; keyZ = [lo[2] - 6, hi[2] + (RL.propShade > 0 ? 90 : 6)];   // deep enough to reach the bench and the floor under him
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disable(gl.STENCIL_TEST);
       gl.useProgram(shadowProg.p); const SU = shadowProg.u;
@@ -461,13 +469,13 @@ export function createRenderer() {
       gl.bindVertexArray(null);
     }
     const realUniforms = (U) => {
-      gl.uniform1i(U.uKeyMap, 5); gl.uniform1f(U.uReal, 0); gl.uniform1f(U.uRealMuscle, 0);
+      gl.uniform1i(U.uKeyMap, 5); gl.uniform1f(U.uReal, 0); gl.uniform1f(U.uRealMuscle, 0); gl.uniform1f(U.uKeyFloor, 0.3); gl.uniform1f(U.uPropShade, 0); gl.uniform1f(U.uKeyBias, 0);
       if (!RL) { gl.uniform1f(U.uShadowOn, 0); return; }
       const pw = (l) => l.col.map((c) => c * l.power);
       gl.uniform3fv(U.uKeyDir, key); gl.uniform3fv(U.uKeyCol, pw(RL.key)); gl.uniform3fv(U.uFillDir, unit3(RL.fill.dir)); gl.uniform3fv(U.uFillCol, pw(RL.fill));
       gl.uniform3fv(U.uRimDir, unit3(RL.rim.dir)); gl.uniform3fv(U.uRimCol, pw(RL.rim)); gl.uniform3fv(U.uSky, RL.sky); gl.uniform3fv(U.uGround, RL.ground);
       gl.uniform1f(U.uExposure, RL.exposure); gl.uniform1f(U.uSss, RL.sss); gl.uniform1f(U.uCavity, RL.cavity); gl.uniform1f(U.uSpec, RL.spec);
-      gl.uniform1f(U.uShadowOn, keyM ? 1 : 0); gl.uniform1f(U.uKeySoft, RL.soft);
+      gl.uniform1f(U.uShadowOn, keyM ? 1 : 0); gl.uniform1f(U.uKeySoft, RL.soft); gl.uniform1f(U.uKeyFloor, RL.keyFloor); gl.uniform1f(U.uPropShade, RL.propShade); gl.uniform1f(U.uKeyBias, RL.keyBias);
       if (keyM) { gl.uniformMatrix3fv(U.uKeyM, false, keyM); gl.uniform4fv(U.uKeyBox, keyBox); gl.uniform2fv(U.uKeyZ, keyZ); }
     };
     const pass = (anatomy, body, veil) => {
