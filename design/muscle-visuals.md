@@ -1832,6 +1832,17 @@ Rows: standing from the front, three-quarter and behind; the row's set-up; the r
 - Möller and Trumbore (1997), for the ray casts.
 - BodyParts3D (DBCLS, CC BY-SA 2.1 JP), the muscle surfaces.
 
+**The pick made the model's body (2026-12-01).** The owner took C at half with no outline round the skin ("Go with your pick", recorded below).
+- **Now draws it everywhere:** the row's loop, the pose sheet and the arm going up in steps. In `sheet.mjs`, `now` is the pick. The old Now is kept as `drawn`, the round's A. The opening, the muscles and the bones keep their drawing.
+- **The round moved** under "How it got here" as stage 8, first round, closed until opened, with A, B, both C and the outline switch. The page opens on Now. `#look-real` still lands on the round and opens it.
+- **The evolution strip** gains a twelfth milestone, "Today: the look" (`evolution/12-look-*.jpg`), drawn like the others. The lineups gained it too.
+- **Small fixes:**
+  - The fill light was cool (blue). On the orange skin it gave a grey-green cast in shadow, at the chest and jaw at the squat's bottom. It is now near-neutral, and the sky light a touch warm; that applies to B and both C.
+  - With no outline, the skin's edge stair-stepped at the landscape panel. The edge pass now blends each pixel along the skin's edge with what lies past it, more at the corners of a step. That is cheap anti-aliasing, and only where the outline is thinned or off.
+  - The duplicate `id="real-why"` is now `look-real-why`.
+- **Frame time:** the row's loop at the landscape panel (450×280 at 3× pixels, read back) takes a median 5.3 ms a moment, and the slowest in twenty 7.6 ms. That is on this Mac's GPU in Chrome. Headless Chrome drawing in software reads about 64 ms; that is the software, not the page. No phone has been measured.
+- **Still weak, new:** the line where the shorts meet the skin still stair-steps. It is a texture edge, not the silhouette, so the edge pass does not touch it.
+
 ### Stage 8, first round and the small fixes: a second look (2026-12-01)
 
 The orchestrating session's own stills from staging (`d1fc827`, Chrome through `quiet.mjs`, 1440 px wide at 2×, and the links opened at 402 px), not the build session's report.
