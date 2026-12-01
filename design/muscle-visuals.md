@@ -2045,6 +2045,14 @@ The orchestrating session's own stills from staging (`60ac6bf`, Chrome through `
 
 **Recommendation to the owner:** B. Keep Now's view of the rep (and lower the check's line to what B shows there, with the reason written beside it). Say yes, in the build session, to the six MakeHuman measure shapes it lists (CC0, about 119 KB together), so B's wrists, thighs and waist come into range without A's heaviness. Then fit lying again and go on to step 4.
 
+### B as the model's body: a second look (2026-12-01)
+
+The owner picked B in the build session ("Go with B"), gave his yes there to the six MakeHuman girth shapes, and accepted the rep's squarer camera (turned 6°) with it. The orchestrating session's own stills of Now on staging (`78acf4b`, Chrome through `quiet.mjs`): `#now` lands with the row selected; no page errors.
+- **The sheet reads as one fit man in every pose.** The trunk is right from the front, the side and behind; both arms overhead from the side no longer has the shelf; lying, he rests on the floor again.
+- **The rep at 6°:** the opening shows its green whole above the working arm; the supporting hand is on the bench in view; the picture is flatter than at 17°, as expected.
+- **Still wrong, all step 4's:** the arm out to the side and forward looks plugged in, with the shoulders bunching when both arms come forward; a crease from the armpit with one arm overhead; the raised and hanging free hands claw.
+- Not looked at here: the joint strips, Firefox and WebKit pictures, the motion, a real phone.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
