@@ -1,12 +1,15 @@
-// Every test browser starts here, so no test run plays sound on the owner's speakers (2026-11-30).
-// Chrome and Firefox are muted at their output (a launch flag, a pref), which leaves their autoplay rules
-// as they are. WebKit has no such switch, so in WebKit every frame (the YouTube demo's too) keeps its
-// media elements at volume 0 and its Web Audio behind a silent gain, while reporting the volume the page
-// asked for: the checks read the player's state (muted or not, playing or not), never the speakers.
-// Playwright's WebKit doesn't block audible autoplay, so this changes no autoplay behaviour there.
-// real-browsers.mjs fails if a script launches a browser any other way.
+// No test run plays sound on the owner's speakers (2026-11-30, asked twice).
+// quietPlaywright() makes Playwright's own launch() and launchPersistentContext() silent, so a browser is
+// muted however a script starts it: the scripts here call launch() below, and quiet-preload.mjs applies it
+// to every Node process Claude's sessions run in this project (one-off scripts included; see
+// .claude/settings.local.json). Chrome and Firefox are muted at their output (a launch flag, a pref),
+// which leaves their autoplay rules as they are. WebKit has no such switch, so in WebKit every frame (the
+// YouTube demo's too) keeps its media elements at volume 0 and its Web Audio behind a silent gain, while
+// reporting the volume the page asked for: the checks read the player's state (muted or not, playing or
+// not), never the speakers. Playwright's WebKit doesn't block audible autoplay, so this changes no autoplay
+// behaviour there. real-browsers.mjs fails if a script here launches a browser any other way.
 
-// Runs in every frame before the page's own scripts.
+// Runs in every WebKit frame before the page's own scripts.
 function silence() {
   const P = HTMLMediaElement.prototype;
   const vol = Object.getOwnPropertyDescriptor(P, "volume");
@@ -34,20 +37,42 @@ function silence() {
   }
 }
 
+const muted = (name, options = {}) =>
+  name === "chromium" ? { ...options, args: [...(options.args || []).filter((a) => a !== "--mute-audio"), "--mute-audio"] } :
+  name === "firefox" ? { ...options, firefoxUserPrefs: { ...options.firefoxUserPrefs, "media.volume_scale": "0.0" } } :
+  options;
+
+function hushWebKit(browser) {
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (o) => { const ctx = await newContext(o); await ctx.addInitScript(silence); return ctx; };
+  browser.newPage = async (o) => {
+    const ctx = await browser.newContext(o), page = await ctx.newPage();
+    page.on("close", () => ctx.close().catch(() => {}));
+    return page;
+  };
+}
+
+const DONE = Symbol.for("workout.quiet");
+// Makes every browser this Playwright starts silent (chromium, firefox and webkit share one prototype).
+export function quietPlaywright(pw) {
+  const proto = Object.getPrototypeOf(pw.chromium);
+  if (proto[DONE]) return;
+  proto[DONE] = true;
+  const launch = proto.launch, persistent = proto.launchPersistentContext;
+  proto.launch = async function (options) {
+    const browser = await launch.call(this, muted(this.name(), options));
+    if (this.name() === "webkit") hushWebKit(browser);
+    return browser;
+  };
+  proto.launchPersistentContext = async function (dir, options) {
+    const ctx = await persistent.call(this, dir, muted(this.name(), options));
+    if (this.name() === "webkit") await ctx.addInitScript(silence);
+    return ctx;
+  };
+}
+
 // Same as browserType.launch(options), but silent.
 export async function launch(type, options = {}) {
-  const name = type.name();
-  if (name === "chromium") options = { ...options, args: [...(options.args || []), "--mute-audio"] };
-  if (name === "firefox") options = { ...options, firefoxUserPrefs: { ...options.firefoxUserPrefs, "media.volume_scale": "0.0" } };
-  const browser = await type.launch(options);
-  if (name === "webkit") {
-    const newContext = browser.newContext.bind(browser);
-    browser.newContext = async (o) => { const ctx = await newContext(o); await ctx.addInitScript(silence); return ctx; };
-    browser.newPage = async (o) => {
-      const ctx = await browser.newContext(o), page = await ctx.newPage();
-      page.on("close", () => ctx.close().catch(() => {}));
-      return page;
-    };
-  }
-  return browser;
+  quietPlaywright({ chromium: type });
+  return type.launch(options);
 }
