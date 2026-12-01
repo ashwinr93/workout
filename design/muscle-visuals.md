@@ -2260,6 +2260,8 @@ What the stills show at panel size:
 - **What now separates him most from the photograph** is no longer his skin: the block dumbbell and slab bench, and the two-tone cream ground with its hard horizon line against the photograph's one pale backdrop.
 - **Pick (mine and the build session's): C,** with the knees' redness eased. Not yet seen by the owner.
 
+**The owner's pick for the light (2026-12-01): "B, shadows and skin"**, over C, which was offered first and was my pick and the build session's. Asked of the build session: apply B to Now; then step 3 as one round, two or three options an item at panel size beside the photographed frame: the shoes (the pale pair reads as socks), the bench and dumbbell remade in code to real dimensions, and the ground (two-tone cream with a hard line against the photograph's one pale backdrop).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
