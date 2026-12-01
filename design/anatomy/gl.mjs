@@ -64,6 +64,8 @@ uniform float uReal, uRealMuscle, uSpec, uExposure, uShadowOn, uSss, uCavity;
 // the light round (2026-12-01): uKeyFloor how dark the key's shadow goes on skin; uPropShade how far the key's shadow
 // darkens a prop; uKeyBias cm further off the surface before the key's map is read (a deeper shadow shows the map's grain)
 uniform float uKeyFloor, uPropShade, uKeyBias;
+// step 3's kit (kit.mjs): a prop lit as its material, uPropMat = (on, metal, gloss, 0)
+uniform vec4 uPropMat;
 uniform vec3 uKeyDir, uKeyCol, uFillDir, uFillCol, uRimDir, uRimCol, uSky, uGround;
 uniform highp sampler2DShadow uKeyMap; uniform mat3 uKeyM; uniform vec4 uKeyBox; uniform vec2 uKeyZ; uniform float uKeySoft;
 out vec4 o;
@@ -112,6 +114,19 @@ vec3 realLit(vec3 alb, vec3 n, float sss, float spec, float cav) {
   c += spec * ao * (uKeyCol * sheen(n, uKeyDir) * shc + uRimCol * sheen(n, uRimDir) + uFillCol * 0.5 * sheen(n, uFillDir));
   return pow(neutral(c * uExposure), vec3(1.0 / 2.2));
 }
+// a prop as its material: painted or vinyl (metal 0) lit as the skin's rig lights a surface, with a dielectric's faint
+// reflection; bare metal (1) mostly the room it reflects: the bright sky above its horizon, the floor below, and the key
+// and fill as highlights as tight as its gloss. The key's shadow as on the skin
+vec3 propLit(vec3 alb, vec3 n, float metal, float gloss) {
+  float nl = dot(n, uKeyDir), sh = uShadowOn > 0.5 ? keyShadow(vView, n) : 1.0;
+  sh = mix(1.0, uKeyFloor + (1.0 - uKeyFloor) * sh, smoothstep(-0.05, 0.3, nl));
+  vec3 diff = alb * (uKeyCol * max(nl, 0.0) * sh + uFillCol * max(dot(n, uFillDir) * 0.8 + 0.2, 0.0) + uRimCol * max(dot(n, uRimDir), 0.0) + mix(uGround, uSky, 0.5 + 0.5 * n.y));
+  vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
+  vec3 env = mix(uGround * 1.5, uSky * 2.4, smoothstep(-0.2, 0.3, r.y))
+    + uKeyCol * pow(max(dot(r, uKeyDir), 0.0), gloss) * 8.0 * sh + uFillCol * pow(max(dot(r, uFillDir), 0.0), gloss) * 3.0;
+  vec3 F0 = mix(vec3(0.04), alb, metal), F = F0 + (1.0 - F0) * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
+  return pow(neutral((diff * (1.0 - metal) + env * F) * uExposure), vec3(1.0 / 2.2));
+}
 void main() {
   vec3 n = length(vN) < 1e-4 ? vec3(0.0, 0.0, 1.0) : normalize(vN);
   if (n.z < 0.0) n = -n;                                     // every surface lit from the viewer's side
@@ -136,6 +151,7 @@ void main() {
     c = hi * (0.32 + 0.68 * key) * turn + vec3(pow(max(dot(n, h), 0.0), 30.0) * (uKind == 1 ? 0.16 : 0.08));
   }
   if (uKind == 1 && uRealMuscle > 0.5 && !tendon) c = realLit(pow(hi, vec3(2.2)), n, 0.0, 0.5, 0.0);
+  if (uKind == 1 && uPropMat.x > 0.5) c = propLit(pow(uLit, vec3(2.2)), n, uPropMat.y, uPropMat.z);
   if (uKind == 0) for (int i = 0; i < 64; i++) {
     if (i >= uPatches) break;
     vec4 p = uPatch[i]; float d = distance(vLocal, p.xyz), e = fwidth(d);
@@ -208,7 +224,7 @@ void main() {
     }
     c *= 1.0 - uShadeAlpha * sh;
   }
-  if (uKind == 1 && uPropShade > 0.0 && uShadowOn > 0.5) c *= 1.0 - uPropShade * (1.0 - keyShadow(vView, n));   // the body's shadow on a prop
+  if (uKind == 1 && uPropShade > 0.0 && uShadowOn > 0.5 && uPropMat.x < 0.5) c *= 1.0 - uPropShade * (1.0 - keyShadow(vView, n));   // the body's shadow on a prop
   o = vec4(c, uTexOn > 3.5 ? fringe : (inside > 0.5 ? 254.0 : uId) / 255.0);
 }`;
 const EDGE_VS = `#version 300 es
@@ -549,10 +565,11 @@ export function createRenderer() {
         const mId = sc.idCycle ? (sc.quietBones ? 1 + (mid++ % 126) : 128 + (mid++ % 118)) : id++;
         gl.uniform1f(U.uId, mId); if (sc.probe && m.role === "prop") sc.probe.props.add(mId);
         gl.uniform1f(U.uRealMuscle, RL && RL.litMuscles && !veil && m.role !== "prop" ? 1 : 0);
+        gl.uniform4f(U.uPropMat, RL && m.mat ? 1 : 0, m.mat ? m.mat.metal : 0, m.mat ? m.mat.gloss : 1, 0);
         if (masked) { if (m.role === "prop") gl.disable(gl.STENCIL_TEST); else { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 0xff); gl.stencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE); } }
         gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
       }
-      gl.disable(gl.STENCIL_TEST); gl.uniform1f(U.uRealMuscle, 0);
+      gl.disable(gl.STENCIL_TEST); gl.uniform1f(U.uRealMuscle, 0); gl.uniform4f(U.uPropMat, 0, 0, 1, 0);
       gl.colorMask(true, true, true, true);
       // the body's surface, opaque, with its own id
       gl.uniform1i(U.uShades, 0);

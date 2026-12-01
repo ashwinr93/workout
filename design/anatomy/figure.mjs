@@ -122,12 +122,13 @@ function convexHull(P) {                    // incremental 3D hull; triangles wo
   }
   return faces;
 }
+// smooth (step 3's kit, kit.mjs): each point's normal is its own sphere's, so rounded edges shade round and flat faces flat
 function propSolid(pr) {
-  const seg = typeof pr.pts[0][0] === "string" ? pr.pts[0][0] : null, pts = [];
-  for (const q of pr.pts) { const c = seg ? q.slice(1, 4) : q.slice(0, 3), r = q[q.length - 1]; for (const d of SPHERE) pts.push(add(c, mul(d, r))); }
+  const seg = typeof pr.pts[0][0] === "string" ? pr.pts[0][0] : null, pts = [], dirs = [];
+  for (const q of pr.pts) { const c = seg ? q.slice(1, 4) : q.slice(0, 3), r = q[q.length - 1]; for (const d of SPHERE) { pts.push(add(c, mul(d, r))); dirs.push(d); } }
   const faces = convexHull(pts), pos = [], nrm = [];
-  for (const f of faces) for (const v of f.v) { pos.push(...pts[v]); nrm.push(...f.n); }
-  return { seg, side: pr.side || "R", backdrop: !!pr.backdrop, pos, nrm, centre: mul(pr.pts.reduce((s, q) => add(s, seg ? q.slice(1, 4) : q.slice(0, 3)), [0, 0, 0]), 1 / pr.pts.length) };
+  for (const f of faces) for (const v of f.v) { pos.push(...pts[v]); nrm.push(...(pr.smooth ? dirs[v] : f.n)); }
+  return { seg, side: pr.side || "R", backdrop: !!pr.backdrop, colour: pr.colour || null, mat: pr.mat || null, pos, nrm, centre: mul(pr.pts.reduce((s, q) => add(s, seg ? q.slice(1, 4) : q.slice(0, 3)), [0, 0, 0]), 1 / pr.pts.length) };
 }
 const xf = (M, p, w = 1) => [0, 1, 2].map((r) => M[r] * p[0] + M[4 + r] * p[1] + M[8 + r] * p[2] + w * M[12 + r]);
 
@@ -235,7 +236,8 @@ export function prepareFigure(ex, opts) {
   const view3 = new Float32Array([V[0][0], V[1][0], V[2][0], V[0][1], V[1][1], V[2][1], V[0][2], V[1][2], V[2][2]]);
   const groups = { main: new Set(ex.muscles.main), help: new Set(ex.muscles.help) };
   const roleOf = (group, side) => (!group || !fig.sides.includes(side) ? null : groups.main.has(group) ? "main" : groups.help.has(group) ? "help" : null);
-  const props = (ex.props || []).map(propSolid);
+  // opts.props: drawn instead of the exercise's own (kit.mjs); the fit and the hands keep the exercise's
+  const props = (opts.props || ex.props || []).map(propSolid);
   // the working muscles of the close-up (muscles.mjs), on the sides the figure works
   const info = study({ ...ex, sides: fig.sides }), working = info.muscles.filter((m) => !MUSCLES[m.key].hidden);
   const L0 = working.map((m) => Math.max(drawnLength(info.F0, m.key, m.side), drawnLength(info.F1, m.key, m.side)));
@@ -264,7 +266,7 @@ export function prepareFigure(ex, opts) {
     }
     for (const p of props) {
       const M = p.seg ? model(p.seg, p.side) : null;
-      piece({ role: "prop", fill: p.backdrop ? C.bench : C.bell, stripes: false, key: "prop", backdrop: p.backdrop }, () => {
+      piece({ role: "prop", fill: p.colour || (p.backdrop ? C.bench : C.bell), mat: p.mat, stripes: false, key: "prop", backdrop: p.backdrop }, () => {
         const v0 = g.pos.length / 3;
         for (let v = 0; v < p.pos.length; v += 3) { const q = p.pos.slice(v, v + 3); g.pos.push(...(M ? xf(M, q) : q)); g.nrm.push(...(M ? xf(M, p.nrm.slice(v, v + 3), 0) : p.nrm.slice(v, v + 3))); g.uv.push(0.5, 0, 0, 0); }
         for (let t = 0; t < p.pos.length / 3; t++) g.idx.push(v0 + t);
@@ -290,8 +292,11 @@ export function drawFigure(R, out, sc, u, phase) {
   // the floor: the band of the floor plane under the body and the equipment, across the whole panel (the camera never
   // rolls, so lines of equal depth on the floor are level on screen), its front edge drawn as a line
   const fy = sc.floor.map((p) => to(p)[1]), y0 = Math.min(...fy), y1 = Math.max(...fy);
-  ctx.fillStyle = C.floor; ctx.fillRect(0, y0, sc.W, sc.H - y0);
-  ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(sc.W, y1); ctx.strokeStyle = C.floorLine; ctx.lineWidth = 1.2; ctx.stroke();
+  if (sc.groundPaint) sc.groundPaint(ctx, sc, y0, y1);                              // another ground (sheet.mjs GROUND_LOOKS)
+  else {
+    ctx.fillStyle = C.floor; ctx.fillRect(0, y0, sc.W, sc.H - y0);
+    ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(sc.W, y1); ctx.strokeStyle = C.floorLine; ctx.lineWidth = 1.2; ctx.stroke();
+  }
   const fr = sc.frame(u);
   if (sc.underlay) { ctx.save(); sc.underlay(ctx, fr, u, sc); ctx.restore(); }      // stage 7: the contact shadow on the floor, under the picture
   if (sc.look === "shell") {

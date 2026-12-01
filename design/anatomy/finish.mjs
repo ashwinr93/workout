@@ -21,8 +21,9 @@ export const FINISH = {
   },
   shoes: { collar: [6.5, 9.0], upper: 0.7, sole: 2.8, proud: 0.5, smooth: 24, rim: 0.4 },      // [m] collar at the heel and at the instep
   socks: { above: 4.5, below: 1.0, off: 0.12, smooth: 2, rim: 0.08 },                          // [m]
-  // the colours [m]: a pale trainer, and a dark one with a pale sole; white socks; the shorts keep stage 6's colour
-  colours: { pale: ["#c4c7cc", "#f4f3ef"], dark: ["#2a2c31", "#e9e6df"], sock: "#ecebe7" },
+  // the colours [m]: a pale trainer, and a dark one with a pale sole; white socks; the shorts keep stage 6's colour.
+  // Step 3 (2026-12-01): the pale trainer on a charcoal sole (its line the shoe's edge), and a mid-grey sock
+  colours: { pale: ["#c4c7cc", "#f4f3ef"], dark: ["#2a2c31", "#e9e6df"], paleDarkSole: ["#c9ccd1", "#3a3c41"], sock: "#ecebe7", socks: { grey: "#8e9298" } },
 };
 
 const unit = (x, y, z) => { const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
@@ -106,7 +107,7 @@ export function onGarment(G, A, stride, out = new Float32Array(G.N * stride)) {
   return out;
 }
 
-// The pieces for one look (spec: { shorts: "fitted" | "loose", shoes: "pale" | "dark", socks: true }), made once per skin
+// The pieces for one look (spec: { shorts: "fitted" | "loose", shoes: "pale" | "dark" | "paleDarkSole", socks: true | "grey" }), made once per skin
 // mesh (the rest pose with its relief) and shorts field: [{ name, mesh, colour, second }]
 export function finishPieces(MR, shorts, spec) {
   const memo = (MR.finish ||= new Map()), key = JSON.stringify(spec); let out = memo.get(key); if (out) return out;
@@ -148,7 +149,7 @@ export function finishPieces(MR, shorts, spec) {
     out.push({ name: "shoes", mesh: garment(MR, Nn, f, () => S.upper, { smooth: S.smooth, rim: S.rim, extra, paint: sole }), colour: C[0], second: C[1] });
     if (spec.socks) {
       const K = FINISH.socks, g = Float32Array.from({ length: MR.N }, (_, v) => { if (h(v) > 20) return -5; const c = collar(X(v), Z(v) >= 0 ? "R" : "L"); return Math.min(h(v) - (c - K.below), c + K.above - h(v)); });
-      out.push({ name: "socks", mesh: garment(MR, Nn, g, () => K.off, { smooth: K.smooth, rim: K.rim }), colour: FINISH.colours.sock });
+      out.push({ name: "socks", mesh: garment(MR, Nn, g, () => K.off, { smooth: K.smooth, rim: K.rim }), colour: FINISH.colours.socks[spec.socks] || FINISH.colours.sock });
     }
   }
   memo.set(key, out); return out;

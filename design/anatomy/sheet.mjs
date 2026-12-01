@@ -14,12 +14,15 @@ import { solve, at, camera } from "./engine.mjs";
 import { poseBody, frameOf } from "./skin.mjs";
 import { LANDMARK, BODY } from "./skeleton.mjs";
 import { EXERCISES, BENCH } from "./exercises.mjs";
+import { kitProps } from "./kit.mjs";
 import { GROUNDS } from "./real.mjs";
 import { MODEL_BODY, prepareTeach } from "./teach.mjs";
 import { SWEEPS, SWEEP_STEPS } from "./audit.mjs";
 import { loadPerson, personFrame, contactPoints, contactShadow, castPoints, castShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
 
+const SHADE = { ink: 0, keyFloor: 0.1, keyBias: 0.6, ao: 0.7, propShade: 0.45, ground: [0.1, 0.09, 0.08], sky: [0.5, 0.49, 0.48] };
+const STUDIO = { ...SHADE, key: { dir: [-0.2, 0.9, 0.4], col: [1, 1, 1], power: 1.05 }, fill: { dir: [0.7, 0.1, 0.7], col: [1, 1, 1], power: 0.35 }, sky: [0.52, 0.52, 0.52], soft: 4, exposure: 1.2, sss: 0.5 };
 const ROUND_TWO = { head: true, whole: true, skin: "skinEven", rhythm: true, posture: true, hands: HAND, wrap: true, soft: true };
 export const OPTIONS = {
   before: { label: "Before: round one's option 2", note: " (the chest at half, round one's skin tinted to today's tone, the arm raised at the shoulder joint alone, the hands MakeHuman's spread a little curled)",
@@ -30,7 +33,11 @@ export const OPTIONS = {
   // stage 10 at half strength (owner, 2026-12-01: "after moves as smoothly as before. and yes go ahead"): the skin follows
   // the muscles under it at half, the knee and elbow keep their volume, and the free hands take the measured relaxed hand
   // step 5, the finish (owner, 2026-12-01: "The pale trainers with white socks, and the loose shorts"; hair and face as they were)
-  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves, in pale trainers with white socks and loose shorts", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" } },
+  // the light round's B (owner, 2026-12-01: "B, shadows and skin"): the body shading itself, his shadow on the bench and the
+  // floor, MakeHuman's varying skin in a lighter, less orange tone
+  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves, in pale trainers with white socks and loose shorts, the body shading itself and casting a soft shadow, the skin varying in a lighter tone", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" }, real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" },
+  // Now before the light round's B: dressed, evenly lit in one warm tan
+  before12: { label: "Before", note: ": Now before the light round, evenly lit in one warm tan", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" } },
   // Now before step 5: bare feet, the shorts painted on the skin
   before11: { label: "Before", note: ": Now before step 5, barefoot, the shorts painted on the skin", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG },
   // Now as it was before stage 10 (the bones alone carry the skin; the hands' resting curl a choice)
@@ -73,14 +80,42 @@ Object.assign(OPTIONS, FINISH_OPTIONS);
 // lighter and less orange (its skin measured 0.56 light, 0.25 saturated at this size, Now's 0.44, 0.34); the variation
 // alone could not be told from A at this size. C: B under a studio's light: a large soft white light high in front, a
 // neutral room, more exposure and less of the warm scatter. Every figure here is a choice of look [m], not a measure.
-const SHADE = { ink: 0, keyFloor: 0.1, keyBias: 0.6, ao: 0.7, propShade: 0.45, ground: [0.1, 0.09, 0.08], sky: [0.5, 0.49, 0.48] };
-const STUDIO = { ...SHADE, key: { dir: [-0.2, 0.9, 0.4], col: [1, 1, 1], power: 1.05 }, fill: { dir: [0.7, 0.1, 0.7], col: [1, 1, 1], power: 0.35 }, sky: [0.52, 0.52, 0.52], soft: 4, exposure: 1.2, sss: 0.5 };
 export const LIGHT_OPTIONS = {
-  lightA: { ...OPTIONS.now, label: "A · Shadows", note: ": the body shading itself, and a soft shadow on the bench and the floor", real: SHADE, cast: { alpha: 0.45 } },
-  lightB: { ...OPTIONS.now, label: "B · Shadows and skin", note: ": A with a varying skin in a lighter, less orange tone", real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" },
-  lightC: { ...OPTIONS.now, label: "C · Studio light", note: ": B under a large soft white light high in front", real: STUDIO, cast: { alpha: 0.5 }, skin: "skin", tone: "#cfa58e" },
+  lightA: { ...OPTIONS.before12, label: "A · Shadows", note: ": the body shading itself, and a soft shadow on the bench and the floor", real: SHADE, cast: { alpha: 0.45 } },
+  lightB: { ...OPTIONS.before12, label: "B · Shadows and skin", note: ": A with a varying skin in a lighter, less orange tone", real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" },
+  lightC: { ...OPTIONS.before12, label: "C · Studio light", note: ": B under a large soft white light high in front", real: STUDIO, cast: { alpha: 0.5 }, skin: "skin", tone: "#cfa58e" },
 };
 Object.assign(OPTIONS, LIGHT_OPTIONS);
+// Step 3 (2026-12-01): the shoes, the bench and dumbbell (kit.mjs), and the ground, each tried on Now with the owner's
+// light (B), one change at a time; "kit" draws kit.mjs's bench and dumbbell in place of the exercise's own (his pose,
+// hands and framing keep the exercise's), "ground" paints another ground (GROUND_LOOKS)
+export const STEP3_OPTIONS = {
+  shoeDark: { ...OPTIONS.now, label: "Dark pair, pale sole", note: ": the dark trainers with the pale sole from the finish round, white socks", finish: { ...OPTIONS.now.finish, shoes: "dark" } },
+  shoeSole: { ...OPTIONS.now, label: "Pale pair, dark sole", note: ": the pale trainers on a charcoal sole, white socks", finish: { ...OPTIONS.now.finish, shoes: "paleDarkSole" } },
+  shoeSock: { ...OPTIONS.now, label: "Pale pair, dark sole, grey socks", note: ": the pale trainers on a charcoal sole, mid-grey socks", finish: { ...OPTIONS.now.finish, shoes: "paleDarkSole", socks: "grey" } },
+  kitStudio: { ...OPTIONS.now, label: "Navy pad, black frame, chrome", note: ": the bench and dumbbell remade to real dimensions: a navy vinyl pad on a black steel frame, a chrome dumbbell", kit: "studio" },
+  kitIron: { ...OPTIONS.now, label: "Black pad, grey frame, cast iron", note: ": the bench and dumbbell remade to real dimensions: a black vinyl pad on a grey-painted steel frame, a dark cast-iron dumbbell", kit: "iron" },
+  groundSeamless: { ...OPTIONS.now, label: "Seamless pale", note: ": one pale cool backdrop curving from floor to wall, no line", ground: "seamless" },
+  groundDark: { ...OPTIONS.now, label: "Dark", note: ": one graphite backdrop curving from floor to wall, no line", ground: "dark" },
+};
+// my picks together, played as the round's loop
+STEP3_OPTIONS.pick3 = { ...OPTIONS.now, label: "My picks together", note: ": the dark pair, the navy bench with the chrome dumbbell, the seamless pale ground", finish: STEP3_OPTIONS.shoeDark.finish, kit: "studio", ground: "seamless" };
+Object.assign(OPTIONS, STEP3_OPTIONS);
+// the grounds [m]: one backdrop, lightest where the floor turns up into the wall (where a sweep catches the most light)
+// and darker towards the top of the panel and towards the camera; no horizon line. ink: the colour of the panel's text
+export const GROUND_LOOKS = {
+  seamless: { stops: [[0, "#d9dee0"], [0.5, "#e8ebec"], [1, "#d6dbdd"]], ink: null },
+  dark: { stops: [[0, "#24272c"], [0.5, "#3a3e44"], [1, "#2a2d32"]], ink: "#e9e6df" },
+};
+// a ground's painter for drawFigure: the gradient's middle stop at the floor's back edge (y0)
+const groundOf = (o) => {
+  const G = GROUND_LOOKS[o.ground]; if (!G) return null;
+  return (ctx, sc, y0) => {
+    const g = ctx.createLinearGradient(0, 0, 0, sc.H), m = Math.max(0.05, Math.min(0.95, y0 / sc.H));
+    for (const [t, c] of G.stops) g.addColorStop(t === 0.5 ? m : t, c);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, sc.W, sc.H);
+  };
+};
 // the person a look needs loaded (loadPerson's options)
 export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves, swap: o.swap || null }; };
 // a look's own settings for the skin's light (gl.mjs REAL), copied per scene so the page can change one panel's
@@ -290,7 +325,7 @@ const underlayOf = (o) => (ctx, fr, u, s) => { if (!fr.person) return; if (o.cas
 export function prepareSheet(L, option, id, { W, H, k = 2, blend, close = false }) {
   const o = OPTIONS[option], ex = exOf(id, option), shape = o.shape, G = GROUNDS.paper, key = id + "|" + option;
   blend ||= PERSON_BLEND.mode;
-  let sc = prepareFigure(ex, { W, H, look: "form", k, pad: 10, shape });
+  let sc = prepareFigure(ex, { W, H, look: "form", k, pad: 10, shape, props: o.kit ? kitProps(ex.props || [], o.kit) : null });
   if (close) {                                           // a close-up: the camera centred on the joint, zoomed in
     const c = close === true ? poseDef(id).close : close, F = solve(poseOf(id, option)), j = F.P[c.lm + c.side] || F.P[c.lm], anchor = [j[0] + (c.dx || 0), j[1] + (c.dy || 0), j[2]], scale = sc.fit.scale * c.zoom;
     const cam = c.cam || poseDef(id).cam, q = camera(cam, scale).to(anchor), fit = { scale, ox: W / 2 - q[0], oy: H / 2 - q[1] };
@@ -309,7 +344,7 @@ export function prepareSheet(L, option, id, { W, H, k = 2, blend, close = false 
     memo.set(u, f = { ...f0, body: parts.reduced, person: parts.person || null }); return f;
   };
   return { ...sc, frame, body: "solid", skin: o.tone || MODEL_BODY.look.skin, bodyLook: realOf(o), pathAlpha: 0, bgColor: G.bg, colors: G.colors, lookName: G.look, gl: G.gl,
-    underlay: o.head ? underlayOf(o) : null };
+    underlay: o.head ? underlayOf(o) : null, groundPaint: groundOf(o), ink: GROUND_LOOKS[o.ground]?.ink || null };
 }
 export function drawSheet(R, out, sc) { drawFigure(R, out, sc, 0, "lift"); }
 
@@ -318,7 +353,7 @@ export function drawSheet(R, out, sc) { drawFigure(R, out, sc, 0, "lift"); }
 // and frame, its frames gain the person; the cutaway's frames carry the window's field onto the whole mesh (teach.mjs
 // calls sc.personCut)
 export function prepareTeachPerson(L, option, ex0, opts) {
-  const o = OPTIONS[option], ex = { ...ex0, pose: (u) => dressed(o, ex0.pose(u), ex0) }, sc = prepareTeach(ex, { ...opts, shape: o.shape }), key = ex.id + "|" + option;
+  const o = OPTIONS[option], ex = { ...ex0, pose: (u) => dressed(o, ex0.pose(u), ex0) }, sc = prepareTeach(ex, { ...opts, shape: o.shape, props: o.kit ? kitProps(ex0.props || [], o.kit) : null }), key = ex.id + "|" + option;
   const blend = PERSON_BLEND.mode, base = sc.frame, memo = new Map();
   sc.frame = (u) => {
     const k = Math.round(u * 1000); let f = memo.get(k); if (f) return f;
@@ -329,6 +364,7 @@ export function prepareTeachPerson(L, option, ex0, opts) {
   sc.underlay = underlayOf(o);
   if (o.real) sc.bodyLook = { ...sc.bodyLook, real: { ...o.real } };
   if (o.tone) { sc.bodyLook = { ...sc.bodyLook, skin: o.tone }; sc.skinColour = o.tone; }
+  if (o.ground) { sc.groundPaint = groundOf(o); sc.ink = GROUND_LOOKS[o.ground].ink; }
   return sc;
 }
 

@@ -110,8 +110,8 @@
   section.whole { max-width: 1440px; margin: 0 auto; padding: 18px 14px 4px; }
   #light, #photo { padding-top: 4px; } #light-grid, #photo-grid { margin-top: 4px; }      /* the loop whole on screen at 852×393 */
   /* an open section not yet built keeps room for what it will draw, so the sections after it are not "near" at load */
-  #light-grid:empty, #photo-grid:empty { min-height: calc(2 * (min(100vw - 28px, 450px) * 281 / 450 + 30px) + 16px); }
-  [id^="light-"][id$="-grid"]:empty, [id^="finish-"][id$="-grid"]:empty, #now-loop-grid:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
+  #step3-grid:empty, #light-grid:empty, #photo-grid:empty { min-height: calc(2 * (min(100vw - 28px, 450px) * 281 / 450 + 30px) + 16px); }
+  [id^="step3-"][id$="-grid"]:empty, [id^="light-"][id$="-grid"]:empty, [id^="finish-"][id$="-grid"]:empty, #now-loop-grid:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
   .fin-grid { grid-template-columns: repeat(auto-fill, min(100%, 450px)); justify-content: start; }      /* the finish: every panel at the app's 450 px, never stretched */
   section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
   .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
@@ -160,7 +160,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#light">The light round</a> is to pick from: three ways of lighting him and his skin (shadows; shadows and skin; a studio's light), each beside Now and the photographed frame at the phone's panel size, one of them playing. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#finish">Step 5, the finish</a> is in Now: pale trainers with white socks and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#step3">Step 3</a> is to pick from: the shoes, the bench and dumbbell remade to real dimensions, and the ground, each with two or three options beside Now and the photographed frame at the phone's panel size, my picks together playing. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: pale trainers with white socks and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -169,22 +169,25 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
-<section class="whole" id="light">
-  <div id="light-grid" class="cu-grid fin-grid"></div>
-  <h2>The light round: shadows, skin and a studio's light <span class="when">2026-12-01</span></h2>
-  <p class="why" id="light-why"><b>What this is:</b> the owner chose the drawn body over the photographed look and asked to improve it; the photographed frames are the reference. <b>What the photograph has that Now lacks:</b> the body shades itself (under the trunk, between the arm and the chest, behind the knee) and casts a soft shadow on the bench and the floor; its skin is lighter and less orange (measured at this size: 0.56 light and 0.25 saturated, Now's 0.44 and 0.34), with a little sheen on top. Now is evenly lit and one warm tan, so it reads as plastic. <b>Three options, every one at the landscape panel's 450×281:</b> <b>A · Shadows:</b> the key light's shadow on him deeper, the light from below darker, so his undersides go dark; his shadow falls on the bench and the dumbbell; a soft shadow on the floor from a large light overhead (his lowest point over each patch of floor and the bench's pad, softer the higher). <b>B · Shadows and skin:</b> A in MakeHuman's own skin map, which varies in colour over the body, tinted to a lighter, less orange tone nearer the photograph's. The variation on its own could not be told from A at this size, so B carries the tone with it. <b>C · Studio light:</b> B under a large soft white light high in front, a neutral room, more exposure and less of the warm scatter in the shade. <b>Kept:</b> the opening and the muscles drawn as they are (their colours are fixed; no shadow falls on them). <b>Standing and the squat</b> have no photographed frame; they show the undersides and the floor. Every figure here is a choice of look, not a measure; nothing was downloaded and nothing is drawn by hand. <b>Not in this round:</b> the bench's and dumbbell's shapes, how he moves, the squat's loop, the woman.</p>
-  <p class="measure" id="light-cost">Timing each option: after the stills below are drawn…</p>
-  <h3 id="light-rep">The row's rep, with the opening</h3>
-  <div id="light-rep-grid"></div>
-  <h3 id="light-stand">Standing, three-quarter</h3>
-  <div id="light-stand-grid"></div>
-  <h3 id="light-squat">The goblet squat's bottom</h3>
-  <div id="light-squat-grid"></div>
+<section class="whole" id="step3">
+  <div id="step3-grid" class="cu-grid fin-grid"></div>
+  <h2>Step 3: the shoes, the bench and dumbbell, and the ground <span class="when">2026-12-01</span></h2>
+  <p class="why" id="step3-why"><b>What this is:</b> step 3 of the order for improving Now, each item tried on Now as it stands (with the owner's light, B), one change at a time, beside the photographed frame, every still at the landscape panel's 450×281. <b>Playing above:</b> my picks together (the dark pair, the navy bench with the chrome dumbbell, the seamless pale ground) beside the photographed frames, with the page's own count of frames on time under it. <b>The shoes:</b> today's pale trainers on white socks read as white socks. Tried: the dark pair with the pale sole from the finish round; the pale pair on a charcoal sole, so the shoe has an edge; and that with mid-grey socks. <b>The bench and dumbbell</b>, remade in code (kit.mjs) at real dimensions, his pose untouched: his knee and hand rest where they did, his hand closes round the same handle, and the camera frames him as before. Where each dimension comes from: the bench's top 43 cm from the floor, 29 cm wide and 118 cm long, inside the International Powerlifting Federation's rule for a competition bench (42 to 45 cm high, 29 to 32 cm wide, at least 1.22 m long; recalled, not re-read: ours is 4 cm short of that length because his pose was solved on it); the pad 7 cm deep with its edges rounded to 2 cm, and the frame a 5×7.5 cm steel box tube with a rail, two posts and two feet: my choices, no published figure; the dumbbell 10 kg, as the exercise is written, with a 12.5 cm handle 3.2 cm thick and round heads 10.2 cm across (both as before, so the hands still meet them), each head as long as the metal's density needs for 10 kg in all (steel, 7.85 g/cm³: 7.2 cm; cast iron, 7.2 g/cm³: 7.9 cm). Two looks: a navy vinyl pad on a black frame with a chrome dumbbell, and a black pad on a grey-painted frame with a cast-iron dumbbell. Each is lit as its material (a vinyl's sheen, metal's reflection of the room). <b>The ground:</b> ours is cream wall over cream floor with a hard line between; the photograph's is one pale backdrop curving from floor to wall. Tried: a seamless pale backdrop (cool, as the photograph's), and a dark graphite one, both with no line, lightest where floor turns into wall. B's soft floor shadow stays on each. <b>Kept:</b> the opening and the muscles in their fixed colours; every still of the rep shows the opening (standing and the squat have none: nothing in them is working). Every colour and size here is a choice of look unless a source is named above; nothing was downloaded and nothing that teaches is drawn by hand. <b>Not in this round:</b> how he moves, the squat's loop, the woman.</p>
+  <p class="measure" id="step3-cost">Timing each change: after the stills below are drawn…</p>
+  <h3 id="step3-shoes">The shoes</h3>
+  <div id="step3-shoes-rep-grid"></div>
+  <div id="step3-shoes-threeq-grid"></div>
+  <div id="step3-shoes-squat-grid"></div>
+  <h3 id="step3-kit">The bench and dumbbell</h3>
+  <div id="step3-kit-rep-grid"></div>
+  <div id="step3-kit-squat-grid"></div>
+  <h3 id="step3-ground">The ground</h3>
+  <div id="step3-ground-rep-grid"></div>
 </section>
 <section class="whole" id="photo">
   <div id="photo-grid" class="cu-grid fin-grid"></div>
   <h2>Test: a photographed look <span class="when">2026-12-01</span></h2>
-  <p class="why" id="photo-why"><b>Decided (the owner, 2026-12-01):</b> the drawn body ("now, improve it"); these frames are now the reference for <a href="#light">the light round</a>. <b>What this was:</b> a test of a different way to make him look real. Our model poses him for the row's rep; an image model makes a photograph over that still, the parts that do not move kept from one base photograph, and our working muscles, from data, are pasted on top at our own position. Seven photographs, played through the rep on Now's timing (up, a short hold, down, a short hold), beside our drawn body at the same moment. <b>Known and accepted for this test:</b> seven frames, so it steps rather than glides; the dumbbell's look varies a little; the image model's mark sits bottom right. The photographs were made on the build before d53f516, so they do not sit pixel-exact on today's Now. Pause in the bar stops both. The line under the two panels is the page's own count of the frames it drew on time.</p>
+  <p class="why" id="photo-why"><b>Decided (the owner, 2026-12-01):</b> the drawn body ("now, improve it"); these frames are now the reference for <a href="#light">the light round</a> and <a href="#step3">step 3</a>. <b>What this was:</b> a test of a different way to make him look real. Our model poses him for the row's rep; an image model makes a photograph over that still, the parts that do not move kept from one base photograph, and our working muscles, from data, are pasted on top at our own position. Seven photographs, played through the rep on Now's timing (up, a short hold, down, a short hold), beside our drawn body at the same moment. <b>Known and accepted for this test:</b> seven frames, so it steps rather than glides; the dumbbell's look varies a little; the image model's mark sits bottom right. The photographs were made on the build before d53f516, so they do not sit pixel-exact on today's Now. Pause in the bar stops both. The line under the two panels is the page's own count of the frames it drew on time.</p>
 </section>
 <section class="whole" id="now">
   <h2>Now: the model's body <span class="when">2026-12-01</span></h2>
@@ -205,6 +208,18 @@
   <p id="evolution-why"></p>
   <div class="strip" id="evolution-strip"></div>
 
+  <details class="stage" id="light" data-build="light">
+    <summary><b>The light round: shadows, skin and a studio's light</b> <span class="when">2026-12-01</span><span class="line">Tried, on Now beside the photographed frame: A, the body shading itself and casting a soft shadow; B, A with MakeHuman's varying skin in a lighter, less orange tone; C, B under a studio's soft white light. I offered C first. The owner picked B ("B, shadows and skin"), now in Now; C plays here as it did.</span></summary>
+    <div id="light-grid" class="cu-grid fin-grid"></div>
+    <p class="why" id="light-why"><b>Before</b> in the stills is Now as it was then. <b>What this was:</b> the owner chose the drawn body over the photographed look and asked to improve it; the photographed frames are the reference. <b>What the photograph has that Now lacks:</b> the body shades itself (under the trunk, between the arm and the chest, behind the knee) and casts a soft shadow on the bench and the floor; its skin is lighter and less orange (measured at this size: 0.56 light and 0.25 saturated, Now's 0.44 and 0.34), with a little sheen on top. Now is evenly lit and one warm tan, so it reads as plastic. <b>Three options, every one at the landscape panel's 450×281:</b> <b>A · Shadows:</b> the key light's shadow on him deeper, the light from below darker, so his undersides go dark; his shadow falls on the bench and the dumbbell; a soft shadow on the floor from a large light overhead (his lowest point over each patch of floor and the bench's pad, softer the higher). <b>B · Shadows and skin:</b> A in MakeHuman's own skin map, which varies in colour over the body, tinted to a lighter, less orange tone nearer the photograph's. The variation on its own could not be told from A at this size, so B carries the tone with it. <b>C · Studio light:</b> B under a large soft white light high in front, a neutral room, more exposure and less of the warm scatter in the shade. <b>Kept:</b> the opening and the muscles drawn as they are (their colours are fixed; no shadow falls on them). <b>Standing and the squat</b> have no photographed frame; they show the undersides and the floor. Every figure here is a choice of look, not a measure; nothing was downloaded and nothing is drawn by hand. <b>Not in this round:</b> the bench's and dumbbell's shapes, how he moves, the squat's loop, the woman.</p>
+    <p class="measure" id="light-cost">Timing each option: after the stills below are drawn…</p>
+    <h3 id="light-rep">The row's rep, with the opening</h3>
+    <div id="light-rep-grid"></div>
+    <h3 id="light-stand">Standing, three-quarter</h3>
+    <div id="light-stand-grid"></div>
+    <h3 id="light-squat">The goblet squat's bottom</h3>
+    <div id="light-squat-grid"></div>
+  </details>
   <details class="stage" id="finish" data-build="finish">
     <summary><b>Step 5: the finish</b> <span class="when">2026-12-01</span><span class="line">Tried training shoes (pale, dark), shorts as cloth (close, loose), MakeHuman's other short hair and brows, and the raised hand's curl, each on Now at the panel's size. Learned: the shoes change him plainly, loose shorts show in the squat, hair and face barely. The owner took the pale trainers with white socks and the loose shorts, hair and face as they were; he did not pick a shoe colour himself, so the dark pair stays here to see.</span></summary>
     <p class="why" id="finish-why"></p>
@@ -1055,7 +1070,7 @@ function paintLoop(loop) {
 // ---------------------------------------------------------------- the light round (2026-12-01): shadows, skin, a studio's light
 // sheet.mjs LIGHT_OPTIONS beside Now and the photographed frame, all at the landscape panel's 450×281: C plays as the
 // loop (first on the page, built alone); the stills and the cost are built when the reader comes near them
-const LIGHT = ["now", "lightA", "lightB", "lightC"], LIGHT_NAME = (o) => (o === "now" ? "Now" : PERSON_OPTIONS[o].label);
+const LIGHT = ["before12", "lightA", "lightB", "lightC"], LIGHT_NAME = (o) => PERSON_OPTIONS[o].label;
 const buildLight = () => buildRepLoop("light", "light-grid", "lightC", { photo: "<b>The photographed frames</b>the reference: seven for the whole rep, so it steps", drawn: "<b>C · Studio light</b>playing: B under a large soft white light high in front" });
 let lightDone = false, lightStats = null;
 async function buildLightStills() {
@@ -1071,7 +1086,7 @@ async function buildLightStills() {
   for (const o of LIGHT) {
     const sc = prepareTeachPerson(Ls[o], o, row, { W, H, k, option: "raised", names: MAP_NAMES }), { lift, top: tp, lower, bottom } = row.tempo, s2 = SHOT.setup + SHOT.turn;
     let at = s2, best = Infinity; for (let y = 0; y < lift + tp + lower + bottom; y += 0.01) { const d = Math.abs(teachAt(sc, s2 + y).u - PHOTO_FRAMES[top] / 1000); if (d < best) { best = d; at = s2 + y; } }
-    drawTeach(GL, fig(rep, `<b>${LIGHT_NAME(o)}</b>${o === "now" ? "today" : PERSON_OPTIONS[o].note.replace(/^: /, "")}`), sc, at, { body: "cut", bare: true });
+    drawTeach(GL, fig(rep, `<b>${LIGHT_NAME(o)}</b>${PERSON_OPTIONS[o].note.replace(/^: /, "")}`), sc, at, { body: "cut", bare: true });
     await yieldFrame();
   }
   for (const [id, pose] of [["light-stand-grid", "threeq"], ["light-squat-grid", "squat"]]) {
@@ -1085,9 +1100,57 @@ async function buildLightStills() {
   const med = (a) => { const b = a.slice(4).sort((x, y) => x - y); return b[b.length >> 1]; };
   lightStats = Object.fromEntries(LIGHT.map((o) => [o, med(ms[o])]));
   document.getElementById("light-cost").innerHTML = "<b>Drawing one moment of the row's loop at this size</b> (20 moments through the loop, each posed and drawn for the first time, the median, on this device): "
-    + LIGHT.map((o) => `${LIGHT_NAME(o)} ${lightStats[o].toFixed(1)} ms` + (o === "now" ? "" : ` (${lightStats[o] >= lightStats.now ? "+" : "−"}${Math.abs(lightStats[o] - lightStats.now).toFixed(1)})`)).join(", ")
-    + ". These are the most a frame costs: on the loop a moment is posed once and kept. What an option adds to Now is the figure in brackets; a frame has 16.7 ms at 60 a second. The line under the loop above is the page's own count on this device.";
+    + LIGHT.map((o, i) => `${LIGHT_NAME(o)} ${lightStats[o].toFixed(1)} ms` + (i === 0 ? "" : ` (${lightStats[o] >= lightStats[LIGHT[0]] ? "+" : "−"}${Math.abs(lightStats[o] - lightStats[LIGHT[0]]).toFixed(1)})`)).join(", ")
+    + ". These are the most a frame costs: on the loop a moment is posed once and kept. What an option adds to Before is the figure in brackets; a frame has 16.7 ms at 60 a second. The line under the loop above is the page's own count on this device.";
   lightDone = true;
+}
+
+// ---------------------------------------------------------------- step 3 (2026-12-01): the shoes, the bench and dumbbell, the ground
+// sheet.mjs STEP3_OPTIONS, one change at a time on Now (with B), beside the photographed frame, all at the landscape
+// panel's 450×281: my picks together play as the loop (first on the page, built alone); the stills and the cost are built
+// when the reader comes near them. Each item's first row is the rep with the opening, where the photograph is to compare
+const STEP3 = [
+  { id: "step3-shoes", opts: ["now", "shoeDark", "shoeSole", "shoeSock"], poses: ["rep", "threeq", "squat"] },
+  { id: "step3-kit", opts: ["now", "kitStudio", "kitIron"], poses: ["rep", "squat"] },
+  { id: "step3-ground", opts: ["now", "groundSeamless", "groundDark"], poses: ["rep"] },
+];
+const STEP3_POSE = { rep: "The row's rep, with the opening, at the photographed frame", threeq: "Standing, three-quarter", squat: "The goblet squat's bottom" };
+const STEP3_COST = ["now", "shoeDark", "shoeSole", "shoeSock", "kitStudio", "kitIron", "groundSeamless", "groundDark", "pick3"];
+const buildStep3 = () => buildRepLoop("step3", "step3-grid", "pick3", { photo: "<b>The photographed frames</b>the reference: seven for the whole rep, so it steps", drawn: "<b>My picks together</b>playing: the dark pair, the navy bench with the chrome dumbbell, the seamless pale ground" });
+let step3Done = false, step3Stats = null;
+async function buildStep3Stills() {
+  const ids = STEP3.flatMap((it) => it.poses.map((p) => `${it.id}-${p}-grid`));
+  if (!GL) { for (const id of ids) document.getElementById(id).innerHTML = NOGL; return; }
+  const [W, H] = PHOTO, k = kOf(), bg = GROUNDS.paper.bg, row = EXERCISES.find((e) => e.id === "sarow"), Ls = {}, ms = {};
+  const person = async (o) => (Ls[o] ||= await loadPerson(personOf(o)));
+  const fig = (grid, label, w = W * k, h = H * k) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+    f.innerHTML = `<figcaption>${label}</figcaption><div class="pane" style="background:${bg}"><canvas width="${w}" height="${h}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f.querySelector("canvas"); };
+  const name = (o) => (o === "now" ? "Now" : PERSON_OPTIONS[o].label), note = (o) => (o === "now" ? "today, with the owner's light (B)" : PERSON_OPTIONS[o].note.replace(/^: /, ""));
+  const imgs = await loadFrames(), top = PHOTO_FRAMES.length - 1;
+  for (const it of STEP3) for (const pose of it.poses) {
+    const g = document.getElementById(`${it.id}-${pose}-grid`); g.innerHTML = ""; g.className = "cu-grid fin-grid"; g.style.setProperty("--pw", W + "px");
+    const head = document.createElement("h4"); head.textContent = STEP3_POSE[pose]; head.style.margin = "12px 0 2px"; head.style.gridColumn = "1 / -1"; g.append(head);
+    if (pose === "rep") fig(g, "<b>The photographed frame</b>the reference", 900, 562).getContext("2d").drawImage(imgs[top], 0, 0, 900, 562);
+    for (const o of it.opts) {
+      const L = await person(o), cv = fig(g, `<b>${name(o)}</b>${note(o)}`);
+      if (pose === "rep") {
+        const sc = prepareTeachPerson(L, o, row, { W, H, k, option: "raised", names: MAP_NAMES }), { lift, top: tp, lower, bottom } = row.tempo, s2 = SHOT.setup + SHOT.turn;
+        let at = s2, best = Infinity; for (let y = 0; y < lift + tp + lower + bottom; y += 0.01) { const d = Math.abs(teachAt(sc, s2 + y).u - PHOTO_FRAMES[top] / 1000); if (d < best) { best = d; at = s2 + y; } }
+        drawTeach(GL, cv, sc, at, { body: "cut", bare: true });
+      } else drawSheet(GL, cv, prepareSheet(L, o, pose, { W, H, k }));
+      await yieldFrame();
+    }
+  }
+  // the cost: one moment of the row's loop drawn again and again in each look, at this panel's size (as the light round's)
+  const cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k;
+  for (const o of STEP3_COST) { const sc = prepareTeachPerson(await person(o), o, row, { W, H, k, option: "raised", names: MAP_NAMES });
+    for (let n = 0; n < 24; n++) { const t0 = performance.now(); drawTeach(GL, cv, sc, 0.3 + n * 0.371); (ms[o] ||= []).push(performance.now() - t0); if (n % 6 === 5) await yieldFrame(); } }
+  const med = (a) => { const b = a.slice(4).sort((x, y) => x - y); return b[b.length >> 1]; };
+  step3Stats = Object.fromEntries(STEP3_COST.map((o) => [o, med(ms[o])]));
+  document.getElementById("step3-cost").innerHTML = "<b>Drawing one moment of the row's loop at this size</b> (20 moments through the loop, each posed and drawn for the first time, the median, on this device): "
+    + STEP3_COST.map((o) => `${name(o)} ${step3Stats[o].toFixed(1)} ms` + (o === "now" ? "" : ` (${step3Stats[o] >= step3Stats.now ? "+" : "−"}${Math.abs(step3Stats[o] - step3Stats.now).toFixed(1)})`)).join(", ")
+    + ". These are the most a frame costs: on the loop a moment is posed once and kept. What a change adds to Now is the figure in brackets; a frame has 16.7 ms at 60 a second. The line under the loop above is the page's own count on this device.";
+  step3Done = true;
 }
 
 // ---------------------------------------------------------------- step 5: the finish (finish.mjs, MakeHuman's own pieces)
@@ -1156,7 +1219,7 @@ async function buildFinish() {
 }
 
 // ---------------------------------------------------------------- Now: the model's body as it stands
-const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> stage 9's B (the owner: \"Go with B\"), MakeHuman's young man brought to ANSUR II's men of his height with MakeHuman's own shapes: every soft measure in its band or within half a deviation of it but the hand's round, the chest 26.1 cm deep, one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. The row's rep is seen turned 6° toward the supporting arm, so the opening shows its working muscles past his fuller arm. The row's supporting hand lies flat on the bench, and lying on his back he rests on the floor. <b>Its look, the owner's pick from stage 8:</b> lit as skin in a room's light, the skin shaped at half by the muscles under it (BodyParts3D), no outline round the skin; the opening, the muscles and the bones keep their drawing. <b>As he moves, stage 10 at half strength</b> (the owner, 2026-12-01: \"after moves as smoothly as before. and yes go ahead\"): the skin over 58 muscles follows them at half, so the chest thins as the arm rises; the knee and elbow keep more of their volume bent far; hands that hold nothing take a measured relaxed hand. <b>Dressed (step 5, the owner's pick, 2026-12-01):</b> pale trainers with white socks and loose gym shorts, both made from his own mesh and moving with his skin (<a href='#finish'>the finish</a>); hair and face as they were. <b>Being tried:</b> <a href='#light'>the light round</a>, above. <b>Still to come:</b> his height and where the shoulders sit (the skeleton's); known and left: the shoulders bunching with both arms forward, the belly's fold over the shorts, the elbow's point at full bend.";
+const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> stage 9's B (the owner: \"Go with B\"), MakeHuman's young man brought to ANSUR II's men of his height with MakeHuman's own shapes: every soft measure in its band or within half a deviation of it but the hand's round, the chest 26.1 cm deep, one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. The row's rep is seen turned 6° toward the supporting arm, so the opening shows its working muscles past his fuller arm. The row's supporting hand lies flat on the bench, and lying on his back he rests on the floor. <b>Its look, the owner's pick from stage 8:</b> lit as skin in a room's light, the skin shaped at half by the muscles under it (BodyParts3D), no outline round the skin; the opening, the muscles and the bones keep their drawing. <b>As he moves, stage 10 at half strength</b> (the owner, 2026-12-01: \"after moves as smoothly as before. and yes go ahead\"): the skin over 58 muscles follows them at half, so the chest thins as the arm rises; the knee and elbow keep more of their volume bent far; hands that hold nothing take a measured relaxed hand. <b>Dressed (step 5, the owner's pick, 2026-12-01):</b> pale trainers with white socks and loose gym shorts, both made from his own mesh and moving with his skin (<a href='#finish'>the finish</a>); hair and face as they were. <b>Lit (the owner's pick from the light round, 2026-12-01: \"B, shadows and skin\"):</b> the body shades itself (its undersides darker, the key light's shadow deeper) and casts a soft shadow on the bench, the dumbbell and the floor, in MakeHuman's varying skin map tinted lighter and less orange (<a href='#light'>the light round</a>). <b>Being tried:</b> <a href='#step3'>step 3</a>, above: the shoes, the bench and dumbbell, the ground. <b>Still to come:</b> his height and where the shoulders sit (the skeleton's); known and left: the shoulders bunching with both arms forward, the belly's fold over the shorts, the elbow's point at full bend.";
 const NOW_SHEET_WHY = "Ten still poses at 420×420: standing from the front and from behind, the right arm overhead and out to the side, both arms pressed overhead and forward, the bottom of the goblet squat, a hip hinge, lying on the back, and the top of the row.";
 const nowBody = () => loadPerson(personOf("now"));
 let nowBuilt = null, nowSheetDone = false;
@@ -1313,12 +1376,12 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set(), pending = new Set();
 // a closed stage's own loop is built with it
-const WITH = { moves: ["moves-row"], whole: ["whole-row"] };
+const WITH = { light: ["light-stills"], moves: ["moves-row"], whole: ["whole-row"] };
 function track(p) { const q = Promise.resolve(p).catch((e) => console.error(e)); pending.add(q); q.finally(() => { pending.delete(q); landing?.settle(); }); }
 function ensure(sec) { if (built.has(sec)) return; built.add(sec); track(BUILD[sec]()); for (const w of WITH[sec] || []) ensure(w); }
 function rebuild() { for (const sec of built) if (!FIXED.has(sec)) track(BUILD[sec]()); }
@@ -1375,7 +1438,7 @@ buildEvolution();
 // The open sections are built when the reader comes within a screen's reach of them (a link that lands on one scrolls it
 // near), never all at load: a phone opened on #photo builds the photographed loop and nothing else until it is scrolled
 // (2026-12-01: building the rest at load took the loop's frames for 15 s). A closed stage is built when it is opened.
-const NEAR = [["light", "light-grid"], ["light-stills", "light-rep"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
+const NEAR = [["step3", "step3-grid"], ["step3-stills", "step3-shoes"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
 const near = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { ensure(e.target.dataset.near); near.unobserve(e.target); } }, { rootMargin: "150px 0px" });
 for (const [sec, id] of NEAR) { const el = document.getElementById(id); el.dataset.near = sec; near.observe(el); }
 // A section above the screen that grows as it is built would push what is being read down: browsers that keep the reader's
@@ -1384,7 +1447,7 @@ if (!CSS.supports("overflow-anchor", "auto")) {
   const tall = new Map(), grow = new ResizeObserver((es) => { for (const e of es) {
     const h = e.target.offsetHeight, was = tall.get(e.target) ?? h; tall.set(e.target, h);
     if (h !== was && !landing && e.target.getBoundingClientRect().bottom - (h - was) <= 0) scrollBy(0, h - was); } });
-  for (const id of ["light", "photo", "now"]) grow.observe(document.getElementById(id));
+  for (const id of ["step3", "photo", "now"]) grow.observe(document.getElementById(id));
 }
 syncLinks();
 land(location.hash.slice(1));
@@ -1399,7 +1462,7 @@ async function repStill({ body = "solid", bare = true, t = null, option = "now",
   cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc);
   drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k };
 }
-window.PROTOTYPE = { repStill, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { repStill, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, step3: () => loops.find((l) => l.sec === "step3") || null, step3Ready: () => step3Done, step3Stats: () => step3Stats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>

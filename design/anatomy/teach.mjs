@@ -79,10 +79,10 @@ export function contactsOf(ex, F) {
 // (`rep` swaps the rep's camera, for measuring the loop against another view; `setup` the set-up's)
 // (stage 6: `shape` picks the body's shape, skin.mjs; `look` its drawing, { skin: colour, shorts: colour or null }; both
 // default to the option's body, MODEL_BODY for "model")
-export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam, setup: setupCam, shape, look }) {
+export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam, setup: setupCam, shape, look, props = null }) {
   const M = TEACH[option].body === "model" ? MODEL_BODY : { shape: "today", look: null, rep: null, setup: null };
   if (shape === undefined) shape = M.shape; if (look === undefined) look = M.look; if (repCam === undefined) repCam = SHAPE_REP[shape] || M.rep; if (setupCam === undefined) setupCam = M.setup;
-  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape });
+  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape, props });
   const O = { ...TEACH[option], ...(repCam ? { rep: repCam } : {}), ...(setupCam ? { setup: setupCam } : {}) };
   const framing = (spec) => {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
@@ -462,14 +462,14 @@ export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
 // each part as it comes
 function drawRepChip(ctx, sc, m, box) {
   const [x0, y0, , y1] = box, { lift, top, lower, bottom } = sc.ex.tempo, T = lift + top + lower + bottom;
-  ctx.globalAlpha = 1; ctx.font = `700 12px ${FONT}`; ctx.fillStyle = INK; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  const ink = sc.ink || INK; ctx.globalAlpha = 1; ctx.font = `700 12px ${FONT}`; ctx.fillStyle = ink; ctx.textAlign = "left"; ctx.textBaseline = "middle";
   ctx.fillText(`Rep ${m.rep}`, x0 + 1, (y0 + y1) / 2 + 0.5);
   const sx = x0 + 44, wAll = REP_W - 46, hb = 7, yb = (y0 + y1) / 2 - hb / 2;
   let x = sx;
   for (const d of [lift + top, lower + bottom]) {
     const w = (d / T) * wAll, from = (x - sx) / wAll * T, fill = Math.max(0, Math.min(1, (m.into * T - from) / d));
-    ctx.globalAlpha = 0.9; ctx.strokeStyle = INK; ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, yb, w - 1, hb);
-    ctx.fillStyle = INK; ctx.globalAlpha = 0.85; ctx.fillRect(x + 0.5, yb, (w - 1) * fill, hb);
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = ink; ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, yb, w - 1, hb);
+    ctx.fillStyle = ink; ctx.globalAlpha = 0.85; ctx.fillRect(x + 0.5, yb, (w - 1) * fill, hb);
     x += w;
   }
 }
