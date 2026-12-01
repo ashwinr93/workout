@@ -123,9 +123,15 @@
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
 <section class="whole" id="person">
-  <h2>Stage 7: the body as a person</h2>
+  <h2>Stage 7, second round: the shoulder, the frame and one-tone skin</h2>
   <p id="person-why"></p>
-  <h3>The row's loop: today's model body and the two options</h3>
+  <h3>The raised shoulder, close up: before, and round two in each blending</h3>
+  <p id="person-blend-why"></p>
+  <div id="person-blend" class="cu-grid"></div>
+  <h3>The frame: ANSUR's average shoulders and one level broader</h3>
+  <p id="person-width-why"></p>
+  <div id="person-width" class="cu-grid"></div>
+  <h3>The row's loop: before and round two</h3>
   <div id="person-loop" class="cu-grid"></div>
   <p class="measure" id="person-cost"></p>
   <h3>The pose sheet, large</h3>
@@ -133,9 +139,6 @@
   <div id="person-sheet"></div>
   <h3>The pose sheet at the phone's panel size (402×226)</h3>
   <div id="person-phone"></div>
-  <h3>Blending: linear (today) against dual quaternions</h3>
-  <p id="person-blend-why"></p>
-  <div id="person-blend" class="cu-grid"></div>
 </section>
 <section class="whole" id="body6">
   <h2>Stage 6: the body</h2>
@@ -236,7 +239,7 @@ import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareC
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
 import { TEACH, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
-import { OPTIONS as PERSON_OPTIONS, POSES as PERSON_POSES, PERSON_BLEND, prepareSheet, drawSheet, prepareTeachPerson, loadPerson } from "./sheet.mjs";
+import { OPTIONS as PERSON_OPTIONS, POSES as PERSON_POSES, PERSON_BLEND, prepareSheet, drawSheet, prepareTeachPerson, loadPerson, measuresOf } from "./sheet.mjs";
 
 // The app's names for the groups (library.js MUSCLES)
 const NAMES = { quads: "Quads", glutes: "Glutes", adductors: "Adductors", hams: "Hamstrings", upperback: "Upper back", lats: "Lats", biceps: "Biceps", reardelts: "Rear delts", forearms: "Forearms" };
@@ -458,57 +461,74 @@ function buildReal() {
 }
 function prepBg(cv) { const c = cv.getContext("2d"); c.fillStyle = LOOKS.figure.bg; c.fillRect(0, 0, cv.width, cv.height); return cv; }
 // ---------------------------------------------------------------- stage 7: the body as a person (sheet.mjs)
-const PERSON_WHY = "The body that becomes every exercise's model, judged beyond the row. Today's model body (B, the chest at half: the level stage 6's third round put in the loop; the owner has not picked one yet) stands beside two options. <b>Option 1, head and ground</b>: MakeHuman's own short hair, eyebrows, eyes with a brown iris and eyelashes, fitted to this body's shape by MakeHuman's own reference points (nothing drawn), a soft contact shadow where he is on the floor or the bench, and hands that hold nothing relaxed instead of splayed; today's mesh and flat skin otherwise. <b>Option 2</b>: the same on MakeHuman's whole mesh, 13,380 vertices instead of 3,500, with MakeHuman's young light-skinned man's skin texture on the mesh's own texture coordinates, tinted to today's skin tone. Everything is MakeHuman's system assets (CC0). All three are posed with today's linear blending (the close-ups at the end say why).";
-const SHEET_WHY = "Seven still poses, each in today's look and the two options, so the body is judged in more than the row: standing from the front and from behind, the right arm straight overhead, the bottom of the goblet squat, a hip hinge, lying on the back with the arms pressed up, and the top of the row.";
-const BLEND_WHY = "The same body (today's look and option 2) with its skin moved by linear blending, as today, and by dual quaternions, close up at the raised shoulder and at the hip at the bottom of the squat. Linear blending averages the segments' movements, so where a joint turns far the skin between them is pulled in toward the bone; dual quaternions average the turns themselves, so the skin keeps its thickness. At the raised shoulder neither is good enough: linear pinches the armpit into a sharp crease, and dual quaternions keep the arm full but fold the skin below the armpit into a flap down the side of the chest, which reads worse. At the hip the two barely differ (dual quaternions round the buttock slightly). So the options keep linear blending; mending the shoulder needs corrective shapes for the raised arm, which MakeHuman's system assets do not include.";
+// Round one (commit 11d1698: today's model body and two options) is in the write-up; its option 2 is the before here
+const PERSON_WHY = "Round one's option 2 (the owner's pick: \"Option 2, evened\") is the before; round two carries it forward. <b>The shoulder</b>: until now a raised arm turned at the shoulder joint alone, the shoulder blade still, which a real shoulder never does. Now the shoulder blade turns up and tips back and the collarbone rises and draws back with the arm, at the rates Ludewig and colleagues (2009) measured in healthy shoulders, so the arm on the blade goes about two-thirds of the way. <b>The frame</b>: MakeHuman's own shoulder-width target, at the level that gives ANSUR's average shoulders (50.9 cm across the deltoids); the collarbones lengthen with it, so the arms hang from the wider shoulders. <b>One skin tone</b>: the skin texture with its broad colour (the pale trunk, the darker arms, the red knees and shins) divided out from its own data and its fine detail kept. <b>At rest</b>: the arms hang with the palms to the thighs, the fingers drawn together and softly curled; the goblet's hands close round the weight. The hair's edge is soft.";
+const BLEND_WHY = "The right shoulder in three raises: the arm straight overhead, out to the side at shoulder height, and both arms pressed overhead. Before (the arm turned at the joint alone, the collarbone lifted 20 degrees by hand), then round two (the shoulder blade and collarbone sharing the raise) in linear blending and in dual quaternions. With the shoulder blade turning, the arm on the blade goes 117 degrees instead of 170 for the arm straight overhead, and linear blending's wedge down the side of the chest shrinks to a short crease at the armpit; out to the side and pressed overhead read cleanly. Dual quaternions still fold the skin below the armpit into a flap for the arm straight overhead, so round two keeps linear blending. The short crease that is left needs corrective shapes or reweighting at the armpit, which MakeHuman's system assets do not include.";
+const WIDTH_WHY = "Standing, from the front: before (MakeHuman's young man built up, the chest at half), round two at ANSUR's average shoulders, and one level broader, since a man who works out in the gym may sit a little over the average. The measures are the body's own, taken standing in the anatomical position (bodies.mjs).";
+const SHEET_WHY = "Ten still poses, before and round two: standing from the front and from behind, the right arm straight overhead, the right arm out to the side, both arms pressed overhead, both arms forward, the bottom of the goblet squat, a hip hinge, lying on the back with the arms pressed up, and the top of the row. The broader frame is shown standing.";
 let personBuilt = null;
 const kb = (n) => (n / 1024).toFixed(0) + " KB";
 async function buildPerson() {
-  const gridL = document.getElementById("person-loop"), sheet = document.getElementById("person-sheet"), phone = document.getElementById("person-phone"), blendG = document.getElementById("person-blend");
+  const gridL = document.getElementById("person-loop"), sheet = document.getElementById("person-sheet"), phone = document.getElementById("person-phone"), blendG = document.getElementById("person-blend"), widthG = document.getElementById("person-width");
   document.getElementById("person-why").innerHTML = PERSON_WHY; document.getElementById("person-sheet-why").textContent = SHEET_WHY; document.getElementById("person-blend-why").textContent = BLEND_WHY;
+  document.getElementById("person-width-why").textContent = WIDTH_WHY;
   if (!GL) { gridL.innerHTML = `<p class="nogl">This browser has no WebGL 2.</p>`; return; }
   const token = personBuilt = {}, ex = state.ex, [W, H] = SIZES[state.size].panel, k = Math.max(2, Math.min(3, devicePixelRatio || 1));
-  gridL.innerHTML = sheet.innerHTML = phone.innerHTML = blendG.innerHTML = ""; gridL.style.setProperty("--pw", W + "px"); blendG.style.setProperty("--pw", "300px");
-  const L = await loadPerson({ body: true }); if (token !== personBuilt) return;
-  const loadMs = L.ms, bg = GROUNDS.paper.bg;
-  // the row's loop, three ways
-  if (ex.id !== "sarow") gridL.innerHTML = `<p class="nogl">The loop is the single-arm row only: choose it above.</p>`;
-  else for (const [option, { label, note }] of Object.entries(PERSON_OPTIONS)) {
+  gridL.innerHTML = sheet.innerHTML = phone.innerHTML = blendG.innerHTML = widthG.innerHTML = ""; gridL.style.setProperty("--pw", W + "px"); blendG.style.setProperty("--pw", "300px"); widthG.style.setProperty("--pw", "360px");
+  const Ls = {}, t0 = performance.now();
+  for (const [o, O] of Object.entries(PERSON_OPTIONS)) { Ls[o] = await loadPerson({ body: true, shape: O.shape, skin: O.skin }); if (token !== personBuilt) return; }
+  const loadMs = Object.values(Ls).reduce((a, L) => a + L.ms, 0), bg = GROUNDS.paper.bg;      // each the first time it was asked for
+  // the shoulder close-ups first: they are the point of this round
+  const cell = (grid, id, option, w, h, { close = false, blend, title, note = "" } = {}) => {
     const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-    fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p><p class="measure" data-cost></p>`;
-    gridL.append(fig);
-    const p = { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, option, ms: [], cost: fig.querySelector("[data-cost]"),
-      scene: prepareTeachPerson(L, option, ex, { W, H, k, option: "raised", names: MAP_NAMES }) };
-    teaches.push(p); seen?.observe(fig);
-  }
-  // the sheet: a row per pose, a column per option; then the same at the phone's panel size
-  const cell = (grid, id, option, w, h, close = false, blend) => {
-    const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-    const P = PERSON_POSES[id], O = PERSON_OPTIONS[option];
-    fig.innerHTML = `<figcaption><b>${close ? (blend === "dq" ? "Dual quaternions" : "Linear (today)") : O.label}</b>${close ? ": " + O.label.replace(/^Option \d: /, "").replace("B as it is", "today's look") + ", " + P.label.toLowerCase() : ""}</figcaption><div class="pane" style="background:${bg}"><canvas width="${w * k}" height="${h * k}"></canvas></div>`;
+    fig.innerHTML = `<figcaption><b>${title}</b>${note}</figcaption><div class="pane" style="background:${bg}"><canvas width="${w * k}" height="${h * k}"></canvas></div>`;
     grid.append(fig);
-    const sc = prepareSheet(L, option, id, { W: w, H: h, k, close, blend }), c0 = performance.now();
+    const sc = prepareSheet(Ls[option], option, id, { W: w, H: h, k, close, blend }), c0 = performance.now();
     const cv = fig.querySelector("canvas"); drawSheet(GL, cv, sc);
     cv.getContext("2d").getImageData(0, 0, 1, 1);         // wait for the GPU, so its time is counted
     return performance.now() - c0;
   };
-  const sheetMs = {}; for (const o in PERSON_OPTIONS) sheetMs[o] = [];
+  for (const id of ["overhead", "side", "press"]) {
+    for (const [option, blend, title] of [["before", "linear", "Before"], ["after", "linear", "Round two, linear"], ["after", "dq", "Round two, dual quaternions"]])
+      cell(blendG, id, option, 300, 300, { close: true, blend, title, note: ": " + PERSON_POSES[id].label.toLowerCase() });
+    await new Promise((r) => setTimeout(r, 0)); if (token !== personBuilt) return;
+  }
+  // the frame, with the measures printed
+  const cm = (x) => x.toFixed(1) + " cm";
+  for (const option of ["before", "after", "wider"]) {
+    const m = measuresOf(option), O = PERSON_OPTIONS[option];
+    cell(widthG, "front", option, 360, 420, { title: O.label, note: `<br>shoulders ${cm(m.shoulder)}, chest ${cm(m.chest)}, waist ${cm(m.waist)}, hips ${cm(m.hip)}; shoulders to waist ${m.shoulderToWaist}` });
+  }
+  // the row's loop, before and after
+  if (ex.id !== "sarow") gridL.innerHTML = `<p class="nogl">The loop is the single-arm row only: choose it above.</p>`;
+  else for (const option of ["before", "after"]) {
+    const { label, note } = PERSON_OPTIONS[option], fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
+    fig.innerHTML = `<figcaption><b>${label}</b>${note}</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p><p class="measure" data-cost></p>`;
+    gridL.append(fig);
+    const p = { fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, option, ms: [], cost: fig.querySelector("[data-cost]"),
+      scene: prepareTeachPerson(Ls[option], option, ex, { W, H, k, option: "raised", names: MAP_NAMES }) };
+    teaches.push(p); seen?.observe(fig);
+  }
+  // the sheet: a row per pose, a column per option (the broader frame only where it says so); then the phone's size
+  const sheetMs = { before: [], after: [], wider: [] };
   for (const [grid, w, h] of [[sheet, 420, 420], [phone, 402, 226]]) for (const id of Object.keys(PERSON_POSES)) {
     const row = document.createElement("div"); row.className = "cu-grid"; row.style.setProperty("--pw", w + "px");
     const head = document.createElement("h4"); head.textContent = PERSON_POSES[id].label; head.style.margin = "14px 0 0";
     grid.append(head, row);
-    for (const option of Object.keys(PERSON_OPTIONS)) { const ms = cell(row, id, option, w, h); if (grid === sheet) sheetMs[option].push(ms); }
+    for (const [option, O] of Object.entries(PERSON_OPTIONS)) {
+      if (O.only && !O.only.includes(id)) continue;
+      const ms = cell(row, id, option, w, h, { title: O.label }); if (grid === sheet) sheetMs[option].push(ms);
+    }
     await new Promise((r) => setTimeout(r, 0)); if (token !== personBuilt) return;
   }
-  // blending close-ups
-  for (const id of ["overhead", "squat"]) for (const option of ["today", "skin"]) for (const blend of ["linear", "dq"]) cell(blendG, id, option, 300, 300, true, blend);
-  // what each option adds to the page: its files, as the browser fetched them
+  // what round two adds to the page: its files, as the browser fetched them
   const files = performance.getEntriesByType("resource"), size = (re) => files.filter((f) => re.test(f.name)).reduce((a, f) => a + (f.decodedBodySize || 0), 0), wire = (re) => files.filter((f) => re.test(f.name)).reduce((a, f) => a + (f.encodedBodySize || f.decodedBodySize || 0), 0);
-  const head = /person-head\.mjs|person\/(hair|brows|lashes|eyes)\./, whole = /person-body\.mjs|person\/skin\.jpg/, code = /\/(person|sheet)\.mjs/;
+  const before = /person-head\.mjs|person\/(hair|brows|lashes|eyes)\.|person-body\.mjs|person\/skin\.jpg/, after = /person-head\.mjs|person\/(hair|brows|lashes|eyes)\.|person-body-builtWide\.mjs|person\/skin-even\.jpg/;
+  const wider = /person-body-builtWider\.mjs/, code = /\/(person|sheet)\.mjs/;
   const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; };
   personCost = () => {
-    const c = Object.fromEntries(Object.keys(PERSON_OPTIONS).map((o) => [o, med(sheetMs[o])]));
-    document.getElementById("person-cost").innerHTML = `<b>Bytes added to the page</b> (as fetched; over the wire if compressed): option 1 ${kb(size(head))} (${kb(wire(head))}), option 2 ${kb(size(head) + size(whole))} (${kb(wire(head) + wire(whole))}), plus ${kb(size(code))} of code both share. Fetching and unpacking them took ${loadMs.toFixed(0)} ms here (the first time the page asked for them). <b>One still of the sheet</b> (posing, drawing and waiting for the GPU to finish), median: today ${c.today.toFixed(0)} ms, option 1 ${c.head.toFixed(0)} ms, option 2 ${c.skin.toFixed(0)} ms.`;
+    const c = Object.fromEntries(Object.keys(sheetMs).map((o) => [o, med(sheetMs[o])]));
+    document.getElementById("person-cost").innerHTML = `<b>Bytes the person adds to the page</b> (as fetched; over the wire if compressed): before ${kb(size(before))} (${kb(wire(before))}), round two ${kb(size(after))} (${kb(wire(after))}); the broader body another ${kb(size(wider))}; plus ${kb(size(code))} of code. All three bodies took ${loadMs.toFixed(0)} ms to fetch and unpack here. <b>One still of the sheet</b> (posing, drawing and waiting for the GPU to finish), median: before ${c.before.toFixed(0)} ms, round two ${c.after.toFixed(0)} ms.`;
   };
   personCost();
 }

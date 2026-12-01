@@ -17,7 +17,7 @@ import { BENCH } from "./exercises.mjs";
 import { BODIES, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { readFileSync } from "fs";
 import { runInNewContext } from "vm";
-import { poseBody, fitInfluences, shapeInfluences, windingNumber, BODY_INDEX, BODY_SIZE, FIT_DEPTH, SHAPE_NAMES } from "./skin.mjs";
+import { poseBody, fitInfluences, shapeInfluences, windingNumber, frameOf, BODY_INDEX, BODY_SIZE, FIT_DEPTH, SHAPE_NAMES } from "./skin.mjs";
 
 let failed = 0;
 const n1 = (v) => (v >= 0 ? " " : "") + v.toFixed(1);
@@ -574,7 +574,10 @@ console.log("\nThe muscles on the bones");
     ok(near.every((c) => c >= c0), `standing, the fit${tag} (body ${-DX} cm back, chest ${SX}x deeper) leaves the fewest bone points outside the skin of its neighbours`, `${c0} of ${pts0.length}; neighbours ${near.join(", ")}`);
   } else note(`standing${tag}: ${outside(poseBody(F0, {}, undefined, inf), pts0).length} of ${pts0.length} bone points outside the skin`);
   const P0 = poseBody(F0, {}, undefined, inf), rest = []; for (let t = 0; t < I.length; t += 3) for (const [a, b] of [[I[t], I[t + 1]], [I[t + 1], I[t + 2]], [I[t + 2], I[t]]]) rest.push([a, b, Math.hypot(P0[3 * a] - P0[3 * b], P0[3 * a + 1] - P0[3 * b + 1], P0[3 * a + 2] - P0[3 * b + 2])]);
-  for (const ex of EXERCISES) {
+  // (stage 7, second round: a shape with a broader frame is posed with its longer collarbones, as it is drawn)
+  const fr = frameOf(shape);
+  for (const ex0 of EXERCISES) {
+    const ex = fr ? { ...ex0, pose: (u) => ({ ...ex0.pose(u), frame: fr }) } : ex0;
     const sc = prepareFigure(ex, { W: 450, H: 280, look: "form", k: 1, shape }), name = ex.name + tag;
     let stretch = 0, squash = 9, frac = 0, deep = { d: 0 }, hand = 0, sc0 = 0; const jointsOut = new Set();
     for (let i = 0; i <= STEPS; i++) {
@@ -597,6 +600,21 @@ console.log("\nThe muscles on the bones");
     ok(stretch <= 8 && squash >= 0.04, `${name}: no skin edge stretches past 8x or squashes below 0.04x its standing length`, `${stretch.toFixed(1)}x, ${squash.toFixed(2)}x`);
   }
   }
+}
+
+// Stage 7, second round: the shoulder's rhythm (engine.mjs pose.rhythm). Ludewig et al. 2009 (pooled, the arm raised to
+// 120 degrees on the trunk): the shoulder blade turns up 39 degrees, so the arm on the blade is raised about 85; the lower
+// angle of the blade moves out from the spine; and the left side mirrors the right
+{
+  console.log("\nThe shoulder's rhythm (stage 7, second round)");
+  const T = (A) => A[0].map((_, j) => A.map((r) => r[j])), MM = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((t, v, k) => t + v * B[k][j], 0)));
+  const elev = (F, a, b) => { const R = MM(T(F.R[a]), F.R[b]), d = [R[0][1], R[1][1], R[2][1]].map((x) => -x); return Math.acos(Math.max(-1, Math.min(1, -d[1]))) * 180 / Math.PI; };
+  const pose = (rhythm) => ({ pelvis: { x: 0, y: 90 }, R: { shoulder: [120, 0, 0] }, L: { shoulder: [120, 0, 0] }, rhythm });
+  const F = solve(pose(true)), F0 = solve(pose(false)), lower = ["scapula", -10.4, 42.6, 9.2];
+  const gh = elev(F, "scapulaR", "humerusR"), ghL = elev(F, "scapulaL", "humerusL"), out0 = at(F0, lower)[2] - F0.P.thorax[2], out1 = at(F, lower)[2] - F.P.thorax[2];
+  ok(Math.abs(gh - 85) <= 8, "raised to 120 degrees, the arm on the shoulder blade is raised within 8 degrees of Ludewig's 85", `${gh.toFixed(0)} (without the rhythm ${elev(F0, "scapulaR", "humerusR").toFixed(0)})`);
+  ok(out1 > out0 + 2, "the shoulder blade's lower angle moves out from the spine as it turns up", `${out0.toFixed(1)} -> ${out1.toFixed(1)} cm from the midline`);
+  ok(Math.abs(gh - ghL) < 0.5, "the left shoulder mirrors the right", `${gh.toFixed(1)} and ${ghL.toFixed(1)}`);
 }
 
 for (const ex of EXERCISES) {

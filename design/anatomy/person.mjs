@@ -23,8 +23,11 @@ function unpackMesh(D) {
   return { N, REST, INF: bytes(D.inf), WT: bytes(D.wt), corner, uv, ib, iv, texture: D.texture };
 }
 
-// The textures, as images (decoded once); the skin's mean colour, so it can be tinted to stage 6's skin tone
-const TEXTURES = { skin: "person/skin.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
+// The textures, as images (decoded once); the skin's mean colour, so it can be tinted to stage 6's skin tone. Round two
+// adds the same skin evened (tools/even-skin.py: its broad tone divided out from its own data, its detail kept)
+const TEXTURES = { skin: "person/skin.jpg", skinEven: "person/skin-even.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
+// the whole mesh, one module per shape (tools/person.py); the head's pieces are the same for every shape
+const BODIES = { builtChest50: "./person-body.mjs", builtWide: "./person-body-builtWide.mjs", builtWider: "./person-body-builtWider.mjs" };
 function image(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("no texture " + src)); im.src = src; }); }
 function meanColour(im) {
   const c = document.createElement("canvas"); c.width = 64; c.height = 64; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 64, 64);
@@ -33,24 +36,31 @@ function meanColour(im) {
   return [r / n / 255, g / n / 255, b / n / 255];
 }
 
-let LOADED = null;
-// { head, body (null unless asked), images, skinMean, bytes: { head, body } } ; base: the page's URL to resolve against
-export async function loadPerson({ body = false, base = "" } = {}) {
-  if (LOADED && (!body || LOADED.body)) return LOADED;
-  const t0 = performance.now();
-  const { PERSON_HEAD } = await import("./person-head.mjs");
-  if (PERSON_HEAD.influences.join() !== BODY_MESH.influences.join()) throw new Error("person-head.mjs: its influences are not body.mjs's");
-  const head = Object.fromEntries(Object.entries(PERSON_HEAD.pieces).map(([n, D]) => [n, unpackMesh(D)]));
-  let whole = null;
-  if (body) {
-    const { PERSON_BODY } = await import("./person-body.mjs");
-    if (PERSON_BODY.influences.join() !== BODY_MESH.influences.join()) throw new Error("person-body.mjs: its influences are not body.mjs's");
-    whole = { ...unpackMesh(PERSON_BODY.body), shape: PERSON_BODY.shape };
-  }
-  const names = body ? Object.keys(TEXTURES) : Object.keys(TEXTURES).filter((n) => n !== "skin");
-  const images = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await image(base + TEXTURES[n])])));
-  LOADED = { head, body: whole, images, skinMean: images.skin ? meanColour(images.skin) : null, shape: PERSON_HEAD.shape, ms: performance.now() - t0 };
-  return LOADED;
+const cache = new Map(), once = (k, f) => cache.get(k) || cache.set(k, f()).get(k);
+// { head, body (null unless asked), images (images.skin: the chosen skin), skinMean, shape, ms } ; base: the page's URL
+// to resolve against; shape: which whole mesh; skin: which texture (a TEXTURES name)
+export async function loadPerson({ body = false, base = "", shape = "builtChest50", skin = "skin" } = {}) {
+  const key = [body, shape, skin].join("|");
+  return once("person|" + key, async () => {
+    const t0 = performance.now();
+    const head = await once("head", async () => {
+      const { PERSON_HEAD } = await import("./person-head.mjs");
+      if (PERSON_HEAD.influences.join() !== BODY_MESH.influences.join()) throw new Error("person-head.mjs: its influences are not body.mjs's");
+      return Object.fromEntries(Object.entries(PERSON_HEAD.pieces).map(([n, D]) => [n, unpackMesh(D)]));
+    });
+    let whole = null;
+    if (body) whole = await once("body|" + shape, async () => {
+      const { PERSON_BODY } = await import(BODIES[shape]);
+      if (PERSON_BODY.influences.join() !== BODY_MESH.influences.join()) throw new Error(BODIES[shape] + ": its influences are not body.mjs's");
+      if (PERSON_BODY.shape !== shape) throw new Error(BODIES[shape] + " is " + PERSON_BODY.shape + ", not " + shape);
+      return { ...unpackMesh(PERSON_BODY.body), shape };
+    });
+    const names = ["hair", "brows", "lashes", "eyes"].concat(body ? [skin] : []);
+    const images = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await once("im|" + n, () => image(base + TEXTURES[n]))])));
+    if (body) images.skin = images[skin];
+    const skinMean = body ? await once("mean|" + skin, async () => meanColour(images.skin)) : null;
+    return { head, body: whole, images, skinMean, shape, ms: performance.now() - t0 };
+  });
 }
 
 // ---------------------------------------------------------------- the reduced mesh's fields on the whole mesh
@@ -169,15 +179,26 @@ export function contactShadow(ctx, sc, pts) {
   ctx.drawImage(c, 0, 0, W, H, 0, 0, W * 4, H * 4); ctx.restore();
 }
 
-// ---------------------------------------------------------------- relaxed fingers
+// ---------------------------------------------------------------- relaxed fingers, and a hand round what it holds
 // The hand at rest: each finger (index to little; the thumb stays) bent a little at each joint, more toward the little
-// finger (the hand's resting "cascade"). The angles are [m], a choice, not a measurement: knuckle 15 + 4 per finger,
-// middle joint 25 + 5 per finger, end joint 10 degrees. Turned about each joint, across the hand, toward the palm.
-export const RELAX = { mcp: [15, 4], pip: [25, 5], dip: [10, 0] };
-export function relaxedInfluences(influences, sides = ["R", "L"]) {
+// finger (the hand's resting "cascade"). The angles are [m], a choice, not a measurement. Turned about each joint, across
+// the hand, toward the palm.
+//   RELAX (round one): knuckle 15 + 4 per finger, middle joint 25 + 5 per finger, end joint 10 degrees; the fingers as
+//     MakeHuman spreads them
+//   HAND (round two): a softer cascade, and the fingers drawn together first: each turned in the palm's plane toward the
+//     middle finger by `close` of the angle between them [m]. MakeHuman's rest hand spreads them, which read as a claw.
+//     The thumb is drawn in toward the index finger by `thumb` degrees [m], in the palm's plane, at its base
+// A wrap (`wrap[side]`: the distance from a point to what the hand holds, in that hand's coordinates): each finger bone
+// turns about its joint, from the knuckle out, until the next joint (the tip, for the last) is a finger's half-thickness
+// (`thick`, [m]) from the surface; one that never comes that close stops where it comes closest (gripInfluences' rule,
+// with the hand's own flexion axis instead of a handle's)
+export const RELAX = { mcp: [15, 4], pip: [25, 5], dip: [10, 0], close: 0 };
+export const HAND = { mcp: [14, 4], pip: [22, 5], dip: [10, 2], close: 0.75, thumb: 15, thick: 0.9, most: 110 };
+export function relaxedInfluences(influences, sides = ["R", "L"], { angles = RELAX, wrap = {} } = {}) {
   const out = influences.slice(); out.shape = influences.shape;
   const S = influences.shape, ap = (A, p) => [0, 1, 2].map((r) => A.L[3 * r] * p[0] + A.L[3 * r + 1] * p[1] + A.L[3 * r + 2] * p[2] + A.t[r]);
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const turn = (pivot, axis, deg) => {
     const [x, y, z] = unit(axis), a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), C = 1 - c;
@@ -185,24 +206,59 @@ export function relaxedInfluences(influences, sides = ["R", "L"]) {
     return { L, t: sub(pivot, [0, 1, 2].map((r) => L[3 * r] * pivot[0] + L[3 * r + 1] * pivot[1] + L[3 * r + 2] * pivot[2])) };
   };
   const compose = (A, B) => ({ L: [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => A.L[3 * r] * B.L[c] + A.L[3 * r + 1] * B.L[3 + c] + A.L[3 * r + 2] * B.L[6 + c])), t: ap(A, B.t) });
-  for (const side of sides) {
-    const hand = influences.find((i) => i.name === "hand" + side).A, bone = (n, e = 0) => ap(hand, S.bones[n][e]);
+  const all = [...new Set([...sides, ...Object.keys(wrap)])];
+  for (const side of all) {
+    const hand = influences.find((i) => i.name === "hand" + side).A, bone = (n, e = 0) => ap(hand, S.bones[n][e]), dist = wrap[side];
     // the palm's side: the hand's surface normal, from the index and little knuckles and the wrist (toward the palm is
     // where the fingertip's flexion goes: checked below by the tip moving that way)
     const ix = bone(`finger2-1.${side}`), lt = bone(`finger5-1.${side}`), across = unit(sub(ix, lt));
+    const middle = unit(sub(bone("finger3-2." + side), bone("finger3-1." + side)));
+    if (angles.thumb) {                                  // the thumb toward the index: the way that brings its tip nearer
+      const pts = [1, 2, 3].map((k) => bone(`finger1-${k}.${side}`)).concat([bone(`finger1-3.${side}`, 1)]), normal = cross(across, middle);
+      const near = (g) => Math.hypot(...sub(ap(turn(pts[0], normal, g), pts[3]), ix)), R = turn(pts[0], normal, near(5) < near(-5) ? angles.thumb : -angles.thumb);
+      for (let k = 1; k <= 3; k++) { const n = out.findIndex((i) => i.name === `f1${k}${side}`); out[n] = { ...out[n], A: compose(R, hand) }; }
+    }
     for (let f = 2; f <= 5; f++) {
-      const name = (k) => `finger${f}-${k}.${side}`, deg = [RELAX.mcp[0] + RELAX.mcp[1] * (f - 2), RELAX.pip[0] + RELAX.pip[1] * (f - 2), RELAX.dip[0]];
+      const name = (k) => `finger${f}-${k}.${side}`, deg = [angles.mcp[0] + angles.mcp[1] * (f - 2), angles.pip[0] + angles.pip[1] * (f - 2), angles.dip[0] + angles.dip[1] * (f - 2)];
       let pts = [1, 2, 3].map((k) => bone(name(k))).concat([bone(name(3), 1)]);
+      let T = { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
+      if (angles.close && f !== 3) {                     // drawn toward the middle finger, about the knuckle
+        const d = unit(sub(pts[1], pts[0])), ax = cross(d, middle), a = Math.asin(Math.min(1, Math.hypot(...ax))) / Math.PI * 180;
+        if (a > 0.5) { const R = turn(pts[0], ax, angles.close * a); T = R; pts = pts.map((p) => ap(R, p)); }
+      }
       // which way round `across` is flexion: the way that moves the fingertip toward the palm (our hand frames face the
       // palm forward, +x, in the anatomical position, for both sides' own coordinates)
       const test = ap(turn(pts[0], across, 10), pts[3]), sign = test[0] > pts[3][0] ? 1 : -1;
-      let T = { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
       for (let k = 0; k < 3; k++) {
-        const R = turn(pts[k], across, sign * deg[k]); T = compose(R, T); pts = pts.map((p, i) => (i > k ? ap(R, p) : p));
+        let a = deg[k];
+        if (dist) {                                      // the wrap: the least turn that brings the next joint to the surface
+          let best = 0, bestD = Infinity;
+          for (let g = 0; g <= angles.most; g++) {
+            const e = dist(ap(turn(pts[k], across, sign * g), pts[k + 1]));
+            if (e < bestD) { bestD = e; best = g; }
+            if (e <= angles.thick) { best = g; break; }
+          }
+          a = best;
+        }
+        const R = turn(pts[k], across, sign * a); T = compose(R, T); pts = pts.map((p, i) => (i > k ? ap(R, p) : p));
         const n = out.findIndex((i) => i.name === `f${f}${k + 1}${side}`);
-        out[n] = { ...out[n], A: compose(T, hand) };
+        out[n] = { ...out[n], A: compose(T, hand), ...(dist ? { grip: a } : {}) };
       }
     }
   }
   return out;
+}
+// What a hand holds, as a distance in that hand's coordinates: a capped cylinder (a dumbbell's head) given on any
+// segment, carried into the hand's frame at pose F. Used where the hand stays put against it (the goblet's cupped hands
+// ride on the chest with the weight, so one frame holds for the whole rep)
+export function heldCylinder(F, at, side, { seg, base, axis, r, len }) {
+  const o = at(F, ["hand", 0, 0, 0], side), M = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => at(F, ["hand", ...e], side).map((x, i) => x - o[i]));
+  const local = (w) => M.map((m) => m[0] * (w[0] - o[0]) + m[1] * (w[1] - o[1]) + m[2] * (w[2] - o[2]));       // M's rows are its columns: orthonormal
+  const b0 = at(F, [seg, ...base]), b1 = at(F, [seg, base[0] + axis[0], base[1] + axis[1], base[2] + axis[2]]);
+  const c = local(b0), a = (() => { const d = local(b1).map((x, i) => x - c[i]), l = Math.hypot(...d); return d.map((x) => x / l); })();
+  return (p) => {
+    const d = [p[0] - c[0], p[1] - c[1], p[2] - c[2]], t = d[0] * a[0] + d[1] * a[1] + d[2] * a[2];
+    const rho = Math.hypot(d[0] - a[0] * t, d[1] - a[1] * t, d[2] - a[2] * t), dr = rho - r, dt = Math.max(-t, t - len);
+    return dr > 0 || dt > 0 ? Math.hypot(Math.max(dr, 0), Math.max(dt, 0)) : Math.max(dr, dt);
+  };
 }

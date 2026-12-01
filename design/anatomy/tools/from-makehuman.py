@@ -60,11 +60,21 @@ def region(level, vshape, stomach, neck):
 # pectoral shape at three-quarters and at half beside it; round one's man and A are no longer built (their levels above).
 def built(pectoral=1.0):
     return {**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(1.0, 0.3, 1.0, 0.4), "torso-muscle-pectoral-incr": pectoral}
-SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5)}
+# Stage 7, second round: B at half chest with MakeHuman's shoulder-width shape ("measure-shoulder-dist-incr", its
+# shoulder-distance slider; fetched alone into sources/measure-shoulder/, CC0) at two levels, set from trials at 0.5 and
+# 1.0 (bideltoid breadth 51.9 and 54.2 cm, linear in the level, with the broader frame skin.mjs gives them): "builtWide"
+# at ANSUR II's mean, 50.9 cm, and "builtWider" about 1.5 cm over it
+def wide(level): return {**built(0.5), "measure-shoulder-dist-incr": level}
+SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61)}
+TARGET_DIRS = [src + "/targets/", src + "/../measure-shoulder/"]
+def target_file(name):
+    for d in TARGET_DIRS:
+        if __import__("os").path.exists(d + name + ".target"): return d + name + ".target"
+    return TARGET_DIRS[0] + name + ".target"
 def shaped(mix):
     out = [list(p) for p in V]
     for name, w in mix.items():
-        with open(src + "/targets/" + name + ".target", encoding="utf-8") as f:
+        with open(target_file(name), encoding="utf-8") as f:
             for line in f:
                 t = line.split()
                 if len(t) != 4 or line.startswith("#"): continue
@@ -72,7 +82,7 @@ def shaped(mix):
                 out[i][0] += w * dz * 10; out[i][1] += w * dy * 10; out[i][2] -= w * dx * 10
     return out
 SHAPED = {n: shaped(m) for n, m in SHAPES.items()} if all(
-    __import__("os").path.exists(src + "/targets/" + t + ".target") for m in SHAPES.values() for t in m) else {}
+    __import__("os").path.exists(target_file(t)) for m in SHAPES.values() for t in m) else {}
 
 def joint(name, VV=V):
     idx = skel["joints"][name]; return tuple(sum(VV[i][k] for i in idx) / len(idx) for k in range(3))

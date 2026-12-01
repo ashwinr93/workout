@@ -88,6 +88,31 @@ const rootNear = (f, x0, step, reach) => {    // the root of f closest to x0, lo
   return Math.abs(f0) < 1e-9 ? x0 : NaN;
 };
 const SCAP_GLIDE = [-8.4, 48.6, 8.3];         // the middle of the shoulder blade's inner border: it stays on the ribcage
+// Scapulohumeral rhythm, Ludewig PM et al. (2009), J Bone Joint Surg Am 91(2):378-389, Results, pooled over flexion,
+// scapular-plane and coronal abduction from rest to 120 degrees of the arm's elevation from the trunk: the shoulder blade
+// rotates upward 39 degrees (11 to 50) and tilts back 21 (-13 to 8); the collarbone retracts 16 (23 to 39) and rises 6
+// (11 to 17); the arm itself rises 85 on the shoulder blade (overall rhythm 2.1-2.4 to 1). Per degree of elevation; past
+// 120 degrees, where the paper stops, the same rates [m]
+export const RHYTHM = { up: 39 / 120, tilt: 21 / 120, retract: 16 / 120, elevate: 6 / 120 };
+const rhythmOf = (e) => ({ up: RHYTHM.up * e, tilt: RHYTHM.tilt * e, retract: RHYTHM.retract * e, elevate: RHYTHM.elevate * e });
+// the right shoulder blade's axes at rest, from skeleton.mjs's plate: upward rotation turns about the plate's normal
+// (lateral end up), posterior tilt about its spine (the lower angle forward onto the ribs); signs checked in rhythm.mjs
+const SCAP_AXES = (() => {
+  const sup = [-5.8, 57.3, 8.2], inf = [-10.4, 42.6, 9.2], lat = [-1.6, 52.6, 16.2], root = [-7.4, 53.5, 7.6], acr = [-0.5, 55.5, 20.2];
+  let normal = unit(cross(sub(lat, inf), sub(sup, inf)));
+  if (normal[0] < 0) normal = mul(normal, -1);                     // pointing forward, out of the blade's front
+  const sp = sub(acr, root), spine = unit(sub(sp, mul(normal, dot(sp, normal))));
+  return { normal, spine };
+})();
+const axisAngle = (n, d) => {                   // rotation by d degrees about the unit axis n (right-handed)
+  const [c, s] = cs(d), t = 1 - c, [x, y, z] = n;
+  return [[c + x * x * t, x * y * t - z * s, x * z * t + y * s], [y * x * t + z * s, c + y * y * t, y * z * t - x * s], [z * x * t - y * s, z * y * t + x * s, c + z * z * t]];
+};
+// the upper arm's elevation from the trunk, degrees: the angle between its long axis and the trunk's downward axis
+const humeroThoracic = (F, side) => {
+  const d = mv(mt(F.R.thorax), mv(F.R["humerus" + side], [0, -1, 0]));
+  return Math.acos(clamp(-d[1], -1, 1)) / RAD;
+};
 const ribLevel = (q) => q.reduce((a, v, i) => a + ((v - RIBCAGE.c[i]) / RIBCAGE.r[i]) ** 2, 0);
 const target = (F, t) => (typeof t[0] === "string" ? at(F, t, "R") : t);     // a reach target: world, or fixed to a segment
 const heading = (F, d) => (typeof d[0] === "string" ? mv(F.R[d[0]], d.slice(1)) : d);   // a direction: world, or turning with a segment
@@ -109,25 +134,36 @@ export function solve(pose) {
   for (const side of SIDES) {
     const s = sgn(side), a = pose[side] || {}, to = (pose.reach || {});
     // --- shoulder girdle: the collarbone swings about the breastbone; the shoulder blade hangs from its outer
-    // end and turns just enough to stay flat on the ribcage (the idea of Seth et al. 2016's scapulothoracic joint)
-    const sc = a.sc || [0, 0], Rcl = mm(ry(-s * sc[0]), rx(-s * sc[1]));
-    set("clavicle", "thorax", side, mm(F.R.thorax, Rcl));
-    const jc = jointOf("clavicle", side), js = jointOf("scapula", side), glide = flip(SCAP_GLIDE, side);
-    const ac = add(jc, mv(Rcl, sub(js, jc))), level0 = ribLevel(glide);
-    const yaw = rootNear((q) => ribLevel(add(ac, mv(ry(-s * q), sub(glide, js)))) - level0, sc[0], 3, 60);
-    F.scapYaw[side] = yaw;
-    set("scapula", "clavicle", side, mm(F.R.thorax, ry(-s * yaw)));
-    // --- arm: angles are the upper arm relative to the thorax, as the literature reports them
-    set("humerus", "scapula", side, I3);
+    // end and turns just enough to stay flat on the ribcage (the idea of Seth et al. 2016's scapulothoracic joint).
+    // With pose.rhythm, the girdle also follows the upper arm's elevation (RHYTHM): the arm is placed once to learn
+    // its elevation from the trunk, then the girdle is turned by that much and the arm placed again from it
     const hum = "humerus" + side, armTo = to["arm" + side];
-    let elbow = a.elbow || 0;
-    if (armTo) {
-      const r = reach(F.P[hum], target(F, armTo.wrist), heading(F, armTo.pole), armShape, -1);
-      F.R[hum] = r.R; elbow = r.k;
-    } else {
-      const [fl, ab, ro] = a.shoulder || [0, 0, 0];
-      F.R[hum] = mm(F.R.thorax, rz(fl), rx(-s * ab), ry(-s * ro));
-    }
+    const place = (e) => {
+      const r = pose.rhythm ? rhythmOf(e) : null, sc0 = a.sc || [0, 0];
+      const sc = r ? [sc0[0] + r.retract, sc0[1] + r.elevate] : sc0, Rcl = mm(ry(-s * sc[0]), rx(-s * sc[1]));
+      set("clavicle", "thorax", side, mm(F.R.thorax, Rcl));
+      const U = r ? mm(axisAngle(flip(SCAP_AXES.normal, side), -s * r.up), axisAngle(flip(SCAP_AXES.spine, side), s * r.tilt)) : I3;
+      const jc = jointOf("clavicle", side), js = jointOf("scapula", side), glide = flip(SCAP_GLIDE, side);
+      const fr = [0, 0, s * (pose.frame || 0)], ac = add(add(jc, mv(Rcl, sub(js, jc))), mv(Rcl, fr)), level0 = ribLevel(glide);
+      let yaw = rootNear((q) => ribLevel(add(ac, mv(mm(ry(-s * q), U), sub(glide, js)))) - level0, sc[0], 3, 60);
+      if (!Number.isFinite(yaw)) yaw = sc[0];
+      F.scapYaw[side] = yaw;
+      set("scapula", "clavicle", side, mm(F.R.thorax, ry(-s * yaw), U));
+      if (pose.frame) F.P["scapula" + side] = add(F.P["scapula" + side], mv(F.R["clavicle" + side], fr));   // a broader frame: the collarbone longer (skin.mjs frameOf)
+      // --- arm: angles are the upper arm relative to the thorax, as the literature reports them
+      set("humerus", "scapula", side, I3);
+      let elbow = a.elbow || 0;
+      if (armTo) {
+        const q = reach(F.P[hum], target(F, armTo.wrist), heading(F, armTo.pole), armShape, -1);
+        F.R[hum] = q.R; elbow = q.k;
+      } else {
+        const [fl, ab, ro] = a.shoulder || [0, 0, 0];
+        F.R[hum] = mm(F.R.thorax, rz(fl), rx(-s * ab), ry(-s * ro));
+      }
+      return elbow;
+    };
+    let elbow = place(0);
+    if (pose.rhythm) { F.elv[side + "ht"] = humeroThoracic(F, side); elbow = place(F.elv[side + "ht"]); }
     F.elbow[side] = elbow;
     set("forearm", "humerus", side, mm(F.R[hum], rz(elbow), ry(s * (a.pron || 0))));
     const flat = armTo && armTo.flat;          // a hand flat on a surface: palm down, fingers along `flat` degrees of yaw

@@ -31,6 +31,7 @@ Read as three tests (the reading is the assistant's, not the owner's):
 | **Stage 6, second round** (a gym build: A trains regularly, B clearly built, round one's man beside them) | Still no shape drawn by hand: MakeHuman's own per-region muscle shapes (shoulders, arms, chest, back, legs) on the young man. B has a V back, deltoids and calves you would take for someone who trains, and is at or above ANSUR II's mean on chest and upper arm, below it on waist. The shards at the opening's edge are gone (the inside of the skin is one shadowed tone). Every check holds on both (B's rep turned 17°); no page errors in three browsers | Shoulders still under the mean on both (B −1.3 cm, A −3.4), thighs 4–6 cm under; B's chest reads heavy from the front three-quarter; in the squat's bottom the far shoulder bunches in front of the chest; no hair; motion unjudged (stills only) |
 | **Stage 6, third round** (B with the chest eased, as the model's body in stage 5's loop) | B's chest at three-quarters and at half beside B as it was, standing; the half is the model's body and draws stage 5's loop (rep turned 17°, set-up 30° so the knee on the bench shows). The opening shows only muscle: the skin opens only where a working muscle is behind it on screen, so it reads skin, rim, muscle (muscle 37–48% of the opening before, 99.9% after); 83–87% of round five's muscle in view. Every check holds; no page errors in three browsers | Shoulders 1.3 cm under the mean; the squat's far-shoulder lump; no woman yet; the upper back's opening is a thin strip at the top of the pull; motion unjudged (stills only) |
 | **Stage 7** (the body as a person: a pose sheet, blending, two options beside today's B) | No hair or face drawn by hand: MakeHuman's hair, brows, eyes and lashes fitted to B by its own reference points make him a young man, not a mannequin; a contact shadow puts him on the floor; option 2 adds the whole 13,380-vertex mesh and a photographic skin (navel, nipples, lips). Seven poses at two sizes; no page errors in three browsers | Option 1 about 390 KB over the wire, option 2 about 870 KB; at the raised shoulder neither linear nor dual-quaternion blending is good enough; shoulders still 1.3 cm under the mean (target not fetched); the photographic skin's legs look flushed; motion unjudged (stills only) |
+| **Stage 7, second round** (the shoulder, the frame, one-tone skin) | The shoulder blade and collarbone now share a raised arm at Ludewig's rates (arm on the blade 82° at 120°, against his ~85°), so the chest's wedge at the raised arm shrinks to a short armpit crease, and side and pressed raises read cleanly; ANSUR's average shoulders (50.9 cm) with the arms hung from them, one level broader beside it; the skin one tone; palms to the thighs, fingers together, the goblet held; a soft hairline; lying flat | The arm straight overhead still creases at the armpit (next: reweight it or a corrective shape); the squat's belly fold not fixed; the resting hands better, not right; about 0.80 MB over the wire; motion and a real phone unchecked |
 
 So the stage 4 trial is the first picture that has the working muscles in their real shapes with the bones in question and the attention on them (A); what still falls short of the bar is the body around them. Details in "Stage 4: real muscle surfaces, trial" below.
 
@@ -1607,6 +1608,97 @@ What still falls short, by how much it matters for a body every exercise will us
 5. Barefoot, with the shorts painted on, as before.
 
 So: a clear step, not yet the body to build every exercise on. The shoulder (1) decides that more than the skin does.
+
+### Stage 7, second round: the shoulder, the frame and one-tone skin (2026-12-01)
+
+The owner's pick: "Option 2, evened". Built in `index.html`, section "Stage 7, second round", which replaces round one's section to keep the page fast. Round one's option 2 stays on the page as the before; its other two columns are in commit 11d1698 and above. **After** is `builtWide`, the even skin, the shoulder rhythm, the arms and hands at rest and the soft hair. **One level broader** (`builtWider`) is shown standing.
+
+**1. The shoulder: the bones did not share the raise; now they do.** Before this round a raised arm turned at the shoulder joint alone. The shoulder blade stayed still, and the collarbone only moved where a pose lifted it by hand (round one's overhead pose: 20°).
+
+Now `pose.rhythm` (`engine.mjs`) adds the girdle's share. It places the arm once to find its elevation on the trunk, then turns the girdle by that amount and places the arm again:
+- the shoulder blade turns up about its plate's normal and tips back about its spine;
+- the collarbone draws back and rises.
+
+The rates are Ludewig et al. 2009 (J Bone Joint Surg Am 91(2):378, already cited in `check.mjs`), pooled results from rest to 120° of elevation:
+
+| Movement, rest to 120° | Change |
+|---|---|
+| Shoulder blade upward rotation | +39° |
+| Shoulder blade posterior tilt | +21° |
+| Collarbone retraction | +16° |
+| Collarbone elevation | +6° |
+
+The paper stops at 120°. Above that I keep the same rates [m].
+
+Measured on the rig (`check.mjs` now checks the 120° row against Ludewig's 85°):
+
+| Arm on the trunk | Collarbone | Shoulder blade (total turn) | Arm on the blade, before → now |
+|---|---|---|---|
+| forward 90° | 13° | 32° | 90 → 62 |
+| out to the side 90° | 13° | 32° | 90 → 80 |
+| forward 120° | 17° | 43° | 120 → 82 (Ludewig: about 85) |
+| straight overhead 170° | 24° | 61° | 170 → 117 |
+
+As it turns up, the blade's lower angle moves out from the spine, 9.2 → 13.8 cm from the midline overhead.
+
+The twist: `from-makehuman.py` maps `upperarm01` and `upperarm02` to one bone, so a twist cannot spread along the upper arm. The forearm is split (`lowerarm02` takes half its twist). No pose here twists the upper arm, so this was not the cause.
+
+**Result:** at the arm straight overhead, linear blending's wedge down the side of the chest shrinks to a short crease at the armpit. The arm out to the side and both arms pressed overhead read cleanly. Dual quaternions still fold the skin below the armpit into a flap, so linear stays.
+
+**Still not good enough for the arm straight overhead:** a short crease is left at the armpit. The next lever is the armpit itself: reweight the vertices round it, or add a corrective shape for the raised arm. MakeHuman's system assets have neither; a corrective shape would be made from a sculpted or scanned raised arm, which we do not have.
+
+Three poses were added to the sheet: the arm out to the side at shoulder height, both arms pressed overhead, and both arms forward at shoulder height.
+
+**2. The frame.** The target is MakeHuman's `measure-shoulder-dist-incr.target`: CC0, 82,836 bytes, from makehumancommunity/makehuman on GitHub, fetched with the owner's yes. It sits in `sources/measure-shoulder/`. At 1.0 it moves the arm's head out 2.49 cm a side.
+
+Our fit pins MakeHuman's joints onto ours, and our shoulders are ANSUR's, so on its own the target only widened the ribcage (49.6 → 50.5 cm). So the collarbone now lengthens by the target's own joint shift, scaled to our stature (`skin.mjs` `frameOf`, `pose.frame`), and the arms hang from the wider shoulders.
+
+| Body | Target level | Collarbone, each side | Shoulders | Chest | Shoulders to waist |
+|---|---|---|---|---|---|
+| Before | 0 | 0 | 49.6 cm | 30.7 cm | 1.89 |
+| `builtWide` | 0.28 | +0.72 cm | 50.9 cm (ANSUR's mean) | 31.6 cm | 1.94 |
+| `builtWider` | 0.61 | +1.56 cm | 52.4 cm | 32.7 cm | 2.00 |
+
+The chest widens with the target (ANSUR 28.8 cm). The page prints these under the three standing bodies.
+
+**3. One skin tone** (`tools/even-skin.py`). The skin texture's broad colour is a masked Gaussian (σ 24 px at 1024 px). It is divided out and replaced by the skin's own mean; the fine detail stays. Across the body:
+- the spread of broad brightness falls from 0.047 to 0.008;
+- the spread of red against green falls from 0.048 to 0.010.
+
+No other skin in what was fetched was more even: caucasian 0.050 / 0.100, asian 0.066 / 0.095, african 0.050 / 0.085. So this is one way, not two.
+
+The pale trunk, darker arms and red knees are gone. The file, `person/skin-even.jpg`, is 90 KB against 158 KB.
+
+**The hair's edge** (`gl.mjs`) is drawn in two passes, which removes round one's stipple at the hairline and brows:
+- the solid part (alpha 0.9 and over) with the body's id, so the outline goes round it;
+- the rest blended by its own alpha, colour only, so the target's ids are left as they were.
+
+**4. At rest.** Posing only; all numbers are mine [m]:
+- **Arms:** a little forward (5°) and out (6°), elbows at 10°, forearms turned 85° so the palms face the thighs.
+- **Fingers:** drawn together, each turned 75% of the way toward the middle finger in the palm's plane (MakeHuman's rest hand spreads them 10–16°; now 2–4°). Then curled: knuckle 14°, middle joint 22°, end joint 10°, each a little more toward the little finger. The thumb is drawn 15° toward the index finger (`person.mjs` `HAND`).
+- **The goblet's hands wrap the weight's top head.** Each finger bone turns from the knuckle out until the next joint is a finger's half-thickness from the head's surface (`heldCylinder`, the same rule as `gripInfluences`). The row's fist already wrapped its handle.
+- **Lying:** the low back is eased 10°, the pelvis tipped 2° further back, the hips opened 8° and the feet pointed 20°, so the upper back, buttocks and calves rest on the floor (chosen from side views).
+
+**Not done:**
+- **The belly fold at the bottom of the squat.** It is the skin folding at the hip in linear blending, and a fix needs the same corrective-shape lever as the armpit.
+- **The resting hands are better, not right.** Close up, the left hand's fingers still separate a little, because the curl differs from finger to finger.
+
+**Bytes.** Round two adds about 0.80 MB over the wire (gzip), against round one's option 2 at about 0.87 MB, since the evened skin compresses smaller. The page measures 1,082 KB as fetched from a local server, against 1,148 KB.
+
+The broader body is another 323 KB gzipped, and only if picked. `body.mjs` carries the two new shapes, 120 → 154 KB gzipped, for every page that loads it.
+
+**Checks:**
+- `node design/anatomy/check.mjs` passes. It now poses the wider shapes with their longer collarbones, as they are drawn, and adds the rhythm's three checks: Ludewig's 85° within 8°, the lower angle moving out, left mirrors right.
+- No page errors in Chromium, Firefox or WebKit (all through `quiet.mjs`).
+- Stills checked in Chromium.
+
+**Not checked:**
+- motion in real time;
+- a real phone;
+- WebKit's and Firefox's pictures (only their errors);
+- poses outside the sheet with the rhythm on. The exercises' own poses are unchanged; the rhythm is opt-in.
+
+**Stills:** `stage7-round2-stills/` in the shared notes folder.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
