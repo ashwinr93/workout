@@ -548,9 +548,13 @@ export function draw(ex, info, u, view) {
 }
 
 // Where a rep is at time t (seconds): the lift fraction u and which phase it's in
-export function repAt(ex, t) {
+// How the weight speeds up and slows down through a lift or a lowering, as the share of the way gone at a share of the
+// time: "smooth" eases in and out (the cubic smoothstep, a choice [m]); "minjerk" is the minimum-jerk profile, Flash T &
+// Hogan N (1985), J Neurosci 5(7):1688-1703: the path a hand takes between two points that changes its acceleration
+// least, which fitted their measured reaching movements (a model of arm movements in general, not measured on a row)
+export const EASES = { smooth: (v) => v * v * (3 - 2 * v), minjerk: (v) => v * v * v * (10 - 15 * v + 6 * v * v) };
+export function repAt(ex, t, ease = EASES.smooth) {
   const { lower, bottom, lift, top } = ex.tempo, total = lower + bottom + lift + top, x = ((t % total) + total) % total;
-  const ease = (v) => v * v * (3 - 2 * v);
   if (x < lift) return { u: ease(x / lift), phase: "lift" };
   if (x < lift + top) return { u: 1, phase: "lift" };
   if (x < lift + top + lower) return { u: 1 - ease((x - lift - top) / lower), phase: "lower" };
