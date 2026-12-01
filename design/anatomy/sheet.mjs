@@ -27,7 +27,11 @@ export const OPTIONS = {
   after: { label: "Round two", note: ": ANSUR's average shoulders, one skin tone, the shoulder blade sharing the raise, arms and hands at rest", ...ROUND_TWO, shape: "builtWide" },
   // the model's body: stage 8's look (owner, 2026-12-01: C at half with no outline round the skin) on stage 9's B, the
   // shape fitted to ANSUR II's men (owner, 2026-12-01: "Go with B"); its rep is seen from B's own camera (teach.mjs SHAPE_REP)
-  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
+  // stage 10 at half strength (owner, 2026-12-01: "after moves as smoothly as before. and yes go ahead"): the skin follows
+  // the muscles under it at half, the knee and elbow keep their volume, and the free hands take the measured relaxed hand
+  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG },
+  // Now as it was before stage 10 (the bones alone carry the skin; the hands' resting curl a choice)
+  before10: { label: "Before", note: ": Now before stage 10, the skin carried by the bones alone", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
   // stage 10: Now with the skin following the muscles under it as he moves (moves.mjs), at two strengths
   moves: { label: "After · the skin follows the muscles", note: ": Now with the skin carried by the muscles under it as he moves", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 1, hands: HANG },
   movesHalf: { label: "After, half strength", note: ": the same, the skin taking half of the muscles' say", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5, moves: 0.5, hands: HANG },
@@ -45,8 +49,22 @@ export const OPTIONS = {
   fitted: { label: "A · In band", note: ": the shape fitted to ANSUR II's men, MakeHuman's heavier whole-body shape at 0.33 and its girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fitted", real: { ink: 0 }, relief: 0.5 },
   fittedLean: { label: "B · Leaner", note: ": the same search with the heavier shape held to 0.2, more of the region muscle shapes kept, and the girth shapes", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", real: { ink: 0 }, relief: 0.5 },
 };
+// Step 5, the finish (finish.mjs; owner's go-ahead 2026-12-01): Now with each item's options, one item at a time
+const NOW_LOOK = OPTIONS.now;
+export const FINISH_OPTIONS = {
+  shoesPale: { ...NOW_LOOK, label: "Pale trainers", note: ", white socks", finish: { shoes: "pale", socks: true } },
+  shoesDark: { ...NOW_LOOK, label: "Dark trainers", note: ", a pale sole and white socks", finish: { shoes: "dark", socks: true } },
+  shortsFitted: { ...NOW_LOOK, label: "Shorts as cloth, close", note: ": the hem 1.25 cm off the thigh", finish: { shorts: "fitted" } },
+  shortsLoose: { ...NOW_LOOK, label: "Shorts as cloth, loose", note: ": the hem 2.35 cm off the thigh, as gym shorts stand", finish: { shorts: "loose" } },
+  hairShort01: { ...NOW_LOOK, label: "MakeHuman's short01", note: ", in his own brown", swap: { hair: "short01" } },
+  hairShort04: { ...NOW_LOOK, label: "MakeHuman's short04", note: ", in his own brown", swap: { hair: "short04" } },
+  brows3: { ...NOW_LOOK, label: "MakeHuman's eyebrow003", note: ": heavier brows", swap: { brows: "eyebrow003" } },
+  handsLevel: { ...NOW_LOOK, label: "The raised hand at rest", note: ": a hand pointing up takes the level hand's measured curl", hands: { ...HANG, up: "level" } },
+  handsOpen: { ...NOW_LOOK, label: "The raised hand open", note: ": every free hand takes the hanging hand's measured curl", hands: { ...HANG, up: "hanging" } },
+};
+Object.assign(OPTIONS, FINISH_OPTIONS);
 // the person a look needs loaded (loadPerson's options)
-export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves }; };
+export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves, swap: o.swap || null }; };
 // a look's own settings for the skin's light (gl.mjs REAL), copied per scene so the page can change one panel's
 const realOf = (o) => (o.real ? { ...MODEL_BODY.look, real: { ...o.real } } : MODEL_BODY.look);
 // the blending the options use: linear. With the shoulder blade turning under the raised arm, linear's wedge down the
@@ -231,7 +249,7 @@ function personParts(L, o, ex, F, pose, blend, paint, key) {
   const P = poseBody(F, pose, undefined, inf, { blend });
   const out = { reduced: bodyBuffer(P, paint, shape) };
   if (o.head) {
-    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0, moves: o.moves || 0 });
+    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0, moves: o.moves || 0, finish: o.finish || null });
     const shadowP = pf.body ? pf.body.P : P, surf = surfacesOf(ex), pts = contactPoints(shadowP, surf);
     out.person = { pieces: pf.pieces, body: pf.body || null, floor: pts[0], soft: !!o.soft };
     if (pts[1] && pts[1].length) {                     // the bench: the lowest point in each 4 cm cell, then the 48 lowest
