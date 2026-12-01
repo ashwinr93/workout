@@ -35,8 +35,9 @@ export const DUMBBELL = { handle: 12.5, head: 8.5, across: 10.2, kg: 10 };
 function dumbbell(seg, c, axis, side) {
   const [A, B, C] = AXES[axis], h = DUMBBELL.handle / 2, r = 1.1, R = DUMBBELL.across / 2 - r;
   const p = (a, b, cc, rad) => [seg, c[0] + A[0] * a + B[0] * b + C[0] * cc, c[1] + A[1] * a + B[1] * b + C[1] * cc, c[2] + A[2] * a + B[2] * b + C[2] * cc, rad];
-  const head = (s) => { const pts = []; for (const a of [h + r, h + DUMBBELL.head - r]) for (let i = 0; i < 6; i++) pts.push(p(s * a, R * Math.cos(i * Math.PI / 3), R * Math.sin(i * Math.PI / 3), r)); return { pts, side, lift: 0.5 }; };
-  return [{ pts: [p(-h - 1, 0, 0, 1.6), p(h + 1, 0, 0, 1.6)], side, lift: 0.5 }, head(-1), head(1)];
+  const head = (s) => { const pts = []; for (const a of [h + r, h + DUMBBELL.head - r]) for (let i = 0; i < 6; i++) pts.push(p(s * a, R * Math.cos(i * Math.PI / 3), R * Math.sin(i * Math.PI / 3), r)); return { pts, side, lift: 0.5, part: "dumbbell" }; };
+  // part and at: what kit.mjs needs to make it again in another look (the handle, and so the grip, stays as it is)
+  return [{ pts: [p(-h - 1, 0, 0, 1.6), p(h + 1, 0, 0, 1.6)], side, lift: 0.5, part: "dumbbell", at: { seg, c, axis } }, head(-1), head(1)];
 }
 // Newton's method for one or two unknowns, used once per exercise to seat the pelvis
 export function settle(f, x) {
@@ -159,14 +160,14 @@ const row = (() => {
   const sink = (p, deg) => ({ ...p, pelvis: { ...p.pelvis, lean: p.pelvis.lean + deg }, L: { ...p.L, hip: [p.L.hip[0] + deg, ...p.L.hip.slice(1)] }, R: { ...p.R, elbow: p.R.elbow + deg } });
   const grip = LANDMARK.grip.slice(1);
   const z0 = BENCH.z[0] + 2.5, z1 = BENCH.z[1] - 2.5, x0 = BENCH.x[0] + 2.5, x1 = BENCH.x[1] - 2.5, yt = BENCH.top - 2.5, yb = BENCH.top - BENCH.pad + 2.5;
-  const leg = (x) => ({ backdrop: true, pts: [[x, BENCH.top - BENCH.pad, -9, 2.2], [x, 2, -9, 2.2], [x, 2, z0 - 3, 2], [x, 2, z1 + 3, 2]] });
+  const leg = (x) => ({ backdrop: true, part: "bench", pts: [[x, BENCH.top - BENCH.pad, -9, 2.2], [x, 2, -9, 2.2], [x, 2, z0 - 3, 2], [x, 2, z1 + 3, 2]] });
   return {
     id: "sarow", name: "Single-Arm Row", focus: "Pull toward your hip, not your chest", facts: "Beginner · Dumbbell, bench · Easy on lower back, shoulders",
     muscles: { main: ["lats", "upperback"], help: ["biceps", "reardelts", "forearms"] },     // library.js
     sides: ["R"], hands: { R: "fist", L: "open" },
     pose, sink,
     props: [leg(BENCH.x[0] + 16), leg(BENCH.x[1] - 16),
-      { backdrop: true, pts: [x0, x1].flatMap((x) => [z0, z1].flatMap((z) => [yt, yb].map((yy) => [x, yy, z, 2.5]))) },
+      { backdrop: true, part: "bench", pts: [x0, x1].flatMap((x) => [z0, z1].flatMap((z) => [yt, yb].map((yy) => [x, yy, z, 2.5]))) },
       ...dumbbell("hand", grip, "z", "R")],
     tempo: { lower: 2.0, bottom: 0.3, lift: 1.3, top: 0.2 },      // no pause at the top: library.js states none (its follow-along rewrite dropped it, unsourced); 0.2 s is the turn from up to down; lowering slower than the lift ("lower it slowly")
     cam: { yaw: 38, pitch: 22 },
@@ -195,4 +196,4 @@ const row = (() => {
 })();
 
 export const EXERCISES = [squat, row];
-export { BENCH };
+export { BENCH, AXES };
