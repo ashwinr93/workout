@@ -1726,6 +1726,38 @@ So the standing body can be agreed once the shoulders are picked. Before it is e
 - **"How it got here":** every stage and round, newest first, closed, each with its date and one line on what it tried and what was learned. A stage draws its panels only when opened (on opening, only Now's 11 canvases are drawn; Now is ready in about 1.5–2 s here). Nothing was removed; stage 7's first round and stage 6's first two rounds, whose code is no longer on the page, show their stills.
 - **The evolution strip** (`anatomy/evolution/`, with a README naming the commit for each): eleven milestones from the first SVG prototype to today, each standing (three-quarter front, 600×800) and at the top of the row's first pull (800×500), from the same two cameras, each drawn by its own commit's code served from a `git archive` export. Two lineups put them side by side. The SVG prototype only ever drew the exercises, so it has no standing still.
 
+### Making him look real: survey and roadmap (2026-12-01; proposed, not agreed)
+
+**Why.** The owner after stage 7's second round: "the person itself still doesn't look very realistic overall but i am hoping the further roadmap for improvements on the model will improve that". The fixes then on the list (hand, lying, shoes, shorts) would not change that. A survey was run by a research agent (Opus, web reading only, nothing downloaded but four small preview images); the orchestrating session checked two of its licences itself on GitHub (`microsoft/Microsoft-Rocketbox` MIT, `facebookresearch/MHR` Apache-2.0). The rest is the agent's reading of the publishers' pages and should be re-read by whoever fetches anything.
+
+**Finding 1: there is no freely licensed, realistic, athletic body to switch to.** Checked, with the reason each is out or what it is good for:
+- **Out on licence:** Mixamo (no free distribution of raw character files), Daz, Reallusion, 3D Scan Store, Texturing.xyz, Renderpeople (their own terms forbid easy download by third parties), SMPL / SMPL-X / STAR and the scan datasets AMASS, Human3.6M, THuman (non-commercial or academic only), MB-Lab (data AGPL-3: everything derived must be AGPL). Ready Player Me has shut down.
+- **Usable, but not as a replacement:**
+  - *Blender Studio "Human Base Meshes"* (about 49 MB `.blend`, CC0 per CGChannel and a search snippet; Blender's own pages refuse readers, so its licence line was not read). A realistic male "based on scan data" with sculpted surface detail, no textures, no rig.
+  - *Microsoft Rocketbox* (MIT). `Sports_Male_01` (swim trunks) and `Sports_Female_01`, each with 2048 px colour, normal and specular maps. Slim, not muscular; clothes are part of the mesh; a logo on the trunks would have to go (trademarks are outside MIT).
+  - *Meta's MHR* (Apache-2.0): a body model with pose correctives learned from scans, the only permissive source of how an armpit or hip really folds. Smooth, no textures.
+  - *Poly Haven* (CC0): no people, but gym and studio lighting (`gym_01`, `crossfit_gym`).
+  - CC BY one-offs: a photogrammetry scan of an athletic man walking (Sketchfab, deep3dstudio; one pose, a real person's likeness), Lee Perry-Smith's head scan (CC BY 3.0), Antonia in CharMorph (CC BY 3.0, female).
+- **MakeHuman itself has nothing more for this:** its skins are colour only (no normal maps), "enhanced skin" is a Blender procedure and not data, and there are no pose correctives. `male_muscle_13290` is a re-topology, not added shape.
+
+So the body stays MakeHuman's, which also keeps the muscles and bones registered to it. What changes is how it is lit, shaded and detailed.
+
+**Finding 2: what would add the most, in order of gain for the work** (the agent's ranking; sources in its report: Khronos PBR Neutral tone mapping, Ramamoorthi and Hanrahan 2001, Penner 2011, GPU Gems, Jimenez 2016, Le and Hodgins 2016):
+1. **Light.** Linear lighting with a tone map, and light taken from a real room (a CC0 gym or studio image, under 150 KB as used). Removes the flat falloff. Code plus one small download.
+2. **Skin that is not plastic.** Soft scattering at the edge of shadow, a two-part sheen, darkening in creases (baked per point, about 13 KB), the arms' shadow on the trunk. Code only.
+3. **Muscle definition from data** (abdomen, serratus, forearms): a detail map on his own UVs, 0.3 to 1.5 MB. No ready-made one exists; it has to be made from one of: Blender's realistic male (needs Blender to bake; not installed on this Mac), Rocketbox's sports man, or, the orchestrating session's own untested idea, the BodyParts3D muscle surfaces already under his skin, which would line up with the anatomy by construction and need no download (CC BY-SA, as those surfaces already are).
+4. **How he folds:** correctives for the armpit and hip, taken from MHR for the poses the exercises use. The most real fix for the crease and the belly fold, and the most work.
+5. **Hair, shoes, shorts, face.** The hair's own normal map is already on disk. The face stays the weakest part on this route.
+6. **The ink outline** round the skin: it says "illustration". Worth seeing thinner and off, beside the muscles the owner likes as drawn.
+
+**The honest ceiling** of this route: a fit man in a well-lit gym at the quality of a good game character of the mid-2010s, at phone and TV distance. Not a photograph. The only way past it found by the survey is a high-resolution scan of an athletic person under a licence that allows it, and none exists; a scan of a real person whose rights the owner holds would be one, and was not looked into.
+
+**A risk to design for, not discover:** the more real the skin, the more the flat-coloured muscles and the ink line read as a second picture laid on top. The owner accepted the muscles and the skeleton as drawn. Each round must be judged in the rep with the opening, not only standing.
+
+**Not read or verified** (from the agent's own list): Blender's licence line and vertex counts; the Unreal EULA (MetaHuman); FAUST and Dyna's licence pages; whether optimised centres of rotation are patented; MHR's asset files (UVs unconfirmed); `female_muscle_13442`.
+
+**Proposed first round (awaiting the owner):** items 1, 2 and 6 on today's body, side by side with today's, in the rep and on the sheet; and a small trial of item 3 from our own muscle surfaces.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
