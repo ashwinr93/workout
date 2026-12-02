@@ -2386,6 +2386,26 @@ What the proof is for: bytes over the wire, time to the first frame, frames on t
 
 Not part of it: finishing the squat's teaching loop, and its depth against the text ("Lower until your thighs pass level with the floor"); the build session is asked only what the data allows at that depth, so the owner gets a choice with stills. `docs/decisions.md` cannot take the entry yet (it holds another session's uncommitted changes); the entry is owed when it is free.
 
+#### The player proof, checked on staging (2736f09, 2026-12-02)
+
+The build session added the model as one more demo behind ‹ › on the row and the squat (`design/anatomy/player.mjs`, a small `Model` object in `app.js`, a review screen `model:<key>`). Links: `https://workout.ashwinraghavan.com/staging/?review=model:sarow` and `…?review=model:gobletsquat`. Its tests: self-test at four sizes, `real-browsers.mjs --quick` in three browsers, the walkthrough (which does not reach the row or squat).
+
+My own check, WebKit through `quiet.mjs`, on staging:
+
+- **Both links open the player with the model showing,** at 852 x 320 and 393 x 760: "Demo 3/3 · Model" (row) and "Demo 2/2 · Model" (squat), no errors, no sideways scroll, 35 files fetched from `design/anatomy/`.
+- **Production shows none of it.** The same review link on the live address lists no model and fetches nothing from `design/anatomy/`. The gate in the code: `MODEL_ON = (STORE_PREFIX || localhost) && !TEST_MODE`, and `STORE_PREFIX` is set only under `/staging/`. (The prototype page itself answers on the live address, unlinked, as older versions of it already did.)
+- **Landscape, 852 x 320:** the picture area is 450 x 280, the size every round has been judged at. Both exercises read as they do on the prototype page. The light ground sits beside the dark text column like a video frame; I would keep it.
+- **Portrait, 393 x 760:** the area is 393 x 221, so everything is about a fifth smaller. The row's close view and labels still read; the squat's whole man is 131 px wide, small but readable.
+- **Frames:** on time everywhere but the row's first pass in landscape (23 of 423 frames late in the 6 s I watched, longest wait 43 ms): each moment is posed the first time it plays.
+- **Load (the build session's figures):** 1,714 KB gzipped the first time the model is chosen, shared by both exercises; first frame 1.6 to 2.1 s locally, 2.6 to 4.1 s from staging on this Mac. No phone yet. The app before the model is chosen grows by 702 bytes.
+- **Seen in the player for the first time:** the squat's text beside the picture says "Lower until your thighs pass level with the floor" while the man stops about 11° above level.
+
+**What the player forces, and what follows** (engineering, asked of the build session without a decision): pose every moment before the loop starts so the first pass is smooth; leave the woman's shapes out of what the player loads (about 249 KB gzipped); stamp the engine's files with the release so a phone never mixes versions. For the owner: the light ground (my pick: keep) and portrait's smaller picture.
+
+**The squat's depth, from the build session's sources:** thighs pass level when knee bend minus ankle bend passes 90°: an ankle of 36 to 39° (Konor 2012) needs a knee near 125 to 130° (Zawadka 2020's deep-squat mean is 124.8 ± 15.5°). The model stops at 115° and 36°. With the trunk leaning about 30° the hip would then be bent 120 to 125°, past the roughly 110° where Mata 2021 saw the pelvis start to tuck. Not yet asked: whether a more upright trunk, which a goblet squat allows, reaches level without the tuck and still balances. Asked as stills, three bottoms side by side, for the owner to pick the picture and, if need be, the text.
+
+**The checkout:** another session pushed 68f66f8 to `origin/main` from its own worktree. Local `main` (8c2f120 and later) does not have it, and staging is 68f66f8 with the build's commit picked on top. Until local `main` takes 68f66f8 in, a plain `git push --force origin HEAD:staging` from here would drop that session's work from staging. Not mine to mend: flagged to the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
