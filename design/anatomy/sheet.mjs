@@ -16,7 +16,7 @@ import { LANDMARK, BODY } from "./skeleton.mjs";
 import { EXERCISES, BENCH } from "./exercises.mjs";
 import { kitProps } from "./kit.mjs";
 import { GROUNDS } from "./real.mjs";
-import { MODEL_BODY, prepareTeach } from "./teach.mjs";
+import { MODEL_BODY, prepareTeach, TRUNK } from "./teach.mjs";
 import { SWEEPS, SWEEP_STEPS } from "./audit.mjs";
 import { loadPerson, personFrame, contactPoints, contactShadow, castPoints, castShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
@@ -35,7 +35,7 @@ export const OPTIONS = {
   // step 5, the finish (owner, 2026-12-01: "The pale trainers with white socks, and the loose shorts"; hair and face as they were)
   // the light round's B (owner, 2026-12-01: "B, shadows and skin"): the body shading itself, his shadow on the bench and the
   // floor, MakeHuman's varying skin in a lighter, less orange tone
-  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves, in dark trainers with pale soles, white socks and loose shorts, the body shading itself and casting a soft shadow, the skin varying in a lighter tone, on a navy padded bench with a satin steel dumbbell, before one seamless pale backdrop", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "dark", socks: true, shorts: "loose" }, real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" , kit: "studio_platesSatin", ground: "seamless" },
+  now: { label: "Now", note: ": the shape fitted to ANSUR II's men (stage 9's B), lit as skin in a room's light, shaped at half by the muscles under it, no outline round the skin, the skin following its muscles at half as he moves, in dark trainers with pale soles (the pale on the sole's wall, the tread dark), white socks and loose shorts, the body shading itself and casting a soft shadow, the skin varying in a lighter tone, on a navy padded bench with a satin steel dumbbell, before one seamless pale backdrop", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "dark", tread: true, socks: true, shorts: "loose" }, real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e" , kit: "studio_platesSatin", ground: "seamless" },
   // Now before step 3: pale trainers, the bench and dumbbell as blocks, the cream wall and floor
   before13: { label: "Before", note: ": Now before step 3: pale trainers, the bench and dumbbell as blocks, a cream wall and floor", ...ROUND_TWO, lay: true, rest: true, shape: "fittedLean", relief: 0.5, moves: 0.5, hands: HANG, finish: { shoes: "pale", socks: true, shorts: "loose" }, real: SHADE, cast: { alpha: 0.45 }, skin: "skin", tone: "#cfa58e"  },
   // Now before the light round's B: dressed, evenly lit in one warm tan
@@ -119,8 +119,18 @@ Object.assign(OPTIONS, STEP3_OPTIONS);
 export const STEP4_OPTIONS = {
   moveEven: { ...OPTIONS.now, label: "Posed 30 times a second", note: ": Now's movement and timing, posed at moments evenly spaced in time, 30 a second, instead of at 36 positions", motion: { fps: 30 } },
   moveJerk: { ...OPTIONS.now, label: "And minimum-jerk timing", note: ": posed 30 times a second, the weight speeding up and slowing down as the minimum-jerk profile (Flash & Hogan 1985)", motion: { fps: 30, timing: "minjerk" } },
+  // the close (2026-12-02): Now's timing stays. The dark pair's foot on the bench, its sole to the camera, read as a white
+  // shoe: Now keeps the pale to the sole's side wall, its underside the upper's dark (finish.mjs FINISH.shoes.tread); before14 is Now as it was
+  before14: { ...OPTIONS.now, label: "Before", note: ": the dark pair with the whole sole pale, its underside too", finish: { ...OPTIONS.now.finish, tread: false } },
 };
 Object.assign(OPTIONS, STEP4_OPTIONS);
+// Step 5 (2026-12-02): the goblet squat as the same man. Nothing of Now is chosen again; the one thing the squat needs that
+// the row did not: the opening (teach.mjs cutPaint) opens on the trunk only, and the squat's main muscles, the quadriceps,
+// are on the thigh, so this lets it open on the near thigh too (the far one is behind it)
+export const STEP5_OPTIONS = {
+  cutThigh: { ...OPTIONS.now, label: "The opening on the thigh too", note: ": Now, its opening allowed on the near thigh as well as the trunk", cutParts: ["femurR"] },
+};
+Object.assign(OPTIONS, STEP5_OPTIONS);
 // the grounds [m]: one backdrop, lightest where the floor turns up into the wall (where a sweep catches the most light)
 // and darker towards the top of the panel and towards the camera; no horizon line. ink: the colour of the panel's text
 export const GROUND_LOOKS = {
@@ -386,6 +396,7 @@ export function prepareTeachPerson(L, option, ex0, opts) {
   if (o.tone) { sc.bodyLook = { ...sc.bodyLook, skin: o.tone }; sc.skinColour = o.tone; }
   if (o.ground) { sc.groundPaint = groundOf(o); sc.ink = GROUND_LOOKS[o.ground].ink; }
   if (o.motion) sc.motion = o.motion;
+  if (o.cutParts) sc.cutParts = new Set([...TRUNK, ...o.cutParts]);
   return sc;
 }
 

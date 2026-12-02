@@ -19,7 +19,9 @@ export const FINISH = {
     fitted: { base: 0.45, band: 0.25, bandH: 3.5, flare: 0.8, inner: 0.4, smooth: 10, rim: 0.3 },     // [m] the hem 1.25 cm off the thigh
     loose: { base: 0.55, band: 0.25, bandH: 3.5, flare: 1.8, inner: 0.35, smooth: 18, rim: 0.3 },     // [m] the hem 2.35 cm off, less inside
   },
-  shoes: { collar: [6.5, 9.0], upper: 0.7, sole: 2.8, proud: 0.5, smooth: 24, rim: 0.4 },      // [m] collar at the heel and at the instep
+  // tread: with spec.tread the sole's underside, its bottom 0.5 cm, keeps the upper's colour, so the pale shows only on the
+  // sole's side wall (step 4's close, 2026-12-02: the foot on the bench showed its whole pale underside and read as a white shoe)
+  shoes: { collar: [6.5, 9.0], upper: 0.7, sole: 2.8, proud: 0.5, smooth: 24, rim: 0.4, tread: 0.5 },      // [m] collar at the heel and at the instep
   socks: { above: 4.5, below: 1.0, off: 0.12, smooth: 2, rim: 0.08 },                          // [m]
   // the colours [m]: a pale trainer, and a dark one with a pale sole; white socks; the shorts keep stage 6's colour.
   // Step 3 (2026-12-01): the pale trainer on a charcoal sole (its line the shoe's edge), and a mid-grey sock
@@ -107,7 +109,7 @@ export function onGarment(G, A, stride, out = new Float32Array(G.N * stride)) {
   return out;
 }
 
-// The pieces for one look (spec: { shorts: "fitted" | "loose", shoes: "pale" | "dark" | "paleDarkSole", socks: true | "grey" }), made once per skin
+// The pieces for one look (spec: { shorts: "fitted" | "loose", shoes: "pale" | "dark" | "paleDarkSole", tread: true, socks: true | "grey" }), made once per skin
 // mesh (the rest pose with its relief) and shorts field: [{ name, mesh, colour, second }]
 export function finishPieces(MR, shorts, spec) {
   const memo = (MR.finish ||= new Map()), key = JSON.stringify(spec); let out = memo.get(key); if (out) return out;
@@ -145,7 +147,7 @@ export function finishPieces(MR, shorts, spec) {
       const w = Math.max(0, Math.min(1, (S.sole + 0.6 - hh) / 0.6)), d = unit(n[0], 0, n[2]);
       return [p[0] + d[0] * S.proud * w, Math.max(p[1], F.y), p[2] + d[2] * S.proud * w];
     };
-    const sole = (p) => S.sole - (p[1] - foot[sideOf(p)].y);
+    const sole = (p) => { const hh = p[1] - foot[sideOf(p)].y; return spec.tread ? Math.min(S.sole - hh, hh - S.tread) : S.sole - hh; };
     out.push({ name: "shoes", mesh: garment(MR, Nn, f, () => S.upper, { smooth: S.smooth, rim: S.rim, extra, paint: sole }), colour: C[0], second: C[1] });
     if (spec.socks) {
       const K = FINISH.socks, g = Float32Array.from({ length: MR.N }, (_, v) => { if (h(v) > 20) return -5; const c = collar(X(v), Z(v) >= 0 ? "R" : "L"); return Math.min(h(v) - (c - K.below), c + K.above - h(v)); });

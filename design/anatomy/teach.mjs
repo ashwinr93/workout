@@ -272,7 +272,7 @@ export function bodyAt(sc, m) {
 }
 // the body's colour where it is solid: a warm mid grey on the paper ground, lighter than the bench, darker than the floor
 export const SKIN = "#a69d8f";
-const TRUNK = new Set(["thorax", "lumbar", "pelvis", "neck", "scapulaL", "scapulaR", "clavicleL", "clavicleR"]);
+export const TRUNK = new Set(["thorax", "lumbar", "pelvis", "neck", "scapulaL", "scapulaR", "clavicleL", "clavicleR"]);
 // The cutaway's window, as a smooth field on the body's vertices: 0.5 where the skin is CUT.at cm from a main working
 // muscle's surface, rising toward the muscle and falling away from it along a CUT.ramp cm ramp, so between two vertices
 // the field is still a slope, not a step. The shader cuts each pixel where the field, interpolated across the triangle,
@@ -289,14 +289,16 @@ function rings() {
   const list = new Uint32Array(start[n]); sets.forEach((s, v) => { let k = start[v]; for (const w of s) list[k++] = w; });
   return (RING = { start, list });
 }
-export function cutPaint(P, main) {
+// parts: the body parts the window may open on (default the trunk's); step 5 (2026-12-02): the squat's main muscles are on
+// the thigh, so its window may open on the near thigh too (sc.cutParts, sheet.mjs OPTIONS cutThigh)
+export function cutPaint(P, main, parts = TRUNK) {
   const n = P.length / 3, cell = CUT.at + CUT.ramp / 2, grid = new Map(), far = cell;
   const keyOf = (x, y, z) => Math.floor(x / cell) + "," + Math.floor(y / cell) + "," + Math.floor(z / cell);
   for (const pos of main) for (let v = 0; v < pos.length; v += 3) { const k = keyOf(pos[v], pos[v + 1], pos[v + 2]); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(pos[v], pos[v + 1], pos[v + 2]); }
   let f = new Float32Array(n);
   const free = new Uint8Array(n);
   for (let v = 0; v < n; v++) {
-    if (!TRUNK.has(BODY_PART[v])) continue;
+    if (!parts.has(BODY_PART[v])) continue;
     free[v] = 1;
     const x = P[3 * v], y = P[3 * v + 1], z = P[3 * v + 2], cx = Math.floor(x / cell), cy = Math.floor(y / cell), cz = Math.floor(z / cell);
     let d = far;
@@ -333,7 +335,7 @@ export function windowOutline(sc, t, { rough = false, span = 6 } = {}) {
   const m = teachAt(sc, t), f0 = sc.frame(m.u), vb = f0.body.vb, n = vb.length / 10, P = new Float32Array(n * 3);
   for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
   const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
-  const paint = rough ? roughPaint(P, f0) : cutPaint(P, main), F = (v) => paint[2 * v] - 0.5;
+  const paint = rough ? roughPaint(P, f0) : cutPaint(P, main, sc.cutParts), F = (v) => paint[2 * v] - 0.5;
   const C = m.at.C, pt = new Map(), next = new Map(), add = (a, b) => { (next.get(a) || next.set(a, []).get(a)).push(b); };
   const cross = (a, b) => {
     const key = a < b ? a + "," + b : b + "," + a; if (pt.has(key)) return key;
@@ -369,7 +371,7 @@ function cutFrame(sc) {
     const f0 = sc.frame(u), vb = f0.body.vb, n = vb.length / 10, P = new Float32Array(n * 3);
     for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
     const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
-    const paint = sc.roughCut ? roughPaint(P, f0) : cutPaint(P, main);
+    const paint = sc.roughCut ? roughPaint(P, f0) : cutPaint(P, main, sc.cutParts);
     f = { ...f0, body: bodyBuffer(P, paint, sc.shape) };
     if (sc.personCut) f.person = sc.personCut(f0, paint, u);       // stage 7 (sheet.mjs): the person, its window carried over
     memo.set(key, f); return f;
