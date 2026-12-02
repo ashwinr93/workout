@@ -2477,6 +2477,20 @@ My check, WebKit through `quiet.mjs`, the player links at 852 x 320 and 393 x 76
 
 With this the squat stands beside the row as a finished exercise: its text read under the owner's rule, every line asserted, taught in one loop, in the player. Waiting on the owner: whether to start the rest of his week.
 
+### The rest of the owner's week: first batch (owner, 2026-12-02)
+
+Asked "Start on the other exercises in your week?", the owner answered: **"Yes, start them"**.
+
+His week as production serves it today (it changed on 2026-12-02; local `main` still has the older one): 33 exercises with the warm-up and cool-down, of 62 in the library. Lifting days: incline press, single-arm row (done), floor press, chest-supported row, face pulls, external rotation; Romanian deadlift, box squat, calf raise, single-leg bridge, dead bug, Copenhagen plank, plank taps; wall slides, seated overhead press, hammer curls, triceps, Y-T-W; reverse lunge, sumo deadlift, step-up, suitcase carry. Recovery day: couch stretch, lying hamstring, calf stretch, tibialis raises. Warm-up: cat-cow, thread the needle, 90/90, arm circles, reverse lunge and twist. Cool-down: cross-body, calf stretch, couch, pigeon, lying hamstring. (The goblet squat is finished but is not in his week.)
+
+**First batch, four that each open new ground,** nearest first:
+1. **Box squat** (his squat): the goblet squat's kin, with a seat; cheap, and it is the one he does.
+2. **Romanian deadlift:** the hip hinge, two dumbbells, hamstrings and glutes from behind.
+3. **Floor press:** lying flat, the chest and triceps, the arm's range stopped by the floor.
+4. **Couch stretch:** a hold, not a rep; new kit (couch, cushion); what is stretched, not what works.
+
+Each goes through the owner's rule first (text against its sources and his joints), then every line asserted, one teaching loop, and the player behind ‹ › on staging. The round is also asked to make an exercise mostly data, so the other 28 do not each need engine work, and to report what each one adds to the download.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
