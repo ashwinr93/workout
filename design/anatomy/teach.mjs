@@ -58,16 +58,23 @@ export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: {
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
 const repLength = (ex) => { const { lower, bottom, lift, top } = ex.tempo; return lower + bottom + lift + top; };
-export const teachLength = (ex) => (ex.loop === "still" ? STILL.setup + (STILL.reps + STILL.closeReps) * repLength(ex)
+export const teachLength = (ex) => (ex.loop === "still" ? STILL.setup + STILL.turn + (STILL.reps + STILL.closeReps) * repLength(ex) + STILL.out
   : SHOT.setup + SHOT.turn + SHOT.reps * repLength(ex) + SHOT.glideIn + SHOT.closeReps * repLength(ex) + SHOT.glideOut);
-// The squat's loop (2026-12-02, the owner's rule: the squat taught in one loop as the row is), for an exercise drawn in
-// parts side by side that each keep one camera (framing B: the whole man beside the close view of the hip and thigh,
-// exercises.mjs loop "still"). Nothing moves the camera, so the row's turn and glides have no part in it: the set-up held
-// still, standing with the weight at the chest, the feet marked on the floor and its set-up lines said in turn (`line` s
-// each); two counted reps, each from standing (down, the bottom, up, the top), the close view's window opening as the
-// first begins (`fade` s); then one more rep with the close view's main muscles named, the window closing on its top, and
-// round again. The camera in on the muscles that the row's close rep has is the close view itself, there from the start.
-export const STILL = { setup: 6.0, line: 2.0, reps: 2, closeReps: 1, fade: 0.6 };
+// how long the loop's set-up holds still before anything moves (s)
+export const setupLength = (ex) => (ex.loop === "still" ? STILL.setup : SHOT.setup);
+// The squat's loop (2026-12-02, the owner's rule: the squat taught in one loop as the row is), drawn in two parts: the
+// whole man, on a canvas the size of the whole panel, and the close view of the hip and thigh over its right two thirds
+// (framing B, exercises.mjs loop "still"). The set-up gives the whole panel to the whole man (his set-up camera, `setupF`),
+// held still, standing with the weight at the chest, the feet marked on the floor and its set-up lines said in turn
+// (`line` s each); then in one move (`turn` s) his camera goes to B's (`repF`, fitted to the left third) as the close view
+// fades in over the rest once he is inside his third (`reveal`, from `enter` of the move on: its ground is opaque, so
+// it never veils him; check.mjs asserts it); two counted reps, each from standing (down, the bottom, up, the top), the close view's
+// window opening as the first begins (`fade` s); one more rep with the close view's main muscles named, the window closing
+// on its top; then the same move back (`out` s) and round again. The close view's camera never moves.
+export const STILL = { setup: 6.0, line: 2.0, turn: 1.0, reps: 2, closeReps: 1, out: 1.0, fade: 0.6, enter: 0.85 };
+// the whole man's set-up camera: near the front and a little above, so the stance (feet a little wider than the hips, toes
+// turned slightly out) and the hold (the dumbbell upright under the chin, the elbows tucked) both read at 393x221 [m]
+export const SQUAT_SETUP = { yaw: -80, pitch: 15 };
 
 // What each contact is, where it is on the body, and the plane it rests in (the bench's top or the floor), from the pose
 const SIDE_NAME = { R: "Right", L: "Left" };
@@ -99,7 +106,8 @@ export function* prepareTeachSteps(ex, { W, H, k = 2, option = "raised", names =
   const O = { ...TEACH[option], ...(repCam ? { rep: repCam } : {}), ...(setupCam ? { setup: setupCam } : {}) };
   const framing = function* (spec) {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
-    let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor; yield;
+    // (spec.w: fitted to the panel's left spec.w px, as the squat's whole man is in framing B on a canvas the panel's width)
+    let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W: spec.w || W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor; yield;
     // a closer look: the camera centred on a landmark (the working hand's grip) at `zoom` times the whole person's scale
     // step 6 (2026-12-02): a still camera fitted to what teaches, through the whole rep: the main muscles (both sides) and
     // any landmarks (spec.fit.pts, both sides), their extent over 13 moments, with spec.fit.pad of the panel kept round it
@@ -261,24 +269,29 @@ export function teachAt(sc, t) {
 // line said. Each rep starts standing: down, the bottom, up, the top (the row's start at the bottom of its rep, the
 // weight hanging; the squat's is the top, standing)
 function stillAt(sc, t) {
-  const ex = sc.ex, T = repLength(ex), L = teachLength(ex), x = ((t % L) + L) % L, s1 = STILL.setup, s2 = s1 + STILL.reps * T;
+  const ex = sc.ex, T = repLength(ex), L = teachLength(ex), x = ((t % L) + L) % L;
+  const s1 = STILL.setup, s2 = s1 + STILL.turn, s3 = s2 + STILL.reps * T, s4 = s3 + STILL.closeReps * T;
   const { lower, bottom, lift, top } = ex.tempo, M = sc.motion || {};
   const repOf = (y) => repAt(ex, (M.fps ? Math.floor(y * M.fps + 1e-6) / M.fps : y) + lift + top, EASES[M.timing || "smooth"]);
-  let shot, u = 1, phase = "lower", rep = 0, part = null, into = 0, marks = 0, g = 0, line = 0, named = 0;
-  if (x < s1) { shot = "setup"; marks = Math.min(1, x / 0.4, (s1 - x) / 0.4); line = Math.min(2, Math.floor(x / STILL.line)); }
+  // cam: 0 the set-up's camera, 1 framing B's; the close view shows by it (reveal)
+  let shot, u = 1, phase = "lower", rep = 0, part = null, into = 0, marks = 0, g = 0, line = 0, named = 0, cam = 1, path = 0;
+  if (x < s1) { shot = "setup"; cam = 0; marks = Math.min(1, x / 0.4); line = Math.min(2, Math.floor(x / STILL.line)); }
+  else if (x < s2) { shot = "turn"; cam = ease((x - s1) / STILL.turn); marks = 1 - Math.min(1, (x - s1) / 0.5); line = 2; }
+  else if (x >= s4) { shot = "out"; cam = 1 - ease((x - s4) / STILL.out); marks = Math.max(0, ((x - s4) / STILL.out - 0.7) / 0.3); path = Math.max(0, 1 - (x - s4) / 0.3); }
   else {
-    const y = x < s2 ? x - s1 : x - s2, r = y % T;
-    ({ u, phase } = repOf(y)); into = r / T;
+    const y = x < s3 ? x - s2 : x - s3, r = y % T;
+    ({ u, phase } = repOf(y)); into = r / T; path = Math.min(1, (x - s2) / 0.4);
     part = r < lower ? "lower" : r < lower + bottom ? "bottom" : r < lower + bottom + lift ? "lift" : "top";
-    if (x < s2) { shot = "rep"; rep = Math.floor(y / T) + 1; g = Math.min(1, (x - s1) / STILL.fade); }
-    else { shot = "close"; g = Math.min(1, (L - x) / STILL.fade); named = Math.min(1, y / 0.4, (L - x) / 0.4); }
+    if (x < s3) { shot = "rep"; rep = Math.floor(y / T) + 1; g = Math.min(1, (x - s2) / STILL.fade); }
+    else { shot = "close"; g = Math.min(1, (s4 - x) / STILL.fade); named = Math.min(1, y / 0.4, (s4 - x) / 0.4); }
   }
   if (!M.fps) u = Math.round(u * STEPS) / STEPS;
-  const atScene = moveAt({ ...sc, whole: sc.repAt(u) }, 0, u);
-  atScene.pathAlpha = sc.O.rep.path === false || shot === "setup" ? 0 : Math.min(1, (x - s1) / 0.4);
+  const B = sc.repAt(u), whole = isClose(sc) || cam >= 1 ? B : cam <= 0 ? sc.setupF : mix(sc.setupF, B, cam);
+  const atScene = moveAt({ ...sc, whole }, 0, u);
+  atScene.pathAlpha = sc.O.rep.path === false ? 0 : path;
   atScene.pathLabel = false; atScene.pathHalo = BG;
-  const key = `${shot}|${Math.round(u * 1000)}|${phase}|${g.toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}|${line}|${named.toFixed(2)}`;
-  return { shot, u, phase, rep, part, into, w: 0, g, marks, inset: 0, line, named, at: atScene, key, x, still: true };
+  const key = `${shot}|${Math.round(u * 1000)}|${phase}|${g.toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}|${line}|${named.toFixed(2)}|${isClose(sc) ? 1 : cam.toFixed(3)}|${path.toFixed(2)}`;
+  return { shot, u, phase, rep, part, into, w: 0, g, marks, inset: 0, line, named, reveal: Math.max(0, Math.min(1, (cam - STILL.enter) / (1 - STILL.enter))), at: atScene, key, x, still: true };
 }
 
 // What the line under the picture says: the exercise's own text from library.js, passed in, in whichever shape it has
@@ -295,7 +308,8 @@ export function captionOf(ex, m, text) {
   if (m.still) {
     // the squat: each set-up line in turn through the set-up; in the reps, the way down (the first rep) and how far (the
     // second, and the close rep), and the way up
-    if (m.shot === "setup") return line(setup[Math.min(setup.length - 1, m.line)]);
+    if (m.shot === "setup" || m.shot === "turn") return line(setup[Math.min(setup.length - 1, m.line)]);
+    if (m.shot === "out") return line(setup[0]);
     if (m.part === "lift" || m.part === "top") return line(move[move.length - 1]);
     return line(move[Math.min(move.length - 2, m.shot === "rep" && m.rep === 1 ? 0 : 1)]);
   }

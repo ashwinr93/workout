@@ -549,7 +549,7 @@ import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL
 import { BODY_SIZE } from "./skin.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
-import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, prepareTeach, drawTeach, teachAt, captionOf, thighOnScreen, hipCover, screenAt } from "./teach.mjs";
+import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, SQUAT_SETUP, prepareTeach, drawTeach, teachAt, captionOf, thighOnScreen, hipCover, screenAt } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { auditShape, MEASURES as WHOLE_MEASURES, KINDS as WHOLE_KINDS, SWEEPS as WHOLE_SWEEPS } from "./audit.mjs";
 import { ANSUR_N } from "./ansur.mjs";
@@ -894,7 +894,9 @@ function paintTeach(t) {
     if (!p.visible) continue;
     const tt = teachT ?? t, m = teachAt(p.scene, tt);
     if (p.parts) for (const q of p.parts) {
-      const mq = teachAt(q.scene, tt); if (q.shown === mq.key) continue;
+      const mq = teachAt(q.scene, tt);
+      if (q.over) { const a = Math.max(0, Math.min(1, mq.reveal)); if (q.canvas.style.opacity !== String(a)) q.canvas.style.opacity = a; if (!a) continue; }
+      if (q.shown === mq.key) continue;
       const t0 = performance.now(); drawTeach(GL, q.canvas, q.scene, tt, q.body ? { body: q.body } : {}); const ms = performance.now() - t0; realStats.ms.push(ms); realStats.renders++; if (realStats.ms.length > 400) realStats.ms.shift(); q.shown = mq.key;
       p.ms.push(ms); if (p.ms.length > 300) p.ms.shift(); if (p.ms.length % 30 === 0) { const b = p.ms.slice().sort((x, y) => x - y); p.cost.textContent = `Drawing one half of one moment of the loop: median ${b[b.length >> 1].toFixed(1)} ms, slowest in twenty ${b[Math.floor(b.length * 0.95)].toFixed(1)} ms (${b.length} drawings; a moment's first drawing includes posing it)`; }
     }
@@ -1728,14 +1730,16 @@ async function buildNow() {
 // side by side, each in its own camera, the line under them from library.js
 async function buildNowSquat(sec, grid, W, H, k, bg) {
   squatKey("now-key");
-  const token = nowBuilt = {}, ex = { ...EXERCISES.find((e) => e.id === "gobletsquat"), loop: "still" }, parts = NOW_SQUAT().map((q) => ({ ...q, w: Math.round(q.w * W / PHOTO[0]) }));
-  parts[1].w = W - parts[0].w;
+  // the whole man on a canvas the panel's size (his set-up camera fills it, B's is fitted to the left third), the close
+  // view over the right two thirds, shown as the camera reaches B (teach.mjs STILL; the player lays it out the same)
+  const token = nowBuilt = {}, ex = { ...EXERCISES.find((e) => e.id === "gobletsquat"), loop: "still" }, [q0, q1] = NOW_SQUAT(), w0 = Math.round(q0.w * W / PHOTO[0]);
+  const parts = [{ ...q0, w: W, cam: { ...q0.cam, w: w0 }, setup: SQUAT_SETUP }, { ...q1, w: W - w0, x: w0, over: true }];
   const L = await loadPerson(personOf("nowSquat")); if (token !== nowBuilt) return;
   const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-  fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps, then one with its main muscles named; B with step 7's option 3</figcaption><div class="pane" style="background:${bg};display:flex">${parts.map((q) => `<canvas width="${q.w * k}" height="${H * k}" style="width:${(q.w / W) * 100}%;aspect-ratio:${q.w}/${H}"></canvas>`).join("")}</div><p class="under"></p><p class="measure" data-cost>Drawing one moment of the loop: timing after 30 moments…</p><p class="measure" data-frames>Playing: the timing shows here after a few seconds.</p>`;
+  fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps, then one with its main muscles named; B with step 7's option 3</figcaption><div class="pane" style="background:${bg};position:relative">${parts.map((q) => `<canvas width="${q.w * k}" height="${H * k}" style="display:block;width:${(q.w / W) * 100}%;aspect-ratio:${q.w}/${H}${q.over ? `;position:absolute;top:0;left:${(q.x / W) * 100}%;opacity:0` : ""}"></canvas>`).join("")}</div><p class="under"></p><p class="measure" data-cost>Drawing one moment of the loop: timing after 30 moments…</p><p class="measure" data-frames>Playing: the timing shows here after a few seconds.</p>`;
   grid.append(fig);
   const cvs = fig.querySelectorAll("canvas");
-  const ps = parts.map((q, i) => ({ canvas: cvs[i], body: q.body || null, shown: "", scene: prepareTeachPerson(L, q.option, viewEx(ex, q.cam), { W: q.w, H, k, option: "raised", names: MAP_NAMES, rep: q.cam }) }));
+  const ps = parts.map((q, i) => ({ canvas: cvs[i], body: q.body || null, over: !!q.over, shown: "", scene: prepareTeachPerson(L, q.option, viewEx(ex, q.cam), { W: q.w, H, k, option: "raised", names: MAP_NAMES, rep: q.cam, ...(q.setup ? { setup: q.setup } : {}) }) }));
   teaches.push({ sec, fig, parts: ps, scene: ps[1].scene, ex, text: SQUAT_TEXT, cap: fig.querySelector(".under"), shown: "", said: null, visible: true, ms: [], cost: fig.querySelector("[data-cost]"), line: fig.querySelector("[data-frames]"), gaps: [], last: 0 });
   seen.observe(fig);
 }
