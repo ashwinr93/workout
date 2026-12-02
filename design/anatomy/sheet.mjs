@@ -153,6 +153,18 @@ export const STEP7_OPTIONS = {
   paintedNow: { ...OPTIONS.now, label: "Now with the shorts on the skin", note: ": Now, its shorts painted on the skin", finish: NO_CLOTH },
 };
 Object.assign(OPTIONS, STEP7_OPTIONS);
+// step 7 closed (2026-12-02, the owner: "Yes, option 3"): Now wears the shorts painted on the skin on every exercise,
+// so he is one man everywhere, and the squat in Now is B with option 3 (index.html NOW_SQUAT). looseNow is Now as it
+// was, kept for the history's comparisons (steps 3 to 7 drew Now in the loose cloth)
+OPTIONS.looseNow = { ...OPTIONS.now, label: "Now as it was", note: ": in the loose cloth shorts, before step 7" };
+OPTIONS.now = { ...OPTIONS.now, note: OPTIONS.now.note.replace("white socks and loose shorts", "white socks and shorts painted on the skin (step 7)"), finish: NO_CLOTH };
+// the squat's opening on both thighs (step 6), in Now's shorts: as STEP7_OPTIONS.painted
+OPTIONS.nowSquat = { ...OPTIONS.now, label: "Now", note: ": the opening on both thighs as well as the trunk", cutParts: BOTH };
+// the tendons in the opening: the paper ground draws a tendon in a pale tint of the muscles' green (real.mjs
+// GROUNDS.paper.gl), so the gluteus maximus' and medius' tendons at the hip read as a pale patch; this draws them in a
+// deeper tint of the same green, so they read as the muscles' ends (a choice for the owner, shown in Now)
+OPTIONS.nowSquatTendon = { ...OPTIONS.nowSquat, label: "Tendons in a deeper green", note: ": the tendons drawn in a deeper tint of the muscles' green", tendon: { tendon: "#93dcba", tendonShade: "#5f9f84" } };
+OPTIONS.nowRowTendon = { ...OPTIONS.now, label: "Tendons in a deeper green", note: OPTIONS.nowSquatTendon.note, tendon: OPTIONS.nowSquatTendon.tendon };
 // the grounds [m]: one backdrop, lightest where the floor turns up into the wall (where a sweep catches the most light)
 // and darker towards the top of the panel and towards the camera; no horizon line. ink: the colour of the panel's text
 export const GROUND_LOOKS = {
@@ -420,6 +432,7 @@ export function prepareTeachPerson(L, option, ex0, opts) {
   if (o.motion) sc.motion = o.motion;
   if (o.cutParts) sc.cutParts = new Set([...TRUNK, ...o.cutParts]);
   if (o.clothCut) sc.clothCut = o.clothCut;
+  if (o.tendon) sc.lookOverride = { ...sc.lookOverride, ...o.tendon };
   return sc;
 }
 

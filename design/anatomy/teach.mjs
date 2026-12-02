@@ -4,7 +4,7 @@
 // 3. The muscle close-up as stage 4's third round has it (the still framing, light ground, the muscle map's names).
 // Then back out to the set-up. The working arm is said on the picture throughout.
 import { prepareFigure, drawFigure, paintMuscles, bodyBuffer } from "./figure.mjs";
-import { prepareMove, moveAt, between, drawLabels, mainBox } from "./real.mjs";
+import { prepareMove, moveAt, between, drawLabels, mainBox, coverMap } from "./real.mjs";
 import { solve, at, repAt, EASES, camera } from "./engine.mjs";
 import { LANDMARK, JOINT } from "./skeleton.mjs";
 import { BENCH } from "./exercises.mjs";
@@ -497,4 +497,18 @@ export function thighOnScreen(sc, u) {
   for (const s of ["R", "L"]) { const a = C.to(at(F, ["femur", ...JOINT.femur], s)), b = C.to(at(F, ["tibia", ...JOINT.tibia], s)); out[s] = Math.hypot(a[0] - b[0], a[1] - b[1]); }
   const a = at(F, ["femur", ...JOINT.femur], "R"), b = at(F, ["tibia", ...JOINT.tibia], "R"); out.cm = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   return out;
+}
+
+// step 7's close (2026-12-02): what is in front within r px of the near hip joint on screen at rep moment u (real.mjs
+// coverMap's 2 px cells), each muscle by its key and side, its tendon and its belly counted apart: the pale cluster at
+// the hip in the squat's close view, named from the drawing's own data
+export function hipCover(sc, u, r = 45) {
+  const f = sc.repAt(u), C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy), F = solve(sc.ex.pose(u)), hip = C.to(at(F, ["femur", ...JOINT.femur], "R"));
+  const m = coverMap(sc, C, u, sc.W, sc.H), list = sc.frame(u).muscles.list, out = {};
+  for (let y = 0; y < m.gh; y++) for (let x = 0; x < m.gw; x++) {
+    const k = y * m.gw + x, o = m.owner[k]; if (o < 0 || Math.hypot((x + 0.5) * m.CELL - hip[0], (y + 0.5) * m.CELL - hip[1]) > r) continue;
+    const e = list[o]; if (e.role === "bone" || e.role === "prop") continue;
+    const n = (out[e.key + (e.side ? " " + e.side : "")] ||= { role: e.role, tendon: 0, belly: 0 }); n[m.tendon[k] ? "tendon" : "belly"] += m.CELL * m.CELL;
+  }
+  return { hip: [hip[0], hip[1]], r, muscles: out };
 }
