@@ -2657,6 +2657,18 @@ what is on staging until he picks. Two checks are owed whatever he picks: a clos
 buttocks or the crotch or points within a set angle of straight behind a bent-over pelvis, and every
 review covers a Mac-sized window as well as the phone.
 
+### The body: proportion, not shoulder width (owner, 2026-12-02)
+
+The orchestrator's diagnosis above named narrow shoulders first. The owner: "i don't think the issue is
+that the shoulder is narrow. overall the body feels disproportionate". He had approved the average
+shoulders on 2026-12-01, so that was a decision re-opened without cause; the "athletic build" option is
+dropped. The body options are now: first find what is out of proportion (the set-up shot's camera, which
+looks from above and close and may itself shrink the legs and enlarge the head and chest; and his segment
+ratios against ANSUR's men: head, neck, trunk, leg, thigh against shin, arm, hip against shoulder), then
+show (1) the camera corrected only, (2) the proportions corrected with the shoulders left as approved,
+(3) that with muscle definition in the skin. `check.mjs` already lists the shoulder's tip, the navel and
+the kneecap as sitting high, the upper arm as short and the head as deep.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
