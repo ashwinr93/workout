@@ -141,6 +141,18 @@ export const STEP6_OPTIONS = {
   sheer: { ...STEP5_OPTIONS.cutThigh, label: "See-through shorts", note: ": the shorts kept over the opening, see-through, their outline drawn", cutParts: BOTH, clothCut: "sheer" },
 };
 Object.assign(OPTIONS, STEP6_OPTIONS);
+// step 7 (2026-12-02): simpler ways to show the hip and thigh (the owner: the see-through shorts "way too busy"): the
+// shorts as part of the body's surface, so one window with one raised edge cuts through cloth and skin alike. Painted:
+// the shorts as stage 6 painted them on the skin (no cloth: nothing stands off the thigh, no hem); fitted: the finish
+// round's close cloth (the hem 1.25 cm off the thigh), cut along the window's own line
+const NO_CLOTH = { ...STEP5_OPTIONS.cutThigh.finish }; delete NO_CLOTH.shorts;
+export const STEP7_OPTIONS = {
+  painted: { ...STEP6_OPTIONS.cutBoth, label: "Shorts on the skin", note: ": the shorts painted on the skin as stage 6 had them, so one window cuts skin and shorts alike, with one raised edge", finish: NO_CLOTH },
+  fittedClean: { ...STEP6_OPTIONS.cleanCut, label: "Close-fitting shorts, a clean cut", note: ": the finish round's close cloth, cut along the opening's own line", finish: { ...STEP5_OPTIONS.cutThigh.finish, shorts: "fitted" } },
+  fittedNow: { ...OPTIONS.now, label: "Now in close-fitting shorts", note: ": Now, its shorts the finish round's close cloth", finish: { ...OPTIONS.now.finish, shorts: "fitted" } },
+  paintedNow: { ...OPTIONS.now, label: "Now with the shorts on the skin", note: ": Now, its shorts painted on the skin", finish: NO_CLOTH },
+};
+Object.assign(OPTIONS, STEP7_OPTIONS);
 // the grounds [m]: one backdrop, lightest where the floor turns up into the wall (where a sweep catches the most light)
 // and darker towards the top of the panel and towards the camera; no horizon line. ink: the colour of the panel's text
 export const GROUND_LOOKS = {
