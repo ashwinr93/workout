@@ -32,7 +32,7 @@ export const GROUND = GROUNDS.paper.bg;
 // a still loop's parts (exercises.mjs view): the whole man on a canvas the panel's size (his set-up camera fills it; B's is
 // fitted to his share on the left), and the close view over the rest, shown as the camera reaches B (teach.mjs STILL)
 const partsOf = (V) => (V.loop === "still" || V.loop === "hold"
-  ? [{ cam: V.whole, setup: V.setup, body: "solid", whole: true }, { cam: { ...V.close, fit: {}, path: false, sides: ["R"] }, body: null, over: true }]
+  ? [{ cam: V.whole, setup: V.setup, body: "solid", whole: true }, { cam: { ...V.close, fit: V.close.fit || {}, path: false, sides: ["R"] }, body: null, over: true }]
   : [{ cam: null, body: null }]);
 const SLICE = 12;                                          // ms of preparing or posing in one go, then the page's turn [m]
 const WAIT = 20000;                                        // ms with no picture before the player gives up [m]

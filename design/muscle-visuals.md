@@ -2491,6 +2491,241 @@ His week as production serves it today (it changed on 2026-12-02; local `main` s
 
 Each goes through the owner's rule first (text against its sources and his joints), then every line asserted, one teaching loop, and the player behind ‹ › on staging. The round is also asked to make an exercise mostly data, so the other 28 do not each need engine work, and to report what each one adds to the download.
 
+### First batch, checked on staging: box squat stands, the deadlift does not yet (2026-12-02)
+
+Checked by the orchestrating session at staging 12f2f48 (local 28bc189, 97ca5d2), in silent WebKit, the
+player's own review links (`?review=model:boxsquat`, `?review=model:rdl`) at 852x320 (picture 450x280) and
+393x760 (393x221), a frame every 1.25 s for 30 s, read at the app's size and at twice it. Both list
+"Demo 2/2 · Model", fetch 36 files, show no page errors, and run at full rate once shown (first picture
+after 7.2 s / 5.5 s for the box squat, 2.3 s / 2.2 s for the deadlift, which loaded second). Production,
+same links: no model, nothing fetched from `design/anatomy/`.
+
+**Box squat: stands.** Set-up for about 8 s (whole man, the bench end-on behind him, a dumbbell in each
+hand by his sides), then two counted reps and a rep with Glutes and Quads named; the loop is about 24 s.
+At the bottom the hips come down to the seat and leave it; glutes and quads are both plain at 450x280.
+One weakness, left as it is: for part of each rep the near hand and its dumbbell (drawn see-through) cross
+the quads. That is where a hand by the side is, seen from the side. The text line about the seat's height
+is asserted as agreed: seated normally his thighs are 6.9 degrees from level, 13.6 at the light touch.
+
+**Romanian deadlift: not finished.** Three faults, in the order they matter:
+1. **The main muscle is nearly hidden.** Seen from the side, the hamstrings show as a strip about a tenth
+   of the close view's width, starting at the shorts' hem; the shorts cover their upper two thirds, and the
+   glutes' opening is a small patch on the side of the hip. An exercise whose point is the hamstrings has to
+   show them: the close view needs to look from behind and to the side, and the hamstrings' opening has to
+   run their length through the shorts, as the glutes' does on the squat.
+2. **The weights hang away from the legs** in the close view, while the line on screen under it reads
+   "Slide the weights down your legs, close to them: further away, they load your lower back more". The
+   picture shows the mistake the text names.
+3. **Depth.** The build stopped him where "an ordinary man's" hamstrings would, taken as a passive
+   straight-leg raise of 65 degrees: hands 66 cm up, above the knee, against the text's "around mid-shin"
+   (NASM: "typically at mid-shin height"; HSS: "a point where your hamstrings stop you"). Its geometry is
+   right (mid-shin needs the trunk about level, a hip bend of about 103 degrees with 15 degrees at the
+   knee), but the stop is doubtful: a straight-leg raise is measured with the knee straight and no load,
+   and soft knees give the hamstrings slack. Lee et al. 2018 (J Exerc Sci Fit, PMC6323186) measured the
+   lift itself; its table, as a search returned it and not yet read in full, gives about 80 degrees at
+   the hip, which would put the hands at about the knee. So neither "above the knee" nor "mid-shin" is
+   yet shown to be what an ordinary man reaches. To settle: read Lee 2018's table in full, pose him to the
+   measured lift, and see where the hands land. If that is not around mid-shin, the line is corrected
+   first under the owner's rule (a wording change with its clip re-recorded, not the anatomy work's to
+   make), then the picture follows.
+
+**Floor press: stopped by the build, rightly, on two things the model cannot do yet.** Lying on his back
+with knees bent, the low back's skin stays 4.1 cm or more off the floor whatever the one lumbar joint does,
+so "keep it flat" cannot be shown; and no opening can be cut on an arm (the arms' skin is cover by design),
+so the triceps cannot be shown. Both are needed well beyond this exercise: the opening on an arm by the
+presses, curls and triceps work in his week, lying flat by the bridge, dead bug and lying stretches.
+
+**Couch stretch:** being built (a hold, with the hip flexors' surfaces added from BodyParts3D files already
+on disk); nothing of it is on staging.
+
+### Arm openings and lying flat: build them now (owner, 2026-12-02)
+
+Asked "Build arm openings and lying flat on his back before more exercises?", the owner said: "Yes, build
+them". Both are built once and proved on the floor press, after the couch stretch and the deadlift's three
+faults. The arm opening follows the squat's rules (one raised edge, one clearly edged window, tendons pale,
+few surfaces and colours), is switched on per exercise as that exercise's own data, and leaves the row and
+both squats as they are. Lying flat is a property of lying on a surface (the flesh settles; bones and
+muscle surfaces still sit right under it), so the bridge, dead bug and lying stretches get it too. His yes
+covers no download, no change to `library.js` and nothing on production.
+
+### Couch stretch and the deadlift's second pass, checked on staging (2026-12-02)
+
+Checked by the orchestrating session at staging 5be69b7 (local a55eac6, 9651482, d8ac4a8), silent WebKit,
+`?review=model:couch` and `?review=model:rdl` at 852x320 (picture 450x280) and 393x760 (393x221), frames
+through one whole loop of each, read at the app's size and at twice it. Both list the model as the last
+demo, fetch the same 36 files, run at full rate once shown (first picture 5.2 s / 3.2 s for the couch
+stretch, which loaded first; 2.3 s / 2.7 s for the deadlift), no page errors. Production: no model, nothing
+fetched from `design/anatomy/`.
+
+**Couch stretch: stands.** A hold, not reps: about 8 s of set-up (the whole man at a sofa, the top of the
+back foot on the seat, that knee on a cushion, the front shin upright, hands on the front thigh, with
+"Right leg back" named), then the close view of the back leg with Quads and Hip flexors named, then the
+other side shown mirrored; about 24 s a loop. Two weaknesses, left as they are: the tuck and the rise are
+small movements and hard to see at 450x280; the hip flexors show as a narrow strip at the crease of the
+hip, running up past the waistband, so the name carries more than the picture there.
+
+**Deadlift, second pass: the three faults are fixed but the depth.** The close view is from behind and to
+his right; the hamstrings run their length through the shorts and the glutes sit on the buttock, both
+plain at 450x280. The dumbbells stay against the legs. What is left is the depth: he stops with his hands
+9 cm above the knee joint while the line on screen says "around mid-shin".
+
+**The mid-shin line stands; the picture is to come to it (orchestrator's judgement under the owner's rule,
+not the owner's words).** The line is sourced as the app requires (HSS: "a point where your hamstrings
+stop you"; NASM: "typically at mid-shin height"), and its first half already tells a stiff person to stop
+sooner; the watch line and the safety line cover the lower back. Against it stood only the build's own
+stop, "an ordinary man's" straight-leg raise of 65 degrees, which its source note says was read through
+search summaries, not the papers. The measured lifts point the other way: Lee 2018's trained men were told
+to touch the floor with the bar, and Lyons 2024's lifters reached 10 cm above mid-shin with the hamstrings
+only 0.9 cm longer than the build's stop. The model's own known faults also lift his hands (shoulders about
+4-8 cm high for his height, upper arm about 1 cm short). So the build is asked to lower him to around
+mid-shin with the back flat, to say what straight-leg raise that implies, and to stop and report instead
+if it needs more than a trained man has.
+
+**Lying flat: built (8e8e20c), nothing shows it yet.** On the floor press's pose the low back's skin is
+0.8 cm off the floor, no bone goes through the floor, and exercises that do not lie down are unchanged.
+
+**Floor press: stopped again, on a third thing.** The chest, the triceps and the front and middle deltoid
+are not drawn muscles in the model, so there is nothing to colour or open. Their measured paths are
+already on disk (`allmuscles.mjs`); their surfaces would come from the BodyParts3D set already on disk, if
+those muscles are in it. This is new muscle work that every press, curl and triceps exercise in his week
+waits on; proposed to the owner as a fresh session.
+
+### Overnight, without the owner (owner, 2026-12-02)
+
+The owner, going to sleep: "i am going to sleep now. would you be able to orchestrate the further steps
+without waiting on me and retry if you run into 5hr usage limits?" He also started the proposed session
+for the chest and arm muscles and the floor press himself.
+
+What that covers, as the orchestrating session reads it (the limits are its own, set so nothing he would
+want to decide is decided for him):
+- **Goes ahead:** the floor press, then the next exercises of his week, each built, checked on staging by
+  the orchestrator and recorded here. One writer at a time in `design/anatomy/`. A builder that stops on
+  the 5-hour usage limit is told to resume from its hand-over note after the reset (a half-hourly timer in
+  the orchestrating session does this; it lives only while that session and the Mac stay up).
+- **Waits for him:** anything on production; any download; any change to `library.js` (a text line that
+  does not stand is recorded and that exercise parked); any choice of look (options are built as stills
+  and kept for him); the checkout's fork from `origin/main`; replacing a YouTube demo.
+- **Budget:** no new batch is started once "Weekly · all models" passes 85% (67% when he went to sleep,
+  resetting 2026-12-03 08:00 UTC), so he has room to work in the morning.
+
+**Superseded the same evening by the section "The owner on the deadlift at his Mac's size": after the
+floor press, options for the view and the body come first, and this queue waits for his pick.**
+
+**Queue after the floor press** (his week's lifting first, in batches of four, each pushed to staging as
+it is finished; an exercise that stops on something the model cannot do is recorded and the builder moves
+to the next):
+1. `inclinepress`, `csrow`, `calfraise`, `slbridge`
+2. `deadbug`, `seatedohp`, `hammercurl`, `triceps`
+3. `dbrevlunge`, `sumodl`, `stepup`, `suitcase`
+
+### The deadlift at mid-shin, checked on staging: stands (2026-12-02)
+
+Checked by the orchestrating session at staging e9dcfef (local 29fc3a0, 2532146, f8947e2, 3b3449e), silent
+WebKit, `?review=model:rdl` at 852x320 and 393x760, a frame every 1.25 s through a whole loop, at the app's
+size and twice it; full rate once shown, no page errors; production shows no model. He now lowers until
+the trunk is about level and the grips are 60% up the shin, the back flat and long, the knees soft, the
+dumbbells against the legs all the way; the close view from behind still shows the hamstrings their length
+and the glutes. By the build's numbers the bottom asks a straight-leg raise of 79.8 degrees, a supple
+trained man's, with the hip at 126. So the line "around mid-shin" is now shown, and `check.mjs` asserts it.
+Left as it is: at the very bottom the near dumbbell runs partly off the close view's lower edge.
+
+### The owner on the deadlift at his Mac's size: the view and the body (2026-12-02)
+
+The owner, with two screenshots of `?review=model:rdl` in Firefox on his Mac (the picture about 565x520,
+not the phone's 450x280): "doesn't this look weird to you? an ass pointed at the screen? also the overall
+shape of the body. what do you have to say about that?"
+
+He is right on both, and both are the orchestrating session's misses:
+- **The view.** The orchestrator asked for the close view "from behind and to the side" to show the
+  hamstrings, and passed it at the phone's size only. At the Mac's size the buttocks are the largest thing
+  on screen and sit at its centre. No check covered where a close view points or what fills it, and no
+  check was run at the Mac's size (or a TV's, which is how he mostly follows along).
+- **The body.** Standing, front-on and large, he does not read as a fit man who trains: the shoulders are
+  narrow and sit high, the hips are wide for them, the chest is soft with no line under it, the neck and
+  upper arms are slight, the knees fall in, and the skin has no muscle definition. Most of these are the
+  "known" faults `check.mjs` has printed since the body was fitted (shoulder height, hip width, neck,
+  chest, upper arm and thigh outside ANSUR's bands), accepted at the phone's size and never re-judged
+  larger. The owner's earlier words stand unmet: "i want it to feel like looking  an actual fit person who
+  works out in the gym"; "the person itself still doesn't look very realistic overall".
+
+**So the overnight queue changes.** No further exercises are built on this body and this view rule. After
+the floor press, the builder prepares options as stills for him, at the phone's size and at the Mac's:
+the deadlift's view three ways (none with the buttocks centred or facing the camera), and the body two or
+three ways (the known faults brought inside their bands; that plus an athletic build; and muscle
+definition in the skin), each shown standing from the front quarter and in one exercise. Nothing replaces
+what is on staging until he picks. Two checks are owed whatever he picks: a close view never centres the
+buttocks or the crotch or points within a set angle of straight behind a bent-over pelvis, and every
+review covers a Mac-sized window as well as the phone.
+
+### The body: proportion, not shoulder width (owner, 2026-12-02)
+
+The orchestrator's diagnosis above named narrow shoulders first. The owner: "i don't think the issue is
+that the shoulder is narrow. overall the body feels disproportionate". He had approved the average
+shoulders on 2026-12-01, so that was a decision re-opened without cause; the "athletic build" option is
+dropped. The body options are now: first find what is out of proportion (the set-up shot's camera, which
+looks from above and close and may itself shrink the legs and enlarge the head and chest; and his segment
+ratios against ANSUR's men: head, neck, trunk, leg, thigh against shin, arm, hip against shoulder), then
+show (1) the camera corrected only, (2) the proportions corrected with the shoulders left as approved,
+(3) that with muscle definition in the skin. `check.mjs` already lists the shoulder's tip, the navel and
+the kneecap as sitting high, the upper arm as short and the head as deep.
+
+**Camera or body? The body (owner, 2026-12-02).** Shown the pose sheet's level standing stills
+(`#now-sheet`, front and behind, no weights, no camera looking down) and asked "In the level standing
+view, does he still look disproportionate?", he answered: "Yes, there too". He has not named the part. So
+the proportions are the night's main work: every segment ratio against ANSUR's men, ranked, the skeleton's
+own lengths checked as a possible root, and a still with the average man's landmarks drawn beside him so
+the mismatch shows at a glance. The camera alone becomes one comparison still, not a candidate fix.
+
+### The deadlift's view stays; the floor press's close view and the shoe marks do not (owner, 2026-12-02, late)
+
+**The deadlift's view: closed, the present one stays.** Shown the three views beside the present one (the prototype
+page, `#options-view`), the owner wrote: "you can leave it as it is in the case of deadlift. i guess we should just live
+with how it looks." So A, B and C are not built into the player, and the check proposed above (a close view never looks
+from straight behind a bent-over pelvis) is dropped: it would fail the view he kept. Whether "live with how it looks"
+also closes the body's proportions is not clear from his words; asked, not assumed. The body options (built, on the
+prototype page at `#options-body`) wait for his answer and nothing of them is applied.
+
+**The floor press, on staging (89e7f28), checked by me at 852x320, 1000x650 and 393x760 (silent WebKit): shown in
+about 6 s, 36 files, no page errors.** It does not stand yet, for two things the owner saw first, at his Mac:
+
+- "don't you think the chest is too zoomed in in the muscle view?" Yes. The close view (from his right and low,
+  `view.close` yaw 20, pitch 20) is so tight that nothing says which part of the body it is: no head, no far shoulder,
+  no hand. At the bottom the upper arm lies across the foreground; at the top it stands through the middle of the
+  picture and the triceps cover the chest, so the two green muscles read as one ragged patch; the chest's edge is cut
+  by the window and the "Triceps" line crosses the whole picture. The same at the phone's 450x280. My miss again in
+  kind: the builder's own checks passed it on each muscle's share of the picture, and a share says nothing about
+  whether a new user can tell what he is looking at.
+- "what are the triangles in the shoe at the start of the animation?" They are the set-up's footprint marks
+  (`view.marks`, kind "print": the outline of five foot landmarks, heel to toe, on the floor), meant to show where the
+  feet are planted. Drawn over the shoe as an angular five-sided outline, they read as stray triangles. Every exercise
+  with a print mark has the same outline; it was only never seen this large and from this side.
+
+Asked of the builder (my direction, not the owner's words): the close view pulled back until the chin, both shoulders
+and the pressing arm up to its dumbbell are in the picture at every moment, from above enough that the chest reads as
+a chest, with the triceps and the chest never overlapping and each name's line short; two or three framings as stills
+at 450x280 and 565x520 on the prototype page, the best of them in the player on staging in place of the rejected one.
+The footprint mark: a sole's outline lying on the floor and hidden behind the shoe where the shoe covers it, or no
+mark at all where the feet are not the point (lying down); the same for every exercise that has one.
+
+**Built (2026-12-03, the builder).** The floor press's close view: three framings measured and shown as stills beside
+the old one (prototype page `#options-floorpress`, with the numbers); option A, from his head's side and a little to his
+right, 45 degrees from above, is in the player on staging. It is fitted to the top of his head, his chin, both shoulder
+tips, both hands and both dumbbells at every moment; the chest and triceps outlines overlap by at most 1% of the triceps
+(the old view 45%); each name's line starts from the side whose line crosses no other named muscle, and a name sits at
+most 80 px across from its point, so lines stay short in a wide panel too (every exercise's close view). check.mjs
+asserts those at 450x280 and 565x520; the old floor press rule that each muscle fill 2.5% of the panel (the rule that
+passed the tight view) is now 0.5%. The footprints: the shoe's sole outline (the foot's skin at the floor, moved out by
+the shoe's upper and sole wall and 1 cm more) drawn on the floor under the picture, so the shoe hides what it covers; the
+floor press has none.
+
+**The body options, my look before the owner's (the stills in `design/anatomy/options/`, at 565x520).** The builder's
+diagnosis: the shoulders stand 2.7 cm high for his height (+2.85 sd against ANSUR's men of his height), the legs and
+middle are the survey's. That matches what shows: now, the head sits between the shoulders with no neck. Option 2
+(the shoulders lowered 2.7 cm) gives him a neck and is plainly different at both sizes; option 3 (2 with full muscle
+relief) adds visible shape to the arms and thighs; option 1 (the camera levelled) changes nothing that matters. Not
+fixed by any of them: the soft belly over the waistband at the box squat's bottom, the inner thighs and knees meeting
+at a hip-width stance, the young round face.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
