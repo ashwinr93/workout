@@ -2782,6 +2782,25 @@ in the player changed. Checked by me: the page and its stills are served on stag
 - **For the owner to decide, having seen the page:** rebuild the body on MakeHuman's own proportions with the
   skeleton fitted to it, or go on as it is.
 
+### The floor press's new close view and the shoe marks, checked on staging (2026-12-03)
+
+The builder's fixes (a4d6a76; on staging 38b30ab): the close view pulled back (option A of `#options-floorpress`:
+from his head's side and his right, 45 degrees up), the footprint marks as the sole's outline on the floor, left out
+on the floor press. Checked by me at 852x320, 1000x650 and 393x760 (silent WebKit): shown in about 6 s, 36 files, no
+page errors; production shows no model and fetches nothing.
+
+- **Stands, as a teaching picture:** at the phone's size and the Mac's the close view now reads at once as a man
+  lying and pressing: his head, both arms and both dumbbells are in the picture through the rep, the chest reads as
+  a chest, the triceps as the back of the upper arm, and each name's line is short. The stray outlines on the shoes
+  are gone from the set-up.
+- **Weaknesses, named for the owner:** he is seen from behind his head, so he is upside down on the screen (head at
+  the bottom, legs running up), and all three framings offered (A, B, C) share that; the shorts sit at the top
+  centre of the picture, large at the Mac's size; at the top of the press the pressing arm stands over the chest and
+  hides about half of its green; the muscles are a small part of the picture now (the cost of pulling back).
+- **Asked of the builder, as a still only:** one more framing, D: the same view turned the right way up (his head at
+  the top) and cropped from chin to waist, so the shorts leave the picture and the chest is larger; beside A at both
+  sizes, bottom and top. A stays in the player until the owner picks.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
