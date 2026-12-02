@@ -283,6 +283,8 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
    live site the list of demos is YouTube's alone and nothing of the model loads. It has no sound: the coach speaks,
    as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
+// ?body=fit: the fit body built overnight (design/fit-body/, a sibling copy of the player's files, staging only, 2026-12-03)
+const MODEL_DIR = MODEL_ON && new URLSearchParams(location.search).get("body") === "fit" ? "design/fit-body" : "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
@@ -296,7 +298,7 @@ const Model = {
     const t0 = performance.now(); let ctl;
     try {
       await this.stamp();
-      const { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
+      const { mount } = await import(`./${MODEL_DIR}/player.mjs?v=${BUILD}`);
       if (this.want !== key) return;
       ctl = await mount(this.box, key, { names: MUSCLES, onFail: (why) => this.failed(key, why) });
     } catch (e) { return this.failed(key, e.message); }
@@ -312,8 +314,8 @@ const Model = {
   hide() { this.want = null; this.ctl?.stop(); this.ctl = null; if (this.box) this.box.hidden = true; },
   // every module the model may load, mapped to its release-stamped URL (Releases), before the first one is imported
   stamp() {
-    return this.mapped ||= fetch(`design/anatomy/player-files.json?v=${BUILD}`).then((r) => r.json()).then((files) => {
-      const imports = Object.fromEntries(files.map((f) => [`./design/anatomy/${f}`, `./design/anatomy/${f}?v=${BUILD}`]));
+    return this.mapped ||= fetch(`${MODEL_DIR}/player-files.json?v=${BUILD}`).then((r) => r.json()).then((files) => {
+      const imports = Object.fromEntries(files.map((f) => [`./${MODEL_DIR}/${f}`, `./${MODEL_DIR}/${f}?v=${BUILD}`]));
       document.head.append(Object.assign(document.createElement("script"), { type: "importmap", textContent: JSON.stringify({ imports }) }));
     });
   },
