@@ -95,6 +95,9 @@ export const LANDMARK = {
   heelIn: ["foot", AJC[0] - 3.5, FLOOR, AJC[2] - 2.6], heelOut: ["foot", AJC[0] - 3.5, FLOOR, AJC[2] + 2.6],     // [A] heel breadth 7.2
   kneeFront: ["tibia", KNEE0[0] + TUBEROSITY[0] + 1.6, KNEE0[1] + TUBEROSITY[1], KNEE0[2]],   // skin over the tibial tuberosity [D]: what rests on a bench when kneeling
   shinFront: ["tibia", AJC[0] + 3.2, AJC[1] + 6, AJC[2]],
+  // the top of the foot, what rests on a seat when the foot is laid on it upside down (the couch stretch): over the
+  // midfoot and over the ball of the foot [m]; check.mjs measures them against the posed skin
+  instep: ["foot", AJC[0] + 5, FLOOR + 6.5, AJC[2]], ballTop: ["foot", AJC[0] + 13, FLOOR + 3.2, AJC[2] - 1],
   palm: ["hand", WJC[0] + 2.2, WJC[1] - 6.5, WJC[2]],             // [m] middle of the palm
   grip: ["hand", WJC[0] + 1.2, WJC[1] - 7.5, WJC[2]],             // [m] where a handle sits in a closed hand
   knuckle: ["hand", WJC[0], WJC[1] - BODY.hand, WJC[2]],           // [dL] 3rd knuckle

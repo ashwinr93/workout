@@ -24,6 +24,10 @@
 import { PATHS, ARM_PATHS } from "./gait2392.mjs";
 import { EJC, WJC } from "./skeleton.mjs";
 import { TSM_PATHS } from "./tsm.mjs";
+import { ALL_MUSCLES } from "./allmuscles.mjs";
+// a Gait 2392 path that gait2392.mjs does not carry (the hip flexors, batch 1's couch stretch), from the generated file of
+// every path, in the same frame
+const D_PATH = (name) => ALL_MUSCLES.find((m) => m[0] === "D" && m[1] === name)[3];
 
 export const SOURCES = {
   ackland: "Ackland DC et al. (2008), Moment arms of the muscles crossing the anatomical shoulder, J Anat 213:383-390, https://pmc.ncbi.nlm.nih.gov/articles/PMC2644775/ : eight cadaver arms, tendon excursion, scapula fixed, flexion 2.5 to 120 degrees. Table 1: posterior deltoid largest extensor arm 33.0 mm at 30 degrees, 16.3 at 120; latissimus superior 22.1 at 45 (0.1 at 120), middle 7.8 at 30, inferior 10.8 at 53. Curves read from Fig. 3 (+/-2 mm).",
@@ -127,6 +131,23 @@ export const MUSCLES = {
     name: "Semimembranosus", group: "hams", src: "D", kind: "spindle", hidden: true,        // under the semitendinosus
     attach: "From the ischial tuberosity to the medial condyle of the tibia. Bends the knee and extends the hip.",
     fibres: [PATHS.semimem], belly: 1.8, tendon: [0.15, 0.1],
+  },
+  // the hip flexors (batch 1, the couch stretch): Delp's two paths, the iliacus from the inside of the ilium and the
+  // psoas from the lower spine, each over the brim of the pelvis (a point used only while the hip is short of 45 degrees
+  // of flexion) to the lesser trochanter. Belly [m]; tendon at the insertion: Delp's shares (tendon slack over slack plus fibre:
+  // iliacus 10 of 20 cm, psoas 16 of 26), the whole share put at the trochanter end, where "the tendon of the psoas
+  // receives the fibres of the iliacus" (Gray), none at the origins, which are fleshy (Gray)
+  iliacus: {
+    name: "Iliacus", group: "hipflexors", src: "D", kind: "spindle",
+    attach: "From the iliac fossa on the inside of the hip bone, over the brim of the pelvis, to the lesser trochanter of the femur with the psoas tendon. Flexes the hip.",
+    fibres: [D_PATH("iliacus")], belly: 2.0, tendon: [0, 0.5],
+  },
+  psoas: {
+    name: "Psoas major", group: "hipflexors", src: "D", kind: "spindle",
+    attach: "From the bodies and transverse processes of the lumbar vertebrae, over the brim of the pelvis, to the lesser trochanter of the femur. Flexes the hip.",
+    // its origin on the lumbar spine: Gait 2392 has no lumbar joint, so it puts the origin on the pelvis; this skeleton
+    // bends at the lumbar spine, so the same point (the same neutral coordinates) rides the lumbar segment
+    fibres: [D_PATH("psoas").map((q, i) => (i === 0 ? ["lumbar", ...q.slice(1)] : q))], belly: 2.2, tendon: [0, 0.6],
   },
   lat: {
     name: "Latissimus dorsi", group: "lats", src: "T", kind: "sheet", wrap: ["thorax"], drawOver: ["ribs"],

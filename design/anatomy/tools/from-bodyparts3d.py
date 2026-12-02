@@ -49,6 +49,8 @@ MUSCLES = [
     ["FMA45888", "bifem", 1400], ["FMA22459", "addmag", 2000],
     ["FMA13358", "lat", 3200], ["FMA13381", "rhomboids", 1000], ["FMA13383", "rhomboids", 500], ["FMA33584", "midtrap", 1200],
     ["FMA34684", "reardelt", 1400], ["FMA37686", "bicepsLong", 1200], ["FMA37684", "bicepsShort", 1000], ["FMA38486", "brachioradialis", 1400],
+    # batch 1, the couch stretch: the hip flexors it stretches
+    ["FMA22322", "iliacus", 1200], ["FMA22342", "psoas", 1400],
 ]
 # bone groups: segment -> [BodyParts3D ids], [our bones.mjs parts on that segment], triangles to keep per bone (0: as is)
 RIBS = ["FMA7857", "FMA7882", "FMA7909", "FMA7957", "FMA8066", "FMA8175", "FMA8229", "FMA8283", "FMA8364", "FMA8445", "FMA8531", "FMA8533"]

@@ -1,6 +1,7 @@
 // The model in the app's player (2026-12-02, "Yes, player first"): an exercise of exercises.mjs drawn into the player's
 // video area as one more demo behind ‹ ›. A proof on staging and this Mac only: app.js imports this file when the model's
-// demo is chosen, never before, and never on the live site (app.js, Model).
+// demo is chosen, never before, and never on the live site (app.js, Model). A stretch's "hold" loop (the couch stretch)
+// is laid out as a still loop is (teach.mjs holdAt).
 //
 //   const ctl = await mount(box, "sarow" | "gobletsquat" | "boxsquat" | …, { names: MUSCLES });  ctl.restart(); ctl.stop(); ctl.stats()
 //
@@ -30,7 +31,7 @@ import { prepareTeachPersonSteps, loadPerson, personOf } from "./sheet.mjs";
 export const GROUND = GROUNDS.paper.bg;
 // a still loop's parts (exercises.mjs view): the whole man on a canvas the panel's size (his set-up camera fills it; B's is
 // fitted to his share on the left), and the close view over the rest, shown as the camera reaches B (teach.mjs STILL)
-const partsOf = (V) => (V.loop === "still"
+const partsOf = (V) => (V.loop === "still" || V.loop === "hold"
   ? [{ cam: V.whole, setup: V.setup, body: "solid", whole: true }, { cam: { ...V.close, fit: {}, path: false, sides: ["R"] }, body: null, over: true }]
   : [{ cam: null, body: null }]);
 const SLICE = 12;                                          // ms of preparing or posing in one go, then the page's turn [m]
@@ -44,7 +45,7 @@ export async function mount(box, exId, { names = null, onFail = null } = {}) {
   GL ||= createRenderer(); mark("renderer");
   // how the exercise is taught and drawn is its own data (exercises.mjs view)
   const ex0 = EXERCISES.find((e) => e.id === exId); if (!ex0) throw new Error("no model for " + exId);
-  const V = ex0.view, still = V.loop === "still", ex = still ? { ...ex0, loop: "still" } : ex0, option = V.look, PARTS = partsOf(V);
+  const V = ex0.view, still = V.loop === "still" || V.loop === "hold", ex = still ? { ...ex0, loop: V.loop } : ex0, option = V.look, PARTS = partsOf(V);
   const me = new URL(import.meta.url), query = me.search;
   const L = await loadPerson({ ...personOf(option), base: new URL("./", me).href, query }); mark("person loaded");
   const k = Math.max(1, Math.min(2, devicePixelRatio || 1));

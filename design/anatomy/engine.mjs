@@ -281,7 +281,10 @@ function elevation(F, side) {
   const vy = dot(mv(F.R["scapula" + side], flip(scapulaY, side)), mv(F.R["humerus" + side], flip(axis, side)));
   return (F.elv[side] = Math.atan2(az, ay) + Math.acos(clamp(vy / A, -1, 1)));
 }
-const isMoving = (p) => p.length > 4 && typeof p[4] === "object";
+const isMoving = (p) => p.length > 4 && typeof p[4] === "object" && !!p[4].elv;
+// a point on the path only between two hip flexions (Gait 2392's iliacus and psoas, over the brim of the pelvis while the
+// hip is short of 45 degrees of flexion: allmuscles.mjs { hip: [lo, hi] })
+const hipOnly = (p) => p.length > 4 && typeof p[4] === "object" && !!p[4].hip;
 // One fibre in the world: the path points that are active at this knee angle (a moving point where the shoulder's
 // elevation puts it), pulled taut over any wrapping surface
 function fibre(F, pts, m, side) {
@@ -289,6 +292,7 @@ function fibre(F, pts, m, side) {
   let world = [];
   for (const p of pts) {
     if (p[1] === "patella") world.push(F.patella[side][m.patella]);
+    else if (hipOnly(p)) { const h = angles(F, side).hip.flex; if (h >= p[4].hip[0] && h <= p[4].hip[1]) world.push(at(F, p, side)); }
     else if (isMoving(p)) { const e = elevation(F, side); world.push(at(F, [p[0], p[1] + p[4].elv[0] * e, p[2] + p[4].elv[1] * e, p[3] + p[4].elv[2] * e], side)); }
     else if (p.length > 4 && !(k >= p[4] && k <= p[5])) continue;
     else world.push(at(F, p, side));
@@ -309,7 +313,7 @@ const strand = (m, i, n) => {
   const u = i / (n - 1) * (K - 1), j = Math.min(K - 2, Math.floor(u)), t = u - j;
   return D[j].map((p, idx) => {
     const q = D[j + 1][idx], pos = [p[0], ...mix(p.slice(1, 4), q.slice(1, 4), t)];
-    if (!isMoving(p) && !isMoving(q)) return [...pos, ...p.slice(4)];
+    if (!isMoving(p) && !isMoving(q)) return [...pos, ...p.slice(4)];      // (a hip-only point keeps its condition)
     const ev = (r) => (isMoving(r) ? r[4].elv : [0, 0, 0]);
     return [...pos, { elv: mix(ev(p), ev(q), t) }];
   });

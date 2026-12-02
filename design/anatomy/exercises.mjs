@@ -495,5 +495,132 @@ const rdl = (() => {
   };
 })();
 
-export const EXERCISES = [squat, row, boxSquat, rdl];
+// ---------------------------------------------------------------- Couch Stretch
+// library.js couch (sources: docs/sources.md "couch"): kneeling, the back knee on a cushion, the top of that foot on the
+// couch's seat behind, the front foot forward with its knee over the ankle, the hands on the front thigh; the tailbone
+// tucked slightly under, then rising only as far as it stays tucked; held, breathing. Nobody has published joint angles
+// for it, so the pose is built from the text and the model's limits, each choice marked:
+//   the couch: a low sofa, its seat COUCH.seat cm high [m] (a 45 cm seat needs the back knee bent past the 120 degrees
+//     the model's knee is defined to, Delp's tables; this one lets it stay at COUCH.knee), its front edge where the
+//     shin's front touches it; it runs away from the camera, its near end just past his right foot (no arm drawn [m])
+//   the cushion: COUCH.cushion cm thick [m] (a folded sofa cushion), the knee resting on it at the skin over the tibial
+//     tuberosity ("padding spares your kneecap": the kneecap itself clear of it)
+//   the back leg: the knee bent COUCH.knee [m] (under the model's 120 and the passive range, soucie's 137.7); the thigh's
+//     slope then set by the seat's height, the foot laid level on the seat top (its top over the midfoot and the ball on it)
+//   the front leg: the knee over the ankle (the knee joint plumb over the ankle joint, ACE, Acibadem), foot flat
+//   the trunk: at the set-up COUCH.lean[0] degrees forward [m], the back straight, the hands resting on the front thigh;
+//     "Tuck your tailbone slightly under": the pelvis tips back COUCH.tuck degrees [m] ("slightly") under a trunk that
+//     stays put, the lower back rounding by as much (never arched); "Rise only as far as you can keep it tucked": the
+//     trunk rises to COUCH.lean[1] degrees forward [m] with the tuck kept, the hips where they were (they turn about the
+//     hip joints, so both legs stay planted and the hands stay on the thigh). How far a person rises is theirs; this is
+//     the model's choice: risen to 20 degrees forward the back hip is about 13 degrees past straight, inside the 20 or so
+//     usually given for the hip's extension (no measured limit for the rectus femoris at this knee angle was read: the
+//     Ely test's norms were looked for and not reached), where rising tall would take it to 23
+// u: 0 the set-up, HOLD_TUCK (0.5) tucked, 1 tucked and risen: the hold
+//   on the skin: the knee and the foot are placed by bone landmarks (kneeFront, instep, ballTop), and the skin the player
+//     draws (Now's body, the shoe on the foot) lies COUCH.skin cm beyond them, measured on the posed skin by check.mjs; so
+//     the landmarks are held that far above the cushion's and the seat's tops, and the skin rests on them
+//   the hands: each palm's landmark COUCH.palm cm above the top of the thigh as tapered rods (BOX.leg), set so the palm's
+//     skin meets the thigh's skin (check.mjs measures it)
+export const COUCH = { seat: 42, cushion: 12, skin: { knee: 4.1, foot: 3.9 }, knee: 118, lean: [35, 20], tuck: 10, toeOut: 5, hands: [6, 17], palm: { L: -0.7, R: 1.3 } };
+const couch = (() => {
+  const C = COUCH, KNEE_Y = C.cushion + C.skin.knee, FOOT_Y = C.seat + C.skin.foot;       // where the landmarks are held
+  let Z = 9;
+  const trunkAt = (u) => { const lumbar = C.tuck * Math.min(1, u / 0.5), thorax = u <= 0.5 ? C.lean[0] : lerp(C.lean[0], C.lean[1], (u - 0.5) / 0.5); return { lumbar, lean: thorax - lumbar }; };
+  const base = (pel, lean, lumbar) => ({ pelvis: { x: pel[0], y: pel[1], lean }, spine: { lumbar, thorax: 0, neck: 0, head: 0 }, R: { pron: 0 }, L: { pron: 0 } });
+  { const F = solve(base([0, 93], 0, 0)); Z = Math.abs(F.P.femurR[2]); }
+  // --- the back leg, at the set-up, by its angles: the pelvis seated so the knee rests on the cushion; the foot turned
+  // level (ballTop and instep at one height); the thigh's slope (phi, behind plumb) so the foot's top is on the seat
+  const L0 = C.lean[0];
+  const direct = (pel, phi, ank) => { const p = base(pel, L0, 0); return { ...p, R: { ...p.R, hip: [L0 - phi, 0, 0], knee: C.knee, ankle: ank }, L: { ...p.L, hip: [80, 0, 0], knee: 90 } }; };
+  const bisect = (g, lo, hi) => { for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (g(m) > 0) lo = m; else hi = m; } return (lo + hi) / 2; };
+  const place = (phi) => {
+    let pel = [20, 50], ank = -20;
+    for (let it = 0; it < 4; it++) {
+      pel = settle((x) => { const k = landmark(solve(direct(x, phi, ank)), "kneeFront", "R"); return [k[0], k[1] - KNEE_Y]; }, pel);
+      ank = bisect((a) => { const F = solve(direct(pel, phi, a)); return landmark(F, "ballTop", "R")[1] - landmark(F, "instep", "R")[1]; }, -70, 10);
+    }
+    return { pel, ank, F: solve(direct(pel, phi, ank)) };
+  };
+  const phi = bisect((q) => FOOT_Y - landmark(place(q).F, "instep", "R")[1], -10, 45);
+  const P0 = place(phi), F0 = P0.F, HIP = F0.P.femurR.slice(0, 2), ANKLE_R = F0.P.footR.slice(), RF = F0.R.footR;
+  const footPitch = Math.atan2(RF[1][0], RF[0][0]) / RAD;
+  const backLeg = { ankle: ANKLE_R, pole: [1, 0, 0], foot: { yaw: 0, pitch: footPitch } };
+  // --- the pelvis for a trunk: turned about the hip joints, which stay where the set-up put them
+  const seatPelvis = (lean, lumbar, x0) => settle((x) => { const F = solve(base(x, lean, lumbar)); return [F.P.femurR[0] - HIP[0], F.P.femurR[1] - HIP[1]]; }, x0);
+  // --- the front leg: the knee joint plumb over the ankle joint, the foot flat
+  const TO = C.toeOut * RAD, frontLeg = (x) => ({ ankle: [x, BODY.ankleHeight, -Z], pole: [Math.cos(TO), 0, -Math.sin(TO)], foot: { yaw: C.toeOut } });
+  const pel0 = seatPelvis(L0, 0, P0.pel);
+  const legsAt = (pel, lean, lumbar, xf) => ({ ...base(pel, lean, lumbar), reach: { legR: backLeg, legL: frontLeg(xf) } });
+  const [XF] = settle((x) => { const F = solve(legsAt(pel0, L0, 0, x[0])); return [F.P.tibiaL[0] - x[0]]; }, [HIP[0] + 40]);
+  // --- the hands: palms resting on the top of the front thigh, the left nearer the knee, C.hands cm from the knee joint
+  // along the thigh; the top of the thigh there from the leg as tapered rods (BOX.leg) [m]; check.mjs measures the palms
+  // against the posed skin
+  const Fl = solve(legsAt(pel0, L0, 0, XF)), KN = Fl.P.tibiaL, HP = Fl.P.femurL, len = Math.hypot(...sub(HP, KN));
+  const onThigh = (d, palm) => { const t = d / len, q = add(KN, sub(HP, KN).map((v) => v * t)), r = lerp(BOX.leg.thigh[1], BOX.leg.thigh[0], t); return [q[0], q[1] + r + palm, q[2]]; };
+  const HANDS = { L: onThigh(C.hands[0], C.palm.L), R: onThigh(C.hands[1], C.palm.R) };
+  const make = (u) => {
+    const { lumbar, lean } = trunkAt(u), pel = seatPelvis(lean, lumbar, pel0);
+    let p = legsAt(pel, lean, lumbar, XF), off = { R: [0, 0, 0], L: [0, 0, 0] };
+    for (let it = 0; it < 3; it++) {
+      const arm = (sd, s) => ({ wrist: sub(HANDS[sd], off[sd]), pole: [-0.4, 0, s], flat: 0 });
+      p = { ...p, reach: { ...p.reach, armR: arm("R", 1), armL: arm("L", -1) } };
+      const F = solve(p); for (const sd of SIDES) { const q = landmark(F, "palm", sd), w = F.P["hand" + sd]; off[sd] = [q[0] - w[0], q[1] - w[1], q[2] - w[2]]; }
+    }
+    return p;
+  };
+  const posed = new Map();
+  const pose = (u) => { const k = Math.round(u * 1e4); let p = posed.get(k); if (!p) posed.set(k, p = make(u)); return p; };
+  // the couch: its front edge where the shin's front crosses the seat's height; the cushion under the knee
+  const kf = landmark(F0, "kneeFront", "R"), sf = landmark(F0, "shinFront", "R"), cross = kf[0] + (FOOT_Y - kf[1]) / (sf[1] - kf[1]) * (sf[0] - kf[0]);
+  const SOFA_AT = { seat: C.seat, edge: cross, depth: 58, back: [20, 82], z: [-160, Z + 16] };          // [m] a sofa's seat and back
+  const PAD = { lo: [kf[0] - 18, 0, Z - 18], hi: [kf[0] + 18, C.cushion, Z + 18] };                    // [m] 36 cm square
+  const corners = (lo, hi, r) => [lo[0] + r, hi[0] - r].flatMap((x) => [lo[1] + r, hi[1] - r].flatMap((y) => [lo[2] + r, hi[2] - r].map((z) => [x, y, z, r])));
+  const RF_ = ["rectfem"], HF = ["iliacus", "psoas"], len3 = (F) => ({ rf: muscleLength(F, "rectfem", "R"), il: muscleLength(F, "iliacus", "R"), ps: muscleLength(F, "psoas", "R") });
+  return {
+    id: "couch", name: "Couch Stretch", focus: "Squeeze the glute of your back leg", facts: "Beginner · Couch, cushion · Loads knees",
+    muscles: { main: ["quads", "hipflexors"], help: [] },     // library.js
+    sides: ["R"], hands: { R: "open", L: "open" },
+    pose, phi, footPitch, hipAt: HIP, frontAnkle: XF, handsAt: HANDS, lengths: len3, stretched: [...RF_, ...HF],
+    couch: SOFA_AT, cushion: PAD,
+    props: [
+      { backdrop: true, part: "couch", couch: SOFA_AT, fit: false, pts: corners([SOFA_AT.edge - SOFA_AT.depth, 8, SOFA_AT.z[0]], [SOFA_AT.edge, SOFA_AT.seat, SOFA_AT.z[1]], 5) },
+      { backdrop: true, part: "cushion", cushion: PAD, pts: corners(PAD.lo, PAD.hi, 4) },
+    ],
+    tempo: { lower: 0, bottom: 0, lift: 5, top: 0 },          // (the generic stages' rep: u from the set-up to the hold, the move's 2.5 + 2.5 s)
+    cam: { yaw: -20, pitch: 8 },
+    figure: { cam: { yaw: -20, pitch: 8 }, sides: ["R"], arrow: [0, 18, 0],
+      say: { lift: "Tuck your tailbone slightly under, then rise", lower: "Back to the start" },
+      why: "From his right side, a little to the front: the back knee on the cushion, the foot on the seat behind, the front shin upright and the tilt of the pelvis read in profile." },
+    closeUp: { focus: ["rectfem", "iliacus", "psoas"], cam: { yaw: -10, pitch: 5 }, zoom: 0.9 },
+    say: { lift: "Tucking and rising: the front of the back hip and thigh lengthen", lower: "Easing off: they shorten" },
+    // the set-up from the front and to his right, the foot on the seat, the knee on the cushion and the front foot all in
+    // view; the move and hold from his right side, a little to the front, the tilt in profile; the close view of the
+    // front of the back hip and thigh, turned toward his front so the iliacus and psoas show beside the rectus femoris
+    // (at -50 twice the hip flexors' share of the picture at -10) [m]
+    view: { loop: "hold", look: "nowSquat", split: 150 / 450, whole: { yaw: -15, pitch: 6 }, setup: { yaw: -40, pitch: 12 }, close: { yaw: -50, pitch: 5 },
+      enter: 0.92,           // the close view enters once he is inside his third (0.85 veils him for a few frames; check.mjs)
+      setupTime: 8, hold: { moves: [2.5, 2.5], hold: 6, swap: 1.2, second: 4 },
+      marks: [{ kind: "ring", lm: "kneeFront", side: "R", plane: C.cushion, r: 7 }, { kind: "ring", lm: ["instep", "ballTop"], side: "R", plane: C.seat, r: 8 }, { kind: "print", side: "L" }] },
+    surfaces: [{ y: 0 }, { y: C.cushion, x: [PAD.lo[0], PAD.hi[0]], z: [PAD.lo[2], PAD.hi[2]] }, { y: C.seat, x: [SOFA_AT.edge - SOFA_AT.depth, SOFA_AT.edge], z: SOFA_AT.z }],
+    load: () => [],
+    contacts: (F) => [
+      ["R knee on the cushion (its skin, COUCH.skin)", landmark(F, "kneeFront", "R")[1] - KNEE_Y],
+      ["R top of the foot (midfoot) on the seat (the shoe's top)", landmark(F, "instep", "R")[1] - FOOT_Y], ["R top of the foot (ball) on the seat (the shoe's top)", landmark(F, "ballTop", "R")[1] - FOOT_Y],
+      ["L heel on the floor", landmark(F, "heel", "L")[1]], ["L ball of the foot on the floor", landmark(F, "ballIn", "L")[1]],
+    ],
+    support: (F) => [...["heelIn", "heelOut", "ballIn", "ballOut", "toe"].map((n) => landmark(F, n, "L")), landmark(F, "kneeFront", "R"), landmark(F, "instep", "R")].map((q) => [q[0], q[2]]),
+    feetFlat: ["L"],
+    ranges: (F) => { const a = angles(F, "R"), l = angles(F, "L"); return [
+      ["back knee flexion", a.knee, 0, 120, "Delp's knee (gait2392.mjs), defined to 120; under soucie's 137.7"],
+      ["back hip extension at the hold", -a.hip.flex, 0, 20, "[m] short of the 20-30 usually given for the hip's extension"],
+      ["back ankle pointed (plantarflexion)", -a.ankle, 0, 50, "[m] within the 40-50 usually given"],
+      ["front hip flexion", l.hip.flex, 0, 130.4, "soucie"],
+      ["front knee flexion", l.knee, 0, 137.7, "soucie"],
+    ]; },
+    rangesAt: 1,
+  };
+})();
+
+export const EXERCISES = [squat, row, boxSquat, rdl, couch];
 export { BENCH, AXES };
