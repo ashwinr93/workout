@@ -2312,6 +2312,10 @@ What the stills show at panel size:
 - **What this would mean as a rule for the model:** an exercise whose working muscles come out small in the whole-man view gets the split panel; one that fills the width, like the row, keeps a single view.
 - Pick (mine and the build session's): B with the three-quarter whole man and the side close view, see-through shorts. Not yet seen by the owner.
 
+**The owner on step 6 (2026-12-02), with a screenshot of B's and C's stills: "We can go with B but look at how the see through shorts look. it looks way too busy with the shorts and skin and the muscles underneath".** Framing B is decided for the squat (the whole man beside a close view of the hip and thigh). The see-through shorts, my pick and the build session's, are rejected: I weighed the ragged hem and missed that three surfaces are stacked in one place. What reads as busy: tinted cloth over muscle with the cloth's outline through it; skin, cloth and muscle meeting at one edge; the flaring hems beside the opening; bone and helper muscles in the same window; the same opening repeated, tiny, on the whole man. The row is clean because it has one opaque surface and one window with one raised edge.
+
+Asked of the build session: apply B; then one round of at most three simpler options: the shorts as part of one opaque surface with the opening cut through cloth and skin along one raised edge (on the close-fitting shorts too if the loose ones cannot give a clean edge, shown on the row as well, since a fit is for every exercise); the whole man dressed and whole with no opening, the close view carrying the muscles alone; less in the window, without dropping anything the app's entry names. Each option counted by what meets the eye in the close view, and judged at panel size and at about twice that.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
