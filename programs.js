@@ -54,15 +54,15 @@ const PROGRAMS = [
       + "/mon:Upper-A:wallslide.2x10,inclinepress.3x8-10,sarow.3x10-12,seatedohp.3x10-12,csrow.3x10-12,ytw.2x10,hammercurl.3x10-12,triceps.3x10-12"
       + "/tue:Lower-A:gobletsquat.3x8-10,rdl.3x8-10,splitsquat.3x8,calfraise.3x12-15,deadbug.2x8,planktaps.3x30s"
       + "/wed:Brisk-Walk:walk.40m"
-      + "/thu:Upper-B:floorpress.3x8-10,inclinepress.3x10-12,csrow.3x10-12,sarow.3x10-12,facepull.3x15-20,extrot.2x12-15,hammercurl.2x12,triceps.2x12"
-      + "/fri:Lower-B:sumodl.3x10-12,dbrevlunge.3x10,stepup.3x10,slbridge.3x12,deadbug.2x8,suitcase.3x40"
+      + "/thu:Upper-B:floorpress.3x8-10,inclinepress.3x10-12,csrow.3x10-12,sarow.3x10-12,facepull.3x15-20,hammercurl.2x12,triceps.2x12,extrot.2x12-15"
+      + "/fri:Lower-B:sumodl.3x10-12,dbrevlunge.3x10,stepup.3x10,suitcase.3x40,slbridge.3x12,deadbug.2x8"
       + "/sat:Long-Walk:walk.60m" },
   { id: "muscle-gym", photo: { img: "1546483875-ad9014c88eba", by: "Cathy Pham", page: "3jAN9InapQI" }, title: "Build Muscle: Gym", goals: ["strong"], level: "intermediate", gear: "Gym", mins: 60,
     about: "Build muscle in a gym: machines, dumbbells and barbells, with upper and lower body twice a week each.",
     link: "v1/t:Build-Muscle-Gym"
       + "/mon:Upper-A:chestpress.3x8-10,latpulldown.3x10-12,seatedohp.3x10-12,cablerow.3x10-12,hammercurl.3x10-12,triceps.3x10-12"
       + "/tue:Lower-A:legpress.3x10-12,rdl.3x8-10,legcurl.3x10-12,legext.3x10-12,calfraise.3x12-15"
-      + "/thu:Upper-B:inclinepress.3x8-10,bbrow.3x8-10,latpulldown.3x10-12,facepull.3x15-20,extrot.2x12-15,chestpress.2x10-12,hammercurl.2x12,triceps.2x12"
+      + "/thu:Upper-B:inclinepress.3x8-10,bbrow.3x8-10,latpulldown.3x10-12,facepull.3x15-20,chestpress.2x10-12,hammercurl.2x12,triceps.2x12,extrot.2x12-15"
       + "/fri:Lower-B:gobletsquat.3x8-10,splitsquat.3x8,legcurl.3x10-12,slbridge.3x12,planktaps.3x30s"
       + "/sat:Walk:walk.30m" },
   { id: "barbell", photo: { img: "1761839258420-5c3e2f2e2a74", by: "Land O'Lakes, Inc.", page: "IYLLF511aOY" }, title: "Barbell Strength Basics", goals: ["strong"], level: "intermediate", gear: "Barbell and rack", mins: 55,
@@ -87,6 +87,6 @@ const PROGRAMS = [
     about: "Short sessions to loosen stiff hips, back and shoulders. Good on rest days or on their own.",
     link: "v1/t:Mobility-and-Recovery"
       + "/wed:Mobility:hip9090.2x8,threadneedle.2x10,wallslide.2x10,couch.1x60s,pigeon.1x60s,lyinghamstring.1x60s"
-      + "/sat:Stretch:crossbody.1x30s,calfstretch.1x60s,pigeon.1x60s,lyinghamstring.1x60s,couch.1x60s" },
+      + "/sat:Stretch:crossbody.1x30s,calfstretch.1x60s,couch.1x60s,pigeon.1x60s,lyinghamstring.1x60s" },
 ];
 PROGRAMS.find((p) => p.id === "joint").link = EXAMPLE_PLAN.link;
