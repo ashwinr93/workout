@@ -28,6 +28,14 @@ import { ALL_MUSCLES } from "./allmuscles.mjs";
 // a Gait 2392 path that gait2392.mjs does not carry (the hip flexors, batch 1's couch stretch), from the generated file of
 // every path, in the same frame
 const D_PATH = (name) => ALL_MUSCLES.find((m) => m[0] === "D" && m[1] === name)[3];
+// the same for the thoracoscapular model's and Arm26's paths that tsm.mjs and gait2392.mjs do not carry (the chest, the
+// front and middle deltoid and the triceps, batch 1's floor press); and each one's tendon share, tendon slack length
+// over slack plus optimal fibre length (the model's own numbers, [force, fibre, slack] in the generated file)
+const PATH_OF = (model, name) => ALL_MUSCLES.find((m) => m[0] === model && m[1] === name);
+const T_PATH = (name) => PATH_OF("T", name)[3];
+// Arm26's forearm points of the triceps are on the olecranon: they ride the ulna (engine.mjs), not the turning forearm
+const H_PATH = (name) => PATH_OF("H", name)[3].map((p) => (p[0] === "forearm" && /^TRI/.test(name) ? ["ulna", ...p.slice(1)] : p));
+const SHARE = (model, name) => { const [, fibre, slack] = PATH_OF(model, name)[2]; return Math.round(100 * slack / (slack + fibre)) / 100; };
 
 export const SOURCES = {
   ackland: "Ackland DC et al. (2008), Moment arms of the muscles crossing the anatomical shoulder, J Anat 213:383-390, https://pmc.ncbi.nlm.nih.gov/articles/PMC2644775/ : eight cadaver arms, tendon excursion, scapula fixed, flexion 2.5 to 120 degrees. Table 1: posterior deltoid largest extensor arm 33.0 mm at 30 degrees, 16.3 at 120; latissimus superior 22.1 at 45 (0.1 at 120), middle 7.8 at 30, inferior 10.8 at 53. Curves read from Fig. 3 (+/-2 mm).",
@@ -57,6 +65,8 @@ const LAT_TENDON = [[0, 0.28], [0, 0.25], [0, 0.32]];
 // tendon: the pale part at the origin end and the insertion end, as fractions of the length.
 // drawFrom: where the drawn belly starts when the measured path starts part-way along a long origin.
 // wrap: the surfaces its length wraps over (skeleton.mjs OBSTACLE); drawOver: the surfaces it is drawn over, drawing only.
+// faces, glides (its BodyParts3D surface only, surface.mjs): faces, the wrapping surface its shell faces out from;
+// glides, { bone: [from, to] }, the stretch of its path (0 to 1) that slides over that bone instead of riding it.
 // kind: how it is drawn (mesh.mjs). "spindle": one belly round its path, thicker as it shortens. "sheet": a surface
 // between its fibres, with fibre lines converging on the tendon; it changes outline, it doesn't bulge.
 //   The vasti are spindles: Delp gives each one path, not a spread of fibres, so there is nothing measured to span a
@@ -199,6 +209,68 @@ export const MUSCLES = {
     // a plain attachment on the spine, "a thick tendon" at the tuberosity (Gray): the tsm's DeltoideusScapula_P share
     // (44%) at the insertion
     tendonFibres: [[0, 0.44], [0, 0.44], [0, 0.44]],
+  },
+  // batch 1, the floor press: the chest, the front and middle deltoid ([T], the thoracoscapular model's measured paths,
+  // each with the model's own wrapping surface: the pectoralis over its thorax ellipsoid, the deltoid over deltsca, as the
+  // posterior fibres) and the triceps ([H], Arm26's paths, over its "TRI" cylinder behind the elbow: skeleton.mjs OBSTACLE). Tendons: the model's share at the insertion (SHARE above;
+  // an upper bound on the pale area, charles), none at a fleshy origin (Gray); belly [m] (stage 1's drawing only)
+  pecClav: {
+    name: "Pectoralis major, clavicular head", group: "chest", src: "T", kind: "spindle", wrap: ["thorax"],
+    attach: "From the front of the inner half of the clavicle to the crest of the humerus's greater tubercle, at the outer lip of the groove between its tubercles. Brings the arm forward and across the chest.",
+    // [T] PectoralisMajorClavicle_S. Fleshy from the clavicle; inserts by the muscle's one flat tendon (Gray)
+    fibres: [T_PATH("PectoralisMajorClavicle_S")], belly: 1.5, tendon: [0, SHARE("T", "PectoralisMajorClavicle_S")],
+  },
+  pecStern: {
+    name: "Pectoralis major, sternal head", group: "chest", src: "T", kind: "sheet", wrap: ["thorax"],
+    attach: "From the front of the sternum, the cartilages of the upper six ribs and the aponeurosis of the external oblique, to the crest of the humerus's greater tubercle. Draws the arm down and across the chest and turns it inward.",
+    // [T] its two measured parts, top edge first: PectoralisMajorThorax_M (from the sternum at the second rib) and
+    // PectoralisMajorThorax_I (from the lower sternum and costal cartilages). Fleshy at the origin, the flat tendon at the
+    // humerus (Gray); each part's share there
+    fibres: [T_PATH("PectoralisMajorThorax_M"), T_PATH("PectoralisMajorThorax_I")], strands: 7, belly: 1.0, tendon: [0, 0.17],
+    tendonFibres: [[0, SHARE("T", "PectoralisMajorThorax_M")], [0, SHARE("T", "PectoralisMajorThorax_I")]],
+  },
+  frontdelt: {
+    name: "Deltoid, anterior fibres", group: "delts", src: "T", kind: "spindle", wrap: ["deltsca"], faces: "deltsca",
+    attach: "From the front of the outer third of the clavicle, over the front of the shoulder, to the deltoid tuberosity half-way down the outside of the humerus (Gray). Raises the arm forward and turns it inward.",
+    // [T] DeltoideusClavicle_A; "a thick tendon" at the tuberosity (Gray), the model's share there
+    fibres: [T_PATH("DeltoideusClavicle_A")], belly: 1.6, tendon: [0, SHARE("T", "DeltoideusClavicle_A")],
+    // its surface: a shell over the humeral head, which turns under it on the subdeltoid bursa ("between the deltoid and
+    // the capsule of the shoulder-joint", Gray): it faces out from the tsm's deltsca and slides over the humerus for the
+    // first 60% of its path (the head and greater tubercle, down to y 47, 6 cm above the tuberosity), riding it only
+    // towards the tuberosity
+    glides: { humerus: [0, 0.6] },
+  },
+  middelt: {
+    name: "Deltoid, middle fibres", group: "delts", src: "T", kind: "spindle", wrap: ["deltsca"], faces: "deltsca",
+    attach: "From the outer edge and top of the acromion, over the top of the shoulder, to the deltoid tuberosity of the humerus (Gray). Raises the arm out to the side.",
+    // [T] DeltoideusScapula_M; the same thick tendon, the model's share
+    fibres: [T_PATH("DeltoideusScapula_M")], belly: 1.8, tendon: [0, SHARE("T", "DeltoideusScapula_M")],
+    glides: { humerus: [0, 0.6] },          // the same bursa, over the greater tubercle
+  },
+  tricepsLong: {
+    name: "Triceps brachii, long head", group: "triceps", src: "H", kind: "spindle", wrap: ["tri"],
+    attach: "From the infraglenoid tubercle under the shoulder socket to the olecranon of the ulna. Straightens the elbow and helps draw the arm back.",
+    // [H] TRIlong. "A flattened tendon" at the shoulder blade and the common tendon at the olecranon (Gray, both ends
+    // tendinous, how much each not given): Arm26's share, split evenly
+    fibres: [H_PATH("TRIlong")], belly: 1.8, tendon: [SHARE("H", "TRIlong") / 2, SHARE("H", "TRIlong") / 2],
+  },
+  tricepsLat: {
+    name: "Triceps brachii, lateral head", group: "triceps", src: "H", kind: "spindle", wrap: ["tri"],
+    attach: "From the back of the humerus above the groove for the radial nerve to the olecranon of the ulna. Straightens the elbow.",
+    // [H] TRIlat; fleshy from the humerus, the common tendon at the olecranon (Gray): Arm26's share there
+    fibres: [H_PATH("TRIlat")], belly: 1.8, tendon: [0, SHARE("H", "TRIlat")],
+    // its surface rides the humerus only where it arises, above the radial groove (the top quarter of its path); below,
+    // it lies over the medial head and slides with it
+    glides: { humerus: [0.25, 1] },
+  },
+  tricepsMed: {
+    name: "Triceps brachii, medial head", group: "triceps", src: "H", kind: "spindle", wrap: ["tri"],
+    attach: "From the back of the humerus below the groove for the radial nerve to the olecranon of the ulna. Straightens the elbow.",
+    // [H] TRImed; the same
+    fibres: [H_PATH("TRImed")], belly: 1.5, tendon: [0, SHARE("H", "TRImed")],
+    // its origin "extends down to within 2.5 cm of the trochlea" (Gray): below that (the path's last 10%, y 26.2 down,
+    // the elbow's centre at 23.7) it slides over the back of the lower humerus instead of riding it
+    glides: { humerus: [0.9, 1] },
   },
   bicepsLong: {
     name: "Biceps brachii, long head", group: "biceps", src: "H", kind: "spindle",

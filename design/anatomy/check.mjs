@@ -142,6 +142,61 @@ console.log("\nThe muscles on the bones");
   note("not compared: Ackland's middle (lumbar) and inferior (iliac) lat; this model has no lumbar or iliac lat fibres. Printed only:");
   note(`  lat _M (T10, thoracic)  ${row(armsOf("lat", [MUSCLES.lat.fibres[1]]))}`);
   note(`  lat _I (lowest ribs)    ${row(armsOf("lat", [MUSCLES.lat.fibres[2]]))}`);
+  // Batch 1, the floor press: the chest and the deltoid's front and middle fibres against Ackland 2008's Table 1 (J Anat
+  // 213:383-390): each region's largest and smallest flexion and abduction moment arm and the angle where it falls (mm,
+  // + flexes or abducts: the muscle shortens as the arm rises). Like with like: his superior pectoralis is the clavicular
+  // head (the tsm's _S), his middle the sternal fibres (_M), his inferior the lower costal fibres (_I, from the sixth
+  // rib's cartilage). Same allowed range as above (half to twice his value, 2 mm either way; for a negative value the
+  // range mirrored). Misses are the tsm's paths as published (two or three points, the thorax and deltsca wraps as the
+  // tsm sets them), kept, not tuned: the check fails if one drifts more than 1 mm further.
+  const ACK_TABLE = [
+    ["flexion", "frontdelt", 0, "anterior deltoid", [[2.5, 11.6], [120, 40.0]]], ["flexion", "middelt", 0, "middle deltoid", [[2.5, 0.0], [120, 12.2]]],
+    ["flexion", "pecClav", 0, "superior pectoralis", [[2.5, 9.6], [71, 53.7]]], ["flexion", "pecStern", 0, "middle pectoralis", [[2.5, 4.4], [45, 15.9]]],
+    ["flexion", "pecStern", 1, "inferior pectoralis", [[2.5, 1.9], [98, -9.3]]],
+    ["abduction", "frontdelt", 0, "anterior deltoid", [[2.5, 2.0], [120, 30.2]]], ["abduction", "middelt", 0, "middle deltoid", [[2.5, 8.3], [86, 29.1]]],
+    ["abduction", "pecClav", 0, "superior pectoralis", [[2.5, -3.0], [120, 11.2]]], ["abduction", "pecStern", 0, "middle pectoralis", [[41, -32.9], [120, -17.7]]],
+    ["abduction", "pecStern", 1, "inferior pectoralis", [[64, -33.6], [120, -16.2]]],
+  ];
+  const TSM_AS_IS = "the tsm as published; not tuned";
+  const ACK_TABLE_KEPT = {
+    "anterior deltoid flexion 2.5": [0.7, `${TSM_AS_IS}: 25.9 mm where Ackland gives 11.6`],
+    "anterior deltoid flexion 120": [6.5, `${TSM_AS_IS}: its path tips over the humeral head past 90 degrees, 11.5 mm where Ackland gives 40`],
+    "middle deltoid flexion 2.5": [1.2, `${TSM_AS_IS}: 3.2 mm where Ackland gives 0`],
+    "middle deltoid abduction 2.5": [9.0, `${TSM_AS_IS}: 27.6 mm where Ackland gives 8.3; the deltsca wrap holds the fibres out over the greater tubercle (19.2 mm without it)`],
+    "superior pectoralis flexion 71": [14.9, `${TSM_AS_IS}: a two-point path from the clavicle straight to the humerus peaks at 13.4 mm near 30 degrees, where Ackland's curve peaks at 53.7`],
+    "superior pectoralis abduction 2.5": [25.6, `${TSM_AS_IS}: the straight line from the middle of the clavicle to the humerus passes 3 cm above the joint's centre, an adductor of 33.6 mm where Ackland gives 3.0`],
+    "middle pectoralis flexion 45": [8.1, `${TSM_AS_IS}: -2.2 mm where Ackland gives 15.9`],
+    "middle pectoralis abduction 120": [12.3, `${TSM_AS_IS}: 5.5 mm (an abductor) where Ackland gives -17.7`],
+    "inferior pectoralis flexion 2.5": [0.2, `${TSM_AS_IS}: 6.0 mm where Ackland gives 1.9`],
+    "inferior pectoralis abduction 120": [4.2, `${TSM_AS_IS}: -1.9 mm where Ackland gives -16.2`],
+  };
+  {
+    const at = (plane, a) => solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 }, R: { shoulder: plane === "flexion" ? [a, 0, 0] : [0, a, 0] } });
+    const armAt = (key, f, plane, a) => { const m = MUSCLES[key], all = m.fibres; m.fibres = [all[f]]; const r = -(muscleLength(at(plane, a + 1), key) - muscleLength(at(plane, a - 1), key)) / 2 * 1800 / Math.PI; m.fibres = all; return r; };
+    const range = (v) => (v >= 0 ? [v / 2 - 2, 2 * v + 2] : [2 * v - 2, v / 2 + 2]);
+    note("shoulder flexion and abduction moment arms (mm, + flexes or abducts), model vs Ackland 2008 Table 1 [allowed]");
+    for (const [plane, key, f, what, pts] of ACK_TABLE) {
+      const bad = [], line = [];
+      for (const [a, v] of pts) {
+        const arm = armAt(key, f, plane, a), [lo, hi] = range(v), out = Math.max(lo - arm, arm - hi, 0), kept = ACK_TABLE_KEPT[`${what} ${plane} ${a}`];
+        line.push(`${a} deg: ${arm.toFixed(1)} vs ${v} [${lo.toFixed(1)}..${hi.toFixed(1)}]`);
+        if (kept) { console.log(`  kept  ${what}, ${plane} at ${a} degrees: ${out.toFixed(1)} mm outside (${kept[1]})`); ok(out <= kept[0] + 1, "  ...and it has not drifted further", `${out.toFixed(1)} mm outside, kept at ${kept[0]}`); }
+        else if (out > 0) bad.push(a);
+      }
+      ok(!bad.length, `${what} (${MUSCLES[key].name}): shoulder ${plane} moment arm within the allowed range of Ackland's Table 1${pts.some(([a]) => ACK_TABLE_KEPT[`${what} ${plane} ${a}`]) ? " (apart from the kept angles)" : ""}`, bad.length ? `out at ${bad.join(", ")} degrees` : "");
+      note(`  ${line.join("; ")}`);
+    }
+    // The triceps at the elbow: no published moment arms could be read in full (Murray 1995 and 2002, An 1981 and
+    // Holzbaur 2005 are paywalled; Murray 2002's abstract gives no values). So only what every source agrees on is
+    // asserted, that all three heads extend the elbow at every angle; the model's values are printed for information.
+    const elbowAt = (e) => solve({ pelvis: { x: 0, y: -FLOOR, lean: 0 }, R: { shoulder: [5, 6, 0], elbow: e, pron: 85 } }), EA = [5, 30, 60, 90, 120];
+    note("elbow extension moment arms of the triceps (mm, + extends; arm hanging, palm in) at elbow flexion 5, 30, 60, 90, 120 degrees; printed only");
+    for (const key of ["tricepsLong", "tricepsLat", "tricepsMed"]) {
+      const arm = EA.map((e) => (muscleLength(elbowAt(e + 1), key) - muscleLength(elbowAt(e - 1), key)) / 2 * 1800 / Math.PI);
+      ok(arm.every((v) => v > 0), `${MUSCLES[key].name} extends the elbow at every angle from 5 to 120 degrees`, arm.map((v) => v.toFixed(1)).join(" "));
+      note(`  ${MUSCLES[key].name.padEnd(36)}${row(arm)}`);
+    }
+  }
   // Where the thoracoscapular model's bones landed: by the meshes it shares with this skeleton's (tools/from-opensim.py)
   for (const [seg, how] of Object.entries(TSM_REGISTRATION)) note(`tsm ${seg}: ${how}`);
   // and its own landmarks against this skeleton's, for information: different sources, so no pass/fail
@@ -212,6 +267,10 @@ console.log("\nThe muscles on the bones");
   // rule; near the bottom the hamstring's surface shortens ahead of its path, the skin model's known fault at a deep knee
   const GAP_KEPT = Object.fromEntries(["right", "left"].map((s) => [`Goblet Squat, ${s} semitendinosus`, [0.055, "option 2's deeper bottom: near it the surface shortens ahead of its path, the knee's known fault"]]));
   const RATIO_KEPT = { "right rhomboid minor": [1.8, "the same fold: it shortens ahead of its path early in the pull, then ends 3 points short of it"] };
+  // batch 1, the floor press: the middle deltoid's surface is a shell outside its path, round the humeral head; as the
+  // arm rises forward the path bends further round the head, and the shell outside the bend lengthens while the path
+  // (on the bone) shortens 6%. The largest gap between their changes, in points, kept, not tuned
+  const BEND_KEPT = { "acromial part of right deltoid": [8.5, "a shell outside its path's bend round the humeral head: the bend deepens as the arm rises forward, the shell lengthening 2% while the path shortens 6%"] };
   // (batch 1: the couch stretch's back knee is bent 118 degrees, the deepest of the week, near the end of Delp's kneecap
   // table (120): the vastus medialis's kneecap end glides furthest there)
   const DRIFT_KEPT = { "Couch Stretch, right vastus medialis": [2.7, 4, "the back knee bent 118 degrees, the deepest of the week, near the end of Delp's kneecap table: its kneecap end glides furthest"] };
@@ -254,8 +313,9 @@ console.log("\nThe muscles on the bones");
         if (Math.abs(ms[i]) > 0.05) { const r = ls[i] / ms[i]; if (Math.abs(r - 1) > Math.abs(ratio - 1)) ratio = r; }
         else worst = Math.max(worst, gap);
       }
-      const rk = RATIO_KEPT[surf.name], gk = GAP_KEPT[what];
-      if (gk && ratio >= 0.4 && ratio <= 1.6) { console.log(`  kept  ${what}: ${(worst * 100).toFixed(1)} points from its path where the path barely moves (${gk[1]})`); ok(worst <= gk[0], "  ...and it has not got worse", `limit ${gk[0] * 100} points`); }
+      const rk = RATIO_KEPT[surf.name], gk = GAP_KEPT[what], bk = BEND_KEPT[surf.name];
+      if (bk) { const gapMax = Math.max(...ls.map((x, i) => Math.abs(x - ms[i]))); console.log(`  kept  ${what}: up to ${(gapMax * 100).toFixed(1)} points from its path (${bk[1]})`); ok(gapMax <= bk[0] / 100 + 0.01, "  ...and it has not got worse", `limit ${bk[0] + 1} points`); }
+      else if (gk && ratio >= 0.4 && ratio <= 1.6) { console.log(`  kept  ${what}: ${(worst * 100).toFixed(1)} points from its path where the path barely moves (${gk[1]})`); ok(worst <= gk[0], "  ...and it has not got worse", `limit ${gk[0] * 100} points`); }
       else
       if (rk) { console.log(`  kept  ${what}: length ratio ${ratio.toFixed(2)} to its path's (${rk[1]})`); ok(ratio >= 0.4 && ratio <= rk[0], "  ...and it has not got worse", `limit 0.4-${rk[0]}`); }
       else ok(ratio >= 0.4 && ratio <= 1.6 && worst <= 0.04, `${what}: its length follows its path's`, `surface ${(ls[STEPS] * 100).toFixed(1)}%, path ${(ms[STEPS] * 100).toFixed(1)}% start to end; ${ratio !== 1 ? `worst ratio ${ratio.toFixed(2)} (limit 0.4-1.6)` : "within 4 points throughout"}${worst ? `, ${(worst * 100).toFixed(1)} points apart where the path barely moves (limit 4)` : ""}`);

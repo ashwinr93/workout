@@ -166,6 +166,11 @@ export function solve(pose) {
     if (pose.rhythm) { F.elv[side + "ht"] = humeroThoracic(F, side); elbow = place(F.elv[side + "ht"]); }
     F.elbow[side] = elbow;
     set("forearm", "humerus", side, mm(F.R[hum], rz(elbow), ry(s * (a.pron || 0))));
+    // the ulna does not turn as the palm turns (the radius rolls round it): the forearm's frame before its turn, which a
+    // muscle point on the ulna rides ("ulna": the triceps at the olecranon). The drawn forearm, its bones and skin keep
+    // riding "forearm" (batch 1, the floor press: palms in, the forearm turned 90 degrees, had swung the olecranon to the
+    // side, and the triceps barely changed length as the elbow bent)
+    set("ulna", "humerus", side, mm(F.R[hum], rz(elbow)));
     // a hand flat on a surface: palm down, fingers along `flat` degrees of yaw; `tilt` pitches it about its own width
     // (a body whose palm skin is not parallel to the hand's axis levels it so)
     const flat = armTo && armTo.flat;
