@@ -732,7 +732,7 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     const clear = Math.min(...Fs.map((F) => F.P.humerusR[1] - F.P.tibiaR[1]));
     ok(clear >= 30 && lean.every((l) => l.trunk <= l.shin + 2) && bend <= 3, `${says(T.watch[1])} ("${T.watch[1][1]}"): the chest stays up, the shoulders well above the knees`, `the shoulder joint ${clear.toFixed(0)} cm above the knee at the least (limit 30 [m])`);
     // feel: "the front of your thighs and your buttocks": the close view names the quads and the glutes
-    const V = ex.view, cl = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], names: LIBQ.MUSCLES, rep: { ...V.close, fit: {}, path: false } });
+    const V = ex.view, cl = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], names: LIBQ.MUSCLES, rep: { ...V.close, fit: V.close.fit || {}, path: false } });
     const named = stillLabels(cl).map((l) => l.text);
     ok(["Quads", "Glutes"].every((g) => named.includes(g)), `${says(T.feel[0])}: the close view names the quads and the glutes (the muscle map's names)`, named.join(", "));
     // each name's dot on its muscle's solid green, not on the arm hanging in front of the thigh (the arms' skin as cover)
@@ -864,7 +864,7 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     ok(coms.every((c) => c > 0.1 && c < 0.9), "the Romanian deadlift: his weight stays over his feet", `the centre of mass ${Math.round(Math.min(...coms) * 100)}-${Math.round(Math.max(...coms) * 100)}% of the way from heel to toe (limit 10-90% [m])`);
     // feel: "A stretch down the back of your thighs as you lower", "Your glutes squeezing as you stand": the hamstrings longer
     // at the bottom (above) and the close view names the hamstrings and the glutes
-    const V = ex.view, cl = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], names: LIBQ.MUSCLES, rep: { ...V.close, fit: {}, path: false } });
+    const V = ex.view, cl = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], names: LIBQ.MUSCLES, rep: { ...V.close, fit: V.close.fit || {}, path: false } });
     const named = stillLabels(cl).map((l) => l.text);
     ok(named.includes("Hamstrings") && hl[0] > hl[STEPS], `${says(T.feel[0])}: the hamstrings lengthen going down and the close view names them`, `${named.join(", ")}; the hamstrings ${(hl[0] - hl[STEPS]).toFixed(1)} cm longer at the bottom`);
     ok(named.includes("Glutes"), `${says(T.feel[1])}: the close view names the glutes`, named.join(", "));
@@ -905,7 +905,7 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
         // window as the player opens it, the share of the close panel each main muscle fills, standing, mid-rep and at
         // the bottom. 2.5% [m]: from his right side the hamstrings filled 1.3%
         const { OPTIONS: OPT } = await import("./sheet.mjs"), { TRUNK: TR } = await import("./teach.mjs"), wc = W - w0;
-        const cs = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: wc, H, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, rep: { ...V.close, fit: {}, path: false } });
+        const cs = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: wc, H, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, rep: { ...V.close, fit: V.close.fit || {}, path: false } });
         cs.cutParts = new Set([...TR, ...OPT[V.look].cutParts]);
         const Cc = teachAt(cs, setupLength(exS) + STILL.turn + 0.5).at.C, SHARE = 0.025;
         const fills = [1, 0.5, 0].map((u) => windowShown(cs, Cc, u, wc, H, { mask: true, groups: true }).by), least = Object.fromEntries(ex.muscles.main.map((g) => [g, Math.min(...fills.map((b) => (b[g] || 0) / (wc * H)))]));
@@ -984,7 +984,7 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     // going down and the close view names them; the front of the shoulder (a helper) is not drawn
     const lens = Object.fromEntries(["pecClav", "pecStern", "tricepsLong", "tricepsLat", "tricepsMed", "frontdelt"].map((k) => [k, [muscleLength(bot, k), muscleLength(top, k)]]));
     const V = ex.view, { OPTIONS: OPT } = await import("./sheet.mjs"), { TRUNK: TR } = await import("./teach.mjs"), cutParts = new Set([...TR, ...(OPT[V.look].cutParts || []), ...V.cut.parts]);
-    const cl = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, names: LIBQ.MUSCLES, rep: { ...V.close, fit: {}, path: false } });
+    const cl = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, names: LIBQ.MUSCLES, rep: { ...V.close, fit: V.close.fit || {}, path: false } });
     cl.cutParts = cutParts;
     const labels = stillLabels(cl), named = labels.map((l) => l.text);
     ok(named.includes("Chest") && named.includes("Triceps") && ["pecClav", "pecStern", "tricepsLat", "tricepsMed"].every((k) => lens[k][0] > lens[k][1]), `${says(T.feel[0])}: the chest and the triceps lengthen going down and the close view names them`,
@@ -1013,15 +1013,65 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
         ok(fill >= 0.75 && inPanel && bl.every((b) => b >= 12), `the floor press's set-up, ${W}x${H}: he lies large in the panel, both dumbbells drawn over his shoulders`,
           `${(fill * 100).toFixed(0)}% of the panel across or down (limit 75% [m]), all of him in it; the dumbbells ${bl.map((b) => b.toFixed(0)).join(" and ")} px long (limit 12 [m])`);
         stillMove("the floor press", sc, exS, W, H, w0, P0, M, skinAt);
-        const wc = W - w0, cs = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: wc, H, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, rep: { ...V.close, fit: {}, path: false } });
+        const wc = W - w0, cs = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: wc, H, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, rep: { ...V.close, fit: V.close.fit || {}, path: false } });
         cs.cutParts = cutParts;
-        const Cc = teachAt(cs, setupLength(exS) + STILL.turn + 0.5).at.C, SHARE = 0.025;
+        // (each main muscle at least 0.5% of the panel [m]: the owner turned down the tight view that filled it, 2026-12-03,
+        // "the chest is too zoomed in"; what the pulled-back view must show is asserted below)
+        const Cc = teachAt(cs, setupLength(exS) + STILL.turn + 0.5).at.C, SHARE = 0.005;
         const fills = [1, 0.5, 0].map((u) => windowShown(cs, Cc, u, wc, H, { mask: true, groups: true }).by), least = Object.fromEntries(ex.muscles.main.map((g) => [g, Math.min(...fills.map((b) => (b[g] || 0) / (wc * H)))]));
         ok(Object.values(least).every((f) => f >= SHARE), `the floor press's close view, ${W}x${H}: each main muscle shows through its window`,
           ex.muscles.main.map((g) => `${g} ${fills.map((b) => (((b[g] || 0) / (wc * H)) * 100).toFixed(1)).join("/")}%`).join(", ") + ` of the ${wc}x${H} close panel top/mid-rep/bottom (limit ${SHARE * 100}% [m]); windows on the trunk and the upper arm (view.cut.parts)`);
       }
     }
-    note(`not stated, my own [m]: the knees ${FLOOR_PRESS.knee}; the elbow ${FLOOR_PRESS.topBend} at the top; the pause at the bottom ${ex.tempo.bottom} s; the cameras; the close view from his right, low (yaw ${V.close.yaw}, pitch ${V.close.pitch}), so the triceps under the upper arm show beside the chest`);
+    // the close view the owner asked for (2026-12-03: "the chest is too zoomed in"): at his two sizes, at every moment of
+    // the rep, his chin, both shoulder tips, the pressing hand and its dumbbell in the picture; the chest seen from above
+    // (at least as large as straight from above); the chest and the triceps never over each other on screen; each name's
+    // line short and crossing no other named muscle
+    {
+      const { camera } = await import("./engine.mjs"), { stillLabelsAt } = await import("./teach.mjs"), LIM = { overlap: 0.03, line: 0.4 };
+      for (const [W, H] of [[450, 280], [565, 520]]) {
+        const wc = W - Math.round(W * V.split), cs = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: wc, H, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, names: LIBQ.MUSCLES, rep: { ...V.close, fit: V.close.fit || {}, path: false } });
+        cs.cutParts = cutParts;
+        const f = cs.repF, C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy), Cup = camera({ yaw: f.cam.yaw, pitch: 90 }, f.fit.scale), out = new Set();
+        let overlap = 0, seen = Infinity, up = 0;
+        // a group's outline on screen (its active right-side muscles), as cells of 1 px: with C on the panel; with another
+        // camera, moved so its outline starts at the grid's corner (its area, not its place, is compared)
+        const silhouette = (Cx, mm, group, fixed) => {
+          const tris = [], P = (a) => Cx.to([mm.vb[10 * a], mm.vb[10 * a + 1], mm.vb[10 * a + 2]]);
+          for (const m of mm.list) if (m.role === "active" && m.group === group && (!m.side || m.side === "R")) for (let t = m.first / 4, e = t + m.count; t < e; t += 3) tris.push([P(mm.ib[t]), P(mm.ib[t + 1]), P(mm.ib[t + 2])]);
+          let dx = 0, dy = 0, gw = wc, gh = H;
+          if (!fixed) { const xs = tris.flat().map((q) => q[0]), ys = tris.flat().map((q) => q[1]); dx = -Math.floor(Math.min(...xs)); dy = -Math.floor(Math.min(...ys)); gw = Math.ceil(Math.max(...xs)) + dx + 1; gh = Math.ceil(Math.max(...ys)) + dy + 1; }
+          const M = new Uint8Array(gw * gh); let n = 0;
+          for (const [A0, B0, Q0] of tris) {
+            const A = [A0[0] + dx, A0[1] + dy], B = [B0[0] + dx, B0[1] + dy], Q = [Q0[0] + dx, Q0[1] + dy], d = (B[1] - Q[1]) * (A[0] - Q[0]) + (Q[0] - B[0]) * (A[1] - Q[1]); if (!d) continue;
+            for (let y = Math.max(0, Math.floor(Math.min(A[1], B[1], Q[1]))); y <= Math.min(gh - 1, Math.ceil(Math.max(A[1], B[1], Q[1]))); y++) for (let x = Math.max(0, Math.floor(Math.min(A[0], B[0], Q[0]))); x <= Math.min(gw - 1, Math.ceil(Math.max(A[0], B[0], Q[0]))); x++) {
+              const px = x + 0.5, py = y + 0.5, l1 = ((B[1] - Q[1]) * (px - Q[0]) + (Q[0] - B[0]) * (py - Q[1])) / d, l2 = ((Q[1] - A[1]) * (px - Q[0]) + (A[0] - Q[0]) * (py - Q[1])) / d;
+              if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1 && !M[y * gw + x]) { M[y * gw + x] = 1; n++; } } }
+          return { M, n }; };
+        for (let i = 0; i <= 12; i++) {
+          const u = i / 12, F = solve(ex.pose(u)), pts = [["the top of his head", at(F, LANDMARK.vertex, "R")], ["his chin", at(F, LANDMARK.chin, "R")], ["his right shoulder tip", at(F, LANDMARK.acromion, "R")], ["his left shoulder tip", at(F, LANDMARK.acromion, "L")], ["his right hand", at(F, LANDMARK.grip, "R")],
+            ...ex.props.filter((b) => b.part === "dumbbell" && b.side === "R").flatMap((b) => b.pts.map((p) => ["the right dumbbell", at(F, [p[0], p[1], p[2], p[3]], "R")]))];
+          for (const [what, p] of pts) { const q = C.to(p); if (q[0] < 0 || q[1] < 0 || q[0] > wc || q[1] > H) out.add(what); }
+          const mm = cs.frame(u).muscles, ch = silhouette(C, mm, "chest", true), tr = silhouette(C, mm, "triceps", true);
+          let both = 0; for (let k = 0; k < ch.M.length; k++) both += ch.M[k] & tr.M[k];
+          overlap = Math.max(overlap, both / Math.min(ch.n, tr.n)); seen = Math.min(seen, silhouette(C, mm, "chest").n / silhouette(Cup, mm, "chest").n);
+        }
+        ok(!out.size, `the floor press's close view, ${W}x${H}: his head, both shoulders and the pressing hand with its dumbbell are in the picture at every moment`, out.size ? `out: ${[...out].join(", ")}` : `all in, at 13 moments of the rep (yaw ${V.close.yaw}, pitch ${V.close.pitch}, fitted to ${V.close.fit.pts.join(", ")} and the dumbbells)`);
+        ok(seen >= 1 && overlap <= LIM.overlap, `the floor press's close view, ${W}x${H}: the chest reads as a chest, from above, and the triceps are never over it on screen`,
+          `the chest's outline ${(seen * 100).toFixed(0)}% of its size seen straight from above at the least (limit 100% [m]); the chest's and the triceps' outlines overlap by ${(overlap * 100).toFixed(1)}% of the smaller at the most (limit ${LIM.overlap * 100}% [m]), over 13 moments`);
+        const labels = stillLabels(cs), lines = [];
+        for (const u of [0, 0.5, 1]) { const m = coverMap(cs, C, u, wc, H), posed = cs.frame(u).muscles.posed;
+          for (const l of stillLabelsAt(cs, { u })) {
+            const g = labels.find((x) => x.text === l.text).group, others = new Set(posed.map((p, i) => (p.entry.role === "active" && p.entry.group !== g && ex.muscles.main.includes(p.entry.group) ? i : -1)).filter((i) => i >= 0));
+            const [x0, y0, x1, y1] = l.box, ax = l.to[0] < x0 ? x0 : l.to[0] > x1 ? x1 : (x0 + x1) / 2, ay = l.to[0] < x0 || l.to[0] > x1 ? (y0 + y1) / 2 : l.to[1] < y0 ? y0 : y1, len = Math.hypot(l.to[0] - ax, l.to[1] - ay), n = Math.ceil(len / m.CELL);
+            let cross = 0; for (let i = 0; i < n - 2; i++) { const k = Math.floor((ay + (l.to[1] - ay) * i / n) / m.CELL) * m.gw + Math.floor((ax + (l.to[0] - ax) * i / n) / m.CELL); if (others.has(m.owner[k])) cross++; }
+            lines.push({ text: l.text, u, len, cross }); } }
+        const named = new Set(lines.map((l) => l.text));
+        ok(named.has("Chest") && named.has("Triceps") && lines.every((l) => l.len <= LIM.line * wc && l.cross === 0), `the floor press's close view, ${W}x${H}: each name's line is short and crosses no other named muscle`,
+          lines.map((l) => `${l.text} ${l.len.toFixed(0)} px${l.cross ? ` crossing ${l.cross} cells` : ""}`).join(", ") + ` at the bottom, half-way and the top (limit ${LIM.line * 100}% of the ${wc} px panel [m], no cell of the other muscle)`);
+      }
+    }
+    note(`not stated, my own [m]: the knees ${FLOOR_PRESS.knee}; the elbow ${FLOOR_PRESS.topBend} at the top; the pause at the bottom ${ex.tempo.bottom} s; the cameras; the close view from his head's side and his right, from above (yaw ${V.close.yaw}, pitch ${V.close.pitch}; the owner's ask, 2026-12-03, index.html #options-floorpress option A)`);
   }
 
   // Batch 1: the couch stretch's text, line by line, read from its pose (a hold: u 0 is the set-up, 0.5 the tuck, 1 the
@@ -1075,7 +1125,7 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     // feel: "Feel it at the front of the hip and thigh of your back leg": the rectus femoris, iliacus and psoas of the back
     // leg longer at the hold than at the set-up and than standing; the close view names the quads and the hip flexors
     const stand = solve({ pelvis: { x: 0, y: 0 } }), keys = ["rectfem", "iliacus", "psoas"], lens = keys.map((k) => [k, muscleLength(set, k, "R"), muscleLength(hold, k, "R"), muscleLength(stand, k, "R")]);
-    const V = ex.view, cl = prepareTeach({ ...ex, loop: "hold", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], names: LIBQ.MUSCLES, rep: { ...V.close, fit: {}, path: false } });
+    const V = ex.view, cl = prepareTeach({ ...ex, loop: "hold", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], names: LIBQ.MUSCLES, rep: { ...V.close, fit: V.close.fit || {}, path: false } });
     const named = stillLabels(cl).map((l) => l.text);
     ok(lens.every(([, s0, s1, st]) => s1 > s0 && s1 > st) && ["Quads", "Hip flexors"].every((g) => named.includes(g)), `${says(T.feel[0])}: the back leg's rectus femoris, iliacus and psoas lengthen, and the close view names the quads and the hip flexors`,
       `${lens.map(([k, s0, s1, st]) => `${k} ${s0.toFixed(1)} → ${s1.toFixed(1)} cm (standing ${st.toFixed(1)})`).join("; ")}; named: ${named.join(", ")}`);

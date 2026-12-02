@@ -6,7 +6,8 @@
      ?ex=rdl|boxsquat  &shot=setup (the set-up, time 0: the whole man alone) | bottom (the bottom of the rep, the close view
      fully in) | stand (the set-up level, from &yaw=, with the survey's landmark heights drawn: &him= his own, comma list)
      &W= &H= (CSS px) &k= (pixels per px)  &level (every camera levelled: pitch 0)  &relief= (the skin's share of the
-     muscles' relief, in place of the look's) -->
+     muscles' relief, in place of the look's)  &u= (with shot=bottom: the rep's moment, 0 the bottom, 1 the top, in the close rep with the names in full)
+     &t= (with shot=setup: the loop's time, s; the marks show from 0.4)  &cyaw= &cpitch= &cfit=chin,acromion,grip,kit (kit: the dumbbells whole) &cpad= (the close view's camera, in place of the exercise's) -->
 <style>body { margin: 0; background: #fff; } canvas { display: block; }</style>
 <script src="../../../library.js"></script>
 <canvas id="c"></canvas>
@@ -31,10 +32,13 @@ const GL = createRenderer(), L = await loadPerson({ ...personOf(o), base: new UR
 const scOf = (cam, w, s) => prepareTeachPerson(L, o, viewEx(ex, cam), { W: w, H, k, option: "raised", names, rep: cam, ...(s ? { setup: s } : {}) });
 const w0 = Math.round(W * V.split);
 const parts = [{ sc: await scOf({ ...lv(V.whole), w: w0 }, W, setup), w: W, x: 0, body: "solid" }];
-if (shot === "bottom") parts.push({ sc: await scOf({ ...lv(V.close), fit: {}, path: false, sides: ["R"] }, W - w0), w: W - w0, x: w0, body: null });
+const close = { ...lv(V.close), ...(q.has("cyaw") ? { yaw: +q.get("cyaw") } : {}), ...(q.has("cpitch") ? { pitch: +q.get("cpitch") } : {}) };
+const cpts = q.has("cfit") ? q.get("cfit").split(",") : [], cfit = q.has("cfit") ? { pts: cpts.filter((n) => n !== "kit"), kit: cpts.includes("kit"), pad: +(q.get("cpad") || 0.05) } : V.close.fit || {};
+if (shot === "bottom") parts.push({ sc: await scOf({ ...close, fit: cfit, path: false, sides: ["R"] }, W - w0), w: W - w0, x: w0, body: null });
 // the moment: the set-up's first, or the last moment at the bottom of the rep with the close view fully in
-let y = 0;
-if (shot === "bottom") { const ref = parts[1].sc, len = teachLength(ex); let best = null; for (let t = 0; t < len; t += 1 / 120) { const m = teachAt(ref, t); if (m.reveal >= 1 && (!best || m.u <= best.u)) best = { t, u: m.u }; } y = best.t; }
+let y = +(q.get("t") || 0);
+const uWant = +(q.get("u") || 0);
+if (shot === "bottom") { const ref = parts[1].sc, len = teachLength(ex); let best = null; for (let t = 0; t < len; t += 1 / 120) { const m = teachAt(ref, t); if (m.reveal >= 1 && (!q.has("u") || m.named >= 1) && (!best || Math.abs(m.u - uWant) <= best.d)) best = { t, d: Math.abs(m.u - uWant) }; } y = best.t; }
 const cv = document.getElementById("c"); cv.width = W * k; cv.height = H * k; cv.style.width = W + "px"; cv.style.height = H + "px";
 const g = cv.getContext("2d"); g.fillStyle = GROUNDS.paper.bg; g.fillRect(0, 0, cv.width, cv.height);
 for (const p of parts) { const off = document.createElement("canvas"); off.width = p.w * k; off.height = H * k; drawTeach(GL, off, p.sc, y, p.body ? { body: p.body } : {}); g.drawImage(off, p.x * k, 0); }

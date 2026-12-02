@@ -89,6 +89,7 @@ const ASIS = ["pelvis", ASIS_MID[0], ASIS_MID[1], 12.6];           // [D] the mo
 export const LANDMARK = {
   asis: ASIS,
   vertex: ["head", -0.5, Y.vertex, 0], c7: SPINOUS.C7,
+  chin: ["head", 7.5, Y.vertex - BODY.headToGonion - 1.5, 0],     // [m] the chin's point, a little below the jaw angles [dL] and forward: what a close view keeps in to say "this is his chest"
   suprasternale: ["thorax", 6.0, Y.supra, 0], xiphion: ["thorax", 9.3, Y.xiph, 0], navel: ["lumbar", 10.0, Y.navel, 0],
   acromion: ["scapula", -0.5, GH[1] + 3.45, 20.65],                // [dL] 3.45 above the shoulder centre; [A] biacromial 41.3
   heel: ["foot", AJC[0] - 5.3, FLOOR, AJC[2]],                     // [D] calcaneus 4.9 behind the ankle
