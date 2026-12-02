@@ -112,10 +112,11 @@
   /* an open section not yet built keeps room for what it will draw, so the sections after it are not "near" at load */
   #step3-grid:empty, #light-grid:empty, #photo-grid:empty { min-height: calc(2 * (min(100vw - 28px, 450px) * 281 / 450 + 30px) + 16px); }
   #step4-grid:empty { min-height: calc(4 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }      /* four panels: the photographs and three loops */
+  #step6-grid:empty { min-height: calc(2 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }      /* two loops */
   #step5-grid:empty { min-height: calc(3 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }      /* three loops, one per view */
   .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
   .key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
-  [id^="step5-"][id$="-grid"]:empty, [id^="step4-"][id$="-grid"]:empty, #step4-chart-box:empty, [id^="step3-"][id$="-grid"]:empty, [id^="light-"][id$="-grid"]:empty, [id^="finish-"][id$="-grid"]:empty, #now-loop-grid:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
+  [id^="step6-"][id$="-grid"]:empty, [id^="step5-"][id$="-grid"]:empty, [id^="step4-"][id$="-grid"]:empty, #step4-chart-box:empty, [id^="step3-"][id$="-grid"]:empty, [id^="light-"][id$="-grid"]:empty, [id^="finish-"][id$="-grid"]:empty, #now-loop-grid:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
   .fin-grid { grid-template-columns: repeat(auto-fill, min(100%, 450px)); justify-content: start; }      /* the finish: every panel at the app's 450 px, never stretched */
   section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
   .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
@@ -164,7 +165,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#step5">Step 5</a> is to look at: the goblet squat as the same man, from three views, the camera the one choice. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#step6">Step 6</a> is to look at: the squat's muscles made large enough to teach, three framings and three ways for the opening to meet the shorts, the camera picked with them. <a href="#step5">Step 5</a> (the goblet squat as the same man, from three views) is below it. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -173,6 +174,19 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="step6">
+  <div id="step6-grid" class="cu-grid fin-grid"></div>
+  <div class="key" id="step6-key"></div>
+  <h2>Step 6: the squat's muscles large enough to teach <span class="when">2026-12-02</span></h2>
+  <p class="why" id="step6-why"><b>Asked (the owner, 2026-12-02):</b> make the squat's muscles large and clear enough to teach, in one round on the framing and on how the opening meets the shorts; the camera is picked with the framing. <b>The problem, at 450×281:</b> a standing man fills the panel's height, so at the bottom of the rep the thigh is 36 px long on screen from three-quarter front (hip joint to knee joint, the near one; it points half at the camera) and 58 px the far one: too small to read as named muscles. <b>Framing, three ways</b> (stills below, each with its thigh length): <b>A</b>, a closer still camera fitted to the working muscles and both feet through the whole rep (teach.mjs, prepareTeach's <code>fit</code>): from the side the thigh is 101 px. It keeps the feet's width, the knees over the toes and the heels down; it cuts the head throughout and the chest when he stands, so "chest tall" shows only at the bottom, and the weight's path is dropped (it would run out of the frame). <b>B</b>, the whole man in the panel's left third (150 px; a standing man is about 100 px wide at this height, so nothing of him is lost) and a close view of the hips and thighs in the other 300 px, in step: the close half is limited by the panel's height, not its width, so its thigh is as long as a full-width close camera's, 147 px from the side (83 near and 134 far from three-quarter). The whole man keeps everything the text teaches about the feet, knees, chest and the weight's path. <b>C</b>, the loop's own glide (a whole rep, then a close one): its close rep is B's close view at full width, so the same 147 px, but never at the same moment as the whole man, and the loop doubles in length. <b>The opening and the shorts</b>: both thighs are opened now (front-on, one opened thigh looked lopsided; the far thigh's opening is the near one's mirror). Step 5 cut the shorts wherever a working muscle lay behind them on screen, so their cut edge followed the muscles' outline and its gaps, a ragged edge with no rim. <b>A clean cut</b> cuts them along the opening's own line with the skin's raised edge instead: cleaner, but where the window reaches past the muscle the cloth's hole shows skin, and the hem still meets the opening at an angle. <b>See-through shorts</b> keep the cloth over the window at 30% (gl.mjs SHEER), thicker towards its outline (where the eye looks through more of it), so the garment's shape stays whole and nothing of it is cut: the gluteus maximus shows through them from the side; from three-quarter front it is mostly behind him, and the gluteus medius at the side of the hip is what shows; from the front neither. Under the cloth the map's green reads darker (30% of the shorts' navy over it), the one cost to the map's fixed colours. <b>Not fixed:</b> the loose shorts' far leg hem hangs below the thigh at the bottom (the cloth follows his skin, not gravity); it is the garment, not the opening. <b>My pick:</b> B, the whole man three-quarter from the front beside the hips and thighs from his right side (the loop on the right): the front three-quarter teaches the feet, knees and chest, the side shows the thigh at full length and the gluteus; with see-through shorts. <b>Not in this round:</b> the squat's depth against the text (recorded, for the owner later), the row, the woman, a third exercise.</p>
+  <p class="measure" id="step6-cost">Timing the two loops: after the stills below are drawn…</p>
+  <h3 id="step6-frame">Framing: the bottom and the top of the rep</h3>
+  <p>Every panel at the landscape panel's 450×281, beside step 5's three-quarter view as it is. Under each, the thigh's length on screen at the bottom of the rep, hip joint to knee joint, the near thigh and the far one.</p>
+  <div id="step6-frame-grid"></div>
+  <h3 id="step6-shorts">The opening and the shorts</h3>
+  <p>Close in on the hip and thigh (B's close half and C's close rep), at the bottom of the rep: step 5's opening (the near thigh only), then both thighs opened three ways. Last, from the front, one thigh opened against both.</p>
+  <div id="step6-shorts-grid"></div>
+</section>
 <section class="whole" id="step5">
   <div id="step5-grid" class="cu-grid fin-grid"></div>
   <div class="key" id="step5-key"></div>
@@ -471,7 +485,7 @@ import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL
 import { BODY_SIZE } from "./skin.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
-import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, prepareTeach, drawTeach, teachAt, captionOf } from "./teach.mjs";
+import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, prepareTeach, drawTeach, teachAt, captionOf, thighOnScreen } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { auditShape, MEASURES as WHOLE_MEASURES, KINDS as WHOLE_KINDS, SWEEPS as WHOLE_SWEEPS } from "./audit.mjs";
 import { ANSUR_N } from "./ansur.mjs";
@@ -1063,8 +1077,14 @@ async function buildRepLoop(sec, gridId, option, caps) {
   const grid = document.getElementById(gridId), [W, H] = PHOTO, k = kOf(), bg = GROUNDS.paper.bg; grid.innerHTML = ""; grid.style.setProperty("--pw", W + "px");
   const fig = (cap, w, h) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
     f.innerHTML = `<figcaption>${cap}</figcaption><div class="pane" style="background:${bg}"><canvas width="${w}" height="${h}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f; };
-  // the drawn panels: this option, and (caps.more: [[option, caption], ...]) others beside it, in step on one clock
-  const fp = caps.photo ? fig(caps.photo, 900, 562) : null, panels = [[option, caps.drawn, caps.cam], ...(caps.more || [])].map(([o, cap, cam]) => ({ option: o, cam, f: fig(cap, W * k, H * k), shown: "" }));
+  // the drawn panels: this option, and (caps.more: [[option, caption, cam, parts], ...]) others beside it, in step on one
+  // clock. Step 6: a panel may be parts side by side ([{ option, cam, w }], w of the panel's W), each its own camera
+  const split = (cap, parts) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+    f.innerHTML = `<figcaption>${cap}</figcaption><div class="pane" style="background:${bg};display:flex">${parts.map((q) => `<canvas width="${q.w * k}" height="${H * k}" style="width:${(q.w / W) * 100}%;aspect-ratio:${q.w}/${H}"></canvas>`).join("")}</div>`; grid.append(f); return f; };
+  const fp = caps.photo ? fig(caps.photo, 900, 562) : null, panels = [[option, caps.drawn, caps.cam, caps.parts], ...(caps.more || [])].map(([o, cap, cam, parts]) => {
+    const ps = (parts || [{ option: o, cam, w: W }]).map((q) => ({ option: q.option || o, cam: q.cam, w: q.w, shown: "" }));
+    return { option: o, cam, parts: ps, f: parts ? split(cap, ps) : fig(cap, W * k, H * k), shown: "" };
+  });
   const line = document.createElement("p"); line.className = "measure"; line.textContent = "Getting the rep ready…"; grid.after(line);
   const imgs = fp ? await loadFrames() : null, t0 = performance.now();
   if (fp) fp.querySelector("canvas").getContext("2d").drawImage(imgs[0], 0, 0, 900, 562);
@@ -1074,15 +1094,19 @@ async function buildRepLoop(sec, gridId, option, caps) {
   for (const p of panels) {
     if (!GL) { p.f.querySelector(".pane").innerHTML = NOGL; continue; }
     if (loop) p.f.querySelector("figcaption").insertAdjacentHTML("beforeend", '<span class="getting"> · getting ready…</span>');
-    const L = await loadPerson(personOf(p.option));
-    p.sc = prepareTeachPerson(L, p.option, viewEx(ex, p.cam), { W, H, k, option: "raised", names: MAP_NAMES, ...(p.cam ? { rep: p.cam } : {}) }); p.drawn = p.f.querySelector("canvas");
-    const { lift, top, lower, bottom } = ex.tempo, T = lift + top + lower + bottom, s2 = SHOT.setup + SHOT.turn, moments = new Map(), off = document.createElement("canvas");
-    off.width = p.drawn.width; off.height = p.drawn.height;
-    for (let y = 0; y < T; y += 0.01) { const m = teachAt(p.sc, s2 + y), key = m.u + "|" + m.phase; if (!moments.has(key)) moments.set(key, s2 + y); }
-    let n = 0; for (const x of moments.values()) { drawTeach(GL, off, p.sc, x, { bare: true }); if (++n % 2 === 0) await yieldFrame(); }
-    p.moments = moments.size; p.ready = true; p.readyAt = performance.now(); p.f.querySelector(".getting")?.remove();
+    const cvs = p.f.querySelectorAll("canvas"); p.moments = 0;
+    for (const [i, q] of p.parts.entries()) {
+      const L = await loadPerson(personOf(q.option));
+      q.sc = prepareTeachPerson(L, q.option, viewEx(ex, q.cam), { W: q.w, H, k, option: "raised", names: MAP_NAMES, ...(q.cam ? { rep: q.cam } : {}) }); q.drawn = cvs[i];
+      const { lift, top, lower, bottom } = ex.tempo, T = lift + top + lower + bottom, s2 = SHOT.setup + SHOT.turn, moments = new Map(), off = document.createElement("canvas");
+      off.width = q.drawn.width; off.height = q.drawn.height;
+      for (let y = 0; y < T; y += 0.01) { const m = teachAt(q.sc, s2 + y), key = m.u + "|" + m.phase; if (!moments.has(key)) moments.set(key, s2 + y); }
+      let n = 0; for (const x of moments.values()) { drawTeach(GL, off, q.sc, x, { bare: true }); if (++n % 2 === 0) await yieldFrame(); }
+      p.moments += moments.size;
+    }
+    p.sc = p.parts[0].sc; p.drawn = p.parts[0].drawn; p.ready = true; p.readyAt = performance.now(); p.f.querySelector(".getting")?.remove();
     if (!loop) loop = startLoop();
-    else { loop.gaps = []; loop.prep = performance.now() - t0; p.shown = ""; }
+    else { loop.gaps = []; loop.prep = performance.now() - t0; for (const q of p.parts) q.shown = ""; }
   }
   if (!loop) loop = startLoop();
   loop.allReady = performance.now();
@@ -1118,9 +1142,11 @@ function paintLoop(loop) {
   if (i !== loop.frame) { if (loop.photo) loop.photo.getContext("2d").drawImage(loop.imgs[i], 0, 0, 900, 562); loop.frame = i; }      // with no photograph, frame still says where in the rep it is
   // bare: only where the body is and which way the weight goes change the picture
   for (const p of loop.panels) {
-    if (!p.drawn || !p.ready) continue;
-    const mp = p === loop.panels[0] ? m : teachAt(p.sc, x), key = mp.u + "|" + mp.phase;
-    if (key !== p.shown) { drawTeach(GL, p.drawn, p.sc, x, { bare: true }); p.shown = key; }
+    if (!p.ready) continue;
+    for (const q of p.parts) {
+      const mp = q.sc === loop.sc ? m : teachAt(q.sc, x), key = mp.u + "|" + mp.phase;
+      if (key !== q.shown) { drawTeach(GL, q.drawn, q.sc, x, { bare: true }); q.shown = key; }
+    }
   }
 }
 
@@ -1176,11 +1202,11 @@ const SQUAT_VIEWS = {
 const SQUAT_ORDER = ["side", "threeq", "front"], squatCap = (v) => `<b>${SQUAT_VIEWS[v][0]}</b>${SQUAT_VIEWS[v][1]}`;
 // the muscles the opening shows, by the muscle map's names (library.js MUSCLES) and each one's real name (muscles.mjs), in
 // the map's fixed colours: working green, helping striped
-function squatKey() {
+function squatKey(id = "step5-key") {
   const ex = EXERCISES.find((e) => e.id === "gobletsquat"), M = MAP_NAMES || {};
   const names = (g) => Object.values(ANATOMY).filter((m) => m.group === g && !m.hidden).map((m) => m.name).join(", ");
   const part = (gs) => gs.map((g) => `${M[g] || g} (${names(g)})`).join("; ");
-  document.getElementById("step5-key").innerHTML = `<span><i style="background:#3ddc97"></i><b>Working:</b> ${part(ex.muscles.main)}</span>`
+  document.getElementById(id).innerHTML = `<span><i style="background:#3ddc97"></i><b>Working:</b> ${part(ex.muscles.main)}</span>`
     + `<span><i style="background:repeating-linear-gradient(45deg,#3ddc97 0 2.2px,#4b5260 2.2px 5px)"></i><b>Helping</b>, where the opening reaches them: ${part(ex.muscles.help)}</span>`;
 }
 const buildStep5 = () => { squatKey(); return buildRepLoop("step5", "step5-grid", "cutThigh", { ex: "gobletsquat", drawn: squatCap("side"), cam: SQUAT_CAMS.side, more: SQUAT_ORDER.slice(1).map((v) => ["cutThigh", squatCap(v), SQUAT_CAMS[v]]) }); };
@@ -1221,6 +1247,76 @@ async function buildStep5Stills() {
     + (step5Stats.ready ? `<b>Ready after the page opened:</b> ${SQUAT_ORDER.map((v, i) => `${SQUAT_VIEWS[v][0].toLowerCase()} ${s(step5Stats.ready[i])}`).join(", ")} (the first plays as soon as it is ready; the others join it). ` : "")
     + "The line under the loops is the page's own count of the frames on time, with the three playing at once.";
   step5Done = true;
+}
+// step 6 (2026-12-02): the squat's muscles large and clear enough to teach. Framing: A a closer still camera (hips to
+// feet), B the whole man beside a close view of the hip and thigh, in step, C the loop's own glide (a whole rep, then a
+// close one; shown as stills). The opening and the shorts: sheet.mjs STEP6_OPTIONS. teach.mjs prepareTeach's `fit`
+// fits a still camera to the main muscles (both sides) and any landmarks through the whole rep
+const S6 = {
+  whole3q: SQUAT_CAMS.threeq, wholeSide: SQUAT_CAMS.side,
+  aSide: { yaw: 0, pitch: 5, fit: { pts: ["toe", "heel"] }, path: false }, aThreeq: { yaw: -45, pitch: 6, fit: { pts: ["toe", "heel"] }, path: false },
+  closeSide: { yaw: 0, pitch: 5, fit: {}, path: false }, closeThreeq: { yaw: -45, pitch: 6, fit: {}, path: false }, closeFront: { yaw: -90, pitch: 5, fit: {}, path: false },
+};
+const S6_SPLIT = 150;      // B: the whole man's share of the panel's 450 (a standing man is about 100 px wide at this height)
+const S6_A = "<b>A · A closer still camera, hips to feet</b>from his right side, see-through shorts; the head is out of frame throughout, the chest when he stands";
+const S6_B = "<b>B · The whole man, and a close view beside him</b>three-quarter from the front beside the hip and thigh from his right side, in step, see-through shorts";
+const buildStep6 = () => { squatKey("step6-key"); return buildRepLoop("step6", "step6-grid", "sheer", { ex: "gobletsquat", drawn: S6_A, cam: S6.aSide,
+  more: [["sheer", S6_B, null, [{ cam: S6.whole3q, w: S6_SPLIT }, { cam: S6.closeSide, w: PHOTO[0] - S6_SPLIT }]]] }); };
+let step6Done = false, step6Stats = null;
+async function buildStep6Stills() {
+  const ids = ["step6-frame-grid", "step6-shorts-grid"];
+  if (!GL) { for (const id of ids) document.getElementById(id).innerHTML = NOGL; return; }
+  const [W, H] = PHOTO, k = kOf(), bg = GROUNDS.paper.bg, sq = EXERCISES.find((e) => e.id === "gobletsquat"), Ls = {};
+  const person = async (o) => (Ls[o] ||= await loadPerson(personOf(o)));
+  const scOf = async (o, cam, w = W) => prepareTeachPerson(await person(o), o, viewEx(sq, cam), { W: w, H, k, option: "raised", names: MAP_NAMES, rep: cam });
+  const fig = (grid, label) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+    f.innerHTML = `<figcaption>${label}</figcaption><div class="pane" style="background:${bg}"><canvas width="${W * k}" height="${H * k}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f; };
+  const gridOf = (id) => { const g = document.getElementById(id); g.innerHTML = ""; g.className = "cu-grid fin-grid"; g.style.setProperty("--pw", W + "px"); return g; };
+  const { lift, top, lower, bottom } = sq.tempo, T = lift + top + lower + bottom, s2 = SHOT.setup + SHOT.turn, at = { bottom: s2 + T - 0.01, top: s2 + lift + 0.05 };
+  // parts side by side in one panel ([{ sc, w }]), each drawn at its own size and set in place
+  const draw = (cv, parts, x) => { const g = cv.getContext("2d"); let left = 0;
+    for (const q of parts) { const off = document.createElement("canvas"); off.width = q.w * k; off.height = H * k; drawTeach(GL, off, q.sc, x, { body: "cut", bare: true }); g.drawImage(off, left * k, 0); left += q.w; } };
+  const thigh = (sc) => { const t = thighOnScreen(sc, teachAt(sc, at.bottom).u); return `thigh ${t.R.toFixed(0)} px near, ${t.L.toFixed(0)} px far`; };
+  const sizes = {};
+  // framing: each way of framing, from the side and three-quarter, at the bottom and the top
+  const FR = [
+    ["s5", "Step 5 as it is", "three-quarter from the front, the whole man", "cutThigh", [{ cam: S6.whole3q, w: W }]],
+    ["aSide", "A · Closer still, hips to feet", "from his right side", "sheer", [{ cam: S6.aSide, w: W }]],
+    ["aThreeq", "A · Closer still, hips to feet", "three-quarter from the front", "sheer", [{ cam: S6.aThreeq, w: W }]],
+    ["bMix", "B · Whole man and close view", "three-quarter whole, side close (the loop)", "sheer", [{ cam: S6.whole3q, w: S6_SPLIT }, { cam: S6.closeSide, w: W - S6_SPLIT }]],
+    ["bSide", "B · Whole man and close view", "both from his right side", "sheer", [{ cam: S6.wholeSide, w: S6_SPLIT }, { cam: S6.closeSide, w: W - S6_SPLIT }]],
+    ["bThreeq", "B · Whole man and close view", "both three-quarter from the front", "sheer", [{ cam: S6.whole3q, w: S6_SPLIT }, { cam: S6.closeThreeq, w: W - S6_SPLIT }]],
+    ["cSide", "C · The glide's close rep", "from his right side (its whole rep is step 5's, above)", "sheer", [{ cam: S6.closeSide, w: W }]],
+    ["cThreeq", "C · The glide's close rep", "three-quarter from the front", "sheer", [{ cam: S6.closeThreeq, w: W }]],
+  ];
+  const fr = gridOf("step6-frame-grid");
+  for (const [id, name, view, o, ps] of FR) {
+    const parts = []; for (const q of ps) parts.push({ sc: await scOf(o, q.cam, q.w), w: q.w });
+    const near = parts[parts.length - 1].sc; sizes[id] = thighOnScreen(near, teachAt(near, at.bottom).u);
+    for (const end of ["bottom", "top"]) { const f = fig(fr, `<b>${name}, ${end}</b>${view}${end === "bottom" ? "; " + thigh(near) : ""}`); draw(f.querySelector("canvas"), parts, at[end]); await yieldFrame(); }
+  }
+  // the opening and the shorts, close in, at the bottom; then from the front, one thigh opened against both
+  const sh = gridOf("step6-shorts-grid"), SHN = { cutThigh: "Step 5: the near thigh only", ...Object.fromEntries(Object.entries(PERSON_OPTIONS).filter(([o]) => ["cutBoth", "cleanCut", "sheer"].includes(o)).map(([o, x]) => [o, x.label])) };
+  for (const [v, cam] of [["from his right side", S6.closeSide], ["three-quarter from the front", S6.closeThreeq]])
+    for (const o of ["cutThigh", "cutBoth", "cleanCut", "sheer"]) { const f = fig(sh, `<b>${SHN[o]}</b>${v}${o === "cutThigh" ? "" : PERSON_OPTIONS[o].note}`); draw(f.querySelector("canvas"), [{ sc: await scOf(o, cam), w: W }], at.bottom); await yieldFrame(); }
+  for (const o of ["cutThigh", "sheer"]) { const f = fig(sh, `<b>${SHN[o]}</b>from the front${o === "sheer" ? ": both thighs opened, see-through shorts" : ""}`); draw(f.querySelector("canvas"), [{ sc: await scOf(o, S6.closeFront), w: W }], at.bottom); await yieldFrame(); }
+  // the cost: one moment of each loop posed and drawn for the first time (B: both its halves), the moments a rep needs,
+  // and when each loop was ready after the page opened
+  const ms = { a: [], b: [] }, cvA = document.createElement("canvas"); cvA.width = W * k; cvA.height = H * k;
+  const A = await scOf("sheer", S6.aSide), B = [{ sc: await scOf("sheer", S6.whole3q, S6_SPLIT), w: S6_SPLIT }, { sc: await scOf("sheer", S6.closeSide, W - S6_SPLIT), w: W - S6_SPLIT }], seen = new Set();
+  for (let n = 0; n < 48 && ms.a.length < 24; n++) { const x = s2 + lift * (n + 0.5) / 48, u = teachAt(A, x).u; if (seen.has(u)) continue; seen.add(u);
+    let t0 = performance.now(); drawTeach(GL, cvA, A, x, { bare: true }); ms.a.push(performance.now() - t0);
+    t0 = performance.now(); draw(cvA, B, x); ms.b.push(performance.now() - t0); if (seen.size % 6 === 5) await yieldFrame(); }
+  const med = (a) => { const b = a.slice(4).sort((p, q) => p - q); return b[b.length >> 1]; };
+  const moments = new Set(); for (let y = 0; y < T; y += 0.01) { const m = teachAt(A, s2 + y); moments.add(m.u + "|" + m.phase); }
+  const loop = loops.find((l) => l.sec === "step6");
+  step6Stats = { ms: { a: med(ms.a), b: med(ms.b) }, n: ms.a.length - 4, moments: moments.size, ready: loop ? loop.panels.map((p) => p.readyAt ?? null) : null, prep: loop ? loop.prep : null, sizes };
+  const s = (x) => (x == null ? "not yet" : (x / 1000).toFixed(1) + " s");
+  document.getElementById("step6-cost").innerHTML = `<b>Posing and drawing one moment at this size</b> (${step6Stats.n} moments through the lift, each for the first time, the median, on this device): A ${step6Stats.ms.a.toFixed(1)} ms, B ${step6Stats.ms.b.toFixed(1)} ms (its two halves together). `
+    + `<b>One rep needs ${step6Stats.moments} moments posed</b> per camera (B has two), each posed once and kept, so a frame on the loop only shows what is kept; a frame has 16.7 ms at 60 a second. `
+    + (step6Stats.ready ? `<b>Ready after the page opened:</b> A ${s(step6Stats.ready[0])}, B ${s(step6Stats.ready[1])} (A plays as soon as it is ready; B joins it). ` : "")
+    + "The line under the loops is the page's own count of the frames on time, with the two playing at once.";
+  step6Done = true;
 }
 // step 4's close: the shoe on the bench, Before (the whole sole pale) and Now (its underside dark), in the row's rep and
 // standing and the squat
@@ -1596,9 +1692,9 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { step6: buildStep6, "step6-stills": buildStep6Stills, step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["step6", "step6-stills", "step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set(), pending = new Set();
 // a closed stage's own loop is built with it
 const WITH = { step4: ["step4-stills", "step4-shoe"], step3: ["step3-stills"], light: ["light-stills"], moves: ["moves-row"], whole: ["whole-row"] };
@@ -1658,7 +1754,7 @@ buildEvolution();
 // The open sections are built when the reader comes within a screen's reach of them (a link that lands on one scrolls it
 // near), never all at load: a phone opened on #photo builds the photographed loop and nothing else until it is scrolled
 // (2026-12-01: building the rest at load took the loop's frames for 15 s). A closed stage is built when it is opened.
-const NEAR = [["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
+const NEAR = [["step6", "step6-grid"], ["step6-stills", "step6-frame"], ["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
 const near = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { ensure(e.target.dataset.near); near.unobserve(e.target); } }, { rootMargin: "150px 0px" });
 for (const [sec, id] of NEAR) { const el = document.getElementById(id); el.dataset.near = sec; near.observe(el); }
 // A section above the screen that grows as it is built would push what is being read down: browsers that keep the reader's
@@ -1667,7 +1763,7 @@ if (!CSS.supports("overflow-anchor", "auto")) {
   const tall = new Map(), grow = new ResizeObserver((es) => { for (const e of es) {
     const h = e.target.offsetHeight, was = tall.get(e.target) ?? h; tall.set(e.target, h);
     if (h !== was && !landing && e.target.getBoundingClientRect().bottom - (h - was) <= 0) scrollBy(0, h - was); } });
-  for (const id of ["step5", "photo", "now"]) grow.observe(document.getElementById(id));
+  for (const id of ["step6", "step5", "photo", "now"]) grow.observe(document.getElementById(id));
 }
 syncLinks();
 land(location.hash.slice(1));
@@ -1677,13 +1773,13 @@ fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d;
 // skin alone), "cut" (with the opening) or "ghost" (the muscles and bones under a faint body); bare: no labels or chips;
 // t: a moment of the loop (default the rep's top); option: a look from sheet.mjs (default Now); size: "land" | "port"
 // ex: the exercise's id (default the row); cam: the rep's camera { yaw, pitch } (default the exercise's own)
-async function repStill({ body = "solid", bare = true, t = null, option = "now", size = state.size, k = kOf(), ex: exId = "sarow", cam = null } = {}) {
-  const [W, H] = SIZES[size].panel, ex = EXERCISES.find((e) => e.id === exId), L = await loadPerson(personOf(option));
-  const sc = prepareTeachPerson(L, option, ex, { W, H, k, option: "raised", names: MAP_NAMES, ...(cam ? { rep: cam } : {}) }), cv = document.createElement("canvas");
-  cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc);
-  drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k };
+async function repStill({ body = "solid", bare = true, t = null, option = "now", size = state.size, k = kOf(), ex: exId = "sarow", cam = null, W: Wo, H: Ho } = {}) {
+  const [W, H] = Wo ? [Wo, Ho] : SIZES[size].panel, ex = EXERCISES.find((e) => e.id === exId), L = await loadPerson(personOf(option));
+  const sc = prepareTeachPerson(L, option, viewEx(ex, cam), { W, H, k, option: "raised", names: MAP_NAMES, ...(cam ? { rep: cam } : {}) }), cv = document.createElement("canvas");
+  cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc), m = teachAt(sc, at);
+  drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k, thigh: thighOnScreen(sc, m.u) };
 }
-window.PROTOTYPE = { repStill, step5: () => loops.find((l) => l.sec === "step5") || null, step5Ready: () => step5Done, step5Stats: () => step5Stats, step4ShoeReady: () => step4ShoeDone, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, step4: () => loops.find((l) => l.sec === "step4") || null, step4Ready: () => step4Done, step4Stats: () => step4Stats, step3: () => loops.find((l) => l.sec === "step3") || null, step3Ready: () => step3Done, step3Stats: () => step3Stats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { repStill, step6: () => loops.find((l) => l.sec === "step6") || null, step6Ready: () => step6Done, step6Stats: () => step6Stats, step5: () => loops.find((l) => l.sec === "step5") || null, step5Ready: () => step5Done, step5Stats: () => step5Stats, step4ShoeReady: () => step4ShoeDone, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, step4: () => loops.find((l) => l.sec === "step4") || null, step4Ready: () => step4Done, step4Stats: () => step4Stats, step3: () => loops.find((l) => l.sec === "step3") || null, step3Ready: () => step3Done, step3Stats: () => step3Stats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
 </script>
 </body>
 </html>

@@ -52,6 +52,7 @@ in vec3 vLocal; in vec3 vN; in vec4 vUv; in vec2 vTex; in vec3 vView;
 uniform int uKind;                 // 0 bone, 1 muscle, 2 the body's surface
 uniform vec3 uLit, uShade, uTendon, uTendonShade, uFibre, uStripeA, uStripeB, uOrigin, uInsertion;
 uniform float uTwoTone, uFibres, uFibreAlpha, uStripes, uStripePx, uId, uPatchR, uSmooth, uCut, uRimPx, uSkinLook, uShorts, uClosed;
+uniform float uSheer;              // step 6: the shorts over the window drawn see-through, at this alpha (0: not)
 uniform vec3 uRim, uShortsCol;
 uniform vec4 uPatch[64]; uniform int uPatches;
 // stage 7: a texture on the body or a piece of the head (uTexOn 1: its colour times uTexTint; 2: the same, cut out where
@@ -162,7 +163,9 @@ void main() {
   // shows (helping muscles stay under the skin, so the arm stays whole). uClosed: stage 6's bodies, where no working
   // muscle is behind this pixel on screen (render(), the stencil): the skin stays shut, with no rim
   float inside = 0.0, fringe = 1.0;
-  if (uKind == 2 && uCut > 0.5 && uClosed < 0.5 && vUv.x > 0.5) discard;
+  if (uKind == 2 && uCut > 0.5 && uClosed < 0.5 && vUv.x > 0.5 && uSheer <= 0.0) discard;
+  // step 6's see-through shorts: this pass draws only the cloth's near face over the window, blended over the muscles
+  if (uSheer > 0.0 && (vUv.x <= 0.5 || !gl_FrontFacing)) discard;
   if (uKind == 2) {                                         // the body surface: shaded for its form, the working muscles painted on
     vec3 b = uLit;
     if (uTexOn > 0.5) {
@@ -200,7 +203,7 @@ void main() {
     if (uReal > 0.5) c = realLit(pow(b, vec3(2.2)), n, uSss * (1.0 - shorts), uSpec * (1.0 - 0.8 * shorts), clamp(vUv.w, 0.0, 1.0));
     // the cutaway's rim: a thin dark line along the window's edge, a constant uRimPx wide on screen, so the window reads
     // as an opening in the skin (the field's slope across the pixel, fwidth, turns its distance to 0.5 into pixels)
-    if (uCut > 0.5 && uClosed < 0.5) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
+    if (uCut > 0.5 && uClosed < 0.5 && uSheer <= 0.0) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
     // stage 6: through the window the inside of the skin shows (its back faces). Lit as skin it read as shards of skin
     // standing in the opening; drawn as one unlit cavity tone, id 254, with no ink between two of its pixels, it reads as
     // the inside of the body, in shadow behind the muscles
@@ -225,7 +228,10 @@ void main() {
     c *= 1.0 - uShadeAlpha * sh;
   }
   if (uKind == 1 && uPropShade > 0.0 && uShadowOn > 0.5 && uPropMat.x < 0.5) c *= 1.0 - uPropShade * (1.0 - keyShadow(vView, n));   // the body's shadow on a prop
-  o = vec4(c, uTexOn > 3.5 ? fringe : (inside > 0.5 ? 254.0 : uId) / 255.0);
+  // (see-through: the cloth thickens towards its outline, where the eye looks through more of it, so the garment's
+  // shape stays drawn over the muscles)
+  if (uSheer > 0.0) fringe = clamp(uSheer + (1.0 - uSheer) * pow(1.0 - abs(n.z), 3.0), 0.0, 1.0);
+  o = vec4(c, uTexOn > 3.5 || uSheer > 0.0 ? fringe : (inside > 0.5 ? 254.0 : uId) / 255.0);
 }`;
 const EDGE_VS = `#version 300 es
 in vec2 aXy; out vec2 vT;
@@ -446,7 +452,7 @@ export function createRenderer() {
     targets.set(key, t = { fb, col, dep }); return t;
   };
 
-  const CUT_LEAD = 1.5;                                     // cm: muscles that poke less than this through the skin stay under it
+  const CUT_LEAD = 1.5, SHEER = 0.3;                        // SHEER: the see-through shorts' alpha face-on [m]                                     // cm: muscles that poke less than this through the skin stay under it
   const DEPTH = 300;
   const BODY_JUMP = 3;                                      // cm: stage 6's body is outlined against itself past this                                        // cm either side of the world's origin, front to back
   const ID = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -617,11 +623,20 @@ export function createRenderer() {
               if (pc.cloth.second) gl.uniform3fv(U.uShortsCol, rgb(pc.cloth.second));
               if (RL) { gl.uniform1f(U.uSss, 0); gl.uniform1f(U.uSpec, RL.clothSpec); }
               const cut = mode === "cut" && !veil; gl.uniform1f(U.uCut, cut ? 1 : 0); gl.uniform1f(U.uLead, cut ? CUT_LEAD : 0);
-              if (!cut || !masked) { gl.uniform1f(U.uClosed, cut ? 0 : 1); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0); }
+              // step 6 (sc.clothCut): "clean" cuts the cloth by the window's own contour, with the skin's rim, not by the
+              // muscles' outline on screen (whose gaps left a ragged hem); "sheer" keeps the cloth over the window, see-through
+              const how = cut ? sc.clothCut : null;
+              if (!cut || !masked || how === "clean") { gl.uniform1f(U.uClosed, cut ? 0 : 1); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0); }
               else {
                 gl.enable(gl.STENCIL_TEST); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
                 gl.stencilFunc(gl.EQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 0); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
                 gl.stencilFunc(gl.NOTEQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 1); gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+                if (how === "sheer") {
+                  gl.stencilFunc(gl.EQUAL, 1, 0xff); gl.uniform1f(U.uClosed, 0); gl.uniform1f(U.uSheer, SHEER);
+                  gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); gl.depthMask(false);
+                  gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+                  gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1f(U.uSheer, 0);
+                }
                 gl.disable(gl.STENCIL_TEST);
               }
               gl.uniform3fv(U.uLit, c); gl.uniform1f(U.uShorts, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uLead, 0); gl.uniform1f(U.uClosed, 1);

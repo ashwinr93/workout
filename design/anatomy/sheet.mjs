@@ -131,6 +131,16 @@ export const STEP5_OPTIONS = {
   cutThigh: { ...OPTIONS.now, label: "The opening on the thigh too", note: ": Now, its opening allowed on the near thigh as well as the trunk", cutParts: ["femurR"] },
 };
 Object.assign(OPTIONS, STEP5_OPTIONS);
+// step 6 (2026-12-02): how the opening meets the shorts, with both thighs opened (front-on, one opened thigh looks
+// lopsided): as step 5 (cut where a muscle covers the pixel), cut cleanly along the window's own contour with the skin's
+// rim, or the shorts kept over the window, see-through (gl.mjs SHEER), their outline drawn
+const BOTH = ["femurR", "femurL"];
+export const STEP6_OPTIONS = {
+  cutBoth: { ...STEP5_OPTIONS.cutThigh, label: "As step 5", note: ": the shorts cut where a working muscle is behind them on screen", cutParts: BOTH },
+  cleanCut: { ...STEP5_OPTIONS.cutThigh, label: "A clean cut", note: ": the shorts cut along the opening's own line, with the skin's raised edge", cutParts: BOTH, clothCut: "clean" },
+  sheer: { ...STEP5_OPTIONS.cutThigh, label: "See-through shorts", note: ": the shorts kept over the opening, see-through, their outline drawn", cutParts: BOTH, clothCut: "sheer" },
+};
+Object.assign(OPTIONS, STEP6_OPTIONS);
 // the grounds [m]: one backdrop, lightest where the floor turns up into the wall (where a sweep catches the most light)
 // and darker towards the top of the panel and towards the camera; no horizon line. ink: the colour of the panel's text
 export const GROUND_LOOKS = {
@@ -397,6 +407,7 @@ export function prepareTeachPerson(L, option, ex0, opts) {
   if (o.ground) { sc.groundPaint = groundOf(o); sc.ink = GROUND_LOOKS[o.ground].ink; }
   if (o.motion) sc.motion = o.motion;
   if (o.cutParts) sc.cutParts = new Set([...TRUNK, ...o.cutParts]);
+  if (o.clothCut) sc.clothCut = o.clothCut;
   return sc;
 }
 
