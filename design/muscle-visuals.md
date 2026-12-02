@@ -2351,6 +2351,12 @@ The build session applied option 3 to Now: painted shorts on the row and the squ
 
 Still open from before: the squat's depth against the app's text; pink knees under light B.
 
+#### The tendons stay pale (owner, 2026-12-02)
+
+Asked "Keep the tendons pale, or tint them green?", the owner answered: **"Keep them pale"**. Green means muscle only, on every exercise. The deeper-green stills go to the page's history.
+
+With that the man is settled on two exercises (row, squat). Next in the agreed order: **the woman**. Asked of the build session as a first round on staging: the same row and squat, the same light, shoes, kit and painted shorts, with a painted top cut by the same rule as the shorts (one raised edge, one window); two or three builds for her side by side in one round; a plain account of how the muscles and bones were fitted to her and where they do not sit right; nothing downloaded without the owner's yes by file name, source and size.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
