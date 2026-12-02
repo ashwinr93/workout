@@ -2669,6 +2669,13 @@ show (1) the camera corrected only, (2) the proportions corrected with the shoul
 (3) that with muscle definition in the skin. `check.mjs` already lists the shoulder's tip, the navel and
 the kneecap as sitting high, the upper arm as short and the head as deep.
 
+**Camera or body? The body (owner, 2026-12-02).** Shown the pose sheet's level standing stills
+(`#now-sheet`, front and behind, no weights, no camera looking down) and asked "In the level standing
+view, does he still look disproportionate?", he answered: "Yes, there too". He has not named the part. So
+the proportions are the night's main work: every segment ratio against ANSUR's men, ranked, the skeleton's
+own lengths checked as a possible root, and a still with the average man's landmarks drawn beside him so
+the mismatch shows at a glance. The camera alone becomes one comparison still, not a candidate fix.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
