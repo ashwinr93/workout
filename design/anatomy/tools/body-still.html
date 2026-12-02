@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Body still</title>
+<!-- One still of a body standing, arms hanging, no weights, the camera level, in the present player's look (sheet.mjs
+     OPTIONS.now: its skin, light, shorts and shoes, the seamless ground), for the fit body's pages (options/fit-body.html).
+     Served from any copy of design/anatomy: the real tree, options/build-cause.sh's (shapes mhBase, mhAthletic) or
+     options/build-frame.sh's (the frame and its silhouettes, under the name fittedLean).
+     ?shape= (default the look's) &relief= &moves= (default the look's)  &yaw= (-90 front, -45 three-quarter from his right)
+     &W= &H= (CSS px) &k= (pixels per px)  &fit=scale,ox,oy (the framing; default the body's own: pass the present body's,
+     read from window.CAUSE.fit, to frame bodies from different trees alike)
+     &light=side (an option for the fit body's step 3, stills only: the key light higher and further to the left of the
+     camera, so the muscles' relief casts shadow; the fill weaker; the player's light is unchanged)
+     window.CAUSE: the widths across as cause-still.html measures them, the framing used, and the fit's report. -->
+<style>body { margin: 0; background: #fff; } canvas { display: block; }</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { OPTIONS, POSES, prepareSheet, drawSheet } from "../sheet.mjs";
+import { loadPerson } from "../person.mjs";
+import { createRenderer } from "../gl.mjs";
+import { camera } from "../engine.mjs";
+import { fitInfluences } from "../skin.mjs";
+import { BODY_MESH } from "../body.mjs";
+import { JOINT, LEVEL } from "../skeleton.mjs";
+
+const q = new URLSearchParams(location.search);
+const W = +q.get("W") || 565, H = +q.get("H") || 520, k = +q.get("k") || 2, yaw = +(q.get("yaw") ?? -90);
+const o = { ...OPTIONS.now };
+if (q.has("shape")) o.shape = q.get("shape");
+if (q.has("relief")) o.relief = +q.get("relief");
+if (q.has("moves")) o.moves = +q.get("moves");
+// the side light (view frame: x right, y up, z toward the viewer): the key from high up and well to the side of the camera
+// (the player's comes from up and left, 37 degrees off the view axis; this one 65 degrees), the fill at two-thirds
+const LIGHTS = { side: { key: { dir: [-0.72, 0.62, 0.31], col: [1.0, 0.97, 0.93], power: 1.1 }, fill: { dir: [0.8, 0.2, 0.55], col: [0.95, 0.92, 0.9], power: 0.2 } } };
+if (q.has("light")) o.real = { ...o.real, ...LIGHTS[q.get("light")] };
+OPTIONS.bodystill = o;
+const id = "bodystill" + yaw;
+POSES[id] = { ...POSES.front, label: "Standing, level", cam: { yaw, pitch: 0 } };
+const base = new URL("../", location.href).href;
+const L = await loadPerson({ body: true, base, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves });
+const GL = createRenderer();
+let sc = prepareSheet(L, "bodystill", id, { W, H, k });
+if (q.has("fit")) { const [scale, ox, oy] = q.get("fit").split(",").map(Number); sc = { ...sc, fit: { scale, ox, oy }, C: camera(POSES[id].cam, scale, ox, oy) }; }
+const cv = document.getElementById("c"); cv.width = W * k; cv.height = H * k; cv.style.width = W + "px"; cv.style.height = H + "px";
+drawSheet(GL, cv, sc);
+
+// ---------------------------------------------------------------- the widths across, standing as drawn
+const M = L.body, f = sc.frame(0), P = f.person.body.P, F = f.F;
+const segOf = (n) => (/^f\d\d/.test(n) ? "hand" : n.replace(/[LR]$/, "").replace("forearm2", "forearm"));
+const PART = Array.from({ length: M.N }, (_, v) => { const n = BODY_MESH.influences[M.INF[4 * v]]; return segOf(n) + (/[LR]$/.test(n) && n !== "pelvis" ? n.slice(-1) : ""); });
+const cut = (parts, y) => {                    // where the level plane at y crosses the parts' triangles: z (across) values
+  const out = [], T = M.iv;
+  for (let t = 0; t < T.length; t += 3) {
+    const v = [T[t], T[t + 1], T[t + 2]]; if (!v.every((i) => parts.has(PART[i]))) continue;
+    for (let e = 0; e < 3; e++) { const a = v[e], b = v[(e + 1) % 3], ya = P[3 * a + 1], yb = P[3 * b + 1];
+      if ((ya - y) * (yb - y) > 0 || ya === yb) continue; const s = (y - ya) / (yb - ya); out.push(P[3 * a + 2] + s * (P[3 * b + 2] - P[3 * a + 2])); }
+  }
+  return out;
+};
+const span = (z) => (z.length ? Math.max(...z) - Math.min(...z) : 0);
+const range = (y0, y1) => { const ys = []; for (let y = y0; y <= y1 + 1e-9; y += 0.5) ys.push(y); return ys; };
+const dy = F.P.femurR[1] - JOINT.femur[1];   // the pose stands him on the floor: neutral heights + dy
+const shY = JOINT.humerus[1] + dy, hipY = JOINT.femur[1] + dy, ribY = JOINT.thorax[1] + dy, navY = LEVEL.navel + dy;
+const TRUNK = new Set(["thorax", "lumbar", "pelvis"]);
+const shoulders = Math.max(...range(shY - 6, shY + 6).map((y) => span(cut(new Set(["thorax", "scapulaL", "scapulaR", "clavicleL", "clavicleR", "humerusL", "humerusR"]), y))));
+const waist = Math.min(...range(hipY + 8, ribY).map((y) => span(cut(TRUNK, y))).filter((w) => w > 0));
+const waistNavel = span(cut(TRUNK, navY));
+const hips = Math.max(...range(hipY - 12, hipY + 8).map((y) => span(cut(new Set(["pelvis", "femurL", "femurR"]), y))));
+const thigh = Math.max(...range(hipY - 20, hipY - 5).map((y) => span(cut(new Set(["femurR"]), y))));
+let top = -Infinity, low = Infinity; for (let v = 1; v < P.length; v += 3) { top = Math.max(top, P[v]); low = Math.min(low, P[v]); }
+const r1 = (x) => Math.round(x * 10) / 10;
+window.CAUSE = { shape: o.shape, relief: o.relief, moves: o.moves, yaw, fit: sc.fit, shoulders: r1(shoulders), waist: r1(waist), waistNavel: r1(waistNavel), hips: r1(hips), thigh: r1(thigh), height: r1(top - low),
+  report: fitInfluences(undefined, undefined, o.shape).report };
+document.body.dataset.done = "1";
+</script>
