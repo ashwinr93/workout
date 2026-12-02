@@ -15,10 +15,10 @@ import { poseBody, frameOf } from "./skin.mjs";
 import { LANDMARK, BODY } from "./skeleton.mjs";
 import { EXERCISES, BENCH } from "./exercises.mjs";
 import { kitProps } from "./kit.mjs";
-import { GROUNDS } from "./real.mjs";
-import { MODEL_BODY, prepareTeach, TRUNK } from "./teach.mjs";
+import { GROUNDS, run } from "./real.mjs";
+import { MODEL_BODY, prepareTeachSteps, TRUNK } from "./teach.mjs";
 import { SWEEPS, SWEEP_STEPS } from "./audit.mjs";
-import { loadPerson, personFrame, contactPoints, contactShadow, castPoints, castShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
+import { loadPerson, personFrame, carrySteps, contactPoints, contactShadow, castPoints, castShadow, relaxedInfluences, heldCylinder, heldPlane, SHADOW, RELAX, HAND, HANG } from "./person.mjs";
 import { BODIES, bodyMeasures } from "./bodies.mjs";
 
 const SHADE = { ink: 0, propInk: 0.3, keyFloor: 0.1, keyBias: 0.6, ao: 0.7, propShade: 0.45, ground: [0.1, 0.09, 0.08], sky: [0.5, 0.49, 0.48] };
@@ -430,8 +430,10 @@ export function drawSheet(R, out, sc) { drawFigure(R, out, sc, 0, "lift"); }
 // stage 5's loop (teach.mjs, the model body) with this option's person: the exercise posed with the option's shoulder
 // and frame, its frames gain the person; the cutaway's frames carry the window's field onto the whole mesh (teach.mjs
 // calls sc.personCut)
-export function prepareTeachPerson(L, option, ex0, opts) {
-  const o = OPTIONS[option], ex = { ...ex0, pose: (u) => dressed(o, ex0.pose(u), ex0) }, sc = prepareTeach(ex, { ...opts, shape: o.shape, props: o.kit ? kitProps(ex0.props || [], o.kit) : null }), key = ex.id + "|" + option;
+export const prepareTeachPerson = (L, option, ex0, opts) => run(prepareTeachPersonSteps(L, option, ex0, opts));
+export function* prepareTeachPersonSteps(L, option, ex0, opts) {
+  const o = OPTIONS[option], ex = { ...ex0, pose: (u) => dressed(o, ex0.pose(u), ex0) }, sc = yield* prepareTeachSteps(ex, { ...opts, shape: o.shape, props: o.kit ? kitProps(ex0.props || [], o.kit) : null }), key = ex.id + "|" + option;
+  if (L && o.head && o.whole && L.body) yield* carrySteps(L.body, o.shape);       // the person's skin on this shape (kept), a step at a time
   const blend = PERSON_BLEND.mode, base = sc.frame, memo = new Map();
   sc.frame = (u) => {
     const k = Math.round(u * 1000); let f = memo.get(k); if (f) return f;

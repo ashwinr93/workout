@@ -97,7 +97,9 @@ export async function loadPerson({ body = false, base = "", query = "", shape = 
 // nearest reduced vertices) and its barycentric weights there. The reduction kept a subset of MakeHuman's own vertices
 // where they were, so most of the whole mesh lies on or within a few mm of the reduced surface.
 const carried = new Map();
-function carry(M, shape) {
+function carry(M, shape) { const steps = carrySteps(M, shape); for (;;) { const r = steps.next(); if (r.done) return r.value; } }
+// carry in steps of 1500 vertices, for a caller that lets a frame through between them (sheet.mjs prepareTeachPersonSteps)
+export function* carrySteps(M, shape) {
   let c = carried.get(shape); if (c) return c;
   const R = shapeRest(shape), n = BODY_SIZE.vertices, I = BODY_INDEX, cell = 3, grid = new Map(), key = (x, y, z) => x + "," + y + "," + z;
   for (let v = 0; v < n; v++) { const k = key(Math.floor(R[3 * v] / cell), Math.floor(R[3 * v + 1] / cell), Math.floor(R[3 * v + 2] / cell)); (grid.get(k) || grid.set(k, []).get(k)).push(v); }
@@ -116,6 +118,7 @@ function carry(M, shape) {
       const q = closest(p, P(I[t]), P(I[t + 1]), P(I[t + 2]));
       if (q.d < best) { best = q.d; idx.set([I[t], I[t + 1], I[t + 2]], 3 * v); w.set(q.w, 3 * v); }
     }
+    if (v % 1500 === 1499) yield;
   }
   carried.set(shape, c = { idx, w }); return c;
 }

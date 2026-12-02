@@ -3,7 +3,7 @@
 // an outline. Scenes for gl.mjs's renderer, built on stage 3's figure (figure.mjs) for its camera, framing, props,
 // floor and the dumbbell's path. No DOM here except the canvases the page hands in.
 import { prepareFigure, drawFigure } from "./figure.mjs";
-import { SURFACES, REAL_BONES, poseSurface, poseBone, normals, binding, fibreCount } from "./surface.mjs";
+import { SURFACES, REAL_BONES, poseSurface, poseBone, normals, binding, bindingSteps, fibreCount } from "./surface.mjs";
 import { solve, camera, study } from "./engine.mjs";
 import { muscleMesh, drawnLength } from "./mesh.mjs";
 import { MUSCLES } from "./muscles.mjs";
@@ -111,8 +111,14 @@ function propsOf(mm) {
 
 // ---------------------------------------------------------------- scenes
 // The whole person (compositions A and B, and C's small figure): stage 3's frame and camera, its body as a veil
-export function prepareReal(ex, { W, H, k = 2, comp = "see", shape = "today", props = null }) {
-  const base = prepareFigure(ex, { W, H, look: "form", k, shape, props }), work = workingOf(ex), segs = bonesInQuestion(work), bones = realBonesFor(segs);
+// A long preparation in steps: each *Steps generator yields wherever its caller may let a frame through (the player, so
+// the page keeps answering while the model is prepared, player.mjs); run() takes every step at once, for everyone else
+export function run(steps) { for (;;) { const r = steps.next(); if (r.done) return r.value; } }
+export const prepareReal = (ex, opts) => run(prepareRealSteps(ex, opts));
+export function* prepareRealSteps(ex, { W, H, k = 2, comp = "see", shape = "today", props = null }) {
+  const base = prepareFigure(ex, { W, H, look: "form", k, shape, props }), work = workingOf(ex); yield;
+  for (const m of work) for (const s of m.surfaces) yield* bindingSteps(s);       // each surface bound to its bones (kept)
+  const segs = bonesInQuestion(work), bones = realBonesFor(segs);
   const frames = new Map();
   const frame = (u) => {
     const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;
@@ -230,13 +236,14 @@ export function closeness(ex, version, t) {
 }
 export const loopLength = (ex, version) => { const { lower, bottom, lift, top } = ex.tempo; return VERSIONS[version].reps.length * (lower + bottom + lift + top); };
 // the close framing's fit: the working muscles and the weight in the hands over the whole rep, with the close camera
-function closeFit(ex, work, cam, W, H, pad, held) {
+function* closeFitSteps(ex, work, cam, W, H, pad, held) {
   const C0 = camera(cam), box = [1e9, 1e9, -1e9, -1e9], grow = (x, y, z) => { const q = C0.to([x, y, z]); box[0] = Math.min(box[0], q[0]); box[1] = Math.min(box[1], q[1]); box[2] = Math.max(box[2], q[0]); box[3] = Math.max(box[3], q[1]); };
   for (let i = 0; i <= 6; i++) {
     const F = solve(ex.pose(i / 6)), mm = buffers(F, work, [], null);
     for (const p of mm.posed) for (let v = 0; v < p.P.length; v += 12) grow(p.P[v], p.P[v + 1], p.P[v + 2]);
     const hm = held(i / 6);
     for (const m of hm.list) if (m.role === "prop" && !m.backdrop) for (let v = m.v0; v < m.v0 + m.nv; v++) grow(hm.vb[10 * v], hm.vb[10 * v + 1], hm.vb[10 * v + 2]);
+    yield;
   }
   const bw = box[2] - box[0], bh = box[3] - box[1], scale = Math.min((W - 2 * pad) / bw, (H - 2 * pad - 18) / bh);
   return { scale, ox: W / 2 - (box[0] + box[2]) / 2 * scale, oy: (H - 18) / 2 - (box[1] + box[3]) / 2 * scale };
@@ -253,8 +260,9 @@ export function between(a, b, w) {
 }
 // The moving picture: composition A's drawing (only the working muscles and their bones, in a faint body), in the
 // second round's register, on a ground (dark or paper)
-export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark", pad = 12, framing = null, names = null, shape = "today", props = null }) {
-  const base = prepareReal(ex, { W, H, k, comp: "see", shape, props }), G = GROUNDS[ground];
+export const prepareMove = (ex, opts) => run(prepareMoveSteps(ex, opts));
+export function* prepareMoveSteps(ex, { W, H, k = 2, version = "glide", ground = "dark", pad = 12, framing = null, names = null, shape = "today", props = null }) {
+  const base = yield* prepareRealSteps(ex, { W, H, k, comp: "see", shape, props }), G = GROUNDS[ground];
   const frames = new Map(), work = base.work, bones = base.bones;
   const frame = (u) => {
     const key = Math.round(u * 1000); let f = frames.get(key); if (f) return f;
@@ -265,11 +273,11 @@ export function prepareMove(ex, { W, H, k = 2, version = "glide", ground = "dark
   const Fm = solve(ex.pose(0.5)), mid = (pts) => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of pts) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); } return lo.map((v, i) => (v + hi[i]) / 2); };
   const musclePts = [], mmMid = buffers(Fm, work, [], null);
   for (const p of mmMid.posed) for (let v = 0; v < p.P.length; v += 30) musclePts.push([p.P[v], p.P[v + 1], p.P[v + 2]]);
-  const anchor = mid(musclePts);
-  const whole = { cam: base.cam || ex.figure.cam, fit: base.fit, anchor }, closeCam = ex.moveCam || MOVE_CAM[ex.id] || ex.closeUp.cam, close = { cam: closeCam, fit: closeFit(ex, work, closeCam, W, H, pad, (u) => base.figureFrame(u).muscles), anchor };
+  const anchor = mid(musclePts); yield;
+  const whole = { cam: base.cam || ex.figure.cam, fit: base.fit, anchor }, closeCam = ex.moveCam || MOVE_CAM[ex.id] || ex.closeUp.cam, close = { cam: closeCam, fit: yield* closeFitSteps(ex, work, closeCam, W, H, pad, (u) => base.figureFrame(u).muscles), anchor };
   for (const f of [whole, close]) { const q = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; }
   const sc = { ...base, frame, comp: "move", version, ground, whole, close, register: "anatomy", lookName: G.look, lookOverride: G.gl, bgColor: G.bg, colors: G.colors, veil: G.veil, G };
-  if (framing) Object.assign(sc, closeRep(ex, sc, framing, anchor, names, { W, H, pad }));
+  if (framing) Object.assign(sc, yield* closeRepSteps(ex, sc, framing, anchor, names, { W, H, pad }));
   return sc;
 }
 // the scene as the camera stands at closeness w (0 whole, 1 close): its camera, and what is shown at that distance
@@ -350,10 +358,10 @@ function patchesOf(m, own) {
 // moment it is in the panel, on a patch of at least LABEL_PATCH cells (2 px each way) at mid-rep: a dot you can see is on
 // the muscle at 402x226
 export const LABEL_R = 6, LABEL_FILL = 0.8, LABEL_PATCH = 150;
-function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
+function* closeRepSteps(ex, sc, framing, anchor, names, { W, H, pad }) {
   const cam = ex.moveCam || CLOSE_CAM[ex.id] || ex.closeUp.cam, C0 = camera(cam), aw = W - 2 * pad, ah = H - 2 * pad - CAPTION_PX;
   const fitOf = (b) => Math.min(aw / (b[2] - b[0]), ah / (b[3] - b[1]));
-  const S = 12, boxes = []; for (let i = 0; i <= S; i++) boxes.push(mainBox(sc, i / S, C0));
+  const S = 12, boxes = []; for (let i = 0; i <= S; i++) { boxes.push(mainBox(sc, i / S, C0)); yield; }
   const place = (b, scale) => ({ scale, ox: W / 2 - (b[0] + b[2]) / 2 * scale, oy: (H - CAPTION_PX) / 2 - (b[1] + b[3]) / 2 * scale });
   const withScreen = (fit) => { const f = { cam, fit, anchor }, q = camera(cam, fit.scale, fit.ox, fit.oy).to(anchor); f.screen = [q[0], q[1]]; return f; };
   // how much of the panel above the caption the main muscles' box covers, clipped to the panel, at this scale and centre
@@ -380,7 +388,7 @@ function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
   // dot at every moment of the rep the dot is in the panel. A group with no patch big enough to read gets no label
   const groups = [...new Set(sc.work.filter((m) => m.role !== "help" && m.side === "R").map((m) => m.group))].filter((g) => ex.muscles.main.includes(g)).slice(0, 2);
   const posed = sc.frame(0.5).muscles.posed, labels = [], dropped = [];
-  const N = 8, maps = []; for (let i = 0; i <= N; i++) { const u = i / N, f = closeAt(u).fit; maps.push(coverMap(sc, camera(cam, f.scale, f.ox, f.oy), u, W, H)); }
+  const N = 8, maps = []; for (let i = 0; i <= N; i++) { const u = i / N, f = closeAt(u).fit; maps.push(coverMap(sc, camera(cam, f.scale, f.ox, f.oy), u, W, H)); yield; }
   const MID = N / 2;
   for (const g of groups) {
     const own = new Set(posed.map((p, i) => (p.entry.group === g && p.entry.role === "active" ? i : -1)).filter((i) => i >= 0));
@@ -401,6 +409,7 @@ function closeRep(ex, sc, framing, anchor, names, { W, H, pad }) {
     const depth = (side) => { let z = 0, n = 0; posed.forEach((p, pi) => { if (own.has(pi) && p.entry.side === side) for (let v = 0; v < p.P.length; v += 30) { z += C0.to([p.P[v], p.P[v + 1], p.P[v + 2]])[2]; n++; } }); return n ? z / n : -Infinity; };
     const nearSide = depth("R") >= depth("L") ? "R" : "L";
     const ok = pts.filter((p) => p.ok), near = ok.filter((p) => posed[p.pi].entry.side === nearSide), good = near.length ? near : ok;
+    yield;
     if (!good.length) { dropped.push(g); continue; }
     // the largest patch first; in it, the point in the panel at the most moments, then the one deepest in the green
     const biggest = Math.max(...good.map((p) => p.patch)), pick = good.filter((p) => p.patch === biggest).reduce((a, p) => (p.inside > a.inside || (p.inside === a.inside && p.near > a.near) ? p : a));

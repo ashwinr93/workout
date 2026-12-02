@@ -4,7 +4,7 @@
 // 3. The muscle close-up as stage 4's third round has it (the still framing, light ground, the muscle map's names).
 // Then back out to the set-up. The working arm is said on the picture throughout.
 import { prepareFigure, drawFigure, paintMuscles, bodyBuffer } from "./figure.mjs";
-import { prepareMove, moveAt, between, drawLabels, mainBox, coverMap } from "./real.mjs";
+import { prepareMoveSteps, run, moveAt, between, drawLabels, mainBox, coverMap, greenAround, LABEL_R, LABEL_FILL } from "./real.mjs";
 import { solve, at, repAt, EASES, camera } from "./engine.mjs";
 import { LANDMARK, JOINT } from "./skeleton.mjs";
 import { BENCH } from "./exercises.mjs";
@@ -58,7 +58,16 @@ export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: {
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
 const repLength = (ex) => { const { lower, bottom, lift, top } = ex.tempo; return lower + bottom + lift + top; };
-export const teachLength = (ex) => SHOT.setup + SHOT.turn + SHOT.reps * repLength(ex) + SHOT.glideIn + SHOT.closeReps * repLength(ex) + SHOT.glideOut;
+export const teachLength = (ex) => (ex.loop === "still" ? STILL.setup + (STILL.reps + STILL.closeReps) * repLength(ex)
+  : SHOT.setup + SHOT.turn + SHOT.reps * repLength(ex) + SHOT.glideIn + SHOT.closeReps * repLength(ex) + SHOT.glideOut);
+// The squat's loop (2026-12-02, the owner's rule: the squat taught in one loop as the row is), for an exercise drawn in
+// parts side by side that each keep one camera (framing B: the whole man beside the close view of the hip and thigh,
+// exercises.mjs loop "still"). Nothing moves the camera, so the row's turn and glides have no part in it: the set-up held
+// still, standing with the weight at the chest, the feet marked on the floor and its set-up lines said in turn (`line` s
+// each); two counted reps, each from standing (down, the bottom, up, the top), the close view's window opening as the
+// first begins (`fade` s); then one more rep with the close view's main muscles named, the window closing on its top, and
+// round again. The camera in on the muscles that the row's close rep has is the close view itself, there from the start.
+export const STILL = { setup: 6.0, line: 2.0, reps: 2, closeReps: 1, fade: 0.6 };
 
 // What each contact is, where it is on the body, and the plane it rests in (the bench's top or the floor), from the pose
 const SIDE_NAME = { R: "Right", L: "Left" };
@@ -71,6 +80,9 @@ export function contactsOf(ex, F) {
     out.push({ what: `${SIDE_NAME[other]} knee`, kind: "ring", plane: top, c: [(k[0] * 2 + s[0]) / 3, top, (k[2] * 2 + s[2]) / 3], r: 7 });
     out.push({ what: `${SIDE_NAME[work]} foot`, kind: "print", plane: 0, pts: ["heelIn", "ballIn", "toe", "ballOut", "heelOut"].map((n) => L(n, work)) });
   }
+  // the squat's set-up: both feet, where they stand and which way they point ("Feet a little wider than your hips, toes
+  // turned slightly out"); they stay put through the rep, so the bottom's frame serves
+  if (ex.id === "gobletsquat") for (const s of ["R", "L"]) out.push({ what: `${SIDE_NAME[s]} foot`, kind: "print", plane: 0, pts: ["heelIn", "ballIn", "toe", "ballOut", "heelOut"].map((n) => L(n, s)) });
   return out;
 }
 
@@ -79,14 +91,15 @@ export function contactsOf(ex, F) {
 // (`rep` swaps the rep's camera, for measuring the loop against another view; `setup` the set-up's)
 // (stage 6: `shape` picks the body's shape, skin.mjs; `look` its drawing, { skin: colour, shorts: colour or null }; both
 // default to the option's body, MODEL_BODY for "model")
-export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam, setup: setupCam, shape, look, props = null }) {
+export const prepareTeach = (ex, opts) => run(prepareTeachSteps(ex, opts));
+export function* prepareTeachSteps(ex, { W, H, k = 2, option = "raised", names = null, rep: repCam, setup: setupCam, shape, look, props = null }) {
   const M = TEACH[option].body === "model" ? MODEL_BODY : { shape: "today", look: null, rep: null, setup: null };
   if (shape === undefined) shape = M.shape; if (look === undefined) look = M.look; if (repCam === undefined) repCam = SHAPE_REP[shape] || M.rep; if (setupCam === undefined) setupCam = M.setup;
-  const sc = prepareMove(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape, props });
+  const sc = yield* prepareMoveSteps(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape, props });
   const O = { ...TEACH[option], ...(repCam ? { rep: repCam } : {}), ...(setupCam ? { setup: setupCam } : {}) };
-  const framing = (spec) => {
+  const framing = function* (spec) {
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
-    let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor;
+    let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor; yield;
     // a closer look: the camera centred on a landmark (the working hand's grip) at `zoom` times the whole person's scale
     // step 6 (2026-12-02): a still camera fitted to what teaches, through the whole rep: the main muscles (both sides) and
     // any landmarks (spec.fit.pts, both sides), their extent over 13 moments, with spec.fit.pad of the panel kept round it
@@ -95,6 +108,7 @@ export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null,
       for (let i = 0; i <= 12; i++) {
         const u = i / 12, m = mainBox(sc, u, C0); grow([m[0], m[1]]); grow([m[2], m[3]]);
         if (spec.fit.pts) { const F = solve(ex.pose(u)); for (const n of spec.fit.pts) for (const s of ["R", "L"]) grow(C0.to(at(F, LANDMARK[n], s))); }
+        yield;
       }
       const pad = spec.fit.pad ?? 0.05, scale = Math.min(W * (1 - 2 * pad) / (b[2] - b[0]), H * (1 - 2 * pad) / (b[3] - b[1]));
       fit = { scale, ox: W / 2 - (b[0] + b[2]) / 2 * scale, oy: H / 2 - (b[1] + b[3]) / 2 * scale };
@@ -102,7 +116,7 @@ export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null,
     if (spec.zoomOn) { anchor = at(solve(ex.pose(0)), LANDMARK[spec.zoomOn], ex.figure.sides[0]); const scale = fit.scale * spec.zoom, q = camera(cam, scale).to(anchor); fit = { scale, ox: W / 2 - q[0], oy: H / 2 - q[1] }; }
     const f = { cam, fit, anchor }, q = camera(cam, fit.scale, fit.ox, fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; return f;
   };
-  const setup = framing(O.setup), rep = framing(O.rep), top = O.rep.top != null ? framing({ yaw: O.rep.yaw, pitch: O.rep.top }) : null;
+  const setup = yield* framing(O.setup), rep = yield* framing(O.rep), top = O.rep.top != null ? yield* framing({ yaw: O.rep.yaw, pitch: O.rep.top }) : null;
   // the rising camera: between the two framings (each fitted to the whole rep at its pitch) by how high the weight is,
   // eased, so it starts and stops tilting gently at the ends of the lift
   const lift = liftOf(ex), memo = new Map();
@@ -112,7 +126,7 @@ export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null,
     if (!f) memo.set(key, f = mix(rep, top, ease(lift(u))));
     return f;
   };
-  return { ...sc, shape, bodyLook: look, skinColour: look ? look.skin : null, teach: option, O, setupF: setup, repF: rep, repTopF: top, repAt: repAtU, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
+  return { ...sc, names, shape, bodyLook: look, skinColour: look ? look.skin : null, teach: option, O, setupF: setup, repF: rep, repTopF: top, repAt: repAtU, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
 }
 // how high the weight is at rep moment u, 0 at the bottom of the rep and 1 at the top (the working hand's grip)
 const lifts = new Map();
@@ -212,6 +226,7 @@ function mix(a, b, g) { const m = between(a, b, g); return { ...m, anchor: a.anc
 
 // The moment t (s) of the loop: which shot, the rep's moment u and phase, which rep, the camera, and how strong each mark is
 export function teachAt(sc, t) {
+  if (sc.ex.loop === "still") return stillAt(sc, t);
   const ex = sc.ex, T = repLength(ex), L = teachLength(ex), x = ((t % L) + L) % L;
   const s1 = SHOT.setup, s2 = s1 + SHOT.turn, s3 = s2 + SHOT.reps * T, s4 = s3 + SHOT.glideIn, s5 = s4 + SHOT.closeReps * T;
   let shot, u = 0, phase = "lift", rep = 0, whole, w = 0, marks = 0, g = 0, part = null, into = 0;
@@ -242,6 +257,30 @@ export function teachAt(sc, t) {
   return { shot, u, phase, rep, part, into, w, g, marks, inset, at: atScene, key, x };
 }
 
+// The squat's loop at moment t (STILL): as teachAt, with g the close view's window (0 shut, 1 open) and `line` the set-up
+// line said. Each rep starts standing: down, the bottom, up, the top (the row's start at the bottom of its rep, the
+// weight hanging; the squat's is the top, standing)
+function stillAt(sc, t) {
+  const ex = sc.ex, T = repLength(ex), L = teachLength(ex), x = ((t % L) + L) % L, s1 = STILL.setup, s2 = s1 + STILL.reps * T;
+  const { lower, bottom, lift, top } = ex.tempo, M = sc.motion || {};
+  const repOf = (y) => repAt(ex, (M.fps ? Math.floor(y * M.fps + 1e-6) / M.fps : y) + lift + top, EASES[M.timing || "smooth"]);
+  let shot, u = 1, phase = "lower", rep = 0, part = null, into = 0, marks = 0, g = 0, line = 0, named = 0;
+  if (x < s1) { shot = "setup"; marks = Math.min(1, x / 0.4, (s1 - x) / 0.4); line = Math.min(2, Math.floor(x / STILL.line)); }
+  else {
+    const y = x < s2 ? x - s1 : x - s2, r = y % T;
+    ({ u, phase } = repOf(y)); into = r / T;
+    part = r < lower ? "lower" : r < lower + bottom ? "bottom" : r < lower + bottom + lift ? "lift" : "top";
+    if (x < s2) { shot = "rep"; rep = Math.floor(y / T) + 1; g = Math.min(1, (x - s1) / STILL.fade); }
+    else { shot = "close"; g = Math.min(1, (L - x) / STILL.fade); named = Math.min(1, y / 0.4, (L - x) / 0.4); }
+  }
+  if (!M.fps) u = Math.round(u * STEPS) / STEPS;
+  const atScene = moveAt({ ...sc, whole: sc.repAt(u) }, 0, u);
+  atScene.pathAlpha = sc.O.rep.path === false || shot === "setup" ? 0 : Math.min(1, (x - s1) / 0.4);
+  atScene.pathLabel = false; atScene.pathHalo = BG;
+  const key = `${shot}|${Math.round(u * 1000)}|${phase}|${g.toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}|${line}|${named.toFixed(2)}`;
+  return { shot, u, phase, rep, part, into, w: 0, g, marks, inset: 0, line, named, at: atScene, key, x, still: true };
+}
+
 // What the line under the picture says: the exercise's own text from library.js, passed in, in whichever shape it has
 // (the follow-along's set-up and move lists, or the older cues: the first cue for the set-up, the rest as the move). In
 // the order the loop shows it: the first set-up line through the set-up and back out; the turn to the rep, where the
@@ -253,6 +292,13 @@ export function captionOf(ex, m, text) {
   const line = (x) => (Array.isArray(x) ? x[0] : x) || "";
   const setup = text.setup || (text.cues || []).slice(0, 1), move = text.move || (text.cues || []).slice(1);
   if (!setup.length && !move.length) return "";
+  if (m.still) {
+    // the squat: each set-up line in turn through the set-up; in the reps, the way down (the first rep) and how far (the
+    // second, and the close rep), and the way up
+    if (m.shot === "setup") return line(setup[Math.min(setup.length - 1, m.line)]);
+    if (m.part === "lift" || m.part === "top") return line(move[move.length - 1]);
+    return line(move[Math.min(move.length - 2, m.shot === "rep" && m.rep === 1 ? 0 : 1)]);
+  }
   const up = (n) => line(move[Math.min(move.length - 2, n)] ?? move[0]), down = line(move[move.length - 1]);
   if (m.shot === "setup" || m.shot === "out") return line(setup[0]);
   if (m.shot === "turn") return line(move[0]);
@@ -274,6 +320,7 @@ function pill(ctx, text, x, y, { size = 11, weight = 600, alpha = 1, fill = BG, 
 // the close-up's faint body over the muscles and their bones
 export function bodyAt(sc, m) {
   const rb = sc.O.repBody, f = (v) => Math.max(0, Math.min(1, v));
+  if (m.still) return m.g >= 1 ? [rb, rb, 0] : ["solid", rb, m.g];
   if (m.shot === "setup") return ["solid", "solid", 0];
   if (m.shot === "turn") return ["solid", rb, rb === "solid" ? 0 : m.g];
   if (m.shot === "rep") return [rb, rb, 0];
@@ -459,6 +506,7 @@ export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
     const c = out.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = f; c.drawImage(tmp, 0, 0); c.restore();
   }
   if (bare) return;
+  if (m.still) return drawStill(out, sc, m);
   if (m.w > 0) drawLabels(out, at, m.u);
   const ctx = out.getContext("2d"), k = sc.k;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
@@ -473,6 +521,63 @@ export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
   ctx.restore();
   if (m.inset > 0 && sc.O.inset) drawInset(R, out, sc, at, m.inset);
 }
+// The squat's marks, by part (a part with a close camera, `fit`, is the close view): on the whole man, his feet marked on the
+// floor through the set-up; on the close view, the rep counted, and in the close rep its main muscles named
+export const isClose = (sc) => !!(sc.O.rep && sc.O.rep.fit);
+function drawStill(out, sc, m) {
+  const ctx = out.getContext("2d"), k = sc.k; ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
+  if (!isClose(sc) && m.marks > 0) for (const mk of contactMarks(m.at, sc.contacts0)) {
+    ctx.beginPath(); mk.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.globalAlpha = 0.9 * m.marks; ctx.strokeStyle = BG; ctx.lineWidth = 3.6; ctx.stroke(); ctx.strokeStyle = sc.ink || INK; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+  if (isClose(sc) && m.shot === "rep") drawRepChip(ctx, sc, m, [8, 8, 8 + REP_W, 8 + LABEL_SIZE + 9]);
+  ctx.restore();
+  if (isClose(sc) && m.named > 0) drawStillLabels(out, sc, m);
+}
+// The close view's labels: each main muscle group (the muscle map's names) led to a point on its solid green on the near
+// side, chosen where the group's green surrounds it best over the rep (at the bottom, half-way and the top, each point in
+// the part); the label at the part's edge nearer the point, level with where the point is half-way through the rep
+export function stillLabels(sc) {
+  if (sc.stillLabels) return sc.stillLabels;
+  const ex = sc.ex, W = sc.W, H = sc.H, f = sc.repF, C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy), us = [0, 0.5, 1];
+  const maps = us.map((u) => coverMap(sc, C, u, W, H)), posed = sc.frame(0.5).muscles.posed, out = [];
+  for (const g of ex.muscles.main) {
+    const own = new Set(posed.map((p, i) => (p.entry.group === g && p.entry.role === "active" && p.entry.side === "R" ? i : -1)).filter((i) => i >= 0));
+    let best = null;
+    for (const pi of own) for (let v = 0; v < posed[pi].P.length / 3; v += 2) {
+      let worst = 1, sum = 0;
+      for (const m of maps) { const P = m.ps[pi].P, q = C.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]]); const inside = q[0] >= 14 && q[0] <= W - 14 && q[1] >= 14 && q[1] <= H - 14; const a = inside ? greenAround(m, own, q, LABEL_R) : 0; worst = Math.min(worst, a); sum += a; }
+      if (worst >= LABEL_FILL && (!best || worst > best.worst + 1e-6 || (Math.abs(worst - best.worst) < 1e-6 && sum > best.sum))) best = { pi, v, worst, sum };
+    }
+    if (!best) continue;
+    const P = maps[1].ps[best.pi].P, q = C.to([P[3 * best.v], P[3 * best.v + 1], P[3 * best.v + 2]]), text = (sc.names && sc.names[g]) || g;
+    out.push({ group: g, text, pi: best.pi, v: best.v, corner: q[0] < W / 2 ? "left" : "right", y: q[1], C });
+  }
+  // two on one side keep apart; the rep's count is at the top left
+  out.sort((a, b) => a.y - b.y);
+  for (const l of out) { const w = Math.ceil(l.text.length * LABEL_SIZE * 0.62) + 12, h = LABEL_SIZE + 9; l.w = w; l.h = h; l.y = Math.max(l.corner === "left" ? 40 : 8, Math.min(H - 8 - h, l.y - h / 2)); }
+  for (let i = 1; i < out.length; i++) if (out[i].corner === out[i - 1].corner && out[i].y < out[i - 1].y + out[i - 1].h + 4) out[i].y = out[i - 1].y + out[i - 1].h + 4;
+  return (sc.stillLabels = out);
+}
+// where each label is at moment m: its box and the point it leads to (panel px)
+export function stillLabelsAt(sc, m) {
+  return stillLabels(sc).map((l) => { const P = sc.frame(m.u).muscles.posed[l.pi].P, to = l.C.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]), x0 = l.corner === "left" ? 8 : sc.W - 8 - l.w;
+    return { text: l.text, box: [x0, l.y, x0 + l.w, l.y + l.h], to: [to[0], to[1]] }; });
+}
+function drawStillLabels(out, sc, m) {
+  const ctx = out.getContext("2d"), k = sc.k, ink = sc.ink || INK; ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
+  for (const l of stillLabelsAt(sc, m)) {
+    ctx.font = `600 ${LABEL_SIZE}px ${FONT}`; const w = Math.ceil(ctx.measureText(l.text).width) + 12, x0 = l.box[0] === 8 ? 8 : sc.W - 8 - w, y0 = l.box[1], x1 = x0 + w, y1 = l.box[3];
+    const ax = l.to[0] < x0 ? x0 : l.to[0] > x1 ? x1 : (x0 + x1) / 2, ay = l.to[0] < x0 || l.to[0] > x1 ? (y0 + y1) / 2 : l.to[1] < y0 ? y0 : y1;
+    ctx.globalAlpha = m.named; ctx.strokeStyle = BG; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(l.to[0], l.to[1]); ctx.stroke();
+    ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(l.to[0], l.to[1], 3.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(l.to[0], l.to[1], 2.2, 0, 2 * Math.PI); ctx.fill();
+    pill(ctx, l.text, x0, y0, { alpha: m.named, ink });
+  }
+  ctx.restore();
+}
+
 // "Rep 1", and one rep as a strip in two parts in proportion to their time (up, and down slowly: the text has no pause
 // at the top, so the turn there counts with the way up), filling as the weight goes; the line under the picture names
 // each part as it comes
@@ -482,7 +587,7 @@ function drawRepChip(ctx, sc, m, box) {
   ctx.fillText(`Rep ${m.rep}`, x0 + 1, (y0 + y1) / 2 + 0.5);
   const sx = x0 + 44, wAll = REP_W - 46, hb = 7, yb = (y0 + y1) / 2 - hb / 2;
   let x = sx;
-  for (const d of [lift + top, lower + bottom]) {
+  for (const d of m.still ? [lower + bottom, lift + top] : [lift + top, lower + bottom]) {
     const w = (d / T) * wAll, from = (x - sx) / wAll * T, fill = Math.max(0, Math.min(1, (m.into * T - from) / d));
     ctx.globalAlpha = 0.9; ctx.strokeStyle = ink; ctx.lineWidth = 0.8; ctx.strokeRect(x + 0.5, yb, w - 1, hb);
     ctx.fillStyle = ink; ctx.globalAlpha = 0.85; ctx.fillRect(x + 0.5, yb, (w - 1) * fill, hb);
