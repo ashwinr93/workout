@@ -2726,6 +2726,36 @@ relief) adds visible shape to the arms and thighs; option 1 (the camera levelled
 fixed by any of them: the soft belly over the waistband at the box squat's bottom, the inner thighs and knees meeting
 at a hip-width stance, the young round face.
 
+### The body options: "all 3 are literally the same" (owner, 2026-12-03)
+
+Shown the body options at `#options-body` (now, the camera levelled, the shoulders lowered 2.7 cm, that with full
+muscle relief) and the level front view with the survey's heights, the owner wrote: "i feel all 3 are literally the
+same. also look at the straight up images. as a human i can immediately tell these are off and don't look like the
+body of a real person".
+
+- **None of the three is applied, and no more adjustments of this kind are offered.** A 2.7 cm change in a 178 cm man
+  is 1.5% of his height: real in the audit, invisible at the size he looks at. I had recommended option 3 to him from
+  a four-across sheet at full size: the third time I have reported a difference he cannot see
+  (stage 10's chest, the deadlift at phone size only, now this).
+- **What his remark says about the method.** The body is MakeHuman's mesh fitted to a table of an average man's
+  measures, each checked against a band. Every measure in its band does not make the whole read as a person, and the
+  audit cannot say what he sees at a glance. This is the ceiling the survey of 2026-12-01 wrote down ("a good game
+  character of the mid-2010s... Not a photograph"), met sooner and lower than that said.
+- **My read of the front view (mine, not his words, and not a list to fix one by one):** the trunk is a soft tube with
+  straight sides, the hips and thighs are about as wide as the chest, the arms are thin, and nothing under the skin
+  shows as structure. A man reads as a man by the taper from shoulders to waist to hips; this one has little.
+- **One test of the cause, then his decision.** Not known: whether our own fitting (the survey fit, the Leaner shape,
+  the per-region sliders, the OpenSim skeleton pulling the skin) made MakeHuman's man worse, or whether MakeHuman's
+  man is himself the limit. Asked of the builder, after the floor press: one row of stills, level, from the front
+  and three-quarter, at 565x520 with the same skin and light: the present body; MakeHuman's young man as its artists
+  made him, with none of our fitting; and that man at MakeHuman's own athletic setting (round one's). With each, the
+  widths across the shoulders, waist, hips and thighs as the front view shows them, beside ANSUR's. If the untouched
+  man reads as a person and ours does not, our fitting is the fault and can be undone with what is on disk. If he
+  does not, this body is the limit, and the choice is the owner's: go on with it as it is (as he chose for the
+  deadlift's view), or a different body (the only candidate the survey found is Blender Studio's scan-based
+  realistic male, about 49 MB, a download that needs his yes and Blender to open it, with the bones and muscles to
+  be registered again under it).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
