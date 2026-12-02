@@ -2406,6 +2406,8 @@ My own check, WebKit through `quiet.mjs`, on staging:
 
 **The checkout:** another session pushed 68f66f8 to `origin/main` from its own worktree. Local `main` (8c2f120 and later) does not have it, and staging is 68f66f8 with the build's commit picked on top. Until local `main` takes 68f66f8 in, a plain `git push --force origin HEAD:staging` from here would drop that session's work from staging. Not mine to mend: flagged to the owner.
 
+**On the owner's phone (2026-12-02):** asked "On your phone, did the model appear quickly and play smoothly?", he answered **"Yes, smooth"**. So the player proof holds on the real phone at 2736f09, before the first-pass fix. Not said: how long it took, portrait or landscape, AirPlay.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
