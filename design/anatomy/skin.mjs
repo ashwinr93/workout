@@ -372,6 +372,27 @@ export function gripInfluences(handles, influences = INFLUENCES) {
   return out;
 }
 
+// The seat (2026-12-03, the owner on the deadlift at his Mac's size: "an ass pointed at the screen"): which vertices are
+// the buttocks and which the crotch, so a check can ask what a close view centres on and how much of it they fill. In the
+// rest pose (x forward, y up, z to his right), within the shorts: the buttocks behind the hip joints by more than
+// SEAT.behind cm and above the gluteal fold (SEAT.fold cm under the hip joints) [m]; the crotch within SEAT.crotch cm of
+// the midline and below the hip joints [m]. label[v]: "seat", "crotch" or BODY_PART[v]
+export const SEAT = { behind: 2, fold: 13, crotch: 4.5 };
+const seatMemo = new Map();
+export function seatLabels(shape = "today") {
+  let out = seatMemo.get(shape); if (out) return out;
+  const S = shapeOf(shape), f = shortsField(shape), hip = (sd) => S.bones["upperleg01." + sd][0];
+  const hx = (hip("R")[0] + hip("L")[0]) / 2, hy = (hip("R")[1] + hip("L")[1]) / 2;
+  out = BODY_PART.slice();
+  for (let v = 0; v < N; v++) {
+    if (f[v] <= 0) continue;
+    const x = S.REST[3 * v], y = S.REST[3 * v + 1], z = S.REST[3 * v + 2];
+    if (Math.abs(z) < SEAT.crotch && y < hy) out[v] = "crotch";
+    else if (x < hx - SEAT.behind && y > hy - SEAT.fold) out[v] = "seat";
+  }
+  seatMemo.set(shape, out); return out;
+}
+
 // ---------------------------------------------------------------- stage 6: gym shorts, a region of the skin
 // No new geometry: each vertex of the trunk's lower part and the thighs gets how far (cm, in the rest pose) it lies inside
 // the shorts' two edges, the waistband level with MakeHuman's spine04 joint (a little below the navel) and the hem half
