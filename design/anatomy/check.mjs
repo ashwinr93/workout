@@ -12,7 +12,7 @@ import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
-import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, STILL, captionOf, stillLabels, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
+import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, STILL, SQUAT_SETUP, captionOf, stillLabels, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
 import { BODIES, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { readFileSync } from "fs";
@@ -529,6 +529,44 @@ console.log("\nThe muscles on the bones");
     ok(all.every((x) => said.has(x)), "the loop says every set-up and move line in turn, under the picture", `${all.filter((x) => said.has(x)).length} of ${all.length}`);
     const reps = new Set(); for (let t = 0; t < teachLength(cl.ex); t += 0.05) { const m = teachAt(cl, t); if (m.shot === "rep") reps.add(m.rep); }
     ok(reps.size === STILL.reps, "the loop counts its reps", [...reps].map((r) => `Rep ${r}`).join(", "));
+    // the set-up shot (round 11, second pass): the whole panel is the whole man's, seen near the front, large enough that
+    // the stance and the hold each read at the player's two sizes; then one move to framing B, the close view showing as
+    // it lands. Measured on screen from the set-up camera with Now's posed skin standing (the set-up's moment)
+    {
+      const { prepareTeachPerson } = await import("./sheet.mjs"), exS = { ...ex, loop: "still" }, Ft = Fs[STEPS], Pt = skinAt(STEPS);
+      const s1 = STILL.setup, s2 = s1 + STILL.turn;
+      for (const [W, H] of [[450, 280], [393, 221]]) {
+        const w0 = Math.round(W * 150 / 450), sc = prepareTeachPerson(null, "nowSquat", exS, { W, H, k: 1, option: "raised", names: LIBQ.MUSCLES, rep: { yaw: -45, pitch: 6, w: w0 }, setup: SQUAT_SETUP });
+        const C = teachAt(sc, 1).at.C, q = (p) => C.to(p), box = [1e9, 1e9, -1e9, -1e9];
+        let chin = -1e9;
+        for (let v = 0; v < M.N; v++) { const z = q([Pt[3 * v], Pt[3 * v + 1], Pt[3 * v + 2]]); box[0] = Math.min(box[0], z[0]); box[1] = Math.min(box[1], z[1]); box[2] = Math.max(box[2], z[0]); box[3] = Math.max(box[3], z[1]); if (segOf(v) === "head") chin = Math.max(chin, z[1]); }
+        const tall = (box[3] - box[1]) / H, inside = box[0] >= 0 && box[1] >= 0 && box[2] <= W && box[3] <= H;
+        ok(tall >= 0.85 && inside, `the squat's set-up, ${W}x${H}: the whole panel is the whole man's, standing (his set-up camera, ${SQUAT_SETUP.yaw} degrees round, ${SQUAT_SETUP.pitch} above)`, `${(tall * 100).toFixed(0)}% of the panel's height (limit 85% [m]), all of him in it`);
+        // the stance: the feet wider apart on screen than the hip joints, each pointing out from the midline
+        const fc = (s) => { const h = q(L(Ft, "heel", s)), t = q(L(Ft, "toe", s)); return { h, t, c: [(h[0] + t[0]) / 2, (h[1] + t[1]) / 2], len: Math.hypot(t[0] - h[0], t[1] - h[1]) }; };
+        const fR = fc("R"), fL = fc("L"), hipW = Math.abs(q(Ft.P.femurR)[0] - q(Ft.P.femurL)[0]), feetW = Math.abs(fR.c[0] - fL.c[0]), midX = (fR.c[0] + fL.c[0]) / 2;
+        const outPx = [fR, fL].map((f) => Math.abs(f.t[0] - midX) - Math.abs(f.h[0] - midX));
+        ok(feetW >= 1.1 * hipW && Math.min(...outPx) >= 2, `the squat's set-up, ${W}x${H}: ${says(T.setup[0])} reads on screen: the feet wider apart than the hips, each toe further out than its heel`,
+          `feet ${feetW.toFixed(0)} px apart against hips ${hipW.toFixed(0)} (limit 1.1x [m]); toes out of the heels' line by ${outPx.map((x) => x.toFixed(1)).join(" and ")} px (limit 2 [m]); feet ${fR.len.toFixed(0)} and ${fL.len.toFixed(0)} px heel to toe on screen`);
+        // the hold: the dumbbell upright on screen and big enough to see, its top under the chin; the elbows under the hands and in from the shoulders
+        const A = ex.bell.axis, hh = DUMBBELL.handle / 2 + 7.2, e0 = q(at(Ft, ["thorax", ex.bell.c[0] - A[0] * hh, ex.bell.c[1] - A[1] * hh, 0])), e1 = q(at(Ft, ["thorax", ex.bell.c[0] + A[0] * hh, ex.bell.c[1] + A[1] * hh, 0]));
+        const bellPx = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]), lean = (Math.atan2(Math.abs(e1[0] - e0[0]), Math.abs(e1[1] - e0[1])) * 180) / Math.PI, topY = Math.min(e0[1], e1[1]);
+        const arms = ["R", "L"].map((s) => { const e = q(Ft.P["forearm" + s]), hd = q(Ft.P["hand" + s]); return { down: e[1] - hd[1], x: e[0] }; });
+        const sh = [q(Ft.P.humerusR)[0], q(Ft.P.humerusL)[0]], shIn = arms.every((a) => a.x > Math.min(...sh) - 1 && a.x < Math.max(...sh) + 1);
+        ok(bellPx >= 15 && lean <= 15 && topY >= chin - 2 && Math.min(...arms.map((a) => a.down)) >= 10 && shIn, `the squat's set-up, ${W}x${H}: ${says(T.setup[1])} and ${says(T.setup[2])} read on screen`,
+          `the dumbbell ${bellPx.toFixed(0)} px long (limit 15 [m]), ${lean.toFixed(0)} degrees from upright on screen (limit 15 [m]), its top ${(topY - chin).toFixed(1)} px below the chin; the elbows ${arms.map((a) => a.down.toFixed(0)).join(" and ")} px under the hands (limit 10 [m]), within the shoulders' width`);
+        // the move: one camera move from the set-up's framing to B's, the close view showing as it lands, and back at the end
+        const mA = teachAt(sc, s1 - 0.01), mT = teachAt(sc, s1 + 0.85 * STILL.turn), mB = teachAt(sc, s2 + 0.01), mE = teachAt(sc, teachLength(exS) - 0.01), same = (a, b, near = false) => Math.abs(a.fit.scale - b.fit.scale) <= (near ? 1e-3 * b.fit.scale : 1e-9) && Math.abs(a.fit.ox - b.fit.ox) < (near ? 0.5 : 1e-6);
+        const shots = new Set(); for (let t = 0; t < teachLength(exS); t += 0.05) shots.add(teachAt(sc, t).shot);
+        // the close view's ground is opaque: it shows only once the whole man is inside his third, on the way in and out
+        const edgeAt = (t) => { const Ct = teachAt(sc, t).at.C; let e = 0; for (let v = 0; v < M.N; v += 7) e = Math.max(e, Ct.to([Pt[3 * v], Pt[3 * v + 1], Pt[3 * v + 2]])[0]); return e; };
+        let veiled = 0, inAt = null; for (const t0 of [s1, teachLength(exS) - STILL.out]) for (let t = t0; t <= t0 + STILL.turn + 1e-9; t += 0.02) { const m = teachAt(sc, t), e = edgeAt(t); if (m.reveal > 0 && e > w0 + 1) veiled++; if (t0 === s1 && inAt === null && e <= w0 + 1) inAt = (t - s1) / STILL.turn; }
+        ok(veiled === 0, `the squat's move, ${W}x${H}: the close view shows only once the whole man is inside his third (it would veil him)`, `he is inside from ${inAt === null ? "never" : (inAt * 100).toFixed(0) + "%"} of the move; the close view from ${(STILL.enter * 100).toFixed(0)}% of the camera's way; ${veiled} moments veiled`);
+        let leftMost = 0; for (const u of [0, 0.5, 1]) { const Cu = teachAt(sc, s2 + 0.5).at.C, P = skinAt(Math.round(u * STEPS)); for (let v = 0; v < M.N; v += 7) leftMost = Math.max(leftMost, Cu.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]])[0]); }
+        ok(same(mA.at, sc.setupF) && same(mB.at, sc.repAt(1)) && mT.reveal > 0 && mT.reveal < 1 && mA.reveal === 0 && mB.reveal === 1 && same(mE.at, sc.setupF, true) && [...shots].join(" ") === "setup turn rep close out" && leftMost <= w0 + 1,
+          `the squat's loop, ${W}x${H}: the set-up's framing, then one move (${STILL.turn} s) to B's with the close view showing as it lands, the reps in B, and the same move back`, `${[...shots].join(" → ")}; in B the whole man within the left ${w0} px (his right edge at ${leftMost.toFixed(0)}); the close view ${mA.reveal}, ${mT.reveal.toFixed(2)}, ${mB.reveal} across the move; the set-up's framing ${same(mA.at, sc.setupF) ? "held" : "not held"}, B's ${same(mB.at, sc.repAt(1)) ? "reached" : "not reached"}, ${same(mE.at, sc.setupF, true) ? "back" : "not back"} at the end`);
+      }
+    }
     note(`balance through the rep (centre of mass with the dumbbell, from the heel along the foot): ${Fs.filter((_, i) => i % 5 === 0).map((F, j) => { const c = centreOfMass(F, ex.load(F)), hh = L(F, "heel", "R")[0], tt = L(F, "toe", "R")[0]; return `${j * 25}% up ${Math.round(((c[0] - hh) / (tt - hh)) * 100)}%`; }).join(", ")}`);
   }
 

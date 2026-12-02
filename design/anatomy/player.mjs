@@ -15,58 +15,82 @@
 // maps each module here (player-files.json) to its stamped URL before importing this file, and the textures take the
 // same stamp from this file's own URL. stats().unstamped lists any file of this folder that came without one.
 //
-// Round 10 (2026-12-02): every pose of the loop is drawn once, out of sight, before the loop shows, so its first pass
-// runs as smoothly as the rest (the proof's first pass in landscape had dropped 23 of 423 frames while each new moment
-// was posed). The posing is spread over frames, a slice at a time, so the rest of the page keeps its frames meanwhile.
+// Loading (round 11, second pass): the set-up, the first thing the loop shows and held still for seconds, is drawn as
+// soon as its own scene is ready; everything else (the squat's close view, then every pose of the loop, drawn once out
+// of sight so the first pass runs as smoothly as the rest) is prepared behind it, and the loop moves past the set-up
+// only when all of it is done. The work runs in slices of SLICE ms between the page's own, paced by messages to itself,
+// not by the display's frames, so it takes no longer at 30 frames a second (Low Power Mode) than at 60. If anything
+// throws, or no picture has shown after WAIT, the panel says so and onFail tells the app, which goes back to the video.
 import { EXERCISES } from "./exercises.mjs";
 import { createRenderer } from "./gl.mjs";
-import { drawTeach, teachAt, teachLength, bodyAt } from "./teach.mjs";
+import { drawTeach, teachAt, teachLength, setupLength, bodyAt, SQUAT_SETUP } from "./teach.mjs";
 import { GROUNDS } from "./real.mjs";
 import { prepareTeachPersonSteps, loadPerson, personOf } from "./sheet.mjs";
 
 export const GROUND = GROUNDS.paper.bg;
-const SPLIT = 150 / 450;                                   // the squat's whole man: his share of the panel's width
-const SQUAT = [{ cam: { yaw: -45, pitch: 6 }, body: "solid", share: SPLIT }, { cam: { yaw: 0, pitch: 5, fit: {}, path: false, sides: ["R"] }, body: null, share: 1 - SPLIT }];
-const SLICE = 10;                                          // ms of preparing and posing per frame before the loop shows [m]
+const SPLIT = 150 / 450;                                   // the squat's whole man in framing B: his share of the panel's width
+// the squat: the whole man on a canvas the panel's size (his set-up camera fills it; B's is fitted to the left third), the
+// close view over the right two thirds, shown as the camera reaches B (teach.mjs STILL)
+const SQUAT = [{ cam: { yaw: -45, pitch: 6 }, setup: SQUAT_SETUP, body: "solid", whole: true },
+  { cam: { yaw: 0, pitch: 5, fit: {}, path: false, sides: ["R"] }, body: null, over: true }];
+const SLICE = 12;                                          // ms of preparing or posing in one go, then the page's turn [m]
+const WAIT = 20000;                                        // ms with no picture before the player gives up [m]
 const viewEx = (ex, cam) => (cam && cam.sides ? { ...ex, figure: { ...ex.figure, sides: cam.sides } } : ex);
 let GL;
 
-export async function mount(box, exId, { names = null } = {}) {
+export async function mount(box, exId, { names = null, onFail = null } = {}) {
   const mark = (what) => performance.mark("model " + what); mark("mount");
+  const t0 = performance.now();
   GL ||= createRenderer(); mark("renderer");
   // the squat plays its own taught loop (teach.mjs STILL): the set-up held still, counted reps, its muscles named
   const squat = exId === "gobletsquat", ex0 = EXERCISES.find((e) => e.id === exId), ex = squat ? { ...ex0, loop: "still" } : ex0, option = squat ? "nowSquat" : "now";
   const me = new URL(import.meta.url), query = me.search;
   const L = await loadPerson({ ...personOf(option), base: new URL("./", me).href, query }); mark("person loaded");
   const k = Math.max(1, Math.min(2, devicePixelRatio || 1));
-  // the moment: each plays its whole loop; the squat's whole man is drawn solid throughout
-  const loop = teachLength(ex), momentAt = (y) => y;
+  const loop = teachLength(ex), hold = setupLength(ex) - 0.05;
   const look = (p) => (p.body ? { body: p.body } : {});
-  let parts = [], raf = 0, stopped = false, laidW = 0, laidH = 0, steps = null, todo0 = 0, played = 0, shownAt = null;
-  const t0 = performance.now(), gaps = [], first = [], stats = { first: null, posed: null, moments: 0, last: 0 };
+  let parts = [], raf = 0, stopped = false, failed = false, laidW = 0, laidH = 0, steps = null, ready = false, todo0 = 0, played = 0, shownAt = null;
+  const gaps = [], first = [], stats = { first: null, picture: null, posed: null, moments: 0, last: 0 };
   first.t0 = null; first.done = false;
-  // lay the picture out for the box: one canvas for the row, two side by side for the squat, hidden until posed
+  // lay the picture out for the box: one canvas for the row; for the squat the whole man's canvas and the close view's
+  // over its right two thirds
   const layout = () => {
     const W = Math.round(box.clientWidth), H = Math.round(box.clientHeight); if (!W || !H || (W === laidW && H === laidH)) return; laidW = W; laidH = H;
-    hide(); box.innerHTML = "";
-    const plan = squat ? SQUAT.map((q, i) => ({ ...q, w: i ? W - Math.round(W * SPLIT) : Math.round(W * SPLIT) })) : [{ cam: null, body: null, w: W }];
+    hide(); box.innerHTML = ""; ready = false;
+    const w0 = Math.round(W * SPLIT);
+    const plan = squat ? SQUAT.map((q) => (q.whole ? { ...q, w: W, cam: { ...q.cam, w: w0 } } : { ...q, w: W - w0, x: w0 })) : [{ cam: null, body: null, w: W }];
     parts = plan.map((q) => {
       const cv = document.createElement("canvas"); cv.width = q.w * k; cv.height = H * k;
-      cv.style.cssText = `width:${q.w}px;height:${H}px;display:block;visibility:hidden`; box.append(cv);
-      return { cv, sc: null, q, body: q.body, shown: "" };
+      cv.style.cssText = `width:${q.w}px;height:${H}px;display:block;visibility:hidden` + (q.over ? `;position:absolute;left:${q.x}px;top:0;opacity:0` : ""); box.append(cv);
+      return { cv, q, sc: null, body: q.body, over: !!q.over, shown: "" };
     });
-    steps = prepare(H);
+    steps = prepare(H); kick();
   };
-  // the preparation in small steps, a slice of them each frame, so the page keeps answering while the model is prepared:
-  // each part's scene (sheet.mjs prepareTeachPersonSteps), then every moment posed once before the loop shows
+  // The preparation, a slice at a time between the page's own work (a message to itself, not the display's frames, so
+  // it takes as long at 30 frames a second as at 60): the first part's scene, its first moment drawn and shown, so the
+  // set-up holds on screen while the rest is prepared (the squat's close view) and every other moment is posed once out
+  // of sight; the loop moves past the set-up only when all are
   function* prepare(H) {
     mark("prepare start");
-    for (const p of parts) p.sc = yield* prepareTeachPersonSteps(L, option, viewEx(ex, p.q.cam), { W: p.q.w, H, k, option: "raised", names, ...(p.q.cam ? { rep: p.q.cam } : {}) });
+    const sceneOf = (p) => prepareTeachPersonSteps(L, option, viewEx(ex, p.q.cam), { W: p.q.w, H, k, option: "raised", names, ...(p.q.cam ? { rep: p.q.cam } : {}), ...(p.q.setup ? { setup: p.q.setup } : {}) });
+    const [p0, ...rest] = parts;
+    p0.sc = yield* sceneOf(p0); mark("first prepared");
+    drawTeach(GL, p0.cv, p0.sc, 0, look(p0)); p0.shown = teachAt(p0.sc, 0).key; show(); mark("first picture"); yield;
+    for (const p of rest) p.sc = yield* sceneOf(p);
     mark("prepare end");
     const todo = moments(); todo0 = todo.length; mark("moments listed"); yield;
-    for (const [p, x] of todo) { drawTeach(GL, p.cv, p.sc, x, look(p)); yield; }
-    mark("posed");
+    for (const [p, x] of todo) { drawTeach(GL, scratchOf(p), p.sc, x, look(p)); yield; }
+    ready = true; mark("posed"); stats.posed = performance.now() - t0; stats.moments = todo0;
   }
+  const scratchOf = (p) => { const c = (p.scratch ||= document.createElement("canvas")); if (c.width !== p.cv.width || c.height !== p.cv.height) { c.width = p.cv.width; c.height = p.cv.height; } return c; };
+  let queued = false;
+  const ch = new MessageChannel(), kick = () => { if (!queued && !stopped) { queued = true; ch.port2.postMessage(0); } };
+  ch.port1.onmessage = () => {
+    queued = false; if (stopped || !steps) return;
+    const end = performance.now() + SLICE; let r;
+    try { do r = steps.next(); while (!r.done && performance.now() < end); } catch (e) { return fail(e); }
+    if (r.done) steps = null; else kick();
+  };
   // one moment for each pose the loop will draw (the rep's moment and how the body is drawn: solid, the window, or one
   // over the other), in each part, found by walking the loop at 120 steps a second: drawing each once poses it and keeps
   // it (prepareTeachPerson's memo, and teach.mjs cutFrame's)
@@ -74,45 +98,54 @@ export async function mount(box, exId, { names = null } = {}) {
     const out = [];
     for (const p of parts) {
       const seen = new Set();
-      for (let y = 0; y < loop; y += 1 / 120) { const m = teachAt(p.sc, momentAt(y)), [a, b, f] = p.body ? [p.body, p.body, 0] : bodyAt(p.sc, m), key = Math.round(m.u * 1000) + (f >= 1 ? b : f > 0 ? a + b : a); if (!seen.has(key)) { seen.add(key); out.push([p, momentAt(y)]); } }
+      for (let y = 0; y < loop; y += 1 / 120) { const m = teachAt(p.sc, y), [a, b, f] = p.body ? [p.body, p.body, 0] : bodyAt(p.sc, m), key = Math.round(m.u * 1000) + (f >= 1 ? b : f > 0 ? a + b : a); if (!seen.has(key)) { seen.add(key); out.push([p, y]); } }
     }
     return out;
   };
   const hide = () => { if (shownAt !== null) played += (performance.now() - shownAt) / 1000; shownAt = null; };
-  const show = (now) => {
-    for (const p of parts) { p.shown = ""; p.cv.style.visibility = ""; }
-    shownAt = now; if (stats.posed === null) { stats.posed = now - t0; stats.moments = todo0; first.t0 = now; }
+  const show = () => {
+    for (const p of parts) if (!p.over) p.cv.style.visibility = "";
+    shownAt = performance.now(); if (stats.picture === null) stats.picture = shownAt - t0;
   };
+  // something went wrong or took too long: say so where the picture would be, and tell the app (which goes back to the video)
+  const fail = (why) => {
+    if (failed || stopped) return; failed = true; mark("failed");
+    console.error("model:", why); stopped = true; cancelAnimationFrame(raf); clearTimeout(watch);
+    box.innerHTML = `<p style="margin:auto;padding:16px;text-align:center;font:500 15px -apple-system,system-ui,sans-serif;color:#3b342a">The model didn't load. The video demo is behind ‹.</p>`;
+    onFail?.(String(why && why.message || why));
+  };
+  const watch = setTimeout(() => { if (stats.picture === null) fail("no picture after " + WAIT / 1000 + " s"); }, WAIT);
   const frame = (now) => {
     if (stopped) return;
     raf = requestAnimationFrame(frame);
     if (stats.last) { const g = [now, now - stats.last]; gaps.push(g); while (gaps[0][0] < now - 5000) gaps.shift(); if (first.t0 !== null && !first.done) { if (now - first.t0 <= loop * 1000) first.push(g); else first.done = true; } }
     stats.last = now;
-    layout();
-    if (steps) {
-      const end = performance.now() + SLICE;
-      let r; do r = steps.next(); while (!r.done && performance.now() < end);
-      if (r.done) { steps = null; show(now); }
-      return;
-    }
-    if (shownAt === null) return;
-    const x = momentAt(played + (now - shownAt) / 1000);
-    for (const p of parts) {
-      const m = teachAt(p.sc, x), key = m.key;
-      if (key !== p.shown) { drawTeach(GL, p.cv, p.sc, x, look(p)); p.shown = key; }
-    }
-    if (stats.first === null) stats.first = performance.now();
+    try {
+      layout();
+      if (shownAt === null) return;
+      // until every moment is posed the loop holds on its set-up's last moment (the set-up holds still anyway)
+      let x = played + (performance.now() - shownAt) / 1000;
+      if (!ready && x > hold) { played = hold; shownAt = performance.now(); x = hold; }
+      if (ready && first.t0 === null) first.t0 = now;
+      for (const p of parts) {
+        if (!p.sc) continue;
+        const m = teachAt(p.sc, x);
+        if (p.over) { const a = Math.max(0, Math.min(1, m.reveal)); p.cv.style.opacity = a; p.cv.style.visibility = a > 0 ? "" : "hidden"; if (!a) continue; }
+        if (m.key !== p.shown) { drawTeach(GL, p.cv, p.sc, x, look(p)); p.shown = m.key; }
+      }
+      if (stats.first === null) stats.first = performance.now();
+    } catch (e) { fail(e); }
   };
   box.style.background = GROUND;
   raf = requestAnimationFrame(frame);
   return {
-    // first: when the first frame showed; posed: ms from mount to the loop showing, and how many moments were posed;
-    // frames: the last 5 s; firstPass: the loop's first time through, from when it showed; unstamped: this folder's
-    // files that came without the release stamp
-    stats: () => ({ first: stats.first, posed: stats.posed, moments: stats.moments, frames: onTime(gaps), firstPass: first.done ? onTime(first, 0) : null, size: [laidW, laidH], parts: parts.map((p) => p.cv.width / k),
-      unstamped: performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.includes("/design/anatomy/") && !/[?&]v=/.test(u)) }),
+    // picture: ms from mount to the first picture (the set-up); posed: ms until every moment is posed and the loop can
+    // move past the set-up, and how many moments; first: when the first frame drew; frames: the last 5 s; firstPass: the
+    // loop's first time through, from when it could move; unstamped: this folder's files that came without the release stamp
+    stats: () => ({ first: stats.first, picture: stats.picture, posed: stats.posed, moments: stats.moments, frames: onTime(gaps), firstPass: first.done ? onTime(first, 0) : null, size: [laidW, laidH], parts: parts.map((p) => p.cv.width / k),
+      failed, unstamped: performance.getEntriesByType("resource").map((e) => e.name).filter((u) => u.includes("/design/anatomy/") && !/[?&]v=/.test(u)) }),
     restart() { played = 0; if (shownAt !== null) shownAt = performance.now(); for (const p of parts) p.shown = ""; },
-    stop() { stopped = true; cancelAnimationFrame(raf); box.innerHTML = ""; },
+    stop() { stopped = true; cancelAnimationFrame(raf); clearTimeout(watch); ch.port1.onmessage = null; box.innerHTML = ""; },
   };
 }
 

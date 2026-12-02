@@ -256,12 +256,21 @@ const Model = {
     this.box.hidden = false;
     if (this.ctl?.key === key) return;
     this.ctl?.stop(); this.ctl = null;
-    const t0 = performance.now(); await this.stamp();
-    const { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
-    if (this.want !== key) return;
-    const ctl = await mount(this.box, key, { names: MUSCLES });
+    const t0 = performance.now(); let ctl;
+    try {
+      await this.stamp();
+      const { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
+      if (this.want !== key) return;
+      ctl = await mount(this.box, key, { names: MUSCLES, onFail: (why) => this.failed(key, why) });
+    } catch (e) { return this.failed(key, e.message); }
     if (this.want !== key) return ctl.stop();
     this.ctl = Object.assign(ctl, { key, t0 }); log("model shown", key, Math.round(performance.now() - t0), "ms");
+  },
+  // the model failed to load or took too long (player.mjs): never an empty panel; back to the exercise's video demo
+  failed(key, why) {
+    log("model failed", key, why);
+    if (this.ctl?.key === key) this.ctl = null;
+    if (this.want === key && Video.current()?.model === key) Video.choose(Video.list.findIndex((v) => !v.model));
   },
   hide() { this.want = null; this.ctl?.stop(); this.ctl = null; if (this.box) this.box.hidden = true; },
   // every module the model may load, mapped to its release-stamped URL (Releases), before the first one is imported
