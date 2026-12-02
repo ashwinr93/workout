@@ -2608,6 +2608,9 @@ want to decide is decided for him):
 - **Budget:** no new batch is started once "Weekly · all models" passes 85% (67% when he went to sleep,
   resetting 2026-12-03 08:00 UTC), so he has room to work in the morning.
 
+**Superseded the same evening by the section "The owner on the deadlift at his Mac's size": after the
+floor press, options for the view and the body come first, and this queue waits for his pick.**
+
 **Queue after the floor press** (his week's lifting first, in batches of four, each pushed to staging as
 it is finished; an exercise that stops on something the model cannot do is recorded and the builder moves
 to the next):
@@ -2625,6 +2628,34 @@ dumbbells against the legs all the way; the close view from behind still shows t
 and the glutes. By the build's numbers the bottom asks a straight-leg raise of 79.8 degrees, a supple
 trained man's, with the hip at 126. So the line "around mid-shin" is now shown, and `check.mjs` asserts it.
 Left as it is: at the very bottom the near dumbbell runs partly off the close view's lower edge.
+
+### The owner on the deadlift at his Mac's size: the view and the body (2026-12-02)
+
+The owner, with two screenshots of `?review=model:rdl` in Firefox on his Mac (the picture about 565x520,
+not the phone's 450x280): "doesn't this look weird to you? an ass pointed at the screen? also the overall
+shape of the body. what do you have to say about that?"
+
+He is right on both, and both are the orchestrating session's misses:
+- **The view.** The orchestrator asked for the close view "from behind and to the side" to show the
+  hamstrings, and passed it at the phone's size only. At the Mac's size the buttocks are the largest thing
+  on screen and sit at its centre. No check covered where a close view points or what fills it, and no
+  check was run at the Mac's size (or a TV's, which is how he mostly follows along).
+- **The body.** Standing, front-on and large, he does not read as a fit man who trains: the shoulders are
+  narrow and sit high, the hips are wide for them, the chest is soft with no line under it, the neck and
+  upper arms are slight, the knees fall in, and the skin has no muscle definition. Most of these are the
+  "known" faults `check.mjs` has printed since the body was fitted (shoulder height, hip width, neck,
+  chest, upper arm and thigh outside ANSUR's bands), accepted at the phone's size and never re-judged
+  larger. The owner's earlier words stand unmet: "i want it to feel like looking  an actual fit person who
+  works out in the gym"; "the person itself still doesn't look very realistic overall".
+
+**So the overnight queue changes.** No further exercises are built on this body and this view rule. After
+the floor press, the builder prepares options as stills for him, at the phone's size and at the Mac's:
+the deadlift's view three ways (none with the buttocks centred or facing the camera), and the body two or
+three ways (the known faults brought inside their bands; that plus an athletic build; and muscle
+definition in the skin), each shown standing from the front quarter and in one exercise. Nothing replaces
+what is on staging until he picks. Two checks are owed whatever he picks: a close view never centres the
+buttocks or the crotch or points within a set angle of straight behind a bent-over pelvis, and every
+review covers a Mac-sized window as well as the phone.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
