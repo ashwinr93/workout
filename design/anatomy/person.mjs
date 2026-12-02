@@ -8,7 +8,7 @@
 // Nothing here is drawn by hand: every shape and texture is MakeHuman's (CC0), and where the whole mesh needs the
 // reduced mesh's per-vertex fields (the cutaway's window, the shorts), they are carried over by where each whole-mesh
 // vertex lies on the reduced surface in the rest pose (`carry`).
-import { poseBody, bodyNormals, shapeRest, shapeBones, shortsField, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
+import { poseBody, bodyNormals, shapeRest, shapeBones, shortsField, restOn, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
 import { BODY_MESH } from "./body.mjs";
 import { unpackMoves, applyMoves, keepJoints, restPosed, JOINT_DQ } from "./moves.mjs";
 import { finishPieces, onGarment } from "./finish.mjs";
@@ -260,7 +260,7 @@ export function personFrame(L, F, pose, influences, { blend, whole = false, pain
     const M = L.body, C = carry(M, shape), MR = relief && L.relief ? reliefMesh(M, L.relief, relief) : M, mv = moves && L.moves;
     // stage 10: the knee and elbow blended as dual quaternions, the skin following its muscles, the hinges keeping their volume
     const dq = mv ? JOINT_DQ : null, P = poseBody(F, pose, undefined, influences, { mesh: MR, blend, dq }), bones = finish && mv ? P.slice() : null;
-    if (mv) { applyMoves(L.moves, F, P, MR, moves, ringOf(MR), restPosed(MR, shape)); keepJoints(L.moves, F, P, MR, moves); }
+    if (mv) { applyMoves(L.moves, F, P, MR, moves, ringOf(MR), restPosed(MR, shape)); keepJoints(L.moves, F, P, MR, moves); if (pose.rest) restOn(P, pose.rest, (v) => influences[MR.INF[4 * v]].seg); }   // the skin moved by its muscles, still on the surface it lies on
     const sh = shortsField(shape), shorts = new Float32Array(M.N), pp = paint ? new Float32Array(M.N * 2) : null;
     for (let v = 0; v < M.N; v++) { shorts[v] = pick(C, sh, 1, v, 0); if (pp) { pp[2 * v] = pick(C, paint, 2, v, 0); pp[2 * v + 1] = pick(C, paint, 2, v, 1); } }
     if (top) { const tf = topField(M, shape, top); for (let v = 0; v < M.N; v++) shorts[v] = Math.max(shorts[v], tf[v]); }
