@@ -2406,3 +2406,200 @@ doorway too narrow for the hips. Couldn't read: HealthLinkBC and Michigan Medici
 access); NewYork-Presbyterian (Cloudflare); Kaiser's video page (no transcript; read via Ascension).
 
 **Decided (owner, 2026-12-01):** "easy on the lower back" removed: no source supports it either way.
+
+## `extrot`: External Rotation (side-lying dumbbell, and the standing band demo)
+
+Read 2026-12-02 (a new exercise, added for the rotator cuff). Pages and leaflets opened directly; abstracts through NCBI
+E-utilities; open full texts through the NCBI BioC service. Web search ran out part-way, so some
+sources were found by trying known addresses (listed under "Couldn't read").
+
+Sources:
+- **AAOS / OrthoInfo**, "Rotator Cuff and Shoulder Conditioning Program" (PDF, 2017; #9 External Rotation with a band, #17 External Rotation lying on the side). Certifying body (orthopaedic surgeons).
+- **University Hospitals Plymouth NHS**, "Anterior Shoulder Dislocation" (A-359, v2, Dec 2023); **East Sussex Healthcare NHS** Fracture Care Team, "Shoulder dislocation" (Shoulder 12) and "Shoulder Soft Tissue Injury" (Shoulder 15); **Doncaster & Bassetlaw NHS**, "Primary shoulder dislocation" (WPR45450, 2023); **University Hospitals of Leicester NHS**, "Advice and exercises for a dislocated shoulder" (1158 v2, Dec 2024). NHS.
+- **Kaiser Permanente / WebMD Ignite**, "Shoulder Instability: Exercises" and "Shoulder Dislocation: Rehab Exercises" (24 Sep 2026). Health system.
+- **Hospital for Special Surgery**, "Exercises for Shoulder Impingement" (N. Hershfield PT DPT, 25 Aug 2026); **MSD Manual**, "Standing Resisted Shoulder External Rotation" (consumer) and "Side-Lying Shoulder External Rotation" (professional), both from Tomah Memorial Hospital physical therapy. Hospital / medical reference.
+- **E3 Rehab**, "Rotator Cuff Exercises" (T. Comella, 2022, updated Dec 2023); **Hinge Health**, "Rotator cuff exercises" (2024, updated 9 Apr 2026); **Physitrack**, "Sidelying Shoulder External Rotation with Exercise Band", "Resisted shoulder external rotation in sitting". Physio.
+- **Watson programme (Melbourne Instability Shoulder Program)** as tabled in **Warby et al. 2016**, BMJ Open [27619831] (open full text); **Jaggi & Alexander 2017**, "Rehabilitation for Shoulder Instability – Current Approaches", Open Orthop J [28979601] (open full text, Royal National Orthopaedic Hospital). Research, instability.
+- **Alizadehkhaiyat et al. 2015** [26740950] (open full text, 30 people, 16 muscles); **Reinold et al. 2004** [15296366] (abstract only); **Sakita et al. 2015** [25611493] (abstract), and its source thesis, **Sakita 2010**, BYU ScholarsArchive etd 2802 (full text); **Bitter et al. 2007** [17560805], **Dark et al. 2007** [17578940], **Cools et al. 2007** [17606671] (abstracts). Research, EMG.
+- The demos: OrthoIndy (UZfJa_jpKxY) and Mass General Orthopaedics (y8WKcz0vqzg).
+
+| Line | Source |
+|---|---|
+| Set-up: lie on your side, working arm on top, head on a cushion, knees bent | AAOS #17 ("Lie on your side … with your unaffected arm under you, cradling your head"); Physitrack ("Lie on your side with your knees bent"; pillow); HSS ("head resting on a pillow in a neutral position"); the demo. |
+| Set-up: tuck a folded towel between your elbow and your side: it helps your arm turn, not lift away | HSS ("The towel ensures you are performing a rotational movement at the shoulder rather than lifting your arm away from your body"); E3 ("A common mistake … is moving the upper arm away from the body … you can place a towel under your arm to help … facilitate pure external rotation"); Kaiser ("for comfort and to help keep your arm at your side"); Physitrack; MSD; the demo. **Not** "the rotator cuff worked harder": see below. |
+| Set-up: bend your elbow to a right angle, the dumbbell in front of your stomach | AAOS #17 ("elbow bent at a 90° angle"); E3 ("Lower back to your stomach"); the demo ("elbow bent to 90 degrees"). |
+| Movement: breathe out and slowly turn your forearm up, keeping your wrist straight | General principles; AAOS #17 ("slowly rotate your arm at the shoulder, raising the weight"); MSD ("Move forearm up by rotating at the shoulder"); the demo ("slowly rotate your forearm upward"). Wrist straight: the band demo ("the wrist stays in a neutral position"); no source for the dumbbell. |
+| Movement: stop where it still feels comfortable and secure | The demo ("maintain a pain-free range of motion"); East Sussex and Doncaster NHS, active external rotation with the elbow at the side ("Only go as far as you can naturally … This will increase over time and should not be forced"); Kaiser ("until you begin to feel tightness in your shoulder"); Jaggi & Alexander ("a safe zone in which the patient feels confident and happy to move their arm"). The upper limit: AAOS #17 ("raising the weight to a vertical position"); HSS ("just above shoulder height"). |
+| Movement: breathe in and lower it slowly back down | General principles; AAOS #17 ("Slowly lower the weight to the starting position to a count of 5"); HSS ("Lower it slowly back down"); the demo. |
+| Band set-up: check the band for nicks or tears: a damaged band can snap | As `bandrow` (Thera-Band manual and leaflet; ABUHB; West Herts). |
+| Band set-up: anchor the band at elbow height, in a closed door or round a sturdy post | The band demo ("anchored to a doorway or wall even with the arm"); Plymouth ("tie onto a door handle or a stable post at waist height"); MSD ("a secure object at waist level"); Kaiser (a doorknob); Hinge Health ("wrapping one end of the band around the handle on the other side, then closing the door. Make sure the band does not accidentally pull the door open"). Door safety as `bandrow` (Escalade, GoFit). |
+| Band set-up: stand side-on to it, holding the band in the hand farther away | Hinge Health ("With the door at your side, wrap the other end of the band around your hand that is further from the door"); the band demo. |
+| Band set-up: tuck a folded towel between your elbow and your side, elbow bent to a right angle: it helps your arm turn, not lift away | Kaiser ("Squeeze a rolled towel between your elbow and your body for comfort. This will help keep your arm at your side"); MSD ("Place pillow or towel roll between elbow and body"); E3 (band and side-lying alike); the band demo. |
+| Band set-up: step away until the band is slightly tight, your hand in front of you | Hinge Health ("Take a few side steps away from the door so there is some tension in the band"); the band demo, whose hand starts in front of her, not across the belly as Hinge Health and Kaiser ("Start with your forearm across your belly") have it, so the line follows the demo. |
+| Band movement: breathe out and turn your forearm out, away from your body, wrist straight | General principles; Kaiser ("Slowly rotate the forearm out away from your body"); Hinge Health; the band demo ("the wrist stays in a neutral position … externally rotate the arm away from the body"). |
+| Band movement: stop where it still feels comfortable and secure | As the side-lying line; Kaiser's limit is the band version's ("until you begin to feel tightness in your shoulder"). |
+| Band movement: breathe in and let it back slowly: so the band can't snap back | General principles; the band demo ("nice slow controlled return"); Kaiser ("Slowly move your arm back"); Thera-Band, as `bandrow` ("Do not allow the band or tubing to snap back"). |
+| Feel (both): the back of your shoulder and upper back | AAOS #9 and #17 ("You should feel this … in the back of your shoulder and upper back"). |
+| Watch (both): shrugging your shoulder toward your ear → keep it down and relaxed | The demo ("avoid shrugging your shoulders during the exercise"); Kaiser ("Stand or sit with your shoulder relaxed"); MSD ("Prepare the scapula by retracting and depressing"). |
+| Watch, side-lying: rolling back to lift higher → keep your chest still | AAOS #17 ("Do not let your body roll back as you raise the weight"); East Sussex and Doncaster NHS ("without doing any trick movements to try and get further"). |
+| Watch, band: twisting your body to turn further → keep your chest still | Physitrack, band in sitting ("Keep your back straight and avoid rotating your body during the exercise"); East Sussex and Doncaster NHS (as above). |
+
+**The towel, what the evidence says.** The reason "the rotator cuff worked harder with it" is not
+supported. Reinold 2004's abstract gives no towel result; the full text couldn't be read. As reported
+by Sakita's thesis, Reinold found the infraspinatus and teres minor slightly higher with a towel when
+standing, but not significantly, and the deltoids unchanged; Bitter 2007 likewise found no change in
+the infraspinatus, but less middle deltoid at low loads ("the adduction strategy"); Sakita 2015 (20
+men): infraspinatus unchanged standing and side-lying, posterior deltoid higher with the towel in
+both, middle deltoid lower side-lying. A "20–25% more" figure circulates on fitness sites without a
+traceable source. Alizadehkhaiyat 2015 reads the towel versions as "moderate activation of RC muscles
+with a lower deltoid involvement", so "may be more beneficial for athletes with RC pathology". The
+blood-flow reason (the towel's 15–30° of abduction eases tension on the cuff tendons; Rathbun & Macnab
+1970's "wringing out") comes only second-hand through the thesis (cadaver studies); not used. So the
+line gives the plain reason the clinical pages give: it keeps the movement a turn, not a lift.
+
+The Focus ("Keep your elbow pressed to the towel at your side") is supported: the demo ("keep your
+elbow bent and tucked in at your side"), AAOS ("Keep your elbow against your side"), Kaiser ("Keep
+your elbow and upper arm tucked against the towel roll"), Physitrack ("Slightly squeeze your elbow
+against the towel"), the band demo ("The elbow stays bent at 90°"). Because the Focus says it, the
+commonest mistake (the elbow drifting off the side and the arm lifting, E3) is left out of Watch for.
+The safety line ("If your shoulder feels loose or it hurts, make the turn smaller.") is supported in
+substance: Plymouth ("If you have pain or apprehension when doing this exercise you must speak to your
+physiotherapist", said of the harder, arm-raised version), Kaiser ("Ease off the exercises if you
+start to have pain"), AAOS ("You should not feel pain during an exercise"); a smaller turn is how the
+instability programmes start (Watson and Rockwood programmes: external rotation 0–45° with the arm at
+the side, Warby 2016). No source uses the word "loose". **Joint tags:** `easyOn: ["shoulders"]` is
+supported: with the elbow at the side it is an early exercise after an anterior dislocation (Plymouth:
+band external rotation in weeks 4–6, against "Avoid the arm being in abduction and external rotation
+for at least 6 weeks (i.e. elbows at shoulder height with hand pointing upwards)"; Leicester: the
+isometric version among "Early strengthening exercises"; East Sussex and Doncaster: from about 6
+weeks), in shoulder instability programmes (Kaiser; Watson stage 1 standing with a band, stage 2
+side-lying, 1–2 kg), in AAOS's rotator cuff programme, and favoured for a painful cuff over the
+arm-raised versions (Alizadehkhaiyat 2015). No `loads`: nothing read names a joint it strains. **Flagged
+muscles:** the main movers are the infraspinatus and teres minor (Reinold 2004: side-lying gave their
+highest activity of seven exercises, 62% and 67% MVIC), and `MUSCLES` has neither. The posterior
+deltoid helps: AAOS lists it among the main muscles worked for both versions; Bitter 2007 ("activated
+in parallel with the infraspinatus at low loads"); Alizadehkhaiyat 2015, normalised to a maximal
+external rotation rather than each muscle's own maximum: 29% side-lying with a towel against 7%
+standing with a towel; the thesis reports Dark 2007's infraspinatus-to-posterior-deltoid ratio as
+about 6.7:1 at low effort. So "Rear delts" as main is the nearest region on the figure, not the main
+mover, and much less so for the band; it is set so, and flagged to the owner (no new muscle drawn). Side-lying also works the middle and lower trapezius (Cools
+2007: among the best for them relative to the upper trapezius; Alizadehkhaiyat: middle trapezius and
+rhomboid highest of five external-rotation exercises), which supports "Upper back" as help for the
+dumbbell demo (set so; the band demo has no helper); the standing towel version had low trapezius and rhomboid and high pectoralis major
+(Alizadehkhaiyat). **Dose:** 2 × 12–15 is in range: AAOS side-lying 2 × 8–10 at 1–2 lb, band 3 × 8
+rising to 3 × 12, three days a week; Kaiser 8–12; MSD 3 × 10; HSS 3 × 15 or 2 × 30 at 1–2 lb; Plymouth
+15–20 with a light band; E3 3–4 × 10–20; Watson programme 3 × 20 to start, then 3 × 10–15; Jaggi &
+Alexander 2–3 × 8–10, and "There is no evidence to guide treatment in terms of load, frequency or
+repetition". No source gives a rest time. Level beginner is supported (AAOS; NHS early-stage leaflets).
+
+**For an unstable shoulder (what the sources say, not advice).** The leaflets for anterior
+dislocation keep the arm away from out-to-the-side-and-turned-back (Plymouth, above); turning out with
+the elbow at the side comes earlier in all four NHS leaflets read. The Watson and Rockwood programmes
+limit the turn to 0–45° early on (Warby 2016; written for multidirectional, not traumatic anterior,
+instability). Jaggi & Alexander: start with "a stable body posture and the weight of the arm supported",
+work "in a safe zone", and "The focus should be on gaining stability in the deficient range with low
+loads rather than high loads in the competent range"; in anterior instability the external rotators
+"are often weaker in isometric testing". Plymouth: an ache "should settle within 30 minutes of
+stopping". Nothing read addresses a shoulder that has dislocated many times.
+
+Unanswered for want of a source: a rest time; where the towel's thickness should be; whether to
+turn up to vertical or less when lying down (AAOS vertical, HSS just above shoulder height, Watson 45°);
+a wrist cue for the dumbbell. Couldn't read: Reinold 2004 full text (JOSPT, subscription) and Reinold
+2009's review; the Watson programme papers, Part 1 [27660660] and Part 2 [28572850] (PMC refused
+automated reading and they are outside the open subset; the programme was read from Warby 2016's table);
+Eric Cressey's "Troubleshooting the Side-Lying External Rotation" (2015; video only); Mike Reinold's
+blog (refuses automated reading); Rathbun & Macnab 1970 (no abstract); Northern Care Alliance,
+Royal Devon and Imperial NHS dislocation leaflets (403 or moved); ExRx (403); no Prehab Guys page found.
+
+## `calfstretch`: Wall Calf Stretch (knee straight, and the bent-knee demo)
+
+Read 2026-12-02 (a new exercise: the library had no calf stretch). Pages and leaflets opened directly (PDFs through
+`pdftotext`); abstracts through NCBI E-utilities. Web search worked. The stretching principles
+already recorded (breathing during a hold: Hinge "Static stretching", under `couch`; no bouncing:
+South Tees, ACE, under `lyinghamstring`) are reused, and a calf leaflet now says the same about
+bouncing (ROH).
+
+Sources:
+- **ACE**, "Standing Dorsi-Flexion (Calf Stretch)" (#152, Beginner). Certifying body.
+- **Royal Orthopaedic Hospital NHS** (Birmingham), Foot and Ankle, "Calf stretching" (undated web page); **Royal United Hospitals Bath NHS**, "Guide to stretching your calf muscles" (PHY/020, Mar 2019); **Shropshire Community Health NHS** Podiatry, "Calf Stretching Information Leaflet" (2012, review date May 2019, so out of date); **Royal National Orthopaedic Hospital NHS**, "Achilles tendinopathy" (Jan 2026); **Kent Community Health NHS**, "Insertional Achilles tendinopathy" (4 Mar 2025). NHS.
+- **Kaiser Permanente / Healthwise**, "Calf stretch (back knee straight)" (acl0360) and "Calf stretch (both knees bent)" (acn6312), both current as of 1 May 2026. Health system.
+- **Human Kinetics**, K. Stull, *Complete Guide to Foam Rolling*, 2nd ed., excerpt "What is proper stretching technique?" (the calf stretch). Textbook excerpt (no references given).
+- **ACSM** position stand, Garber et al. 2011 [21694556] (abstract): flexibility, "a total of 60 s per exercise".
+- **Le Sant et al. 2017**, J Anat [28251615] (abstract): passive dorsiflexion with the knee straight (n = 22) and bent to 90° (n = 20), shear wave elastography. **Hirata et al. 2016** [26945574] (abstract). **Pringels et al. 2025**, Br J Sports Med [40011018] (abstract), randomised trial, insertional Achilles tendinopathy. **Jung et al. 2009** [20026882], **Johanson et al. 2008** [18345342], **2014** [24259750], **2015** [25310336] (abstracts): the foot's position during the wall stretch.
+- The demos: OrthoIndy, "Gastroc Stretch on Wall" (3_ZrG8PHKrk) and "Soleus Stretch on Wall" (kTnS4Sxnt0E); their words as transcribed in the brief.
+
+| Line | Source |
+|---|---|
+| Set-up: stand facing a wall, hands on it at shoulder height | Kaiser ("Stand facing a wall with your hands on the wall"); ACE ("Face a wall at arm's length … palms on the wall slightly above shoulder height"); RUH ("Rest your hands on the back of a chair or against a wall"); the demo. |
+| Set-up: step one foot back, both feet pointing straight ahead | Kaiser ("about a step behind your other foot … toes of both feet pointing forward"); ROH ("Make sure that the foot behind you is pointing straight ahead towards the wall"); RUH ("Toes of both feet should be pointing forward"); ACE ("toes pointing forward"). **No reason given:** see the note on foot position. |
+| Set-up: keep your back knee straight: it stretches the gastrocnemius, which crosses the knee | Shropshire ("keep your heels on the floor and your knee straight to stretch the Gastrocnemius muscle"); ROH ("keeping the knee straight during the whole stretch"; "Tighten up the thigh muscles … so that the knee will be as straight as possible"); Le Sant 2017 (knee straight: the medial gastrocnemius was the stiffest muscle, 128.5 kPa, then the lateral, 67.1); the crossing of the knee as already recorded under `calfraise` (NASM, Signorile 2002). The demo ("back knee straight"). |
+| Movement: bend your front knee and slowly lean in until you feel a stretch in your back calf | Kaiser ("bend your front knee and gently bring your hip and chest toward the wall until you feel a stretch in the calf of your back leg"); RUH ("Lean forward bringing your front knee towards the chair or wall"); ACE; the demo. |
+| Movement: hold it there and breathe normally | As `couch` (Hinge "Static stretching": holding your breath "works against the stretch"). The demo says only "Hold". |
+| Feel: a gentle stretch in the calf of your back leg | Kaiser ("a stretch in the calf of your back leg"); RUH ("tightness in the calf muscle"); RNOH (the stretches give "a gentle stretch", not pain); Shropshire (straight knee: "in the Middle of your calf muscle"). |
+| Watch: bouncing to stretch further → hold a slow, steady stretch | ROH, of both calf stretches ("Again, no bouncing motions should occur during the stretch"); as `lyinghamstring` (South Tees, ACE). |
+| Watch: bending at the hips, bottom pushed out → keep your body in a straight line | Shropshire ("Do not lift the heels or push your bottom out"); ACE ("Do not allow your hips to tilt forward", "keeping your pelvis and spine aligned"); Stull ("move through your ankle joint and not your hip … a straight line from your ankle all the way up your body to your ear"). Straight-knee version only: ROH has the hips move back for the bent-knee one. |
+| Bent knee, set-up: step one foot back a little, both feet pointing straight ahead | Kaiser acn6312 ("about a step behind … toes pointing forward"); ROH ("keeping the back foot pointed straight ahead toward the wall"); the bent-knee demo (a shorter step). No source gives a shorter step in words except Live Well South West (search summary only; see Couldn't read). |
+| Bent knee, movement: bend both knees and lean into the wall, heels down, until you feel it low in your back calf | Kaiser acn6312 ("Keep both heels on the floor and bend both knees"); ROH ("the knee of the back leg must be flexed … bend your knee toward the ground"); ACE ("slightly flex (bend) the back knee while pressing the heel into the floor"); the bent-knee demo ("lean forward into the wall until you feel a stretch on your lower calf"). |
+| Bent knee, feel: lower down your calf: the bent knee moves the stretch to the deeper soleus | Shropshire ("with the knees bent … you will feel a stretch at the lower part of the calf, this stretches the Soleus muscle"); ROH ("the muscles of the lower calf"); ACE ("To increase the stretch in the soleus, slightly flex … the back knee"); Le Sant 2017 (knee bent to 90°: the soleus was the stiffest muscle, 55.1 kPa, highest at its lower end in all 20 people). |
+| Bent knee, watch: bouncing → a slow, steady stretch | ROH ("Again, no bouncing"), as above. |
+
+**The bent knee and the soleus, what the evidence says.** Supported, with one limit. Le Sant 2017
+measured stiffness during a passive stretch: knee straight, the gastrocnemius took it (medial head
+stiffest); knee bent to 90°, the soleus did, most at its lower end, which also fits "lower down".
+That was a 90° bend lying down; the wall version bends far less, and nothing read measured the wall
+stretch itself, so a reason line should say where the stretch moves, not claim it isolates the
+soleus. Hirata 2016: a 5-minute stretch with the knee straight eased the medial gastrocnemius but
+not the soleus, consistent with the straight-knee stretch reaching the gastrocnemius most. The NHS
+leaflets (Shropshire, ROH) and ACE all name the bent-knee version as the soleus stretch. Lin 2022
+[35814017] found the same knee-angle split for contraction, not stretch; not used.
+
+**Foot position, what the evidence says.** Every instruction read keeps both feet pointing forward
+(Kaiser, ROH, RUH, ACE, Stull), but only Stull gives a reason ("people with short calf muscles will
+turn their toes out … Turning out the toes can exacerbate the tight muscles"), from a foam-rolling
+book with no reference. The studies are about the arch rather than the toes and disagree: an arch
+support during the wall stretch lengthened the gastrocnemius more, especially in flat feet (Jung
+2009); a rolled-in foot let more of the bend happen in the midfoot (Johanson 2014); but the foot's
+position made no difference to the range gained over 3 weeks in healthy people (Johanson 2008), and
+one trial favoured the rolled-in position (Johanson 2015). RUH puts "a rolled flannel or sock, under
+the inside of your back foot arch" without saying why. So: keep the instruction, give no reason,
+and no turned-out-foot mistake under Watch for (Health NZ reportedly turns the foot slightly on
+purpose, for tightness on the outside or inside of the calf; that page refused automated reading).
+
+**Focus** ("Keep your back heel on the floor") is supported: ROH (stop "just before the heel
+lifts"; a movement line saying so was left out, as it would restate the Focus), Kaiser ("Keep your back heel on the floor"), Shropshire ("Do not lift the heels"), ACE, the
+demo ("keep your heels on the ground"). Because the Focus says it, a lifting heel is not repeated
+under Watch for. The bent-knee Focus ("Bend your back knee and keep the heel down") is supported by
+the same sources and the bent-knee demo ("keep your heels on the ground and back knee bent").
+
+**Safety line** ("If the back of your heel hurts, ease off; if it still hurts, leave this stretch
+out.", the suggested wording below, now used) is supported: RNOH ("Avoid exercises 3-5 if you have an insertional Achilles tendinopathy";
+the page's text doesn't say which of its six are calf stretches, the pictures do); Pringels 2025
+(insertional Achilles tendinopathy, 42 people: the programme that limited dorsiflexion, "eliminating
+calf stretching" and adding heel lifts improved pain and function more at 12 and 24 weeks); Kent
+(a heel lift reduces "the compression of the tendon"); RUH, of calf stretching generally ("If the
+pain takes longer to settle than an hour or two then you could lessen the intensity of the stretch
+or reduce the length of time holding the stretch"). Suggested: "If the back of your heel hurts,
+ease off; if it still hurts, leave this stretch out." No source tells someone with heel pain to
+carry on stretching; the advice for the insertional kind is to stop.
+
+**Joint tags:** none supported; leave both empty. Nothing read says the stretch is kind to knees or
+ankles. Insertional Achilles tendinopathy is the one condition named against it (above), but that
+is a tendon at the heel, not a joint the stretch strains, so `loads: ["ankles"]` would overstate it;
+the safety line carries it instead.
+
+**Dose:** 2 × 30 s per side is in range: Kaiser 15–30 s, 2–4 times each leg; ACE 15–30 s, 2–4
+repetitions; ROH 30 s; Shropshire 30 s, 5 times; RUH 20 s, up to 3 times; Stull 30–45 s; ACSM 2011,
+"a total of 60 s per exercise", which 2 × 30 s meets. No source gives a rest between holds (RUH
+"Relax and repeat"; ROH none), so 10 s is unsourced but harmless. **getIn 10, swap 6:** not timed
+against the demos here (no video watched); both demos go from standing to holding in one short step
+and lean, so 10 s to get in is plausible (the demo, compared with its text: in position about 9 s after its start); swapping legs means stepping the other foot back, close to
+`lyinghamstring`'s 6. Worth a glance at the demo's timings with `trims.mjs`. **Muscles:** main
+Calves is right for both; level Beginner (ACE).
+
+Unanswered for want of a source: a reason to keep the toes forward (above); how far to step back
+(Kaiser "about a step"; Stull's 15–20 cm is for his own set-up); whether the bent-knee version should
+move the hips back (ROH) or stay upright (ACE); the head and arms; a rest between holds. Couldn't
+read: Health NZ's calf stretch page (403; read only as a search summary); Live Well South West's
+leaflet (returned a web page, not the PDF); Liverpool University Hospitals' insertional Achilles
+leaflet (Cloudflare check); the full texts of Le Sant 2017 and Pringels 2025 (abstracts only, both
+are open in PMC but weren't needed).
