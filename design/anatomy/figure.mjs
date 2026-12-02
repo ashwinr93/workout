@@ -195,7 +195,8 @@ function figureFit(ex, W, H, pad, shape = "today") {
   const key = ex.id + W + "x" + H + "p" + pad + shape + JSON.stringify(ex.figure.cam); let f = fits.get(key); if (f) return f;
   const C0 = camera(ex.figure.cam), box = [1e9, 1e9, -1e9, -1e9];
   const grow = (q, r = 0) => { box[0] = Math.min(box[0], q[0] - r); box[1] = Math.min(box[1], q[1] - r); box[2] = Math.max(box[2], q[0] + r); box[3] = Math.max(box[3], q[1] + r); };
-  const props = (ex.props || []).map(propSolid);
+  // (a prop marked fit: false, a backdrop larger than the exercise, such as the couch stretch's sofa, may be cropped)
+  const props = (ex.props || []).filter((p) => p.fit !== false).map(propSolid);
   for (let i = 0; i <= 10; i++) {
     const F = solve(ex.pose(i / 10));
     for (const pc of BONES3D) for (const side of pc.pair ? SIDES : ["R"]) { const M = modelOfF(F, pc.seg, side); for (let v = 0; v < pc.pos.length; v += 9) grow(C0.to(xf(M, [pc.pos[v], pc.pos[v + 1], pc.pos[v + 2]]))); }
@@ -216,7 +217,7 @@ function floorQuad(ex) {
   for (const u of [0, 1]) {
     const F = solve(ex.pose(u));
     for (const side of SIDES) for (const n of ["heel", "toe"]) { const p = at(F, LANDMARK[n], side); x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }
-    for (const pr of ex.props || []) if (pr.backdrop) for (const q of pr.pts) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
+    for (const pr of ex.props || []) if (pr.backdrop && pr.fit !== false) for (const q of pr.pts) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
   }
   const m = 14; return [[x0 - m, 0, z0 - m], [x1 + m, 0, z0 - m], [x1 + m, 0, z1 + m], [x0 - m, 0, z1 + m]];
 }
@@ -237,7 +238,7 @@ export function prepareFigure(ex, opts) {
   const groups = { main: new Set(ex.muscles.main), help: new Set(ex.muscles.help) };
   const roleOf = (group, side) => (!group || !fig.sides.includes(side) ? null : groups.main.has(group) ? "main" : groups.help.has(group) ? "help" : null);
   // opts.props: drawn instead of the exercise's own (kit.mjs); the fit and the hands keep the exercise's
-  const props = (opts.props || ex.props || []).map(propSolid);
+  const props = (opts.props || ex.props || []).map((p) => ({ ...propSolid(p), fit: p.fit }));
   // the working muscles of the close-up (muscles.mjs), on the sides the figure works
   const info = study({ ...ex, sides: fig.sides }), working = info.muscles.filter((m) => !MUSCLES[m.key].hidden);
   const L0 = working.map((m) => Math.max(drawnLength(info.F0, m.key, m.side), drawnLength(info.F1, m.key, m.side)));
@@ -266,7 +267,7 @@ export function prepareFigure(ex, opts) {
     }
     for (const p of props) {
       const M = p.seg ? model(p.seg, p.side) : null;
-      piece({ role: "prop", fill: p.colour || (p.backdrop ? C.bench : C.bell), mat: p.mat, stripes: false, key: "prop", backdrop: p.backdrop }, () => {
+      piece({ role: "prop", fill: p.colour || (p.backdrop ? C.bench : C.bell), mat: p.mat, stripes: false, key: "prop", backdrop: p.backdrop, fit: p.fit }, () => {
         const v0 = g.pos.length / 3;
         for (let v = 0; v < p.pos.length; v += 3) { const q = p.pos.slice(v, v + 3); g.pos.push(...(M ? xf(M, q) : q)); g.nrm.push(...(M ? xf(M, p.nrm.slice(v, v + 3), 0) : p.nrm.slice(v, v + 3))); g.uv.push(0.5, 0, 0, 0); }
         for (let t = 0; t < p.pos.length / 3; t++) g.idx.push(v0 + t);
@@ -348,7 +349,7 @@ export function figureBox(sc, u) {
   const F = solve(sc.ex.pose(u)), box = [1e9, 1e9, -1e9, -1e9], grow = (q, r = 0) => { box[0] = Math.min(box[0], q[0] - r); box[1] = Math.min(box[1], q[1] - r); box[2] = Math.max(box[2], q[0] + r); box[3] = Math.max(box[3], q[1] + r); };
   for (const pc of BONES3D) for (const side of pc.pair ? SIDES : ["R"]) { const M = modelOfF(F, pc.seg, side); for (let v = 0; v < pc.pos.length; v += 3) grow(sc.C.to(xf(M, [pc.pos[v], pc.pos[v + 1], pc.pos[v + 2]]))); }
   const fr = sc.frame(u); const P = poseBody(F, sc.ex.pose(u), undefined, influencesFor(sc.ex, sc.shape)); for (let v = 0; v < P.length; v += 3) grow(sc.C.to([P[v], P[v + 1], P[v + 2]]));
-  for (const m of fr.muscles.list) if (m.role === "prop") for (let v = m.v0; v < m.v0 + m.nv; v++) grow(sc.C.to([fr.muscles.vb[v * 10], fr.muscles.vb[v * 10 + 1], fr.muscles.vb[v * 10 + 2]]));
+  for (const m of fr.muscles.list) if (m.role === "prop" && m.fit !== false) for (let v = m.v0; v < m.v0 + m.nv; v++) grow(sc.C.to([fr.muscles.vb[v * 10], fr.muscles.vb[v * 10 + 1], fr.muscles.vb[v * 10 + 2]]));
   for (const part of FLESH) for (const side of part.pair ? SIDES : ["R"]) for (const q of part.pts) grow(sc.C.to(at(F, q, side)), q[4] * sc.fit.scale);
   return box;
 }

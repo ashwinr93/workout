@@ -82,6 +82,22 @@ function dumbbell(K, { seg, c, axis }, side) {
   };
   return [part([p(-h - 1, 0, 0, HANDLE_R), p(h + 1, 0, 0, HANDLE_R)]), ...head(-1), ...head(1)];
 }
+// Batch 1's couch stretch: a sofa and a cushion, hulls of spheres as the bench is, in fabric (no published figure used for
+// the materials [m]). C: exercises.mjs COUCH's shape, placed there: the seat a box from the floor to its top (upholstered,
+// edges rounded 5 cm), its front edge at C.edge, running away from the camera along z; the back cushion along its back
+// edge; four short legs. The cushion under the knee a soft box, edges rounded 4 cm.
+const FABRIC = { couch: { colour: "#6b7380", metal: 0, gloss: 6 }, legs: { colour: "#2a2622", metal: 0, gloss: 20 }, cushion: { colour: "#a9805f", metal: 0, gloss: 4 } };
+function sofa(C) {
+  const piece = (pts, m, part = "couch") => ({ backdrop: true, part, smooth: true, colour: m.colour, mat: m, pts });
+  const [z0, z1] = C.z, x0 = C.edge - C.depth, legY = 8;
+  return [
+    piece(box([x0, legY, z0], [C.edge, C.seat, z1], 5), FABRIC.couch),
+    piece(box([x0, legY, z0], [x0 + C.back[0], C.back[1], z1], 6), FABRIC.couch),
+    ...[[x0 + 4, z0 + 4], [x0 + 4, z1 - 4], [C.edge - 4, z0 + 4], [C.edge - 4, z1 - 4]].map(([x, z]) => piece(box([x - 2, 0, z - 2], [x + 2, legY + 1, z + 2], 0.8), FABRIC.legs)),
+  ];
+}
+function pad(P) { return [{ backdrop: true, part: "cushion", smooth: true, colour: FABRIC.cushion.colour, mat: FABRIC.cushion, pts: box(P.lo, P.hi, 4) }]; }
+export const SOFA = { sofa, pad, FABRIC };
 // an exercise's props in a kit's look: the bench's pieces replaced by the new bench once, the dumbbell's by the new one
 export function kitProps(props, look) {
   const K = KITS[look]; if (!K) return props;
@@ -89,6 +105,8 @@ export function kitProps(props, look) {
   for (const pr of props) {
     if (pr.part === "bench") { if (!benched) out.push(...bench(K, pr.bench)); benched = true; }
     else if (pr.part === "dumbbell") { if (pr.at) out.push(...dumbbell(K, pr.at, pr.side || "R")); }
+    else if (pr.part === "couch" && pr.couch) out.push(...sofa(pr.couch).map((q) => ({ ...q, fit: pr.fit })));      // a backdrop (fit: false) stays out of the picture's fit
+    else if (pr.part === "cushion" && pr.cushion) out.push(...pad(pr.cushion));
     else out.push(pr);
   }
   return out;

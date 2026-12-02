@@ -4,7 +4,7 @@
 // 3. The muscle close-up as stage 4's third round has it (the still framing, light ground, the muscle map's names).
 // Then back out to the set-up. The working arm is said on the picture throughout.
 import { prepareFigure, drawFigure, paintMuscles, bodyBuffer } from "./figure.mjs";
-import { prepareMoveSteps, run, moveAt, between, drawLabels, mainBox, coverMap, greenAround, LABEL_R, LABEL_FILL } from "./real.mjs";
+import { prepareMoveSteps, run, moveAt, between, drawLabels, mainBox, coverMap, greenAround, LABEL_R, LABEL_FILL, GROUNDS } from "./real.mjs";
 import { solve, at, repAt, EASES, camera } from "./engine.mjs";
 import { LANDMARK, JOINT } from "./skeleton.mjs";
 import { BENCH, SQUAT_VIEW } from "./exercises.mjs";
@@ -58,10 +58,10 @@ export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: {
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
 const repLength = (ex) => { const { lower, bottom, lift, top } = ex.tempo; return lower + bottom + lift + top; };
-export const teachLength = (ex) => (ex.loop === "still" ? stillSetup(ex) + STILL.turn + (STILL.reps + STILL.closeReps) * repLength(ex) + STILL.out
+export const teachLength = (ex) => (ex.loop === "hold" ? holdLength(ex) : ex.loop === "still" ? stillSetup(ex) + STILL.turn + (STILL.reps + STILL.closeReps) * repLength(ex) + STILL.out
   : SHOT.setup + SHOT.turn + SHOT.reps * repLength(ex) + SHOT.glideIn + SHOT.closeReps * repLength(ex) + SHOT.glideOut);
 // how long the loop's set-up holds still before anything moves (s)
-export const setupLength = (ex) => (ex.loop === "still" ? stillSetup(ex) : SHOT.setup);
+export const setupLength = (ex) => (ex.loop === "still" || ex.loop === "hold" ? stillSetup(ex) : SHOT.setup);
 // a still loop's set-up: STILL.setup, or the exercise's own (exercises.mjs view.setupTime: 2 s a set-up line)
 const stillSetup = (ex) => (ex.view && ex.view.setupTime) || STILL.setup;
 // how far into the move the close view starts to show (exercises.mjs view.enter): once the whole man is inside his share
@@ -81,7 +81,7 @@ export const SQUAT_SETUP = SQUAT_VIEW.setup;
 
 // What each contact is, where it is on the body, and the plane it rests in (the bench's top or the floor), from the pose:
 // the exercise's own marks (exercises.mjs view.marks)
-const SIDE_NAME = { R: "Right", L: "Left" }, LM_NAME = { palm: "hand", kneeFront: "knee" };
+const SIDE_NAME = { R: "Right", L: "Left" }, LM_NAME = { palm: "hand", kneeFront: "knee", instep: "foot" };
 export function contactsOf(ex, F) {
   const L = (n, s) => at(F, LANDMARK[n], s);
   return ((ex.view && ex.view.marks) || []).map((mk) => {
@@ -234,6 +234,7 @@ function mix(a, b, g) { const m = between(a, b, g); return { ...m, anchor: a.anc
 
 // The moment t (s) of the loop: which shot, the rep's moment u and phase, which rep, the camera, and how strong each mark is
 export function teachAt(sc, t) {
+  if (sc.ex.loop === "hold") return holdAt(sc, t);
   if (sc.ex.loop === "still") return stillAt(sc, t);
   const ex = sc.ex, T = repLength(ex), L = teachLength(ex), x = ((t % L) + L) % L;
   const s1 = SHOT.setup, s2 = s1 + SHOT.turn, s3 = s2 + SHOT.reps * T, s4 = s3 + SHOT.glideIn, s5 = s4 + SHOT.closeReps * T;
@@ -294,6 +295,37 @@ function stillAt(sc, t) {
   return { shot, u, phase, rep, part, into, w: 0, g, marks, inset: 0, line, named, reveal: Math.max(0, Math.min(1, (cam - enterOf(ex)) / (1 - enterOf(ex)))), at: atScene, key, x, still: true };
 }
 
+// A stretch's loop (batch 1, the couch stretch; exercises.mjs view.loop "hold"): no reps. The set-up held still with its
+// lines said in turn (as the squats': the whole panel his, the contacts marked); the same one move to framing B, the close
+// view showing as he lands in his share; then the move's own motions at the pace given (view.hold, s), u 0 to `HOLD_TUCK`
+// for the first and on to 1 for the second, the close view's window opening as the first begins; the hold, still, its
+// stretched muscles named; the move back; then the other side: the picture fades to the ground and back (`swap` s) and the
+// same hold is shown mirrored, the other leg back, in the set-up's framing, for `second` s, fading to the ground at its end,
+// where the loop starts again on the set-up (the first picture is the set-up, unveiled). The text has no line for how the sides change, so nothing moves between them: the mirror is the
+// same pose on the other side, not a motion made up for it.
+export const HOLD_TUCK = 0.5, HOLD_FADE = 0.6;
+const holdOf = (ex) => ex.view.hold;
+const holdLength = (ex) => { const H = holdOf(ex); return stillSetup(ex) + STILL.turn + H.moves.reduce((a, b) => a + b, 0) + H.hold + STILL.out + H.swap + H.second; };
+function holdAt(sc, t) {
+  const ex = sc.ex, H = holdOf(ex), L = holdLength(ex), x = ((t % L) + L) % L;
+  const s1 = stillSetup(ex), s2 = s1 + STILL.turn, s3 = s2 + H.moves[0], s4 = s3 + H.moves[1], s5 = s4 + H.hold, s6 = s5 + STILL.out, s7 = s6 + H.swap;
+  let shot, u = 0, g = 0, marks = 0, line = 0, named = 0, cam = 1, mirror = 0, veil = 0;
+  if (x < s1) { shot = "setup"; cam = 0; marks = Math.min(1, x / 0.4); line = Math.floor(x / STILL.line); }
+  else if (x < s2) { shot = "turn"; cam = ease((x - s1) / STILL.turn); marks = 1 - Math.min(1, (x - s1) / 0.5); line = Math.floor((s1 - 0.01) / STILL.line); }
+  else if (x < s3) { shot = "tuck"; u = HOLD_TUCK * ease((x - s2) / H.moves[0]); g = Math.min(1, (x - s2) / HOLD_FADE); }
+  else if (x < s4) { shot = "rise"; u = HOLD_TUCK + (1 - HOLD_TUCK) * ease((x - s3) / H.moves[1]); g = 1; }
+  else if (x < s5) { shot = "hold"; u = 1; g = 1; named = Math.min(1, (x - s4) / 0.4, (s5 - x) / 0.4); }
+  else if (x < s6) { shot = "out"; u = 1; cam = 1 - ease((x - s5) / STILL.out); g = Math.max(0, 1 - (x - s5) / HOLD_FADE); }
+  else if (x < s7) { shot = "swap"; u = 1; cam = 0; const f = (x - s6) / H.swap; veil = 1 - Math.abs(2 * f - 1); mirror = f >= 0.5 ? 1 : 0; }
+  else { shot = "second"; u = 1; cam = 0; mirror = 1; veil = Math.max(0, 1 - (L - x) / (H.swap / 2)); }
+  u = Math.round(u * STEPS) / STEPS;
+  const B = sc.repAt(u), whole = isClose(sc) || cam >= 1 ? B : cam <= 0 ? sc.setupF : mix(sc.setupF, B, cam);
+  const atScene = moveAt({ ...sc, whole }, 0, u);
+  atScene.pathAlpha = 0; atScene.pathLabel = false; atScene.pathHalo = BG;
+  const key = `${shot}|${Math.round(u * 1000)}|${g.toFixed(3)}|${marks.toFixed(2)}|${line}|${named.toFixed(2)}|${isClose(sc) ? 1 : cam.toFixed(3)}|${mirror}|${veil.toFixed(2)}`;
+  return { shot, u, phase: "lift", rep: 0, part: null, into: 0, w: 0, g, marks, inset: 0, line, named, mirror, veil, reveal: Math.max(0, Math.min(1, (cam - enterOf(ex)) / (1 - enterOf(ex)))), at: atScene, key, x, still: true, hold: true };
+}
+
 // What the line under the picture says: the exercise's own text from library.js, passed in, in whichever shape it has
 // (the follow-along's set-up and move lists, or the older cues: the first cue for the set-up, the rest as the move). In
 // the order the loop shows it: the first set-up line through the set-up and back out; the turn to the rep, where the
@@ -305,6 +337,15 @@ export function captionOf(ex, m, text) {
   const line = (x) => (Array.isArray(x) ? x[0] : x) || "";
   const setup = text.setup || (text.cues || []).slice(0, 1), move = text.move || (text.cues || []).slice(1);
   if (!setup.length && !move.length) return "";
+  if (m.hold) {
+    // a stretch: the set-up's lines in turn, then each of the move's motions as it happens, the rest of the move's lines
+    // through the hold; the side change in the coach's own words (speech.js SAY.switchSides, SAY.side)
+    if (m.shot === "setup" || m.shot === "turn") return line(setup[Math.min(setup.length - 1, m.line)]);
+    if (m.shot === "tuck") return line(move[0]);
+    if (m.shot === "rise") return line(move[Math.min(1, move.length - 1)]);
+    if (m.shot === "hold" || m.shot === "out") return line(move[Math.min(2, move.length - 1)]);
+    return m.mirror ? "Second side." : "Switch sides.";
+  }
   if (m.still) {
     // the squat: each set-up line in turn through the set-up; in the reps, the way down (the first rep) and how far (the
     // second, and the close rep), and the way up
@@ -524,6 +565,8 @@ export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
     drawFigure(R, tmp, bodyScene(sc, at, to), m.u, m.phase);
     const c = out.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = f; c.drawImage(tmp, 0, 0); c.restore();
   }
+  if (m.mirror) mirrorCanvas(sc, out);
+  if (m.veil > 0) { const c = out.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = m.veil; c.fillStyle = GROUNDS.paper.bg; c.fillRect(0, 0, out.width, out.height); c.restore(); }
   if (bare) return;
   if (m.still) return drawStill(out, sc, m);
   if (m.w > 0) drawLabels(out, at, m.u);
@@ -543,6 +586,15 @@ export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
 // The squat's marks, by part (a part with a close camera, `fit`, is the close view): on the whole man, his feet marked on the
 // floor through the set-up; on the close view, the rep counted, and in the close rep its main muscles named
 export const isClose = (sc) => !!(sc.O.rep && sc.O.rep.fit);
+// the other side of a stretch: the picture as drawn, mirrored left to right in place
+function mirrorCanvas(sc, out) {
+  const tmp = sc.flip || (sc.flip = document.createElement("canvas")); if (tmp.width !== out.width || tmp.height !== out.height) { tmp.width = out.width; tmp.height = out.height; }
+  const t = tmp.getContext("2d"); t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, tmp.width, tmp.height); t.drawImage(out, 0, 0);
+  const c = out.getContext("2d"); c.save(); c.setTransform(-1, 0, 0, 1, out.width, 0); c.drawImage(tmp, 0, 0); c.restore();
+}
+// a stretch's side, said on the whole man (top left) as the row's working arm is: which leg is back
+const SIDE_OTHER = { Right: "Left", Left: "Right" };
+export const holdSideText = (sc, m) => `${m.mirror ? SIDE_OTHER[sc.sideName] : sc.sideName} leg back`;
 function drawStill(out, sc, m) {
   const ctx = out.getContext("2d"), k = sc.k; ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
   if (!isClose(sc) && m.marks > 0) for (const mk of contactMarks(m.at, sc.contacts0)) {
@@ -550,6 +602,7 @@ function drawStill(out, sc, m) {
     ctx.globalAlpha = 0.9 * m.marks; ctx.strokeStyle = BG; ctx.lineWidth = 3.6; ctx.stroke(); ctx.strokeStyle = sc.ink || INK; ctx.lineWidth = 1.6; ctx.stroke();
   }
   if (isClose(sc) && m.shot === "rep") drawRepChip(ctx, sc, m, [8, 8, 8 + REP_W, 8 + LABEL_SIZE + 9]);
+  if (m.hold && !isClose(sc)) pill(ctx, holdSideText(sc, m), 8, 8, { alpha: 1 - m.veil });
   ctx.restore();
   if (isClose(sc) && m.named > 0) drawStillLabels(out, sc, m);
 }
