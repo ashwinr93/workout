@@ -112,7 +112,7 @@ export async function mount(box, exId, { names = null, onFail = null } = {}) {
   // something went wrong or took too long: say so where the picture would be, and tell the app (which goes back to the video)
   const fail = (why) => {
     if (failed || stopped) return; failed = true; mark("failed");
-    console.error("model:", why); stopped = true; cancelAnimationFrame(raf); clearTimeout(watch);
+    console.error("model:", why, (why && why.stack) || ""); stopped = true; cancelAnimationFrame(raf); clearTimeout(watch);
     box.innerHTML = `<p style="margin:auto;padding:16px;text-align:center;font:500 15px -apple-system,system-ui,sans-serif;color:#3b342a">The model didn't load. The video demo is behind ‹.</p>`;
     onFail?.(String(why && why.message || why));
   };

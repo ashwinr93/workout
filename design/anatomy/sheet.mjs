@@ -447,7 +447,10 @@ export function* prepareTeachPersonSteps(L, option, ex0, opts) {
   if (o.tone) { sc.bodyLook = { ...sc.bodyLook, skin: o.tone }; sc.skinColour = o.tone; }
   if (o.ground) { sc.groundPaint = groundOf(o); sc.ink = GROUND_LOOKS[o.ground].ink; }
   if (o.motion) sc.motion = o.motion;
-  if (o.cutParts) sc.cutParts = new Set([...TRUNK, ...o.cutParts]);
+  // the body parts the window may open on: the trunk's, the look's (the squats' thighs) and the exercise's own (the floor
+  // press's near upper arm, exercises.mjs view.cut.parts)
+  const cutParts = [...(o.cutParts || []), ...((ex0.view && ex0.view.cut && ex0.view.cut.parts) || [])];
+  if (cutParts.length) sc.cutParts = new Set([...TRUNK, ...cutParts]);
   if (o.clothCut) sc.clothCut = o.clothCut;
   if (o.tendon) sc.lookOverride = { ...sc.lookOverride, ...o.tendon };
   return sc;

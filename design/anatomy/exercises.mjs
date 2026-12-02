@@ -28,6 +28,11 @@ export const SOURCES = {
   slr: "The straight-leg raise (the hip flexed with the knee straight, lying down) of ordinary young men, to the most they tolerate: 79.4 (17.8) degrees. Marshall PWM, Siegler JC (2014), Lower hamstring extensibility in men compared to women is explained by differences in stretch tolerance, BMC Musculoskelet Disord 15:223, https://pmc.ncbi.nlm.nih.gov/articles/PMC4105123/ (read through Europe PMC's full text): 45 men (23.4 (4.5) years, a university population, 10 of them in regular resistance training), the leg raised by a dynamometer at 5 degrees a second, the trunk, pelvis and other thigh strapped, the ankle fixed at 90 degrees, the lower back supported; Table 1, leg max. Earlier figures, read through search summaries only: Boyd BS, Villa PS (2012), about 57 with the ankle plantar-flexed; a Japanese study of 946 men, 65 the critical value; Liu 2022 (Front Physiol 13:911240, read in full), 43 young adults of both sexes, about 72 (15) by inclinometer.",
   lee: "Lee S et al. (2018), Comparison of the Romanian deadlift and ..., J Exerc Sci Fit 16(3):87-93, https://pmc.ncbi.nlm.nih.gov/articles/PMC6323186/ : 21 men (22.4 years, at least 3 years of conventional and Romanian deadlifts, training at least twice a week) at 70% of their RDL 1RM, told to keep the knees at about 15 degrees and touch the floor with the bar; measured knee 33.9 (12.6), hip 80.0 (15.9), ankle 90.5 (4.8) (the shin about vertical), Cardan angles; when in the lift is not stated.",
   lyons: "Lyons M, Burnie L, Pearson LT, Barry G (2024), Effects of the conventional deadlift and Romanian deadlift on muscle activation and joint angles at a submaximal intensity, Graduate Journal of Sports Science, Coaching, Management & Rehabilitation 2(1):29-, Northumbria University, https://journals.northumbria.ac.uk/index.php/gjsscmr/article/download/1595/1859/5528 (abstract: https://doi.org/10.19164/gjsscmr.v1i3.1524) : 15 adults (11 men, 4 women, 25 years, 3-5 years of deadlifting), barbell at 50% of RDL 1RM, barefoot, not coached; 2D video, angles between markers on the acromion, greater trochanter, lateral femoral epicondyle and lateral malleolus (180 straight). At the bottom: hip (trunk to thigh) 64.6 (8.9), knee 137.3 (9.4), so the knee bent 42.7.",
+  gunal: "Gunal I et al. (1996), Normal range of motion of the joints of the upper extremity in male subjects, with special reference to side, J Bone Joint Surg Am 78(9):1401-1404, as tabled by Donnelly TD et al. (2013), Clinical Assessment of the Shoulder, Open Orthop J 7:310-315, https://pmc.ncbi.nlm.nih.gov/articles/PMC3785041/ (Table 2; the original was not read): shoulder, dominant side, mean (+-): active extension 27.7 (11.0), passive external rotation 71.5 (9.4), passive abduction 165.7 (5.8).",
+  tilt: "Posterior tilting of the pelvis, lying on the back: an average range of 8.9 (4.5) degrees (anterior 13.0 (4.9)); Physiopedia, Pelvic Tilt, https://www.physio-pedia.com/Pelvic_Tilt (secondary source; its knee position not stated).",
+  flesh: "Loaded soft tissue: under 30% of body weight the buttock's total soft tissue below the ischial tuberosity thinned 48 (14)%, from 5.39 (0.93) to 2.89 (0.61) cm, by MRI (seated). Frontiers in Physics (2023) 11:1209538, https://www.frontiersin.org/articles/10.3389/fphy.2023.1209538 (search summary; the full text was not read).",
+  bowman: "Bowman E, How to Return to Pressing Exercises with Shoulder Pain, Physio Network: the elbows at a 45 degree angle to the body 'instead of having the arms right out at the sides at 90 degrees' (docs/sources.md floorpress).",
+  prehab: "The Prehab Guys, Floor Press - Dumbbell: 'knees bent to at least 90 degrees'; 'flatten your low back into the ground'; 'lower your arms all the way down until they touch the ground'; the weights at the top 'positioned over your shoulders' (docs/sources.md floorpress).",
   lehman: "Lehman GJ et al. (2004), Variations in muscle activation levels during traditional latissimus dorsi weight training exercises, Dyn Med 3:4, https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/ : seated rows and pulldowns; pulling the shoulder blades back raised middle trapezius/rhomboid activity (35.5% against 29.8% of maximum). No joint angles.",
 };
 
@@ -651,5 +656,95 @@ const couch = (() => {
   };
 })();
 
+// ---------------------------------------------------------------- Floor Press
+// library.js floorpress (sources: docs/sources.md "floorpress"): lying on the back, knees bent and feet flat, a dumbbell
+// in each hand pressed up over the shoulders, palms in; lowered until the upper arms rest on the floor, the elbows tucked
+// in, the lower back kept flat. Nobody has published joint angles for it (none was found), so the pose is built from the
+// text, each choice marked:
+//   lying on the floor (skin.mjs restOn: the pose's `rest`): the skeleton placed so the flesh under the buttocks gives
+//     FLOOR_PRESS.skin.buttocks cm and under the upper back skin.back (Now's mesh: 5.5 cm of flesh under the sacrum, 2.3
+//     under the ribs at T6, so 45% and 43% of it, under the 48 (14)% measured under 30% of body weight, SOURCES.flesh);
+//     the back of the head skin.head [m]; the skin then pressed flat on the floor, the bones above it (check.mjs)
+//   "knees bent and feet flat": the knees bent FLOOR_PRESS.knee [m] ("at least 90", SOURCES.prehab), the feet flat,
+//     hip-width, each ankle under its hip joint across
+//   "keep it flat" (the low back, watch 2): the pelvis tipped back FLOOR_PRESS.tilt degrees, an average posterior tilt
+//     (SOURCES.tilt), the lower back flexing as much, so the ribcage lies as it did; on Now's mesh the low back's skin
+//     then lies under a centimetre off the floor (check.mjs measures it; flesh that flattens under the low back itself
+//     is not modelled)
+//   the shoulder blades drawn back FLOOR_PRESS.sc[0] [m] as they settle on the floor (lying, the floor pushes them back;
+//     further, the blade's bone reaches the floor before the back of the shoulder does on Now's mesh)
+//   "Palms in" (the Focus): the forearms turned so the palms face each other (pron 90), the dumbbells' handles along the
+//     body
+//   "Elbows tucked in, not flared": each upper arm FLOOR_PRESS.abd degrees out from the side of the body (SOURCES.bowman's
+//     45, against 90 flared), the arm moving in that one plane through the rep
+//   "lower ... until your upper arms rest on the floor" (the floor limits the range): at the bottom the forearm upright,
+//     the dumbbell over the elbow, the upper arm lowered until the skin under the elbow presses skin.elbow [m] into the
+//     floor
+//   "press back up over your shoulders": at the top each grip straight over its shoulder joint, the elbow bent
+//     FLOOR_PRESS.topBend [m] (not locked)
+// u: 0 the bottom, 1 the top. FLOOR_PRESS.fit: the pelvis's height and the lean beyond the tilt, the neck, the ankles
+// along the floor and the upper arm's slope at the bottom, solved on Now's posed skin for the numbers above (found once;
+// check.mjs measures each on the skin)
+export const FLOOR_PRESS = { knee: 100, tilt: 8.9, sc: [10, 0], abd: 45, topBend: 10, skin: { buttocks: 2.5, back: 1, head: 0.3, elbow: 0.3 },
+  fit: { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 8.74 } };
+const floorPress = (() => {
+  const P = FLOOR_PRESS, f = P.fit;
+  let Z = 9;
+  const legs = () => ({ legR: { ankle: [f.ankle, BODY.ankleHeight, Z], pole: [0, 1, 0], foot: { yaw: 0 } }, legL: { ankle: [f.ankle, BODY.ankleHeight, -Z], pole: [0, 1, 0], foot: { yaw: 0 } } });
+  const arm = { pron: 90, sc: P.sc };
+  const lying = (reach = {}) => ({ pelvis: { x: 0, y: f.y, lean: -90 - P.tilt + f.lean }, spine: { lumbar: P.tilt, thorax: 0, neck: f.neck, head: 0 }, R: arm, L: arm, reach: { ...legs(), ...reach }, rest: { y: 0 } });
+  { const F = solve(lying()); Z = Math.abs(F.P.femurR[2]); }           // hip-width: each ankle under its hip joint
+  const F0 = solve(lying()), ua = BODY.upperArm, fa = BODY.forearm;
+  // each arm's plane: out abd degrees from the side, toward the feet; the elbow at the bottom slope degrees below the shoulder
+  const dirOf = (s) => { const c = Math.cos(f.slope * RAD); return [Math.cos(P.abd * RAD) * c, -Math.sin(f.slope * RAD), s * Math.sin(P.abd * RAD) * c]; };
+  const ends = Object.fromEntries(SIDES.map((sd) => {
+    const s = sd === "R" ? 1 : -1, S = F0.P["humerus" + sd], d = dirOf(s), el = S.map((v, i) => v + ua * d[i]);
+    const reach = Math.sqrt(ua * ua + fa * fa + 2 * ua * fa * Math.cos(P.topBend * RAD));
+    return [sd, { bottom: [el[0], el[1] + fa, el[2]], top: [S[0], S[1] + reach, S[2]], pole: [d[0], -0.3, d[2]] }];
+  }));
+  // the grip, not the wrist, over the shoulder at the top: the wrist moved by the grip's offset, found by posing once
+  const make = (u, off = { R: [0, 0, 0], L: [0, 0, 0] }) => lying(Object.fromEntries(SIDES.map((sd) => {
+    const e = ends[sd], top = e.top.map((v, i) => v - off[sd][i] * (i === 1 ? 0 : 1));
+    return ["arm" + sd, { wrist: e.bottom.map((v, i) => lerp(v, top[i], u)), pole: e.pole }];
+  })));
+  const off = (() => { const F = solve(make(1)), o = {}; for (const sd of SIDES) { const g = landmark(F, "grip", sd), w = F.P["hand" + sd]; o[sd] = g.map((v, i) => v - w[i]); } return o; })();
+  const posed = new Map();
+  const pose = (u) => { const k = Math.round(u * 1e4); let p = posed.get(k); if (!p) posed.set(k, p = make(Math.max(0, Math.min(1, u)), off)); return p; };
+  const grip = LANDMARK.grip.slice(1);
+  return {
+    id: "floorpress", name: "Floor Press", focus: "Palms in; the floor limits the range", facts: "Beginner · Dumbbells · Easy on shoulders",
+    muscles: { main: ["chest", "triceps"], help: ["delts"] },     // library.js
+    sides: ["R"], hands: { R: "fist", L: "fist" },
+    pose, ends,
+    props: [...dumbbell("hand", grip, "z", "R"), ...dumbbell("hand", grip, "z", "L")],
+    tempo: { lower: 2.0, bottom: 0.4, lift: 1.4, top: 0.7 },          // [m] lowered with control, touched down lightly (a moment, no bounce)
+    cam: { yaw: -30, pitch: 30 },
+    figure: { cam: { yaw: -30, pitch: 30 }, sides: ["R", "L"], arrow: [0, 24, 0],
+      say: { lift: "Breathe out and press back up over your shoulders", lower: "Breathe in and lower until your upper arms rest on the floor" },
+      why: "From his right and above: the press over the shoulders, the elbows tucked and the floor under the upper arms." },
+    closeUp: { focus: [], cam: { yaw: 60, pitch: 35 }, zoom: 0.9 },     // (the chest's and triceps' keys once they are drawn)
+    say: { lift: "Pressing: chest and triceps shorten", lower: "Lowering: chest and triceps lengthen under load" },
+    // [m] cameras: see the stills on the prototype page
+    view: { loop: "still", look: "now", split: 150 / 450, whole: { yaw: -40, pitch: 30 }, setup: { yaw: -55, pitch: 35 }, close: { yaw: 60, pitch: 35 },
+      cut: { parts: ["humerusR"] }, marks: [{ kind: "print", side: "R" }, { kind: "print", side: "L" }] },
+    surfaces: [{ y: 0 }],
+    load: (F) => SIDES.map((sd) => ({ kg: DUMBBELL.kg, at: landmark(F, "grip", sd) })),
+    contacts: (F) => SIDES.flatMap((side) => [[`${side} heel on the floor`, landmark(F, "heel", side)[1]], [`${side} ball of the foot on the floor`, landmark(F, "ballIn", side)[1]]]),
+    // lying: what he rests on is his back from the shoulders to the buttocks, and his feet
+    support: (F) => [...SIDES.flatMap((sd) => ["heelIn", "heelOut", "ballIn", "ballOut", "toe"].map((n) => landmark(F, n, sd))), F.P.humerusR, F.P.humerusL, F.P.femurR, F.P.femurL].map((q) => [q[0], q[2]]),
+    feetFlat: ["R", "L"],
+    ranges: (F) => { const a = angles(F, "R"); return [
+      ["shoulder extension at the bottom (the upper arm behind the body's plane)", Math.max(0, -a.shoulder.flex), 0, 27.7 - 11.0, "gunal (active extension, a standard deviation under the mean)"],
+      ["shoulder external rotation at the bottom", a.shoulder.rot, -90, 71.5 / 2, "gunal (half the passive range)"],
+      ["shoulder abduction at the bottom", a.shoulder.abd, 0, 45 + 5, "bowman (45, tucked), 5 for the arm's slope"],
+      ["elbow flexion at the bottom", a.elbow, 0, 144.6, "soucie"],
+      ["knee flexion", a.knee, 90, 137.7, "prehab (at least 90); soucie"],
+    ]; },
+  };
+})();
+
 export const EXERCISES = [squat, row, boxSquat, rdl, couch];
+// the floor press, posed but not yet drawn: its main muscles (the chest, the triceps) and its helper (the front and middle
+// deltoid) are not in muscles.mjs yet, so it stays off EXERCISES (and the player) until they are
+export const FLOOR_PRESS_POSED = floorPress;
 export { BENCH, AXES };
