@@ -203,7 +203,11 @@ console.log("\nThe muscles on the bones");
   // the bones' fits: BodyParts3D's bones onto this skeleton's (scaled along the long bones only), measured 0.32-0.93 cm
   for (const [g, f] of Object.entries(FITS)) ok(f.rms <= 1.0, `BodyParts3D's ${g} fits this skeleton's`, `rms ${f.rms.toFixed(2)} cm, scale ${f.scale.toFixed(3)} along, ${(f.girth ?? f.scale).toFixed(3)} across (limit 1.0 cm)`);
   // a thin strip that is known to lose volume (it folds as the shoulder blade comes in; the volume factor is capped)
-  const VOLUME_KEPT = { "right rhomboid minor": [0.75, "a 3 mm strip, 2.6 cm3: it folds as the shoulder blade draws in, and the volume factor is capped at 1.6"] };
+  const VOLUME_KEPT = { "right rhomboid minor": [0.75, "a 3 mm strip, 2.6 cm3: it folds as the shoulder blade draws in, and the volume factor is capped at 1.6"],
+    // batch 1: the Romanian deadlift's bottom, the grips at mid-shin, flexes the hip 126 degrees, the deepest of the week
+    // with the knee nearly straight: there the adductor magnus is stretched 30% past standing and its surface thins more
+    // than it lengthens (7.4% at the bottom; 0.5% when the bottom was at hip 87)
+    ...Object.fromEntries(["right", "left"].map((s) => [`Romanian Deadlift, ${s} adductor magnus`, [0.08, "the deadlift's bottom: the hip flexed 126 degrees with the knee nearly straight, the adductor magnus 30% past standing"]])) };
   // round 11 (2026-12-02): the squat's bottom at option 2 (the knee 131 degrees, thighs just past level), by the owner's
   // rule; near the bottom the hamstring's surface shortens ahead of its path, the skin model's known fault at a deep knee
   const GAP_KEPT = Object.fromEntries(["right", "left"].map((s) => [`Goblet Squat, ${s} semitendinosus`, [0.055, "option 2's deeper bottom: near it the surface shortens ahead of its path, the knee's known fault"]]));
@@ -234,7 +238,7 @@ console.log("\nThe muscles on the bones");
         }
       }
       ok(!nan, `${what}: every frame's numbers are real`, nan ? `${nan} frames broken` : "");
-      const kept = VOLUME_KEPT[surf.name];
+      const kept = VOLUME_KEPT[what] || VOLUME_KEPT[surf.name];
       if (kept) { console.log(`  kept  ${what}: volume within ${(vol * 100).toFixed(0)}% (${kept[1]})`); ok(vol <= kept[0], "  ...and it has not got worse", `limit ${kept[0] * 100}%`); }
       else ok(vol <= 0.05, `${what}: keeps its volume`, `within ${(vol * 100).toFixed(1)}% of ${V0.toFixed(0)} cm3 (limit 5%)`);
       // the surface's length follows its path's: an attachment along a bone rides the bone and doesn't shorten, so a
@@ -755,15 +759,17 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     ok(down && Math.min(...gaps) >= -1 && Math.max(...gaps) <= 2 && Math.max(...handles) <= 4.5 && inside === 0, `${says(T.move[1])}: the weights go down at every step, each against its leg at every moment of the rep`,
       `at each of ${MOM.length} moments, each dumbbell's nearest part ${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} cm from its own leg's skin (limit -1, pressing it, to 2 [m]: at the bottom the heads straddle the knee, narrower than the thigh), its handle at most ${Math.max(...handles).toFixed(1)} (limit 4.5 [m]: the heads' rims hold it 3.5 off); ${inside} points inside his body`);
     note(`the dumbbells' handles from the legs' skin through the rep (bottom to top): ${handles.filter((_, i) => i % 4 === 0).map((g) => g.toFixed(1)).join(", ")} cm; the hands turned in ${-RDL.turn} degrees so each dumbbell lies along its thigh [m]`);
-    // move 3: "Lower until your hamstrings stop you, around mid-shin": at the bottom the hamstrings are as long as at the end
-    // of an ordinary young man's measured straight-leg raise (exercises.mjs RDL, SOURCES.slr), and nowhere longer; and
-    // there both grips are around mid-shin: in the shin's middle third, from the ankle joint to the knee joint [m]
+    // move 3: "Lower until your hamstrings stop you, around mid-shin": lowered until the grips are around mid-shin, in the
+    // shin's middle third from the ankle joint to the knee joint [m]; the hamstrings longest there, and as long as at the end
+    // of a straight-leg raise (ex.slr) inside ordinary young men's measured spread (SOURCES.slr, mean + 1 SD); and no
+    // deeper than trained lifters' measured bottoms (Lyons 2024, its trunk-to-thigh angle, mean - 1 SD) and the hip's range
     const hl = Fs.map((F) => ex.hams(F)), kneeY = bot.P.tibiaR[1], ankleY = bot.P.footR[1], midShin = (kneeY + ankleY) / 2;
-    const up = ["R", "L"].map((s) => (L(bot, "grip", s)[1] - bot.P["foot" + s][1]) / (bot.P["tibia" + s][1] - bot.P["foot" + s][1])), gBot = L(bot, "grip", "R")[1];
-    ok(Math.abs(hl[0] - ex.stop) <= 0.05 && hl.every((h) => h <= hl[0] + 1e-6), `${says(T.move[2])}: he stops where his hamstrings do`, `the hamstrings ${hl[0].toFixed(2)} cm at the bottom against ${ex.stop.toFixed(2)} at the end of a ${RDL.slr} degree straight-leg raise (SOURCES.slr), ${hl[STEPS].toFixed(2)} standing`);
-    const a0 = angles(bot, "R");
+    const up = ["R", "L"].map((s) => (L(bot, "grip", s)[1] - bot.P["foot" + s][1]) / (bot.P["tibia" + s][1] - bot.P["foot" + s][1])), gBot = L(bot, "grip", "R")[1], a0 = angles(bot, "R");
     ok(up.every((f) => f >= 1 / 3 && f <= 2 / 3), `${says(T.move[2])}: at the bottom the grips are around mid-shin`,
       `the grips ${up.map((f) => Math.round(f * 100) + "%").join(" and ")} of the way up the shin from the ankle joint (limit its middle third, 33-67% [m]): ${gBot.toFixed(0)} cm up against mid-shin ${midShin.toFixed(0)} and the knee joint ${kneeY.toFixed(0)}; there the hip is flexed ${a0.hip.flex.toFixed(0)}, the knee ${a0.knee.toFixed(0)}, the trunk ${a0.trunk.toFixed(0)} from upright`);
+    const [slrM, slrSD] = RDL.slrMen;
+    ok(Math.abs(hl[0] - ex.stop) <= 0.05 && hl.every((h) => h <= hl[0] + 1e-6) && ex.slr <= slrM + slrSD, `${says(T.move[2])}: he stops where an ordinary young man's hamstrings would`,
+      `the hamstrings longest at the bottom (${hl[0].toFixed(2)} cm, ${hl[STEPS].toFixed(2)} standing), as long as at the end of a ${ex.slr.toFixed(1)} degree straight-leg raise, against young men's measured ${slrM} (${slrSD}) (SOURCES.slr; limit the mean + 1 SD). Past a hip of about 120 the model's hamstrings barely lengthen (their straight paths pass near the hip joint), so this is the least it asks`);
     // the measured lifts, posed as the rep is (the back long, the centre of mass RDL.com along the foot): Lee 2018's hip
     // and knee (its hip angle: thigh to pelvis, as here); Lyons 2024's bottom (its hip: the acromion, greater trochanter
     // and lateral epicondyle, here the shoulder, hip and knee joint centres [m], 180 straight; its knee 137.3, a bend of 42.7)
@@ -772,6 +778,8 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     const lee = handsAt(ex.posedAt(33.9, (F) => angles(F, "R").hip.flex, 80)), lyons = handsAt(ex.posedAt(42.7, (F) => 180 - inc(L(F, "acromion", "R"), F.P.femurR, F.P.tibiaR), 180 - 64.6));
     const where = (h) => `the hands ${h.g.toFixed(0)} cm up, ${Math.abs(h.g - h.k).toFixed(0)} cm ${h.g >= h.k ? "above" : "below"} the knee joint, ${(h.g - h.m).toFixed(0)} above mid-shin, the hip ${h.a.hip.flex.toFixed(0)}, the hamstrings ${Math.abs(h.hams).toFixed(1)} cm ${h.hams > 0 ? "past" : "short of"} his stop`;
     note(`the measured lifts posed as his rep is: at Lee 2018's hip 80 and knee 33.9 (SOURCES.lee), ${where(lee)}; at Lyons 2024's bottom (SOURCES.lyons; hip to thigh 64.6, knee 42.7), ${where(lyons)}`);
+    const tt = inc(L(bot, "acromion", "R"), bot.P.femurR, bot.P.tibiaR);
+    ok(tt >= 64.6 - 8.9 && a0.hip.flex <= 130.4, `${says(T.move[2])}: no deeper than trained lifters go`, `trunk to thigh ${tt.toFixed(1)} degrees at the bottom (Lyons 2024's landmarks as joint centres [m]), against its lifters' measured ${64.6} (8.9) (SOURCES.lyons; limit the mean - 1 SD, 55.7); the hip ${a0.hip.flex.toFixed(1)}, inside its range (soucie, 130.4)`);
     // move 4: "Let your eyes follow the floor as you go down": the head in line with the spine, so the face turns down with
     // the trunk
     const headTurn = Math.max(...Fs.map((F) => turn(F.R.thorax, F.R.head))), faceDown = (F) => Math.asin(-F.R.head[1][0]) * D;
@@ -1179,7 +1187,8 @@ for (const ex of EXERCISES) {
     for (const m of ms.filter((q) => q.change <= -0.05)) {
       const L = frames.map((F) => muscleLength(F, m.key, "R"));
       const rise = Math.max(...L.map((v, i) => (i ? (v - L[i - 1]) / L[0] : 0))), over = Math.max(...L) / L[0] - 1;
-      const mk = ex.id === "gobletsquat" && m.key === "glutmed" && (rise >= 0.005 || over >= 0.01) ? [0.01, 0.015, "round 11: the knees out over the feet at the bottom, so the thighs come in as he rises, which lengthens it a little before the hip's straightening shortens it"] : null;
+      const mk = ex.id === "rdl" && m.key === "glutmed" && (rise >= 0.005 || over >= 0.01) ? [0.012, 0.045, "batch 1: the deadlift's bottom flexes the hip 126 degrees; Delp's gluteus medius (its three parts together) is longest near 86, its front part flexing the hip, so from the bottom it lengthens until then"]
+        : ex.id === "gobletsquat" && m.key === "glutmed" && (rise >= 0.005 || over >= 0.01) ? [0.01, 0.015, "round 11: the knees out over the feet at the bottom, so the thighs come in as he rises, which lengthens it a little before the hip's straightening shortens it"] : null;
       if (mk) { console.log(`  kept  ${MUSCLES[m.key].name}: lengthens ${(over * 100).toFixed(1)}% early in the lift before it shortens (${mk[2]})`); ok(rise < mk[0] && over < mk[1], "  ...and it has not got worse", `limits ${mk[0] * 100}% a step, ${mk[1] * 100}% in all`); }
       else ok(rise < 0.005 && over < 0.01, `${MUSCLES[m.key].name} shortens through the lift, never lengthening on the way`, over > 0.001 ? `(holds within ${(over * 100).toFixed(1)}% of its starting length before it shortens)` : "");
     }
