@@ -220,8 +220,10 @@
   <tr><td>Now (as he saw it)</td><td>the chin, the left shoulder, the hand and its dumbbell leave it</td><td>45% of the triceps</td><td>123–163</td><td>Triceps up to 158 / 229, across the chest</td></tr>
   <tr><td><b>A</b> · from his head, to his right, 45° up</td><td>all, always</td><td>1%</td><td>175–206</td><td>Chest 80 / 80, Triceps 20–44 / 43–74; neither crosses the other muscle</td></tr>
   <tr><td><b>B</b> · from straight over his head, 45° up</td><td>all, always</td><td>6% (at the top)</td><td>172–194</td><td>Chest 56–61 / 75–83, Triceps up to 35; the chest's line crosses the triceps at the bottom</td></tr>
-  <tr><td><b>C</b> · as A, lower, 30° up</td><td>all, always</td><td>0%</td><td>157–187</td><td>Chest 80 / 80, Triceps 23–48 / 29–71</td></tr></table>
-  <p>A was put in: it keeps the two muscles apart and their lines clear, with the chest seen as fully as from above. B is the most even picture but the triceps stand over the chest's edge at the top; C keeps them furthest apart but the chest is seen more on edge.</p></div>
+  <tr><td><b>C</b> · as A, lower, 30° up</td><td>all, always</td><td>0%</td><td>157–187</td><td>Chest 80 / 80, Triceps 23–48 / 29–71</td></tr>
+  <tr><td><b>D</b> · A turned the right way up, chin to waist</td><td>the pressing hand always; the top of his head and the far shoulder leave it at 300 wide, the dumbbells' ends at the top</td><td>1%</td><td>175–205, drawn 3.4× A's size at 300 wide, 2.2× at 377</td><td>as A's, 10–20 px longer at the top; neither crosses</td></tr></table>
+  <p>A was put in: it keeps the two muscles apart and their lines clear, with the chest seen as fully as from above. B is the most even picture but the triceps stand over the chest's edge at the top; C keeps them furthest apart but the chest is seen more on edge.</p>
+  <p><b>D (2026-12-03, a still only; A stays in the player).</b> A's view rolled 180° so his head is at the top (engine.mjs <code>camera</code> takes a roll; the skin's light is set in the picture's frame, so it still comes from above it; the soft shadow under him is slanted to fall down the picture), fitted to his chin, both shoulder tips and the pressing hand only (<code>grip.R</code>), so the far hand and the dumbbells' ends may leave the edge. Placed at his feet instead (no roll) the chest is half hidden (85–101 cm² seen), so the roll it is. <b>At 450×280</b> the chest and triceps are drawn much larger and read at once as muscles, but the lying man, upright on the screen, reads as a man standing and stooping toward you, and the press runs down the picture toward his waist. <b>At 565×520</b> the same, and the panel is taller than chin to waist at both shoulders' width, so the shorts still fill its lower third unless the shoulders are cut; the floor's soft shadow under his head shows above it. What it costs: the picture no longer says "lying on the floor" without the whole man beside it.</p></div>
   <div id="options-floorpress-grid"></div>
 </section>
 <section class="whole" id="now">
@@ -2155,9 +2157,9 @@ function fillOptionsBody() {
   }
 }
 fillOptionsBody();
-// the floor press's close view, three framings beside the one he turned down (stills by tools/still.html)
+// the floor press's close view, four framings beside the one he turned down (stills by tools/still.html)
 function fillOptionsFloorPress() {
-  const grid = document.getElementById("options-floorpress-grid"), OPTS = [["now", "Now", "as he saw it"], ["a", "A · on staging", "from his head, to his right, 45° up"], ["b", "B", "from over his head, 45° up"], ["c", "C", "as A, 30° up"]];
+  const grid = document.getElementById("options-floorpress-grid"), OPTS = [["now", "Now", "as he saw it"], ["a", "A · on staging", "from his head, to his right, 45° up"], ["b", "B", "from over his head, 45° up"], ["c", "C", "as A, 30° up"], ["d", "D · still only", "A turned head-up, chin to waist"]];
   for (const [W, H] of [[450, 280], [565, 520]]) for (const [shot, what] of [["bottom", "the bottom of the rep"], ["top", "the top of the rep"]]) {
     grid.insertAdjacentHTML("beforeend", `<h4>${what}, ${W}×${H}: ${W === 450 ? "the app's panel, a phone in landscape" : "his Mac (Firefox)"}</h4>`);
     grid.insertAdjacentHTML("beforeend", `<div class="cu-grid opt-stills" style="--pw:${W}px">${OPTS.map(([id, name, how]) => `<figure class="cu"><figcaption><b>${name}</b>${how}</figcaption><img src="options/fp-${id}-${shot}-${W}.jpg" width="${W}" height="${H}" loading="lazy" alt="The floor press, ${name}: ${what}"></figure>`).join("")}</div>`);
