@@ -127,7 +127,7 @@ export function* prepareTeachSteps(ex, { W, H, k = 2, option = "raised", names =
   const sc = yield* prepareMoveSteps(ex, { W, H, k, version: "glide", ground: "paper", framing: "fixed", names, shape, props });
   const O = { ...TEACH[option], ...(repCam ? { rep: repCam } : {}), ...(setupCam ? { setup: setupCam } : {}) };
   const framing = function* (spec) {
-    const cam = { yaw: spec.yaw, pitch: spec.pitch };
+    const cam = { yaw: spec.yaw, pitch: spec.pitch, ...(spec.roll ? { roll: spec.roll } : {}) };
     // (spec.w: fitted to the panel's left spec.w px, as the squat's whole man is in framing B on a canvas the panel's width)
     let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W: spec.w || W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor; yield;
     // a closer look: the camera centred on a landmark (the working hand's grip) at `zoom` times the whole person's scale
@@ -138,7 +138,8 @@ export function* prepareTeachSteps(ex, { W, H, k = 2, option = "raised", names =
       for (let i = 0; i <= 12; i++) {
         const u = i / 12, m = mainBox(sc, u, C0); grow([m[0], m[1]]); grow([m[2], m[3]]);
         const F = spec.fit.pts || spec.fit.kit ? solve(ex.pose(u)) : null;
-        if (spec.fit.pts) for (const n of spec.fit.pts) for (const s of ["R", "L"]) grow(C0.to(at(F, LANDMARK[n], s)));
+        // (a name "grip.R": that side only)
+        if (spec.fit.pts) for (const n of spec.fit.pts) for (const s of n.includes(".") ? [n.split(".")[1]] : ["R", "L"]) grow(C0.to(at(F, LANDMARK[n.split(".")[0]], s)));
         // spec.fit.kit: the hand-held kit too (the floor press's dumbbells, whole, at every moment)
         if (spec.fit.kit) for (const b of ex.props || []) if (b.part === "dumbbell") for (const p of b.pts) grow(C0.to(at(F, [p[0], p[1], p[2], p[3]], b.side)));
         yield;

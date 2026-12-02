@@ -255,6 +255,7 @@ function* closeFitSteps(ex, work, cam, W, H, pad, held) {
 // between the two framings' centres slides evenly across the screen. At w = 0 and 1 it is exactly each framing.
 export function between(a, b, w) {
   const cam = { yaw: a.cam.yaw + (b.cam.yaw - a.cam.yaw) * w, pitch: (a.cam.pitch || 0) + ((b.cam.pitch || 0) - (a.cam.pitch || 0)) * w };
+  if (a.cam.roll || b.cam.roll) cam.roll = (a.cam.roll || 0) + ((b.cam.roll || 0) - (a.cam.roll || 0)) * w;
   const scale = Math.exp(Math.log(a.fit.scale) + (Math.log(b.fit.scale) - Math.log(a.fit.scale)) * w);
   const A = a.anchor.map((v, i) => v + (b.anchor[i] - v) * w), S = [0, 1].map((i) => a.screen[i] + (b.screen[i] - a.screen[i]) * w);
   const q = camera(cam).to(A), fit = { scale, ox: S[0] - q[0] * scale, oy: S[1] - q[1] * scale };   // camera(cam).to gives [x, -y]
