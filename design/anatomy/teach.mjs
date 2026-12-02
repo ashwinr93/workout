@@ -4,9 +4,9 @@
 // 3. The muscle close-up as stage 4's third round has it (the still framing, light ground, the muscle map's names).
 // Then back out to the set-up. The working arm is said on the picture throughout.
 import { prepareFigure, drawFigure, paintMuscles, bodyBuffer } from "./figure.mjs";
-import { prepareMove, moveAt, between, drawLabels } from "./real.mjs";
+import { prepareMove, moveAt, between, drawLabels, mainBox } from "./real.mjs";
 import { solve, at, repAt, EASES, camera } from "./engine.mjs";
-import { LANDMARK } from "./skeleton.mjs";
+import { LANDMARK, JOINT } from "./skeleton.mjs";
 import { BENCH } from "./exercises.mjs";
 import { BODY_PART, BODY_INDEX } from "./skin.mjs";
 
@@ -88,6 +88,17 @@ export function prepareTeach(ex, { W, H, k = 2, option = "raised", names = null,
     const cam = { yaw: spec.yaw, pitch: spec.pitch };
     let fit = prepareFigure({ ...ex, figure: { ...ex.figure, cam } }, { W, H, look: "form", k, pad: 10, shape }).fit, anchor = sc.whole.anchor;
     // a closer look: the camera centred on a landmark (the working hand's grip) at `zoom` times the whole person's scale
+    // step 6 (2026-12-02): a still camera fitted to what teaches, through the whole rep: the main muscles (both sides) and
+    // any landmarks (spec.fit.pts, both sides), their extent over 13 moments, with spec.fit.pad of the panel kept round it
+    if (spec.fit) {
+      const C0 = camera(cam), b = [1e9, 1e9, -1e9, -1e9], grow = (q) => { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); };
+      for (let i = 0; i <= 12; i++) {
+        const u = i / 12, m = mainBox(sc, u, C0); grow([m[0], m[1]]); grow([m[2], m[3]]);
+        if (spec.fit.pts) { const F = solve(ex.pose(u)); for (const n of spec.fit.pts) for (const s of ["R", "L"]) grow(C0.to(at(F, LANDMARK[n], s))); }
+      }
+      const pad = spec.fit.pad ?? 0.05, scale = Math.min(W * (1 - 2 * pad) / (b[2] - b[0]), H * (1 - 2 * pad) / (b[3] - b[1]));
+      fit = { scale, ox: W / 2 - (b[0] + b[2]) / 2 * scale, oy: H / 2 - (b[1] + b[3]) / 2 * scale };
+    }
     if (spec.zoomOn) { anchor = at(solve(ex.pose(0)), LANDMARK[spec.zoomOn], ex.figure.sides[0]); const scale = fit.scale * spec.zoom, q = camera(cam, scale).to(anchor); fit = { scale, ox: W / 2 - q[0], oy: H / 2 - q[1] }; }
     const f = { cam, fit, anchor }, q = camera(cam, fit.scale, fit.ox, fit.oy).to(f.anchor); f.screen = [q[0], q[1]]; return f;
   };
@@ -224,7 +235,7 @@ export function teachAt(sc, t) {
   const atScene = moveAt({ ...sc, whole }, w, u);
   // the rep's path shows through the rep only: not in the set-up, where the weight just hangs; it is not labelled (the
   // dumbbell travels along it, which says what it is)
-  atScene.pathAlpha = shot === "rep" ? Math.min(1, (x - s2) / 0.4) : shot === "in" ? Math.max(0, 1 - 2 * w) : 0;
+  atScene.pathAlpha = sc.O.rep.path === false ? 0 : shot === "rep" ? Math.min(1, (x - s2) / 0.4) : shot === "in" ? Math.max(0, 1 - 2 * w) : 0;   // (step 6: a close view may go without it)
   atScene.pathLabel = false; atScene.pathHalo = BG;
   const inset = shot === "setup" ? ease((x - INSET.from) / INSET.fade) : shot === "turn" ? 1 - ease((x - s1) / 0.3) : 0;
   const key = `${inset.toFixed(2)}|${shot}|${Math.round(u * 1000)}|${phase}|${(g + w).toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}`;
@@ -477,4 +488,13 @@ function drawRepChip(ctx, sc, m, box) {
     ctx.fillStyle = ink; ctx.globalAlpha = 0.85; ctx.fillRect(x + 0.5, yb, (w - 1) * fill, hb);
     x += w;
   }
+}
+
+// step 6 (2026-12-02): the thigh's length on screen at rep moment u, hip joint to knee joint (the femur's and the tibia's
+// centres, JOINT), in the panel's CSS pixels, each side, with the rep's camera as it stands at u
+export function thighOnScreen(sc, u) {
+  const f = sc.repAt(u), C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy), F = solve(sc.ex.pose(u)), out = {};
+  for (const s of ["R", "L"]) { const a = C.to(at(F, ["femur", ...JOINT.femur], s)), b = C.to(at(F, ["tibia", ...JOINT.tibia], s)); out[s] = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  const a = at(F, ["femur", ...JOINT.femur], "R"), b = at(F, ["tibia", ...JOINT.tibia], "R"); out.cm = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  return out;
 }
