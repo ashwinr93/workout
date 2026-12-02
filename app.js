@@ -240,6 +240,31 @@ const Voice = {
 // If the phone ever revokes playback (e.g. after leaving the app), the next tap re-enables it
 document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); }, true);
 
+/* ============================================================ Model: the drawn model as a demo (a proof, 2026-12-02)
+   On two exercises the model of the body (design/anatomy/, Now's row and squat) is one more demo behind ‹ ›, after
+   YouTube's: never the default, never chosen by itself, never remembered. Staging and this Mac only (MODEL_ON): on the
+   live site the list of demos is YouTube's alone and nothing of the model loads. It has no sound: the coach speaks,
+   as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
+const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
+const Model = {
+  keys: ["sarow", "gobletsquat"],
+  box: null, ctl: null, want: null,
+  demos(key) { return MODEL_ON && this.keys.includes(key) ? [{ model: key, label: "Model" }] : []; },
+  async show(key) {
+    this.want = key;
+    if (!this.box) { this.box = Object.assign(document.createElement("div"), { id: "model" }); this.box.style.cssText = "position:absolute;inset:0;display:flex;overflow:hidden"; $("yt").after(this.box); }
+    this.box.hidden = false;
+    if (this.ctl?.key === key) return;
+    this.ctl?.stop(); this.ctl = null;
+    const t0 = performance.now(), { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
+    if (this.want !== key) return;
+    const ctl = await mount(this.box, key, { names: MUSCLES });
+    if (this.want !== key) return ctl.stop();
+    this.ctl = Object.assign(ctl, { key, t0 }); log("model shown", key, Math.round(performance.now() - t0), "ms");
+  },
+  hide() { this.want = null; this.ctl?.stop(); this.ctl = null; if (this.box) this.box.hidden = true; },
+};
+
 /* ============================================================ Video (YouTube demos)
    Browsers (iPhones especially) may refuse sound until the video itself is tapped. When that
    happens the demo keeps playing muted and we ask for a tap; the app never mutes on a guess. */
@@ -270,7 +295,7 @@ const Video = {
   onState(state) {
     const S = YT.PlayerState;
     log("video", this.current()?.id, ["unstarted", "ended", "playing", "paused", "buffering", "", "cued"][state + 1] ?? state, "muted:", this.yt.isMuted());
-    if (!this.active) { if (state === S.PLAYING || state === S.BUFFERING) this.yt.pauseVideo(); return; }
+    if (!this.active || this.current()?.model) { if (state === S.PLAYING || state === S.BUFFERING) this.yt.pauseVideo(); return; }
     if (state === S.ENDED) this.restart();                       // demos loop
     if (state === S.CUED) this.yt.playVideo();
     if (state === S.PLAYING) { clearTimeout(this.stallTimer); if (!this.blocked) this.hint(null); this.watchSound(); this.hideCaptions(); }
@@ -290,7 +315,7 @@ const Video = {
   // The exercise's demo: loaded when its Up next opens, kept running through all its sets
   showExercise(key) {
     if (this.key === key) return;
-    this.key = key; this.list = EX[key].videos; this.tried = new Set();
+    this.key = key; this.list = [...EX[key].videos, ...Model.demos(key)]; this.tried = new Set();
     this.show(this.preferred(key));
   },
   // ‹ › : another demo; if it's a different variant, the screen and coach switch to it
@@ -298,7 +323,7 @@ const Video = {
     if (this.list.length < 2) return;
     const before = this.idx;
     this.show(i);
-    store.set("demos", { ...store.get("demos", {}), [this.key]: this.idx });
+    if (!this.current().model) store.set("demos", { ...store.get("demos", {}), [this.key]: this.idx });
     if (isVariant(this.list[before]) || isVariant(this.current())) Workout.variantChanged();
   },
   show(i) {
@@ -311,6 +336,8 @@ const Video = {
   },
   play(v) {
     if (!this.active) return;
+    if (v.model) { clearTimeout(this.stallTimer); this.pending = null; if (this.ready) this.yt.pauseVideo(); return Model.show(v.model); }
+    Model.hide();
     if (!this.ready) { this.pending = v; return; }
     $("video-fallback").hidden = true;
     this.cue(v);
@@ -319,7 +346,7 @@ const Video = {
     this.watchStall();
   },
   cue(v) { this.clip = v; this.yt.loadVideoById({ videoId: v.id, startSeconds: v.start || 0, endSeconds: v.end || undefined }); },
-  restart() { const v = this.current(); if (this.ready && v) { this.yt.seekTo(v.start || 0, true); this.yt.playVideo(); } },
+  restart() { const v = this.current(); if (v?.model) return Model.ctl?.restart(); if (this.ready && v) { this.yt.seekTo(v.start || 0, true); this.yt.playVideo(); } },
   onError() {
     const untried = this.list.findIndex((_, i) => !this.tried.has(i));
     if (untried >= 0) return this.show(untried);
@@ -367,10 +394,10 @@ const Video = {
   start() { this.active = true; this.key = null; },
   stop() {
     clearTimeout(this.stallTimer); clearTimeout(this.soundTimer); this.hint(null);
-    this.active = false; this.pending = null; this.key = null;
+    this.active = false; this.pending = null; this.key = null; Model.hide();
     try { if (this.ready) { this.yt.pauseVideo(); this.yt.stopVideo(); this.yt.mute(); } } catch {}
   },
-  resume() { if (this.active && this.ready) { this.yt.playVideo(); this.watchStall(); } },
+  resume() { if (this.active && this.ready && !this.current()?.model) { this.yt.playVideo(); this.watchStall(); } },
 };
 
 /* ============================================================ Sound: one thing talks

@@ -170,7 +170,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#woman">The woman</a> comes first, a first look on staging only: she stands in the man's place on the row and the squat, her three builds and three tops side by side, and how the man's muscles and bones fit her. Then <a href="#now">Now</a>: the model's body as agreed, on the row and on the squat (pick the exercise above). The tendons stay pale (<a href="#now-tendons">the deeper green tried</a> is in the history). <a href="#step7">Step 7</a> is closed: option 3, the shorts painted on the skin on every exercise and the squat's close view drawing the near side's muscles only. <a href="#step6">Step 6</a> is closed: B is the squat's framing; the see-through shorts were too busy. <a href="#step5">Step 5</a> (the goblet squat as the same man, from three views) is below them. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#now">Now</a> comes first: the model's body as agreed, on the row and on the squat (pick the exercise above). <a href="#woman">The woman</a>, a first look, is parked under Now (the owner, 2026-12-02: "let's do the female body later"). The tendons stay pale (<a href="#now-tendons">the deeper green tried</a> is in the history). <a href="#step7">Step 7</a> is closed: option 3, the shorts painted on the skin on every exercise and the squat's close view drawing the near side's muscles only. <a href="#step6">Step 6</a> is closed: B is the squat's framing; the see-through shorts were too busy. <a href="#step5">Step 5</a> (the goblet squat as the same man, from three views) is below them. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -179,9 +179,20 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="now">
+  <div id="now-loop"><div id="now-loop-grid" class="cu-grid fin-grid"></div><div class="key" id="now-key"></div></div>
+  <h2>Now: the model's body <span class="when">2026-12-02</span></h2>
+  <p class="why" id="now-why"></p>
+  <h3 id="now-sheet">The pose sheet</h3>
+  <p id="now-sheet-why"></p>
+  <div id="now-sheet-grid"></div>
+  <h3 id="now-raise">The arm going up, in steps</h3>
+  <p id="now-raise-why"></p>
+  <div id="now-raise-grid"></div>
+</section>
 <section class="whole" id="woman">
   <div id="woman-loop"><div id="woman-loop-grid" class="cu-grid fin-grid"></div><div class="key" id="woman-key"></div></div>
-  <h2>The woman: a first look (staging only) <span class="when">2026-12-02</span></h2>
+  <h2>The woman: a first look (parked) <span class="when">2026-12-02</span></h2>
   <p class="why" id="woman-why"></p>
   <h3 id="woman-builds">Her build: three, side by side</h3>
   <p id="woman-builds-why"></p>
@@ -199,17 +210,6 @@
   <div id="woman-worst-grid"></div>
   <h3 id="woman-files">What she still needs, not downloaded</h3>
   <p id="woman-files-why"></p>
-</section>
-<section class="whole" id="now">
-  <div id="now-loop"><div id="now-loop-grid" class="cu-grid fin-grid"></div><div class="key" id="now-key"></div></div>
-  <h2>Now: the model's body <span class="when">2026-12-02</span></h2>
-  <p class="why" id="now-why"></p>
-  <h3 id="now-sheet">The pose sheet</h3>
-  <p id="now-sheet-why"></p>
-  <div id="now-sheet-grid"></div>
-  <h3 id="now-raise">The arm going up, in steps</h3>
-  <p id="now-raise-why"></p>
-  <div id="now-raise-grid"></div>
 </section>
 <section class="whole" id="step7">
   <div id="step7-grid" class="cu-grid fin-grid"></div>
@@ -1853,7 +1853,7 @@ const WOMAN_TOP_COUNT = {
   racer: "3 surfaces, 3 kinds of edge, 4 colours, as the full back. The raised edge runs on the top between the latissimus and the muscles over the shoulder blade (the top's side, as in all three), and the strap crosses the window's upper edge at the top of the rep: a hem meets the edge 4 times at the top, 2 at the bottom",
   low: "3 surfaces, 3 kinds of edge, 4 colours, as the others. The raised edge runs on the top in one place only, between the latissimus and the muscles over the shoulder blade (the top's side, as in all three); the straps pass above the window: a hem meets the edge twice, at both ends of the rep",
 };
-const WOMAN_WHY = "<b>A first look (the owner, 2026-12-02: \"the next round is the woman\"):</b> she stands in the man's place, on the row and on the squat (pick the exercise above), in Now's look unchanged: light B, the shoes, socks, bench, dumbbell, ground, timing and framing (the squat as B with step 7's option 3). Nothing here replaces the man or changes <a href=\"#now\">Now</a>. She is shown in my picks, <b>the Athletic build in a low-back top</b>; the three builds and the three tops are below, side by side, with how she was fitted and where the fit is worst. Her clothes follow option 3's rule: painted on the skin and cut with it along the one raised edge, the same navy shorts, and a top in the same navy.";
+const WOMAN_WHY = "<b>Parked (the owner, 2026-12-02):</b> \"let's do the female body later. for now i want us to complete the entire work with the male model we have before we consider other things\"; nothing more is built for her. <b>A first look (the owner, 2026-12-02: \"the next round is the woman\"):</b> she stands in the man's place, on the row and on the squat (pick the exercise above), in Now's look unchanged: light B, the shoes, socks, bench, dumbbell, ground, timing and framing (the squat as B with step 7's option 3). Nothing here replaces the man or changes <a href=\"#now\">Now</a>. She is shown in my picks, <b>the Athletic build in a low-back top</b>; the three builds and the three tops are below, side by side, with how she was fitted and where the fit is worst. Her clothes follow option 3's rule: painted on the skin and cut with it along the one raised edge, the same navy shorts, and a top in the same navy.";
 const WOMAN_BUILDS_WHY = "Each meant as a real person who trains, none exaggerated. All three are MakeHuman's young woman (its female base, the three ethnic bases a third each, as the man is its male one), made with MakeHuman's own muscle and weight sliders and its own targets for the shoulders, arms, back, thighs, calves, stomach and glutes (tools/person.py, <code>woman()</code>): "
   + WOMAN_BUILD_IDS.map((b) => `<b>${WOMAN_BUILDS[b].label}</b>, ${WOMAN_BUILDS[b].note}`).join("; ")
   + ". The man first, for comparison; then each at the row's top (the loop's own camera, in the low-back top) and at the squat's bottom (B). <b>My pick: Athletic.</b> She reads at once as someone who lifts, with shape in the shoulders, thighs and glutes and a toned stomach, but not as a strength athlete, which the heavier Strong starts to; Toned reads as fit but slight beside the drawn muscles, which are a man's. Her fit is no worse than the others' (below). At panel size the three differ most at the thighs, hips and shoulders; the arms and back differ little. There is no survey of women on disk to place them against, as the man was placed against ANSUR II's men of his height (listed at the end).";
