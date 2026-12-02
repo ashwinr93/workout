@@ -2548,6 +2548,48 @@ both squats as they are. Lying flat is a property of lying on a surface (the fle
 muscle surfaces still sit right under it), so the bridge, dead bug and lying stretches get it too. His yes
 covers no download, no change to `library.js` and nothing on production.
 
+### Couch stretch and the deadlift's second pass, checked on staging (2026-12-02)
+
+Checked by the orchestrating session at staging 5be69b7 (local a55eac6, 9651482, d8ac4a8), silent WebKit,
+`?review=model:couch` and `?review=model:rdl` at 852x320 (picture 450x280) and 393x760 (393x221), frames
+through one whole loop of each, read at the app's size and at twice it. Both list the model as the last
+demo, fetch the same 36 files, run at full rate once shown (first picture 5.2 s / 3.2 s for the couch
+stretch, which loaded first; 2.3 s / 2.7 s for the deadlift), no page errors. Production: no model, nothing
+fetched from `design/anatomy/`.
+
+**Couch stretch: stands.** A hold, not reps: about 8 s of set-up (the whole man at a sofa, the top of the
+back foot on the seat, that knee on a cushion, the front shin upright, hands on the front thigh, with
+"Right leg back" named), then the close view of the back leg with Quads and Hip flexors named, then the
+other side shown mirrored; about 24 s a loop. Two weaknesses, left as they are: the tuck and the rise are
+small movements and hard to see at 450x280; the hip flexors show as a narrow strip at the crease of the
+hip, running up past the waistband, so the name carries more than the picture there.
+
+**Deadlift, second pass: the three faults are fixed but the depth.** The close view is from behind and to
+his right; the hamstrings run their length through the shorts and the glutes sit on the buttock, both
+plain at 450x280. The dumbbells stay against the legs. What is left is the depth: he stops with his hands
+9 cm above the knee joint while the line on screen says "around mid-shin".
+
+**The mid-shin line stands; the picture is to come to it (orchestrator's judgement under the owner's rule,
+not the owner's words).** The line is sourced as the app requires (HSS: "a point where your hamstrings
+stop you"; NASM: "typically at mid-shin height"), and its first half already tells a stiff person to stop
+sooner; the watch line and the safety line cover the lower back. Against it stood only the build's own
+stop, "an ordinary man's" straight-leg raise of 65 degrees, which its source note says was read through
+search summaries, not the papers. The measured lifts point the other way: Lee 2018's trained men were told
+to touch the floor with the bar, and Lyons 2024's lifters reached 10 cm above mid-shin with the hamstrings
+only 0.9 cm longer than the build's stop. The model's own known faults also lift his hands (shoulders about
+4-8 cm high for his height, upper arm about 1 cm short). So the build is asked to lower him to around
+mid-shin with the back flat, to say what straight-leg raise that implies, and to stop and report instead
+if it needs more than a trained man has.
+
+**Lying flat: built (8e8e20c), nothing shows it yet.** On the floor press's pose the low back's skin is
+0.8 cm off the floor, no bone goes through the floor, and exercises that do not lie down are unchanged.
+
+**Floor press: stopped again, on a third thing.** The chest, the triceps and the front and middle deltoid
+are not drawn muscles in the model, so there is nothing to colour or open. Their measured paths are
+already on disk (`allmuscles.mjs`); their surfaces would come from the BodyParts3D set already on disk, if
+those muscles are in it. This is new muscle work that every press, curl and triceps exercise in his week
+waits on; proposed to the owner as a fresh session.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
