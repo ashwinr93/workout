@@ -2452,6 +2452,17 @@ So, for every exercise from here on:
 
 Asked of the build session: the squat brought to its text line by line at option 2's depth, the whole rep checked for balance, and the squat taught in one loop as the row is (the set-up held, counted reps, the close view).
 
+#### The squat brought to its text and taught in one loop, checked on staging (64b50e1, 2026-12-02)
+
+Build commit b943efc locally, 64b50e1 on staging; the build session's full report is `round-11-squat-report.md` in the shared notes folder (with the wording `docs/decisions.md` is owed). Its figures: thighs 1.6° past level, trunk at most 15° from upright, back flat, hip at most 109.3°, heels down throughout, the centre of mass 22% along the foot at the bottom and 45% at the top; ten text lines asserted and passing (three failed on the old pose: elbows outside the shoulders and knees, feet too narrow and barely turned out); unsourced numbers: the stance (19 cm from the midline, toes out 25°), the elbow tuck, the ankle at Konor's mean.
+
+My check, the player link at 852 x 320 and 393 x 760 in WebKit through `quiet.mjs`, twenty frames of the loop at the app's size:
+
+- **The picture now says what the text says.** The dumbbell is upright against the chest under the chin; at the bottom the thighs are level, the chest tall, the back flat. Two counted reps ("Rep 1", "Rep 2" with a bar), then a rep with Glutes and Quads named.
+- **The set-up shot is weak.** For its 6 s the whole man stands in the left third and the right two thirds show his shorts from the side: no muscle, no feet, nothing the set-up lines say. The feet marks are too small to read at this size. The row's set-up uses the whole panel for the whole body; the squat's should too.
+- **Load:** no freeze now (longest gap 300 to 470 ms in the first 3 s, then steady at full rate). The model appeared after 5.7 to 6.1 s from staging. **Once, on a busy Mac, it had not appeared after 40 s** (canvases present but hidden); a second and third run were fine. The preparation runs 10 ms per frame, so anything that slows frames (a busy phone, Low Power Mode's 30 frames a second) stretches the wait. To fix: show the set-up at once and pose the rest behind its hold, and never depend on the frame rate to finish.
+- **A wording note under the owner's rule:** at this depth the elbows are 22 cm above the knees, so the Focus's "elbows inside your knees" is true from the front only. Sussex's sheet says "directly above or inside the knees", so the line stands; a reader could still take it as "touch", which would pull them deeper. Left as it is, noted.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
