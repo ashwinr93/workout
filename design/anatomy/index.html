@@ -112,12 +112,16 @@
   /* an open section not yet built keeps room for what it will draw, so the sections after it are not "near" at load */
   #step3-grid:empty, #light-grid:empty, #photo-grid:empty { min-height: calc(2 * (min(100vw - 28px, 450px) * 281 / 450 + 30px) + 16px); }
   #step4-grid:empty { min-height: calc(4 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }      /* four panels: the photographs and three loops */
+  #now-loop-grid:empty { min-height: calc(1 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }
+  #now-key:empty { display: none; }
+  #now-why:empty { min-height: 100vh; }      /* so landing on Now builds its loop alone, not the tendons below */
+  #now-tendons-grid:empty { min-height: 100vh; }
   #step7-grid:empty { min-height: calc(1 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }      /* one loop */
   #step6-grid:empty { min-height: calc(2 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }      /* two loops */
   #step5-grid:empty { min-height: calc(3 * (min(100vw - 28px, 450px) * 281 / 450 + 46px) + 16px); }      /* three loops, one per view */
   .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
   .key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
-  [id^="step7-"][id$="-grid"]:empty, [id^="step6-"][id$="-grid"]:empty, [id^="step5-"][id$="-grid"]:empty, [id^="step4-"][id$="-grid"]:empty, #step4-chart-box:empty, [id^="step3-"][id$="-grid"]:empty, [id^="light-"][id$="-grid"]:empty, [id^="finish-"][id$="-grid"]:empty, #now-loop-grid:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
+  [id^="step7-"][id$="-grid"]:empty, [id^="step6-"][id$="-grid"]:empty, [id^="step5-"][id$="-grid"]:empty, [id^="step4-"][id$="-grid"]:empty, #step4-chart-box:empty, [id^="step3-"][id$="-grid"]:empty, [id^="light-"][id$="-grid"]:empty, [id^="finish-"][id$="-grid"]:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
   .fin-grid { grid-template-columns: repeat(auto-fill, min(100%, 450px)); justify-content: start; }      /* the finish: every panel at the app's 450 px, never stretched */
   section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
   .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
@@ -166,7 +170,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#step7">Step 7</a> is to look at: simpler ways to show the squat's hip and thigh, in B's framing. <a href="#step6">Step 6</a> is half closed: B is the squat's framing; the see-through shorts were too busy. <a href="#step5">Step 5</a> (the goblet squat as the same man, from three views) is below them. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#now">Now</a> is the model's body as agreed; <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#now">Now</a> comes first: the model's body as agreed, on the row and on the squat (pick the exercise above). <a href="#now-tendons">One thing is open</a>: how the tendons at the hip are drawn. <a href="#step7">Step 7</a> is closed: option 3, the shorts painted on the skin on every exercise and the squat's close view drawing the near side's muscles only. <a href="#step6">Step 6</a> is closed: B is the squat's framing; the see-through shorts were too busy. <a href="#step5">Step 5</a> (the goblet squat as the same man, from three views) is below them. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -175,11 +179,25 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="now">
+  <div id="now-loop"><div id="now-loop-grid" class="cu-grid fin-grid"></div><div class="key" id="now-key"></div></div>
+  <h2>Now: the model's body <span class="when">2026-12-02</span></h2>
+  <p class="why" id="now-why"></p>
+  <h3 id="now-tendons">Open: the tendons at the hip</h3>
+  <p class="why" id="now-tendons-why"></p>
+  <div id="now-tendons-grid"></div>
+  <h3 id="now-sheet">The pose sheet</h3>
+  <p id="now-sheet-why"></p>
+  <div id="now-sheet-grid"></div>
+  <h3 id="now-raise">The arm going up, in steps</h3>
+  <p id="now-raise-why"></p>
+  <div id="now-raise-grid"></div>
+</section>
 <section class="whole" id="step7">
   <div id="step7-grid" class="cu-grid fin-grid"></div>
   <div class="key" id="step7-key"></div>
-  <h2>Step 7: the hip and thigh, simpler <span class="when">2026-12-02</span></h2>
-  <p class="why" id="step7-why"><b>Decided (the owner, 2026-12-02):</b> B is the squat's framing ("We can go with B"): the whole man three-quarter from the front in the left 150 px beside the hip and thigh from his right side in the other 300; the other pairings stay in <a href="#step6">step 6</a>. The see-through shorts are not: "it looks way too busy with the shorts and skin and the muscles underneath". Three surfaces stacked in one place (skin, a tinted cloth and the muscle under it, the cloth's outline drawn through), the loose hems hanging beside the opening, the far thigh showing through gaps, and the same opening again, small, on the whole man. The row reads cleanly because it has two things: one opaque surface, and the muscles in a window with one raised edge. <b>Three simpler ways</b>, each building on the one before, each counted by what meets the eye in the close view at the bottom of the rep (under each still). <b>1 · One surface, one window:</b> the shorts painted on the skin as stage 6 had them (no cloth), so the opening cuts shorts and skin alike along the skin's one raised edge; nothing stands off the thigh, so no hem hangs or flares and nothing is see-through. <b>2 · Each half one job:</b> as 1, the whole man drawn whole with no opening (he shows the form: feet, knees, chest, the weight's path); the close view carries the muscles. <b>3 · Less in the window:</b> as 2, the close view drawing the near side's muscles only (the far thigh is behind the near one from the side; drawn, its quads showed as a strip above the near thigh and opened the skin between the glute and the thigh onto the inside of the body). Every muscle the app's entry names is still drawn (on the near side): the quads and the glutes working, the adductors and hamstrings helping (striped; from his right side at the bottom they are mostly hidden under the thigh). <b>The grey pieces:</b> no bone is drawn in the opening (gl.mjs leaves bone out of the cutaway); the pale grey are the muscles' own tendons, where the gluteus maximus and medius and the vastus lateralis meet the top of the femur and where the quads meet the kneecap: part of the named muscles, so kept. <b>The shorts on every exercise:</b> the shorts on the skin are close-fitting shorts, a different look from Now's loose cloth, and would be for every exercise: the row's rep in them is below, beside Now and the finish round's close cloth. Painted, nothing hangs or flares; the close cloth (1.25 cm off the thigh) still hangs a little under the squatting thigh and its clean cut draws a line across the shorts. <b>My pick:</b> 3. <b>Not in this round:</b> the squat's depth against the text (recorded, for the owner later), the woman, a third exercise.</p>
+  <h2>Step 7: the hip and thigh, simpler (closed: option 3) <span class="when">2026-12-02</span></h2>
+  <p class="why" id="step7-why"><b>Closed (the owner, 2026-12-02):</b> option 3 ("Yes, option 3"), with the shorts painted on the skin on every exercise; it is in <a href="#now">Now</a>, on the row and the squat. The tendons' pale cluster at the hip is <a href="#now-tendons">open in Now</a>; here, below, the grey pieces were first called the gluteus maximus', medius' and vastus lateralis' tendons: counted from the drawing, they are the gluteus maximus', the gluteus medius' and the rectus femoris' (no tendon of the vastus lateralis is in front there). <b>Decided (the owner, 2026-12-02):</b> B is the squat's framing ("We can go with B"): the whole man three-quarter from the front in the left 150 px beside the hip and thigh from his right side in the other 300; the other pairings stay in <a href="#step6">step 6</a>. The see-through shorts are not: "it looks way too busy with the shorts and skin and the muscles underneath". Three surfaces stacked in one place (skin, a tinted cloth and the muscle under it, the cloth's outline drawn through), the loose hems hanging beside the opening, the far thigh showing through gaps, and the same opening again, small, on the whole man. The row reads cleanly because it has two things: one opaque surface, and the muscles in a window with one raised edge. <b>Three simpler ways</b>, each building on the one before, each counted by what meets the eye in the close view at the bottom of the rep (under each still). <b>1 · One surface, one window:</b> the shorts painted on the skin as stage 6 had them (no cloth), so the opening cuts shorts and skin alike along the skin's one raised edge; nothing stands off the thigh, so no hem hangs or flares and nothing is see-through. <b>2 · Each half one job:</b> as 1, the whole man drawn whole with no opening (he shows the form: feet, knees, chest, the weight's path); the close view carries the muscles. <b>3 · Less in the window:</b> as 2, the close view drawing the near side's muscles only (the far thigh is behind the near one from the side; drawn, its quads showed as a strip above the near thigh and opened the skin between the glute and the thigh onto the inside of the body). Every muscle the app's entry names is still drawn (on the near side): the quads and the glutes working, the adductors and hamstrings helping (striped; from his right side at the bottom they are mostly hidden under the thigh). <b>The grey pieces:</b> no bone is drawn in the opening (gl.mjs leaves bone out of the cutaway); the pale grey are the muscles' own tendons, where the gluteus maximus and medius and the vastus lateralis meet the top of the femur and where the quads meet the kneecap: part of the named muscles, so kept. <b>The shorts on every exercise:</b> the shorts on the skin are close-fitting shorts, a different look from Now's loose cloth, and would be for every exercise: the row's rep in them is below, beside Now and the finish round's close cloth. Painted, nothing hangs or flares; the close cloth (1.25 cm off the thigh) still hangs a little under the squatting thigh and its clean cut draws a line across the shorts. <b>My pick:</b> 3. <b>Not in this round:</b> the squat's depth against the text (recorded, for the owner later), the woman, a third exercise.</p>
   <p class="measure" id="step7-cost">Timing the loop: after the stills below are drawn…</p>
   <h3 id="step7-options">Three options, the bottom and the top of the rep</h3>
   <p>Each as B, the squat's framing: the whole man three-quarter from the front in the left 150 px, the hip and thigh from his right side in the other 300, at the landscape panel's 450×281. Each builds on the one before; step 6's see-through shorts first, for comparison. Under each bottom, what meets the eye in the close view.</p>
@@ -188,7 +206,7 @@
   <p>The close view at the bottom of the rep drawn at 900×562, as the owner looked at step 6: step 6's see-through shorts and the three options.</p>
   <div id="step7-big-grid"></div>
   <h3 id="step7-row">The shorts on the row</h3>
-  <p>The shorts change for every exercise, not the squat alone: the row's rep (the loop's own camera, as the weight passes mid-lift) in Now's loose shorts, the finish round's close-fitting cloth, and the shorts on the skin. Then the squat's close view in the close-fitting cloth, cut along the opening's own line.</p>
+  <p>The shorts change for every exercise, not the squat alone: the row's rep (the loop's own camera, as the weight passes mid-lift) in Now's loose shorts as they were, the finish round's close-fitting cloth, and the shorts on the skin. Then the squat's close view in the close-fitting cloth, cut along the opening's own line.</p>
   <div id="step7-row-grid"></div>
 </section>
 <section class="whole" id="step6">
@@ -220,18 +238,6 @@
   <div id="photo-grid" class="cu-grid fin-grid"></div>
   <h2>Test: a photographed look <span class="when">2026-12-01</span></h2>
   <p class="why" id="photo-why"><b>Decided (the owner, 2026-12-01):</b> the drawn body ("now, improve it"); these frames are now the reference for <a href="#light">the light round</a>, <a href="#step3">step 3</a> and <a href="#step4">step 4</a>. <b>What this was:</b> a test of a different way to make him look real. Our model poses him for the row's rep; an image model makes a photograph over that still, the parts that do not move kept from one base photograph, and our working muscles, from data, are pasted on top at our own position. Seven photographs, played through the rep on Now's timing (up, a short hold, down, a short hold), beside our drawn body at the same moment. <b>Known and accepted for this test:</b> seven frames, so it steps rather than glides; the dumbbell's look varies a little; the image model's mark sits bottom right. The photographs were made on the build before d53f516, so they do not sit pixel-exact on today's Now. Pause in the bar stops both. The line under the two panels is the page's own count of the frames it drew on time.</p>
-</section>
-<section class="whole" id="now">
-  <h2>Now: the model's body <span class="when">2026-12-01</span></h2>
-  <p class="why" id="now-why"></p>
-  <h3 id="now-loop">The row's loop</h3>
-  <div id="now-loop-grid" class="cu-grid"></div>
-  <h3 id="now-sheet">The pose sheet</h3>
-  <p id="now-sheet-why"></p>
-  <div id="now-sheet-grid"></div>
-  <h3 id="now-raise">The arm going up, in steps</h3>
-  <p id="now-raise-why"></p>
-  <div id="now-raise-grid"></div>
 </section>
 <section class="whole" id="history">
   <h2>How it got here</h2>
@@ -502,7 +508,7 @@ import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL
 import { BODY_SIZE } from "./skin.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
-import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, prepareTeach, drawTeach, teachAt, captionOf, thighOnScreen } from "./teach.mjs";
+import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, prepareTeach, drawTeach, teachAt, captionOf, thighOnScreen, hipCover } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { auditShape, MEASURES as WHOLE_MEASURES, KINDS as WHOLE_KINDS, SWEEPS as WHOLE_SWEEPS } from "./audit.mjs";
 import { ANSUR_N } from "./ansur.mjs";
@@ -913,6 +919,7 @@ function paint(force) {
 function tick(now) {
   if (state.playing) { state.t += Math.min(0.1, (now - state.last) / 1000); paint(); for (const l of loops) paintLoop(l); }
   for (const l of loops) timeLoop(l, now);
+  for (const p of teaches) if (p.line) timeLoop(p, now);      // Now's row loop: its frames on time
   state.last = now; requestAnimationFrame(tick);
 }
 // Only the panels in view are animated (a closed section's panels are never in view)
@@ -1245,7 +1252,7 @@ async function buildStep5Stills() {
   // the opening as agreed (Now: the trunk only) beside the loops' (the near thigh too), at the bottom
   const op = gridOf("step5-opening-grid");
   for (const v of ["side", "threeq"]) {
-    drawTeach(GL, fig(op, `<b>Now, as agreed</b>${SQUAT_VIEWS[v][0].toLowerCase()}: the opening on the trunk only`), scOf("now", v), at.bottom, { body: "cut", bare: true }); await yieldFrame();
+    drawTeach(GL, fig(op, `<b>Now, as agreed then</b>${SQUAT_VIEWS[v][0].toLowerCase()}: the opening on the trunk only`), scOf("looseNow", v), at.bottom, { body: "cut", bare: true }); await yieldFrame();
     drawTeach(GL, fig(op, `<b>The opening on the thigh too</b>${SQUAT_VIEWS[v][0].toLowerCase()}`), scs[v], at.bottom, { body: "cut", bare: true }); await yieldFrame();
   }
   // the cost: one moment of the loop drawn again and again from each view; the moments one rep needs; when each loop was ready
@@ -1358,6 +1365,41 @@ const S7_COUNT = {
 };
 const buildStep7 = () => { squatKey("step7-key"); const [id, name, note, parts] = S7[3]; return buildRepLoop("step7", "step7-grid", "painted", { ex: "gobletsquat", drawn: `<b>${name}</b>${note}`, cam: null, parts }); };
 let step7Done = false, step7Stats = null;
+// step 7 closed (2026-12-02, the owner: "Yes, option 3"): Now's squat is B with option 3, in Now's shorts (painted on the
+// skin on every exercise, sheet.mjs OPTIONS.now)
+const NOW_SQUAT = (o = "nowSquat") => SQUAT_B(o, { body: "solid" }, { sides: ["R"] });
+const NOW_SQUAT_CAP = "<b>Goblet Squat</b>as agreed: B, with step 7's option 3";
+// what is in front near the hip in the close view at the bottom of the rep, named from the drawing's own data
+// (teach.mjs hipCover): the pale cluster there is the tendons of these
+const NOW_TENDON_NAMES = { glutmax: "gluteus maximus", glutmed: "gluteus medius", glutmin: "gluteus minimus", rectfem: "rectus femoris", vaslat: "vastus lateralis", vasint: "vastus intermedius", vasmed: "vastus medialis", bifem: "biceps femoris", semiten: "semitendinosus", semimem: "semimembranosus", addmag: "adductor magnus", tfl: "tensor fasciae latae" };
+let nowTendonsDone = false, nowTendonsStats = null;
+async function buildNowTendons() {
+  const grid = document.getElementById("now-tendons-grid"), why = document.getElementById("now-tendons-why");
+  if (!GL) { grid.innerHTML = NOGL; return; }
+  const [W, H] = PHOTO, k = kOf(), bg = GROUNDS.paper.bg, sq = EXERCISES.find((e) => e.id === "gobletsquat"), row = EXERCISES.find((e) => e.id === "sarow"), Ls = {};
+  const person = async (o) => (Ls[o] ||= await loadPerson(personOf(o)));
+  const scOf = async (o, cam, w = W, h = H, ex = sq) => prepareTeachPerson(await person(o), o, viewEx(ex, cam), { W: w, H: h, k, option: "raised", names: MAP_NAMES, ...(cam ? { rep: cam } : {}) });
+  const fig = (label, w = W, h = H) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+    f.innerHTML = `<figcaption>${label}</figcaption><div class="pane" style="background:${bg}"><canvas width="${w * k}" height="${h * k}" style="aspect-ratio:${w}/${h}"></canvas></div>`; grid.append(f); return f.querySelector("canvas"); };
+  grid.innerHTML = ""; grid.className = "cu-grid fin-grid"; grid.style.setProperty("--pw", W + "px");
+  const { lift, top, lower, bottom } = sq.tempo, T = lift + top + lower + bottom, s2 = SHOT.setup + SHOT.turn, bottomAt = s2 + T - 0.01;
+  const draw = (cv, parts, x, h = H) => { const g = cv.getContext("2d"); let left = 0;
+    for (const q of parts) { const off = document.createElement("canvas"); off.width = q.w * k; off.height = h * k; drawTeach(GL, off, q.sc, x, { body: q.body || "cut", bare: true }); g.drawImage(off, left * k, 0); left += q.w; } };
+  const WAYS = [["nowSquat", "As now: pale tendons", "the tendons in a pale tint of the muscles' green, as every round has drawn them"], ["nowSquatTendon", "Tendons in a deeper green", "the same tendons in a deeper tint of the same green"]];
+  // what is there: the close view at the bottom, near the hip joint
+  const close = await scOf("nowSquat", { ...S6.closeSide, sides: ["R"] }, W - S6_SPLIT), cover = hipCover(close, teachAt(close, bottomAt).u);
+  const named = Object.entries(cover.muscles).filter(([, v]) => v.tendon >= 40).sort((a, b) => b[1].tendon - a[1].tendon)
+    .map(([key, v]) => ({ name: NOW_TENDON_NAMES[key.split(" ")[0]] || key, px: v.tendon, help: v.role === "help" }));
+  nowTendonsStats = { named, r: cover.r };
+  for (const [o, name, note] of WAYS) { const parts = []; for (const q of NOW_SQUAT(o)) parts.push({ sc: await scOf(q.option, q.cam, q.w), w: q.w, body: q.body }); draw(fig(`<b>${name}</b>${note}; the bottom of the rep`), parts, bottomAt); await yieldFrame(); }
+  for (const [o, name] of WAYS) { const q = NOW_SQUAT(o)[1], sc = await scOf(o, q.cam, 2 * q.w, 2 * H); draw(fig(`<b>${name}</b>the close view at twice the panel's size`, 2 * q.w, 2 * H), [{ sc, w: 2 * q.w }], bottomAt, 2 * H); await yieldFrame(); }
+  for (const [o, name] of WAYS) { const ro = o === "nowSquat" ? "now" : "nowRowTendon", sc = await scOf(ro, null, W, H, row); draw(fig(`<b>${name}</b>the row's rep, mid-lift: the same choice on every exercise`), [{ sc, w: W }], 5.0); await yieldFrame(); }
+  why.innerHTML = NOW_TENDONS_WHY(named);
+  nowTendonsDone = true;
+}
+const NOW_TENDONS_WHY = (named) => "<b>What it is:</b> at the bottom of the squat, the close view's pale cluster at the side of the hip is tendon, not bone (no bone is drawn in the opening). Counted from the drawing itself (the muscles' surface in front, within 45 px of the hip joint on screen, real.mjs coverMap): the tendons of "
+  + named.map((n) => `the ${n.name}${n.help ? " (helping)" : ""} (${n.px} px²)`).join(", ")
+  + ". The gluteus maximus and medius end on the outside of the femur just below the hip (the greater trochanter and the ridge under it), and the rectus femoris starts at the front of the pelvis above the hip; folded at the bottom of the squat, their pale ends lie over each other there, so they read as one crumpled patch. Every round has drawn a tendon in a pale tint of the muscles' green (real.mjs GROUNDS.paper.gl), so that a tendon reads as the muscle's own end rather than as bone. <b>Drawn so it reads as part of the muscles:</b> the second way draws every tendon in a deeper tint of the same green. At the panel's size the patch then reads as the ends of the green muscles rather than a stray pale piece. <b>What it costs:</b> the line between muscle and tendon is weaker, so the working green seems to reach further than the muscle does (at the knee too, where the quadriceps' tendon meets the kneecap), and it is the same on every exercise: the row's tendons, at the shoulder and the arm, go greener too (below). Nothing else changes: the map's green and stripes are as fixed. <b>Your call:</b> as now, or the deeper green.";
 async function buildStep7Stills() {
   const ids = ["step7-options-grid", "step7-big-grid", "step7-row-grid"];
   if (!GL) { for (const id of ids) document.getElementById(id).innerHTML = NOGL; return; }
@@ -1381,7 +1423,7 @@ async function buildStep7Stills() {
   for (const [id, name, , ps] of S7) { const q = ps[1], sc = await scOf(q.option, q.cam, 2 * q.w, 2 * H); draw(fig(big, `<b>${name}</b>the close view at twice the panel's size`, 2 * q.w, 2 * H), [{ sc, w: 2 * q.w }], at.bottom, 2 * H); await yieldFrame(); }
   // the row's rep in the three shorts, and the squat in the close-fitting cloth
   const rg = gridOf("step7-row-grid");
-  for (const o of ["now", "fittedNow", "paintedNow"]) { const sc = await scOf(o, null, W, H, row); draw(fig(rg, `<b>${PERSON_OPTIONS[o].label}</b>the row's rep${o === "now" ? ": the loose cloth, its hem 2.35 cm off the thigh" : PERSON_OPTIONS[o].note}`), [{ sc, w: W }], 5.0); await yieldFrame(); }
+  for (const o of ["looseNow", "fittedNow", "paintedNow"]) { const sc = await scOf(o, null, W, H, row); draw(fig(rg, `<b>${PERSON_OPTIONS[o].label}</b>the row's rep${o === "looseNow" ? ": the loose cloth, its hem 2.35 cm off the thigh" : PERSON_OPTIONS[o].note}`), [{ sc, w: W }], 5.0); await yieldFrame(); }
   for (const end of ["bottom", "top"]) { const parts = []; for (const q of SQUAT_B("fittedClean", { body: "solid" }, { sides: ["R"] })) parts.push({ sc: await scOf(q.option, q.cam, q.w), w: q.w, body: q.body });
     draw(fig(rg, `<b>Close-fitting shorts, a clean cut, ${end}</b>as 3, in the finish round's close cloth`), parts, at[end]); await yieldFrame(); }
   // the cost: one moment of the playing loop (both halves) posed and drawn for the first time; the moments; when ready
@@ -1407,10 +1449,10 @@ async function buildStep4Shoe() {
   if (!GL) { for (const p of poses) document.getElementById(`step4-shoe-${p}-grid`).innerHTML = NOGL; return; }
   const fig = (grid, label) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
     f.innerHTML = `<figcaption>${label}</figcaption><div class="pane" style="background:${bg}"><canvas width="${W * k}" height="${H * k}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f.querySelector("canvas"); };
-  const name = { before14: "Before", now: "Now" }, where = { rep: "the row's rep", threeq: "standing", squat: "the squat's bottom" };
+  const name = { before14: "Before", looseNow: "Now" }, where = { rep: "the row's rep", threeq: "standing", squat: "the squat's bottom" };
   for (const p of poses) {
     const g = document.getElementById(`step4-shoe-${p}-grid`); g.innerHTML = ""; g.className = "cu-grid fin-grid"; g.style.setProperty("--pw", W + "px");
-    for (const o of ["before14", "now"]) {
+    for (const o of ["before14", "looseNow"]) {
       const L = await loadPerson(personOf(o)), c = fig(g, `<b>${name[o]}</b>${where[p]}`);
       if (p === "rep") { const sc = prepareTeachPerson(L, o, row, { W, H, k, option: "raised", names: MAP_NAMES }); drawTeach(GL, c, sc, 5.0, { body: "cut", bare: true }); }
       else drawSheet(GL, c, prepareSheet(L, o, p, { W, H, k }));
@@ -1423,9 +1465,9 @@ async function buildStep4Shoe() {
 // ---------------------------------------------------------------- step 4 (2026-12-02): how he moves in the row
 // sheet.mjs STEP4_OPTIONS beside Now, all at the landscape panel's 450×281: the three play in step beside the photographed
 // frames (first on the page, built alone); the stills, the chart and the cost are built when the reader comes near them
-const STEP4 = ["now", "moveEven", "moveJerk"], STEP4_NAME = (o) => (o === "now" ? "Now" : PERSON_OPTIONS[o].label);
+const STEP4 = ["looseNow", "moveEven", "moveJerk"], STEP4_NAME = (o) => (o === "looseNow" ? "Now" : PERSON_OPTIONS[o].label);
 const STEP4_SERIES = { now: "#3987e5", moveEven: "#d95926", moveJerk: "#199e70" };     // the dataviz skill's categorical slots 1 to 3, dark, validated on this page
-const buildStep4 = () => buildRepLoop("step4", "step4-grid", "now", { photo: "<b>The photographed frames</b>the reference: seven for the whole rep, so it steps",
+const buildStep4 = () => buildRepLoop("step4", "step4-grid", "looseNow", { photo: "<b>The photographed frames</b>the reference: seven for the whole rep, so it steps",
   drawn: "<b>Now</b>36 positions from bottom to top, eased in and out", more: STEP4.slice(1).map((o) => [o, `<b>${STEP4_NAME(o)}</b>${PERSON_OPTIONS[o].note.replace(/^: /, "")}`]) });
 let step4Done = false, step4Stats = null;
 async function buildStep4Stills() {
@@ -1512,7 +1554,7 @@ const STEP3 = [
   { id: "step3-heads", opts: ["kitStudio", "headRound", "headHex", "headPlates"], poses: ["rep", "squat"] },
 ];
 const STEP3_POSE = { rep: "The row's rep, with the opening, at the photographed frame", threeq: "Standing, three-quarter", squat: "The goblet squat's bottom" };
-const STEP3_COST = ["before13", "shoeDark", "shoeSole", "shoeSock", "kitStudio", "kitIron", "groundSeamless", "groundDark", "pick3", "now"];
+const STEP3_COST = ["before13", "shoeDark", "shoeSole", "shoeSock", "kitStudio", "kitIron", "groundSeamless", "groundDark", "pick3", "looseNow"];
 const buildStep3 = () => buildRepLoop("step3", "step3-grid", "pick3", { photo: "<b>The photographed frames</b>the reference: seven for the whole rep, so it steps", drawn: "<b>My picks together</b>playing: the dark pair, the navy bench with the chrome dumbbell, the seamless pale ground" });
 let step3Done = false, step3Stats = null;
 async function buildStep3Stills() {
@@ -1522,7 +1564,7 @@ async function buildStep3Stills() {
   const person = async (o) => (Ls[o] ||= await loadPerson(personOf(o)));
   const fig = (grid, label, w = W * k, h = H * k) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
     f.innerHTML = `<figcaption>${label}</figcaption><div class="pane" style="background:${bg}"><canvas width="${w}" height="${h}" style="aspect-ratio:${W}/${H}"></canvas></div>`; grid.append(f); return f.querySelector("canvas"); };
-  const name = (o) => (o === "now" ? "Now, with the picks" : PERSON_OPTIONS[o].label), note = (o) => PERSON_OPTIONS[o].note.replace(/^: /, "");
+  const name = (o) => (o === "looseNow" ? "Now, with the picks" : PERSON_OPTIONS[o].label), note = (o) => PERSON_OPTIONS[o].note.replace(/^: /, "");
   const imgs = await loadFrames(), top = PHOTO_FRAMES.length - 1;
   for (const it of STEP3) for (const pose of it.poses) {
     const g = document.getElementById(`${it.id}-${pose}-grid`); g.innerHTML = ""; g.className = "cu-grid fin-grid"; g.style.setProperty("--pw", W + "px");
@@ -1616,21 +1658,23 @@ async function buildFinish() {
 }
 
 // ---------------------------------------------------------------- Now: the model's body as it stands
-const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> stage 9's B (the owner: \"Go with B\"), MakeHuman's young man brought to ANSUR II's men of his height with MakeHuman's own shapes: every soft measure in its band or within half a deviation of it but the hand's round, the chest 26.1 cm deep, one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. The row's rep is seen turned 6° toward the supporting arm, so the opening shows its working muscles past his fuller arm. The row's supporting hand lies flat on the bench, and lying on his back he rests on the floor. <b>Its look, the owner's pick from stage 8:</b> lit as skin in a room's light, the skin shaped at half by the muscles under it (BodyParts3D), no outline round the skin; the opening, the muscles and the bones keep their drawing. <b>As he moves, stage 10 at half strength</b> (the owner, 2026-12-01: \"after moves as smoothly as before. and yes go ahead\"): the skin over 58 muscles follows them at half, so the chest thins as the arm rises; the knee and elbow keep more of their volume bent far; hands that hold nothing take a measured relaxed hand. <b>Dressed (step 5, the owner's pick, 2026-12-01):</b> trainers (pale then, dark since step 3) with white socks and loose gym shorts, both made from his own mesh and moving with his skin (<a href='#finish'>the finish</a>); hair and face as they were. <b>Lit (the owner's pick from the light round, 2026-12-01: \"B, shadows and skin\"):</b> the body shades itself (its undersides darker, the key light's shadow deeper) and casts a soft shadow on the bench, the dumbbell and the floor, in MakeHuman's varying skin map tinted lighter and less orange (<a href='#light'>the light round</a>). <b>Shoes, kit and ground (step 3, the owner's picks, 2026-12-02: \"Yes, all three\"):</b> dark trainers with pale soles; a navy padded bench on a black steel frame and a 10 kg dumbbell of two satin steel plates a head, both made to real dimensions (<a href='#step3'>step 3</a>); one seamless pale backdrop. <b>How he moves in the row (step 4, closed 2026-12-02):</b> Now's timing kept; the dark pair's tread made dark, so the foot on the bench reads as a dark shoe (<a href='#step4'>step 4</a>). <b>Decided:</b> B frames the squat (<a href='#step6'>step 6</a>). <b>Being tried:</b> <a href='#step7'>step 7</a>, above: the hip and thigh, simpler. <b>Still to come:</b> his height and where the shoulders sit (the skeleton's); known and left: the shoulders bunching with both arms forward, the belly's fold over the shorts, the elbow's point at full bend.";
+const NOW_WHY = "<b>The body as agreed (2026-12-01):</b> stage 9's B (the owner: \"Go with B\"), MakeHuman's young man brought to ANSUR II's men of his height with MakeHuman's own shapes: every soft measure in its band or within half a deviation of it but the hand's round, the chest 26.1 cm deep, one skin tone, MakeHuman's own hair, brows, eyes and lashes, and a shadow on the floor; the shoulder blade and collarbone turn with a raised arm. The row's rep is seen turned 6° toward the supporting arm, so the opening shows its working muscles past his fuller arm. The row's supporting hand lies flat on the bench, and lying on his back he rests on the floor. <b>Its look, the owner's pick from stage 8:</b> lit as skin in a room's light, the skin shaped at half by the muscles under it (BodyParts3D), no outline round the skin; the opening, the muscles and the bones keep their drawing. <b>As he moves, stage 10 at half strength</b> (the owner, 2026-12-01: \"after moves as smoothly as before. and yes go ahead\"): the skin over 58 muscles follows them at half, so the chest thins as the arm rises; the knee and elbow keep more of their volume bent far; hands that hold nothing take a measured relaxed hand. <b>Dressed (step 5, the owner's pick, 2026-12-01):</b> trainers (pale then, dark since step 3) with white socks, made from his own mesh and moving with his skin, and shorts (loose cloth then, painted on the skin since step 7) (<a href='#finish'>the finish</a>); hair and face as they were. <b>Lit (the owner's pick from the light round, 2026-12-01: \"B, shadows and skin\"):</b> the body shades itself (its undersides darker, the key light's shadow deeper) and casts a soft shadow on the bench, the dumbbell and the floor, in MakeHuman's varying skin map tinted lighter and less orange (<a href='#light'>the light round</a>). <b>Shoes, kit and ground (step 3, the owner's picks, 2026-12-02: \"Yes, all three\"):</b> dark trainers with pale soles; a navy padded bench on a black steel frame and a 10 kg dumbbell of two satin steel plates a head, both made to real dimensions (<a href='#step3'>step 3</a>); one seamless pale backdrop. <b>How he moves in the row (step 4, closed 2026-12-02):</b> Now's timing kept; the dark pair's tread made dark, so the foot on the bench reads as a dark shoe (<a href='#step4'>step 4</a>). <b>The shorts (step 7, closed 2026-12-02, the owner: \"Yes, option 3\"):</b> painted on the skin on every exercise, so he is one man everywhere: nothing stands off the thigh, so no hem hangs or flares, and the opening cuts shorts and skin alike along one raised edge (<a href='#step7'>step 7</a>). <b>The squat (steps 6 and 7, the owner's picks, 2026-12-02):</b> B, the whole man three-quarter from the front in the panel's left 150 px, dressed with nothing opened, beside the hip and thigh from his right side in the other 300, where the opening cuts shorts and skin along one raised edge and only the near side's muscles are drawn (<a href='#step6'>step 6</a>, <a href='#step7'>step 7</a>). <b>Open:</b> <a href='#now-tendons'>the tendons at the hip</a>, below. <b>Still to come:</b> his height and where the shoulders sit (the skeleton's); known and left: the shoulders bunching with both arms forward, the belly's fold over the shorts, the elbow's point at full bend.";
 const NOW_SHEET_WHY = "Ten still poses at 420×420: standing from the front and from behind, the right arm overhead and out to the side, both arms pressed overhead and forward, the bottom of the goblet squat, a hip hinge, lying on the back, and the top of the row.";
 const nowBody = () => loadPerson(personOf("now"));
 let nowBuilt = null, nowSheetDone = false;
 async function buildNow() {
   const sec = "now", ex = state.ex, [W, H] = SIZES[state.size].panel, k = kOf(), grid = gridOf("now-loop-grid"), bg = GROUNDS.paper.bg;
-  teaches = own(teaches, sec);
-  document.getElementById("now-why").innerHTML = NOW_WHY;
+  teaches = own(teaches, sec); for (let i = loops.length; i--;) if (loops[i].sec === sec) loops.splice(i, 1);
+  document.getElementById("now-why").innerHTML = NOW_WHY; document.getElementById("now-key").innerHTML = "";
+  for (const l of grid.parentElement.querySelectorAll(":scope > .measure")) l.remove();
   if (!GL) { grid.innerHTML = NOGL; return; }
+  if (ex.id === "gobletsquat") { squatKey("now-key"); return buildRepLoop(sec, "now-loop-grid", "nowSquat", { ex: ex.id, drawn: NOW_SQUAT_CAP, cam: null, parts: NOW_SQUAT() }); }
   if (ex.id !== "sarow") { grid.innerHTML = rowOnly("The loop", "now-loop"); return; }
   const token = nowBuilt = {}, L = await nowBody(); if (token !== nowBuilt) return;
   const fig = document.createElement("figure"); fig.className = "cu"; fig.style.margin = "0";
-  fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p><p class="measure" data-cost>Drawing one moment of the loop: timing after 30 moments…</p>`;
+  fig.innerHTML = `<figcaption><b>${ex.name}, taught in one loop</b>: the set-up held still, two counted reps with the working muscles in place, then the close rep</figcaption><div class="pane" style="background:${bg};--paper:${bg}d9;color:#3b342a"><canvas width="${W * k}" height="${H * k}"></canvas></div><p class="under"></p><p class="measure" data-cost>Drawing one moment of the loop: timing after 30 moments…</p><p class="measure" data-frames>Playing: the timing shows here after a few seconds.</p>`;
   grid.append(fig);
-  teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, ms: [], cost: fig.querySelector("[data-cost]"), scene: prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
+  teaches.push({ sec, fig, canvas: fig.querySelector("canvas"), cap: fig.querySelector(".under"), shown: "", said: null, visible: true, ms: [], cost: fig.querySelector("[data-cost]"), line: fig.querySelector("[data-frames]"), gaps: [], last: 0, scene: prepareTeachPerson(L, "now", ex, { W, H, k, option: "raised", names: MAP_NAMES }) });
   seen.observe(fig);
 }
 async function buildNowSheet() {
@@ -1773,9 +1817,9 @@ function buildEvolution() {
 }
 
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { step7: buildStep7, "step7-stills": buildStep7Stills, step6: buildStep6, "step6-stills": buildStep6Stills, step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { "now-tendons": buildNowTendons, step7: buildStep7, "step7-stills": buildStep7Stills, step6: buildStep6, "step6-stills": buildStep6Stills, step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["step7", "step7-stills", "step6", "step6-stills", "step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["now-tendons", "step7", "step7-stills", "step6", "step6-stills", "step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set(), pending = new Set();
 // a closed stage's own loop is built with it
 const WITH = { step4: ["step4-stills", "step4-shoe"], step3: ["step3-stills"], light: ["light-stills"], moves: ["moves-row"], whole: ["whole-row"] };
@@ -1835,7 +1879,7 @@ buildEvolution();
 // The open sections are built when the reader comes within a screen's reach of them (a link that lands on one scrolls it
 // near), never all at load: a phone opened on #photo builds the photographed loop and nothing else until it is scrolled
 // (2026-12-01: building the rest at load took the loop's frames for 15 s). A closed stage is built when it is opened.
-const NEAR = [["step7", "step7-grid"], ["step7-stills", "step7-options"], ["step6", "step6-grid"], ["step6-stills", "step6-frame"], ["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
+const NEAR = [["step7", "step7-grid"], ["step7-stills", "step7-options"], ["step6", "step6-grid"], ["step6-stills", "step6-frame"], ["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-tendons", "now-tendons"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
 const near = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { ensure(e.target.dataset.near); near.unobserve(e.target); } }, { rootMargin: "150px 0px" });
 for (const [sec, id] of NEAR) { const el = document.getElementById(id); el.dataset.near = sec; near.observe(el); }
 // A section above the screen that grows as it is built would push what is being read down: browsers that keep the reader's
@@ -1854,13 +1898,13 @@ fetch("../../figures/male.json").then((r) => r.json()).then((d) => { figure = d;
 // skin alone), "cut" (with the opening) or "ghost" (the muscles and bones under a faint body); bare: no labels or chips;
 // t: a moment of the loop (default the rep's top); option: a look from sheet.mjs (default Now); size: "land" | "port"
 // ex: the exercise's id (default the row); cam: the rep's camera { yaw, pitch } (default the exercise's own)
-async function repStill({ body = "solid", bare = true, t = null, option = "now", size = state.size, k = kOf(), ex: exId = "sarow", cam = null, W: Wo, H: Ho } = {}) {
+async function repStill({ body = "solid", bare = true, t = null, option = "now", size = state.size, k = kOf(), ex: exId = "sarow", cam = null, W: Wo, H: Ho, hip = false } = {}) {
   const [W, H] = Wo ? [Wo, Ho] : SIZES[size].panel, ex = EXERCISES.find((e) => e.id === exId), L = await loadPerson(personOf(option));
   const sc = prepareTeachPerson(L, option, viewEx(ex, cam), { W, H, k, option: "raised", names: MAP_NAMES, ...(cam ? { rep: cam } : {}) }), cv = document.createElement("canvas");
   cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc), m = teachAt(sc, at);
-  drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k, thigh: thighOnScreen(sc, m.u) };
+  drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k, thigh: thighOnScreen(sc, m.u), ...(hip ? { hip: hipCover(sc, m.u) } : {}) };
 }
-window.PROTOTYPE = { repStill, step7: () => loops.find((l) => l.sec === "step7") || null, step7Ready: () => step7Done, step7Stats: () => step7Stats, step6: () => loops.find((l) => l.sec === "step6") || null, step6Ready: () => step6Done, step6Stats: () => step6Stats, step5: () => loops.find((l) => l.sec === "step5") || null, step5Ready: () => step5Done, step5Stats: () => step5Stats, step4ShoeReady: () => step4ShoeDone, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, step4: () => loops.find((l) => l.sec === "step4") || null, step4Ready: () => step4Done, step4Stats: () => step4Stats, step3: () => loops.find((l) => l.sec === "step3") || null, step3Ready: () => step3Done, step3Stats: () => step3Stats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id !== "sarow" || teaches.some((p) => p.sec === "now")) };      // for the screenshot script
+window.PROTOTYPE = { repStill, now: () => loops.find((l) => l.sec === "now") || teaches.find((p) => p.sec === "now") || null, nowTendonsReady: () => nowTendonsDone, nowTendonsStats: () => nowTendonsStats, step7: () => loops.find((l) => l.sec === "step7") || null, step7Ready: () => step7Done, step7Stats: () => step7Stats, step6: () => loops.find((l) => l.sec === "step6") || null, step6Ready: () => step6Done, step6Stats: () => step6Stats, step5: () => loops.find((l) => l.sec === "step5") || null, step5Ready: () => step5Done, step5Stats: () => step5Stats, step4ShoeReady: () => step4ShoeDone, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, step4: () => loops.find((l) => l.sec === "step4") || null, step4Ready: () => step4Done, step4Stats: () => step4Stats, step3: () => loops.find((l) => l.sec === "step3") || null, step3Ready: () => step3Done, step3Stats: () => step3Stats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id === "sarow" ? teaches.some((p) => p.sec === "now") : state.ex.id === "gobletsquat" ? loops.some((l) => l.sec === "now") : true) };      // for the screenshot script
 </script>
 </body>
 </html>
