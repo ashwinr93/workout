@@ -2463,6 +2463,20 @@ My check, the player link at 852 x 320 and 393 x 760 in WebKit through `quiet.mj
 - **Load:** no freeze now (longest gap 300 to 470 ms in the first 3 s, then steady at full rate). The model appeared after 5.7 to 6.1 s from staging. **Once, on a busy Mac, it had not appeared after 40 s** (canvases present but hidden); a second and third run were fine. The preparation runs 10 ms per frame, so anything that slows frames (a busy phone, Low Power Mode's 30 frames a second) stretches the wait. To fix: show the set-up at once and pose the rest behind its hold, and never depend on the frame rate to finish.
 - **A wording note under the owner's rule:** at this depth the elbows are 22 cm above the knees, so the Focus's "elbows inside your knees" is true from the front only. Sussex's sheet says "directly above or inside the knees", so the line stands; a reader could still take it as "touch", which would pull them deeper. Left as it is, noted.
 
+#### The squat's set-up and the loading, fixed and checked on staging (c8edaf6, 2026-12-02)
+
+Build commit 00cb5a2 locally, c8edaf6 on staging (the deploy failed once on GitHub's side and passed on a re-run). The build session's report: `round-11b-setup-and-loading.md` in the notes folders.
+
+My check, WebKit through `quiet.mjs`, the player links at 852 x 320 and 393 x 760:
+
+- **The set-up shot now teaches.** The whole man stands in the middle of the panel seen from near the front, for 6 s: feet wider than the hips with the toes turned out and marked on the floor, the dumbbell upright against the chest under the chin, the elbows tucked. All three can be read at 450 x 280. One move then takes him to the left third and the close view comes in for the reps.
+- **The first picture comes sooner:** 2.4 to 5.3 s from staging over six loads (it was 5.7 to 8.2 s), every load showed, no errors. While the rest is prepared behind the set-up, 20 to 32 of about 680 frames ran late (longest wait 41 ms); the picture is still then, so it does not show.
+- **If it fails** the panel says so and the app goes back to the YouTube demo (the build session's test with WebGL2 removed; I did not repeat it). Its slow-phone figures: at 30 frames a second the first picture in about 2 s; with the CPU slowed four times, in about 7 s, the loop moving at about 20 s.
+- **Production** still lists no model and fetches nothing.
+- Left: a faint seam at the foot of the close view where it meets the whole man's ground; the 20 s to a moving loop on a very slow device.
+
+With this the squat stands beside the row as a finished exercise: its text read under the owner's rule, every line asserted, taught in one loop, in the player. Waiting on the owner: whether to start the rest of his week.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
