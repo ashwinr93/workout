@@ -2538,6 +2538,16 @@ presses, curls and triceps work in his week, lying flat by the bridge, dead bug 
 **Couch stretch:** being built (a hold, with the hip flexors' surfaces added from BodyParts3D files already
 on disk); nothing of it is on staging.
 
+### Arm openings and lying flat: build them now (owner, 2026-12-02)
+
+Asked "Build arm openings and lying flat on his back before more exercises?", the owner said: "Yes, build
+them". Both are built once and proved on the floor press, after the couch stretch and the deadlift's three
+faults. The arm opening follows the squat's rules (one raised edge, one clearly edged window, tendons pale,
+few surfaces and colours), is switched on per exercise as that exercise's own data, and leaves the row and
+both squats as they are. Lying flat is a property of lying on a surface (the flesh settles; bones and
+muscle surfaces still sit right under it), so the bridge, dead bug and lying stretches get it too. His yes
+covers no download, no change to `library.js` and nothing on production.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
