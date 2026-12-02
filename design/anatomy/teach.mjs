@@ -502,6 +502,8 @@ export function thighOnScreen(sc, u) {
 // step 7's close (2026-12-02): what is in front within r px of the near hip joint on screen at rep moment u (real.mjs
 // coverMap's 2 px cells), each muscle by its key and side, its tendon and its belly counted apart: the pale cluster at
 // the hip in the squat's close view, named from the drawing's own data
+// a point of the world on screen (px of the panel) in the rep's frame at u (the woman's fit: where a measure was taken)
+export function screenAt(sc, u, p) { const f = sc.repAt(u), C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy); return C.to(p); }
 export function hipCover(sc, u, r = 45) {
   const f = sc.repAt(u), C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy), F = solve(sc.ex.pose(u)), hip = C.to(at(F, ["femur", ...JOINT.femur], "R"));
   const m = coverMap(sc, C, u, sc.W, sc.H), list = sc.frame(u).muscles.list, out = {};

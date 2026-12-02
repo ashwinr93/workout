@@ -111,7 +111,10 @@ const STATURE = LANDMARK.vertex[2] - FLOOR;
 // that chest instead: a third number moves the chest, neck and shoulder girdle forward by that many cm over the bones
 // (MakeHuman's trunk stands further back over its hips than our thorax does over ours), the shift that leaves the fewest
 // bone points outside, scanned as the other two are (check.mjs); sx is the depth the band asks for, not scanned.
-export const FIT_DEPTH = { today: [-6, 1.15], built: [-5, 1.25], builtChest75: [-5, 1.25], builtChest50: [-5, 1.25], builtWide: [-5, 1.25], builtWider: [-5, 1.25], fitted: [-7, 1, 1], fittedLean: [-7, 1.05, 2] };
+export const FIT_DEPTH = { today: [-6, 1.15], built: [-5, 1.25], builtChest75: [-5, 1.25], builtChest50: [-5, 1.25], builtWide: [-5, 1.25], builtWider: [-5, 1.25], fitted: [-7, 1, 1], fittedLean: [-7, 1.05, 2],
+  // the woman (2026-12-02, a first look): her own chest depth kept (or deepened at most 1.1 times), body and chest moved by
+  // the same scan, on our skeleton, which is a man's: ANSUR II's mean man's stature and joints (muscle-visuals.md, the woman)
+  womanToned: [-5, 1.15, 0.5], womanAthletic: [-5.5, 1, 1], womanStrong: [-5.5, 1.05, 2] };
 // Stage 7, round two: shapes with MakeHuman's shoulder-width shape (tools/from-makehuman.py). That shape widens the frame:
 // MakeHuman's shoulder joints move out. Our skeleton's shoulders are ANSUR II's mean, and the fit below pins MakeHuman's
 // joints onto ours, which would undo the widening at the arm and keep it only at the ribs. So these shapes carry a broader
@@ -202,6 +205,7 @@ export const BODY_PART = Array.from({ length: N }, (_, v) => { const n = B.influ
 export const INFLUENCES = FITTED.influences, FIT_REPORT = FITTED.report;
 // a shape's rest positions on the reduced mesh (stage 7 carries the reduced mesh's fields over to the whole mesh)
 export const shapeRest = (name) => shapeOf(name).REST;
+export const shapeBones = (name) => shapeOf(name).bones;
 
 // ---------------------------------------------------------------- posing
 // The world positions of the body's vertices in frame F (engine.mjs solve) for pose `pose`: Float32Array, 3 per vertex

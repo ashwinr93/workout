@@ -1,0 +1,1724 @@
+{
+ "deep": 8,
+ "out": 3,
+ "lead": 1.5,
+ "poses": [
+  [
+   "sarow",
+   0
+  ],
+  [
+   "sarow",
+   1
+  ],
+  [
+   "gobletsquat",
+   0
+  ],
+  [
+   "gobletsquat",
+   1
+  ]
+ ],
+ "shapes": {
+  "fittedLean": {
+   "row bottom": {
+    "chest": {
+     "vertices": 407,
+     "through": 0,
+     "showing": 0,
+     "most": 0,
+     "median": 4.09,
+     "deep90": 4.43,
+     "gap": 0.066,
+     "drawnShowing": 0,
+     "worst": null,
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 318,
+     "through": 0.072,
+     "showing": 0.031,
+     "most": -2.84,
+     "median": 2.21,
+     "deep90": 4.43,
+     "gap": 0.113,
+     "drawnShowing": 0.006,
+     "worst": {
+      "d": -2.84,
+      "v": 8336,
+      "muscle": "sternocostal part of left pectoralis major",
+      "at": [
+       45.4,
+       95.8,
+       -14.4
+      ]
+     },
+     "worstShown": {
+      "d": -2.83,
+      "v": 8325,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       47,
+       94.3,
+       -13.6
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 426,
+     "through": 0.136,
+     "showing": 0.042,
+     "most": -2.58,
+     "median": 2.56,
+     "deep90": 5.77,
+     "gap": 0.127,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.58,
+      "v": 4162,
+      "muscle": "right external oblique",
+      "at": [
+       12.7,
+       84,
+       4.1
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 469,
+     "through": 0.122,
+     "showing": 0.083,
+     "most": -3,
+     "median": 4.21,
+     "deep90": 6.39,
+     "gap": 0.209,
+     "drawnShowing": 0.019,
+     "worst": {
+      "d": -3,
+      "v": 4321,
+      "muscle": "right external oblique",
+      "at": [
+       7.8,
+       88.7,
+       10
+      ]
+     },
+     "worstShown": {
+      "d": -2.98,
+      "v": 4241,
+      "muscle": "right gluteus maximus",
+      "at": [
+       -5.1,
+       100.9,
+       0
+      ]
+     }
+    }
+   },
+   "row top": {
+    "chest": {
+     "vertices": 407,
+     "through": 0,
+     "showing": 0,
+     "most": 0,
+     "median": 4.05,
+     "deep90": 4.42,
+     "gap": 0.071,
+     "drawnShowing": 0,
+     "worst": null,
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 318,
+     "through": 0.116,
+     "showing": 0.063,
+     "most": -2.84,
+     "median": 2.18,
+     "deep90": 3.92,
+     "gap": 0.091,
+     "drawnShowing": 0.022,
+     "worst": {
+      "d": -2.84,
+      "v": 8336,
+      "muscle": "sternocostal part of left pectoralis major",
+      "at": [
+       45.4,
+       95.8,
+       -14.4
+      ]
+     },
+     "worstShown": {
+      "d": -2.83,
+      "v": 8325,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       47,
+       94.3,
+       -13.6
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 426,
+     "through": 0.136,
+     "showing": 0.042,
+     "most": -2.58,
+     "median": 2.62,
+     "deep90": 5.93,
+     "gap": 0.129,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.58,
+      "v": 4162,
+      "muscle": "right external oblique",
+      "at": [
+       12.7,
+       84,
+       4.1
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 469,
+     "through": 0.122,
+     "showing": 0.083,
+     "most": -3,
+     "median": 4.21,
+     "deep90": 6.39,
+     "gap": 0.209,
+     "drawnShowing": 0.019,
+     "worst": {
+      "d": -3,
+      "v": 4321,
+      "muscle": "right external oblique",
+      "at": [
+       7.8,
+       88.7,
+       10
+      ]
+     },
+     "worstShown": {
+      "d": -2.98,
+      "v": 4241,
+      "muscle": "right gluteus maximus",
+      "at": [
+       -5.1,
+       100.9,
+       0
+      ]
+     }
+    }
+   },
+   "squat bottom": {
+    "chest": {
+     "vertices": 407,
+     "through": 0.015,
+     "showing": 0.015,
+     "most": -1.99,
+     "median": 4.12,
+     "deep90": 4.45,
+     "gap": 0.12,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -1.99,
+      "v": 1871,
+      "muscle": "right brachioradialis",
+      "at": [
+       9,
+       81.3,
+       13.5
+      ]
+     },
+     "worstShown": {
+      "d": -1.99,
+      "v": 1871,
+      "muscle": "right brachioradialis",
+      "at": [
+       9,
+       81.3,
+       13.5
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 318,
+     "through": 0.101,
+     "showing": 0.069,
+     "most": -2.99,
+     "median": 2.59,
+     "deep90": 3.46,
+     "gap": 0.057,
+     "drawnShowing": 0.019,
+     "worst": {
+      "d": -2.99,
+      "v": 1650,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -2.7,
+       90.6,
+       15.9
+      ]
+     },
+     "worstShown": {
+      "d": -2.99,
+      "v": 1650,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -2.7,
+       90.6,
+       15.9
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 426,
+     "through": 0.136,
+     "showing": 0.042,
+     "most": -2.54,
+     "median": 2.73,
+     "deep90": 6.33,
+     "gap": 0.129,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.54,
+      "v": 10803,
+      "muscle": "left external oblique",
+      "at": [
+       -2.3,
+       56.2,
+       -4.1
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 469,
+     "through": 0.132,
+     "showing": 0.072,
+     "most": -2.94,
+     "median": 3.62,
+     "deep90": 6.45,
+     "gap": 0.224,
+     "drawnShowing": 0.043,
+     "worst": {
+      "d": -2.94,
+      "v": 10968,
+      "muscle": "left adductor magnus",
+      "at": [
+       -14.1,
+       49.2,
+       -3.4
+      ]
+     },
+     "worstShown": {
+      "d": -2.94,
+      "v": 10968,
+      "muscle": "left adductor magnus",
+      "at": [
+       -14.1,
+       49.2,
+       -3.4
+      ]
+     }
+    }
+   },
+   "squat top": {
+    "chest": {
+     "vertices": 407,
+     "through": 0.015,
+     "showing": 0.015,
+     "most": -2,
+     "median": 4.12,
+     "deep90": 4.45,
+     "gap": 0.12,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2,
+      "v": 1871,
+      "muscle": "right brachioradialis",
+      "at": [
+       9.9,
+       130.5,
+       13.5
+      ]
+     },
+     "worstShown": {
+      "d": -2,
+      "v": 1871,
+      "muscle": "right brachioradialis",
+      "at": [
+       9.9,
+       130.5,
+       13.5
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 318,
+     "through": 0.101,
+     "showing": 0.069,
+     "most": -2.99,
+     "median": 2.59,
+     "deep90": 3.46,
+     "gap": 0.057,
+     "drawnShowing": 0.019,
+     "worst": {
+      "d": -2.99,
+      "v": 1650,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -4.5,
+       134.3,
+       15.9
+      ]
+     },
+     "worstShown": {
+      "d": -2.99,
+      "v": 1650,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -4.5,
+       134.3,
+       15.9
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 426,
+     "through": 0.136,
+     "showing": 0.042,
+     "most": -2.45,
+     "median": 2.61,
+     "deep90": 6.12,
+     "gap": 0.129,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.45,
+      "v": 4162,
+      "muscle": "right external oblique",
+      "at": [
+       10.8,
+       103.7,
+       4.1
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 469,
+     "through": 0.111,
+     "showing": 0.094,
+     "most": -2.85,
+     "median": 4.42,
+     "deep90": 6.25,
+     "gap": 0.267,
+     "drawnShowing": 0.013,
+     "worst": {
+      "d": -2.85,
+      "v": 4364,
+      "muscle": "right external oblique",
+      "at": [
+       8.3,
+       102,
+       8.2
+      ]
+     },
+     "worstShown": {
+      "d": -2.59,
+      "v": 10874,
+      "muscle": "right gluteus maximus",
+      "at": [
+       -10.4,
+       90,
+       0.4
+      ]
+     }
+    }
+   }
+  },
+  "womanToned": {
+   "row bottom": {
+    "chest": {
+     "vertices": 410,
+     "through": 0,
+     "showing": 0,
+     "most": 0,
+     "median": 4.1,
+     "deep90": 6.74,
+     "gap": 0.188,
+     "drawnShowing": 0,
+     "worst": null,
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 340,
+     "through": 0.115,
+     "showing": 0.029,
+     "most": -2.91,
+     "median": 1.07,
+     "deep90": 5.85,
+     "gap": 0.079,
+     "drawnShowing": 0.003,
+     "worst": {
+      "d": -2.91,
+      "v": 1641,
+      "muscle": "sternocostal part of right pectoralis major",
+      "at": [
+       45.9,
+       94.2,
+       15.2
+      ]
+     },
+     "worstShown": {
+      "d": -2.19,
+      "v": 8325,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       47.2,
+       96,
+       -13.5
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 396,
+     "through": 0.22,
+     "showing": 0.101,
+     "most": -2.98,
+     "median": 0.88,
+     "deep90": 4.21,
+     "gap": 0.144,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.98,
+      "v": 10987,
+      "muscle": "left external oblique",
+      "at": [
+       9.5,
+       88.3,
+       -10.6
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 414,
+     "through": 0.077,
+     "showing": 0.043,
+     "most": -2.9,
+     "median": 4.45,
+     "deep90": 7.31,
+     "gap": 0.188,
+     "drawnShowing": 0.002,
+     "worst": {
+      "d": -2.9,
+      "v": 4408,
+      "muscle": "right external oblique",
+      "at": [
+       3.6,
+       82.7,
+       7.1
+      ]
+     },
+     "worstShown": {
+      "d": -1.53,
+      "v": 10965,
+      "muscle": "left rectus femoris",
+      "at": [
+       2,
+       88.5,
+       -11.3
+      ]
+     }
+    }
+   },
+   "row top": {
+    "chest": {
+     "vertices": 410,
+     "through": 0.002,
+     "showing": 0,
+     "most": -0.26,
+     "median": 3.96,
+     "deep90": 6.74,
+     "gap": 0.185,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -0.26,
+      "v": 1436,
+      "muscle": "sternocostal part of right pectoralis major",
+      "at": [
+       43.8,
+       95.3,
+       13.6
+      ]
+     },
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 340,
+     "through": 0.159,
+     "showing": 0.062,
+     "most": -2.86,
+     "median": 1.12,
+     "deep90": 5.19,
+     "gap": 0.068,
+     "drawnShowing": 0.012,
+     "worst": {
+      "d": -2.86,
+      "v": 8336,
+      "muscle": "sternocostal part of left pectoralis major",
+      "at": [
+       46.1,
+       97.2,
+       -14
+      ]
+     },
+     "worstShown": {
+      "d": -2.85,
+      "v": 1664,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       43.3,
+       105.4,
+       13.3
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 396,
+     "through": 0.21,
+     "showing": 0.101,
+     "most": -2.98,
+     "median": 1.09,
+     "deep90": 4.31,
+     "gap": 0.146,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.98,
+      "v": 10987,
+      "muscle": "left external oblique",
+      "at": [
+       9.5,
+       88.3,
+       -10.6
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 414,
+     "through": 0.077,
+     "showing": 0.043,
+     "most": -2.9,
+     "median": 4.44,
+     "deep90": 7.31,
+     "gap": 0.188,
+     "drawnShowing": 0.002,
+     "worst": {
+      "d": -2.9,
+      "v": 4408,
+      "muscle": "right external oblique",
+      "at": [
+       3.6,
+       82.7,
+       7.1
+      ]
+     },
+     "worstShown": {
+      "d": -1.53,
+      "v": 10965,
+      "muscle": "left rectus femoris",
+      "at": [
+       2,
+       88.5,
+       -11.3
+      ]
+     }
+    }
+   },
+   "squat bottom": {
+    "chest": {
+     "vertices": 410,
+     "through": 0.015,
+     "showing": 0.015,
+     "most": -2.36,
+     "median": 2.45,
+     "deep90": 6.26,
+     "gap": 0.341,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2.36,
+      "v": 1855,
+      "muscle": "right brachioradialis",
+      "at": [
+       8.8,
+       80.3,
+       13.8
+      ]
+     },
+     "worstShown": {
+      "d": -2.36,
+      "v": 1855,
+      "muscle": "right brachioradialis",
+      "at": [
+       8.8,
+       80.3,
+       13.8
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 340,
+     "through": 0.1,
+     "showing": 0.059,
+     "most": -2.86,
+     "median": 1.24,
+     "deep90": 5.88,
+     "gap": 0.082,
+     "drawnShowing": 0.006,
+     "worst": {
+      "d": -2.86,
+      "v": 8325,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       2.1,
+       91.1,
+       -14.6
+      ]
+     },
+     "worstShown": {
+      "d": -2.86,
+      "v": 8325,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       2.1,
+       91.1,
+       -14.6
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 396,
+     "through": 0.212,
+     "showing": 0.096,
+     "most": -2.95,
+     "median": 1.17,
+     "deep90": 4.79,
+     "gap": 0.144,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.95,
+      "v": 10757,
+      "muscle": "left rectus abdominis",
+      "at": [
+       -1.8,
+       59.5,
+       -2.1
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 414,
+     "through": 0.145,
+     "showing": 0.072,
+     "most": -2.96,
+     "median": 3.3,
+     "deep90": 6.82,
+     "gap": 0.256,
+     "drawnShowing": 0.043,
+     "worst": {
+      "d": -2.96,
+      "v": 11041,
+      "muscle": "left external oblique",
+      "at": [
+       -3.1,
+       50.1,
+       -5.8
+      ]
+     },
+     "worstShown": {
+      "d": -2.73,
+      "v": 4334,
+      "muscle": "right adductor magnus",
+      "at": [
+       -13.6,
+       50.6,
+       8.8
+      ]
+     }
+    }
+   },
+   "squat top": {
+    "chest": {
+     "vertices": 410,
+     "through": 0.015,
+     "showing": 0.015,
+     "most": -2.34,
+     "median": 2.27,
+     "deep90": 6.24,
+     "gap": 0.346,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2.34,
+      "v": 8527,
+      "muscle": "left brachioradialis",
+      "at": [
+       10.2,
+       129.6,
+       -13.8
+      ]
+     },
+     "worstShown": {
+      "d": -2.34,
+      "v": 8527,
+      "muscle": "left brachioradialis",
+      "at": [
+       10.2,
+       129.6,
+       -13.8
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 340,
+     "through": 0.1,
+     "showing": 0.059,
+     "most": -2.87,
+     "median": 1.24,
+     "deep90": 5.89,
+     "gap": 0.076,
+     "drawnShowing": 0.006,
+     "worst": {
+      "d": -2.87,
+      "v": 1653,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -0.3,
+       136.6,
+       14.6
+      ]
+     },
+     "worstShown": {
+      "d": -2.87,
+      "v": 1653,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -0.3,
+       136.6,
+       14.6
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 396,
+     "through": 0.207,
+     "showing": 0.106,
+     "most": -2.99,
+     "median": 1.03,
+     "deep90": 4.17,
+     "gap": 0.144,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.99,
+      "v": 10804,
+      "muscle": "left external oblique",
+      "at": [
+       8.9,
+       103.6,
+       -5.9
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 414,
+     "through": 0.039,
+     "showing": 0.019,
+     "most": -2.06,
+     "median": 4.62,
+     "deep90": 6.77,
+     "gap": 0.225,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.06,
+      "v": 4322,
+      "muscle": "right external oblique",
+      "at": [
+       6.4,
+       98,
+       8.8
+      ]
+     },
+     "worstShown": null
+    }
+   }
+  },
+  "womanAthletic": {
+   "row bottom": {
+    "chest": {
+     "vertices": 410,
+     "through": 0.054,
+     "showing": 0.005,
+     "most": -1.57,
+     "median": 2.78,
+     "deep90": 4.59,
+     "gap": 0.124,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -1.57,
+      "v": 4078,
+      "muscle": "right external oblique",
+      "at": [
+       29.1,
+       88.3,
+       6.4
+      ]
+     },
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 338,
+     "through": 0.124,
+     "showing": 0.033,
+     "most": -2.97,
+     "median": 1.38,
+     "deep90": 5.96,
+     "gap": 0.074,
+     "drawnShowing": 0.006,
+     "worst": {
+      "d": -2.97,
+      "v": 8325,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       47.2,
+       96,
+       -14.1
+      ]
+     },
+     "worstShown": {
+      "d": -2.97,
+      "v": 8325,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       47.2,
+       96,
+       -14.1
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 398,
+     "through": 0.254,
+     "showing": 0.075,
+     "most": -2.98,
+     "median": 1.2,
+     "deep90": 4.64,
+     "gap": 0.176,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.98,
+      "v": 4125,
+      "muscle": "right external oblique",
+      "at": [
+       17.2,
+       88.4,
+       7.4
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 412,
+     "through": 0.075,
+     "showing": 0.044,
+     "most": -2.97,
+     "median": 4.5,
+     "deep90": 6.66,
+     "gap": 0.291,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2.97,
+      "v": 10983,
+      "muscle": "left semimembranosus",
+      "at": [
+       -0.8,
+       87.7,
+       -2.5
+      ]
+     },
+     "worstShown": {
+      "d": -2.97,
+      "v": 10983,
+      "muscle": "left semimembranosus",
+      "at": [
+       -0.8,
+       87.7,
+       -2.5
+      ]
+     }
+    }
+   },
+   "row top": {
+    "chest": {
+     "vertices": 410,
+     "through": 0.063,
+     "showing": 0.005,
+     "most": -1.57,
+     "median": 2.51,
+     "deep90": 4.56,
+     "gap": 0.122,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -1.57,
+      "v": 4078,
+      "muscle": "right external oblique",
+      "at": [
+       29.1,
+       88.3,
+       6.4
+      ]
+     },
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 338,
+     "through": 0.186,
+     "showing": 0.08,
+     "most": -2.98,
+     "median": 1.36,
+     "deep90": 5.48,
+     "gap": 0.059,
+     "drawnShowing": 0.03,
+     "worst": {
+      "d": -2.98,
+      "v": 1707,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       40.3,
+       109.1,
+       13.7
+      ]
+     },
+     "worstShown": {
+      "d": -2.98,
+      "v": 1707,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       40.3,
+       109.1,
+       13.7
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 398,
+     "through": 0.251,
+     "showing": 0.073,
+     "most": -2.98,
+     "median": 1.37,
+     "deep90": 4.81,
+     "gap": 0.173,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.98,
+      "v": 4125,
+      "muscle": "right external oblique",
+      "at": [
+       17.2,
+       88.4,
+       7.4
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 412,
+     "through": 0.075,
+     "showing": 0.044,
+     "most": -2.97,
+     "median": 4.51,
+     "deep90": 6.74,
+     "gap": 0.284,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2.97,
+      "v": 10983,
+      "muscle": "left semimembranosus",
+      "at": [
+       -0.8,
+       87.7,
+       -2.5
+      ]
+     },
+     "worstShown": {
+      "d": -2.97,
+      "v": 10983,
+      "muscle": "left semimembranosus",
+      "at": [
+       -0.8,
+       87.7,
+       -2.5
+      ]
+     }
+    }
+   },
+   "squat bottom": {
+    "chest": {
+     "vertices": 410,
+     "through": 0.083,
+     "showing": 0.029,
+     "most": -2.71,
+     "median": 1.69,
+     "deep90": 4.33,
+     "gap": 0.215,
+     "drawnShowing": 0.024,
+     "worst": {
+      "d": -2.71,
+      "v": 1854,
+      "muscle": "right brachioradialis",
+      "at": [
+       5.8,
+       79.5,
+       13.6
+      ]
+     },
+     "worstShown": {
+      "d": -2.71,
+      "v": 1854,
+      "muscle": "right brachioradialis",
+      "at": [
+       5.8,
+       79.5,
+       13.6
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 338,
+     "through": 0.148,
+     "showing": 0.095,
+     "most": -2.99,
+     "median": 1.36,
+     "deep90": 5.71,
+     "gap": 0.059,
+     "drawnShowing": 0.012,
+     "worst": {
+      "d": -2.99,
+      "v": 8332,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       -1.2,
+       89.7,
+       -16
+      ]
+     },
+     "worstShown": {
+      "d": -2.99,
+      "v": 8332,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       -1.2,
+       89.7,
+       -16
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 398,
+     "through": 0.251,
+     "showing": 0.08,
+     "most": -2.98,
+     "median": 1.56,
+     "deep90": 4.75,
+     "gap": 0.183,
+     "drawnShowing": 0.005,
+     "worst": {
+      "d": -2.98,
+      "v": 10768,
+      "muscle": "left external oblique",
+      "at": [
+       -3.1,
+       62.5,
+       -7.3
+      ]
+     },
+     "worstShown": {
+      "d": -1.52,
+      "v": 4368,
+      "muscle": "right gluteus medius",
+      "at": [
+       -9.4,
+       58.1,
+       12.3
+      ]
+     }
+    },
+    "hips": {
+     "vertices": 412,
+     "through": 0.141,
+     "showing": 0.073,
+     "most": -2.82,
+     "median": 3.58,
+     "deep90": 6.89,
+     "gap": 0.282,
+     "drawnShowing": 0.044,
+     "worst": {
+      "d": -2.82,
+      "v": 11029,
+      "muscle": "left rectus abdominis",
+      "at": [
+       -9.7,
+       47.6,
+       -5.7
+      ]
+     },
+     "worstShown": {
+      "d": -2.68,
+      "v": 4348,
+      "muscle": "right gluteus medius",
+      "at": [
+       -12.6,
+       52.1,
+       14.5
+      ]
+     }
+    }
+   },
+   "squat top": {
+    "chest": {
+     "vertices": 410,
+     "through": 0.078,
+     "showing": 0.029,
+     "most": -2.7,
+     "median": 1.69,
+     "deep90": 4.32,
+     "gap": 0.215,
+     "drawnShowing": 0.024,
+     "worst": {
+      "d": -2.7,
+      "v": 8526,
+      "muscle": "left brachioradialis",
+      "at": [
+       7.7,
+       127.6,
+       -13.6
+      ]
+     },
+     "worstShown": {
+      "d": -2.7,
+      "v": 8526,
+      "muscle": "left brachioradialis",
+      "at": [
+       7.7,
+       127.6,
+       -13.6
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 338,
+     "through": 0.148,
+     "showing": 0.095,
+     "most": -2.99,
+     "median": 1.36,
+     "deep90": 5.71,
+     "gap": 0.059,
+     "drawnShowing": 0.012,
+     "worst": {
+      "d": -2.99,
+      "v": 8332,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       -2.8,
+       134.1,
+       -16
+      ]
+     },
+     "worstShown": {
+      "d": -2.99,
+      "v": 8332,
+      "muscle": "left latissimus dorsi",
+      "at": [
+       -2.8,
+       134.1,
+       -16
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 398,
+     "through": 0.251,
+     "showing": 0.08,
+     "most": -2.96,
+     "median": 1.3,
+     "deep90": 4.99,
+     "gap": 0.178,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.96,
+      "v": 10768,
+      "muscle": "left external oblique",
+      "at": [
+       7.1,
+       108.9,
+       -7.4
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 412,
+     "through": 0.087,
+     "showing": 0.024,
+     "most": -2.9,
+     "median": 4.65,
+     "deep90": 7.43,
+     "gap": 0.272,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.9,
+      "v": 4357,
+      "muscle": "right external oblique",
+      "at": [
+       7.1,
+       96.9,
+       2.2
+      ]
+     },
+     "worstShown": null
+    }
+   }
+  },
+  "womanStrong": {
+   "row bottom": {
+    "chest": {
+     "vertices": 416,
+     "through": 0,
+     "showing": 0,
+     "most": 0,
+     "median": 4.89,
+     "deep90": 7.11,
+     "gap": 0.243,
+     "drawnShowing": 0,
+     "worst": null,
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 300,
+     "through": 0.09,
+     "showing": 0.04,
+     "most": -2.89,
+     "median": 2.36,
+     "deep90": 4.26,
+     "gap": 0.183,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.89,
+      "v": 8303,
+      "muscle": "left serratus anterior",
+      "at": [
+       43.5,
+       97.9,
+       -15.8
+      ]
+     },
+     "worstShown": null
+    },
+    "waist": {
+     "vertices": 400,
+     "through": 0.15,
+     "showing": 0.087,
+     "most": -2.96,
+     "median": 1.84,
+     "deep90": 5.54,
+     "gap": 0.163,
+     "drawnShowing": 0.007,
+     "worst": {
+      "d": -2.96,
+      "v": 4109,
+      "muscle": "right rectus abdominis",
+      "at": [
+       12.6,
+       86.4,
+       1.9
+      ]
+     },
+     "worstShown": {
+      "d": -2.21,
+      "v": 4368,
+      "muscle": "right gluteus medius",
+      "at": [
+       9.8,
+       91.2,
+       11.4
+      ]
+     }
+    },
+    "hips": {
+     "vertices": 410,
+     "through": 0.085,
+     "showing": 0.051,
+     "most": -2.97,
+     "median": 4.81,
+     "deep90": 7.36,
+     "gap": 0.366,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2.97,
+      "v": 4319,
+      "muscle": "right external oblique",
+      "at": [
+       5.4,
+       87.1,
+       4.3
+      ]
+     },
+     "worstShown": {
+      "d": -2.7,
+      "v": 10984,
+      "muscle": "left semimembranosus",
+      "at": [
+       -2.5,
+       88.3,
+       -2.3
+      ]
+     }
+    }
+   },
+   "row top": {
+    "chest": {
+     "vertices": 416,
+     "through": 0,
+     "showing": 0,
+     "most": 0,
+     "median": 4.81,
+     "deep90": 7.23,
+     "gap": 0.231,
+     "drawnShowing": 0,
+     "worst": null,
+     "worstShown": null
+    },
+    "shoulders": {
+     "vertices": 300,
+     "through": 0.117,
+     "showing": 0.067,
+     "most": -2.95,
+     "median": 2.47,
+     "deep90": 4.02,
+     "gap": 0.157,
+     "drawnShowing": 0.02,
+     "worst": {
+      "d": -2.95,
+      "v": 1428,
+      "muscle": "right serratus anterior",
+      "at": [
+       37.9,
+       104.3,
+       14.3
+      ]
+     },
+     "worstShown": {
+      "d": -2.31,
+      "v": 1668,
+      "muscle": "short head of right biceps brachii",
+      "at": [
+       40.9,
+       107.8,
+       15.1
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 400,
+     "through": 0.145,
+     "showing": 0.085,
+     "most": -2.96,
+     "median": 2.28,
+     "deep90": 5.67,
+     "gap": 0.165,
+     "drawnShowing": 0.007,
+     "worst": {
+      "d": -2.96,
+      "v": 4109,
+      "muscle": "right rectus abdominis",
+      "at": [
+       12.6,
+       86.4,
+       1.9
+      ]
+     },
+     "worstShown": {
+      "d": -2.4,
+      "v": 4368,
+      "muscle": "right gluteus medius",
+      "at": [
+       9.8,
+       91.3,
+       11.4
+      ]
+     }
+    },
+    "hips": {
+     "vertices": 410,
+     "through": 0.085,
+     "showing": 0.051,
+     "most": -2.97,
+     "median": 5.07,
+     "deep90": 7.33,
+     "gap": 0.363,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2.97,
+      "v": 4319,
+      "muscle": "right external oblique",
+      "at": [
+       5.4,
+       87.1,
+       4.3
+      ]
+     },
+     "worstShown": {
+      "d": -2.7,
+      "v": 10984,
+      "muscle": "left semimembranosus",
+      "at": [
+       -2.5,
+       88.3,
+       -2.3
+      ]
+     }
+    }
+   },
+   "squat bottom": {
+    "chest": {
+     "vertices": 416,
+     "through": 0.024,
+     "showing": 0.019,
+     "most": -2.42,
+     "median": 2.58,
+     "deep90": 6.64,
+     "gap": 0.413,
+     "drawnShowing": 0.019,
+     "worst": {
+      "d": -2.42,
+      "v": 8542,
+      "muscle": "left brachioradialis",
+      "at": [
+       6.7,
+       79.7,
+       -13.7
+      ]
+     },
+     "worstShown": {
+      "d": -2.42,
+      "v": 8542,
+      "muscle": "left brachioradialis",
+      "at": [
+       6.7,
+       79.7,
+       -13.7
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 300,
+     "through": 0.107,
+     "showing": 0.073,
+     "most": -2.97,
+     "median": 2.52,
+     "deep90": 3.6,
+     "gap": 0.187,
+     "drawnShowing": 0.027,
+     "worst": {
+      "d": -2.97,
+      "v": 8315,
+      "muscle": "left serratus anterior",
+      "at": [
+       -0.6,
+       89.9,
+       -15.2
+      ]
+     },
+     "worstShown": {
+      "d": -2.66,
+      "v": 1650,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -3.4,
+       90.1,
+       15.7
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 400,
+     "through": 0.15,
+     "showing": 0.09,
+     "most": -2.9,
+     "median": 2.46,
+     "deep90": 5.64,
+     "gap": 0.172,
+     "drawnShowing": 0.015,
+     "worst": {
+      "d": -2.9,
+      "v": 10758,
+      "muscle": "left rectus abdominis",
+      "at": [
+       -4.3,
+       57.6,
+       -1.9
+      ]
+     },
+     "worstShown": {
+      "d": -2.29,
+      "v": 10991,
+      "muscle": "left gluteus medius",
+      "at": [
+       -10,
+       58.2,
+       -11.3
+      ]
+     }
+    },
+    "hips": {
+     "vertices": 410,
+     "through": 0.141,
+     "showing": 0.068,
+     "most": -2.95,
+     "median": 3.96,
+     "deep90": 6.92,
+     "gap": 0.346,
+     "drawnShowing": 0.039,
+     "worst": {
+      "d": -2.95,
+      "v": 10948,
+      "muscle": "left external oblique",
+      "at": [
+       -9.3,
+       52.2,
+       -4.2
+      ]
+     },
+     "worstShown": {
+      "d": -2.34,
+      "v": 10953,
+      "muscle": "left adductor magnus",
+      "at": [
+       -11.5,
+       50.3,
+       -4.6
+      ]
+     }
+    }
+   },
+   "squat top": {
+    "chest": {
+     "vertices": 416,
+     "through": 0.024,
+     "showing": 0.019,
+     "most": -2.5,
+     "median": 2.57,
+     "deep90": 6.64,
+     "gap": 0.413,
+     "drawnShowing": 0.019,
+     "worst": {
+      "d": -2.5,
+      "v": 8542,
+      "muscle": "left brachioradialis",
+      "at": [
+       8.5,
+       128.1,
+       -13.7
+      ]
+     },
+     "worstShown": {
+      "d": -2.5,
+      "v": 8542,
+      "muscle": "left brachioradialis",
+      "at": [
+       8.5,
+       128.1,
+       -13.7
+      ]
+     }
+    },
+    "shoulders": {
+     "vertices": 300,
+     "through": 0.107,
+     "showing": 0.073,
+     "most": -2.97,
+     "median": 2.52,
+     "deep90": 3.6,
+     "gap": 0.187,
+     "drawnShowing": 0.027,
+     "worst": {
+      "d": -2.97,
+      "v": 8315,
+      "muscle": "left serratus anterior",
+      "at": [
+       -2.3,
+       134.5,
+       -15.2
+      ]
+     },
+     "worstShown": {
+      "d": -2.66,
+      "v": 1650,
+      "muscle": "right latissimus dorsi",
+      "at": [
+       -4.9,
+       133.5,
+       15.7
+      ]
+     }
+    },
+    "waist": {
+     "vertices": 400,
+     "through": 0.135,
+     "showing": 0.075,
+     "most": -2.92,
+     "median": 2.31,
+     "deep90": 5.86,
+     "gap": 0.168,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.92,
+      "v": 10766,
+      "muscle": "left rectus abdominis",
+      "at": [
+       9.1,
+       109.1,
+       -3.5
+      ]
+     },
+     "worstShown": null
+    },
+    "hips": {
+     "vertices": 410,
+     "through": 0.073,
+     "showing": 0.024,
+     "most": -2.94,
+     "median": 3.86,
+     "deep90": 7.42,
+     "gap": 0.38,
+     "drawnShowing": 0,
+     "worst": {
+      "d": -2.94,
+      "v": 10948,
+      "muscle": "left external oblique",
+      "at": [
+       6.6,
+       97,
+       -4.3
+      ]
+     },
+     "worstShown": null
+    }
+   }
+  }
+ }
+}
