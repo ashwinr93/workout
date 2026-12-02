@@ -277,14 +277,14 @@ const row = (() => {
 // library.js boxsquat (sources: docs/sources.md "boxsquat"): sit back until the buttocks touch a bench lightly, then stand,
 // a dumbbell hanging at each side. The Focus is "Touch the bench lightly, then stand". Nobody has published joint angles
 // for it (as for the goblet squat), so the bottom is set by what the text and its sources ask, each held in check.mjs:
-//   the seat: the row's bench (43 cm, the IPF's 42 to 45), turned across behind him, where the buttocks reach it ("Stand
-//     close enough to a bench or chair to sit without looking back", Prehab Guys); "a seat that leaves your thighs about
-//     level" (Healthline) is what a 43 cm seat does for his legs (check.mjs measures the thigh)
+//   the seat: the row's bench (43 cm, the IPF's 42 to 45), end-on behind him, its end just behind his heels ("Stand close
+//     enough to a bench or chair to sit without looking back", Prehab Guys); "a seat that leaves your thighs about level
+//     when you sit" (Healthline): sat on it normally, shins upright, his thighs are about 7 degrees from level (check.mjs)
 //   the feet: "about shoulder-width apart" (Prehab Guys): the ankles as far apart as the shoulder joints [m on the
 //     reading]; "toes turned slightly out", no more than 10 degrees (Myer 2014): the foot turned 13 [m] (its heel-to-toe
 //     line about 8)
-//   the shins: "allow knees to move naturally over toes" (HSS; the old "shins vertical" was dropped, sources.md): the ankle
-//     bends 18 degrees at the bottom [m], between a vertical shin and the goblet squat's 38.8
+//   the shins: "allow knees to move naturally over toes" (HSS; the old "shins vertical" was dropped, sources.md): how far
+//     is not set but follows from the flat back and the balance below (about 28 degrees at the ankle at the touch)
 //   the lean: "Lean your chest forward a little, back straight" (Physitrack): the back flat (lumbar 0) and the hip short of
 //     where the pelvis starts to tuck under (BOX.hip, under Mata 2021's 110), the chest kept up as the goblet squat's
 //   the balance: "Touch the bench lightly" is a touch, not a sit: the centre of mass (with both dumbbells) stays over the
@@ -296,8 +296,8 @@ const row = (() => {
 //     tapered rods round the bones, BOX.leg [m]; check.mjs measures it on the skin)
 //   the bottom: the hip joint BOX.sit cm above the seat (the seated thigh's underside under the hip joint, measured on Now's
 //     posed skin in check.mjs: it touches the pad within 1 cm, "lightly")
-// With the back flat and his weight over his feet, a 43 cm seat leaves his thighs about 13 degrees above level: as close
-// to "about level" as the other lines allow (check.mjs reports it).
+// At the light touch his weight is over his feet and his shins lean, so his knees are lower than when he sits and the
+// thighs slope about 14 degrees; sat normally on the same seat they are about 7 (check.mjs reports both).
 export const BOX = { stance: { z: 17.0, toeOut: 13 }, hip: 108, com: 0.15, sit: 13.2, elbow: 4, leg: { thigh: [9.5, 7], shank: [6.5, 4.5] }, clear: 1 };
 const boxSquat = (() => {
   const STANCE = BOX.stance, TOP = { knee: 5, ankle: 1, lean: 4 };                 // standing tall [m], as the goblet squat
@@ -305,7 +305,7 @@ const boxSquat = (() => {
   const legs = { legR: { ankle: [0, BODY.ankleHeight, STANCE.z], pole: toe(1), foot: { yaw: STANCE.toeOut } }, legL: { ankle: [0, BODY.ankleHeight, -STANCE.z], pole: toe(-1), foot: { yaw: STANCE.toeOut } } };
   const body = (pelvis, lean) => ({
     pelvis: { x: pelvis[0], y: pelvis[1], lean },
-    spine: { lumbar: 0, thorax: -lean * 0.12, neck: -lean * 0.3, head: -lean * 0.45 },      // back flat, chest up, eyes ahead
+    spine: { lumbar: 0, thorax: -lean * 0.08, neck: -lean * 0.3, head: -lean * 0.45 },      // back flat (ribcage within 3 degrees of the pelvis), chest up, eyes ahead
     R: { pron: 90 }, L: { pron: 90 }, reach: { ...legs },
   });
   // the arms hang plumb from the shoulders (found from the body without them), BOX.out further out
@@ -371,7 +371,7 @@ const boxSquat = (() => {
     closeUp: { focus: ["glutmax", "vaslat", "rectfem"], cam: { yaw: -22, pitch: 5 }, zoom: 0.9 },
     say: { lift: "Standing up: quads and glutes shorten", lower: "Lowering: quads and glutes lengthen under load" },
     // its set-up: four lines, 2 s each; from the front and to his right, high enough to see the bench behind him [m]
-    view: { ...SQUAT_VIEW, setup: { yaw: -50, pitch: 14 }, setupTime: 8 },
+    view: { ...SQUAT_VIEW, setup: { yaw: -50, pitch: 14 }, setupTime: 8, enter: 0.9 },   // the bench widens the set-up, so he reaches his third later
     surfaces: [{ y: 0 }, { y: B.top, x: B.x, z: B.z }],
     load: loadOf,
     contacts: (F) => SIDES.flatMap((side) => [[`${side} heel on the floor`, landmark(F, "heel", side)[1]], [`${side} ball of the foot on the floor`, landmark(F, "ballIn", side)[1]]]),

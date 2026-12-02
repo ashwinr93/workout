@@ -7,6 +7,7 @@ import { SURFACES, REAL_BONES, poseSurface, poseBone, normals, binding, bindingS
 import { solve, camera, study } from "./engine.mjs";
 import { muscleMesh, drawnLength } from "./mesh.mjs";
 import { MUSCLES } from "./muscles.mjs";
+import { BODY_PART } from "./skin.mjs";
 import { LOOKS } from "./gl.mjs";
 
 const GREEN = "#3ddc97", BONE = LOOKS.figure.bone;
@@ -308,14 +309,14 @@ export function mainBox(sc, u, C) {
 // What is in front at every 2 px cell of the panel with camera C at moment u: each surface's triangles rasterised, the
 // weight's too (not the bench), keeping the nearest; for a muscle, whether that point is its pale tendon (as the shader
 // decides it). Used to place the labels, and by the check
-export function coverMap(sc, C, u, W, H) {
+// over: body parts (skin.mjs BODY_PART, e.g. "forearmR") whose skin is drawn over the muscles, so a muscle behind them is
+// not seen (owner -2): the still loop's labels pass the arms, which may hang in front of the thighs (batch 1)
+export function coverMap(sc, C, u, W, H, over = null) {
   const CELL = 2, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL), fr = sc.frame(u), { vb, ib, list } = fr.muscles, n = vb.length / 10;
-  const X = new Float32Array(n), Y = new Float32Array(n), Z = new Float32Array(n);
   const front = new Float32Array(gw * gh).fill(-Infinity), owner = new Int16Array(gw * gh).fill(-1), tendon = new Uint8Array(gw * gh);
-  for (let i = 0; i < n; i++) { const q = C.to([vb[10 * i], vb[10 * i + 1], vb[10 * i + 2]]); X[i] = q[0] / CELL; Y[i] = q[1] / CELL; Z[i] = q[2]; }
-  list.forEach((m, li) => { if (!m.backdrop) for (let t = m.first / 4, e = t + m.count; t < e; t += 3) {
-    const a = ib[t], b = ib[t + 1], c = ib[t + 2], d = (Y[b] - Y[c]) * (X[a] - X[c]) + (X[c] - X[b]) * (Y[a] - Y[c]);
-    if (!d) continue;
+  const fill = (vb, X, Y, Z, a, b, c, li, m) => {
+    const d = (Y[b] - Y[c]) * (X[a] - X[c]) + (X[c] - X[b]) * (Y[a] - Y[c]);
+    if (!d) return;
     const x0 = Math.max(0, Math.floor(Math.min(X[a], X[b], X[c]))), x1 = Math.min(gw - 1, Math.ceil(Math.max(X[a], X[b], X[c])));
     const y0 = Math.max(0, Math.floor(Math.min(Y[a], Y[b], Y[c]))), y1 = Math.min(gh - 1, Math.ceil(Math.max(Y[a], Y[b], Y[c])));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -324,10 +325,15 @@ export function coverMap(sc, C, u, W, H) {
       const z = l1 * Z[a] + l2 * Z[b] + l3 * Z[c], k = y * gw + x;
       if (z <= front[k]) continue;
       front[k] = z; owner[k] = li;
+      if (!m) { tendon[k] = 0; continue; }
       const at = (o) => l1 * vb[10 * a + o] + l2 * vb[10 * b + o] + l3 * vb[10 * c + o], along = at(6);
       tendon[k] = m.role !== "bone" && m.role !== "prop" && (along < at(8) || along > 1 - at(9)) ? 1 : 0;
     }
-  } });
+  };
+  const project = (vb) => { const k = vb.length / 10, X = new Float32Array(k), Y = new Float32Array(k), Z = new Float32Array(k); for (let i = 0; i < k; i++) { const q = C.to([vb[10 * i], vb[10 * i + 1], vb[10 * i + 2]]); X[i] = q[0] / CELL; Y[i] = q[1] / CELL; Z[i] = q[2]; } return [X, Y, Z]; };
+  const [X, Y, Z] = project(vb);
+  list.forEach((m, li) => { if (!m.backdrop) for (let t = m.first / 4, e = t + m.count; t < e; t += 3) fill(vb, X, Y, Z, ib[t], ib[t + 1], ib[t + 2], li, m); });
+  if (over && fr.body) { const B = fr.body, [BX, BY, BZ] = project(B.vb); for (let t = 0; t < B.ib.length; t += 3) if (over.has(BODY_PART[B.ib[t]])) fill(B.vb, BX, BY, BZ, B.ib[t], B.ib[t + 1], B.ib[t + 2], -2, null); }
   return { C, CELL, gw, gh, front, owner, tendon, ps: fr.muscles.posed };
 }
 const pointOn = (m, pi, v) => { const P = m.ps[pi].P; return m.C.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]]); };

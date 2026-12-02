@@ -1,15 +1,15 @@
-// The model in the app's player (2026-12-02, "Yes, player first"): Now's row and squat, drawn into the player's video
-// area as one more demo behind ‹ ›. A proof on staging and this Mac only: app.js imports this file when the model's
+// The model in the app's player (2026-12-02, "Yes, player first"): an exercise of exercises.mjs drawn into the player's
+// video area as one more demo behind ‹ ›. A proof on staging and this Mac only: app.js imports this file when the model's
 // demo is chosen, never before, and never on the live site (app.js, Model).
 //
-//   const ctl = await mount(box, "sarow" | "gobletsquat", { names: MUSCLES });  ctl.restart(); ctl.stop(); ctl.stats()
+//   const ctl = await mount(box, "sarow" | "gobletsquat" | "boxsquat" | …, { names: MUSCLES });  ctl.restart(); ctl.stop(); ctl.stats()
 //
-// What it draws is Now as agreed (design/anatomy/index.html, #now): the row's loop (the set-up held still, two counted
-// reps, the close rep; prepareTeachPerson with Now's look) and the squat as B with step 7's option 3 (the whole man
-// three-quarter from the front beside the hip and thigh from his right side, the near side's muscles only), taught in
-// one loop as the row is (round 11: teach.mjs STILL). Only the
-// size changes: the picture is laid out for the box it is given, as the page lays it out for its 450x281 panel, and is
-// laid out again when the box changes (the phone turned). The squat's halves keep the panel's shares (150 of 450).
+// How an exercise is taught and drawn is its own data (exercises.mjs `view`), so a new exercise needs no code here: a
+// "shot" loop (the row: the set-up held still, two counted reps, the close rep, on one canvas) or a "still" loop (the
+// squats: the whole man on a canvas the panel's size, his set-up camera filling it, then one move to framing B with his
+// share on the left, view.split of the width, and the close view of the working muscles over the rest; teach.mjs STILL).
+// Only the size changes: the picture is laid out for the box it is given, as the page lays it out for its 450x281 panel,
+// and is laid out again when the box changes (the phone turned).
 //
 // Every file it loads carries the app's release stamp (CLAUDE.md, Releases), so a phone never mixes versions: app.js
 // maps each module here (player-files.json) to its stamped URL before importing this file, and the textures take the
