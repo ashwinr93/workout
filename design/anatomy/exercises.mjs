@@ -26,7 +26,8 @@ export const SOURCES = {
   aaos: "Shoulder extension 40-60 degrees: American Academy of Orthopaedic Surgeons norms as given by Physiopedia (secondary source; the AAOS text was not read).",
   clavicle: "Clavicle protraction and retraction, 15-30 degrees each: Physiopedia, sternoclavicular joint (secondary source). Ludewig PM et al. (2009), J Bone Joint Surg Am 91(2):378-389, https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/ : the collarbone rests about 19 degrees retracted, and retracts further as the arm is raised.",
   slr: "The passive straight-leg raise (the hip flexed with the knee straight, lying down) in ordinary adult men: about 60-70 degrees. Boyd BS, Villa PS (2012), BMC Musculoskelet Disord 13:245, https://pmc.ncbi.nlm.nih.gov/articles/PMC3541198/ : asymptomatic adults, a mean of about 57 with the ankle plantar-flexed; a Japanese study of 946 men (CiNii 1390001204948323328): 65 degrees the critical value for men; a review: 40-85 on average. Read through search summaries, not the papers.",
-  lee: "Lee S et al. (2018), Comparison of the Romanian deadlift and ..., J Exerc Sci Fit 16(3):87-93, https://pmc.ncbi.nlm.nih.gov/articles/PMC6323186/ : 21 men told to keep the knees at about 15 degrees in the RDL; measured knee 33.9 (12.6), hip 80.0 (15.9), ankle 90.5 (4.8) (the shin about vertical); when in the lift is not stated, so the hip is not used.",
+  lee: "Lee S et al. (2018), Comparison of the Romanian deadlift and ..., J Exerc Sci Fit 16(3):87-93, https://pmc.ncbi.nlm.nih.gov/articles/PMC6323186/ : 21 men (22.4 years, at least 3 years of conventional and Romanian deadlifts, training at least twice a week) at 70% of their RDL 1RM, told to keep the knees at about 15 degrees and touch the floor with the bar; measured knee 33.9 (12.6), hip 80.0 (15.9), ankle 90.5 (4.8) (the shin about vertical), Cardan angles; when in the lift is not stated.",
+  lyons: "Lyons M, Burnie L, Pearson LT, Barry G (2024), Effects of the conventional deadlift and Romanian deadlift on muscle activation and joint angles at a submaximal intensity, Graduate Journal of Sports Science, Coaching, Management & Rehabilitation 2(1):29-, Northumbria University, https://journals.northumbria.ac.uk/index.php/gjsscmr/article/download/1595/1859/5528 (abstract: https://doi.org/10.19164/gjsscmr.v1i3.1524) : 15 adults (11 men, 4 women, 25 years, 3-5 years of deadlifting), barbell at 50% of RDL 1RM, barefoot, not coached; 2D video, angles between markers on the acromion, greater trochanter, lateral femoral epicondyle and lateral malleolus (180 straight). At the bottom: hip (trunk to thigh) 64.6 (8.9), knee 137.3 (9.4), so the knee bent 42.7.",
   lehman: "Lehman GJ et al. (2004), Variations in muscle activation levels during traditional latissimus dorsi weight training exercises, Dyn Med 3:4, https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/ : seated rows and pulldowns; pulling the shoulder blades back raised middle trapezius/rhomboid activity (35.5% against 29.8% of maximum). No joint angles.",
 };
 
@@ -395,21 +396,26 @@ const boxSquat = (() => {
 //   the feet: "hip-width apart" (NASM): the ankles under the hip joints; the toes turned out RDL.toeOut [m] (sources.md:
 //     the toe angle is unanswered)
 //   the dumbbells: "against the front of your thighs": palms to the thighs, the handles across; each hand under its
-//     shoulder, as far out as the two dumbbells need to pass each other [m on the reading]; "slide the weights down your
-//     legs, close to them": the heads RDL.clear from the leg (the leg as BOX.leg's tapered rods [m]; check.mjs measures
-//     it on the skin)
+//     shoulder, as far out as the two dumbbells need to pass each other [m on the reading], the hands turned in RDL.turn
+//     degrees so each dumbbell lies along the front of its thigh rather than square across it, its outer head back
+//     against the leg [m]; "slide the weights down your legs, close to them": the grips placed against the leg (the leg as
+//     BOX.leg's tapered rods, RDL.clear from them: the rods are rough, so the clearance is set where, on Now's own skin,
+//     the dumbbells touch [m]; check.mjs measures it on the skin at every moment of the rep)
 //   "draw your shoulders back and down": the shoulder blades drawn back RDL.sc[0] and down RDL.sc[1] [m]
 //   "soft knees" (the Focus) and "keep your shins upright" (watch 2; Nebraska, "shins remain vertical"): the knee unlocks
-//     from RDL.knee[1] standing to RDL.knee[0] at the bottom (Lee 2018 told its men "about 15 degrees") and the centre of
-//     mass stays RDL.com of the way from heel to toe [m]; that keeps the shins within a few degrees of vertical
+//     from RDL.knee[1] standing to RDL.knee[0] at the bottom, Lee 2018's measured knee (its men were told "about 15
+//     degrees" and bent 33.9; Lyons 2024 measured 42.7 at the bottom), and the centre of mass stays RDL.com of the way
+//     from heel to toe [m]; that keeps the shins within a few degrees of vertical
 //   "your back long", "your eyes follow the floor ... your head in line with your spine": the lower back, ribcage, neck
 //     and head all straight with the pelvis; the whole trunk turns at the hips
 //   "lower until your hamstrings stop you" (HSS): the hamstrings (semitendinosus, semimembranosus, biceps femoris long
 //     head, their mean length) as long as at the end of a straight-leg raise of RDL.slr degrees, an ordinary man's
-//     (SOURCES.slr); the knee's bend gives them a little slack, so the hip flexes a few degrees further
+//     (SOURCES.slr); the knee's bend gives them slack, so the hip flexes further: 87 degrees, within Lee 2018's measured
+//     80 (15.9)
 // "around mid-shin" (NASM: "typically at mid-shin height") does not bear out with a flat back: at that stop his hands are
-// above his knees; mid-shin would need a straight-leg raise near 105 degrees (check.mjs reports it; library.js unchanged)
-export const RDL = { slr: 65, knee: [15, 5], com: 0.45, toeOut: 5, sc: [10, -4], clear: 0.5 };
+// above his knees, as they are at Lee 2018's measured hip and knee; Lyons 2024's measured bottom puts them below the
+// knee only with the back bent as well (check.mjs reports it; library.js unchanged)
+export const RDL = { slr: 65, knee: [33.9, 5], com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40 };
 const rdl = (() => {
   const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
   let Z = 9;
@@ -417,7 +423,7 @@ const rdl = (() => {
   const body = (pelvis, lean) => ({
     pelvis: { x: pelvis[0], y: pelvis[1], lean },
     spine: { lumbar: 0, thorax: 0, neck: 0, head: 0 },                    // back long, head in line with the spine
-    R: { pron: 0, sc: RDL.sc }, L: { pron: 0, sc: RDL.sc }, reach: legs(),
+    R: { pron: RDL.turn, sc: RDL.sc }, L: { pron: RDL.turn, sc: RDL.sc }, reach: legs(),
   });
   { const F = solve(body([-3, 93], 0)); Z = Math.abs(F.P.femurR[2]); }  // hip-width: each ankle under its hip joint
   // how far forward the front of the leg is at a height y (the bones as tapered rods, BOX.leg)
@@ -459,7 +465,12 @@ const rdl = (() => {
   const com0 = comAt(solve(make(bottom, lean))), com1 = comAt(solve(make(top, TOP.lean))), seats = new Map();
   const seatAt = (u) => {
     const k = Math.round(u * 1e4); let q = seats.get(k); if (q) return q;
-    q = seat(lerp(BOTTOM.knee, RDL.knee[1], u), lerp(com0, com1, u), lerp(BOTTOM.lean, TOP.lean, u), mix(bottom, top, u));
+    // started from the nearest moment already seated (near the top the straight line between bottom and top starts it
+    // where it finds no pose)
+    let near = null, dk = Infinity; for (const [j, s] of seats) if (Math.abs(j - k) < dk) { dk = Math.abs(j - k); near = s; }
+    const args = [lerp(BOTTOM.knee, RDL.knee[1], u), lerp(com0, com1, u), lerp(BOTTOM.lean, TOP.lean, u)];
+    try { q = seat(...args, near || mix(bottom, top, u)); }
+    catch (e) { let x = bottom; for (let w = 0.05; w < u; w += 0.05) x = seatAt(Math.round(w * 20) / 20); q = seat(...args, x); }   // walked up from the bottom
     seats.set(k, q); return q;
   };
   const posed = new Map();
@@ -469,6 +480,9 @@ const rdl = (() => {
     muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },     // library.js
     sides: ["R"], hands: { R: "fist", L: "fist" },
     pose, bottom: { ...BOTTOM, pelvis: bottom }, stop: STOP, hams,
+    // for check.mjs's depth report: him posed with the knee bent `knee` and the lean at which measure(F) reaches target
+    // (a study's hip angle), the centre of mass at RDL.com, the back long as in the rep
+    posedAt: (knee, measure, target) => { let ln = BOTTOM.lean, x = bottom; for (let i = 0; i < 40; i++) { x = seat(knee, RDL.com, ln, x); const e = target - measure(solve(make(x, ln))); if (Math.abs(e) < 0.05) break; ln += e * 0.9; } return make(x, ln); },
     props: [...dumbbell("hand", grip, "z", "R"), ...dumbbell("hand", grip, "z", "L")],
     tempo: { lower: 2.0, bottom: 0.3, lift: 1.4, top: 0.7 },          // [m] the squats': the text gives no pace
     cam: { yaw: -15, pitch: 5 },
@@ -478,10 +492,12 @@ const rdl = (() => {
     closeUp: { focus: ["bifem", "semiten", "glutmax"], cam: { yaw: 15, pitch: 5 }, zoom: 0.9 },
     say: { lift: "Standing up: hamstrings and glutes shorten", lower: "Lowering: hamstrings and glutes lengthen under load" },
     // its set-up: from the front and to his right, so the feet's width and the weights on the thighs both read [m]; the
-    // reps from his right side, the hinge in profile; the close view from his right and a little behind: further round, the
-    // shorts close over the glutes' window (35 to 90 compared); the hamstrings show below the shorts, their upper part lies
-    // under the gluteus maximus
-    view: { ...SQUAT_VIEW, whole: { yaw: -15, pitch: 6 }, setup: { yaw: -55, pitch: 12 }, close: { yaw: 15, pitch: 5 } },
+    // reps from his right side, the hinge in profile; the close view from his right and behind (45 [m]; 60 and 70 compared:
+    // there the other hand's dumbbell comes into the panel's edge), so the back of the thigh and the buttock face the
+    // viewer; the window reaches 8 cm under the skin (cut.at, teach.mjs cutAtOf: the glutes and hamstrings lie 6 to 7 cm
+    // under Now's skin there, so at the squats' 5 the hamstrings opened only below the shorts), so the hamstrings open
+    // their length through the shorts; the on-screen mask keeps it to the muscles' outline (8, 10 and 12 compared: the same)
+    view: { ...SQUAT_VIEW, whole: { yaw: -15, pitch: 6 }, setup: { yaw: -55, pitch: 12 }, close: { yaw: 45, pitch: 5 }, cut: { at: 8 } },
     surfaces: [{ y: 0 }],
     load: loadOf,
     contacts: (F) => SIDES.flatMap((side) => [[`${side} heel on the floor`, landmark(F, "heel", side)[1]], [`${side} ball of the foot on the floor`, landmark(F, "ballIn", side)[1]]]),

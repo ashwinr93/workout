@@ -191,7 +191,9 @@ export function coveredBy(sc, C, u, W, H, parts) {
 // stage 6's bodies a working muscle behind it), so the working muscles show there. The arm, the weight or the bench in
 // front counts as covering it. The skin's 1.5 cm lead in the cutaway is left out (it only matters where two surfaces are
 // that close). grid: the cells too, { px, win } (1 = window).
-export function windowShown(sc, C, u, W, H, { mask = !!sc.bodyLook, grid = false } = {}) {
+// groups: also the window's cells by the group of the nearest working muscle behind each ({ hams: px, glutes: px }), so a
+// check can ask how much of the close view each main muscle fills.
+export function windowShown(sc, C, u, W, H, { mask = !!sc.bodyLook, grid = false, groups = false } = {}) {
   const fr = cutFrame(sc)(u), vb = fr.body.vb, I = fr.body.ib, n = vb.length / 10;
   const front = new Float32Array(W * H).fill(-Infinity), win = new Uint8Array(W * H);
   const tri = (A, B, Cc, fa, fb, fc) => {
@@ -211,20 +213,25 @@ export function windowShown(sc, C, u, W, H, { mask = !!sc.bodyLook, grid = false
   for (const m of mm.list) if (m.role === "prop") for (let t = m.first / 4, e = t + m.count; t < e; t += 3) tri(P(mm.ib[t]), P(mm.ib[t + 1]), P(mm.ib[t + 2]), null);
   // stage 6's bodies (gl.mjs, CUT_MASK): the skin opens only where a working muscle covers the pixel on screen. mask:
   // true on another body counts the muscle its window shows, for a like-for-like comparison
-  if (mask) {
-    const cover = new Uint8Array(W * H), fill = (A, B, Cc) => {
+  const gz = groups ? new Float32Array(W * H).fill(-Infinity) : null, gi = groups ? new Int16Array(W * H).fill(-1) : null, names = [];
+  if (mask || groups) {
+    const cover = new Uint8Array(W * H), fill = (A, B, Cc, g) => {
       const d = (B[1] - Cc[1]) * (A[0] - Cc[0]) + (Cc[0] - B[0]) * (A[1] - Cc[1]); if (!d) return;
       const x0 = Math.max(0, Math.floor(Math.min(A[0], B[0], Cc[0]))), x1 = Math.min(W - 1, Math.ceil(Math.max(A[0], B[0], Cc[0])));
       const y0 = Math.max(0, Math.floor(Math.min(A[1], B[1], Cc[1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(A[1], B[1], Cc[1])));
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         const px = x + 0.5, py = y + 0.5, l1 = ((B[1] - Cc[1]) * (px - Cc[0]) + (Cc[0] - B[0]) * (py - Cc[1])) / d, l2 = ((Cc[1] - A[1]) * (px - Cc[0]) + (A[0] - Cc[0]) * (py - Cc[1])) / d;
-        if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1) cover[y * W + x] = 1;
+        if (l1 >= 0 && l2 >= 0 && l1 + l2 <= 1) { const k = y * W + x; cover[k] = 1; if (gz) { const z = l1 * A[2] + l2 * B[2] + (1 - l1 - l2) * Cc[2]; if (z > gz[k]) { gz[k] = z; gi[k] = g; } } }
       }
     };
-    for (const m of mm.list) if (m.role !== "prop" && m.role !== "help" && m.role !== "bone") for (let t = m.first / 4, e = t + m.count; t < e; t += 3) fill(P(mm.ib[t]), P(mm.ib[t + 1]), P(mm.ib[t + 2]));
-    for (let k = 0; k < win.length; k++) win[k] &= cover[k];
+    for (const m of mm.list) if (m.role !== "prop" && m.role !== "help" && m.role !== "bone") {
+      let g = names.indexOf(m.group); if (g < 0) g = names.push(m.group) - 1;
+      for (let t = m.first / 4, e = t + m.count; t < e; t += 3) fill(P(mm.ib[t]), P(mm.ib[t + 1]), P(mm.ib[t + 2]), g);
+    }
+    if (mask) for (let k = 0; k < win.length; k++) win[k] &= cover[k];
   }
   let px = 0; for (let k = 0; k < win.length; k++) px += win[k];
+  if (groups) { const by = Object.fromEntries(names.map((n) => [n, 0])); for (let k = 0; k < win.length; k++) if (win[k] && gi[k] >= 0) by[names[gi[k]]]++; return { px, by, ...(grid ? { win } : {}) }; }
   return grid ? { px, win } : px;
 }
 
@@ -408,9 +415,14 @@ function rings() {
   return (RING = { start, list });
 }
 // parts: the body parts the window may open on (default the trunk's); step 5 (2026-12-02): the squat's main muscles are on
-// the thigh, so its window may open on the near thigh too (sc.cutParts, sheet.mjs OPTIONS cutThigh)
-export function cutPaint(P, main, parts = TRUNK) {
-  const n = P.length / 3, cell = CUT.at + CUT.ramp / 2, grid = new Map(), far = cell;
+// the thigh, so its window may open on the near thigh too (sc.cutParts, sheet.mjs OPTIONS cutThigh). at: how deep under
+// the skin a main muscle may lie and still open it, the exercise's own (view.cut.at, cutAtOf) where the camera looks at
+// the skin over the muscle's deepest part: the Romanian deadlift's close view from behind, where the glutes and the
+// hamstrings lie 6 to 7 cm under Now's skin at the buttock's crown. The on-screen mask (gl.mjs) still keeps the opening
+// inside the muscles' own outline.
+export const cutAtOf = (ex) => (ex && ex.view && ex.view.cut && ex.view.cut.at) || CUT.at;
+export function cutPaint(P, main, parts = TRUNK, at = CUT.at) {
+  const n = P.length / 3, cell = at + CUT.ramp / 2, grid = new Map(), far = cell;
   const keyOf = (x, y, z) => Math.floor(x / cell) + "," + Math.floor(y / cell) + "," + Math.floor(z / cell);
   for (const pos of main) for (let v = 0; v < pos.length; v += 3) { const k = keyOf(pos[v], pos[v + 1], pos[v + 2]); let a = grid.get(k); if (!a) grid.set(k, a = []); a.push(pos[v], pos[v + 1], pos[v + 2]); }
   let f = new Float32Array(n);
@@ -424,7 +436,7 @@ export function cutPaint(P, main, parts = TRUNK) {
       const a = grid.get((cx + i) + "," + (cy + j) + "," + (cz + k)); if (!a) continue;
       for (let q = 0; q < a.length; q += 3) { const e = Math.hypot(a[q] - x, a[q + 1] - y, a[q + 2] - z); if (e < d) d = e; }
     }
-    f[v] = Math.max(0, Math.min(1, 0.5 + (CUT.at - d) / CUT.ramp));
+    f[v] = Math.max(0, Math.min(1, 0.5 + (at - d) / CUT.ramp));
   }
   const { start, list } = rings(); let g = new Float32Array(n);
   for (let p = 0; p < CUT.passes; p++) {
@@ -453,7 +465,7 @@ export function windowOutline(sc, t, { rough = false, span = 6 } = {}) {
   const m = teachAt(sc, t), f0 = sc.frame(m.u), vb = f0.body.vb, n = vb.length / 10, P = new Float32Array(n * 3);
   for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
   const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
-  const paint = rough ? roughPaint(P, f0) : cutPaint(P, main, sc.cutParts), F = (v) => paint[2 * v] - 0.5;
+  const paint = rough ? roughPaint(P, f0) : cutPaint(P, main, sc.cutParts, cutAtOf(sc.ex)), F = (v) => paint[2 * v] - 0.5;
   const C = m.at.C, pt = new Map(), next = new Map(), add = (a, b) => { (next.get(a) || next.set(a, []).get(a)).push(b); };
   const cross = (a, b) => {
     const key = a < b ? a + "," + b : b + "," + a; if (pt.has(key)) return key;
@@ -489,7 +501,7 @@ function cutFrame(sc) {
     const f0 = sc.frame(u), vb = f0.body.vb, n = vb.length / 10, P = new Float32Array(n * 3);
     for (let v = 0; v < n; v++) { P[3 * v] = vb[10 * v]; P[3 * v + 1] = vb[10 * v + 1]; P[3 * v + 2] = vb[10 * v + 2]; }
     const main = f0.muscles.posed.filter((p) => p.entry.role !== "bone" && p.entry.role !== "help").map((p) => p.P);
-    const paint = sc.roughCut ? roughPaint(P, f0) : cutPaint(P, main, sc.cutParts);
+    const paint = sc.roughCut ? roughPaint(P, f0) : cutPaint(P, main, sc.cutParts, cutAtOf(sc.ex));
     f = { ...f0, body: bodyBuffer(P, paint, sc.shape) };
     if (sc.personCut) f.person = sc.personCut(f0, paint, u);       // stage 7 (sheet.mjs): the person, its window carried over
     memo.set(key, f); return f;

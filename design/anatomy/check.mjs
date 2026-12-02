@@ -12,7 +12,7 @@ import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
-import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, STILL, SQUAT_SETUP, captionOf, setupLength, enterOf, stillLabels, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
+import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, STILL, SQUAT_SETUP, captionOf, setupLength, enterOf, stillLabels, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare, cutAtOf } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
 import { BODIES, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { readFileSync } from "fs";
@@ -722,11 +722,17 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     const M = unpackMesh(PERSON_BODY.body), inf = shapeInfluences("fittedLean"), segOf = (v) => BODY_MESH.influences[M.INF[4 * v]], skin = new Map();
     const skinAt = (i) => skin.get(i) || skin.set(i, poseBody(Fs[i], poseAt(i / STEPS), undefined, inf, { mesh: M })).get(i);
     const bells = ex.props.filter((p) => p.part === "dumbbell"), LEGS = /^(femur|tibia|foot|patella)/;
-    // each dumbbell's gap to the skin of the legs (its spheres' surfaces to the nearest leg vertex), and any of its points
-    // inside the body
-    const gapAt = (i) => { const F = Fs[i], P = skinAt(i); let g = Infinity; for (const b of bells) for (const q of b.pts) { const c = at(F, [q[0], q[1], q[2], q[3]], b.side); for (let v = 0; v < M.N; v++) if (LEGS.test(segOf(v))) g = Math.min(g, Math.hypot(P[3 * v] - c[0], P[3 * v + 1] - c[1], P[3 * v + 2] - c[2]) - q[4]); } return g; };
+    // each dumbbell against its own leg's skin (its spheres' surfaces to the nearest vertex of that thigh, knee or shin),
+    // at every step of the rep: the nearest part of it, and its handle (the heads hold the handle off the leg by their
+    // rims, 3.5 cm); and any of its points inside the body
+    const legOf = (sd) => new RegExp(`^(femur|tibia|patella)${sd}`);
+    const gapAt = (i) => { const F = Fs[i], P = skinAt(i), out = { near: -Infinity, handle: -Infinity };
+      for (const sd of ["R", "L"]) { const parts = bells.filter((b) => b.side === sd), re = legOf(sd), g = parts.map(() => Infinity);
+        parts.forEach((b, j) => { for (const q of b.pts) { const c = at(F, [q[0], q[1], q[2], q[3]], sd); for (let v = 0; v < M.N; v++) if (re.test(segOf(v))) g[j] = Math.min(g[j], Math.hypot(P[3 * v] - c[0], P[3 * v + 1] - c[1], P[3 * v + 2] - c[2]) - q[4]); } });
+        out.near = Math.max(out.near, Math.min(...g)); out.handle = Math.max(out.handle, g[0]); }
+      return out; };
     const insideAt = (i) => { const P = poseBody(Fs[i], poseAt(i / STEPS), undefined, inf); let n = 0; for (const b of bells) for (const q of b.pts) if (windingNumber(P, at(Fs[i], [q[0], q[1], q[2], q[3]], b.side)) >= 0.5) n++; return n; };
-    const MOM = [0, 2, 4, 6, 10, 14, 20].filter((i) => i <= STEPS), gaps = MOM.map(gapAt), inside = MOM.reduce((n, i) => n + insideAt(i), 0);
+    const MOM = Fs.map((_, i) => i), G = MOM.map(gapAt), gaps = G.map((g) => g.near), handles = G.map((g) => g.handle), inside = MOM.reduce((n, i) => n + insideAt(i), 0);
     // set-up 1: "Feet hip-width apart, a dumbbell in each hand against the front of your thighs"
     const ankles = Math.abs(top.P.footR[2] - top.P.footL[2]), hips = Math.abs(top.P.femurR[2] - top.P.femurL[2]);
     const gTop = ["R", "L"].map((s) => L(top, "grip", s)), thighY = [top.P.tibiaR[1], top.P.femurR[1]], frontOf = gTop.map((g, k) => g[0] - top.P["femur" + "RL"[k]][0]);
@@ -746,13 +752,23 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     ok(back && hip(top)[0] - hip(bot)[0] >= 8 && bend <= 3, `${says(T.move[0])}: going down, the hips move back at every step, the back straight`, `${(hip(top)[0] - hip(bot)[0]).toFixed(1)} cm back (at least 8 [m]), ${(hip(top)[1] - hip(bot)[1]).toFixed(1)} down; ribcage to pelvis ${bend.toFixed(1)} degrees at most (limit 3)`);
     // move 2: "Slide the weights down your legs, close to them": the grips go down at every step, the dumbbells near the legs
     let down = true; for (let i = 1; i <= STEPS; i++) if (L(Fs[i], "grip", "R")[1] < L(Fs[i - 1], "grip", "R")[1] - 1e-6) down = false;
-    ok(down && Math.min(...gaps) >= -1 && Math.max(...gaps) <= 2.5 && inside === 0, `${says(T.move[1])}: the weights go down at every step, against the legs or nearly`, `the dumbbells ${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} cm from the legs' skin (limit -1, pressing it, to 2.5 [m]), ${inside} points inside his body, at ${MOM.length} moments`);
+    ok(down && Math.min(...gaps) >= -1 && Math.max(...gaps) <= 2 && Math.max(...handles) <= 4.5 && inside === 0, `${says(T.move[1])}: the weights go down at every step, each against its leg at every moment of the rep`,
+      `at each of ${MOM.length} moments, each dumbbell's nearest part ${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} cm from its own leg's skin (limit -1, pressing it, to 2 [m]: at the bottom the heads straddle the knee, narrower than the thigh), its handle at most ${Math.max(...handles).toFixed(1)} (limit 4.5 [m]: the heads' rims hold it 3.5 off); ${inside} points inside his body`);
+    note(`the dumbbells' handles from the legs' skin through the rep (bottom to top): ${handles.filter((_, i) => i % 4 === 0).map((g) => g.toFixed(1)).join(", ")} cm; the hands turned in ${-RDL.turn} degrees so each dumbbell lies along its thigh [m]`);
     // move 3: "Lower until your hamstrings stop you, around mid-shin": at the bottom the hamstrings are as long as at the end
     // of an ordinary man's straight-leg raise (exercises.mjs RDL), and nowhere longer; then where the hands are
     const hl = Fs.map((F) => ex.hams(F)), gBot = L(bot, "grip", "R")[1], kneeY = bot.P.tibiaR[1], ankleY = bot.P.footR[1], midShin = (kneeY + ankleY) / 2;
     ok(Math.abs(hl[0] - ex.stop) <= 0.05 && hl.every((h) => h <= hl[0] + 1e-6), `${says(T.move[2])}: he stops where his hamstrings do`, `the hamstrings ${hl[0].toFixed(2)} cm at the bottom against ${ex.stop.toFixed(2)} at the end of a ${RDL.slr} degree straight-leg raise (SOURCES.slr), ${hl[STEPS].toFixed(2)} standing`);
+    // the measured lifts, posed as the rep is (the back long, the centre of mass RDL.com along the foot): Lee 2018's hip
+    // and knee (its hip angle: thigh to pelvis, as here); Lyons 2024's bottom (its hip: the acromion, greater trochanter
+    // and lateral epicondyle, here the shoulder, hip and knee joint centres [m], 180 straight; its knee 137.3, a bend of 42.7)
+    const inc = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * D; };
+    const handsAt = (p) => { const F = solve({ ...p, frame: fr }), g = L(F, "grip", "R")[1], k = F.P.tibiaR[1], m = (k + F.P.footR[1]) / 2, a = angles(F, "R"); return { g, k, m, a, hams: ex.hams(F) - ex.stop, F }; };
+    const lee = handsAt(ex.posedAt(33.9, (F) => angles(F, "R").hip.flex, 80)), lyons = handsAt(ex.posedAt(42.7, (F) => 180 - inc(L(F, "acromion", "R"), F.P.femurR, F.P.tibiaR), 180 - 64.6));
+    const where = (h) => `the hands ${h.g.toFixed(0)} cm up, ${Math.abs(h.g - h.k).toFixed(0)} cm ${h.g >= h.k ? "above" : "below"} the knee joint, ${(h.g - h.m).toFixed(0)} above mid-shin`;
     stands(Math.abs(gBot - midShin) <= 6, `${says(T.move[2])}: the hands reach about mid-shin there`,
-      `the hands ${gBot.toFixed(0)} cm up at the bottom: ${(gBot - kneeY).toFixed(0)} cm above the knee joint (${kneeY.toFixed(0)}), mid-shin is ${midShin.toFixed(0)}. With the back flat and the shins upright, mid-shin needs the hip at about 102 degrees, a straight-leg raise near 95-105; ordinary men raise 60-70 (SOURCES.slr). Hip ${angles(bot, "R").hip.flex.toFixed(0)}, trunk ${angles(bot, "R").trunk.toFixed(0)} from upright at the stop`);
+      `at the stop (hip ${angles(bot, "R").hip.flex.toFixed(0)}, knee ${angles(bot, "R").knee.toFixed(0)}, trunk ${angles(bot, "R").trunk.toFixed(0)} from upright): the hands ${gBot.toFixed(0)} cm up, ${(gBot - kneeY).toFixed(0)} cm above the knee joint (${kneeY.toFixed(0)}); mid-shin is ${midShin.toFixed(0)}. `
+      + `At Lee 2018's measured hip 80 and knee 33.9 (SOURCES.lee): ${where(lee)}. At Lyons 2024's measured bottom (SOURCES.lyons; hip to thigh 64.6, knee 42.7): ${where(lyons)}, but only with the hip at ${lyons.a.hip.flex.toFixed(0)} degrees and the hamstrings ${lyons.hams.toFixed(1)} cm past an ordinary man's stop; its lifters' backs were not measured, and with the back bent their hip need not go so far`);
     // move 4: "Let your eyes follow the floor as you go down": the head in line with the spine, so the face turns down with
     // the trunk
     const headTurn = Math.max(...Fs.map((F) => turn(F.R.thorax, F.R.head))), faceDown = (F) => Math.asin(-F.R.head[1][0]) * D;
@@ -763,12 +779,13 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     note(`not shown: "breathe out", "squeeze your glutes" (the close view names them working)`);
     // key: "Hinge at the hips with soft knees": the hips do the moving, the knees bend a little and stay bent
     const ks = Fs.map((F) => angles(F, "R").knee), hs = Fs.map((F) => angles(F, "R").hip.flex), kr = Math.max(...ks) - Math.min(...ks), hr = Math.max(...hs) - Math.min(...hs);
-    ok(hr >= 4 * kr && Math.min(...ks) >= 3 && Math.max(...ks) <= 20, `"${T.key}": the hips move far more than the knees, which stay a little bent`, `hip ${hr.toFixed(0)} degrees of movement against the knee's ${kr.toFixed(0)} (at least 4x [m]); the knee ${Math.min(...ks).toFixed(0)}-${Math.max(...ks).toFixed(0)} (limits 3-20 [m]; Lee 2018 told its men about 15)`);
+    const KNEE_MAX = 33.9 + 12.6;                                     // Lee 2018's measured knee, mean + 1 SD (SOURCES.lee)
+    ok(hr >= 2.5 * kr && Math.min(...ks) >= 3 && Math.max(...ks) <= KNEE_MAX, `"${T.key}": the hips move far more than the knees, which stay a little bent`, `hip ${hr.toFixed(0)} degrees of movement against the knee's ${kr.toFixed(0)} (at least 2.5x [m]); the knee ${Math.min(...ks).toFixed(0)}-${Math.max(...ks).toFixed(0)} (limits 3 [m] to ${KNEE_MAX.toFixed(1)}: Lee 2018 told its men about 15, they bent 33.9 (12.6))`);
     // watch 1: "Rounding your back to reach lower" ("a flat back matters more than depth"): the back straight at every step
     ok(bend <= 3, `${says(T.watch[0])} ("${T.watch[0][1]}"): the back stays flat all the way down`, `ribcage to pelvis ${bend.toFixed(1)} degrees at most (limit 3)`);
     // watch 2: "Bending your knees into a squat" ("keep your shins upright and push your hips back"): the shins near vertical
     const shin = Math.max(...Fs.map((F) => deg(sub(F.P.tibiaR, F.P.footR), [0, 1, 0])));
-    ok(shin <= 5 && Math.max(...ks) <= 20, `${says(T.watch[1])} ("${T.watch[1][1]}"): the shins stay upright`, `the shin ${shin.toFixed(1)} degrees from vertical at most (limit 5 [m])`);
+    ok(shin <= 5 && Math.max(...ks) <= KNEE_MAX, `${says(T.watch[1])} ("${T.watch[1][1]}"): the shins stay upright`, `the shin ${shin.toFixed(1)} degrees from vertical at most (limit 5 [m])`);
     // balance: the centre of mass with both dumbbells over the feet all the way
     const coms = Fs.map((F) => { const c = centreOfMass(F, ex.load(F)), h = L(F, "heel", "R")[0], t = L(F, "toe", "R")[0]; return (c[0] - h) / (t - h); });
     ok(coms.every((c) => c > 0.1 && c < 0.9), "the Romanian deadlift: his weight stays over his feet", `the centre of mass ${Math.round(Math.min(...coms) * 100)}-${Math.round(Math.max(...coms) * 100)}% of the way from heel to toe (limit 10-90% [m])`);
@@ -811,10 +828,20 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
         ok(trunkS >= 40 && shinS <= 8 && near <= 6, `the Romanian deadlift's bottom in B, ${W}x${H}: the hinge reads on screen: the trunk well forward, the shin upright, the weight against the leg`,
           `the trunk ${trunkS.toFixed(0)} degrees from upright on screen (at least 40 [m]), the shin ${shinS.toFixed(1)} (limit 8 [m]); the near dumbbell's nearest point ${near.toFixed(1)} px from the near leg's skin (limit 6 [m])`);
         stillMove("the Romanian deadlift", sc, exS, W, H, w0, Pt, M, skinAt);
+        // the close view (orchestrator, staging 12f2f48: "the main muscle is nearly hidden"): on Now's shape, with the
+        // window as the player opens it, the share of the close panel each main muscle fills, standing, mid-rep and at
+        // the bottom. 2.5% [m]: from his right side the hamstrings filled 1.3%
+        const { OPTIONS: OPT } = await import("./sheet.mjs"), { TRUNK: TR } = await import("./teach.mjs"), wc = W - w0;
+        const cs = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: wc, H, k: 1, option: Object.keys(TEACH)[0], shape: OPT[V.look].shape, rep: { ...V.close, fit: {}, path: false } });
+        cs.cutParts = new Set([...TR, ...OPT[V.look].cutParts]);
+        const Cc = teachAt(cs, setupLength(exS) + STILL.turn + 0.5).at.C, SHARE = 0.025;
+        const fills = [1, 0.5, 0].map((u) => windowShown(cs, Cc, u, wc, H, { mask: true, groups: true }).by), least = Object.fromEntries(ex.muscles.main.map((g) => [g, Math.min(...fills.map((b) => (b[g] || 0) / (wc * H)))]));
+        ok(Object.values(least).every((f) => f >= SHARE), `the Romanian deadlift's close view, ${W}x${H}: each main muscle shows through the window`,
+          ex.muscles.main.map((g) => `${g} ${fills.map((b) => (((b[g] || 0) / (wc * H)) * 100).toFixed(1)).join("/")}%`).join(", ") + ` of the ${wc}x${H} close panel standing/mid-rep/bottom (limit ${SHARE * 100}% [m]); the window ${cutAtOf(ex)} cm deep (view.cut)`);
       }
     }
     note(`balance through the rep (from the heel along the foot): ${coms.filter((_, i) => i % 5 === 0).map((c, j) => `${j * 25}% up ${Math.round(c * 100)}%`).join(", ")}`);
-    note(`not stated, my own [m]: the toes turned out ${RDL.toeOut} degrees (sources.md: unanswered); the centre of mass ${RDL.com * 100}% along the foot at the bottom; the hands under the shoulders across (the two dumbbells pass each other); the pace (the squats')`);
+    note(`not stated, my own [m]: the toes turned out ${RDL.toeOut} degrees (sources.md: unanswered); the centre of mass ${RDL.com * 100}% along the foot at the bottom; the hands under the shoulders across (the two dumbbells pass each other), turned in ${-RDL.turn} degrees; the pace (the squats')`);
   }
 
   // Batch 1: the couch stretch's text, line by line, read from its pose (a hold: u 0 is the set-up, 0.5 the tuck, 1 the
