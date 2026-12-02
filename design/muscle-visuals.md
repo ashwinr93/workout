@@ -2298,6 +2298,8 @@ What the stills show at panel size:
 - **Left out for want of data:** breathing, which joint leads, the knees' small travel in and out, sway.
 - **Next, if the owner agrees:** a round on showing a standing, lower-body exercise: how close the camera sits (or a close rep on the hip and thigh), and how the opening meets the shorts.
 
+**The owner (2026-12-02), asked whether to do the next round on making the squat's muscles large and clear enough to teach: "Yes, that round".** Asked of the build session, one round, two or three options an item at panel size: (1) framing: a closer still camera, the whole man beside a close view of the hip and thigh, or the loop's glide into a close rep, each with the opened thigh's length on screen in pixels, from the side and from three-quarter front so the camera is picked with it; (2) the opening and the shorts: cut through with a clean edge, or the shorts see-through over the working muscles; the same man in the same shorts. At most two loops playing at once. Held for the owner later: the squat's depth against the app's text.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
