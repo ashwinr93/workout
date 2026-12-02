@@ -160,7 +160,7 @@ function offsetOn(tr, p, s) {
   return [dot(d, fr.T), dot(d, fr.U), dot(d, cross(fr.T, fr.U))];
 }
 const SPINDLE = 0, SHEET = 1, FIBRE_CM = 1.1;     // cm between fibre lines, as drawn on the surface
-function bind(surf) {
+function* bindSteps(surf) {                               // in steps of a few hundred vertices (bindingSteps)
   const m = MUSCLES[surf.key], strands = muscleFrame(F0, surf.key, "R"), nv = surf.pos.length / 3, n = strands.length, N = strands[0].length;
   const tracks = strands.map(track);
   // per vertex: its two strands (i and i + 1; a spindle's one strand twice), the blend t between them, where along
@@ -189,6 +189,7 @@ function bind(surf) {
     const fi = Math.min(n - 1, a * (n - 1)), i = Math.min(Math.max(0, n - 2), Math.floor(fi));
     b.i[v] = i; b.t[v] = n === 1 ? 0 : fi - i; b.s[v] = s; b.a[v] = a;
     b.o.set(offsetOn(tracks[i], p, s), 6 * v); b.o.set(offsetOn(tracks[Math.min(n - 1, i + 1)], p, s), 6 * v + 3);
+    if (v % 200 === 199) yield;
   }
   // the bones it rides: where its path ends (the bone each strand starts and ends on)
   const segs = [...new Set(b.ends.flat())];
@@ -196,6 +197,7 @@ function bind(surf) {
   for (let v = 0; v < nv; v++) {
     const p = [surf.pos[3 * v], surf.pos[3 * v + 1], surf.pos[3 * v + 2]];
     for (const g of b.glue) g.w[v] = 1 - smoothstep(GLUE[0], GLUE[1], boneDist(g.seg, p));
+    if (v % 400 === 399) yield;
   }
   b.glue = b.glue.filter((g) => g.w.some((x) => x > 0));
   // for drawing: where round the path a spindle's vertex lies (0..1, for its fibre lines), how many fibre lines its width
@@ -225,7 +227,9 @@ function frameAt(path, cum, T, U, arc) {
 const BOUND = new Map();
 export const fibreCount = (surf) => binding(surf).fibres;
 export const resetBindings = () => BOUND.clear();      // after changing POSE_OPTS.round, for testing
-export function binding(surf) { let b = BOUND.get(surf); if (!b) BOUND.set(surf, b = bind(surf)); return b; }
+export function binding(surf) { const steps = bindingSteps(surf); for (;;) { const r = steps.next(); if (r.done) return r.value; } }
+// the same, for a caller that lets a frame through between its steps (real.mjs prepareRealSteps)
+export function* bindingSteps(surf) { let b = BOUND.get(surf); if (!b) BOUND.set(surf, b = yield* bindSteps(surf)); return b; }
 
 // ---------------------------------------------------------------- posing
 export const POSE_OPTS = { glue: true, ends: true, volume: true, round: 6 };     // for testing: each can be switched off

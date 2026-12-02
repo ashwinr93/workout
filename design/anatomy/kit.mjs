@@ -64,7 +64,7 @@ function bench(K) {
 // the heads (K.bell.head): "round" a cylinder, "plates" two discs face to face, the groove their bevels (as cast plates stacked), "hex"
 // six-sided; e: the edges' rounding [m]
 function dumbbell(K, { seg, c, axis }, side) {
-  const shape = K.bell.head || "round", e = K.bell.bevel ?? 0.5, [A, B, C] = AXES[axis], h = DUMBBELL.handle / 2, L = headLength(K.bell.rho, shape);
+  const shape = K.bell.head || "round", e = K.bell.bevel ?? 0.5, [A, B, C] = Array.isArray(axis) ? axis : AXES[axis], h = DUMBBELL.handle / 2, L = headLength(K.bell.rho, shape);
   const p = (a, b, cc, rad) => [seg, c[0] + A[0] * a + B[0] * b + C[0] * cc, c[1] + A[1] * a + B[1] * b + C[1] * cc, c[2] + A[2] * a + B[2] * b + C[2] * cc, rad];
   const m = K.bell, part = (pts) => ({ pts, side, lift: 0.5, part: "dumbbell", smooth: true, colour: m.colour, mat: m });
   const n = shape === "hex" ? 6 : 16, R = HEAD_R - e;

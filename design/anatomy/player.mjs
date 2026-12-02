@@ -6,7 +6,8 @@
 //
 // What it draws is Now as agreed (design/anatomy/index.html, #now): the row's loop (the set-up held still, two counted
 // reps, the close rep; prepareTeachPerson with Now's look) and the squat as B with step 7's option 3 (the whole man
-// three-quarter from the front beside the hip and thigh from his right side, the near side's muscles only). Only the
+// three-quarter from the front beside the hip and thigh from his right side, the near side's muscles only), taught in
+// one loop as the row is (round 11: teach.mjs STILL). Only the
 // size changes: the picture is laid out for the box it is given, as the page lays it out for its 450x281 panel, and is
 // laid out again when the box changes (the phone turned). The squat's halves keep the panel's shares (150 of 450).
 //
@@ -19,28 +20,29 @@
 // was posed). The posing is spread over frames, a slice at a time, so the rest of the page keeps its frames meanwhile.
 import { EXERCISES } from "./exercises.mjs";
 import { createRenderer } from "./gl.mjs";
-import { SHOT, drawTeach, teachAt, teachLength } from "./teach.mjs";
+import { drawTeach, teachAt, teachLength, bodyAt } from "./teach.mjs";
 import { GROUNDS } from "./real.mjs";
-import { prepareTeachPerson, loadPerson, personOf } from "./sheet.mjs";
+import { prepareTeachPersonSteps, loadPerson, personOf } from "./sheet.mjs";
 
 export const GROUND = GROUNDS.paper.bg;
 const SPLIT = 150 / 450;                                   // the squat's whole man: his share of the panel's width
 const SQUAT = [{ cam: { yaw: -45, pitch: 6 }, body: "solid", share: SPLIT }, { cam: { yaw: 0, pitch: 5, fit: {}, path: false, sides: ["R"] }, body: null, share: 1 - SPLIT }];
-const SLICE = 10;                                          // ms of posing per frame before the loop shows [m]
+const SLICE = 10;                                          // ms of preparing and posing per frame before the loop shows [m]
 const viewEx = (ex, cam) => (cam && cam.sides ? { ...ex, figure: { ...ex.figure, sides: cam.sides } } : ex);
 let GL;
 
 export async function mount(box, exId, { names = null } = {}) {
-  GL ||= createRenderer();
-  const ex = EXERCISES.find((e) => e.id === exId), option = exId === "gobletsquat" ? "nowSquat" : "now", squat = exId === "gobletsquat";
+  const mark = (what) => performance.mark("model " + what); mark("mount");
+  GL ||= createRenderer(); mark("renderer");
+  // the squat plays its own taught loop (teach.mjs STILL): the set-up held still, counted reps, its muscles named
+  const squat = exId === "gobletsquat", ex0 = EXERCISES.find((e) => e.id === exId), ex = squat ? { ...ex0, loop: "still" } : ex0, option = squat ? "nowSquat" : "now";
   const me = new URL(import.meta.url), query = me.search;
-  const L = await loadPerson({ ...personOf(option), base: new URL("./", me).href, query });
+  const L = await loadPerson({ ...personOf(option), base: new URL("./", me).href, query }); mark("person loaded");
   const k = Math.max(1, Math.min(2, devicePixelRatio || 1));
-  // the moment: the row plays its whole loop; the squat, as Now's, its reps only (bare: no labels, as the page draws it)
-  const T = (() => { const { lift, top, lower, bottom } = ex.tempo; return lift + top + lower + bottom; })();
-  const loop = squat ? T : teachLength(ex), momentAt = (y) => (squat ? SHOT.setup + SHOT.turn + (y % T) : y);
-  const look = (p) => (squat ? { bare: true, body: p.body } : {});
-  let parts = [], raf = 0, stopped = false, laidW = 0, laidH = 0, todo = [], todo0 = 0, played = 0, shownAt = null;
+  // the moment: each plays its whole loop; the squat's whole man is drawn solid throughout
+  const loop = teachLength(ex), momentAt = (y) => y;
+  const look = (p) => (p.body ? { body: p.body } : {});
+  let parts = [], raf = 0, stopped = false, laidW = 0, laidH = 0, steps = null, todo0 = 0, played = 0, shownAt = null;
   const t0 = performance.now(), gaps = [], first = [], stats = { first: null, posed: null, moments: 0, last: 0 };
   first.t0 = null; first.done = false;
   // lay the picture out for the box: one canvas for the row, two side by side for the squat, hidden until posed
@@ -51,18 +53,28 @@ export async function mount(box, exId, { names = null } = {}) {
     parts = plan.map((q) => {
       const cv = document.createElement("canvas"); cv.width = q.w * k; cv.height = H * k;
       cv.style.cssText = `width:${q.w}px;height:${H}px;display:block;visibility:hidden`; box.append(cv);
-      const sc = prepareTeachPerson(L, option, viewEx(ex, q.cam), { W: q.w, H, k, option: "raised", names, ...(q.cam ? { rep: q.cam } : {}) });
-      return { cv, sc, body: q.body, shown: "" };
+      return { cv, sc: null, q, body: q.body, shown: "" };
     });
-    todo = moments(); todo0 = todo.length;
+    steps = prepare(H);
   };
-  // one moment for each pose the loop will draw (which shot, the rep's moment and its phase), in each part, found by
-  // walking the loop at 120 steps a second: drawing each once poses it and keeps it (prepareTeachPerson's memo)
+  // the preparation in small steps, a slice of them each frame, so the page keeps answering while the model is prepared:
+  // each part's scene (sheet.mjs prepareTeachPersonSteps), then every moment posed once before the loop shows
+  function* prepare(H) {
+    mark("prepare start");
+    for (const p of parts) p.sc = yield* prepareTeachPersonSteps(L, option, viewEx(ex, p.q.cam), { W: p.q.w, H, k, option: "raised", names, ...(p.q.cam ? { rep: p.q.cam } : {}) });
+    mark("prepare end");
+    const todo = moments(); todo0 = todo.length; mark("moments listed"); yield;
+    for (const [p, x] of todo) { drawTeach(GL, p.cv, p.sc, x, look(p)); yield; }
+    mark("posed");
+  }
+  // one moment for each pose the loop will draw (the rep's moment and how the body is drawn: solid, the window, or one
+  // over the other), in each part, found by walking the loop at 120 steps a second: drawing each once poses it and keeps
+  // it (prepareTeachPerson's memo, and teach.mjs cutFrame's)
   const moments = () => {
     const out = [];
     for (const p of parts) {
       const seen = new Set();
-      for (let y = 0; y < loop; y += 1 / 120) { const m = teachAt(p.sc, momentAt(y)), key = Math.round(m.u * 1000); if (!seen.has(key)) { seen.add(key); out.push([p, momentAt(y)]); } }
+      for (let y = 0; y < loop; y += 1 / 120) { const m = teachAt(p.sc, momentAt(y)), [a, b, f] = p.body ? [p.body, p.body, 0] : bodyAt(p.sc, m), key = Math.round(m.u * 1000) + (f >= 1 ? b : f > 0 ? a + b : a); if (!seen.has(key)) { seen.add(key); out.push([p, momentAt(y)]); } }
     }
     return out;
   };
@@ -77,16 +89,16 @@ export async function mount(box, exId, { names = null } = {}) {
     if (stats.last) { const g = [now, now - stats.last]; gaps.push(g); while (gaps[0][0] < now - 5000) gaps.shift(); if (first.t0 !== null && !first.done) { if (now - first.t0 <= loop * 1000) first.push(g); else first.done = true; } }
     stats.last = now;
     layout();
-    if (todo.length) {
+    if (steps) {
       const end = performance.now() + SLICE;
-      do { const [p, x] = todo.shift(); drawTeach(GL, p.cv, p.sc, x, look(p)); } while (todo.length && performance.now() < end);
-      if (!todo.length) show(now);
+      let r; do r = steps.next(); while (!r.done && performance.now() < end);
+      if (r.done) { steps = null; show(now); }
       return;
     }
     if (shownAt === null) return;
     const x = momentAt(played + (now - shownAt) / 1000);
     for (const p of parts) {
-      const m = teachAt(p.sc, x), key = squat ? m.u + "|" + m.phase : m.key;
+      const m = teachAt(p.sc, x), key = m.key;
       if (key !== p.shown) { drawTeach(GL, p.cv, p.sc, x, look(p)); p.shown = key; }
     }
     if (stats.first === null) stats.first = performance.now();

@@ -8,7 +8,7 @@
 // Nobody has published joint angles for a goblet squat or a one-arm dumbbell row (searched 2026-11-29), so the
 // end positions [m] are set from the coaching description and then held to the ranges measured for the nearest
 // studied movement. Each range says which movement it was measured on.
-import { solve, at, angles, add, sub, mix } from "./engine.mjs";
+import { solve, at, angles, add, sub, mix, centreOfMass } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
 
 const RAD = Math.PI / 180;
@@ -32,8 +32,9 @@ export const SOURCES = {
 // A hex dumbbell (about 10 kg: 29 cm long, heads 10 across) on a segment: centre c, handle along `axis`
 const AXES = { x: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], y: [[0, 1, 0], [0, 0, 1], [1, 0, 0]], z: [[0, 0, 1], [1, 0, 0], [0, 1, 0]] };
 export const DUMBBELL = { handle: 12.5, head: 8.5, across: 10.2, kg: 10 };
+// (axis: a key of AXES, or the three directions themselves: the handle's, then two across it)
 function dumbbell(seg, c, axis, side) {
-  const [A, B, C] = AXES[axis], h = DUMBBELL.handle / 2, r = 1.1, R = DUMBBELL.across / 2 - r;
+  const [A, B, C] = Array.isArray(axis) ? axis : AXES[axis], h = DUMBBELL.handle / 2, r = 1.1, R = DUMBBELL.across / 2 - r;
   const p = (a, b, cc, rad) => [seg, c[0] + A[0] * a + B[0] * b + C[0] * cc, c[1] + A[1] * a + B[1] * b + C[1] * cc, c[2] + A[2] * a + B[2] * b + C[2] * cc, rad];
   const head = (s) => { const pts = []; for (const a of [h + r, h + DUMBBELL.head - r]) for (let i = 0; i < 6; i++) pts.push(p(s * a, R * Math.cos(i * Math.PI / 3), R * Math.sin(i * Math.PI / 3), r)); return { pts, side, lift: 0.5, part: "dumbbell" }; };
   // part and at: what kit.mjs needs to make it again in another look (the handle, and so the grip, stays as it is)
@@ -65,16 +66,40 @@ export function settle(f, x) {
 // the tuck starts at about 110 degrees, "as the femur compresses into the acetabulum once hip flexion has been exhausted"),
 // the lower back rounding by as much, so the trunk above keeps its lean. The one-for-one share is that reading, not a
 // rate the paper gives [m].
+// The owner's rule (2026-12-02, design/muscle-visuals.md "The text decides what the picture shows"): the text stands, so
+// the bottom is #depth's option 2, the thighs just past level with the chest taller and the back flat. Its numbers:
+// the ankle at Konor 2012's mean (38.8), the knee 92 more so the thigh passes level [m], and the most lean that keeps the
+// hip at or under MATA_HIP. SQUAT_BOTTOM_WAS is the bottom before it (#depth's option 1, now in the page's history).
 export const MATA_HIP = 110;
-export const SQUAT_BOTTOM = { knee: 115, ankle: 36, lean: 31 };
-export const squatOf = (BOTTOM, { tuck = false } = {}) => {
-  const STANCE = { z: 17, toeOut: 15 };                                    // [m] library.js: "feet a little wider than your hips, toes slightly out" (hip breadth 34.3 [A])
-  // [m], inside `ranges` below. The bottom is a little above thighs-level on purpose: on this body, going deeper with
-  // the weight still over the middle of the foot takes the hips past 110 degrees, where Mata saw the pelvis start to tuck.
-  const TOP = { knee: 5, ankle: 1, lean: 4 };
-  const bell = [17.4, 39.5, 0];                                             // on the thorax: against the breastbone, top under the chin
-  const cup = (s) => ["thorax", bell[0], bell[1] + DUMBBELL.handle / 2 + 1.5, s * (DUMBBELL.across / 2 - 0.4)];      // the heel of the hand under the top head, fingers up its sides
-  const toe = (s) => [Math.cos(STANCE.toeOut * RAD), 0, s * Math.sin(STANCE.toeOut * RAD)];
+export const SQUAT_BOTTOM = { knee: 130.8, ankle: 38.8, lean: 17 };
+export const SQUAT_BOTTOM_WAS = { knee: 115, ankle: 36, lean: 31 };
+// The dumbbell on the chest (thorax coordinates, cm; tilted back `back` degrees from the ribcage's long axis) [m], fitted
+// on Now's body (check.mjs, the squat's text): "Hold one dumbbell upright against your chest, just under your chin". Its
+// lower head rests on the chest, its top 2 to 5 cm under the chin, and it stays within 6 degrees of upright through the rep
+// (the ribcage leans 15 degrees at the bottom and 3.5 at the top, so the tilt back is about half of the most it leans).
+// The upper chest falls away toward the throat, so the top head stands a few cm off it, as a dumbbell held upright does.
+export const BELL = { x: 15.5, y: 47, back: 9 };
+// the squat's feet and elbows (round 11, each of the text's lines asserted on the pose, check.mjs): the feet 19 cm either
+// side of his centre at the ankle, turned out 25 degrees (the heel-to-toe line 19), so the foot centres are 1.23 times
+// ANSUR II's men's hip breadth apart ("a little wider than your hips, toes turned slightly out" [m]) and the knees, bent
+// out over the feet, pass outside the elbows at the bottom; the elbows tucked down in front of the trunk (the arm's pole
+// [m]) ("Tuck your elbows in"; the Focus, "elbows inside your knees")
+export const STANCE = { z: 19, toeOut: 25 }, ELBOWS = 0.1;
+// how far the right knee joint is out from the line from the heel to the second toe, on the floor (cm, + outward)
+export const kneeOver = (F, side = "R") => {
+  const h = landmark(F, "heel", side), t = landmark(F, "toe", side), k = F.P["tibia" + side], d = [t[0] - h[0], t[2] - h[2]], l = Math.hypot(d[0], d[1]), s = side === "R" ? 1 : -1;
+  return (s * ((k[0] - h[0]) * -d[1] + (k[2] - h[2]) * d[0])) / l;
+};
+export const squatOf = (BOTTOM, { tuck = false, bell: BL = BELL, stance = STANCE, elbows = ELBOWS, knees = "over" } = {}) => {
+  const STANCE = stance;                                    // [m] library.js: "feet a little wider than your hips, toes slightly out" (hip breadth 34.3 [A])
+  const TOP = { knee: 5, ankle: 1, lean: 4 };                               // [m] standing tall, as before
+  const tb = BL.back * RAD, AX = [[-Math.sin(tb), Math.cos(tb), 0], [0, 0, 1], [Math.cos(tb), Math.sin(tb), 0]];      // the handle's direction, then across it
+  const bell = [BL.x, BL.y, 0], along = (d, s) => bell.map((v, i) => v + AX[0][i] * d + AX[1][i] * s);
+  const cup = (s) => ["thorax", ...along(DUMBBELL.handle / 2 + 1.5, s * (DUMBBELL.across / 2 - 0.4))];      // the heel of the hand under the top head, fingers up its sides
+  // the knee bends out over the foot ("push them out in line with your toes"): the direction it bends in is turned until,
+  // at the bottom, the knee joint is over the line from the heel to the second toe (below, `turn`)
+  let turn = STANCE.toeOut * RAD;
+  const toe = (s) => [Math.cos(turn), 0, s * Math.sin(turn)];
   let wrists = { R: cup(1), L: cup(-1) };
   const make = (pelvis, lean, back = 0) => ({
     pelvis: { x: pelvis[0], y: pelvis[1], lean: lean - back },
@@ -83,8 +108,8 @@ export const squatOf = (BOTTOM, { tuck = false } = {}) => {
     reach: {
       legR: { ankle: [0, BODY.ankleHeight, STANCE.z], pole: toe(1), foot: { yaw: STANCE.toeOut } },
       legL: { ankle: [0, BODY.ankleHeight, -STANCE.z], pole: toe(-1), foot: { yaw: STANCE.toeOut } },
-      armR: { wrist: wrists.R, pole: ["thorax", -0.25, -1, 0.42] },        // elbows down, a little out
-      armL: { wrist: wrists.L, pole: ["thorax", -0.25, -1, -0.42] },
+      armR: { wrist: wrists.R, pole: ["thorax", -0.25, -1, elbows] },        // elbows down, a little out
+      armL: { wrist: wrists.L, pole: ["thorax", -0.25, -1, -elbows] },
     },
   });
   // Seat the pelvis so the knee and ankle are at the angles asked for (the feet stay where they are)
@@ -96,6 +121,10 @@ export const squatOf = (BOTTOM, { tuck = false } = {}) => {
   // with the tuck: the bottom's tilt found so the hip stays at MATA_HIP (the knee and ankle held where asked)
   let back = 0;
   if (tuck) for (let i = 0; i < 12; i++) { const h = angles(solve(make(seat({ ...BOTTOM, back }), BOTTOM.lean, back)), "R").hip.flex; if (Math.abs(h - MATA_HIP) < 0.05) break; back = Math.max(0, back + h - MATA_HIP); }
+  if (knees === "over") { const off = (a) => { turn = a; return kneeOver(solve(make(seat({ ...BOTTOM, back }), BOTTOM.lean, back))); };
+    let a0 = turn, o0 = off(a0), a1 = a0 + 2 * RAD, o1 = off(a1);
+    for (let i = 0; i < 12 && Math.abs(o1) > 0.02 && o1 !== o0; i++) { const a2 = a1 - (o1 * (a1 - a0)) / (o1 - o0); a0 = a1; o0 = o1; a1 = a2; o1 = off(a1); }
+    turn = a1; }
   const top = seat(TOP), bottom = seat({ ...BOTTOM, back });
   // Seat the hands: move each wrist until the palm is on the dumbbell's top head. The arms ride on the chest,
   // so this is done once and holds for the whole rep.
@@ -108,15 +137,36 @@ export const squatOf = (BOTTOM, { tuck = false } = {}) => {
     }
     wrists = next;
   }
+  // The way down and up (2026-12-02, with option 2): the knee and the lean move evenly between the top and the bottom,
+  // and the pelvis is seated at each moment so the centre of mass (with the dumbbell) moves evenly too, from where it is
+  // standing to where it is at the bottom, along the foot; the ankle is what that leaves. Until then the pelvis moved in a
+  // straight line, which took the ankle 3 degrees past the bottom's on the way down; moving the ankle evenly as well put
+  // the centre of mass behind the heels half-way. Just above the bottom this would bend the ankle a little past the
+  // bottom's, which is all it has (Konor's mean), so there it stays at the bottom's and the centre of mass sits a little back. Each moment's seat is found once and kept. The tuck's stills (#depth,
+  // option 3) keep the straight line.
+  const seats = new Map(), heelToe = (F) => [landmark(F, "heel", "R")[0], landmark(F, "toe", "R")[0]];
+  const comAt = (F) => { const c = centreOfMass(F, [{ kg: DUMBBELL.kg, at: at(F, ["thorax", ...bell]) }]), [h, t] = heelToe(F); return (c[0] - h) / (t - h); };
+  const com0 = comAt(solve(make(bottom, BOTTOM.lean))), com1 = comAt(solve(make(top, TOP.lean)));
+  const seatAt = (u) => {
+    const k = Math.round(u * 1e4); let p = seats.get(k); if (p) return p;
+    const knee = lerp(BOTTOM.knee, TOP.knee, u), lean = lerp(BOTTOM.lean, TOP.lean, u), com = lerp(com0, com1, u);
+    p = settle((x) => { const F = solve(make(x, lean)), a = angles(F, "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - knee, (comAt(F) - com) * 100]; }, mix(bottom, top, u));
+    if (angles(solve(make(p, lean)), "R").ankle > BOTTOM.ankle) p = seat({ knee, ankle: BOTTOM.ankle, lean });      // never past the bottom's ankle: that is all it has
+    seats.set(k, p); return p;
+  };
   // the tuck through the rep: at each moment, as much as the hip would pass MATA_HIP without it
   const backAt = (p, lean) => (back ? Math.max(0, angles(solve(make(p, lean)), "R").hip.flex - MATA_HIP) : 0);
-  const pose = (u) => { const p = mix(bottom, top, u), lean = lerp(BOTTOM.lean, TOP.lean, u); return make(p, lean, u === 0 ? back : backAt(p, lean)); };
+  const pose = (u) => {
+    const lean = lerp(BOTTOM.lean, TOP.lean, u);
+    if (!tuck) return make(u <= 0 ? bottom : u >= 1 ? top : seatAt(u), lean);
+    const p = mix(bottom, top, u); return make(p, lean, u === 0 ? back : backAt(p, lean));
+  };
   const bellAt = (F) => at(F, ["thorax", ...bell]);
   return {
     id: "gobletsquat", name: "Goblet Squat", focus: "Chest tall; elbows inside your knees", facts: "Beginner · One dumbbell · Loads knees",
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams"] },    // library.js; its third helper, the upper back, holds still here and isn't drawn
     sides: ["R"], hands: { R: "open", L: "open" },      // muscles are drawn on the near leg only; the far leg's would hide behind it
-    pose, props: dumbbell("thorax", bell, "y"),
+    pose, props: dumbbell("thorax", bell, AX), stance: STANCE, bell: { c: bell, axis: AX[0] },
     tempo: { lower: 2.0, bottom: 0.3, lift: 1.4, top: 0.7 },
     cam: { yaw: -22, pitch: 5 },
     figure: { cam: { yaw: -45, pitch: 6 }, sides: ["R", "L"], arrow: [24, 0, 0],
@@ -136,8 +186,7 @@ export const squatOf = (BOTTOM, { tuck = false } = {}) => {
     // [what, value at frame F, low, high, where the range comes from]
     ranges: (F) => { const a = angles(F, "R"); return [
       ["knee flexion at the bottom", a.knee, 109.3, 140.3, "zawadka (mean +/- 1 SD, deep bodyweight squat, men)"],
-      ["ankle dorsiflexion at the bottom", a.ankle, 23.9, 36.6, "zawadka (mean +/- 1 SD)"],
-      ["ankle dorsiflexion against what the ankle can do", a.ankle, 0, 44.0, "konor (weight-bearing lunge, mean + 1 SD)"],
+      ["ankle dorsiflexion at the bottom, against what the ankle can do", a.ankle, 33.6, 44.0, "konor (weight-bearing lunge, mean +/- 1 SD); above zawadka's squatters (30.3 +/- 6.4: mean + 1.3 SD), the cost of the thighs passing level with the chest tall"],
       ["hip flexion at the bottom", a.hip.flex, 88.6, 110.6, "zawadka (mean +/- 1 SD); mata: the pelvis starts to tuck at about 110"],
     ]; },
   };
