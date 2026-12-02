@@ -393,6 +393,20 @@
         else if (!(EX[other][back] || []).includes(key)) fails.push(`${key}.${dir} has ${other}, but ${other}.${back} doesn't have ${key}`);
       }
     }
+    // the warm-up and cool-down never send anyone back up once they're down (docs/decisions.md, Day
+    // screen): the warm-up runs floor → standing, the cool-down standing → kneeling → floor → lying.
+    // A new member needs its position stated here (all fours and sitting count as floor).
+    const HEIGHT = { lying: 0, floor: 1, kneeling: 2, standing: 3 };
+    const POSITION = { catcow: "floor", threadneedle: "floor", hip9090: "floor", armcircles: "standing", revlungetwist: "standing",
+      crossbody: "standing", calfstretch: "standing", couch: "kneeling", pigeon: "floor", lyinghamstring: "lying" };
+    for (const [name, list, up] of [["warm-up", WARMUP, true], ["cool-down", COOLDOWN, false]]) {
+      for (const k of list) if (!POSITION[k]) fails.push(`${name}: say where ${k} is done (standing, kneeling, floor or lying) in the self-test's POSITION`);
+      list.forEach((k, i) => {
+        const a = HEIGHT[POSITION[list[i - 1]]], b = HEIGHT[POSITION[k]];
+        if (i && a !== undefined && b !== undefined && (up ? b < a : b > a))
+          fails.push(`${name}: ${k} (${POSITION[k]}) after ${list[i - 1]} (${POSITION[list[i - 1]]}) sends people ${up ? "back down" : "back up"}`);
+      });
+    }
     return { name: "Exercise details", steps: 0, lines: 0, fails };
   }
 
