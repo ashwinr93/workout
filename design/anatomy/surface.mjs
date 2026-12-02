@@ -19,9 +19,10 @@
 // Muscle lengths are the model's (engine.muscleLength); nothing here changes them.
 import { MUSCLES as BPM, BONES as BPB, DATA, Q, FITS } from "./bp3d.mjs";
 import { MUSCLES } from "./muscles.mjs";
-import { muscleFrame, sheetTendon } from "./mesh.mjs";
+import { muscleFrame, sheetTendon, onSeg } from "./mesh.mjs";
 import { solve, at, sub, add, mul, len, unit, cross, dot } from "./engine.mjs";
-import { strandOf } from "./engine.mjs";
+import { strandOf, obstacleFrame } from "./engine.mjs";
+import { OBSTACLE } from "./skeleton.mjs";
 
 export { FITS };
 export const CREDIT = "BodyParts3D, Copyright(C) 2010-2011 The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan";
@@ -45,7 +46,9 @@ function unpack(corner, nv, nt) {
   return { pos, idx };
 }
 // SURFACES: { id, name, key, pos, idx, foot: { segment: Uint32Array of vertex indices } } (neutral, right side)
-export const SURFACES = BPM.map(([id, name, key, corner, nv, nt, foot]) => ({ id, name, key, ...unpack(corner, nv, nt), foot: Object.fromEntries(Object.entries(foot).map(([s, v]) => [s, Uint32Array.from(v)])) }));
+// (a muscle whose path ends on the ulna frame, the triceps, has its forearm footprint on the ulna: its olecranon)
+const onUlna = (key) => MUSCLES[key].fibres.some((f) => f.some((p) => p[0] === "ulna"));
+export const SURFACES = BPM.map(([id, name, key, corner, nv, nt, foot]) => ({ id, name, key, ...unpack(corner, nv, nt), foot: Object.fromEntries(Object.entries(foot).map(([s, v]) => [s === "forearm" && onUlna(key) ? "ulna" : s, Uint32Array.from(v)])) }));
 // REAL_BONES: { id, name, seg, pos, idx } (neutral, right side; seg "patella" rides the kneecap)
 export const REAL_BONES = BPB.map(([id, name, seg, corner, nv, nt]) => ({ id, name, seg, ...unpack(corner, nv, nt) }));
 export const surfacesOf = (key) => SURFACES.filter((s) => s.key === key);
@@ -114,7 +117,7 @@ function boneGrid(seg) {
   let g = BONEGRID.get(seg); if (g) return g;
   g = { tris: [], cells: new Map() };
   for (const b of REAL_BONES) {
-    if (b.seg !== seg) continue;
+    if (!onSeg(b.seg, b.name.replace(/^right /, ""), seg)) continue;
     const P = b.pos, I = b.idx;
     for (let t = 0; t < I.length; t += 3) {
       const A = [P[3 * I[t]], P[3 * I[t] + 1], P[3 * I[t] + 2]], B = [P[3 * I[t + 1]], P[3 * I[t + 1] + 1], P[3 * I[t + 1] + 2]], C = [P[3 * I[t + 2]], P[3 * I[t + 2] + 1], P[3 * I[t + 2] + 2]];
@@ -133,6 +136,9 @@ function boneDist(seg, p, reach = 2) {
   }
   return best;
 }
+// a stretch of a muscle that slides over a bone instead of riding it (`glides` in muscles.mjs: the bone, and from where
+// to where along the path, 0 to 1): 1 inside it, falling to 0 over 5% of the path either side
+const glides = (m, seg, s) => { const r = m.glides?.[seg]; return r ? smoothstep(r[0] - 0.05, r[0], s) * (1 - smoothstep(r[1], r[1] + 0.05, s)) : 0; };
 const GLUE = [0.3, 1.5];                // cm: rides the bone fully within 3 mm of it, not at all from 1.5 cm
 
 // ---------------------------------------------------------------- binding (once per surface)
@@ -146,11 +152,16 @@ function rounded(pts) {
   for (let it = 0; it < POSE_OPTS.round; it++) p = p.map((q, k) => (k === 0 || k === p.length - 1 ? q : q.map((x, j) => x + 0.5 * ((p[k - 1][j] + p[k + 1][j]) / 2 - x))));
   return p;
 }
-function track(raw) {
+function track(raw, face) {
   const pts = rounded(raw), cum = cumLen(pts), t0 = unit(sub(pts[1], pts[0])), ref = Math.abs(t0[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
   const { T, U } = transport(pts, cross(t0, ref));
-  return { pts, cum, L: cum[cum.length - 1], T, U };
+  return { pts, cum, L: cum[cum.length - 1], T, U: face ? facing(pts, T, face) : U };
 }
+// A muscle that lies over a wrapping surface as a shell (the deltoid over the humeral head, `faces` in muscles.mjs) keeps
+// its shell facing out from that surface's centre: carried by its end bones instead, it would turn round its path as the
+// humerus turns under it
+const facing = (pts, T, c) => pts.map((p, k) => perp(sub(p, c), T[k]));
+const faceOf = (F, m, side) => (m.faces ? obstacleFrame(F, OBSTACLE[m.faces], side).c : null);
 // where a point lies against a track: [arc fraction s, offsets along, across U, across W]
 // s is a fraction of the strand's points (its index over N - 1): a strand keeps its points' places on the body as it
 // moves, so the same s is the same place in every frame, however unevenly the points are spaced
@@ -162,7 +173,7 @@ function offsetOn(tr, p, s) {
 const SPINDLE = 0, SHEET = 1, FIBRE_CM = 1.1;     // cm between fibre lines, as drawn on the surface
 function* bindSteps(surf) {                               // in steps of a few hundred vertices (bindingSteps)
   const m = MUSCLES[surf.key], strands = muscleFrame(F0, surf.key, "R"), nv = surf.pos.length / 3, n = strands.length, N = strands[0].length;
-  const tracks = strands.map(track);
+  const face = faceOf(F0, m, "R"), tracks = strands.map((st) => track(st, face));
   // per vertex: its two strands (i and i + 1; a spindle's one strand twice), the blend t between them, where along
   // them it lies (s), and its offset from each in that strand's own frame
   const b = { surf, m, kind: m.kind === "sheet" ? SHEET : SPINDLE, nv, n, tracks, i: new Uint8Array(nv), t: new Float32Array(nv), s: new Float32Array(nv), a: new Float32Array(nv), o: new Float32Array(nv * 6),
@@ -196,7 +207,7 @@ function* bindSteps(surf) {                               // in steps of a few h
   b.glue = segs.map((seg) => ({ seg, w: new Float32Array(nv) }));
   for (let v = 0; v < nv; v++) {
     const p = [surf.pos[3 * v], surf.pos[3 * v + 1], surf.pos[3 * v + 2]];
-    for (const g of b.glue) g.w[v] = 1 - smoothstep(GLUE[0], GLUE[1], boneDist(g.seg, p));
+    for (const g of b.glue) g.w[v] = (1 - smoothstep(GLUE[0], GLUE[1], boneDist(g.seg, p))) * (1 - glides(m, g.seg, b.s[v]));
     if (v % 400 === 399) yield;
   }
   b.glue = b.glue.filter((g) => g.w.some((x) => x > 0));
@@ -236,10 +247,10 @@ export const POSE_OPTS = { glue: true, ends: true, volume: true, round: 6 };    
 const END = 0.1;                      // the last 10% of the path at each end blends into riding its bone
 const sideSign = (side) => (side === "L" ? -1 : 1);
 // a strand posed: its path now, and a travelling frame tied to the bone at each end (blended along it)
-function trackNow(tr, raw, cO, cI) {
+function trackNow(tr, raw, cO, cI, face) {
   const pts = rounded(raw), cum = cumLen(pts), L = cum[cum.length - 1];
   const fa = transport(pts, mvL(cO.L, tr.U[0])), fb = transport(pts, mvL(cI.L, tr.U[tr.U.length - 1]), true);
-  const U = fa.U.map((u, k) => perp(add(mul(u, 1 - cum[k] / L), mul(fb.U[k], cum[k] / L)), fa.T[k]));
+  const U = face ? facing(pts, fa.T, face) : fa.U.map((u, k) => perp(add(mul(u, 1 - cum[k] / L), mul(fb.U[k], cum[k] / L)), fa.T[k]));
   return { pts, cum, L, T: fa.T, U, lam: L / tr.L };
 }
 // The surface in frame F: Float32Array of positions (world), same vertex order and triangles as surf. Each vertex is
@@ -250,7 +261,7 @@ function trackNow(tr, raw, cO, cI) {
 export function poseSurface(F, surf, side, out, uv) {
   const b = binding(surf), nv = b.nv, P = out || new Float32Array(nv * 3), sg = sideSign(side), strands = muscleFrame(F, surf.key, side);
   const cache = new Map(), carrierOf = (seg) => { let c = cache.get(seg); if (!c) cache.set(seg, c = carrier(F, seg, side)); return c; };
-  const now = b.tracks.map((tr, i) => trackNow(tr, strands[i], carrierOf(b.ends[i][0]), carrierOf(b.ends[i][1])));
+  const face = faceOf(F, b.m, side), now = b.tracks.map((tr, i) => trackNow(tr, strands[i], carrierOf(b.ends[i][0]), carrierOf(b.ends[i][1]), face));
   const pos = surf.pos, across = new Float32Array(nv * 3);
   for (let v = 0; v < nv; v++) {
     const s = b.s[v], i = b.i[v], t = b.t[v], p = [pos[3 * v], pos[3 * v + 1], pos[3 * v + 2]];

@@ -13,7 +13,7 @@
 //   [m]   modelled: placed to agree with the cited points around it and the textbook description.
 //         No measured coordinate exists for these; they shape the drawing, and the checks don't lean on them
 //         except where muscles.mjs says so.
-import { HJC, KNEE0, AJC, ASIS_MID, TUBEROSITY, SHOULDER, ELBOW, SPINE_JOINTS, VERTEBRAE as SPINE_MESH } from "./gait2392.mjs";
+import { HJC, KNEE0, AJC, ASIS_MID, TUBEROSITY, SHOULDER, ELBOW, SPINE_JOINTS, VERTEBRAE as SPINE_MESH, ARM_WRAPS } from "./gait2392.mjs";
 import { TSM_WRAPS } from "./tsm.mjs";
 
 export const SOURCES = {
@@ -63,6 +63,8 @@ export const JOINT = {
   clavicle: [5.5, 52.4, 2.3],       // [m] sternoclavicular joint, beside the suprasternal notch
   scapula: [-1.0, 55.0, 17.2],      // [m] acromioclavicular joint; shoulder centre is 3.45 below the acromion [dL Table 2]
   humerus: GH, forearm: EJC, hand: WJC,
+  // the ulna: the forearm before its turn (engine.mjs), for what attaches to the ulna (the triceps at the olecranon)
+  ulna: EJC,
   femur: HJC, tibia: KNEE0, foot: AJC,   // [D], scaled to [dL]
 };
 export const PARENT = {
@@ -223,7 +225,9 @@ export const FLESH = [
 //   deltsca: "deltsca", on the shoulder blade: what the posterior deltoid wraps over behind the shoulder
 // They replace the modelled ribcage (power 3) and humeral-head sphere used until 2026-11-29: with those, the rear
 // deltoid slid over the top of the head past 45 degrees of flexion and turned into a flexor (check.mjs, moment arms).
-export const OBSTACLE = { thorax: TSM_WRAPS.thorax, deltsca: TSM_WRAPS.deltsca };
+//   tri:     Arm26's "TRI", on the humerus at the elbow: what the triceps' common tendon wraps over behind the elbow
+//            (gait2392.mjs ARM_WRAPS; a cylinder there, an ellipsoid 20 cm along its axis here). Batch 1, the floor press
+export const OBSTACLE = { thorax: TSM_WRAPS.thorax, deltsca: TSM_WRAPS.deltsca, tri: ARM_WRAPS.TRI };
 // Drawing only (muscles' `drawOver`; lengths never see it): the ribcage plus the serratus over it, so a drawn sheet lies
 // on the ribs rather than through them. The tsm's "Thorax" ellipsoid is smaller than the rib mesh (the lat never touches
 // it in these poses), so without this the lat and rhomboids dip up to 1.1 and 1.7 cm under the ribs. Squarer than an

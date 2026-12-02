@@ -61,6 +61,10 @@ export const ARM_PATHS = {
   TRIlat: [["humerus", -3.52, 39.7, 17.93], ["humerus", -5.25, 37.93, 18.49], ["humerus", -6.23, 30.01, 16.75], ["humerus", -4.91, 26.0, 16.93], ["forearm", -4.91, 24.87, 17.2]],
   TRImed: [["humerus", -3.77, 38.63, 16.68], ["humerus", -5.51, 37.27, 16.57], ["humerus", -6.23, 30.01, 16.75], ["humerus", -4.91, 26.0, 16.93], ["forearm", -4.91, 24.87, 17.2]],
 };
+// Arm26's wrapping surfaces on the triceps, moved as its points are; a cylinder as an ellipsoid 20 cm along its axis
+export const ARM_WRAPS = {
+  TRI: {seg: "humerus", c: [-3.0, 23.62, 17.53], r: [1.55, 1.55, 20.0], axes: [[0.991, 0.13216, -0.02147], [-0.13387, 0.97446, -0.18031], [-0.00291, 0.18156, 0.98338]]},
+};
 // The spine, read from the vertebrae of the trunk mesh (bones.mjs). Joints: the centre of the disc between the two
 // vertebrae. body: the centre of the front half of the vertebra; tip: the tip of its spinous process.
 export const SPINE_JOINTS = { lumbar: [-2.32, 14.11, 0], thorax: [-4.15, 28.28, 0], neck: [-4.45, 56.85, 0] };

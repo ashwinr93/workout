@@ -31,8 +31,10 @@ export function bonesInQuestion(work) {
   const segs = new Set();
   for (const m of work) for (const s of m.surfaces) {
     const b = binding(s);
-    for (const [o, i] of b.ends) { segs.add(o + m.side); segs.add(i + m.side); }
-    for (const seg of Object.keys(s.foot)) segs.add(seg + m.side);
+    // (the ulna frame's bone is drawn on the forearm: BodyParts3D's ulna)
+    const drawn = (seg) => (seg === "ulna" ? "forearm" : seg);
+    for (const [o, i] of b.ends) { segs.add(drawn(o) + m.side); segs.add(drawn(i) + m.side); }
+    for (const seg of Object.keys(s.foot)) segs.add(drawn(seg) + m.side);
   }
   // the spine's three segments are one fit and one picture: any of them in question brings the others
   for (const side of ["R", "L"]) if (["thorax", "lumbar", "neck"].some((g) => segs.has(g + side))) for (const g of ["thorax", "lumbar", "neck"]) segs.add(g + side);

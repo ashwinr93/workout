@@ -222,6 +222,38 @@ for m in ['BIClong', 'BICshort', 'BRA', 'TRIlong', 'TRIlat', 'TRImed']:
         pts.append(arm_global(b, loc))
     print('  %s: %s,' % (m, js(pts)))
 print('};')
+# Arm26's wrapping surfaces on the triceps' paths (batch 1, the floor press): read from the file and moved exactly as its
+# points are (arm_global: the same shift, unit, scale and turn). An ellipsoid as TSM_WRAPS writes one; a cylinder (radius
+# and an axis) as an ellipsoid of that radius across and CYL_LONG cm along its axis (engine.mjs wraps ellipsoids only):
+# across the few centimetres a path crosses it, its section is the cylinder's to within 1% (Arm26 gives the cylinder a
+# length of 5 cm for drawing). Its quadrant must be "all" (no sidedness), as the TSM's: so only TRI, at the elbow, which all
+# three heads wrap; the long head's two at the shoulder (TRIlonghh, TRIlongglen) are one-sided (quadrants z and x) and are
+# left out, as the biceps' one-sided BIClonghh is.
+CYL_LONG = 20.0
+def euler_xyz(a):                    # OpenSim's xyz_body_rotation: body-fixed X, then Y, then Z
+    cx, sx, cy, sy, cz, sz = math.cos(a[0]), math.sin(a[0]), math.cos(a[1]), math.sin(a[1]), math.cos(a[2]), math.sin(a[2])
+    X = [[1, 0, 0], [0, cx, -sx], [0, sx, cx]]; Y = [[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]; Z = [[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]
+    mm = lambda A, B: [[sum(A[r][k] * B[k][c] for k in range(3)) for c in range(3)] for r in range(3)]
+    return mm(mm(X, Y), Z)
+ARM_TURN = {'base': ([[1, 0, 0], [0, 1, 0], [0, 0, 1]], 100 * sa), 'r_humerus': (Rh, 100 * sa)}
+print('// Arm26\'s wrapping surfaces on the triceps, moved as its points are; a cylinder as an ellipsoid %g cm along its axis' % CYL_LONG)
+print('export const ARM_WRAPS = {')
+for kind, name in [('WrapCylinder', 'TRI')]:
+    for bname in ['base', 'r_humerus']:
+        bb = re.search(r'<Body name="%s">(.*?)</Body>' % bname, arm, re.S).group(1)
+        w = re.search(r'<%s name="%s">(.*?)</%s>' % (kind, name, kind), bb, re.S)
+        if w: break
+    w = w.group(1)
+    if re.search(r'<quadrant>([^<]+)<', w).group(1).strip() != 'all': raise SystemExit('only unconstrained wraps are read')
+    t = [float(v) for v in re.search(r'<translation>([^<]+)<', w).group(1).split()]
+    R = euler_xyz([float(v) for v in re.search(r'<xyz_body_rotation>([^<]+)<', w).group(1).split()])
+    turn, k = ARM_TURN[bname]
+    axes = [[round(v, 5) for v in mv3(turn, [R[0][i], R[1][i], R[2][i]])] for i in range(3)]
+    if kind == 'WrapCylinder': r = [k * float(re.search(r'<radius>([^<]+)<', w).group(1))] * 2 + [CYL_LONG]
+    else: r = [k * float(v) for v in re.search(r'<dimensions>([^<]+)<', w).group(1).split()]
+    c = arm_global(bname, t)
+    print('  %s: {seg: "%s", c: %s, r: %s, axes: %s},' % (name, c[0], js(c[1:]), js([round(v, 2) for v in r]), js(axes)))
+print('};')
 
 # ---- each body's meshes, in our coordinates: exactly the transform its muscle points get ----
 def chain(name):                     # a joint's offset in its parent's frame

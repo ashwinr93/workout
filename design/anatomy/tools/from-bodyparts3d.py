@@ -51,6 +51,11 @@ MUSCLES = [
     ["FMA34684", "reardelt", 1400], ["FMA37686", "bicepsLong", 1200], ["FMA37684", "bicepsShort", 1000], ["FMA38486", "brachioradialis", 1400],
     # batch 1, the couch stretch: the hip flexors it stretches
     ["FMA22322", "iliacus", 1200], ["FMA22342", "psoas", 1400],
+    # batch 1, the floor press: the chest and triceps it works, the deltoid's front and middle fibres that help
+    # (the pectoralis major's abdominal part, FMA45874, is left out: no measured path reaches below the sixth rib)
+    ["FMA34690", "pecClav", 1000], ["FMA79979", "pecStern", 1800],
+    ["FMA34680", "frontdelt", 1200], ["FMA34682", "middelt", 1200],
+    ["FMA37699", "tricepsLong", 1400], ["FMA37697", "tricepsLat", 1400], ["FMA37695", "tricepsMed", 1000],
 ]
 # bone groups: segment -> [BodyParts3D ids], [our bones.mjs parts on that segment], triangles to keep per bone (0: as is)
 RIBS = ["FMA7857", "FMA7882", "FMA7909", "FMA7957", "FMA8066", "FMA8175", "FMA8229", "FMA8283", "FMA8364", "FMA8445", "FMA8531", "FMA8533"]

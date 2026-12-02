@@ -48,10 +48,12 @@ function triDist(p, a, b, c) {             // closest point on triangle abc to p
 }
 // The nearest point on any piece of a segment (neutral, right side): { d, q, part }. parts: only those pieces;
 // keep(centre): only the triangles whose centre passes.
+// the ulna frame (engine.mjs: the forearm before its pronation) carries the BodyParts3D ulna, drawn on the forearm
+export const onSeg = (bSeg, bPart, seg) => bSeg === seg || (seg === "ulna" && bPart === "ulna");
 export function nearestBone(seg, p, parts, keep) {
   let best = { d: Infinity };
   for (const b of BONES3D) {
-    if (b.seg !== seg || (parts && !parts.includes(b.part))) continue;
+    if (!onSeg(b.seg, b.part, seg) || (parts && !parts.includes(b.part))) continue;
     const P = b.pos, I = b.idx, v = (k) => [P[3 * k], P[3 * k + 1], P[3 * k + 2]];
     for (let t = 0; t < I.length; t += 3) {
       const A = v(I[t]), B = v(I[t + 1]), C = v(I[t + 2]);
