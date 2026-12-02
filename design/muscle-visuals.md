@@ -2590,6 +2590,31 @@ already on disk (`allmuscles.mjs`); their surfaces would come from the BodyParts
 those muscles are in it. This is new muscle work that every press, curl and triceps exercise in his week
 waits on; proposed to the owner as a fresh session.
 
+### Overnight, without the owner (owner, 2026-12-02)
+
+The owner, going to sleep: "i am going to sleep now. would you be able to orchestrate the further steps
+without waiting on me and retry if you run into 5hr usage limits?" He also started the proposed session
+for the chest and arm muscles and the floor press himself.
+
+What that covers, as the orchestrating session reads it (the limits are its own, set so nothing he would
+want to decide is decided for him):
+- **Goes ahead:** the floor press, then the next exercises of his week, each built, checked on staging by
+  the orchestrator and recorded here. One writer at a time in `design/anatomy/`. A builder that stops on
+  the 5-hour usage limit is told to resume from its hand-over note after the reset (a half-hourly timer in
+  the orchestrating session does this; it lives only while that session and the Mac stay up).
+- **Waits for him:** anything on production; any download; any change to `library.js` (a text line that
+  does not stand is recorded and that exercise parked); any choice of look (options are built as stills
+  and kept for him); the checkout's fork from `origin/main`; replacing a YouTube demo.
+- **Budget:** no new batch is started once "Weekly · all models" passes 85% (67% when he went to sleep,
+  resetting 2026-12-03 08:00 UTC), so he has room to work in the morning.
+
+**Queue after the floor press** (his week's lifting first, in batches of four, each pushed to staging as
+it is finished; an exercise that stops on something the model cannot do is recorded and the builder moves
+to the next):
+1. `inclinepress`, `csrow`, `calfraise`, `slbridge`
+2. `deadbug`, `seatedohp`, `hammercurl`, `triceps`
+3. `dbrevlunge`, `sumodl`, `stepup`, `suitcase`
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
