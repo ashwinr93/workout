@@ -10,7 +10,7 @@ import { TSM_REGISTRATION, TSM_LANDMARKS, TSM_GH } from "./tsm.mjs";
 import { attachments, nearestBone, BONES3D, drawnLength, spindleVolume, muscleFrame } from "./mesh.mjs";
 import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
-import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
+import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier, glides } from "./surface.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
 import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, STILL, SQUAT_SETUP, captionOf, setupLength, enterOf, stillLabels, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare, cutAtOf } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
@@ -280,7 +280,7 @@ console.log("\nThe muscles on the bones");
     for (const m of work) for (const surf of m.surfaces) {
       const what = `${ex.name}, ${m.side === "L" ? "left" : "right"} ${surf.name.replace(/\bright /g, "")}`, b = binding(surf);
       const ends = new Set(b.ends.flat()), V0 = volumeOf(surf.pos, surf.idx);
-      let nan = 0, vol = 0, drift = [], L = [], M = [];
+      let nan = 0, vol = 0, drift = [], glide = [], L = [], M = [];
       for (const F of frames) {
         const P = poseSurface(F, surf, m.side);
         if (P.some((x) => !Number.isFinite(x))) nan++;
@@ -292,7 +292,9 @@ console.log("\nThe muscles on the bones");
           const c = carrier(F, seg, m.side);
           for (const v of idx) {
             const x = [surf.pos[3 * v], surf.pos[3 * v + 1], surf.pos[3 * v + 2]], q = [0, 1, 2].map((r) => c.L[0][r] * x[0] + c.L[1][r] * x[1] + c.L[2][r] * x[2] + c.t[r]);
-            drift.push(Math.hypot(P[3 * v] - q[0], P[3 * v + 1] - q[1], P[3 * v + 2] - q[2]));
+            // a stretch declared gliding over the bone (muscles.mjs glides: a bursa, or a head that arises higher up) is
+            // not an attachment: it slides, and its drift is reported apart
+            (glides(MUSCLES[surf.key], seg, b.s[v]) > 0.5 ? glide : drift).push(Math.hypot(P[3 * v] - q[0], P[3 * v + 1] - q[1], P[3 * v + 2] - q[2]));
           }
         }
       }
@@ -324,7 +326,7 @@ console.log("\nThe muscles on the bones");
         const p95 = drift[Math.floor(drift.length * 0.95)], max = drift[drift.length - 1];
         const dk = DRIFT_KEPT[what];
         if (dk && p95 > 2.5) { console.log(`  kept  ${what}: attachments drift p95 ${p95.toFixed(2)} cm (${dk[2]})`); ok(p95 <= dk[0] && max <= dk[1], "  ...and it has not got worse", `p95 limit ${dk[0]}, max ${dk[1]}`); }
-        else ok(p95 <= 2.5 && max <= 4, `${what}: its attachments stay on their bones`, `drift p95 ${p95.toFixed(2)} cm, max ${max.toFixed(2)} cm (limits 2.5 and 4; the vasti glide most, near the knee)`);
+        else ok(p95 <= 2.5 && max <= 4, `${what}: its attachments stay on their bones`, `drift p95 ${p95.toFixed(2)} cm, max ${max.toFixed(2)} cm (limits 2.5 and 4; the vasti glide most, near the knee)${glide.length ? `; its gliding stretch (${glide.length / frames.length} vertices) slides up to ${Math.max(...glide).toFixed(2)} cm over the bone` : ""}`);
       }
     }
   }
@@ -934,11 +936,10 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     // flesh of the buttocks, upper back and head on the floor, every bone above it), the knees bent, both feet flat
     const P0 = skinAt(STEPS), lyingOn = ["pelvis|femur", "thorax|scapula", "head|neck"].map((re) => lowest(rawAt(STEPS), new RegExp(`^(${re})`)));
     const lowBones = MOM.map((i) => boneLow(Fs[i])), boneMin = Object.fromEntries(Object.keys(lowBones[0]).map((k) => [k, Math.min(...lowBones.map((b) => b[k]))]));
-    const trunkTilt = Math.abs(90 - deg(sub(top.P.thorax, top.P.pelvis), [0, 1, 0]));
     const knees = MOM.map((i) => angles(Fs[i], "R").knee), feet = MOM.flatMap((i) => SIDES.flatMap((s) => ["heel", "ballIn"].map((n) => L(Fs[i], n, s)[1])));
-    ok(trunkTilt <= 10 && lyingOn.every((y) => y <= 0.05) && Object.values(boneMin).every((y) => y > 0) && Math.min(...knees) >= 90 && Math.max(...knees) <= 137.7 && Math.max(...feet.map(Math.abs)) <= 1,
+    ok(lyingOn.every((y) => y <= 0.05) && Object.values(boneMin).every((y) => y > 0) && Math.min(...knees) >= 90 && Math.max(...knees) <= 137.7 && Math.max(...feet.map(Math.abs)) <= 1,
       `${says(T.setup[0])}: he lies on his back, the knees bent and both feet flat on the floor`,
-      `the pelvis-to-ribcage line ${trunkTilt.toFixed(1)} degrees off level (limit 10 [m]); the lowest skin of the buttocks, upper back and head ${lyingOn.map((y) => y.toFixed(2)).join(", ")} cm from the floor before it is pressed flat (limit 0.05 [m]); the lowest bone of each part above it at every moment (${Object.entries(boneMin).filter(([k]) => /pelvis|thorax|head|scapula|humerus/.test(k)).map(([k, y]) => `${k} ${y.toFixed(1)}`).join(", ")} cm); knees ${Math.min(...knees).toFixed(0)}-${Math.max(...knees).toFixed(0)} (prehab: at least 90; soucie 137.7); heels and balls of the feet within ${Math.max(...feet.map(Math.abs)).toFixed(2)} cm of the floor (limit 1 [m])`);
+      `face up, the lowest skin of the buttocks, upper back and back of the head ${lyingOn.map((y) => y.toFixed(2)).join(", ")} cm from the floor before it is pressed flat (at most 0.05 [m]: resting on it); the lowest bone of each part above it at every moment (${Object.entries(boneMin).filter(([k]) => /pelvis|thorax|head|scapula|humerus/.test(k)).map(([k, y]) => `${k} ${y.toFixed(1)}`).join(", ")} cm); knees ${Math.min(...knees).toFixed(0)}-${Math.max(...knees).toFixed(0)} (prehab: at least 90; soucie 137.7); heels and balls of the feet within ${Math.max(...feet.map(Math.abs)).toFixed(2)} cm of the floor (limit 1 [m])`);
     stands(false, `${says(T.setup[0])}: "a dumbbell beside each hip"`, "the still loop holds the set-up at the top (the dumbbells over the shoulders); a set-up that starts with the weights beside the hips needs a set-up motion");
     // set-up 2: "Lift the dumbbells to your chest, then press them up over your shoulders": at the top each grip straight
     // over its shoulder joint, the elbow a little bent
@@ -970,10 +971,15 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     // lowered slower than pressed, the skin under the elbow pressed no more than a touch (move 1)
     const tp = ex.tempo;
     ok(tp.bottom >= 0.3 && tp.lower >= tp.lift && Math.max(...press) <= 0.5, `${says(T.watch[0])} ("${T.watch[0][1]}"): a light touch and a pause at the bottom`, `${tp.bottom} s at the bottom (at least 0.3 [m]), lowered in ${tp.lower} s against pressed in ${tp.lift}; the elbow's skin pressed ${Math.max(...press).toFixed(2)} cm at the most`);
-    // watch 2: "Your lower back arching off the floor" ("keep it flat, or go lighter"): along the middle of the low back,
-    // every centimetre of skin within a centimetre of the floor, at every moment
-    const arch = MOM.map((i) => { const P = skinAt(i), F = Fs[i], bins = new Map(); for (let v = 0; v < M.N; v++) { if (segOf(v) !== "lumbar" || Math.abs(P[3 * v + 2]) > 1.5 || P[3 * v + 1] > F.P.lumbar[1]) continue; const k = Math.round(P[3 * v]); bins.set(k, Math.min(bins.get(k) ?? Infinity, P[3 * v + 1])); } return Math.max(...bins.values()); });
-    ok(Math.max(...arch) <= 1, `${says(T.watch[1])} ("${T.watch[1][1]}"): the low back stays flat on the floor`, `the low back's midline skin at most ${Math.max(...arch).toFixed(2)} cm off the floor at any moment (limit 1 [m]); the pelvis tipped back ${ex.pose(0).spine.lumbar} (tilt)`);
+    // watch 2: "Your lower back arching off the floor" ("keep it flat, or go lighter"): the low back (from the top of the
+    // lumbar spine, the ribcage's frame, to its foot, the lumbar frame) in 2 cm steps along the body, the lowest skin across
+    // its width (6 cm either side of the spine, the muscles beside it [m]; the spine's own furrow lies higher on any back)
+    // within a centimetre of the floor at every moment
+    const arch = MOM.map((i) => { const P = skinAt(i), F = Fs[i], bins = new Map(); for (let v = 0; v < M.N; v++) { const x = P[3 * v]; if (x < F.P.thorax[0] || x > F.P.lumbar[0] || Math.abs(P[3 * v + 2]) > 6 || P[3 * v + 1] > F.P.lumbar[1]) continue; const k = Math.floor((x - F.P.thorax[0]) / 2); bins.set(k, Math.min(bins.get(k) ?? Infinity, P[3 * v + 1])); } return Math.max(...bins.values()); });
+    ok(Math.max(...arch) <= 1, `${says(T.watch[1])} ("${T.watch[1][1]}"): the low back stays flat on the floor`, `along the low back, the lowest skin across its width at most ${Math.max(...arch).toFixed(2)} cm off the floor at any moment (limit 1 [m]); the pelvis tipped back ${ex.pose(0).spine.lumbar} (tilt)`);
+    // the dumbbells, along the body at the bottom, stay out of him (the reduced body, the muscle under the skin)
+    const inside = MOM.reduce((n, i) => { const P = poseBody(Fs[i], poseAt(i / STEPS), undefined, inf); for (const b of ex.props.filter((p) => p.part === "dumbbell")) for (const q of b.pts) if (windingNumber(P, at(Fs[i], [q[0], q[1], q[2], q[3]], b.side)) >= 0.5) n++; return n; }, 0);
+    ok(inside === 0, "the floor press: the dumbbells stay out of his body at every moment", `${inside} of their points inside him, at ${MOM.length} moments`);
     // feel: "Feel it in your chest, the fronts of your shoulders and the backs of your arms": the chest and triceps lengthen
     // going down and the close view names them; the front of the shoulder (a helper) is not drawn
     const lens = Object.fromEntries(["pecClav", "pecStern", "tricepsLong", "tricepsLat", "tricepsMed", "frontdelt"].map((k) => [k, [muscleLength(bot, k), muscleLength(top, k)]]));

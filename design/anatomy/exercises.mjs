@@ -673,8 +673,10 @@ const couch = (() => {
 //     is not modelled)
 //   the shoulder blades drawn back FLOOR_PRESS.sc[0] [m] as they settle on the floor (lying, the floor pushes them back;
 //     further, the blade's bone reaches the floor before the back of the shoulder does on Now's mesh)
-//   "Palms in" (the Focus): the forearms turned so the palms face each other (pron 90), the dumbbells' handles along the
-//     body
+//   "Palms in" (the Focus): the palms facing each other, the dumbbells' handles along the body: with the upper arm
+//     FLOOR_PRESS.abd out from the side, a forearm in neutral (pron 90) would hold its handle along the arm's plane, as
+//     far across; so each forearm is turned that much out of neutral, toward pronation (pron 90 - abd: the palm then faces
+//     straight across the body, measured on the hand's frame)
 //   "Elbows tucked in, not flared": each upper arm FLOOR_PRESS.abd degrees out from the side of the body (SOURCES.bowman's
 //     45, against 90 flared), the arm moving in that one plane through the rep
 //   "lower ... until your upper arms rest on the floor" (the floor limits the range): at the bottom the forearm upright,
@@ -692,7 +694,7 @@ const floorPress = (() => {
   const P = FLOOR_PRESS, f = P.fit;
   let Z = 9;
   const legs = () => ({ legR: { ankle: [f.ankle, BODY.ankleHeight, Z], pole: [0, 1, 0], foot: { yaw: 0 } }, legL: { ankle: [f.ankle, BODY.ankleHeight, -Z], pole: [0, 1, 0], foot: { yaw: 0 } } });
-  const arm = { pron: 90, sc: P.sc };
+  const arm = { pron: 90 - P.abd, sc: P.sc };
   const lying = (reach = {}) => ({ pelvis: { x: 0, y: f.y, lean: -90 - P.tilt + f.lean }, spine: { lumbar: P.tilt, thorax: 0, neck: f.neck, head: 0 }, R: arm, L: arm, reach: { ...legs(), ...reach }, rest: { y: 0 } });
   { const F = solve(lying()); Z = Math.abs(F.P.femurR[2]); }           // hip-width: each ankle under its hip joint
   const ua = BODY.upperArm, fa = BODY.forearm;

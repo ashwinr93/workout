@@ -138,7 +138,7 @@ function boneDist(seg, p, reach = 2) {
 }
 // a stretch of a muscle that slides over a bone instead of riding it (`glides` in muscles.mjs: the bone, and from where
 // to where along the path, 0 to 1): 1 inside it, falling to 0 over 5% of the path either side
-const glides = (m, seg, s) => { const r = m.glides?.[seg]; return r ? smoothstep(r[0] - 0.05, r[0], s) * (1 - smoothstep(r[1], r[1] + 0.05, s)) : 0; };
+export const glides = (m, seg, s) => { const r = m.glides?.[seg]; return r ? smoothstep(r[0] - 0.05, r[0], s) * (1 - smoothstep(r[1], r[1] + 0.05, s)) : 0; };
 const GLUE = [0.3, 1.5];                // cm: rides the bone fully within 3 mm of it, not at all from 1.5 cm
 
 // ---------------------------------------------------------------- binding (once per surface)
