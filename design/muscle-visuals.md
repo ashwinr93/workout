@@ -2326,6 +2326,19 @@ What the stills show, at panel size and at about twice that:
 - **Its price is the shorts, on every exercise:** the opening only cuts cleanly when the shorts lie on the skin, so the loose cloth from step 1 (my pick then) gives way to shorts painted on the skin, which read as tight training shorts. On the row's rep the two are hard to tell apart at panel size. It also ends the flaring hems, since there is no hem to hang. Close-fitting cloth was tried: it still hangs a little under the squatting thigh and its cut draws a line across the shorts.
 - Pick (mine and the build session's): option 3. Not yet seen by the owner.
 
+#### Step 7 closed: option 3 (owner, 2026-12-02)
+
+Asked "Take option 3, with tight shorts on every exercise?", the owner answered: **"Yes, option 3"**.
+
+So, for the squat and as the rule for every exercise that opens the hip or thigh:
+
+- The shorts are painted on the skin (tight training shorts), not loose cloth. They are cut with the skin along one raised edge, so the opening has one outline, as the row's has.
+- The whole man beside the close view is dressed and whole, with nothing opened.
+- The close view draws only the near side's muscles.
+- The same shorts are worn on every exercise, the row included, so he is one man everywhere. The loose cloth shorts and their flaring hems go.
+
+Asked of the build session: apply this to Now (row and squat), take the step 7 options that lost out of the page's top (the history keeps them), and say what it finds about the small pale tendon cluster at the hip.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
