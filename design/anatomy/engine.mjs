@@ -154,7 +154,10 @@ export function solve(pose) {
       set("humerus", "scapula", side, I3);
       let elbow = a.elbow || 0;
       if (armTo) {
-        const q = reach(F.P[hum], target(F, armTo.wrist), heading(F, armTo.pole), armShape, -1);
+        // (from "shoulder": the wrist target is an offset from the shoulder joint where it now lies, so the girdle's
+        // rhythm and a broader frame carry the reach with them: the floor press's grips over the shoulders)
+        const wrist = armTo.from === "shoulder" ? add(F.P[hum], armTo.wrist) : target(F, armTo.wrist);
+        const q = reach(F.P[hum], wrist, heading(F, armTo.pole), armShape, -1);
         F.R[hum] = q.R; elbow = q.k;
       } else {
         const [fl, ab, ro] = a.shoulder || [0, 0, 0];
