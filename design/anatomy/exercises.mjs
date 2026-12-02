@@ -25,7 +25,7 @@ export const SOURCES = {
   soucie: "Soucie JM et al. (2011), Range of motion measurements: reference values and a database for comparison studies, Haemophilia 17(3):500-507 (the CDC normal joint range of motion study), men aged 20-44, passive: hip flexion 130.4, knee flexion 137.7, elbow flexion 144.6, shoulder flexion 168.8 degrees.",
   aaos: "Shoulder extension 40-60 degrees: American Academy of Orthopaedic Surgeons norms as given by Physiopedia (secondary source; the AAOS text was not read).",
   clavicle: "Clavicle protraction and retraction, 15-30 degrees each: Physiopedia, sternoclavicular joint (secondary source). Ludewig PM et al. (2009), J Bone Joint Surg Am 91(2):378-389, https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/ : the collarbone rests about 19 degrees retracted, and retracts further as the arm is raised.",
-  slr: "The passive straight-leg raise (the hip flexed with the knee straight, lying down) in ordinary adult men: about 60-70 degrees. Boyd BS, Villa PS (2012), BMC Musculoskelet Disord 13:245, https://pmc.ncbi.nlm.nih.gov/articles/PMC3541198/ : asymptomatic adults, a mean of about 57 with the ankle plantar-flexed; a Japanese study of 946 men (CiNii 1390001204948323328): 65 degrees the critical value for men; a review: 40-85 on average. Read through search summaries, not the papers.",
+  slr: "The straight-leg raise (the hip flexed with the knee straight, lying down) of ordinary young men, to the most they tolerate: 79.4 (17.8) degrees. Marshall PWM, Siegler JC (2014), Lower hamstring extensibility in men compared to women is explained by differences in stretch tolerance, BMC Musculoskelet Disord 15:223, https://pmc.ncbi.nlm.nih.gov/articles/PMC4105123/ (read through Europe PMC's full text): 45 men (23.4 (4.5) years, a university population, 10 of them in regular resistance training), the leg raised by a dynamometer at 5 degrees a second, the trunk, pelvis and other thigh strapped, the ankle fixed at 90 degrees, the lower back supported; Table 1, leg max. Earlier figures, read through search summaries only: Boyd BS, Villa PS (2012), about 57 with the ankle plantar-flexed; a Japanese study of 946 men, 65 the critical value; Liu 2022 (Front Physiol 13:911240, read in full), 43 young adults of both sexes, about 72 (15) by inclinometer.",
   lee: "Lee S et al. (2018), Comparison of the Romanian deadlift and ..., J Exerc Sci Fit 16(3):87-93, https://pmc.ncbi.nlm.nih.gov/articles/PMC6323186/ : 21 men (22.4 years, at least 3 years of conventional and Romanian deadlifts, training at least twice a week) at 70% of their RDL 1RM, told to keep the knees at about 15 degrees and touch the floor with the bar; measured knee 33.9 (12.6), hip 80.0 (15.9), ankle 90.5 (4.8) (the shin about vertical), Cardan angles; when in the lift is not stated.",
   lyons: "Lyons M, Burnie L, Pearson LT, Barry G (2024), Effects of the conventional deadlift and Romanian deadlift on muscle activation and joint angles at a submaximal intensity, Graduate Journal of Sports Science, Coaching, Management & Rehabilitation 2(1):29-, Northumbria University, https://journals.northumbria.ac.uk/index.php/gjsscmr/article/download/1595/1859/5528 (abstract: https://doi.org/10.19164/gjsscmr.v1i3.1524) : 15 adults (11 men, 4 women, 25 years, 3-5 years of deadlifting), barbell at 50% of RDL 1RM, barefoot, not coached; 2D video, angles between markers on the acromion, greater trochanter, lateral femoral epicondyle and lateral malleolus (180 straight). At the bottom: hip (trunk to thigh) 64.6 (8.9), knee 137.3 (9.4), so the knee bent 42.7.",
   gunal: "Gunal I et al. (1996), Normal range of motion of the joints of the upper extremity in male subjects, with special reference to side, J Bone Joint Surg Am 78(9):1401-1404, as tabled by Donnelly TD et al. (2013), Clinical Assessment of the Shoulder, Open Orthop J 7:310-315, https://pmc.ncbi.nlm.nih.gov/articles/PMC3785041/ (Table 2; the original was not read): shoulder, dominant side, mean (+-): active extension 27.7 (11.0), passive external rotation 71.5 (9.4), passive abduction 165.7 (5.8).",
@@ -408,19 +408,18 @@ const boxSquat = (() => {
 //     the dumbbells touch [m]; check.mjs measures it on the skin at every moment of the rep)
 //   "draw your shoulders back and down": the shoulder blades drawn back RDL.sc[0] and down RDL.sc[1] [m]
 //   "soft knees" (the Focus) and "keep your shins upright" (watch 2; Nebraska, "shins remain vertical"): the knee unlocks
-//     from RDL.knee[1] standing to RDL.knee[0] at the bottom, Lee 2018's measured knee (its men were told "about 15
-//     degrees" and bent 33.9; Lyons 2024 measured 42.7 at the bottom), and the centre of mass stays RDL.com of the way
+//     from RDL.knee[1] standing to RDL.knee[0] at the bottom, midway [m] between the two measured bottoms (Lee 2018: its
+//     men were told "about 15 degrees" and bent 33.9; Lyons 2024: 42.7), and the centre of mass stays RDL.com of the way
 //     from heel to toe [m]; that keeps the shins within a few degrees of vertical
 //   "your back long", "your eyes follow the floor ... your head in line with your spine": the lower back, ribcage, neck
 //     and head all straight with the pelvis; the whole trunk turns at the hips
-//   "lower until your hamstrings stop you" (HSS): the hamstrings (semitendinosus, semimembranosus, biceps femoris long
-//     head, their mean length) as long as at the end of a straight-leg raise of RDL.slr degrees, an ordinary man's
-//     (SOURCES.slr); the knee's bend gives them slack, so the hip flexes further: 87 degrees, within Lee 2018's measured
-//     80 (15.9)
-// "around mid-shin" (NASM: "typically at mid-shin height") does not bear out with a flat back: at that stop his hands are
-// above his knees, as they are at Lee 2018's measured hip and knee; Lyons 2024's measured bottom puts them below the
-// knee only with the back bent as well (check.mjs reports it; library.js unchanged)
-export const RDL = { slr: 65, knee: [33.9, 5], com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40 };
+//   "lower until your hamstrings stop you, around mid-shin" (HSS; NASM: "typically at mid-shin height"): the hamstrings
+//     (semitendinosus, semimembranosus, biceps femoris long head, their mean length) as long as at the end of a
+//     straight-leg raise of RDL.slr degrees, an ordinary young man's measured mean (SOURCES.slr); the knee's bend gives
+//     them slack, so the hip flexes further, about 124 degrees, the trunk about level, and the grips come to about
+//     mid-shin (check.mjs holds them within 6 cm of it [m]). An earlier build stopped at a straight-leg raise of 65 (read
+//     through search summaries), with the hands above the knees: the measured figure replaced it
+export const RDL = { slr: 79.4, knee: [(33.9 + 42.7) / 2, 5], com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40 };
 const rdl = (() => {
   const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
   let Z = 9;
@@ -461,8 +460,8 @@ const rdl = (() => {
   // the pelvis where the knee is bent `knee` and the centre of mass is `com` along the foot, for a lean
   const seat = (knee, com, lean, x0) => settle((x) => { const F = solve(make(x, lean)), a = angles(F, "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - knee, (comAt(F) - com) * 100]; }, x0);
   // the bottom: the lean at which the hamstrings reach their stop
-  let lean = 56, bottom = [-12, 91.6];
-  for (let i = 0; i < 25; i++) { bottom = seat(RDL.knee[0], RDL.com, lean, bottom); const e = hams(solve(body(bottom, lean))) - STOP; if (Math.abs(e) < 0.01) break; lean -= e * 1.5; }
+  let lean = 86, bottom = [-24, 84];
+  for (let i = 0; i < 40; i++) { bottom = seat(RDL.knee[0], RDL.com, lean, bottom); const e = hams(solve(body(bottom, lean))) - STOP; if (Math.abs(e) < 0.01) break; lean -= e * 1.5; }
   const BOTTOM = { knee: RDL.knee[0], lean };
   // standing tall: knee RDL.knee[1], ankle 1 [m], as the squats
   const top = settle((x) => { const a = angles(solve(make(x, TOP.lean)), "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - RDL.knee[1], a.ankle - 1]; }, [-2.5, 93]);
