@@ -421,12 +421,13 @@ const boxSquat = (() => {
 //     An earlier build stopped the hamstrings at a straight-leg raise of 65 (read through search summaries), with the
 //     hands above the knees; the measured figure replaced it
 //   the path: the hips go back evenly from top to bottom (the pelvis seated so they do), with the lean; the knee unlocks
-//     first going down and straightens last coming up (the knee's bend eased by u ** RDL.ease [m]), so the hamstrings are
-//     longest at the bottom and the hips move back at every step (the dumbbells, sliding back past the knee onto the shin,
-//     would otherwise pull the hips forward under a fixed balance)
-//   the legs' front, for the dumbbells: tapered rods round the bones (RDL.leg, the thigh 9.5 to 4.5 cm, the shin 4 to 2.5)
-//     fitted [m] so the dumbbells touch Now's skin from the thigh down to the shin; BOX.leg's rounder rods hold them 3 cm
-//     off it at the knee and the shin
+//     first going down and straightens last coming up (the knee's bend eased by u ** RDL.ease [m]; 1.5 tilted the shins 5.4
+//     degrees), so the hamstrings are longest at the bottom and the hips move back at every step (the dumbbells, sliding
+//     back past the knee onto the shin, would otherwise pull the hips forward under a fixed balance)
+//   the legs' front, for the dumbbells: tapered rods round the bones (RDL.leg: the thigh 9.5 to 4.5 cm, tapering as the
+//     square of the way down it, so it stays full to mid-thigh and narrows to the knee; the shin 4 to 2.5, evenly) fitted
+//     [m] so the dumbbells touch Now's skin from the thigh down to the shin without entering it; BOX.leg's rounder rods
+//     hold them 3 cm off it at the knee and the shin
 export const RDL = { shin: 0.6, slrMen: [79.4, 17.8], knee: [(33.9 + 42.7) / 2, 5], ease: 1.25, com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };
 const rdl = (() => {
   const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
