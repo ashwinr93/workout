@@ -82,15 +82,37 @@ export const SQUAT_SETUP = SQUAT_VIEW.setup;
 // What each contact is, where it is on the body, and the plane it rests in (the bench's top or the floor), from the pose:
 // the exercise's own marks (exercises.mjs view.marks)
 const SIDE_NAME = { R: "Right", L: "Left" }, LM_NAME = { palm: "hand", kneeFront: "knee", instep: "foot" };
-export function contactsOf(ex, F) {
+export function contactsOf(ex, F, body = null) {
   const L = (n, s) => at(F, LANDMARK[n], s);
   return ((ex.view && ex.view.marks) || []).map((mk) => {
-    if (mk.kind === "print") return { what: `${SIDE_NAME[mk.side]} foot`, kind: "print", plane: 0, pts: ["heelIn", "ballIn", "toe", "ballOut", "heelOut"].map((n) => L(n, mk.side)) };
+    if (mk.kind === "print") return { what: `${SIDE_NAME[mk.side]} foot`, kind: "print", plane: 0, pts: body ? soleOutline(body, mk.side) : ["heelIn", "ballIn", "toe", "ballOut", "heelOut"].map((n) => L(n, mk.side)) };
     const lms = [].concat(mk.lm), what = `${SIDE_NAME[mk.side]} ${LM_NAME[lms[0]] || lms[0]}`;
     if (lms.length === 1) return { what, kind: "ring", plane: mk.plane, c: L(lms[0], mk.side), r: mk.r };
     const ps = lms.map((n) => L(n, mk.side)), mean = (i) => ps.reduce((a, p) => a + p[i], 0) / ps.length;
     return { what, kind: "ring", plane: mk.plane, c: [mean(0), mk.plane, mean(2)], r: mk.r };
   });
+}
+
+// The foot's print (2026-12-03, the owner: "what are the triangles in the shoe at the start of the animation?"): the
+// shoe's sole as an outline on the floor, from the posed skin (vb, stride 10) at the set-up: the foot's skin within
+// PRINT.under of its lowest point, seen from above, its farthest point in each of PRINT.bins directions round its middle
+// (so the arch's waist stays), smoothed, and moved out by the shoe's upper and the sole's wall (finish.mjs FINISH.shoes)
+// and PRINT.gap, so it lies just round the sole; drawn on the floor under the picture, so the shoe hides what it covers
+export const PRINT = { under: 1.5, bins: 48, smooth: 2, gap: 1.0 };          // [m] cm, directions, passes of a five-point mean, cm
+const SHOE_EDGE = 0.7 + 0.5;                                       // finish.mjs FINISH.shoes: upper 0.7 off the skin, the sole 0.5 proud of it
+export function soleOutline(body, side) {
+  const vb = body.vb, n = vb.length / 10, foot = "foot" + side; let low = Infinity;
+  for (let v = 0; v < n; v++) if (BODY_PART[v] === foot) low = Math.min(low, vb[10 * v + 1]);
+  const pts = []; for (let v = 0; v < n; v++) if (BODY_PART[v] === foot && vb[10 * v + 1] - low <= PRINT.under) pts.push([vb[10 * v], vb[10 * v + 2]]);
+  const c = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]), N = PRINT.bins, far = new Array(N).fill(null);
+  for (const p of pts) { const a = Math.atan2(p[1] - c[1], p[0] - c[0]), i = ((Math.round((a / (2 * Math.PI)) * N) % N) + N) % N, r = Math.hypot(p[0] - c[0], p[1] - c[1]); if (!far[i] || r > far[i]) far[i] = r; }
+  // an empty direction takes its neighbours' mean; then each radius the mean of five, twice (the toes' bumps go)
+  for (let i = 0; i < N; i++) if (far[i] === null) { let a = 1, b = 1; while (far[(i - a + N) % N] === null) a++; while (far[(i + b) % N] === null) b++; far[i] = (far[(i - a + N) % N] * b + far[(i + b) % N] * a) / (a + b); }
+  let r = far; for (let pass = 0; pass < PRINT.smooth; pass++) r = r.map((_, i) => [-2, -1, 0, 1, 2].reduce((a, d) => a + r[(i + d + N) % N], 0) / 5);
+  const xy = r.map((ri, i) => [c[0] + ri * Math.cos((2 * Math.PI * i) / N), c[1] + ri * Math.sin((2 * Math.PI * i) / N)]);
+  // out along each point's own normal (the outline's, not the middle's), by the shoe's edge and the gap
+  return xy.map((p, i) => { const a = xy[(i + N - 1) % N], b = xy[(i + 1) % N], t = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(t[0], t[1]) || 1, d = SHOE_EDGE + PRINT.gap;
+    return [p[0] + (t[1] / l) * d, 0, p[1] - (t[0] / l) * d]; });
 }
 
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
@@ -115,7 +137,10 @@ export function* prepareTeachSteps(ex, { W, H, k = 2, option = "raised", names =
       const C0 = camera(cam), b = [1e9, 1e9, -1e9, -1e9], grow = (q) => { b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[0]); b[3] = Math.max(b[3], q[1]); };
       for (let i = 0; i <= 12; i++) {
         const u = i / 12, m = mainBox(sc, u, C0); grow([m[0], m[1]]); grow([m[2], m[3]]);
-        if (spec.fit.pts) { const F = solve(ex.pose(u)); for (const n of spec.fit.pts) for (const s of ["R", "L"]) grow(C0.to(at(F, LANDMARK[n], s))); }
+        const F = spec.fit.pts || spec.fit.kit ? solve(ex.pose(u)) : null;
+        if (spec.fit.pts) for (const n of spec.fit.pts) for (const s of ["R", "L"]) grow(C0.to(at(F, LANDMARK[n], s)));
+        // spec.fit.kit: the hand-held kit too (the floor press's dumbbells, whole, at every moment)
+        if (spec.fit.kit) for (const b of ex.props || []) if (b.part === "dumbbell") for (const p of b.pts) grow(C0.to(at(F, [p[0], p[1], p[2], p[3]], b.side)));
         yield;
       }
       const pad = spec.fit.pad ?? 0.05, scale = Math.min(W * (1 - 2 * pad) / (b[2] - b[0]), H * (1 - 2 * pad) / (b[3] - b[1]));
@@ -134,7 +159,7 @@ export function* prepareTeachSteps(ex, { W, H, k = 2, option = "raised", names =
     if (!f) memo.set(key, f = mix(rep, top, ease(lift(u))));
     return f;
   };
-  return { ...sc, names, shape, bodyLook: look, skinColour: look ? look.skin : null, teach: option, O, setupF: setup, repF: rep, repTopF: top, repAt: repAtU, contacts0: contactsOf(ex, solve(ex.pose(0))), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
+  return { ...sc, names, shape, bodyLook: look, skinColour: look ? look.skin : null, teach: option, O, setupF: setup, repF: rep, repTopF: top, repAt: repAtU, contacts0: contactsOf(ex, solve(ex.pose(0)), sc.frame(0).body), work: sc.work, sideName: SIDE_NAME[ex.figure.sides[0]] };
 }
 // how high the weight is at rep moment u, 0 at the bottom of the rep and 1 at the top (the working hand's grip)
 const lifts = new Map();
@@ -521,13 +546,13 @@ export function contactMarks(at, contacts) {
   for (const c of contacts) {
     let pts;
     if (c.kind === "ring") { pts = []; for (let i = 0; i <= 32; i++) { const a = (i / 32) * 2 * Math.PI; pts.push(to([c.c[0] + c.r * Math.cos(a), c.plane, c.c[2] + c.r * Math.sin(a)])); } }
-    else { const m = c.pts.reduce((a, p) => a.map((v, i) => v + p[i] / c.pts.length), [0, 0, 0]); pts = c.pts.map((p) => to([m[0] + (p[0] - m[0]) * 1.25, 0, m[2] + (p[2] - m[2]) * 1.25])); pts.push(pts[0]); }
+    else { pts = c.pts.map((p) => to([p[0], 0, p[2]])); pts.push(pts[0]); }
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    out.push({ what: c.what, pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+    out.push({ what: c.what, kind: c.kind, pts, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
   }
   return out;
 }
-const LABEL_SIZE = 11;
+const LABEL_SIZE = 11, LABEL_REACH = 80;          // [m] px: a name at most this far across from its point, so its line stays short
 // the working arm, said at the top left; through the rep, beside it, which rep it is and how far through it the weight is
 export function workingText(sc) { return `${sc.sideName} arm working`; }
 // (while the camera is in on the muscles, whose names sit at the panel's sides, it moves to the bottom left)
@@ -568,14 +593,29 @@ function drawInset(R, out, sc, at, alpha) {
   ctx.restore();
 }
 
+// the feet's prints on the floor, drawn with the floor's own underlay (the contact shadow), before the picture: what of him
+// stands over them hides them, as the shoe does the sole's outline (the close view has none)
+function withPrints(scn, sc, m, bare) {
+  if (bare || !(m.marks > 0) || (m.still && isClose(sc)) || !sc.contacts0.some((c) => c.kind === "print")) return scn;
+  const under = scn.underlay;
+  return { ...scn, underlay: (ctx, fr, u, s) => {
+    if (under) { ctx.save(); under(ctx, fr, u, s); ctx.restore(); }
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    for (const mk of contactMarks({ C: s.C }, sc.contacts0)) if (mk.kind === "print") {
+      ctx.beginPath(); mk.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+      ctx.globalAlpha = 0.9 * m.marks; ctx.strokeStyle = BG; ctx.lineWidth = 3.6; ctx.stroke(); ctx.strokeStyle = sc.ink || INK; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  } };
+}
 // { body, bare } (the photographed-look test's matching stills): body "solid" | "cut" | "ghost" draws the whole moment
 // that way, from the same camera; bare leaves off the labels, chips, contact marks and inset
 export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
   const m = teachAt(sc, t), at = m.at, [from, to, f] = body ? [body, body, 0] : bodyAt(sc, m);
-  drawFigure(R, out, bodyScene(sc, at, f >= 1 ? to : from), m.u, m.phase);
+  drawFigure(R, out, withPrints(bodyScene(sc, at, f >= 1 ? to : from), sc, m, bare), m.u, m.phase);
   if (f > 0 && f < 1) {
     const tmp = sc.tmp || (sc.tmp = document.createElement("canvas")); if (tmp.width !== out.width || tmp.height !== out.height) { tmp.width = out.width; tmp.height = out.height; }
-    drawFigure(R, tmp, bodyScene(sc, at, to), m.u, m.phase);
+    drawFigure(R, tmp, withPrints(bodyScene(sc, at, to), sc, m, bare), m.u, m.phase);
     const c = out.getContext("2d"); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = f; c.drawImage(tmp, 0, 0); c.restore();
   }
   if (m.mirror) mirrorCanvas(sc, out);
@@ -586,7 +626,7 @@ export function drawTeach(R, out, sc, t, { body = null, bare = false } = {}) {
   const ctx = out.getContext("2d"), k = sc.k;
   ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
   const chips = chipBoxes(sc, m);
-  if (m.marks > 0) for (const mk of contactMarks(at, sc.contacts0)) {
+  if (m.marks > 0) for (const mk of contactMarks(at, sc.contacts0)) if (mk.kind !== "print") {
     ctx.beginPath(); mk.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
     ctx.globalAlpha = 0.9 * m.marks; ctx.strokeStyle = BG; ctx.lineWidth = 3.6; ctx.stroke();
     ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
@@ -610,7 +650,7 @@ const SIDE_OTHER = { Right: "Left", Left: "Right" };
 export const holdSideText = (sc, m) => `${m.mirror ? SIDE_OTHER[sc.sideName] : sc.sideName} leg back`;
 function drawStill(out, sc, m) {
   const ctx = out.getContext("2d"), k = sc.k; ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineJoin = "round"; ctx.lineCap = "round";
-  if (!isClose(sc) && m.marks > 0) for (const mk of contactMarks(m.at, sc.contacts0)) {
+  if (!isClose(sc) && m.marks > 0) for (const mk of contactMarks(m.at, sc.contacts0)) if (mk.kind !== "print") {
     ctx.beginPath(); mk.pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
     ctx.globalAlpha = 0.9 * m.marks; ctx.strokeStyle = BG; ctx.lineWidth = 3.6; ctx.stroke(); ctx.strokeStyle = sc.ink || INK; ctx.lineWidth = 1.6; ctx.stroke();
   }
@@ -630,33 +670,47 @@ export function stillLabels(sc) {
   // (an arm the window opens on, view.cut.parts: the floor press's upper arm over the triceps, does not cover its muscle)
   const covers = new Set([...ARMS].filter((p) => !(sc.cutParts && sc.cutParts.has(p))));
   const maps = us.map((u) => coverMap(sc, C, u, W, H, covers)), posed = sc.frame(0.5).muscles.posed, out = [];
+  // a name's line never crosses another named muscle's green (the floor press, 2026-12-03: "Triceps" across the chest):
+  // the cells of other main muscles a level line from the label's edge to point q crosses
+  const greenOf = (g) => new Set(posed.map((p, i) => (p.entry.group === g && p.entry.role === "active" ? i : -1)).filter((i) => i >= 0));
+  const wOf = (g) => Math.ceil(((sc.names && sc.names[g]) || g).length * LABEL_SIZE * 0.62) + 12;
+  const crossed = (m, q, corner, others, w) => { const x0 = corner === "left" ? 8 + w : W - 8 - w, k = Math.ceil(Math.abs(q[0] - x0) / m.CELL); let c = 0;
+    for (let i = 0; i < k - 2; i++) { const x = x0 + (q[0] - x0) * i / k, cell = Math.floor(q[1] / m.CELL) * m.gw + Math.floor(x / m.CELL); if (others.has(m.owner[cell])) c++; }
+    return c; };
   for (const g of ex.muscles.main) {
     const own = new Set(posed.map((p, i) => (p.entry.group === g && p.entry.role === "active" && p.entry.side === "R" ? i : -1)).filter((i) => i >= 0));
+    const others = new Set(ex.muscles.main.filter((o) => o !== g).flatMap((o) => [...greenOf(o)]));
     let best = null;
     for (const pi of own) for (let v = 0; v < posed[pi].P.length / 3; v += 2) {
-      let worst = 1, sum = 0;
+      let worst = 1, sum = 0, cross = 0;
       for (const m of maps) { const P = m.ps[pi].P, q = C.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]]); const inside = q[0] >= 14 && q[0] <= W - 14 && q[1] >= 14 && q[1] <= H - 14; const a = inside ? greenAround(m, own, q, LABEL_R) : 0; worst = Math.min(worst, a); sum += a; }
-      if (worst >= LABEL_FILL && (!best || worst > best.worst + 1e-6 || (Math.abs(worst - best.worst) < 1e-6 && sum > best.sum))) best = { pi, v, worst, sum };
+      if (worst < LABEL_FILL) continue;
+      for (const m of maps) { const P = m.ps[pi].P, q = C.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]]); cross += crossed(m, q, q[0] < W / 2 ? "left" : "right", others, wOf(g)); }
+      // a point whose line to the nearer edge crosses no other named muscle first (2026-12-03), then the green round it
+      if (!best || (cross === 0) > (best.cross === 0) || ((cross === 0) === (best.cross === 0) && (worst > best.worst + 1e-6 || (Math.abs(worst - best.worst) < 1e-6 && sum > best.sum)))) best = { pi, v, worst, sum, cross };
     }
     if (!best) continue;
     const P = maps[1].ps[best.pi].P, q = C.to([P[3 * best.v], P[3 * best.v + 1], P[3 * best.v + 2]]), text = (sc.names && sc.names[g]) || g;
-    out.push({ group: g, text, pi: best.pi, v: best.v, corner: q[0] < W / 2 ? "left" : "right", y: q[1], C });
+    out.push({ group: g, text, pi: best.pi, v: best.v, corner: q[0] < W / 2 ? "left" : "right", y: q[1], qx: q[0], C });
   }
   // two on one side keep apart; the rep's count is at the top left
   out.sort((a, b) => a.y - b.y);
   for (const l of out) { const w = Math.ceil(l.text.length * LABEL_SIZE * 0.62) + 12, h = LABEL_SIZE + 9; l.w = w; l.h = h; l.y = Math.max(l.corner === "left" ? 40 : 8, Math.min(H - 8 - h, l.y - h / 2)); }
   for (let i = 1; i < out.length; i++) if (out[i].corner === out[i - 1].corner && out[i].y < out[i - 1].y + out[i - 1].h + 4) out[i].y = out[i - 1].y + out[i - 1].h + 4;
+  // at its edge, but never further than LABEL_REACH from its point half-way through the rep (a wide panel's lines stay
+  // short: the floor press at his Mac, 2026-12-03)
+  for (const l of out) l.x0 = l.corner === "left" ? Math.max(8, l.qx - LABEL_REACH - l.w) : Math.min(W - 8 - l.w, l.qx + LABEL_REACH);
   return (sc.stillLabels = out);
 }
 // where each label is at moment m: its box and the point it leads to (panel px)
 export function stillLabelsAt(sc, m) {
-  return stillLabels(sc).map((l) => { const P = sc.frame(m.u).muscles.posed[l.pi].P, to = l.C.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]), x0 = l.corner === "left" ? 8 : sc.W - 8 - l.w;
-    return { text: l.text, box: [x0, l.y, x0 + l.w, l.y + l.h], to: [to[0], to[1]] }; });
+  return stillLabels(sc).map((l) => { const P = sc.frame(m.u).muscles.posed[l.pi].P, to = l.C.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]), x0 = l.x0;
+    return { text: l.text, corner: l.corner, box: [x0, l.y, x0 + l.w, l.y + l.h], to: [to[0], to[1]] }; });
 }
 function drawStillLabels(out, sc, m) {
   const ctx = out.getContext("2d"), k = sc.k, ink = sc.ink || INK; ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
   for (const l of stillLabelsAt(sc, m)) {
-    ctx.font = `600 ${LABEL_SIZE}px ${FONT}`; const w = Math.ceil(ctx.measureText(l.text).width) + 12, x0 = l.box[0] === 8 ? 8 : sc.W - 8 - w, y0 = l.box[1], x1 = x0 + w, y1 = l.box[3];
+    ctx.font = `600 ${LABEL_SIZE}px ${FONT}`; const w = Math.ceil(ctx.measureText(l.text).width) + 12, x0 = l.corner === "left" ? l.box[0] : l.box[2] - w, y0 = l.box[1], x1 = x0 + w, y1 = l.box[3];
     const ax = l.to[0] < x0 ? x0 : l.to[0] > x1 ? x1 : (x0 + x1) / 2, ay = l.to[0] < x0 || l.to[0] > x1 ? (y0 + y1) / 2 : l.to[1] < y0 ? y0 : y1;
     ctx.globalAlpha = m.named; ctx.strokeStyle = BG; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(l.to[0], l.to[1]); ctx.stroke();
     ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke();

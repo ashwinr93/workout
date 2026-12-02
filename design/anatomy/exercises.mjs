@@ -730,8 +730,13 @@ const floorPress = (() => {
     closeUp: { focus: ["pecStern", "pecClav", "tricepsLat"], cam: { yaw: 60, pitch: 35 }, zoom: 0.9 },
     say: { lift: "Pressing: chest and triceps shorten", lower: "Lowering: chest and triceps lengthen under load" },
     // [m] cameras: see the stills on the prototype page
-    view: { loop: "still", look: "now", split: 150 / 450, whole: { yaw: -40, pitch: 30 }, setup: { yaw: -55, pitch: 35 }, close: { yaw: 20, pitch: 20 },
-      cut: { parts: ["humerusR"] }, marks: [{ kind: "print", side: "R" }, { kind: "print", side: "L" }] },
+    // the close view (2026-12-03, the owner: "the chest is too zoomed in"; option A of index.html #options-floorpress):
+    // from above, from his head's side and a little to his right, pulled back to his head, chin, both shoulders and both
+    // dumbbells at every moment, so the chest reads as a chest and the triceps stand beside it, never over it. No
+    // footprints: lying, the feet are not the point
+    view: { loop: "still", look: "now", split: 150 / 450, whole: { yaw: -40, pitch: 30 }, setup: { yaw: -55, pitch: 35 },
+      close: { yaw: 70, pitch: 45, fit: { pts: ["vertex", "chin", "acromion", "grip"], kit: true, pad: 0.06 } },
+      cut: { parts: ["humerusR"] } },
     surfaces: [{ y: 0 }],
     load: (F) => SIDES.map((sd) => ({ kg: DUMBBELL.kg, at: landmark(F, "grip", sd) })),
     contacts: (F) => SIDES.flatMap((side) => [[`${side} heel on the floor`, landmark(F, "heel", side)[1]], [`${side} ball of the foot on the floor`, landmark(F, "ballIn", side)[1]]]),

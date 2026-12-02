@@ -2707,6 +2707,17 @@ at 450x280 and 565x520 on the prototype page, the best of them in the player on 
 The footprint mark: a sole's outline lying on the floor and hidden behind the shoe where the shoe covers it, or no
 mark at all where the feet are not the point (lying down); the same for every exercise that has one.
 
+**Built (2026-12-03, the builder).** The floor press's close view: three framings measured and shown as stills beside
+the old one (prototype page `#options-floorpress`, with the numbers); option A, from his head's side and a little to his
+right, 45 degrees from above, is in the player on staging. It is fitted to the top of his head, his chin, both shoulder
+tips, both hands and both dumbbells at every moment; the chest and triceps outlines overlap by at most 1% of the triceps
+(the old view 45%); each name's line starts from the side whose line crosses no other named muscle, and a name sits at
+most 80 px across from its point, so lines stay short in a wide panel too (every exercise's close view). check.mjs
+asserts those at 450x280 and 565x520; the old floor press rule that each muscle fill 2.5% of the panel (the rule that
+passed the tight view) is now 0.5%. The footprints: the shoe's sole outline (the foot's skin at the floor, moved out by
+the shoe's upper and sole wall and 1 cm more) drawn on the floor under the picture, so the shoe hides what it covers; the
+floor press has none.
+
 **The body options, my look before the owner's (the stills in `design/anatomy/options/`, at 565x520).** The builder's
 diagnosis: the shoulders stand 2.7 cm high for his height (+2.85 sd against ANSUR's men of his height), the legs and
 middle are the survey's. That matches what shows: now, the head sits between the shoulders with no neck. Option 2
