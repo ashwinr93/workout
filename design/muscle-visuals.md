@@ -2864,6 +2864,14 @@ my reading of what that covers (mine, not his words).
 - **Budget:** no new step is started once "Weekly · all models" is at 85% (74% now; the week resets 13:30 his
   time); a session stopped by the 5-hour limit is told to resume from its hand-over note.
 
+**The floor press's framing D, looked at by me (2026-12-03): worse than A; A stays.** D (A turned head-up, chin to
+waist; stills only, on staging 5c4ea08) was my idea and it does not work. Turned head-up, a man lying on the floor
+reads as a man standing and falling forward with his arms hanging: the picture no longer says "lying down". The
+shorts fill the lower half at the Mac's size (the crop to the waist was not reached), the soft belly is the largest
+thing in the middle, and the dumbbells leave the picture. A's weaknesses (upside down, the shorts at the top) are the
+smaller ones. For the owner in the morning: A is in the player; D is on the page only as a record. No more floor
+press framings tonight.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
