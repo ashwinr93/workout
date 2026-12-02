@@ -684,9 +684,10 @@ const couch = (() => {
 //     FLOOR_PRESS.topBend [m] (not locked)
 // u: 0 the bottom, 1 the top. FLOOR_PRESS.fit: the pelvis's height and the lean beyond the tilt, the neck, the ankles
 // along the floor and the upper arm's slope at the bottom, solved on Now's posed skin for the numbers above (found once;
-// check.mjs measures each on the skin)
+// check.mjs measures each on the skin); the slope with the player's pose, the shoulder blade's rhythm on (its shoulder
+// then lies 0.7 cm lower than without, and the upper arm all but level reaches the floor)
 export const FLOOR_PRESS = { knee: 100, tilt: 8.9, sc: [10, 0], abd: 45, topBend: 10, skin: { buttocks: 2.5, back: 1, head: 0.3, elbow: 0.3 },
-  fit: { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 8.74 } };
+  fit: { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 } };
 const floorPress = (() => {
   const P = FLOOR_PRESS, f = P.fit;
   let Z = 9;
@@ -694,18 +695,20 @@ const floorPress = (() => {
   const arm = { pron: 90, sc: P.sc };
   const lying = (reach = {}) => ({ pelvis: { x: 0, y: f.y, lean: -90 - P.tilt + f.lean }, spine: { lumbar: P.tilt, thorax: 0, neck: f.neck, head: 0 }, R: arm, L: arm, reach: { ...legs(), ...reach }, rest: { y: 0 } });
   { const F = solve(lying()); Z = Math.abs(F.P.femurR[2]); }           // hip-width: each ankle under its hip joint
-  const F0 = solve(lying()), ua = BODY.upperArm, fa = BODY.forearm;
+  const ua = BODY.upperArm, fa = BODY.forearm;
   // each arm's plane: out abd degrees from the side, toward the feet; the elbow at the bottom slope degrees below the shoulder
   const dirOf = (s) => { const c = Math.cos(f.slope * RAD); return [Math.cos(P.abd * RAD) * c, -Math.sin(f.slope * RAD), s * Math.sin(P.abd * RAD) * c]; };
+  // the wrist's targets as offsets from the shoulder joint where it lies (engine.mjs reach `from`), so the girdle's rhythm
+  // and the body's frame, which the player adds, carry them: the grips stay over the shoulders and within reach
   const ends = Object.fromEntries(SIDES.map((sd) => {
-    const s = sd === "R" ? 1 : -1, S = F0.P["humerus" + sd], d = dirOf(s), el = S.map((v, i) => v + ua * d[i]);
+    const s = sd === "R" ? 1 : -1, d = dirOf(s), el = d.map((v) => ua * v);
     const reach = Math.sqrt(ua * ua + fa * fa + 2 * ua * fa * Math.cos(P.topBend * RAD));
-    return [sd, { bottom: [el[0], el[1] + fa, el[2]], top: [S[0], S[1] + reach, S[2]], pole: [d[0], -0.3, d[2]] }];
+    return [sd, { bottom: [el[0], el[1] + fa, el[2]], top: [0, reach, 0], pole: [d[0], -0.3, d[2]] }];
   }));
   // the grip, not the wrist, over the shoulder at the top: the wrist moved by the grip's offset, found by posing once
   const make = (u, off = { R: [0, 0, 0], L: [0, 0, 0] }) => lying(Object.fromEntries(SIDES.map((sd) => {
     const e = ends[sd], top = e.top.map((v, i) => v - off[sd][i] * (i === 1 ? 0 : 1));
-    return ["arm" + sd, { wrist: e.bottom.map((v, i) => lerp(v, top[i], u)), pole: e.pole }];
+    return ["arm" + sd, { from: "shoulder", wrist: e.bottom.map((v, i) => lerp(v, top[i], u)), pole: e.pole }];
   })));
   const off = (() => { const F = solve(make(1)), o = {}; for (const sd of SIDES) { const g = landmark(F, "grip", sd), w = F.P["hand" + sd]; o[sd] = g.map((v, i) => v - w[i]); } return o; })();
   const posed = new Map();
@@ -722,10 +725,10 @@ const floorPress = (() => {
     figure: { cam: { yaw: -30, pitch: 30 }, sides: ["R", "L"], arrow: [0, 24, 0],
       say: { lift: "Breathe out and press back up over your shoulders", lower: "Breathe in and lower until your upper arms rest on the floor" },
       why: "From his right and above: the press over the shoulders, the elbows tucked and the floor under the upper arms." },
-    closeUp: { focus: [], cam: { yaw: 60, pitch: 35 }, zoom: 0.9 },     // (the chest's and triceps' keys once they are drawn)
+    closeUp: { focus: ["pecStern", "pecClav", "tricepsLat"], cam: { yaw: 60, pitch: 35 }, zoom: 0.9 },
     say: { lift: "Pressing: chest and triceps shorten", lower: "Lowering: chest and triceps lengthen under load" },
     // [m] cameras: see the stills on the prototype page
-    view: { loop: "still", look: "now", split: 150 / 450, whole: { yaw: -40, pitch: 30 }, setup: { yaw: -55, pitch: 35 }, close: { yaw: 60, pitch: 35 },
+    view: { loop: "still", look: "now", split: 150 / 450, whole: { yaw: -40, pitch: 30 }, setup: { yaw: -55, pitch: 35 }, close: { yaw: 20, pitch: 20 },
       cut: { parts: ["humerusR"] }, marks: [{ kind: "print", side: "R" }, { kind: "print", side: "L" }] },
     surfaces: [{ y: 0 }],
     load: (F) => SIDES.map((sd) => ({ kg: DUMBBELL.kg, at: landmark(F, "grip", sd) })),
@@ -743,8 +746,5 @@ const floorPress = (() => {
   };
 })();
 
-export const EXERCISES = [squat, row, boxSquat, rdl, couch];
-// the floor press, posed but not yet drawn: its main muscles (the chest, the triceps) and its helper (the front and middle
-// deltoid) are not in muscles.mjs yet, so it stays off EXERCISES (and the player) until they are
-export const FLOOR_PRESS_POSED = floorPress;
+export const EXERCISES = [squat, row, boxSquat, rdl, couch, floorPress];
 export { BENCH, AXES };

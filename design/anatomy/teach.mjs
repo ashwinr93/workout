@@ -626,7 +626,9 @@ const ARMS = new Set(["humerusR", "forearmR", "handR", "humerusL", "forearmL", "
 export function stillLabels(sc) {
   if (sc.stillLabels) return sc.stillLabels;
   const ex = sc.ex, W = sc.W, H = sc.H, f = sc.repF, C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy), us = [0, 0.5, 1];
-  const maps = us.map((u) => coverMap(sc, C, u, W, H, ARMS)), posed = sc.frame(0.5).muscles.posed, out = [];
+  // (an arm the window opens on, view.cut.parts: the floor press's upper arm over the triceps, does not cover its muscle)
+  const covers = new Set([...ARMS].filter((p) => !(sc.cutParts && sc.cutParts.has(p))));
+  const maps = us.map((u) => coverMap(sc, C, u, W, H, covers)), posed = sc.frame(0.5).muscles.posed, out = [];
   for (const g of ex.muscles.main) {
     const own = new Set(posed.map((p, i) => (p.entry.group === g && p.entry.role === "active" && p.entry.side === "R" ? i : -1)).filter((i) => i >= 0));
     let best = null;
