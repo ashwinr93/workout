@@ -2800,6 +2800,19 @@ page errors; production shows no model and fetches nothing.
 - **Asked of the builder, as a still only:** one more framing, D: the same view turned the right way up (his head at
   the top) and cropped from chin to waist, so the shorts leave the picture and the chest is larger; beside A at both
   sizes, bottom and top. A stays in the player until the owner picks.
+- **D built, as stills (the builder, 2026-12-03):** `index.html #options-floorpress`, `options/fp-d-*.jpg`. A's
+  camera rolled 180 degrees (`engine.mjs camera` takes `roll`; `teach.mjs` passes it, `real.mjs between` blends it,
+  `tools/still.html &croll`). The skin's lights are set in the picture's frame, so they still come from above it; the
+  soft cast shadow under him, straight down in every other view, is slanted when the camera is rolled so it falls down
+  the picture (`person.mjs castShadow`), but the contact shadow under his head still shows above it. Fitted to the chin,
+  both shoulder tips and the pressing hand only (a fit name `grip.R` is one side), so the far hand and the dumbbells'
+  ends may leave the edge. Measured: the chest drawn 3.4 times A's size at 450x280 and 2.2 times at 565x520, the same
+  1% overlap and chest seen (175-205 cm2), lines 10-20 px longer than A's at the top, none crossing. Placed at his feet
+  instead of rolled, the chest is half hidden (85-101 cm2 seen), so not that. **Honest read:** at both sizes the muscles
+  read larger, but upright on the screen the lying man reads as a man standing and stooping toward you, the press runs
+  down the picture toward his waist, and at 565x520 the panel is taller than chin to waist at both shoulders' width, so
+  the shorts still fill its lower third unless the shoulders are cut. D does not read better than A as "lying and
+  pressing"; it reads better as "these two muscles". The full `check.mjs` passes with the roll in.
 
 ### From a real person to a fit one: the plan proposed (2026-12-03, awaiting the owner)
 
@@ -2829,6 +2842,27 @@ The owner, after the cause test: "what's the plan for making it a fit person who
   before saying plainly where it stops.
 - **Not promised:** that this base reaches "an actual fit person who works out". The survey of 2026-12-01 put its
   ceiling at a good game character; the skin and the face are not changed by any of these steps.
+
+### The fit body, driven overnight (owner, 2026-12-03, about 01:30 his time)
+
+Given the plan above, the owner wrote: "i will be going to sleep now so i want you to drive this without my inputs
+as much as possible". So the plan is agreed as proposed and its steps 1 to 3 go ahead without him; what follows is
+my reading of what that covers (mine, not his words).
+
+- **Goes ahead:** step 1 (the body on MakeHuman's own proportions, the skeleton fitted to it), step 2 (the
+  silhouette from MakeHuman's own muscle shapes), step 3 (definition from the muscle surfaces, and light). Where the
+  plan said "you'd see it before any other exercise is touched", I look in his place: each step's stills at
+  565x520 and 450x280 beside b, judged at a glance, then the body in motion in the player.
+- **How he sees it in the morning:** the present body stays what the player shows on staging by default; the new
+  body is reachable beside it by an explicit link, in the prototype page and in the player, so he compares the two
+  and nothing he has seen is replaced unpicked. One link, one short note.
+- **Waits for him:** step 4 (any download); picking the new body over the present one; a change to the light he
+  chose (shown as an option only); the floor press's framing (A in the player, D as a still); further exercises;
+  anything on production.
+- **Who builds:** the session that ran the cause test (it knows how the bodies are built), as the only writer in
+  `design/anatomy/` once the floor press's builder has finished the still D; until then it creates new files only.
+- **Budget:** no new step is started once "Weekly · all models" is at 85% (74% now; the week resets 13:30 his
+  time); a session stopped by the 5-hour limit is told to resume from its hand-over note.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
