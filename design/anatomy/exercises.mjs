@@ -8,7 +8,7 @@
 // Nobody has published joint angles for a goblet squat or a one-arm dumbbell row (searched 2026-11-29), so the
 // end positions [m] are set from the coaching description and then held to the ranges measured for the nearest
 // studied movement. Each range says which movement it was measured on.
-import { solve, at, angles, add, sub, mix, centreOfMass } from "./engine.mjs";
+import { solve, at, angles, add, sub, mix, centreOfMass, muscleLength } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
 
 const RAD = Math.PI / 180;
@@ -25,6 +25,8 @@ export const SOURCES = {
   soucie: "Soucie JM et al. (2011), Range of motion measurements: reference values and a database for comparison studies, Haemophilia 17(3):500-507 (the CDC normal joint range of motion study), men aged 20-44, passive: hip flexion 130.4, knee flexion 137.7, elbow flexion 144.6, shoulder flexion 168.8 degrees.",
   aaos: "Shoulder extension 40-60 degrees: American Academy of Orthopaedic Surgeons norms as given by Physiopedia (secondary source; the AAOS text was not read).",
   clavicle: "Clavicle protraction and retraction, 15-30 degrees each: Physiopedia, sternoclavicular joint (secondary source). Ludewig PM et al. (2009), J Bone Joint Surg Am 91(2):378-389, https://pmc.ncbi.nlm.nih.gov/articles/PMC2657311/ : the collarbone rests about 19 degrees retracted, and retracts further as the arm is raised.",
+  slr: "The passive straight-leg raise (the hip flexed with the knee straight, lying down) in ordinary adult men: about 60-70 degrees. Boyd BS, Villa PS (2012), BMC Musculoskelet Disord 13:245, https://pmc.ncbi.nlm.nih.gov/articles/PMC3541198/ : asymptomatic adults, a mean of about 57 with the ankle plantar-flexed; a Japanese study of 946 men (CiNii 1390001204948323328): 65 degrees the critical value for men; a review: 40-85 on average. Read through search summaries, not the papers.",
+  lee: "Lee S et al. (2018), Comparison of the Romanian deadlift and ..., J Exerc Sci Fit 16(3):87-93, https://pmc.ncbi.nlm.nih.gov/articles/PMC6323186/ : 21 men told to keep the knees at about 15 degrees in the RDL; measured knee 33.9 (12.6), hip 80.0 (15.9), ankle 90.5 (4.8) (the shin about vertical); when in the lift is not stated, so the hip is not used.",
   lehman: "Lehman GJ et al. (2004), Variations in muscle activation levels during traditional latissimus dorsi weight training exercises, Dyn Med 3:4, https://pmc.ncbi.nlm.nih.gov/articles/PMC449729/ : seated rows and pulldowns; pulling the shoulder blades back raised middle trapezius/rhomboid activity (35.5% against 29.8% of maximum). No joint angles.",
 };
 
@@ -385,5 +387,113 @@ const boxSquat = (() => {
   };
 })();
 
-export const EXERCISES = [squat, row, boxSquat];
+// ---------------------------------------------------------------- Romanian Deadlift
+// library.js rdl (sources: docs/sources.md "rdl"): a dumbbell in each hand against the front of the thighs, the hips
+// pushed back with the back long and the knees soft, the weights sliding down the legs until the hamstrings stop him,
+// then the hips driven forward to stand tall. Nobody has published joint angles to copy (Lee 2018 measured the knee,
+// below), so the bottom is set by what the text and its sources ask, each held in check.mjs:
+//   the feet: "hip-width apart" (NASM): the ankles under the hip joints; the toes turned out RDL.toeOut [m] (sources.md:
+//     the toe angle is unanswered)
+//   the dumbbells: "against the front of your thighs": palms to the thighs, the handles across; each hand under its
+//     shoulder, as far out as the two dumbbells need to pass each other [m on the reading]; "slide the weights down your
+//     legs, close to them": the heads RDL.clear from the leg (the leg as BOX.leg's tapered rods [m]; check.mjs measures
+//     it on the skin)
+//   "draw your shoulders back and down": the shoulder blades drawn back RDL.sc[0] and down RDL.sc[1] [m]
+//   "soft knees" (the Focus) and "keep your shins upright" (watch 2; Nebraska, "shins remain vertical"): the knee unlocks
+//     from RDL.knee[1] standing to RDL.knee[0] at the bottom (Lee 2018 told its men "about 15 degrees") and the centre of
+//     mass stays RDL.com of the way from heel to toe [m]; that keeps the shins within a few degrees of vertical
+//   "your back long", "your eyes follow the floor ... your head in line with your spine": the lower back, ribcage, neck
+//     and head all straight with the pelvis; the whole trunk turns at the hips
+//   "lower until your hamstrings stop you" (HSS): the hamstrings (semitendinosus, semimembranosus, biceps femoris long
+//     head, their mean length) as long as at the end of a straight-leg raise of RDL.slr degrees, an ordinary man's
+//     (SOURCES.slr); the knee's bend gives them a little slack, so the hip flexes a few degrees further
+// "around mid-shin" (NASM: "typically at mid-shin height") does not bear out with a flat back: at that stop his hands are
+// above his knees; mid-shin would need a straight-leg raise near 105 degrees (check.mjs reports it; library.js unchanged)
+export const RDL = { slr: 65, knee: [15, 5], com: 0.45, toeOut: 5, sc: [10, -4], clear: 0.5 };
+const rdl = (() => {
+  const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
+  let Z = 9;
+  const legs = () => ({ legR: { ankle: [0, BODY.ankleHeight, Z], pole: toe(1), foot: { yaw: TO } }, legL: { ankle: [0, BODY.ankleHeight, -Z], pole: toe(-1), foot: { yaw: TO } } });
+  const body = (pelvis, lean) => ({
+    pelvis: { x: pelvis[0], y: pelvis[1], lean },
+    spine: { lumbar: 0, thorax: 0, neck: 0, head: 0 },                    // back long, head in line with the spine
+    R: { pron: 0, sc: RDL.sc }, L: { pron: 0, sc: RDL.sc }, reach: legs(),
+  });
+  { const F = solve(body([-3, 93], 0)); Z = Math.abs(F.P.femurR[2]); }  // hip-width: each ankle under its hip joint
+  // how far forward the front of the leg is at a height y (the bones as tapered rods, BOX.leg)
+  const front = (F, sd, y) => { let f = -1e9; for (const [a, b, [r0, r1]] of [[F.P["femur" + sd], F.P["tibia" + sd], BOX.leg.thigh], [F.P["tibia" + sd], F.P["foot" + sd], BOX.leg.shank]]) for (let i = 0; i <= 40; i++) { const t = i / 40, q = a.map((v, j) => v + (b[j] - v) * t), r = r0 + (r1 - r0) * t, dy = q[1] - y; if (Math.abs(dy) < r) f = Math.max(f, q[0] + Math.sqrt(r * r - dy * dy)); } return f; };
+  const reachLen = BODY.upperArm + BODY.forearm, HEAD = DUMBBELL.across / 2;
+  // the arms: each nearly straight (its wrist reachLen - 1 from the shoulder, in line with it across), its grip as far in
+  // front of its leg as the dumbbell's heads need at the grip's own height; the grip's offset from the wrist (off, which
+  // turns with the hand) found by posing again
+  const make = (pelvis, lean) => {
+    let p = body(pelvis, lean), F = solve(p);
+    const off = { R: [0, -8], L: [0, -8] };
+    for (let it = 0; it < 3; it++) {
+      const arm = (sd, s) => {
+        const S = F.P["humerus" + sd], r = reachLen - 1; let wy = S[1] - r, wx = S[0];
+        for (let k = 0; k < 6; k++) { wx = Math.max(S[0] - r * 0.7, front(F, sd, wy + off[sd][1]) + HEAD + RDL.clear - off[sd][0]); wy = S[1] - Math.sqrt(Math.max(1, r * r - (wx - S[0]) ** 2)); }
+        return { wrist: [wx, wy, s * Math.abs(S[2])], pole: [-1, 0, 0] };
+      };
+      p = { ...p, reach: { ...legs(), armR: arm("R", 1), armL: arm("L", -1) } }; F = solve(p);
+      for (const sd of SIDES) { const g = landmark(F, "grip", sd), w = F.P["hand" + sd]; off[sd] = [g[0] - w[0], g[1] - w[1]]; }
+    }
+    return p;
+  };
+  const grip = LANDMARK.grip.slice(1), loadOf = (F) => SIDES.map((sd) => ({ kg: DUMBBELL.kg, at: landmark(F, "grip", sd) }));
+  const comAt = (F) => { const c = centreOfMass(F, loadOf(F)), h = landmark(F, "heel", "R")[0], t = landmark(F, "toe", "R")[0]; return (c[0] - h) / (t - h); };
+  const HAMS = ["semiten", "semimem", "bifem"], hams = (F) => HAMS.reduce((t, k) => t + muscleLength(F, k, "R"), 0) / HAMS.length;
+  // the hamstrings' stop: their length lying with the leg raised RDL.slr degrees, the knee straight (as standing tall)
+  let ls = 60, ps = [-2, 93];
+  for (let i = 0; i < 20; i++) { const h = angles(solve(body(ps, ls)), "R").hip.flex; if (Math.abs(h - RDL.slr) < 0.02) break; ls += RDL.slr - h; }
+  const STOP = hams(solve(body(ps, ls)));
+  // the pelvis where the knee is bent `knee` and the centre of mass is `com` along the foot, for a lean
+  const seat = (knee, com, lean, x0) => settle((x) => { const F = solve(make(x, lean)), a = angles(F, "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - knee, (comAt(F) - com) * 100]; }, x0);
+  // the bottom: the lean at which the hamstrings reach their stop
+  let lean = 56, bottom = [-12, 91.6];
+  for (let i = 0; i < 25; i++) { bottom = seat(RDL.knee[0], RDL.com, lean, bottom); const e = hams(solve(body(bottom, lean))) - STOP; if (Math.abs(e) < 0.01) break; lean -= e * 1.5; }
+  const BOTTOM = { knee: RDL.knee[0], lean };
+  // standing tall: knee RDL.knee[1], ankle 1 [m], as the squats
+  const top = settle((x) => { const a = angles(solve(make(x, TOP.lean)), "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - RDL.knee[1], a.ankle - 1]; }, [-2.5, 93]);
+  // the way down and up: the knee and the lean evenly, the centre of mass evenly along the foot
+  const com0 = comAt(solve(make(bottom, lean))), com1 = comAt(solve(make(top, TOP.lean))), seats = new Map();
+  const seatAt = (u) => {
+    const k = Math.round(u * 1e4); let q = seats.get(k); if (q) return q;
+    q = seat(lerp(BOTTOM.knee, RDL.knee[1], u), lerp(com0, com1, u), lerp(BOTTOM.lean, TOP.lean, u), mix(bottom, top, u));
+    seats.set(k, q); return q;
+  };
+  const posed = new Map();
+  const pose = (u) => { const k = Math.round(u * 1e4); let p = posed.get(k); if (!p) posed.set(k, p = make(u <= 0 ? bottom : u >= 1 ? top : seatAt(u), lerp(BOTTOM.lean, TOP.lean, u))); return p; };
+  return {
+    id: "rdl", name: "Romanian Deadlift", focus: "Hinge at the hips with soft knees", facts: "Beginner · Dumbbells · Loads lower back",
+    muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },     // library.js
+    sides: ["R"], hands: { R: "fist", L: "fist" },
+    pose, bottom: { ...BOTTOM, pelvis: bottom }, stop: STOP, hams,
+    props: [...dumbbell("hand", grip, "z", "R"), ...dumbbell("hand", grip, "z", "L")],
+    tempo: { lower: 2.0, bottom: 0.3, lift: 1.4, top: 0.7 },          // [m] the squats': the text gives no pace
+    cam: { yaw: -15, pitch: 5 },
+    figure: { cam: { yaw: -20, pitch: 6 }, sides: ["R", "L"], arrow: [24, 0, 0],
+      say: { lift: "Drive your hips forward to stand tall", lower: "Push your hips back, your back long" },
+      why: "From his right side, a little to the front: the hinge (the hips back, the back long, the shins upright) and the weights sliding down the front of the legs read in profile." },
+    closeUp: { focus: ["bifem", "semiten", "glutmax"], cam: { yaw: 15, pitch: 5 }, zoom: 0.9 },
+    say: { lift: "Standing up: hamstrings and glutes shorten", lower: "Lowering: hamstrings and glutes lengthen under load" },
+    // its set-up: from the front and to his right, so the feet's width and the weights on the thighs both read [m]; the
+    // reps from his right side, the hinge in profile; the close view from his right and a little behind: further round, the
+    // shorts close over the glutes' window (35 to 90 compared); the hamstrings show below the shorts, their upper part lies
+    // under the gluteus maximus
+    view: { ...SQUAT_VIEW, whole: { yaw: -15, pitch: 6 }, setup: { yaw: -55, pitch: 12 }, close: { yaw: 15, pitch: 5 } },
+    surfaces: [{ y: 0 }],
+    load: loadOf,
+    contacts: (F) => SIDES.flatMap((side) => [[`${side} heel on the floor`, landmark(F, "heel", side)[1]], [`${side} ball of the foot on the floor`, landmark(F, "ballIn", side)[1]]]),
+    support: (F) => SIDES.flatMap((side) => ["heelIn", "heelOut", "ballIn", "ballOut", "toe"].map((n) => { const p = landmark(F, n, side); return [p[0], p[2]]; })),
+    feetFlat: ["R", "L"],
+    ranges: (F) => { const a = angles(F, "R"); return [
+      ["hip flexion at the bottom", a.hip.flex, 0, 130.4, "soucie"],
+      ["knee flexion at the bottom, soft", a.knee, 0, 33.9 + 12.6, "lee (measured knee, mean + 1 SD)"],
+      ["ankle at the bottom, the shin upright", Math.abs(a.ankle), 0, 5, "[m] Nebraska: shins remain vertical"],
+    ]; },
+  };
+})();
+
+export const EXERCISES = [squat, row, boxSquat, rdl];
 export { BENCH, AXES };
