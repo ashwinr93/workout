@@ -2434,6 +2434,24 @@ My pick is 2, from the stills at panel size and larger: it is the only one that 
 
 `origin/main` has moved again (38ae579, other sessions'); staging does not have those commits and local `main` has neither them nor 68f66f8.
 
+### The text decides what the picture shows (owner's rule, 2026-12-02)
+
+Asked which squat bottom the model should show, the owner gave a rule in place of a pick, verbatim: **"if the text in the app already takes into account the best practices for an exercise and it takes into account my own health conditions, then follow along and try to make the video match the text. if not correct the text to say whatever is ideal and then have the video match that."**
+
+So, for every exercise from here on:
+
+1. **Before a picture is built, the exercise's text is read against two things:** its sources (`docs/sources.md`) and the owner's own joints as the project knows them in general terms (a shoulder that must not be loaded or stretched at the end of its range; the front of a knee that deep loaded bends can set off).
+2. **If the text stands, the picture shows exactly what it says:** every fact the set-up, movement, Focus and Watch for lines state is asserted against the pose in `check.mjs`, as the row's were. The picture never settles a disagreement by being drawn differently from the text.
+3. **If the text does not stand, the text is put right first** (by the wording recipe: sources, the Wording check, the voice clip re-recorded), and only then the picture. The anatomy work does not edit `library.js`; it reports the line and why.
+
+**The goblet squat under this rule (my judgement from the recorded sources, not a clinician's):** the text stands.
+- Best practice: "Lower until your thighs pass level with the floor" rests on NASM ("approximately parallel … or deeper if mobility allows"), ACE ("until the hips are below the knees"), Kubo 2019 and Hartmann 2013; the Watch for line stops the depth where the heels lift or the lower back rounds (ACE, NASM).
+- The owner's knee: the exercise is marked as loading the knees, its safety line says "If your knees or lower back hurt, don't go as deep.", and his own week uses the box squat, whose seat sets the depth at thighs about level. The text gives a healthy knee's target and the limit for a sore one.
+- So the picture changes, not the text: **option 2, thighs just past level with the chest taller and the back flat** (knee 130.8°, ankle 38.8°, hip 109.1°, chest 15° forward). It was my pick on other grounds; the rule now decides it. Option 1 (the build session's pick) needed the text reworded; option 3 draws the fault the text warns against.
+- Seen while checking: the stills hold the dumbbell tilted and away from the chest, while the set-up says "Hold one dumbbell upright against your chest, just under your chin". Under rule 2 that is a mismatch to fix, and the reason every line is to be asserted, not only the depth.
+
+Asked of the build session: the squat brought to its text line by line at option 2's depth, the whole rep checked for balance, and the squat taught in one loop as the row is (the set-up held, counted reps, the close view).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
