@@ -2376,6 +2376,16 @@ So nothing more is built for her until he says so, and she is not put to him as 
 3. **The rest of the library by family,** the owner's own week first (27 exercises, of which the row is one), then the other 32. New kit: barbell, band, cable and leg-press machines, box, wall, door, table, pull-up bar. Known hard cases: the spine moving segment by segment (cat-cow, thread the needle, the lunge with a twist), the arm overhead (armpit crease), lying flat.
 4. **Replacing YouTube** per exercise, by the two tests below. Production only on the owner's say.
 
+#### The player first (owner, 2026-12-02)
+
+Asked "Prove the row and squat in the real player on staging before building more exercises?", the owner answered: **"Yes, player first"**. The build's own checks (`check.mjs`) pass on 0128c5d (I ran them; 4 min 13 s, 295 MB).
+
+What that yes covers, as I briefed it: the smallest honest proof, on staging only. The row and the squat as they are now, offered in the real player as one more demo behind ‹ › beside YouTube's, never the default and never switched to by itself. It lifts the anatomy work's hands-off rule for the app's own files for this proof only. Because local `main` carries everything to production at the next unrelated release, the model in the player must be switched off in production by the code itself (the same test that keeps staging's saved data apart), not by remembering not to push.
+
+What the proof is for: bytes over the wire, time to the first frame, frames on time, the fit at 852 x 320 and portrait, the sound and step rules untouched, and a list of what the player forces on the picture, before any more exercises are built.
+
+Not part of it: finishing the squat's teaching loop, and its depth against the text ("Lower until your thighs pass level with the floor"); the build session is asked only what the data allows at that depth, so the owner gets a choice with stills. `docs/decisions.md` cannot take the entry yet (it holds another session's uncommitted changes); the entry is owed when it is free.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
