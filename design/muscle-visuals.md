@@ -2408,6 +2408,32 @@ My own check, WebKit through `quiet.mjs`, on staging:
 
 **On the owner's phone (2026-12-02):** asked "On your phone, did the model appear quickly and play smoothly?", he answered **"Yes, smooth"**. So the player proof holds on the real phone at 2736f09, before the first-pass fix. Not said: how long it took, portrait or landscape, AirPlay.
 
+#### The player's three fixes and the squat's depth three ways, checked on staging (d9703ab, 2026-12-02)
+
+Build commit b8d96b8 locally, d9703ab on staging (staging's own line with the commit picked on top). My check, WebKit through `quiet.mjs`:
+
+**The player.**
+- Both review links open with the model showing at 852 x 320 and 393 x 760, no errors; 36 files from `design/anatomy/`; the live address still lists no model and fetches nothing.
+- **The first pass is now on time:** the row in landscape, 0 of 704 frames late in the 12 s after it appears (it was 23 of 423).
+- **The wait is longer.** From staging on this Mac the model appeared after 3.3 s (row, portrait), 4.7 s (squat, portrait), 6.4 s (row, landscape) and 8.2 s (squat, landscape); before the fix the build session measured 2.6 to 4.1 s. The owner had called the unfixed version smooth on his phone, so the fix buys a stutter he did not notice with a wait he might. The build session's alternative: pose behind the row's 3.2 s still set-up shot.
+- **One freeze while it loads:** a single gap of 1.5 to 1.9 s with no frame at all (row and squat, both sizes), then steady. Not measured before the fix, so not known to be new. On a phone it will be longer. The next engineering item: break that work up or take it off the main thread.
+- One run had the squat at half frame rate for 12 s (every gap about 33 ms); a second run right after held full rate from 8 s on. The Mac was busy (load 4.6); not reproduced, noted.
+- The woman's shapes are out of the player's download (1,647 KB gzipped, was 1,714); every file is stamped with the release (the build session's figures).
+
+**The squat's bottom, three ways** (`?ex=squat&size=land#depth`; the link lands on the heading, the stills are 570 px below it in landscape and 1,100 px in portrait: to put right, stills first).
+
+| | Thigh | Knee, ankle | Hip | Chest | Lower back | Weight along the foot |
+|---|---|---|---|---|---|---|
+| 1 · As now | 11.2° above level | 115°, 36° | 109.6° | 27.3° forward | flat | 34% |
+| 2 · Thighs level, the chest taller | 1.6° past level | 130.8°, 38.8° (Konor 2012's mean) | 109.1° | 15° forward | flat | 18% |
+| 3 · Just past level, the pelvis tucking | 1.6° past level | 128°, 36° | 110° | 27.3° forward | 13.1° rounded | 24% |
+
+The build session's pick is 1, with the move line reworded to "about level" (the Watch for line already says "stop just above that depth"). It could not re-read Mata 2021 this round (the site served a bot check), so the size of 3's tuck is its assumption; the paper gives where the tuck starts.
+
+My pick is 2, from the stills at panel size and larger: it is the only one that shows both what the move line says ("Lower until your thighs pass level with the floor") and what the Focus says ("Chest tall; elbows inside your knees"); 1 leans 27° under a Focus of "Chest tall", which nobody had raised. It needs no change to the text or the recorded voice. Its costs: it asks for all the ankle bend an average man has, and his weight sits toward his heels (18% along the foot, 4.7 cm ahead of the heel), so the whole rep has to be looked at for balance before it is taken as done. 3 draws the fault the text warns against, on an assumed number. The owner's to pick.
+
+`origin/main` has moved again (38ae579, other sessions'); staging does not have those commits and local `main` has neither them nor 68f66f8.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
