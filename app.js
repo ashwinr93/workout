@@ -284,7 +284,7 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
    as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
 const Model = {
-  keys: ["sarow", "gobletsquat", "boxsquat"],
+  keys: ["sarow", "gobletsquat", "boxsquat", "rdl"],
   box: null, ctl: null, want: null, mapped: null,
   demos(key) { return MODEL_ON && this.keys.includes(key) ? [{ model: key, label: "Model" }] : []; },
   async show(key) {
