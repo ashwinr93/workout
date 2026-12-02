@@ -2801,6 +2801,35 @@ page errors; production shows no model and fetches nothing.
   the top) and cropped from chin to waist, so the shorts leave the picture and the chest is larger; beside A at both
   sizes, bottom and top. A stays in the player until the owner picks.
 
+### From a real person to a fit one: the plan proposed (2026-12-03, awaiting the owner)
+
+The owner, after the cause test: "what's the plan for making it a fit person who works out?" Proposed, not yet agreed:
+
+- **The target, in words:** lean and visibly trained (shoulders plainly wider than the waist, round shoulder caps,
+  arms and chest with shape, a flat stomach, legs with shape), not a bodybuilder; the app's people are beginners.
+- **Two different things, kept apart.** "A real person" is proportion, and the cause test's b has it. "Fit" is shape
+  added on top, and adding shape is where the present body went wrong. So b is the reference every later still
+  stands beside: an addition that stops him reading as a person is taken back, whatever the audit says.
+- **Step 1, the frame:** the body rebuilt on MakeHuman's own proportions, with the skeleton's shoulders fitted to
+  the body (not the body to the skeleton), standing and in one exercise on the prototype page before any other
+  exercise is touched.
+- **Step 2, the silhouette:** MakeHuman's own muscle shapes on that frame: its muscle setting at full (round one's
+  "More muscular man", never seen without the skeleton's pull narrowing his shoulders) and its per-region shapes
+  for shoulders, back, arms, chest and legs. The cause test's c (the setting at three-quarters) hardly differed from
+  b, so this may be modest; shown as b, full, and full with the regions pushed, front and three-quarter.
+- **Step 3, the definition:** the lines a trained body shows (under the chest, down the stomach, between shoulder
+  and arm, on the thigh) from the real muscle surfaces under his skin (the relief, built, now at half), and light
+  from above and the side so that relief casts shadow; the stills so far are lit flat from the front, which hides
+  any definition he has.
+- **Step 4, only if 2 and 3 fall short:** a body sculpted from scans as the source of that detail (Blender Studio's
+  realistic male, about 49 MB, CC0 by report, licence line to be read; a download that needs the owner's yes, and
+  Blender to open it).
+- **The rule for every step:** one row of stills at the size of his page, beside b; if a step does not differ at a
+  glance it is reported in one line as not showing, not sent to him as options. Two rounds at most on steps 2 and 3
+  before saying plainly where it stops.
+- **Not promised:** that this base reaches "an actual fit person who works out". The survey of 2026-12-01 put its
+  ceiling at a good game character; the skin and the face are not changed by any of these steps.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
