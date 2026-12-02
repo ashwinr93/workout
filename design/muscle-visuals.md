@@ -2339,6 +2339,18 @@ So, for the squat and as the rule for every exercise that opens the hip or thigh
 
 Asked of the build session: apply this to Now (row and squat), take the step 7 options that lost out of the page's top (the history keeps them), and say what it finds about the small pale tendon cluster at the hip.
 
+#### Option 3 in Now, checked on staging (build commit 3341d54, 2026-12-02)
+
+The build session applied option 3 to Now: painted shorts on the row and the squat, the squat as framing B with one window onto the near side's muscles, step 7's options kept below Now as history. My own check on staging, in WebKit through `quiet.mjs`:
+
+- **The links land and play.** `?ex=squat&size=land#now` and `?ex=row&size=land#now`, at 402 x 760 and 852 x 393: the section's top at 60 to 64 px, no errors, no sideways scroll, "Last 5 s: 301 of 301 frames on time" in all four (longest wait 18 to 23 ms). The build session saw the row drop frames on its first pass (246 of 305 at 852 x 393); by 16 s after load I did not.
+- **The squat, at panel size and twice that:** skin, navy shorts, green muscle, one outline. The whole man beside it is dressed and unopened. It reads as the row does.
+- **The row in painted shorts, at panel size and twice that:** no seam, no colour step at the waist or leg, no skin shading through the navy. They read as fitted training shorts.
+- **The pale patch at the hip** is tendon: the gluteus maximus', gluteus medius' and rectus femoris' tendons folding over each other (the build session's count; it withdrew its earlier claim about the vastus lateralis). Standing, it is a clear pale patch at the hip and a pale strip above the knee; at the bottom of the rep it crumples.
+- **The open choice, pale tendons or a deeper green:** at panel size the green tint makes the hip patch quieter; at twice the size it is the same crumpled shape, only darker. On the row I cannot see a difference at panel size. Its cost is that green stops meaning muscle only. My pick: keep the pale tendons (a small gain against a change to what the colour means, on every exercise). Close call; the owner's to make.
+
+Still open from before: the squat's depth against the app's text; pink knees under light B.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
