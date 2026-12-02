@@ -2756,6 +2756,32 @@ body of a real person".
   realistic male, about 49 MB, a download that needs his yes and Blender to open it, with the bones and muscles to
   be registered again under it).
 
+### The cause of the body's look: our fitting, not MakeHuman's man (test, 2026-12-03)
+
+Run in its own session, in parallel with the floor press (the owner: "you could have started a new session for this
+right?"). The page: `design/anatomy/options/cause.html` (commit 3f3a9fb; on staging as c6e9e5f), stills only, nothing
+in the player changed. Checked by me: the page and its stills are served on staging, and I looked at a, b and c at
+565x520, front and three-quarter.
+
+- **The three differ at a glance, unlike the last options.** a (the present body): square shoulders at chin height
+  and no neck, a puffed soft chest, hips and thighs as wide as the chest, thighs touching. b (MakeHuman's young man
+  with none of our fitting): shoulders sloping down from a neck, a flat chest, narrower hips, slim legs with a gap
+  between the thighs. He reads as a person: a slim young man who does not train. c (b at MakeHuman's own athletic
+  setting) is hardly different from b.
+- **Which part of the fitting, by two reference bodies.** The pull onto the OpenSim skeleton lifts the shoulder joint
+  3.3 cm and draws it in 2.1 cm a side, stretches the upper arm 9% and shrinks the hand 10%: that is the missing
+  neck and the narrow, square shoulders (b pulled onto our skeleton: shoulders 49.3 to 44.6 cm across). The
+  survey-fitted Leaner shape widens the hips and thighs (hips 37.6 cm against b's 34.8 and ANSUR's 34.3; thigh 21.3
+  against 17.4) and fills the chest.
+- **What it does not settle.** b cannot go into the player as he is: with his own shoulders the skin sits 3.3 cm
+  below the skeleton's shoulder joint, so the bones and muscles would leave the skin once the arm moves. Using his
+  proportions means fitting the skeleton's shoulders to the body (the reverse of what was done), which touches
+  every exercise's pose and its checks. And b is not "an actual fit person who works out": c shows MakeHuman's own
+  muscle setting adds little, so the fit look still has to come from somewhere (the muscle shapes, added on b's
+  proportions and judged at a glance, not by audit). The skin and the face are untouched by any of this.
+- **For the owner to decide, having seen the page:** rebuild the body on MakeHuman's own proportions with the
+  skeleton fitted to it, or go on as it is.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
