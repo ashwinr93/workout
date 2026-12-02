@@ -2300,6 +2300,18 @@ What the stills show at panel size:
 
 **The owner (2026-12-02), asked whether to do the next round on making the squat's muscles large and clear enough to teach: "Yes, that round".** Asked of the build session, one round, two or three options an item at panel size: (1) framing: a closer still camera, the whole man beside a close view of the hip and thigh, or the loop's glide into a close rep, each with the opened thigh's length on screen in pixels, from the side and from three-quarter front so the camera is picked with it; (2) the opening and the shorts: cut through with a clean edge, or the shorts see-through over the working muscles; the same man in the same shorts. At most two loops playing at once. Held for the owner later: the squat's depth against the app's text.
 
+**Step 6 on staging (`a543a5c`, `aca8ba6`), my own look (2026-12-02).** A new first section, `#step6` (link `?ex=squat&size=land#step6`), with three framings and three ways for the opening to meet the shorts, both thighs opened. Checked in WebKit at 402 x 760 and 852 x 393: lands on the section, no errors, no sideways scroll, two loops playing with the page's line at 300 or 301 of as many frames on time; ready in 3.8 s (A) and 8.3 s (B) on this Mac; a moment costs 48 ms (A) and 95 ms (B, two cameras) to pose and draw the first time.
+
+The opened thigh's length on screen at the bottom of the rep, by the build session's measure (near / far thigh): step 5 as it was 36 / 58 px; A, a closer still camera from hips to feet, 101 / 100 px from the side; B, the whole man in a third of the panel beside a close view of the hip and thigh, 147 / 146 px from the side; C, the glide's close rep, the same as B but never at the same moment as the whole man, and twice the loop.
+
+What the stills show at panel size:
+- **Framing: B.** In the close view the quadriceps read as separate muscles and the gluteus maximus shows at the hip, with the hip joint's bone between them; the whole man beside it keeps the feet, the knees over the toes, the chest and the weight's arrow. A cuts off his head for the whole rep and his chest when he stands. The pairing that works: the whole man three-quarter from the front, the close view from his right side.
+- **Shorts: see-through.** The garment stays whole and nothing is cut, so there is no ragged hem; the cut options leave an edge at the back of the thigh and, with the clean cut, skin showing through the hole. Its cost: the map's green reads a little darker under the cloth, which touches the rule that the map's colours are fixed.
+- **Front-on, both thighs opened reads evenly;** the gluteus does not show from the front or, mostly, from three-quarter front, which is why the close view is from the side.
+- **Still wrong:** at the bottom of the squat the loose shorts' hems flare out from the thighs instead of hanging, because the cloth follows the skin and not gravity; it shows most from the front. None of the options touches it.
+- **What this would mean as a rule for the model:** an exercise whose working muscles come out small in the whole-man view gets the split panel; one that fills the width, like the row, keeps a single view.
+- Pick (mine and the build session's): B with the three-quarter whole man and the side close view, see-through shorts. Not yet seen by the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
