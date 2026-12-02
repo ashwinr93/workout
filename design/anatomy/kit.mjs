@@ -48,16 +48,21 @@ for (const [k, bell] of Object.entries({ platesSatin: { head: "plates", bevel: 0
 // a box with rounded edges (r) between lo and hi, as the eight spheres of its corners
 const box = (lo, hi, r) => { const pts = []; for (const x of [lo[0] + r, hi[0] - r]) for (const y of [lo[1] + r, hi[1] - r]) for (const z of [lo[2] + r, hi[2] - r]) pts.push([x, y, z, r]); return pts; };
 
-function bench(K) {
-  const zc = (BENCH.z[0] + BENCH.z[1]) / 2, half = 14.5, top = BENCH.top, under = top - BENCH.pad, T = 2.5, D = 3.75;   // half the 5 cm tube; half its 7.5 cm depth
-  const legX = [BENCH.x[0] + 16, BENCH.x[1] - 16], foot = [BENCH.z[0] - 3, BENCH.z[1] + 3];
+// B: where the bench stands (exercises.mjs BENCH's shape: top, pad, x and z extents); its long side may run along x (the
+// row's) or z (across the body, the box squat's); the rail, posts and feet follow the long side
+function bench(K, B = BENCH) {
+  const alongX = B.x[1] - B.x[0] >= B.z[1] - B.z[0], [La, Lb] = alongX ? B.x : B.z, [Sa, Sb] = alongX ? B.z : B.x;
+  const sc = (Sa + Sb) / 2, half = 14.5, top = B.top, under = top - B.pad, T = 2.5, D = 3.75;   // half the 5 cm tube; half its 7.5 cm depth
+  const legL = [La + 16, Lb - 16], foot = [Sa - 3, Sb + 3];
+  // a box given along the long side (l), up (y) and across it (s)
+  const bx = (l0, y0, s0, l1, y1, s1, r) => (alongX ? box([l0, y0, s0], [l1, y1, s1], r) : box([s0, y0, l0], [s1, y1, l1], r));
   const piece = (pts, m) => ({ backdrop: true, part: "bench", smooth: true, colour: m.colour, mat: m, pts });
   return [
-    piece(box([BENCH.x[0], under, zc - half], [BENCH.x[1], top, zc + half], 2), K.pad),
-    piece(box([legX[0] - T, under - 7.5, zc - D], [legX[1] + T, under, zc + D], 0.6), K.frame),       // the rail under the pad
-    ...legX.flatMap((x) => [
-      piece(box([x - T, 5, zc - D], [x + T, under - 7.5, zc + D], 0.6), K.frame),                       // a post
-      piece(box([x - T, 0, foot[0]], [x + T, 5, foot[1]], 0.6), K.frame),                                // a foot across
+    piece(bx(La, under, sc - half, Lb, top, sc + half, 2), K.pad),
+    piece(bx(legL[0] - T, under - 7.5, sc - D, legL[1] + T, under, sc + D, 0.6), K.frame),       // the rail under the pad
+    ...legL.flatMap((l) => [
+      piece(bx(l - T, 5, sc - D, l + T, under - 7.5, sc + D, 0.6), K.frame),                       // a post
+      piece(bx(l - T, 0, foot[0], l + T, 5, foot[1], 0.6), K.frame),                                // a foot across
     ]),
   ];
 }
@@ -82,7 +87,7 @@ export function kitProps(props, look) {
   const K = KITS[look]; if (!K) return props;
   const out = []; let benched = false;
   for (const pr of props) {
-    if (pr.part === "bench") { if (!benched) out.push(...bench(K)); benched = true; }
+    if (pr.part === "bench") { if (!benched) out.push(...bench(K, pr.bench)); benched = true; }
     else if (pr.part === "dumbbell") { if (pr.at) out.push(...dumbbell(K, pr.at, pr.side || "R")); }
     else out.push(pr);
   }

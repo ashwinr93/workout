@@ -23,16 +23,16 @@
 // throws, or no picture has shown after WAIT, the panel says so and onFail tells the app, which goes back to the video.
 import { EXERCISES } from "./exercises.mjs";
 import { createRenderer } from "./gl.mjs";
-import { drawTeach, teachAt, teachLength, setupLength, bodyAt, SQUAT_SETUP } from "./teach.mjs";
+import { drawTeach, teachAt, teachLength, setupLength, bodyAt } from "./teach.mjs";
 import { GROUNDS } from "./real.mjs";
 import { prepareTeachPersonSteps, loadPerson, personOf } from "./sheet.mjs";
 
 export const GROUND = GROUNDS.paper.bg;
-const SPLIT = 150 / 450;                                   // the squat's whole man in framing B: his share of the panel's width
-// the squat: the whole man on a canvas the panel's size (his set-up camera fills it; B's is fitted to the left third), the
-// close view over the right two thirds, shown as the camera reaches B (teach.mjs STILL)
-const SQUAT = [{ cam: { yaw: -45, pitch: 6 }, setup: SQUAT_SETUP, body: "solid", whole: true },
-  { cam: { yaw: 0, pitch: 5, fit: {}, path: false, sides: ["R"] }, body: null, over: true }];
+// a still loop's parts (exercises.mjs view): the whole man on a canvas the panel's size (his set-up camera fills it; B's is
+// fitted to his share on the left), and the close view over the rest, shown as the camera reaches B (teach.mjs STILL)
+const partsOf = (V) => (V.loop === "still"
+  ? [{ cam: V.whole, setup: V.setup, body: "solid", whole: true }, { cam: { ...V.close, fit: {}, path: false, sides: ["R"] }, body: null, over: true }]
+  : [{ cam: null, body: null }]);
 const SLICE = 12;                                          // ms of preparing or posing in one go, then the page's turn [m]
 const WAIT = 20000;                                        // ms with no picture before the player gives up [m]
 const viewEx = (ex, cam) => (cam && cam.sides ? { ...ex, figure: { ...ex.figure, sides: cam.sides } } : ex);
@@ -42,8 +42,9 @@ export async function mount(box, exId, { names = null, onFail = null } = {}) {
   const mark = (what) => performance.mark("model " + what); mark("mount");
   const t0 = performance.now();
   GL ||= createRenderer(); mark("renderer");
-  // the squat plays its own taught loop (teach.mjs STILL): the set-up held still, counted reps, its muscles named
-  const squat = exId === "gobletsquat", ex0 = EXERCISES.find((e) => e.id === exId), ex = squat ? { ...ex0, loop: "still" } : ex0, option = squat ? "nowSquat" : "now";
+  // how the exercise is taught and drawn is its own data (exercises.mjs view)
+  const ex0 = EXERCISES.find((e) => e.id === exId); if (!ex0) throw new Error("no model for " + exId);
+  const V = ex0.view, still = V.loop === "still", ex = still ? { ...ex0, loop: "still" } : ex0, option = V.look, PARTS = partsOf(V);
   const me = new URL(import.meta.url), query = me.search;
   const L = await loadPerson({ ...personOf(option), base: new URL("./", me).href, query }); mark("person loaded");
   const k = Math.max(1, Math.min(2, devicePixelRatio || 1));
@@ -57,8 +58,8 @@ export async function mount(box, exId, { names = null, onFail = null } = {}) {
   const layout = () => {
     const W = Math.round(box.clientWidth), H = Math.round(box.clientHeight); if (!W || !H || (W === laidW && H === laidH)) return; laidW = W; laidH = H;
     hide(); box.innerHTML = ""; ready = false;
-    const w0 = Math.round(W * SPLIT);
-    const plan = squat ? SQUAT.map((q) => (q.whole ? { ...q, w: W, cam: { ...q.cam, w: w0 } } : { ...q, w: W - w0, x: w0 })) : [{ cam: null, body: null, w: W }];
+    const w0 = Math.round(W * (V.split || 1));
+    const plan = PARTS.map((q) => (q.over ? { ...q, w: W - w0, x: w0 } : q.whole ? { ...q, w: W, cam: { ...q.cam, w: w0 } } : { ...q, w: W }));
     parts = plan.map((q) => {
       const cv = document.createElement("canvas"); cv.width = q.w * k; cv.height = H * k;
       cv.style.cssText = `width:${q.w}px;height:${H}px;display:block;visibility:hidden` + (q.over ? `;position:absolute;left:${q.x}px;top:0;opacity:0` : ""); box.append(cv);
