@@ -122,6 +122,13 @@
   .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 8px 0 0; }
   .key i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
   [id^="step7-"][id$="-grid"]:empty, [id^="step6-"][id$="-grid"]:empty, [id^="step5-"][id$="-grid"]:empty, [id^="step4-"][id$="-grid"]:empty, #step4-chart-box:empty, [id^="step3-"][id$="-grid"]:empty, [id^="light-"][id$="-grid"]:empty, [id^="finish-"][id$="-grid"]:empty, #now-sheet-grid:empty, #now-raise-grid:empty { min-height: 100vh; }
+  .depth-grid { display: grid; grid-template-columns: repeat(auto-fill, min(100%, 450px)); gap: 18px 14px; margin: 12px 0 6px; justify-content: start; }
+  .depth-grid.big { grid-template-columns: repeat(auto-fill, min(100%, 600px)); }
+  .depth-grid canvas { display: block; width: 100%; height: auto; border-radius: 6px; outline: 1px solid var(--line); }
+  .depth-grid table { font-size: 12.5px; margin: 6px 0 0; }
+  .depth-grid td { padding: 2px 6px 2px 0; vertical-align: top; }
+  .depth-grid td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .depth-grid td:last-child { color: var(--muted); }
   .fin-grid { grid-template-columns: repeat(auto-fill, min(100%, 450px)); justify-content: start; }      /* the finish: every panel at the app's 450 px, never stretched */
   section.whole > p, section.whole > details, section.whole > h3 { max-width: 960px; }
   .why { border-left: 3px solid var(--accent); padding-left: 10px; color: var(--text); }
@@ -170,7 +177,7 @@
 
 <header>
   <h1>Anatomy: the model's body</h1>
-  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#now">Now</a> comes first: the model's body as agreed, on the row and on the squat (pick the exercise above). <a href="#woman">The woman</a>, a first look, is parked under Now (the owner, 2026-12-02: "let's do the female body later"). The tendons stay pale (<a href="#now-tendons">the deeper green tried</a> is in the history). <a href="#step7">Step 7</a> is closed: option 3, the shorts painted on the skin on every exercise and the squat's close view drawing the near side's muscles only. <a href="#step6">Step 6</a> is closed: B is the squat's framing; the see-through shorts were too busy. <a href="#step5">Step 5</a> (the goblet squat as the same man, from three views) is below them. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
+  <p>A prototype for drawing each exercise from a model of the body rather than from video. <a href="#depth">The squat's bottom, three ways</a>, is first: it is for the owner to pick. <a href="#now">Now</a> follows: the model's body as agreed, on the row and on the squat (pick the exercise above). <a href="#woman">The woman</a>, a first look, is parked under Now (the owner, 2026-12-02: "let's do the female body later"). The tendons stay pale (<a href="#now-tendons">the deeper green tried</a> is in the history). <a href="#step7">Step 7</a> is closed: option 3, the shorts painted on the skin on every exercise and the squat's close view drawing the near side's muscles only. <a href="#step6">Step 6</a> is closed: B is the squat's framing; the see-through shorts were too busy. <a href="#step5">Step 5</a> (the goblet squat as the same man, from three views) is below them. <a href="#step4">Step 4</a> is closed: Now's timing stays, and the shoe on the bench now reads dark. <a href="#step3">Step 3</a> is in Now: the dark trainers, the navy bench with a steel dumbbell, a seamless pale backdrop. <a href="#photo">The photographed look</a> was a test; the owner chose the drawn body, so its frames are now the reference. <a href="#light">The light round</a> is in Now: the owner picked B, the body shading itself and casting a soft shadow, in a varying, lighter skin. <a href="#finish">Step 5, the finish</a> is in Now: trainers with white socks (dark since step 3) and loose shorts. <a href="#moves">Stage 10</a>, how he changes shape as he moves, is in Now at half strength. <a href="#whole-body">Stage 9</a> is his whole body measured and brought to the average man's (the owner picked B, now the model's body); <a href="#history">How it got here</a> keeps every stage, closed until you open it. Every heading's <span class="hash">#</span> is a link to that spot, with the exercise and size chosen above. Nothing here is in the app.</p>
 </header>
 <div class="bar"><div>
   <span class="seg" id="pick-exercise" role="group" aria-label="Exercise"></span>
@@ -179,6 +186,13 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="depth">
+  <h2>The squat's bottom, three ways <span class="when">2026-12-02</span></h2>
+  <p class="why" id="depth-why"></p>
+  <div id="depth-grid" class="depth-grid"></div>
+  <h3 id="depth-close">The close views at twice the panel's size</h3>
+  <div id="depth-big" class="depth-grid big"></div>
+</section>
 <section class="whole" id="now">
   <div id="now-loop"><div id="now-loop-grid" class="cu-grid fin-grid"></div><div class="key" id="now-key"></div></div>
   <h2>Now: the model's body <span class="when">2026-12-02</span></h2>
@@ -524,8 +538,10 @@
 
 <script src="../../library.js"></script>     <!-- the muscle map's names (MUSCLES), for the third round's labels -->
 <script type="module">
-import { EXERCISES } from "./exercises.mjs";
-import { study, fit, draw, repAt, STYLES } from "./engine.mjs";
+import "./women.mjs";                          // the woman's shapes (parked), for #woman
+import { EXERCISES, squatOf, SQUAT_BOTTOM, MATA_HIP } from "./exercises.mjs";
+import { study, fit, draw, repAt, STYLES, solve, at as atOf, angles, centreOfMass } from "./engine.mjs";
+import { JOINT, LANDMARK } from "./skeleton.mjs";
 import { MUSCLES as ANATOMY } from "./muscles.mjs";
 import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
 import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION, PAINT } from "./figure.mjs";
@@ -1937,10 +1953,67 @@ async function buildWomanStills() {
   womanStillsDone = true;
 }
 
+// ---------------------------------------------------------------- the squat's bottom, three ways (2026-12-02)
+// The app's text: "Lower until your thighs pass level with the floor". Now stops about 11 degrees above level. Each way is
+// the same squat (exercises.mjs squatOf) with its bottom set elsewhere; everything under each still is measured from the
+// pose drawn (engine.mjs angles, centreOfMass with the dumbbell, the support under both feet), not typed in.
+const DEPTHS = [
+  { id: "now", name: "1 · As now", bottom: SQUAT_BOTTOM, opts: {},
+    set: { knee: "[m] inside Zawadka 2020's deep squat, 124.8 ± 15.5", ankle: "[m] at the top of Zawadka's 30.3 ± 6.4", lean: "[m] no source gives the trunk's angle (Straub 2024 gives none)" } },
+  { id: "level", name: "2 · Thighs level, the chest taller", bottom: { knee: 130.8, ankle: 38.8, lean: 17 }, opts: {},
+    set: { knee: "[m] the ankle's 38.8 + 92, so the thigh just passes level; inside Zawadka's 124.8 ± 15.5", ankle: "Konor 2012: the weight-bearing lunge's mean, 38.8 ± 5.2, all the ankle the average man has; above Zawadka's squatters, 30.3 ± 6.4", lean: "the most lean that keeps the hip at or under " + MATA_HIP + " (Mata 2021) at this depth" } },
+  { id: "past", name: "3 · Just past level, the pelvis tucking", bottom: { knee: 128, ankle: 36, lean: 31 }, opts: { tuck: true },
+    set: { knee: "[m] so the thigh just passes level; inside Zawadka's 124.8 ± 15.5", ankle: "[m] as now", lean: "[m] as now", tuck: "the hip held at " + MATA_HIP + ", where Mata 2021 found the pelvis starts to tuck, the femur against the hip socket; the pelvis turns back by what the hip would have bent past it, one for one [m]: the paper gives where the tuck starts, not how much it grows" } },
+];
+function depthMeasures(ex) {
+  const F = solve(ex.pose(0)), a = angles(F, "R"), hip = atOf(F, ["femur", ...JOINT.femur], "R"), knee = atOf(F, ["tibia", ...JOINT.tibia], "R");
+  const thigh = Math.atan2(knee[1] - hip[1], Math.hypot(hip[0] - knee[0], hip[2] - knee[2])) * 180 / Math.PI;      // + : the hip below the knee
+  const c = centreOfMass(F, ex.load(F)), heel = atOf(F, LANDMARK.heel, "R")[0], toe = atOf(F, LANDMARK.toe, "R")[0];
+  return { knee: a.knee, ankle: a.ankle, hip: a.hip.flex, pelvis: a.lean, trunk: a.trunk, back: ex.pose(0).spine.lumbar, thigh, com: (c[0] - heel) / (toe - heel), behind: c[0] - heel,
+    heels: Math.max(...ex.contacts(F).filter(([n]) => / heel /.test(n)).map(([, g]) => g)) };
+}
+let depthDone = false, depthStats = null;
+async function buildDepth() {
+  const grid = document.getElementById("depth-grid"), big = document.getElementById("depth-big"), why = document.getElementById("depth-why");
+  if (!GL) { grid.innerHTML = NOGL; return; }
+  const [W, H] = PHOTO, k = kOf(), bg = GROUNDS.paper.bg, Ls = {};
+  const person = async (o) => (Ls[o] ||= await loadPerson(personOf(o)));
+  const scOf = async (o, cam, ex, w = W, h = H) => prepareTeachPerson(await person(o), o, viewEx(ex, cam), { W: w, H: h, k, option: "raised", names: MAP_NAMES, ...(cam ? { rep: cam } : {}) });
+  const fig = (into, label, w, h) => { const f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+    f.innerHTML = `<figcaption>${label}</figcaption><canvas width="${w * k}" height="${h * k}" style="aspect-ratio:${w}/${h};background:${bg}"></canvas>`; into.append(f); return f; };
+  const draw = (cv, parts, x, h = H) => { const g = cv.getContext("2d"); let left = 0;
+    for (const q of parts) { const off = document.createElement("canvas"); off.width = q.w * k; off.height = h * k; drawTeach(GL, off, q.sc, x, { body: q.body || "cut", bare: true }); g.drawImage(off, left * k, 0); left += q.w; } };
+  grid.innerHTML = ""; big.innerHTML = ""; depthStats = {};
+  const d1 = (v) => v.toFixed(1).replace("-", "−");
+  for (const D of DEPTHS) {
+    const ex = { ...squatOf(D.bottom, D.opts), id: "gobletsquat-" + D.id }, m = depthMeasures(ex); depthStats[D.id] = m;
+    const { lift, top, lower, bottom } = ex.tempo, bottomAt = SHOT.setup + SHOT.turn + lift + top + lower + bottom - 0.01;
+    const parts = []; for (const q of NOW_SQUAT()) parts.push({ sc: await scOf(q.option, q.cam, ex, q.w), w: q.w, body: q.body });
+    const f = fig(grid, `<b>${D.name}</b>`, W, H); draw(f.querySelector("canvas"), parts, bottomAt);
+    const rows = [
+      ["Thigh", m.thigh >= 0 ? `${d1(m.thigh)}° past level` : `${d1(-m.thigh)}° above level`, "hip joint to knee joint against the floor"],
+      ["Knee", `${d1(m.knee)}°`, D.set.knee], ["Ankle", `${d1(m.ankle)}°`, D.set.ankle],
+      ["Hip", `${d1(m.hip)}°`, m.hip <= MATA_HIP + 0.05 ? `at or under ${MATA_HIP} (Mata 2021)` : `past ${MATA_HIP}: where Mata 2021 found the pelvis tucks, not shown here`],
+      ["Pelvis", `${d1(m.pelvis)}° forward`, D.opts.tuck ? `turned back ${d1(D.bottom.lean - m.pelvis)}° from the lean asked: ${D.set.tuck}` : D.set.lean],
+      ["Lower back", m.back > 0.05 ? `${d1(m.back)}° rounded` : "flat", m.back > 0.05 ? "as much as the pelvis turns back, so the chest keeps its lean" : "no bend between the pelvis and the ribs"],
+      ["Chest", `${d1(m.trunk)}° forward`, "the ribcage's lean; the result of the pelvis and the back"],
+      ["Balance", `${Math.round(m.com * 100)}% along the foot`, `the centre of mass with the dumbbell, ${d1(m.behind)} cm ahead of the heel; the heels ${m.heels < 0.5 ? "down" : "off by " + d1(m.heels) + " cm"}`],
+    ];
+    f.insertAdjacentHTML("beforeend", `<table>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`);
+    await yieldFrame();
+    const q = NOW_SQUAT()[1], sc = await scOf(q.option, q.cam, ex, 2 * q.w, 2 * H);
+    draw(fig(big, `<b>${D.name}</b>`, 2 * q.w, 2 * H).querySelector("canvas"), [{ sc, w: 2 * q.w }], bottomAt, 2 * H);
+    await yieldFrame();
+  }
+  why.innerHTML = DEPTH_WHY(depthStats);
+  depthDone = true;
+}
+const DEPTH_WHY = (S) => `<b>For the owner to pick</b> (asked 2026-12-02, nothing decided yet). The app's text says "Lower until your thighs pass level with the floor"; Now stops ${(-S.now.thigh).toFixed(0)}° above level. Thighs level means the knee bends about 90° more than the ankle. Each way below is the bottom of the rep in framing B at the panel's size, as the player shows it, with its close view at twice that further down; and every number under it is measured from the pose drawn. A number marked [m] is my choice with no source. <b>1 · As now</b>: the back flat and the hip at ${S.now.hip.toFixed(1)}°, just under the ${MATA_HIP}° where Mata 2021 found the pelvis starts to tuck, so the thighs stay above level. <b>2 · Thighs level, the chest taller</b>: it can be done, but only just. Leaning less keeps the hip at ${S.level.hip.toFixed(1)}° with the back flat, but it puts his weight back toward his heels (${Math.round(S.level.com * 100)}% along the foot, against ${Math.round(S.now.com * 100)}% now), and his knees must come further forward. That takes the ankle to 38.8°, Konor 2012's mean for the most the ankle bends in a lunge, beyond what most of Zawadka 2020's men used in a deep squat (30.3 ± 6.4). With the ankle at 36° instead, the same depth leaves his weight 12% along the foot, 2 cm from tipping back. <b>3 · Just past level, the pelvis tucking</b>: Now's ankle and chest, the knee bent to ${S.past.knee.toFixed(0)}°, and the pelvis turning back ${(SQUAT_BOTTOM.lean - S.past.pelvis).toFixed(0)}° past the ${MATA_HIP}° hip, so the lower back rounds by as much. This is the rounding the app's Watch for line names ("Heels lifting or your lower back rounding at the bottom", fixed by "stop just above that depth"), drawn at the size Mata's onset and my one-for-one reading give. Mata gives where the tuck starts, not how far it goes, and I could not read the paper this round (the full text was blocked), so the size of the tuck is my reading. <b>My pick: 1.</b> It is what the app's own Watch for line asks of a body whose back would round past level: stop just above that depth. Changing the movement line to match would remove the clash, for example "Lower until your thighs are about level with the floor"; the wording is the owner's. 2 shows the text's depth, but on an ankle and a balance most beginners don't have. 3 is honest, but it would teach the rounding the text warns against. If the picture must reach the text's depth, 2 is the one to draw.`;
+
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { woman: buildWoman, "woman-stills": buildWomanStills, "now-tendons": buildNowTendons, step7: buildStep7, "step7-stills": buildStep7Stills, step6: buildStep6, "step6-stills": buildStep6Stills, step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { depth: buildDepth, woman: buildWoman, "woman-stills": buildWomanStills, "now-tendons": buildNowTendons, step7: buildStep7, "step7-stills": buildStep7Stills, step6: buildStep6, "step6-stills": buildStep6Stills, step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["woman-stills", "now-tendons", "step7", "step7-stills", "step6", "step6-stills", "step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["depth", "woman-stills", "now-tendons", "step7", "step7-stills", "step6", "step6-stills", "step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set(), pending = new Set();
 // a closed stage's own loop is built with it
 const WITH = { step4: ["step4-stills", "step4-shoe"], step3: ["step3-stills"], light: ["light-stills"], moves: ["moves-row"], whole: ["whole-row"] };
@@ -2000,7 +2073,7 @@ buildEvolution();
 // The open sections are built when the reader comes within a screen's reach of them (a link that lands on one scrolls it
 // near), never all at load: a phone opened on #photo builds the photographed loop and nothing else until it is scrolled
 // (2026-12-01: building the rest at load took the loop's frames for 15 s). A closed stage is built when it is opened.
-const NEAR = [["woman", "woman-loop"], ["woman-stills", "woman-builds"], ["step7", "step7-grid"], ["step7-stills", "step7-options"], ["step6", "step6-grid"], ["step6-stills", "step6-frame"], ["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
+const NEAR = [["depth", "depth-grid"], ["woman", "woman-loop"], ["woman-stills", "woman-builds"], ["step7", "step7-grid"], ["step7-stills", "step7-options"], ["step6", "step6-grid"], ["step6-stills", "step6-frame"], ["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
 const near = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { ensure(e.target.dataset.near); near.unobserve(e.target); } }, { rootMargin: "150px 0px" });
 for (const [sec, id] of NEAR) { const el = document.getElementById(id); el.dataset.near = sec; near.observe(el); }
 // A section above the screen that grows as it is built would push what is being read down: browsers that keep the reader's
@@ -2009,7 +2082,7 @@ if (!CSS.supports("overflow-anchor", "auto")) {
   const tall = new Map(), grow = new ResizeObserver((es) => { for (const e of es) {
     const h = e.target.offsetHeight, was = tall.get(e.target) ?? h; tall.set(e.target, h);
     if (h !== was && !landing && e.target.getBoundingClientRect().bottom - (h - was) <= 0) scrollBy(0, h - was); } });
-  for (const id of ["woman", "step7", "step6", "step5", "photo", "now"]) grow.observe(document.getElementById(id));
+  for (const id of ["depth", "woman", "step7", "step6", "step5", "photo", "now"]) grow.observe(document.getElementById(id));
 }
 syncLinks();
 land(location.hash.slice(1));
@@ -2025,7 +2098,7 @@ async function repStill({ body = "solid", bare = true, t = null, u = 1, option =
   cv.width = W * k; cv.height = H * k; const at = t ?? repMoment(sc, u), m = teachAt(sc, at);
   drawTeach(GL, cv, sc, at, { body, bare }); return { url: cv.toDataURL("image/png"), t: at, W, H, k, thigh: thighOnScreen(sc, m.u), ...(hip ? { hip: hipCover(sc, m.u) } : {}), ...(mark ? { mark: screenAt(sc, m.u, mark) } : {}) };
 }
-window.PROTOTYPE = { repStill, woman: () => loops.find((l) => l.sec === "woman") || teaches.find((p) => p.sec === "woman") || null, womanReady: () => womanStillsDone, womanFit: () => womanFit, now: () => loops.find((l) => l.sec === "now") || teaches.find((p) => p.sec === "now") || null, nowTendonsReady: () => nowTendonsDone, nowTendonsStats: () => nowTendonsStats, step7: () => loops.find((l) => l.sec === "step7") || null, step7Ready: () => step7Done, step7Stats: () => step7Stats, step6: () => loops.find((l) => l.sec === "step6") || null, step6Ready: () => step6Done, step6Stats: () => step6Stats, step5: () => loops.find((l) => l.sec === "step5") || null, step5Ready: () => step5Done, step5Stats: () => step5Stats, step4ShoeReady: () => step4ShoeDone, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, step4: () => loops.find((l) => l.sec === "step4") || null, step4Ready: () => step4Done, step4Stats: () => step4Stats, step3: () => loops.find((l) => l.sec === "step3") || null, step3Ready: () => step3Done, step3Stats: () => step3Stats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id === "sarow" ? teaches.some((p) => p.sec === "now") : state.ex.id === "gobletsquat" ? loops.some((l) => l.sec === "now") : true) };      // for the screenshot script
+window.PROTOTYPE = { repStill, depthReady: () => depthDone, depthStats: () => depthStats, woman: () => loops.find((l) => l.sec === "woman") || teaches.find((p) => p.sec === "woman") || null, womanReady: () => womanStillsDone, womanFit: () => womanFit, now: () => loops.find((l) => l.sec === "now") || teaches.find((p) => p.sec === "now") || null, nowTendonsReady: () => nowTendonsDone, nowTendonsStats: () => nowTendonsStats, step7: () => loops.find((l) => l.sec === "step7") || null, step7Ready: () => step7Done, step7Stats: () => step7Stats, step6: () => loops.find((l) => l.sec === "step6") || null, step6Ready: () => step6Done, step6Stats: () => step6Stats, step5: () => loops.find((l) => l.sec === "step5") || null, step5Ready: () => step5Done, step5Stats: () => step5Stats, step4ShoeReady: () => step4ShoeDone, photo: () => loops.find((l) => l.sec === "photo") || null, light: () => loops.find((l) => l.sec === "light") || null, lightReady: () => lightDone, lightStats: () => lightStats, step4: () => loops.find((l) => l.sec === "step4") || null, step4Ready: () => step4Done, step4Stats: () => step4Stats, step3: () => loops.find((l) => l.sec === "step3") || null, step3Ready: () => step3Done, step3Stats: () => step3Stats, built: () => [...built], state, paint, build: rebuild, open: ensure, panels: () => panels, closeups: () => closeups, glStats, figures: () => figures, figStats, reals: () => reals, realStats, holdCamera: (w) => { realW = w; }, teaches: () => teaches, holdTeach: (t) => { teachT = t; }, personReady: () => !!document.querySelector("#person-cost b"), realReady: () => realState.done, realState, movesReady: () => movesDone, finishReady: () => finishDone, finishStats: () => finishStats, wholeReady: () => wholeDone, wholeJointsReady: () => wholeJointsDone, wholeRows: () => wholeRows, nowReady: () => nowSheetDone && nowRaiseDone && (state.ex.id === "sarow" ? teaches.some((p) => p.sec === "now") : state.ex.id === "gobletsquat" ? loops.some((l) => l.sec === "now") : true) };      // for the screenshot script
 </script>
 </body>
 </html>

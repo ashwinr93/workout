@@ -31,7 +31,11 @@ const unpack = (S) => { const q = new Uint16Array(bytes(S.pos).buffer), out = ne
 // muscle shapes all the way, and "builtChest75" and "builtChest50" the same with the chest eased (tools/from-makehuman.py). Each shape has its own rest positions and
 // bones, so its own fit; poseBody and gripInfluences take the shape from the influences they're given.
 export const SHAPE_NAMES = ["today", ...Object.keys(B.shapes || {})];
-const shapeData = (name) => (name === "today" ? B : B.shapes[name]);
+// shapes kept out of body.mjs so the man's pages and the app's player never load them (the woman's, body-women.mjs):
+// a page or tool that draws them imports women.mjs, which adds them here
+const MORE = {};
+export function addShapes(shapes) { for (const n in shapes) if (!(n in MORE)) { MORE[n] = shapes[n]; SHAPE_NAMES.push(n); } }
+const shapeData = (name) => (name === "today" ? B : B.shapes[name] || MORE[name]);
 export const BODY_INDEX = Uint32Array.from(new Uint16Array(bytes(B.idx).buffer));
 const INF = bytes(B.inf), WT = bytes(B.wt);
 // Stage 6's try at the shoulder and hip creases linear blending makes: the weights where the arm meets the trunk and the
@@ -127,7 +131,7 @@ const WIDENS = { builtWide: "builtChest50", builtWider: "builtChest50" };
 // target alone; its broader frame is builtWide's per unit of the target (stage 7 measured it linear in the level)
 export function frameOf(shape) {
   const base = WIDENS[shape];
-  if (!base) { const level = B.shapes?.[shape]?.mix?.["measure-shoulder-dist-incr"]; return level ? frameOf("builtWide") * level / B.shapes.builtWide.mix["measure-shoulder-dist-incr"] : 0; }
+  if (!base) { const level = shapeData(shape)?.mix?.["measure-shoulder-dist-incr"]; return level ? frameOf("builtWide") * level / B.shapes.builtWide.mix["measure-shoulder-dist-incr"] : 0; }
   const S = shapeOf(shape), B0 = shapeOf(base), scale = STATURE / (S.hi - S.lo);
   return scale * (S.bones["upperarm01.R"][0][2] - B0.bones["upperarm01.R"][0][2]);
 }
