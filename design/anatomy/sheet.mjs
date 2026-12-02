@@ -162,7 +162,21 @@ OPTIONS.now = { ...OPTIONS.now, note: OPTIONS.now.note.replace("white socks and 
 OPTIONS.nowSquat = { ...OPTIONS.now, label: "Now", note: ": the opening on both thighs as well as the trunk", cutParts: BOTH };
 // the tendons in the opening: the paper ground draws a tendon in a pale tint of the muscles' green (real.mjs
 // GROUNDS.paper.gl), so the gluteus maximus' and medius' tendons at the hip read as a pale patch; this draws them in a
-// deeper tint of the same green, so they read as the muscles' ends (a choice for the owner, shown in Now)
+// deeper tint of the same green, so they read as the muscles' ends (tried; the owner kept them pale, 2026-12-02)
+// the woman (2026-12-02, a first look, the owner: "the next round is the woman"): Now's look, finish and kit with her in
+// his place, in one of her three builds (tools/from-makehuman.py) and one of three cuts of top (person.mjs TOP_CUTS),
+// painted on the skin with the shorts; her own head's pieces (person-head-<shape>.mjs), no swapped hair
+export const WOMAN_BUILDS = {
+  womanToned: { label: "Toned", note: "MakeHuman's young woman, the muscle slider seven tenths of the way up, the stomach a little toned: lean, who trains for health" },
+  womanAthletic: { label: "Athletic", note: "the muscle slider at the top, the shoulders, thighs, calves and glutes a little fuller, the stomach toned: who lifts and runs" },
+  womanStrong: { label: "Strong", note: "the muscle slider at the top with 45 per cent of MakeHuman's heavier build, fuller shoulders, arms, back, thighs and glutes: who lifts heavy" },
+};
+export const WOMAN_TOPS = { full: "a crop top with a full back", racer: "a racer-back top", low: "a low-back top" };
+for (const [shape, b] of Object.entries(WOMAN_BUILDS)) for (const top of Object.keys(WOMAN_TOPS)) {
+  const o = { ...OPTIONS.now, shape, top, swap: null, label: b.label, note: `: ${b.note}; in ${WOMAN_TOPS[top]} and the shorts, painted on the skin` };
+  OPTIONS[`${shape}_${top}`] = o;
+  OPTIONS[`${shape}_${top}_squat`] = { ...o, cutParts: OPTIONS.nowSquat.cutParts };
+}
 OPTIONS.nowSquatTendon = { ...OPTIONS.nowSquat, label: "Tendons in a deeper green", note: ": the tendons drawn in a deeper tint of the muscles' green", tendon: { tendon: "#93dcba", tendonShade: "#5f9f84" } };
 OPTIONS.nowRowTendon = { ...OPTIONS.now, label: "Tendons in a deeper green", note: OPTIONS.nowSquatTendon.note, tendon: OPTIONS.nowSquatTendon.tendon };
 // the grounds [m]: one backdrop, lightest where the floor turns up into the wall (where a sweep catches the most light)
@@ -366,7 +380,7 @@ function personParts(L, o, ex, F, pose, blend, paint, key) {
   const P = poseBody(F, pose, undefined, inf, { blend });
   const out = { reduced: bodyBuffer(P, paint, shape) };
   if (o.head) {
-    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0, moves: o.moves || 0, finish: o.finish || null });
+    const pf = personFrame(L, F, pose, inf, { blend, whole: o.whole, paint, shape, relief: o.relief || 0, moves: o.moves || 0, finish: o.finish || null, top: o.top || null });
     const shadowP = pf.body ? pf.body.P : P, surf = surfacesOf(ex), pts = contactPoints(shadowP, surf);
     out.person = { pieces: pf.pieces, body: pf.body || null, floor: pts[0], soft: !!o.soft };
     if (o.cast) out.person.cast = castPoints(shadowP, surf.length > 1 ? [{ y: BENCH.top - BENCH.pad, x: BENCH.x, z: BENCH.z }] : []);

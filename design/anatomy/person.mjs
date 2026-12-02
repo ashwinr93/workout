@@ -8,7 +8,7 @@
 // Nothing here is drawn by hand: every shape and texture is MakeHuman's (CC0), and where the whole mesh needs the
 // reduced mesh's per-vertex fields (the cutaway's window, the shorts), they are carried over by where each whole-mesh
 // vertex lies on the reduced surface in the rest pose (`carry`).
-import { poseBody, bodyNormals, shapeRest, shortsField, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
+import { poseBody, bodyNormals, shapeRest, shapeBones, shortsField, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
 import { BODY_MESH } from "./body.mjs";
 import { unpackMoves, applyMoves, keepJoints, restPosed, JOINT_DQ } from "./moves.mjs";
 import { finishPieces, onGarment } from "./finish.mjs";
@@ -30,6 +30,11 @@ export function unpackMesh(D) {
 const TEXTURES = { skin: "person/skin.jpg", skinEven: "person/skin-even.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
 // the whole mesh, one module per shape (tools/person.py); the head's pieces are the same for every shape
 const BODIES = { builtChest50: "./person-body.mjs", builtWide: "./person-body-builtWide.mjs", builtWider: "./person-body-builtWider.mjs", fitted: "./person-body-fitted.mjs", fittedLean: "./person-body-fittedLean.mjs" };
+// the woman (2026-12-02, a first look): her three builds, each with its own head's pieces (fitted to her face and neck by
+// the same references); every other shape shares the man's head
+const WOMEN = ["womanToned", "womanAthletic", "womanStrong"];
+for (const w of WOMEN) BODIES[w] = `./person-body-${w}.mjs`;
+const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`]));
 function image(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("no texture " + src)); im.src = src; }); }
 function meanColour(im) {
   const c = document.createElement("canvas"); c.width = 64; c.height = 64; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 64, 64);
@@ -49,9 +54,10 @@ export async function loadPerson({ body = false, base = "", shape = "builtChest5
   const key = [body, shape, skin, relief, moves, JSON.stringify(swap)].join("|");
   return once("person|" + key, async () => {
     const t0 = performance.now();
-    const head = await once("head", async () => {
-      const { PERSON_HEAD } = await import("./person-head.mjs");
-      if (PERSON_HEAD.influences.join() !== BODY_MESH.influences.join()) throw new Error("person-head.mjs: its influences are not body.mjs's");
+    const headFile = HEADS[shape] || "./person-head.mjs";
+    const head = await once("head|" + headFile, async () => {
+      const { PERSON_HEAD } = await import(headFile);
+      if (PERSON_HEAD.influences.join() !== BODY_MESH.influences.join()) throw new Error(headFile + ": its influences are not body.mjs's");
       return Object.fromEntries(Object.entries(PERSON_HEAD.pieces).map(([n, D]) => [n, unpackMesh(D)]));
     });
     let whole = null;
@@ -137,6 +143,59 @@ const pick = (C, field, stride, v, k) => C.w[3 * v] * field[stride * C.idx[3 * v
 // how much of each vertex of the whole mesh M the shorts cover (0 to 1): stage 10 leaves the cloth to the bones
 export function shortsOf(M, shape) { const C = carry(M, shape), sh = shortsField(shape), out = new Float32Array(M.N); for (let v = 0; v < M.N; v++) out[v] = pick(C, sh, 1, v, 0); return out; }
 
+// ---------------------------------------------------------------- the woman's top (2026-12-02, a first look)
+// As the shorts (step 7, option 3): a region of the skin itself, painted in their navy, no cloth, so the cutaway's window
+// cuts skin and top alike along its one raised edge. Each vertex of the trunk and upper arms (its strongest influence the
+// thorax, the lumbar spine, a collarbone, a shoulder blade or a humerus; the neck and head never) gets how far, in cm, it lies inside the
+// top's edges in the rest pose; the shader paints where that is above 0, so every edge is a contour through the triangles
+// (the upper arm's own vertices are reckoned too, so the edge by the armpit is cut by position, TOP.arm cm inside the
+// shoulder joint's centre, not along the jagged line where the arm's weights take over).
+// The edges come from her own landmarks (MakeHuman's bones and her mesh), none drawn:
+//   the band's lower edge  TOP.under cm below the bust's point (the forward-most point of the chest, either side)
+//   the front's neckline   a scoop TOP.scoop cm above the bust's point at the middle, rising TOP.join cm to the straps,
+//                          and outside them dropping within 3 cm to the sides' level
+//   the sides              level TOP.armpit cm below the shoulder joint's centre (MakeHuman's upperarm01), under the arm
+//   the straps             TOP.strap cm wide, centred over MakeHuman's shoulder01 joint (half way out the collarbone),
+//                          over the shoulder and down the back
+// and the back as the cut says:
+//   full   TOP.back cm higher than the sides, over the lower shoulder blades: a crop top's back, the straps above it
+//   racer  the band TOP.band cm deep, and one strip TOP.spine cm wide up the spine from it that splits, level with the
+//          sides, into the two straps, which reach their own line at the top of the shoulder blades
+//   low    the band, and the straps straight down to it: the upper back bare
+export const TOP = { under: 9, scoop: 5, join: 6, armpit: 9, arm: 2, back: 6, strap: 3.5, band: 5, spine: 6 };
+export const TOP_CUTS = { full: "Full back", racer: "Racer back", low: "Low back" };
+const TRUNK = /^(thorax|lumbar|clavicle[LR]|scapula[LR]|humerus[LR])$/;
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export function topField(M, shape, cut) {
+  const memo = (M.tops ||= {}), key = shape + "|" + cut; if (memo[key]) return memo[key];
+  const Bn = shapeBones(shape), R = M.REST, I = BODY_MESH.influences, out = new Float32Array(M.N).fill(-5);
+  let bust = null, back = Infinity;
+  for (let v = 0; v < M.N; v++) if (I[M.INF[4 * v]] === "thorax") {
+    const x = R[3 * v], z = Math.abs(R[3 * v + 2]);
+    if (z > 4 && z < 16 && (!bust || x > bust[0])) bust = [x, R[3 * v + 1]];
+    if (z < 3) back = Math.min(back, x);
+  }
+  const yB = bust[1] - TOP.under, yS = bust[1] + TOP.scoop, yA = Bn["upperarm01.R"][0][1] - TOP.armpit, zs = Bn["shoulder01.R"][0][2], w = TOP.strap / 2;
+  const xc = (bust[0] + back) / 2, yT = Bn["clavicle.R"][0][1], band = yB + TOP.band, yJ = yS + TOP.join, zArm = Bn["upperarm01.R"][0][2] - TOP.arm;
+  for (let v = 0; v < M.N; v++) {
+    if (!TRUNK.test(I[M.INF[4 * v]])) continue;
+    const x = R[3 * v], y = R[3 * v + 1], a = Math.abs(R[3 * v + 2]), th = Math.atan2(a, x - xc);      // 0 in front, pi behind
+    // the front: under the scoop between the straps, level with the sides outside them
+    const front = a < zs ? yS + (yJ - yS) * (a / zs) ** 2 : yJ - (yJ - yA) * smooth(zs + w, zs + w + 3, a);
+    // the back's own top edge, and the sides between the two (the front's edge turning into the back's over the side)
+    const backTop = cut === "full" ? yA + TOP.back : band, edge = front + (backTop - front) * smooth(Math.PI * 0.5, Math.PI * 0.68, th);
+    const racerBack = cut === "racer" && th > Math.PI * 0.6;
+    let f = Math.min(y - yB, edge - y);
+    if (!racerBack) f = Math.max(f, Math.min(w - Math.abs(a - zs), y - yB));                    // the straps, down to the band
+    else {                                                                                     // the strip, splitting into the straps
+      const k = smooth(yA - 2, yT, y), c = zs * k, half = TOP.spine / 2 + (w - TOP.spine / 2) * k;
+      f = Math.max(f, Math.min(half - Math.abs(a - c), y - yB));
+    }
+    out[v] = Math.min(f, zArm - a);                                                           // never onto the arm
+  }
+  return (memo[key] = out);
+}
+
 // ---------------------------------------------------------------- one frame's buffers
 // A mesh posed: { vb (per corner, gl.mjs's body layout: position, normal, paint 2, shorts, crease), tex (per corner), ib }
 function buffers(M, P, field) {
@@ -187,7 +246,8 @@ function reliefMesh(M, R, share) {
 // relief (stage 8: the share of the muscles' relief the skin takes, 0 for none), moves (stage 10: the share of the skin's
 // following the muscles under it as he moves, moves.mjs; 0 for the bones alone) }
 // finish (step 5): what he wears, finish.mjs's pieces ({ shorts, shoes, socks }), posed with the skin and carried by its moves
-export function personFrame(L, F, pose, influences, { blend, whole = false, paint = null, shape, relief = 0, moves = 0, finish = null } = {}) {
+// top (the woman): one of TOP_CUTS, painted with the shorts
+export function personFrame(L, F, pose, influences, { blend, whole = false, paint = null, shape, relief = 0, moves = 0, finish = null, top = null } = {}) {
   const out = { pieces: [] };
   for (const [name, M] of Object.entries(L.head)) {
     const P = poseBody(F, pose, undefined, influences, { mesh: M, blend });
@@ -200,6 +260,7 @@ export function personFrame(L, F, pose, influences, { blend, whole = false, pain
     if (mv) { applyMoves(L.moves, F, P, MR, moves, ringOf(MR), restPosed(MR, shape)); keepJoints(L.moves, F, P, MR, moves); }
     const sh = shortsField(shape), shorts = new Float32Array(M.N), pp = paint ? new Float32Array(M.N * 2) : null;
     for (let v = 0; v < M.N; v++) { shorts[v] = pick(C, sh, 1, v, 0); if (pp) { pp[2 * v] = pick(C, paint, 2, v, 0); pp[2 * v + 1] = pick(C, paint, 2, v, 1); } }
+    if (top) { const tf = topField(M, shape, top); for (let v = 0; v < M.N; v++) shorts[v] = Math.max(shorts[v], tf[v]); }
     out.body = { ...buffers(MR, P, { paint: pp, shorts }), image: L.images.skin, tint: L.skinMean, P };
     if (finish) {                                        // posed with the skin's influences, then moved as the skin under it was
       const moved = bones ? Float32Array.from(P, (x, i) => x - bones[i]) : null;

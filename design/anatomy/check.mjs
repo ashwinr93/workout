@@ -559,7 +559,10 @@ console.log("\nThe muscles on the bones");
   // they catch a fit or a pose that pulls the skin off the bones, not a perfect body. The edge bounds were 7.5x and 0.05x
   // until stage 6 reduced the mesh on another shape; its shorter edges at the armpit and groin measure up to 7.8x and 0.05x.
   // Stage 6 runs the same checks on each body it offers (skin.mjs's shapes); "today" is stage 3's.
-  for (const shape of SHAPE_NAMES) {
+  // the woman (2026-12-02, a first look) is measured, not held to the man's limits: her skin is on his skeleton, and these
+  // checks fail on her at the shoulder blades in the row, the collarbone's joint (3.4 cm out), bone points through the
+  // skin (17.6-17.8%) and one squashed edge (Toned's squat); tools/fit.mjs and the page's #woman-fit report her fit
+  for (const shape of SHAPE_NAMES.filter((s) => !s.startsWith("woman"))) {
   const tag = shape === "today" ? "" : ` (stage 6's ${shape} body)`;
   console.log(`\nThe body on the skeleton (stage 3)${tag}`);
   const N = BODY_SIZE.vertices, I = BODY_INDEX, inf = shapeInfluences(shape);

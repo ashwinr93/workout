@@ -90,6 +90,22 @@ def whole(weight, pectoral, delt, upperarm, lowerarm, upperleg, lowerleg, neck, 
 SHAPES = {"built": built(), "builtChest75": built(0.75), "builtChest50": built(0.5), "builtWide": wide(0.28), "builtWider": wide(0.61),
           "fitted": whole(0.33, 0.75, 1, 0, 0.3, 0, 0.1, 0, 0.1, tone=1, waist=0.2, thigh=0.6, wrist=0.4, ankle=0.15, belly=0.2),
           "fittedLean": whole(0.2, 0.4, 1, 0.35, 0.75, 0.4, 0.3, 0.15, 0.15, tone=0.4, waist=0.2, thigh=0.55, wrist=0.5, ankle=0.25, belly=0.2)}
+# The woman (2026-12-02, a first look): MakeHuman's young woman, its three "<ethnic>-female-young" targets at a third
+# each, with the same sliders as the man: the muscle slider past average adds "universal-female-young-maxmuscle-*" at
+# (muscle - 0.5) * 2, split between its average and heavier weight as `weight` says; the region muscle shapes (not
+# gendered) where named. Three builds, each set as a woman who trains, none exaggerated (no survey of women on disk to
+# fit her to, as stage 9 fitted him: ANSUR II's women would be): "womanToned" the muscle slider at 0.7 and no region
+# shapes (slim, trained); "womanAthletic" at the top, the shoulders and legs a little fuller and the stomach toned;
+# "womanStrong" at the top with 45% of the heavier shape, fuller shoulders, arms, back, thighs and glutes (a lifter's build)
+def woman(muscle, weight=0.0, delt=0.0, upperarm=0.0, dorsi=0.0, upperleg=0.0, lowerleg=0.0, tone=0.0, buttocks=0.0):
+    m = (muscle - 0.5) * 2
+    limbs = {f"{s}-{r}-muscle-incr": w for s in "lr" for r, w in (("upperarm-shoulder", delt), ("upperarm", upperarm), ("upperleg", upperleg), ("lowerleg", lowerleg)) if w}
+    out = {**{f"{e}-female-young": 1 / 3 for e in ("caucasian", "asian", "african")}, "universal-female-young-maxmuscle-averageweight": m * (1 - weight), **limbs}
+    for k, w in (("universal-female-young-maxmuscle-maxweight", m * weight), ("torso-muscle-dorsi-incr", dorsi), ("stomach-tone-incr", tone), ("buttocks-volume-incr", buttocks)):
+        if w: out[k] = w
+    return out
+SHAPES.update({"womanToned": woman(0.7, tone=0.4), "womanAthletic": woman(1.0, delt=0.4, upperleg=0.35, lowerleg=0.25, tone=0.6, buttocks=0.3),
+               "womanStrong": woman(1.0, weight=0.45, delt=0.8, upperarm=0.5, dorsi=0.4, upperleg=0.75, lowerleg=0.45, tone=0.4, buttocks=0.7)})
 TARGET_DIRS = [src + "/targets/", src + "/../measure-shoulder/", src + "/../measure-more/"]
 def target_file(name):
     for d in TARGET_DIRS:
