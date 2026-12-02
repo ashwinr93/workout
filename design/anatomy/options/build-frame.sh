@@ -13,10 +13,12 @@
 #     the skin following the muscles at half as now
 # The arm's bones keep de Leva's lengths: Arm26's shoulder blade is scaled with the upper arm in from-opensim.py, so a
 # shorter humerus would shrink the shoulder blade too; his upper arm's skin is stretched to them as before (reported).
-# Usage: design/anatomy/options/build-frame.sh <out dir> [DROP=3.3] [MIX=python dict expr over ETHNIC etc.] [RELIEF=0.5]
-# The body on staging (design/fit-body/, ?body=fit): MIX '{**built(0.5), "neck-scale-horiz-incr": 0.0}', RELIEF 0.5
+# Usage: design/anatomy/options/build-frame.sh <out dir> [DROP=3.3] [MIX=python dict expr over ETHNIC etc.] [RELIEF=0.5] [RELIEF_PARTS=part,part,...]
+# RELIEF_PARTS keeps the relief on those parts only (tools/relief-mask.mjs), e.g. thorax,lumbar,pelvis for the trunk.
+# The body on staging (design/fit-body/, ?body=fit), "trained": MIX
+# '{**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(0.5, 0.15, 0.5, 0.0)}', RELIEF 0.5, RELIEF_PARTS thorax,lumbar,pelvis
 set -e
-R=$(cd "$(dirname $0)/.." && pwd); OUT=${1:?out dir}; DROP=${2:-3.3}; MIX=${3:-'dict(ETHNIC)'}; RELIEF=${4:-0.5}
+R=$(cd "$(dirname $0)/.." && pwd); OUT=${1:?out dir}; DROP=${2:-3.3}; MIX=${3:-'dict(ETHNIC)'}; RELIEF=${4:-0.5}; RELIEF_PARTS=${5:-}
 V=$OUT/design/anatomy
 mkdir -p $V
 rsync -a --delete --exclude sources --exclude .git $R/ $V/
@@ -62,5 +64,6 @@ echo "body $(( $(date +%s) - t0 )) s"
 python3 -I tools/from-bodyparts3d.py $R/sources/bodyparts3d bones.mjs > bp3d.mjs 2>$OUT/var-bp3d.log; echo "bp3d $(( $(date +%s) - t0 )) s"
 python3 -I tools/from-bodyparts3d.py $R/sources/bodyparts3d bones.mjs --skin $OUT/var-skin.json > /dev/null 2>$OUT/var-skin.log; echo "skin $(( $(date +%s) - t0 )) s"
 node tools/relief.mjs $OUT/var-skin.json fittedLean > relief-fittedLean.mjs 2>$OUT/var-relief.log; echo "relief $(( $(date +%s) - t0 )) s"
+if [ -n "$RELIEF_PARTS" ]; then node tools/relief-mask.mjs relief-fittedLean.mjs person-body-fittedLean.mjs body.mjs $RELIEF_PARTS > $OUT/relief-masked.mjs && mv $OUT/relief-masked.mjs relief-fittedLean.mjs; fi
 node tools/moves.mjs $OUT/var-skin.json fittedLean 0.5 > moves-fittedLean.mjs 2>$OUT/var-moves.log; echo "moves $(( $(date +%s) - t0 )) s"
 node -e 'import(process.argv[1]).then((m) => { const r = m.fitInfluences(undefined, undefined, "fittedLean").report; console.log("frame (cm a side):", m.frameOf("fittedLean").toFixed(2)); console.log(JSON.stringify(r.joints?.R ?? r.joints)); })' $V/skin.mjs
