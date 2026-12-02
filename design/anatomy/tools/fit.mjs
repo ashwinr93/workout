@@ -25,6 +25,7 @@
 //   waist      the trunk between MakeHuman's spine04 joint (a little below the navel) and 9 cm under the bust's point
 //   hips       the pelvis's and thighs' skin from MakeHuman's spine04 joint down to 12 cm below the hip joints
 import { readFileSync } from "fs";
+import "../women.mjs";
 import { solve } from "../engine.mjs";
 import { EXERCISES } from "../exercises.mjs";
 import { bodyNormals, shapeInfluences, frameOf, shapeBones } from "../skin.mjs";

@@ -45,12 +45,12 @@ function meanColour(im) {
 
 const cache = new Map(), once = (k, f) => cache.get(k) || cache.set(k, f()).get(k);
 // { head, body (null unless asked), images (images.skin: the chosen skin), skinMean, shape, ms } ; base: the page's URL
-// to resolve against; shape: which whole mesh; skin: which texture (a TEXTURES name)
+// to resolve against; query: added to each texture's URL (the app's release stamp, player.mjs); shape: which whole mesh; skin: which texture (a TEXTURES name)
 // relief (stage 8): also the skin's relief from the muscles under it (relief-<shape>.mjs), for personFrame's `relief`
 // moves (stage 10): also the skin's binding to the muscles under it (moves-<shape>.mjs), for personFrame's `moves`
 // swap (step 5): another of MakeHuman's pieces in place of one of the head's ({ hair: "short01", brows: "eyebrow003" };
 // person-piece-<name>.mjs, its texture person/<kind>-<name>.png)
-export async function loadPerson({ body = false, base = "", shape = "builtChest50", skin = "skin", relief = false, moves = false, swap = null } = {}) {
+export async function loadPerson({ body = false, base = "", query = "", shape = "builtChest50", skin = "skin", relief = false, moves = false, swap = null } = {}) {
   const key = [body, shape, skin, relief, moves, JSON.stringify(swap)].join("|");
   return once("person|" + key, async () => {
     const t0 = performance.now();
@@ -77,7 +77,7 @@ export async function loadPerson({ body = false, base = "", shape = "builtChest5
       pieces = { ...pieces, [slot]: M };
     }
     const names = [...new Set(Object.values(pieces).map((M) => M.texture))].concat(body ? [skin] : []);
-    const images = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await once("im|" + n, () => image(base + (TEXTURES[n] || `person/${n}.png`)))])));
+    const images = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await once("im|" + n, () => image(base + (TEXTURES[n] || `person/${n}.png`) + query))])));
     if (body) images.skin = images[skin];
     const skinMean = body ? await once("mean|" + skin, async () => meanColour(images.skin)) : null;
     const rel = relief && body ? await once("relief|" + shape, async () => (await import(`./relief-${shape}.mjs`)).RELIEF) : null;
@@ -85,7 +85,7 @@ export async function loadPerson({ body = false, base = "", shape = "builtChest5
     // a swapped hair in the head's own hair colour (its texture's mean colour over its own), so only the style differs
     const tints = {};
     if (swap && swap.hair) {
-      const own = await once("im|hair", () => image(base + TEXTURES.hair)), a = await once("mean|hair", async () => meanColour(own));
+      const own = await once("im|hair", () => image(base + TEXTURES.hair + query)), a = await once("mean|hair", async () => meanColour(own));
       const b = await once("mean|" + pieces.hair.texture, async () => meanColour(images[pieces.hair.texture])); tints.hair = a.map((x, i) => x / b[i]);
     }
     return { head: pieces, body: whole, images, skinMean, shape, relief: rel, moves: mv, tints, ms: performance.now() - t0 };

@@ -248,7 +248,7 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
 const Model = {
   keys: ["sarow", "gobletsquat"],
-  box: null, ctl: null, want: null,
+  box: null, ctl: null, want: null, mapped: null,
   demos(key) { return MODEL_ON && this.keys.includes(key) ? [{ model: key, label: "Model" }] : []; },
   async show(key) {
     this.want = key;
@@ -256,13 +256,21 @@ const Model = {
     this.box.hidden = false;
     if (this.ctl?.key === key) return;
     this.ctl?.stop(); this.ctl = null;
-    const t0 = performance.now(), { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
+    const t0 = performance.now(); await this.stamp();
+    const { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
     if (this.want !== key) return;
     const ctl = await mount(this.box, key, { names: MUSCLES });
     if (this.want !== key) return ctl.stop();
     this.ctl = Object.assign(ctl, { key, t0 }); log("model shown", key, Math.round(performance.now() - t0), "ms");
   },
   hide() { this.want = null; this.ctl?.stop(); this.ctl = null; if (this.box) this.box.hidden = true; },
+  // every module the model may load, mapped to its release-stamped URL (Releases), before the first one is imported
+  stamp() {
+    return this.mapped ||= fetch(`design/anatomy/player-files.json?v=${BUILD}`).then((r) => r.json()).then((files) => {
+      const imports = Object.fromEntries(files.map((f) => [`./design/anatomy/${f}`, `./design/anatomy/${f}?v=${BUILD}`]));
+      document.head.append(Object.assign(document.createElement("script"), { type: "importmap", textContent: JSON.stringify({ imports }) }));
+    });
+  },
 };
 
 /* ============================================================ Video (YouTube demos)
