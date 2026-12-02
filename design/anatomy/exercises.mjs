@@ -399,7 +399,7 @@ const boxSquat = (() => {
 //     shoulder, as far out as the two dumbbells need to pass each other [m on the reading], the hands turned in RDL.turn
 //     degrees so each dumbbell lies along the front of its thigh rather than square across it, its outer head back
 //     against the leg [m]; "slide the weights down your legs, close to them": the grips placed against the leg (the leg as
-//     BOX.leg's tapered rods, RDL.clear from them: the rods are rough, so the clearance is set where, on Now's own skin,
+//     RDL.leg's tapered rods, RDL.clear from them: the rods are rough, so the clearance is set where, on Now's own skin,
 //     the dumbbells touch [m]; check.mjs measures it on the skin at every moment of the rep)
 //   "draw your shoulders back and down": the shoulder blades drawn back RDL.sc[0] and down RDL.sc[1] [m]
 //   "soft knees" (the Focus) and "keep your shins upright" (watch 2; Nebraska, "shins remain vertical"): the knee unlocks
@@ -408,13 +408,21 @@ const boxSquat = (() => {
 //     from heel to toe [m]; that keeps the shins within a few degrees of vertical
 //   "your back long", "your eyes follow the floor ... your head in line with your spine": the lower back, ribcage, neck
 //     and head all straight with the pelvis; the whole trunk turns at the hips
-//   "lower until your hamstrings stop you, around mid-shin" (HSS; NASM: "typically at mid-shin height"): the hamstrings
-//     (semitendinosus, semimembranosus, biceps femoris long head, their mean length) as long as at the end of a
-//     straight-leg raise of RDL.slr degrees, an ordinary young man's measured mean (SOURCES.slr); the knee's bend gives
-//     them slack, so the hip flexes further, about 124 degrees, the trunk about level, and the grips come to about
-//     mid-shin (check.mjs holds them within 6 cm of it [m]). An earlier build stopped at a straight-leg raise of 65 (read
-//     through search summaries), with the hands above the knees: the measured figure replaced it
-export const RDL = { slr: 79.4, knee: [(33.9 + 42.7) / 2, 5], com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40 };
+//   "lower until your hamstrings stop you, around mid-shin" (HSS; NASM: "typically at mid-shin height"): lowered, the
+//     back long, until the grips are half way up the shin (RDL.shin; check.mjs holds them in its middle third [m]): the
+//     hip flexes about 124 degrees, the trunk about level. That is where his hamstrings (semitendinosus, semimembranosus,
+//     biceps femoris long head, their mean length) stop him: as long as at the end of a straight-leg raise of about 82
+//     degrees (ex.slr), against ordinary young men's measured 79.4 (17.8) (SOURCES.slr), which check.mjs holds it within.
+//     An earlier build stopped the hamstrings at a straight-leg raise of 65 (read through search summaries), with the
+//     hands above the knees; the measured figure replaced it
+//   the path: the hips go back evenly from top to bottom (the pelvis seated so they do), with the lean; the knee unlocks
+//     first going down and straightens last coming up (the knee's bend eased by u ** RDL.ease [m]), so the hamstrings are
+//     longest at the bottom and the hips move back at every step (the dumbbells, sliding back past the knee onto the shin,
+//     would otherwise pull the hips forward under a fixed balance)
+//   the legs' front, for the dumbbells: tapered rods round the bones (RDL.leg, the thigh 9.5 to 4.5 cm, the shin 4 to 2.5)
+//     fitted [m] so the dumbbells touch Now's skin from the thigh down to the shin; BOX.leg's rounder rods hold them 3 cm
+//     off it at the knee and the shin
+export const RDL = { shin: 0.6, slrMen: [79.4, 17.8], knee: [(33.9 + 42.7) / 2, 5], ease: 1.5, com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40, leg: { thigh: [9.5, 4.5], shank: [4, 2.5] } };
 const rdl = (() => {
   const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
   let Z = 9;
@@ -425,8 +433,8 @@ const rdl = (() => {
     R: { pron: RDL.turn, sc: RDL.sc }, L: { pron: RDL.turn, sc: RDL.sc }, reach: legs(),
   });
   { const F = solve(body([-3, 93], 0)); Z = Math.abs(F.P.femurR[2]); }  // hip-width: each ankle under its hip joint
-  // how far forward the front of the leg is at a height y (the bones as tapered rods, BOX.leg)
-  const front = (F, sd, y) => { let f = -1e9; for (const [a, b, [r0, r1]] of [[F.P["femur" + sd], F.P["tibia" + sd], BOX.leg.thigh], [F.P["tibia" + sd], F.P["foot" + sd], BOX.leg.shank]]) for (let i = 0; i <= 40; i++) { const t = i / 40, q = a.map((v, j) => v + (b[j] - v) * t), r = r0 + (r1 - r0) * t, dy = q[1] - y; if (Math.abs(dy) < r) f = Math.max(f, q[0] + Math.sqrt(r * r - dy * dy)); } return f; };
+  // how far forward the front of the leg is at a height y (the bones as tapered rods, RDL.leg)
+  const front = (F, sd, y) => { let f = -1e9; for (const [a, b, [r0, r1]] of [[F.P["femur" + sd], F.P["tibia" + sd], RDL.leg.thigh], [F.P["tibia" + sd], F.P["foot" + sd], RDL.leg.shank]]) for (let i = 0; i <= 40; i++) { const t = i / 40, q = a.map((v, j) => v + (b[j] - v) * t), r = r0 + (r1 - r0) * t, dy = q[1] - y; if (Math.abs(dy) < r) f = Math.max(f, q[0] + Math.sqrt(r * r - dy * dy)); } return f; };
   const reachLen = BODY.upperArm + BODY.forearm, HEAD = DUMBBELL.across / 2;
   // the arms: each nearly straight (its wrist reachLen - 1 from the shoulder, in line with it across), its grip as far in
   // front of its leg as the dumbbell's heads need at the grip's own height; the grip's offset from the wrist (off, which
@@ -448,28 +456,33 @@ const rdl = (() => {
   const grip = LANDMARK.grip.slice(1), loadOf = (F) => SIDES.map((sd) => ({ kg: DUMBBELL.kg, at: landmark(F, "grip", sd) }));
   const comAt = (F) => { const c = centreOfMass(F, loadOf(F)), h = landmark(F, "heel", "R")[0], t = landmark(F, "toe", "R")[0]; return (c[0] - h) / (t - h); };
   const HAMS = ["semiten", "semimem", "bifem"], hams = (F) => HAMS.reduce((t, k) => t + muscleLength(F, k, "R"), 0) / HAMS.length;
-  // the hamstrings' stop: their length lying with the leg raised RDL.slr degrees, the knee straight (as standing tall)
-  let ls = 60, ps = [-2, 93];
-  for (let i = 0; i < 20; i++) { const h = angles(solve(body(ps, ls)), "R").hip.flex; if (Math.abs(h - RDL.slr) < 0.02) break; ls += RDL.slr - h; }
-  const STOP = hams(solve(body(ps, ls)));
   // the pelvis where the knee is bent `knee` and the centre of mass is `com` along the foot, for a lean
   const seat = (knee, com, lean, x0) => settle((x) => { const F = solve(make(x, lean)), a = angles(F, "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - knee, (comAt(F) - com) * 100]; }, x0);
-  // the bottom: the lean at which the hamstrings reach their stop
+  // the bottom: the lean at which the grips are RDL.shin of the way up the shin, from the ankle joint to the knee joint
+  const upShin = (F) => (landmark(F, "grip", "R")[1] - F.P.footR[1]) / (F.P.tibiaR[1] - F.P.footR[1]);
   let lean = 86, bottom = [-24, 84];
-  for (let i = 0; i < 40; i++) { bottom = seat(RDL.knee[0], RDL.com, lean, bottom); const e = hams(solve(body(bottom, lean))) - STOP; if (Math.abs(e) < 0.01) break; lean -= e * 1.5; }
+  for (let i = 0; i < 40; i++) { bottom = seat(RDL.knee[0], RDL.com, lean, bottom); const e = upShin(solve(make(bottom, lean))) - RDL.shin; if (Math.abs(e) < 0.001) break; lean += e * 50; }
   const BOTTOM = { knee: RDL.knee[0], lean };
+  // the hamstrings' stop: their length there; and the straight-leg raise that stretches them as far (lying, the knee
+  // straight as standing tall), for check.mjs to hold against ordinary young men's measured ones (SOURCES.slr)
+  const STOP = hams(solve(body(bottom, lean)));
+  let ls = 80; const ps = [-2, 93];
+  for (let i = 0; i < 40; i++) { const e = STOP - hams(solve(body(ps, ls))); if (Math.abs(e) < 0.001) break; ls += e * 4; }
+  const SLR = angles(solve(body(ps, ls)), "R").hip.flex;
   // standing tall: knee RDL.knee[1], ankle 1 [m], as the squats
   const top = settle((x) => { const a = angles(solve(make(x, TOP.lean)), "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - RDL.knee[1], a.ankle - 1]; }, [-2.5, 93]);
-  // the way down and up: the knee and the lean evenly, the centre of mass evenly along the foot
-  const com0 = comAt(solve(make(bottom, lean))), com1 = comAt(solve(make(top, TOP.lean))), seats = new Map();
+  // the way down and up: the hips back evenly, the lean evenly, the knee eased (above)
+  const hipOf = (F) => (F.P.femurR[0] + F.P.femurL[0]) / 2, hx0 = hipOf(solve(make(bottom, lean))), hx1 = hipOf(solve(make(top, TOP.lean))), seats = new Map();
+  // the pelvis where the knee is bent `knee` and the hip joints are `hx` forward of the ankles, for a lean
+  const seatX = (knee, hx, ln, x0) => settle((x) => { const F = solve(make(x, ln)), a = angles(F, "R"); return a.knee < 0.01 ? [1e3, 1e3] : [a.knee - knee, (hipOf(F) - hx) * 10]; }, x0);
   const seatAt = (u) => {
     const k = Math.round(u * 1e4); let q = seats.get(k); if (q) return q;
     // started from the nearest moment already seated (near the top the straight line between bottom and top starts it
     // where it finds no pose)
     let near = null, dk = Infinity; for (const [j, s] of seats) if (Math.abs(j - k) < dk) { dk = Math.abs(j - k); near = s; }
-    const args = [lerp(BOTTOM.knee, RDL.knee[1], u), lerp(com0, com1, u), lerp(BOTTOM.lean, TOP.lean, u)];
-    try { q = seat(...args, near || mix(bottom, top, u)); }
-    catch (e) { let x = bottom; for (let w = 0.05; w < u; w += 0.05) x = seatAt(Math.round(w * 20) / 20); q = seat(...args, x); }   // walked up from the bottom
+    const args = [lerp(BOTTOM.knee, RDL.knee[1], u ** RDL.ease), lerp(hx0, hx1, u), lerp(BOTTOM.lean, TOP.lean, u)];
+    try { q = seatX(...args, near || mix(bottom, top, u)); }
+    catch (e) { let x = bottom; for (let w = 0.05; w < u; w += 0.05) x = seatAt(Math.round(w * 20) / 20); q = seatX(...args, x); }   // walked up from the bottom
     seats.set(k, q); return q;
   };
   const posed = new Map();
@@ -478,7 +491,7 @@ const rdl = (() => {
     id: "rdl", name: "Romanian Deadlift", focus: "Hinge at the hips with soft knees", facts: "Beginner · Dumbbells · Loads lower back",
     muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },     // library.js
     sides: ["R"], hands: { R: "fist", L: "fist" },
-    pose, bottom: { ...BOTTOM, pelvis: bottom }, stop: STOP, hams,
+    pose, bottom: { ...BOTTOM, pelvis: bottom }, stop: STOP, slr: SLR, hams,
     // for check.mjs's depth report: him posed with the knee bent `knee` and the lean at which measure(F) reaches target
     // (a study's hip angle), the centre of mass at RDL.com, the back long as in the rep
     posedAt: (knee, measure, target) => { let ln = BOTTOM.lean, x = bottom; for (let i = 0; i < 40; i++) { x = seat(knee, RDL.com, ln, x); const e = target - measure(solve(make(x, ln))); if (Math.abs(e) < 0.05) break; ln += e * 0.9; } return make(x, ln); },
