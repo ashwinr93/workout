@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>One still</title>
+<!-- One still of the player's picture, for the options section's body stills (index.html #options-body), drawn by the
+     player's own scene code so every option is drawn alike. Served from any copy of design/anatomy (the variant trees too).
+     ?ex=rdl|boxsquat  &shot=setup (the set-up, time 0: the whole man alone) | bottom (the bottom of the rep, the close view
+     fully in) | stand (the set-up level, from &yaw=, with the survey's landmark heights drawn: &him= his own, comma list)
+     &W= &H= (CSS px) &k= (pixels per px)  &level (every camera levelled: pitch 0)  &relief= (the skin's share of the
+     muscles' relief, in place of the look's) -->
+<style>body { margin: 0; background: #fff; } canvas { display: block; }</style>
+<script src="../../../library.js"></script>
+<canvas id="c"></canvas>
+<script type="module">
+import { EXERCISES } from "../exercises.mjs";
+import { OPTIONS, loadPerson, personOf, prepareTeachPerson } from "../sheet.mjs";
+import { createRenderer } from "../gl.mjs";
+import { drawTeach, teachAt, teachLength } from "../teach.mjs";
+import { GROUNDS } from "../real.mjs";
+import { solve, at } from "../engine.mjs";
+import { LANDMARK } from "../skeleton.mjs";
+import { ANSUR } from "../ansur.mjs";
+
+const q = new URLSearchParams(location.search);
+const exId = q.get("ex") || "rdl", shot = q.get("shot") || "setup", W = +q.get("W") || 450, H = +q.get("H") || 280, k = +q.get("k") || 2;
+const ex0 = EXERCISES.find((e) => e.id === exId), V = ex0.view, ex = { ...ex0, loop: V.loop }, o = V.look;
+if (q.has("relief")) OPTIONS[o] = { ...OPTIONS[o], relief: +q.get("relief") };
+const lv = (c) => (q.has("level") ? { ...c, pitch: 0 } : c);
+const setup = shot === "stand" ? { yaw: +q.get("yaw"), pitch: 0 } : lv(V.setup);
+const viewEx = (e, cam) => (cam && cam.sides ? { ...e, figure: { ...e.figure, sides: cam.sides } } : e);
+const GL = createRenderer(), L = await loadPerson({ ...personOf(o), base: new URL("../", location.href).href }), names = typeof MUSCLES !== "undefined" ? MUSCLES : null;
+const scOf = (cam, w, s) => prepareTeachPerson(L, o, viewEx(ex, cam), { W: w, H, k, option: "raised", names, rep: cam, ...(s ? { setup: s } : {}) });
+const w0 = Math.round(W * V.split);
+const parts = [{ sc: await scOf({ ...lv(V.whole), w: w0 }, W, setup), w: W, x: 0, body: "solid" }];
+if (shot === "bottom") parts.push({ sc: await scOf({ ...lv(V.close), fit: {}, path: false, sides: ["R"] }, W - w0), w: W - w0, x: w0, body: null });
+// the moment: the set-up's first, or the last moment at the bottom of the rep with the close view fully in
+let y = 0;
+if (shot === "bottom") { const ref = parts[1].sc, len = teachLength(ex); let best = null; for (let t = 0; t < len; t += 1 / 120) { const m = teachAt(ref, t); if (m.reveal >= 1 && (!best || m.u <= best.u)) best = { t, u: m.u }; } y = best.t; }
+const cv = document.getElementById("c"); cv.width = W * k; cv.height = H * k; cv.style.width = W + "px"; cv.style.height = H + "px";
+const g = cv.getContext("2d"); g.fillStyle = GROUNDS.paper.bg; g.fillRect(0, 0, cv.width, cv.height);
+for (const p of parts) { const off = document.createElement("canvas"); off.width = p.w * k; off.height = H * k; drawTeach(GL, off, p.sc, y, p.body ? { body: p.body } : {}); g.drawImage(off, p.x * k, 0); }
+// the survey's average man (ANSUR II, men 171.5–176.5 cm): his landmark heights above the floor as lines across the
+// picture, labelled on the left; his own (&him=) as short ticks on the right
+if (shot === "stand") {
+  const LM = [["stature", "top of head"], ["cervicaleheight", "C7 (base of neck)"], ["acromialheight", "shoulder tip"], ["waistheightomphalion", "navel"], ["crotchheight", "crotch"], ["kneeheightmidpatella", "kneecap"]];
+  const him = (q.get("him") || "").split(",").map(Number);
+  const m = teachAt(parts[0].sc, 0), C = m.at.C, F = solve(ex.pose(m.u)), heel = at(F, LANDMARK.heel, "R"), floor = heel[1];
+  const sy = (h) => C.to([heel[0], floor + h, 0])[1] * k;
+  g.font = `${11 * k}px -apple-system, system-ui, sans-serif`; g.textBaseline = "bottom";
+  LM.forEach(([key, label], i) => {
+    const a = sy(ANSUR[key].mean);
+    g.strokeStyle = "rgba(40,90,200,0.8)"; g.lineWidth = k; g.setLineDash([4 * k, 3 * k]); g.beginPath(); g.moveTo(0, a); g.lineTo(cv.width, a); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "rgba(40,90,200,1)"; g.fillText(`${label} ${ANSUR[key].mean.toFixed(1)}`, 4 * k, a - 2 * k);
+    if (him[i]) { const b = sy(him[i]); g.strokeStyle = "rgba(200,60,40,0.95)"; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(cv.width - 46 * k, b); g.lineTo(cv.width - 4 * k, b); g.stroke(); g.fillStyle = "rgba(200,60,40,1)"; g.textAlign = "right"; g.fillText(him[i].toFixed(1), cv.width - 4 * k, b - 2 * k); g.textAlign = "left"; }
+  });
+}
+document.body.dataset.done = "1";
+</script>
