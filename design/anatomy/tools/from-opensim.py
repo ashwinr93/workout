@@ -19,6 +19,19 @@ The .vtp mesh files are read as data only (their XML text is parsed; nothing in 
 """
 import math, re, sys
 
+# --trunk-drop=CM (options for the owner, 2026-12-03; off by default, and then every output is as before): the shoulder
+# girdle and ribcage lowered by CM at the shoulder's centre, the skull left where it is. Gait 2392's trunk (its "torso",
+# ribs and spine) is squeezed in height between the lumbosacral joint (kept) and the shoulder's centre (lowered by CM),
+# moved down CM whole from there to the neck's C7/T1 joint, and the neck stretched from there to the skull's joint
+# (skeleton.mjs head, NECK_TOP), so the cervical spine takes the difference; the skull and jaw keep their places. The arm
+# model rides on the shoulder's centre, so it moves down CM whole. Why: ANSUR II's men have the shoulder's tip at 0.820 of
+# their stature (142.7 of 174.0), this skeleton at 0.835 (148.4 of 177.7), and MakeHuman's own shoulder joint, which the
+# skin's arm is fitted from, sits 3.3 cm under this skeleton's
+TRUNK_DROP = 0.0
+for a in list(sys.argv[1:]):
+    if a.startswith('--trunk-drop='): TRUNK_DROP = float(a.split('=', 1)[1]); sys.argv.remove(a)
+NECK_JOINT, NECK_TOP = 56.85, 71.49     # cm over the hip joints: the C7/T1 joint (SPINE_JOINTS.neck) and the skull's (skeleton.mjs)
+
 src = open(sys.argv[1]).read()
 THIGH, SHANK = 42.22, 44.03          # de Leva 1996, males: HJC-KJC and KJC-AJC, cm
 
@@ -171,12 +184,24 @@ dshift = [sum(a[k] - b[k] for a, b in zip(ribsA, ribsT)) / len(ribsA) for k in r
 spread = max(abs(a[k] - b[k] - dshift[k]) for a, b in zip(ribsA, ribsT) for k in range(3))
 if spread > 1e-6: raise SystemExit('the two rib meshes are not one mesh shifted')
 back = joint('back', 'pelvis_offset')                                 # the torso's origin in the pelvis frame
-torso = lambda p: [100 * (p[0] + back[0] - hip[0]), 100 * (p[1] + back[1] - hip[1]), 100 * p[2]]
+torso0 = lambda p: [100 * (p[0] + back[0] - hip[0]), 100 * (p[1] + back[1] - hip[1]), 100 * p[2]]
+GH0_Y = None                         # the shoulder's centre before any drop (set below)
+def trunk_y(y):                      # --trunk-drop: how far a trunk point at height y (cm) moves down
+    if not TRUNK_DROP: return 0.0
+    y0 = 100 * (back[1] - hip[1])
+    if y <= y0: return 0.0
+    if y <= GH0_Y: return TRUNK_DROP * (y - y0) / (GH0_Y - y0)
+    if y <= NECK_JOINT: return TRUNK_DROP
+    if y <= NECK_TOP: return TRUNK_DROP * (NECK_TOP - y) / (NECK_TOP - NECK_JOINT)
+    return 0.0
+def torso(p):
+    q = torso0(p); return [q[0], q[1] - trunk_y(q[1]), q[2]]
 UPPER_ARM, FOREARM = 28.17, 26.89                                     # de Leva 1996, males (skeleton.mjs BODY)
 def offs(name):
     j = re.search(r'<CustomJoint name="%s">(.*?)</CustomJoint>' % name, arm, re.S).group(1)
     return [float(v) for v in re.search(r'<translation>([^<]+)<', j).group(1).split()]     # the parent's offset frame comes first
 sh, el = offs('r_shoulder'), offs('r_elbow')
+GH0_Y = torso0([sh[k] - dshift[k] for k in range(3)])[1]
 GH = [r2(v) for v in torso([sh[k] - dshift[k] for k in range(3)])]   # the shoulder's centre, through the shared ribs
 EJC = [GH[0], r2(GH[1] - UPPER_ARM), GH[2]]
 sa = UPPER_ARM / (100 * math.sqrt(sum(v * v for v in el)))
@@ -271,7 +296,7 @@ MESHES = [['pelvis.vtp', 'hipbone', 'pelvis', 0, G('pelvis'), 0], ['l_pelvis.vtp
           ['fibula.vtp', 'fibula', 'tibia', 1, G('tibia_r'), 0], ['talus.vtp', 'talus', 'foot', 1, G('tibia_r', tal), 0],
           ['foot.vtp', 'foot', 'foot', 1, G('tibia_r', cal), 700], ['bofoot.vtp', 'toes', 'foot', 1, G('tibia_r', toe), 500],
           ['hat_ribs.vtp', 'ribs', 'thorax', 0, torso, 0], ['hat_spine.vtp', 'spine', None, 0, torso, 220],
-          ['hat_skull.vtp', 'skull', 'head', 0, torso, 1200], ['hat_jaw.vtp', 'jaw', 'head', 0, torso, 500],
+          ['hat_skull.vtp', 'skull', 'head', 0, torso0, 1200], ['hat_jaw.vtp', 'jaw', 'head', 0, torso0, 500],
           ['ground_r_scapula.vtp', 'scapula', 'scapula', 1, A('base'), 0], ['ground_r_clavicle.vtp', 'clavicle', 'clavicle', 1, A('base'), 0],
           ['arm_r_humerus.vtp', 'humerus', 'humerus', 1, A('r_humerus'), 0], ['arm_r_ulna.vtp', 'ulna', 'forearm', 1, A('r_ulna_radius_hand'), 0],
           ['arm_r_radius.vtp', 'radius', 'forearm', 1, A('r_ulna_radius_hand'), 0]] + \
