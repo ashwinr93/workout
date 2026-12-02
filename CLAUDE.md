@@ -60,6 +60,7 @@ The full detail and the reasons are in `docs/decisions.md`, one section per feat
 - **Home Screen:** the icon must open the person's plan; the manifest has no `start_url` (Home Screen).
 - **Day screen:** warm-up and cool-down are optional sections with a switch; day kinds are workout, stretch and activity (Day screen).
 - **Ready-made plans** were reviewed as a whole; each one's sets, rests and extras have a recorded reason (Ready-made plans).
+- **A change fits the whole sequence:** before replacing, swapping or adding an exercise in a plan day, the warm-up or the cool-down, write out the whole list as it will be and check it: no getting down and back up, body order where the list had one, set-up changes between neighbours, big lifts before small, rotator-cuff work last. The hand-back says which held and which gave way (Day screen; Ready-made plans).
 - **Releases** stamp the commit into `index.html` so phones never mix old and new files (Releases). The link preview card is `docs/share.jpg`; bump its `?v=` when it changes (Link preview card).
 - Polish and clean engineering matter to the owner: no patch-on-patch fixes; restructure when needed.
 
