@@ -2316,6 +2316,16 @@ What the stills show at panel size:
 
 Asked of the build session: apply B; then one round of at most three simpler options: the shorts as part of one opaque surface with the opening cut through cloth and skin along one raised edge (on the close-fitting shorts too if the loose ones cannot give a clean edge, shown on the row as well, since a fit is for every exercise); the whole man dressed and whole with no opening, the close view carrying the muscles alone; less in the window, without dropping anything the app's entry names. Each option counted by what meets the eye in the close view, and judged at panel size and at about twice that.
 
+**Step 7 on staging (`08a69f2`), my own look (2026-12-02).** B is recorded as the squat's framing. A new first section, `#step7` (link `?ex=squat&size=land#step7`), shows three simpler options for the hip and thigh, each building on the one before, with the close view also at twice the panel's size; option 3 plays. Checked in WebKit at 402 x 760 and 852 x 393: lands on the section, no errors, no sideways scroll, 301 of 301 frames on time, ready in 4.7 s on this Mac; a moment costs 66 ms for both halves the first time.
+
+What meets the eye in the close view at the bottom of the rep, by the build session's count (surfaces / kinds of edge / colours): step 6's see-through shorts 5 / 6 / 6; option 1, the shorts painted on the skin and cut with it along one raised edge, 4 / 3 / 5; option 2, the same with no opening on the whole man; option 3, option 2 with only the near side's muscles drawn in the close view, 3 / 3 / 4.
+
+What the stills show, at panel size and at about twice that:
+- **Option 3 is the row's simplicity on the squat:** skin, navy shorts and green muscle, one outline round the muscles, and beside it a whole, dressed man with nothing opened. The glutes and the thigh read as the working muscles at once. Options 1 and 2 still show the far thigh's muscles as a strip above the near one and a brown patch of the body's inside between the glute and the thigh.
+- **The pale grey pieces are the muscles' own tendons** at the top of the thigh bone and at the kneecap; no bone is drawn in the opening. At the hip they are a small pale cluster, the one odd note.
+- **Its price is the shorts, on every exercise:** the opening only cuts cleanly when the shorts lie on the skin, so the loose cloth from step 1 (my pick then) gives way to shorts painted on the skin, which read as tight training shorts. On the row's rep the two are hard to tell apart at panel size. It also ends the flaring hems, since there is no hem to hang. Close-fitting cloth was tried: it still hangs a little under the squatting thigh and its cut draws a line across the shorts.
+- Pick (mine and the build session's): option 3. Not yet seen by the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
