@@ -2491,6 +2491,53 @@ His week as production serves it today (it changed on 2026-12-02; local `main` s
 
 Each goes through the owner's rule first (text against its sources and his joints), then every line asserted, one teaching loop, and the player behind ‹ › on staging. The round is also asked to make an exercise mostly data, so the other 28 do not each need engine work, and to report what each one adds to the download.
 
+### First batch, checked on staging: box squat stands, the deadlift does not yet (2026-12-02)
+
+Checked by the orchestrating session at staging 12f2f48 (local 28bc189, 97ca5d2), in silent WebKit, the
+player's own review links (`?review=model:boxsquat`, `?review=model:rdl`) at 852x320 (picture 450x280) and
+393x760 (393x221), a frame every 1.25 s for 30 s, read at the app's size and at twice it. Both list
+"Demo 2/2 · Model", fetch 36 files, show no page errors, and run at full rate once shown (first picture
+after 7.2 s / 5.5 s for the box squat, 2.3 s / 2.2 s for the deadlift, which loaded second). Production,
+same links: no model, nothing fetched from `design/anatomy/`.
+
+**Box squat: stands.** Set-up for about 8 s (whole man, the bench end-on behind him, a dumbbell in each
+hand by his sides), then two counted reps and a rep with Glutes and Quads named; the loop is about 24 s.
+At the bottom the hips come down to the seat and leave it; glutes and quads are both plain at 450x280.
+One weakness, left as it is: for part of each rep the near hand and its dumbbell (drawn see-through) cross
+the quads. That is where a hand by the side is, seen from the side. The text line about the seat's height
+is asserted as agreed: seated normally his thighs are 6.9 degrees from level, 13.6 at the light touch.
+
+**Romanian deadlift: not finished.** Three faults, in the order they matter:
+1. **The main muscle is nearly hidden.** Seen from the side, the hamstrings show as a strip about a tenth
+   of the close view's width, starting at the shorts' hem; the shorts cover their upper two thirds, and the
+   glutes' opening is a small patch on the side of the hip. An exercise whose point is the hamstrings has to
+   show them: the close view needs to look from behind and to the side, and the hamstrings' opening has to
+   run their length through the shorts, as the glutes' does on the squat.
+2. **The weights hang away from the legs** in the close view, while the line on screen under it reads
+   "Slide the weights down your legs, close to them: further away, they load your lower back more". The
+   picture shows the mistake the text names.
+3. **Depth.** The build stopped him where "an ordinary man's" hamstrings would, taken as a passive
+   straight-leg raise of 65 degrees: hands 66 cm up, above the knee, against the text's "around mid-shin"
+   (NASM: "typically at mid-shin height"; HSS: "a point where your hamstrings stop you"). Its geometry is
+   right (mid-shin needs the trunk about level, a hip bend of about 103 degrees with 15 degrees at the
+   knee), but the stop is doubtful: a straight-leg raise is measured with the knee straight and no load,
+   and soft knees give the hamstrings slack. Lee et al. 2018 (J Exerc Sci Fit, PMC6323186) measured the
+   lift itself; its table, as a search returned it and not yet read in full, gives about 80 degrees at
+   the hip, which would put the hands at about the knee. So neither "above the knee" nor "mid-shin" is
+   yet shown to be what an ordinary man reaches. To settle: read Lee 2018's table in full, pose him to the
+   measured lift, and see where the hands land. If that is not around mid-shin, the line is corrected
+   first under the owner's rule (a wording change with its clip re-recorded, not the anatomy work's to
+   make), then the picture follows.
+
+**Floor press: stopped by the build, rightly, on two things the model cannot do yet.** Lying on his back
+with knees bent, the low back's skin stays 4.1 cm or more off the floor whatever the one lumbar joint does,
+so "keep it flat" cannot be shown; and no opening can be cut on an arm (the arms' skin is cover by design),
+so the triceps cannot be shown. Both are needed well beyond this exercise: the opening on an arm by the
+presses, curls and triceps work in his week, lying flat by the bridge, dead bug and lying stretches.
+
+**Couch stretch:** being built (a hold, with the hip flexors' surfaces added from BodyParts3D files already
+on disk); nothing of it is on staging.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
