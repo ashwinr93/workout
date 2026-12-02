@@ -391,10 +391,11 @@ const poly = (pts) => {                        // a closed polygon, always wound
 };
 
 // A camera: yaw turns the view round the vertical (0 = from the person's right, negative = from the front-right),
-// pitch tilts it down from above. Orthographic, so sizes stay true.
+// pitch tilts it down from above, roll turns the picture round its centre (180: the floor press seen from his head's
+// side, turned so his head is at the top). Orthographic, so sizes stay true.
 export function camera(cam, scale = 1, ox = 0, oy = 0) {
-  const V = mm(rx(cam.pitch || 0), ry(cam.yaw || 0));
-  return { V, scale, ox, oy, to: (p) => { const q = mv(V, p); return [ox + q[0] * scale, oy - q[1] * scale, q[2]]; } };
+  const V = mm(rz(cam.roll || 0), rx(cam.pitch || 0), ry(cam.yaw || 0));
+  return { V, scale, ox, oy, roll: cam.roll || 0, to: (p) => { const q = mv(V, p); return [ox + q[0] * scale, oy - q[1] * scale, q[2]]; } };
 }
 
 const sidesOf = (item) => (item.pair ? SIDES : [item.side || "R"]);

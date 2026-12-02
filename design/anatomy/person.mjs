@@ -338,9 +338,15 @@ export function castShadow(ctx, sc, pts, alpha) {
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   const x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
   const o = sc.C.to([0, 0, 0]), ex = sc.C.to([1, 0, 0]), ez = sc.C.to([0, 0, 1]);
+  // a camera rolled (the floor press's option D, head at the top): straight down would fall up the picture, so the
+  // light is slanted to cast the shadow down the picture by as much as straight down falls in the unrolled view: a floor
+  // step [sx, sz] per cm of height that moves the shadow by twice the picture offset of a point 1 cm lower, the other way
+  let sx = 0, sz = 0;
+  if (sc.C.roll) { const dn = sc.C.to([0, -1, 0]), t = [-2 * (dn[0] - o[0]), -2 * (dn[1] - o[1])], a11 = ex[0] - o[0], a12 = ez[0] - o[0], a21 = ex[1] - o[1], a22 = ez[1] - o[1], det = a11 * a22 - a12 * a21;
+    if (Math.abs(det) > 1e-9) { sx = (t[0] * a22 - a12 * t[1]) / det; sz = (a11 * t[1] - a21 * t[0]) / det; } }
   x.fillStyle = "#000";
-  for (const [px, , pz, h] of pts) {
-    const r = 2 + h * 0.12, a = 0.07 / (1 + h / 25), p = sc.C.to([px, 0, pz]);
+  for (const [px0, , pz0, h] of pts) {
+    const px = px0 + sx * h, pz = pz0 + sz * h, r = 2 + h * 0.12, a = 0.07 / (1 + h / 25), p = sc.C.to([px, 0, pz]);
     x.setTransform((ex[0] - o[0]) * r / 8, (ex[1] - o[1]) * r / 8, (ez[0] - o[0]) * r / 8, (ez[1] - o[1]) * r / 8, p[0] / 8, p[1] / 8);
     x.globalAlpha = a; x.beginPath(); x.arc(0, 0, 1, 0, 2 * Math.PI); x.fill();
   }
