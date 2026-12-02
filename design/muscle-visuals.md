@@ -2872,6 +2872,40 @@ thing in the middle, and the dumbbells leave the picture. A's weaknesses (upside
 smaller ones. For the owner in the morning: A is in the player; D is on the page only as a record. No more floor
 press framings tonight.
 
+### The fit body, steps 1 to 3, looked at by me (2026-12-03, about 03:00 the owner's time)
+
+Built by the body session (local_0ed1713e): main 8d3901a, on staging 31803ff and 6f71e1a. The page:
+`design/anatomy/options/fit-body.html` (https://workout.ashwinraghavan.com/staging/design/anatomy/options/fit-body.html).
+In the player the new body is a sibling copy of the player's files (`design/fit-body/`, staging only), chosen with
+`&body=fit` on `?review=model:sarow` and `model:rdl`; the present body stays the default. I looked at the stills at
+565x520, front and three-quarter, beside a (present) and b (MakeHuman's man). Not yet done by me: the player with
+`&body=fit` at 852x320, 393x760 and 1000x650, and production showing no model.
+
+- **Step 1, the frame: stands.** MakeHuman's man with the skeleton fitted inside him (shoulders lowered 3.3 cm, the
+  frame 2.15 cm wider a side) reads as b at a glance: a neck, sloping shoulders, slim hips. The bones stay inside
+  the skin in all six exercises. Cost, the builder's: the arm's bones keep their lengths (OpenSim scales the
+  shoulder blade with the upper arm), so his arms hang about 2 cm longer than b's.
+- **Step 2, the silhouette: overshoots, in my look.** In order of added muscle: "full" (MakeHuman's muscle setting
+  alone) is a modest but visible change from the frame and still reads as a person, a lean young man; "round two"
+  (the region shapes for shoulders, back, arms, chest and legs at full, chest eased, shoulders 55 cm across against
+  the survey's 50.9) reads as trained but begins to read as a figure in a muscle suit: the shoulder line flat and
+  high, forearms wider than the upper arms.
+- **Step 3, the definition: taken back further than the builder took it.** The builder kept the relief at
+  three-quarters ("he still reads as a person"); I do not agree at this size: at half and three-quarters the
+  forearms and the calves turn lumpy and striped, and that is the first thing the eye lands on. The side light
+  reads as a darker picture, not as more muscle.
+- **Asked of the builder, one last round (a taking back, not more tuning):** "trained" = the region shapes at half
+  on the "full" silhouette (shoulders near 52 cm), the relief at half on the trunk only (chest, stomach) and none
+  on the forearms and lower legs. Then one row for the owner, four bodies that differ at a glance: the frame (slim),
+  full (lean), trained (the new middle), round two (strong); front and three-quarter at 565x520 and 450x280; the
+  player's `&body=fit` showing "trained". The owner picks in the morning; nothing is picked for him.
+- **Left until he picks a body (the builder's list, not tuned):** 34 checks fail on the new body, none of them the
+  inside-the-skin ones: exercise texts that no longer hold (the goblet squat's dumbbell 3.4 cm off his flatter
+  chest, the box squat's stance and bench, the floor press lying flat, the couch stretch's hands), the row's
+  framing (less of the supporting arm), the rear deltoid's origin off the lowered shoulder blade, two pectoral
+  moment arms, the survey bands. Adopting the body means refitting each exercise; that is the work after his pick.
+- **Not changed by any of this:** the skin and the face, still a game character's.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
