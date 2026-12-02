@@ -64,6 +64,8 @@ export const teachLength = (ex) => (ex.loop === "still" ? stillSetup(ex) + STILL
 export const setupLength = (ex) => (ex.loop === "still" ? stillSetup(ex) : SHOT.setup);
 // a still loop's set-up: STILL.setup, or the exercise's own (exercises.mjs view.setupTime: 2 s a set-up line)
 const stillSetup = (ex) => (ex.view && ex.view.setupTime) || STILL.setup;
+// how far into the move the close view starts to show (exercises.mjs view.enter): once the whole man is inside his share
+export const enterOf = (ex) => (ex.view && ex.view.enter) || STILL.enter;
 // The squat's loop (2026-12-02, the owner's rule: the squat taught in one loop as the row is), drawn in two parts: the
 // whole man, on a canvas the size of the whole panel, and the close view of the hip and thigh over its right two thirds
 // (framing B, exercises.mjs loop "still"). The set-up gives the whole panel to the whole man (his set-up camera, `setupF`),
@@ -289,7 +291,7 @@ function stillAt(sc, t) {
   atScene.pathAlpha = sc.O.rep.path === false ? 0 : path;
   atScene.pathLabel = false; atScene.pathHalo = BG;
   const key = `${shot}|${Math.round(u * 1000)}|${phase}|${g.toFixed(3)}|${marks.toFixed(2)}|${rep}|${part}|${Math.round(into * 60)}|${line}|${named.toFixed(2)}|${isClose(sc) ? 1 : cam.toFixed(3)}|${path.toFixed(2)}`;
-  return { shot, u, phase, rep, part, into, w: 0, g, marks, inset: 0, line, named, reveal: Math.max(0, Math.min(1, (cam - STILL.enter) / (1 - STILL.enter))), at: atScene, key, x, still: true };
+  return { shot, u, phase, rep, part, into, w: 0, g, marks, inset: 0, line, named, reveal: Math.max(0, Math.min(1, (cam - enterOf(ex)) / (1 - enterOf(ex)))), at: atScene, key, x, still: true };
 }
 
 // What the line under the picture says: the exercise's own text from library.js, passed in, in whichever shape it has
@@ -309,7 +311,12 @@ export function captionOf(ex, m, text) {
     if (m.shot === "setup" || m.shot === "turn") return line(setup[Math.min(setup.length - 1, m.line)]);
     if (m.shot === "out") return line(setup[0]);
     if (m.part === "lift" || m.part === "top") return line(move[move.length - 1]);
-    return line(move[Math.min(move.length - 2, m.shot === "rep" && m.rep === 1 ? 0 : 1)]);
+    // the way down's lines (all but the last): one a rep while there are as many reps as lines or more (the squats); more
+    // lines than reps (the RDL) are spread evenly over the loop's ways down, in order
+    const downs = move.length - 1, P = STILL.reps + STILL.closeReps, i = m.shot === "rep" ? m.rep - 1 : P - 1;
+    if (downs <= P) return line(move[Math.max(0, Math.min(downs - 1, i))]);
+    const T = ex.tempo, f = Math.min(1, (m.into * repLength(ex)) / (T.lower + T.bottom));
+    return line(move[Math.min(downs - 1, Math.floor(((i + f) / P) * downs))]);
   }
   const up = (n) => line(move[Math.min(move.length - 2, n)] ?? move[0]), down = line(move[move.length - 1]);
   if (m.shot === "setup" || m.shot === "out") return line(setup[0]);
@@ -549,10 +556,12 @@ function drawStill(out, sc, m) {
 // The close view's labels: each main muscle group (the muscle map's names) led to a point on its solid green on the near
 // side, chosen where the group's green surrounds it best over the rep (at the bottom, half-way and the top, each point in
 // the part); the label at the part's edge nearer the point, level with where the point is half-way through the rep
+// the arms' skin is drawn over the muscles in the close view, so a label's dot never sits where an arm hangs over it
+const ARMS = new Set(["humerusR", "forearmR", "handR", "humerusL", "forearmL", "handL"]);
 export function stillLabels(sc) {
   if (sc.stillLabels) return sc.stillLabels;
   const ex = sc.ex, W = sc.W, H = sc.H, f = sc.repF, C = camera(f.cam, f.fit.scale, f.fit.ox, f.fit.oy), us = [0, 0.5, 1];
-  const maps = us.map((u) => coverMap(sc, C, u, W, H)), posed = sc.frame(0.5).muscles.posed, out = [];
+  const maps = us.map((u) => coverMap(sc, C, u, W, H, ARMS)), posed = sc.frame(0.5).muscles.posed, out = [];
   for (const g of ex.muscles.main) {
     const own = new Set(posed.map((p, i) => (p.entry.group === g && p.entry.role === "active" && p.entry.side === "R" ? i : -1)).filter((i) => i >= 0));
     let best = null;

@@ -12,7 +12,7 @@ import { closeupScenes, regionBox, modelOfF } from "./gl.mjs";
 import { prepareFigure, figureBox, FIGURE_LOOKS, FIGURE_MUSCLES } from "./figure.mjs";
 import { SURFACES, FITS, poseSurface, volumeOf, surfaceLength, pathLength, binding, carrier } from "./surface.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, closeSplit, workingOf, VERSIONS, GROUNDS, prepareMove, moveAt, closeness, loopLength, FRAMINGS, mainBox, labelsAt, coverMap, greenAround, LABEL_R, LABEL_FILL, leaderCrossing } from "./real.mjs";
-import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, STILL, SQUAT_SETUP, captionOf, stillLabels, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
+import { TEACH, REP_CAMS, MODEL_BODY, SETUP_CAM, SHOT, STILL, SQUAT_SETUP, captionOf, setupLength, enterOf, stillLabels, prepareTeach, teachAt, teachLength, contactMarks, chipBoxes, workingText, partCover, insetBox, windowOutline, windowShown, shownShare } from "./teach.mjs";
 import { BENCH } from "./exercises.mjs";
 import { BODIES, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { readFileSync } from "fs";
@@ -302,9 +302,13 @@ console.log("\nThe muscles on the bones");
   // reach (the larger of its width and height shares) and its area share
   const SPAN = 0.7, AREA = 0.3;
   // round 11: option 2's bottom (thighs just past level) gathers the squat's main muscles into less of the portrait panel's width there
+  // these framings are the design page's round two, drawn only for the exercises it offers (index.html EX_KEYS: the row
+  // and the squat); the exercises after them are drawn only in the player's still loop, whose labels have their own
+  // check (batch 1: each dot on solid green, the arms counted as cover)
+  const ROUND_TWO = new Set(["sarow", "gobletsquat"]), DOT_KEPT = {}, LEADER_KEPT = {};
   const SPAN_KEPT = { "Goblet Squat, portrait, Tight, still": [0.65, "option 2's deeper bottom: thighs level, the main muscles gathered at the bottom"] };
   const reach = (b, W, AH) => { const w = Math.max(0, Math.min(b[2], W) - Math.max(b[0], 0)) / W, h = Math.max(0, Math.min(b[3], AH) - Math.max(b[1], 0)) / AH; return { span: Math.max(w, h), area: w * h }; };
-  for (const ex of EXERCISES) for (const [size, [W, H]] of Object.entries(PANELS)) {
+  for (const ex of EXERCISES.filter((e) => ROUND_TWO.has(e.id))) for (const [size, [W, H]] of Object.entries(PANELS)) {
     const AH = H - CAPTION, old = prepareMove(ex, { W, H, k: 1, version: "glide" });
     let was = 0; for (let i = 0; i <= STEPS; i++) { const u = i / STEPS; was += reach(mainBox(old, u, moveAt(old, 1, u).C), W, AH).area / (STEPS + 1); }
     for (const framing of Object.keys(FRAMINGS)) {
@@ -337,13 +341,17 @@ console.log("\nThe muscles on the bones");
           if (f < thin || !where) { thin = Math.min(thin, f); where = `${l.text} at ${Math.round(100 * u)}% of the rep`; }
         }
       }
-      ok(thin >= LABEL_FILL, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: each dot sits in its muscle's solid green whenever its label shows`, `at least ${(100 * thin).toFixed(0)}% of a ${LABEL_R} px disc round the dot (limit ${100 * LABEL_FILL}%; least at ${where})`);
+const dk = DOT_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
+      if (dk && thin < LABEL_FILL) { console.log(`  kept  ${ex.name}, ${size}, ${FRAMINGS[framing].label}: a dot's disc is ${(100 * thin).toFixed(0)}% its muscle's green at the least (${dk[1]})`); ok(thin >= dk[0], "  ...and it has not got worse", `limit ${dk[0] * 100}%`); }
+      else ok(thin >= LABEL_FILL, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: each dot sits in its muscle's solid green whenever its label shows`, `at least ${(100 * thin).toFixed(0)}% of a ${LABEL_R} px disc round the dot (limit ${100 * LABEL_FILL}%; least at ${where})`);
       ok(!badBox && !overlap && !early, `${ex.name}, ${size}, ${FRAMINGS[framing].label}: the labels and what they point at stay in the panel, clear of the caption, apart, and only with the camera in`, `${badBox} out, ${overlap} overlapping, ${early} shown early`);
       // a leader runs to its dot without crossing anything else drawn (another muscle, a bone, the other limb) at mid-rep
       const atM = moveAt(sc, 1, 0.5), mM = coverMap(sc, atM.C, 0.5, W, H), cross = labelsAt(atM, 0.5).map((L) => {
         const l = sc.labels.find((x) => x.text === L.text), from = L.to[0] < L.box[0] ? [L.box[0], (L.box[1] + L.box[3]) / 2] : [L.box[2], (L.box[1] + L.box[3]) / 2];
         return [L.text, leaderCrossing(mM, new Set([l.pi]), from, L.to) * mM.CELL]; });
-      ok(cross.every(([, c]) => c <= 24), `${ex.name}, ${size}, ${FRAMINGS[framing].label}: each label's leader crosses at most 24 px of anything else at mid-rep`, cross.map(([t, c]) => `${t} ${c} px`).join(", "));
+const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
+      if (lk && !cross.every(([, c]) => c <= 24)) { console.log(`  kept  ${ex.name}, ${size}, ${FRAMINGS[framing].label}: a leader crosses ${cross.map(([t, c]) => `${t} ${c} px`).join(", ")} at mid-rep (${lk[1]})`); ok(cross.every(([, c]) => c <= lk[0]), "  ...and it has not got worse", `limit ${lk[0]} px`); }
+      else ok(cross.every(([, c]) => c <= 24), `${ex.name}, ${size}, ${FRAMINGS[framing].label}: each label's leader crosses at most 24 px of anything else at mid-rep`, cross.map(([t, c]) => `${t} ${c} px`).join(", "));
     }
   }
   // when the camera moves: only over the pause at the bottom (each move centred on it; the cut inside it, where nothing
@@ -436,6 +444,22 @@ console.log("\nThe muscles on the bones");
   const heel = L(F0, "heel", work), toe = L(F0, "toe", work), knee = L(F0, "kneeFront", other);
   note(`not stated: the floor foot is ${(Math.min(heel[2], toe[2]) - Math.max(...zs)).toFixed(0)} cm out from the bench's edge, ${Math.abs(heel[2] - hip[2]).toFixed(0)} cm outside the hip, heel to toe ${heel[0].toFixed(0)} to ${toe[0].toFixed(0)} cm along the bench (the supporting knee is at ${knee[0].toFixed(0)}, the hip at ${hip[0].toFixed(0)})`);
   note(`not stated: at the top the elbow is ${(F1.P["forearm" + work][1] - F1.P["humerus" + work][1]).toFixed(0)} cm ${F1.P["forearm" + work][1] >= F1.P["humerus" + work][1] ? "above" : "below"} the shoulder joint`);
+
+  // a still loop's move (teach.mjs STILL), from its set-up's framing to B's and back, measured on screen with Now's posed
+  // skin (round 11b; used by every still-loop exercise)
+  const stillMove = (label, sc, exS, W, H, w0, Pt, M, skinAt) => {
+    const s1 = setupLength(exS), s2 = s1 + STILL.turn;
+    // the move: one camera move from the set-up's framing to B's, the close view showing as it lands, and back at the end
+    const mA = teachAt(sc, s1 - 0.01), mT = teachAt(sc, s1 + 0.9 * STILL.turn), mB = teachAt(sc, s2 + 0.01), mE = teachAt(sc, teachLength(exS) - 0.01), same = (a, b, near = false) => Math.abs(a.fit.scale - b.fit.scale) <= (near ? 1e-3 * b.fit.scale : 1e-9) && Math.abs(a.fit.ox - b.fit.ox) < (near ? 0.5 : 1e-6);
+    const shots = new Set(); for (let t = 0; t < teachLength(exS); t += 0.05) shots.add(teachAt(sc, t).shot);
+    // the close view's ground is opaque: it shows only once the whole man is inside his third, on the way in and out
+    const edgeAt = (t) => { const Ct = teachAt(sc, t).at.C; let e = 0; for (let v = 0; v < M.N; v += 7) e = Math.max(e, Ct.to([Pt[3 * v], Pt[3 * v + 1], Pt[3 * v + 2]])[0]); return e; };
+    let veiled = 0, inAt = null; for (const t0 of [s1, teachLength(exS) - STILL.out]) for (let t = t0; t <= t0 + STILL.turn + 1e-9; t += 0.02) { const m = teachAt(sc, t), e = edgeAt(t); if (m.reveal > 0 && e > w0 + 1) veiled++; if (t0 === s1 && inAt === null && e <= w0 + 1) inAt = (t - s1) / STILL.turn; }
+    ok(veiled === 0, `${label}'s move, ${W}x${H}: the close view shows only once the whole man is inside his third (it would veil him)`, `he is inside from ${inAt === null ? "never" : (inAt * 100).toFixed(0) + "%"} of the move; the close view from ${(enterOf(exS) * 100).toFixed(0)}% of the camera's way; ${veiled} moments veiled`);
+    let leftMost = 0; for (const u of [0, 0.5, 1]) { const Cu = teachAt(sc, s2 + 0.5).at.C, P = skinAt(Math.round(u * STEPS)); for (let v = 0; v < M.N; v += 7) leftMost = Math.max(leftMost, Cu.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]])[0]); }
+    ok(same(mA.at, sc.setupF) && same(mB.at, sc.repAt(1)) && mT.reveal > 0 && mT.reveal < 1 && mA.reveal === 0 && mB.reveal === 1 && same(mE.at, sc.setupF, true) && [...shots].join(" ") === "setup turn rep close out" && leftMost <= w0 + 1,
+      `${label}'s loop, ${W}x${H}: the set-up's framing, then one move (${STILL.turn} s) to B's with the close view showing as it lands, the reps in B, and the same move back`, `${[...shots].join(" → ")}; in B the whole man within the left ${w0} px (his right edge at ${leftMost.toFixed(0)}); the close view ${mA.reveal}, ${mT.reveal.toFixed(2)}, ${mB.reveal} across the move; the set-up's framing ${same(mA.at, sc.setupF) ? "held" : "not held"}, B's ${same(mB.at, sc.repAt(1)) ? "reached" : "not reached"}, ${same(mE.at, sc.setupF, true) ? "back" : "not back"} at the end`);
+  };
 
   // Round 11 (2026-12-02, the owner's rule: "if the text in the app already takes into account the best practices for an
   // exercise and ... my own health conditions, then ... make the video match the text"): the squat's text, line by line,
@@ -555,19 +579,123 @@ console.log("\nThe muscles on the bones");
         const sh = [q(Ft.P.humerusR)[0], q(Ft.P.humerusL)[0]], shIn = arms.every((a) => a.x > Math.min(...sh) - 1 && a.x < Math.max(...sh) + 1);
         ok(bellPx >= 15 && lean <= 15 && topY >= chin - 2 && Math.min(...arms.map((a) => a.down)) >= 10 && shIn, `the squat's set-up, ${W}x${H}: ${says(T.setup[1])} and ${says(T.setup[2])} read on screen`,
           `the dumbbell ${bellPx.toFixed(0)} px long (limit 15 [m]), ${lean.toFixed(0)} degrees from upright on screen (limit 15 [m]), its top ${(topY - chin).toFixed(1)} px below the chin; the elbows ${arms.map((a) => a.down.toFixed(0)).join(" and ")} px under the hands (limit 10 [m]), within the shoulders' width`);
-        // the move: one camera move from the set-up's framing to B's, the close view showing as it lands, and back at the end
-        const mA = teachAt(sc, s1 - 0.01), mT = teachAt(sc, s1 + 0.85 * STILL.turn), mB = teachAt(sc, s2 + 0.01), mE = teachAt(sc, teachLength(exS) - 0.01), same = (a, b, near = false) => Math.abs(a.fit.scale - b.fit.scale) <= (near ? 1e-3 * b.fit.scale : 1e-9) && Math.abs(a.fit.ox - b.fit.ox) < (near ? 0.5 : 1e-6);
-        const shots = new Set(); for (let t = 0; t < teachLength(exS); t += 0.05) shots.add(teachAt(sc, t).shot);
-        // the close view's ground is opaque: it shows only once the whole man is inside his third, on the way in and out
-        const edgeAt = (t) => { const Ct = teachAt(sc, t).at.C; let e = 0; for (let v = 0; v < M.N; v += 7) e = Math.max(e, Ct.to([Pt[3 * v], Pt[3 * v + 1], Pt[3 * v + 2]])[0]); return e; };
-        let veiled = 0, inAt = null; for (const t0 of [s1, teachLength(exS) - STILL.out]) for (let t = t0; t <= t0 + STILL.turn + 1e-9; t += 0.02) { const m = teachAt(sc, t), e = edgeAt(t); if (m.reveal > 0 && e > w0 + 1) veiled++; if (t0 === s1 && inAt === null && e <= w0 + 1) inAt = (t - s1) / STILL.turn; }
-        ok(veiled === 0, `the squat's move, ${W}x${H}: the close view shows only once the whole man is inside his third (it would veil him)`, `he is inside from ${inAt === null ? "never" : (inAt * 100).toFixed(0) + "%"} of the move; the close view from ${(STILL.enter * 100).toFixed(0)}% of the camera's way; ${veiled} moments veiled`);
-        let leftMost = 0; for (const u of [0, 0.5, 1]) { const Cu = teachAt(sc, s2 + 0.5).at.C, P = skinAt(Math.round(u * STEPS)); for (let v = 0; v < M.N; v += 7) leftMost = Math.max(leftMost, Cu.to([P[3 * v], P[3 * v + 1], P[3 * v + 2]])[0]); }
-        ok(same(mA.at, sc.setupF) && same(mB.at, sc.repAt(1)) && mT.reveal > 0 && mT.reveal < 1 && mA.reveal === 0 && mB.reveal === 1 && same(mE.at, sc.setupF, true) && [...shots].join(" ") === "setup turn rep close out" && leftMost <= w0 + 1,
-          `the squat's loop, ${W}x${H}: the set-up's framing, then one move (${STILL.turn} s) to B's with the close view showing as it lands, the reps in B, and the same move back`, `${[...shots].join(" → ")}; in B the whole man within the left ${w0} px (his right edge at ${leftMost.toFixed(0)}); the close view ${mA.reveal}, ${mT.reveal.toFixed(2)}, ${mB.reveal} across the move; the set-up's framing ${same(mA.at, sc.setupF) ? "held" : "not held"}, B's ${same(mB.at, sc.repAt(1)) ? "reached" : "not reached"}, ${same(mE.at, sc.setupF, true) ? "back" : "not back"} at the end`);
+        stillMove("the squat", sc, exS, W, H, w0, Pt, M, skinAt);
       }
     }
     note(`balance through the rep (centre of mass with the dumbbell, from the heel along the foot): ${Fs.filter((_, i) => i % 5 === 0).map((F, j) => { const c = centreOfMass(F, ex.load(F)), hh = L(F, "heel", "R")[0], tt = L(F, "toe", "R")[0]; return `${j * 25}% up ${Math.round(((c[0] - hh) / (tt - hh)) * 100)}%`; }).join(", ")}`);
+  }
+
+  // Batch 1 (2026-12-02, the owner: "Yes, start them"): the box squat's text, line by line, read from its pose as the
+  // squat's is (the pose as the player draws it, with Now's frame; the touch and the dumbbells read on Now's own skin).
+  // Limits marked [m] are mine: the text gives no number.
+  {
+    console.log("\nThe box squat's text, read from its pose");
+    const ex = EXERCISES.find((e) => e.id === "boxsquat"), LIBQ = (() => { const box = {}; runInNewContext(readFileSync(new URL("../../library.js", import.meta.url), "utf8") + "\n;this.EX = EX; this.MUSCLES = MUSCLES;", box); return box; })(), T = LIBQ.EX.boxsquat;
+    const line = (x) => (Array.isArray(x) ? x[0] : x), says = (x) => `"${line(x)}"`, D = 180 / Math.PI;
+    const fr = frameOf("fittedLean"), poseAt = (u) => ({ ...ex.pose(u), frame: fr }), Fs = []; for (let i = 0; i <= STEPS; i++) Fs.push(solve(poseAt(i / STEPS)));
+    const bot = Fs[0], top = Fs[STEPS], L = (F, n, s) => at(F, LANDMARK[n], s), B = ex.bench;
+    const { unpackMesh } = await import("./person.mjs"), { BODY_MESH } = await import("./body.mjs"), { PERSON_BODY } = await import("./person-body-fittedLean.mjs");
+    const M = unpackMesh(PERSON_BODY.body), inf = shapeInfluences("fittedLean"), segOf = (v) => BODY_MESH.influences[M.INF[4 * v]], skin = new Map();
+    const skinAt = (i) => skin.get(i) || skin.set(i, poseBody(Fs[i], poseAt(i / STEPS), undefined, inf, { mesh: M })).get(i);
+    // set-up 1: "Stand close enough to a bench or chair to sit without looking back": the bench's end just behind the heels
+    const heel = Math.min(L(top, "heel", "R")[0], L(top, "heel", "L")[0]), behind = heel - B.x[1];
+    ok(behind > 0 && behind <= 15, `${says(T.setup[0])}: the bench's end is just behind his heels, where he sits without stepping or looking`, `${behind.toFixed(1)} cm behind the heels (limit 0-15 [m]); the touch is ${(B.x[1] - bot.P.femurR[0]).toFixed(0)} cm in from its end`);
+    // set-up 2: "Use a seat that leaves your thighs about level when you sit": sat on it normally (the shin upright, the hip
+    // joint as high over the seat as at the touch), the thigh within a few degrees of level; at the touch his weight is over
+    // his feet and the shins lean, so the knees are lower and the thighs slope more (reported, not the line's moment)
+    const thigh = len(sub(bot.P.femurR, bot.P.tibiaR)), shin = len(sub(bot.P.tibiaR, bot.P.footR)), kneeSat = top.P.footR[1] + shin;
+    const sat = Math.asin((bot.P.femurR[1] - kneeSat) / thigh) * D, touch = Math.asin((bot.P.femurR[1] - bot.P.tibiaR[1]) / thigh) * D;
+    ok(Math.abs(sat) <= 8, `${says(T.setup[1])}: sat on the ${B.top} cm seat normally (shins upright), each thigh within a few degrees of level`,
+      `the hip ${sat.toFixed(1)} degrees above the knee, sat normally (limit 8 [m]; the seat's give and the buttocks' under full weight, not modelled, would bring it nearer level); at the light touch ${touch.toFixed(1)} (the shins leaning ${angles(bot, "R").ankle.toFixed(0)} degrees, the weight over the feet)`);
+    // set-up 3: "Feet about shoulder-width apart, toes turned slightly out": the ankles as far apart as the shoulder joints;
+    // each foot's heel-to-second-toe line turned out a little, no more than 10 degrees (Myer 2014)
+    const ankles = Math.abs(top.P.footR[2] - top.P.footL[2]), shoulders = Math.abs(top.P.humerusR[2] - top.P.humerusL[2]);
+    const out = ["R", "L"].map((s) => { const d = sub(L(top, "toe", s), L(top, "heel", s)); return Math.atan2(Math.abs(d[2]), d[0]) * D; });
+    ok(ankles / shoulders >= 0.9 && ankles / shoulders <= 1.15 && Math.min(...out) >= 3 && Math.max(...out) <= 10, `${says(T.setup[2])}: the ankles as far apart as the shoulder joints, each foot turned out a little`,
+      `ankles ${ankles.toFixed(1)} cm apart against shoulders ${shoulders.toFixed(1)} (${(ankles / shoulders).toFixed(2)}x, limit 0.9-1.15 [m]); turned out ${out.map((v) => v.toFixed(1)).join(" and ")} degrees (limit 3 [m] to 10, Myer)`);
+    // set-up 4: "Arms by your sides, with a dumbbell in each hand": each arm hangs near plumb from its shoulder, the elbow
+    // nearly straight, through the rep; no part of either dumbbell inside his body (Now's reduced skin)
+    const arms = Fs.flatMap((F) => ["R", "L"].map((s) => { const sh = F.P["humerus" + s], w = F.P["hand" + s]; return { tilt: Math.atan2(Math.hypot(w[0] - sh[0], w[2] - sh[2]), sh[1] - w[1]) * D, elbow: angles(F, s).elbow }; }));
+    const bells = ex.props.filter((p) => p.part === "dumbbell");
+    let inBody = 0; for (const i of [0, 2, 4, 6, 10, 14, 20]) { const P = poseBody(Fs[i], poseAt(i / STEPS), undefined, inf); for (const b of bells) for (const q of b.pts) if (windingNumber(P, at(Fs[i], [q[0], q[1], q[2], q[3]], b.side)) >= 0.5) inBody++; }
+    ok(Math.max(...arms.map((a) => a.tilt)) <= 20 && Math.max(...arms.map((a) => a.elbow)) <= 15 && inBody === 0, `${says(T.setup[3])}: each arm hangs by his side, near plumb and nearly straight, a dumbbell in each hand clear of his legs`,
+      `the arm ${Math.max(...arms.map((a) => a.tilt)).toFixed(1)} degrees from plumb at most (limit 20 [m]: the hands go out just enough for the dumbbells to pass the thighs at the bottom), the elbow ${Math.max(...arms.map((a) => a.elbow)).toFixed(0)} at most (limit 15 [m]); ${inBody} points of the dumbbells inside his body, at 7 moments`);
+    // move 1: "Breathe in, push your hips back and bend your knees": going down, the hips move back and down at every step
+    // and the knees bend further
+    const hip = (F) => [(F.P.femurR[0] + F.P.femurL[0]) / 2, (F.P.femurR[1] + F.P.femurL[1]) / 2];
+    let steady = true; for (let i = 1; i <= STEPS; i++) { const a = hip(Fs[i - 1]), b = hip(Fs[i]); if (b[0] < a[0] - 1e-6 || b[1] < a[1] - 1e-6 || angles(Fs[i], "R").knee > angles(Fs[i - 1], "R").knee + 1e-6) steady = false; }
+    ok(steady && hip(top)[0] - hip(bot)[0] >= 10, `${says(T.move[0])}: going down, the hips move back and down and the knees bend, at every step`, `${(hip(top)[0] - hip(bot)[0]).toFixed(1)} cm back (at least 10 [m]) and ${(hip(top)[1] - hip(bot)[1]).toFixed(1)} cm down`);
+    // move 2: "Lean your chest forward a little, back straight": the trunk leans forward as the hips go back, no further than
+    // the shins (the chest stays up), the lower back not bending, the hip short of where the pelvis starts to tuck
+    const lean = Fs.map((F) => ({ trunk: angles(F, "R").trunk, shin: deg(sub(F.P.tibiaR, F.P.footR), [0, 1, 0]) }));
+    const bend = Math.max(...Fs.map((F) => turn(F.R.pelvis, F.R.thorax))), hipMax = Math.max(...Fs.map((F) => angles(F, "R").hip.flex));
+    ok(lean[0].trunk >= 10 && lean.every((l) => l.trunk <= l.shin + 2) && bend <= 3 && hipMax <= MATA_HIP, `${says(T.move[1])}: the chest leans forward a little, no more than the shins, the back straight`,
+      `trunk ${lean[0].trunk.toFixed(1)} degrees from upright at the bottom (at least 10 [m]), the shins ${lean[0].shin.toFixed(1)}; ribcage to pelvis ${bend.toFixed(1)} (limit 3); hip ${hipMax.toFixed(1)} at most (Mata: the tuck at about ${MATA_HIP})`);
+    // move 3: "Breathe out and push through your heels to stand, hips and shoulders together": the feet flat all the way; the
+    // hips and the shoulders rise at one pace (each's share of its own rise, step by step); straight at the top
+    const flat = Math.max(...Fs.flatMap((F) => ["R", "L"].flatMap((s) => ["heel", "ballIn", "ballOut", "toe"].map((n) => Math.abs(L(F, n, s)[1])))));
+    const r0 = [bot.P.femurR[1], bot.P.humerusR[1]], r1 = [top.P.femurR[1], top.P.humerusR[1]], pace = Math.max(...Fs.map((F) => Math.abs((F.P.femurR[1] - r0[0]) / (r1[0] - r0[0]) - (F.P.humerusR[1] - r0[1]) / (r1[1] - r0[1]))));
+    const a1 = angles(top, "R");
+    ok(flat <= 1 && pace <= 0.1 && a1.knee <= 10 && a1.hip.flex <= 10 && a1.trunk <= 5, `${says(T.move[2])}: the feet flat, the hips and shoulders rising at one pace, straight at the top`,
+      `feet ${flat.toFixed(2)} cm off the floor at most (limit 1); the hips' and shoulders' shares of their rise differ by ${pace.toFixed(3)} at most (limit 0.1 [m]); at the top knee ${a1.knee.toFixed(1)}, hip ${a1.hip.flex.toFixed(1)}, trunk ${a1.trunk.toFixed(1)} (limits 10, 10, 5 [m])`);
+    note(`not shown: "breathe in", "breathe out"; "through your heels" (the feet are flat; where the pressure is can't be drawn)`);
+    // key: "Touch the bench lightly, then stand": at the bottom the skin under the thighs meets the pad (within 1 cm into it,
+    // a touch, not a sit), and his centre of mass stays over his feet (the weight on the feet, not the bench)
+    const P0 = skinAt(0); let lo = Infinity; for (let v = 0; v < M.N; v++) { const x = P0[3 * v], z = P0[3 * v + 2]; if (x >= B.x[0] && x <= B.x[1] && z >= B.z[0] && z <= B.z[1]) lo = Math.min(lo, P0[3 * v + 1]); }
+    const gap = lo - B.top, c = centreOfMass(bot, ex.load(bot)), hh = L(bot, "heel", "R")[0], tt = L(bot, "toe", "R")[0], com = (c[0] - hh) / (tt - hh);
+    ok(gap >= -1 && gap <= 0.5 && com > 0.05, `"${T.key}": at the bottom the backs of his thighs meet the bench's pad, and his weight stays over his feet`,
+      `the skin ${gap.toFixed(2)} cm from the pad's top (limit -1 to +0.5 [m]); the centre of mass with both dumbbells ${(com * 100).toFixed(0)}% of the way from heel to toe (limit over the foot, past 5% [m])`);
+    // watch 1: "Knees caving in" ("keep them in line with your toes"): the knee over the heel-to-second-toe line while bent
+    const overs = Fs.map((F) => ({ bent: angles(F, "R").knee, R: kneeOver(F, "R"), L: kneeOver(F, "L") })), deep = overs.filter((o) => o.bent >= 60);
+    ok(Math.abs(overs[0].R) <= 0.5 && Math.abs(overs[0].L) <= 0.5 && deep.every((o) => o.R >= -2 && o.L >= -2), `${says(T.watch[0])} ("${T.watch[0][1]}"): the knees stay over the line of the foot`,
+      `at the bottom ${overs[0].R.toFixed(2)} and ${overs[0].L.toFixed(2)} cm off it (limit 0.5 [m]); while bent past 60 degrees ${Math.min(...deep.map((o) => Math.min(o.R, o.L))).toFixed(1)} at the least (limit -2 [m])`);
+    // watch 2: "Your chest dropping toward your knees" ("keep your chest up and your back straight"): the shoulders stay well
+    // above and behind the knees, the trunk never past the shins (above), the back straight (above)
+    const clear = Math.min(...Fs.map((F) => F.P.humerusR[1] - F.P.tibiaR[1]));
+    ok(clear >= 30 && lean.every((l) => l.trunk <= l.shin + 2) && bend <= 3, `${says(T.watch[1])} ("${T.watch[1][1]}"): the chest stays up, the shoulders well above the knees`, `the shoulder joint ${clear.toFixed(0)} cm above the knee at the least (limit 30 [m])`);
+    // feel: "the front of your thighs and your buttocks": the close view names the quads and the glutes
+    const V = ex.view, cl = prepareTeach({ ...ex, loop: "still", figure: { ...ex.figure, sides: ["R"] } }, { W: 300, H: 280, k: 1, option: Object.keys(TEACH)[0], names: LIBQ.MUSCLES, rep: { ...V.close, fit: {}, path: false } });
+    const named = stillLabels(cl).map((l) => l.text);
+    ok(["Quads", "Glutes"].every((g) => named.includes(g)), `${says(T.feel[0])}: the close view names the quads and the glutes (the muscle map's names)`, named.join(", "));
+    // each name's dot on its muscle's solid green, not on the arm hanging in front of the thigh (the arms' skin as cover)
+    const ARMSET = new Set(["humerusR", "forearmR", "handR", "humerusL", "forearmL", "handL"]), dots = stillLabels(cl).map((l) => {
+      const posed = cl.frame(0.5).muscles.posed, own = new Set(posed.map((p, i) => (p.entry.group === l.group && p.entry.role === "active" && p.entry.side === "R" ? i : -1)).filter((i) => i >= 0));
+      return [l.text, Math.min(...[0, 0.5, 1].map((u) => { const m = coverMap(cl, l.C, u, cl.W, cl.H, ARMSET), P = m.ps[l.pi].P; return greenAround(m, own, l.C.to([P[3 * l.v], P[3 * l.v + 1], P[3 * l.v + 2]]), LABEL_R); }))]; });
+    ok(dots.every(([, f]) => f >= LABEL_FILL), "the box squat's close rep: each name's dot sits on its muscle's solid green, never on the arm in front of it", dots.map(([t, f]) => `${t} ${(f * 100).toFixed(0)}%`).join(", ") + ` of a ${LABEL_R} px disc at the least (limit ${LABEL_FILL * 100}%), standing, mid-rep and at the touch`);
+    const said = new Set(); for (let t = 0; t < teachLength(cl.ex); t += 0.05) said.add(captionOf(cl.ex, teachAt(cl, t), T));
+    const all = [...T.setup, ...T.move].map(line);
+    ok(all.every((x) => said.has(x)), "the box squat's loop says every set-up and move line in turn, under the picture", `${all.filter((x) => said.has(x)).length} of ${all.length}${all.filter((x) => !said.has(x)).map((x) => `; missing "${x}"`).join("")}`);
+    const reps = new Set(); for (let t = 0; t < teachLength(cl.ex); t += 0.05) { const m = teachAt(cl, t); if (m.shot === "rep") reps.add(m.rep); }
+    ok(reps.size === STILL.reps, "the box squat's loop counts its reps", [...reps].map((r) => `Rep ${r}`).join(", "));
+    // the set-up on screen, at the player's two sizes, from its set-up camera with Now's posed skin standing: the man large,
+    // the bench's end behind his heels, the feet as wide as the shoulders and turned out, a dumbbell beside each thigh
+    {
+      const { prepareTeachPerson } = await import("./sheet.mjs"), exS = { ...ex, loop: "still" }, Ft = top, Pt = skinAt(STEPS);
+      for (const [W, H] of [[450, 280], [393, 221]]) {
+        const w0 = Math.round(W * V.split), sc = prepareTeachPerson(null, V.look, exS, { W, H, k: 1, option: "raised", names: LIBQ.MUSCLES, rep: { ...V.whole, w: w0 }, setup: V.setup });
+        const C = teachAt(sc, 1).at.C, q = (p) => C.to(p), box = [1e9, 1e9, -1e9, -1e9];
+        for (let v = 0; v < M.N; v++) { const z = q([Pt[3 * v], Pt[3 * v + 1], Pt[3 * v + 2]]); box[0] = Math.min(box[0], z[0]); box[1] = Math.min(box[1], z[1]); box[2] = Math.max(box[2], z[0]); box[3] = Math.max(box[3], z[1]); }
+        const tall = (box[3] - box[1]) / H, inPanel = box[0] >= 0 && box[1] >= 0 && box[2] <= W && box[3] <= H;
+        // the bench's near end: its top corners on screen, inside the panel, and seen behind the heels (further up the screen)
+        const end = [B.z[0], B.z[1]].map((z) => q([B.x[1], B.top, z])), endW = Math.hypot(end[1][0] - end[0][0], end[1][1] - end[0][1]);
+        const heels = ["R", "L"].map((s) => q(L(Ft, "heel", s))), endIn = end.every((e) => e[0] >= 0 && e[0] <= W && e[1] >= 0 && e[1] <= H);
+        const back = Math.min(...heels.map((h) => h[1])) - Math.max(...end.map((e) => e[1]));
+        ok(tall >= 0.75 && inPanel && endIn && endW >= 20 && back > 0, `the box squat's set-up, ${W}x${H}: he stands large in the panel with the bench's end in view just behind his heels (${says(T.setup[0])}, ${says(T.setup[1])})`,
+          `${(tall * 100).toFixed(0)}% of the panel's height (limit 75% [m]), all of him in it; the bench's end ${endW.toFixed(0)} px across (limit 20 [m]), ${back.toFixed(0)} px up the screen from the heels`);
+        const fc = (s) => { const h = q(L(Ft, "heel", s)), t = q(L(Ft, "toe", s)); return { h, t, c: [(h[0] + t[0]) / 2, (h[1] + t[1]) / 2] }; }, fR = fc("R"), fL = fc("L"), midX = (fR.c[0] + fL.c[0]) / 2;
+        const shW = Math.abs(q(Ft.P.humerusR)[0] - q(Ft.P.humerusL)[0]), anW = Math.abs(q(Ft.P.footR)[0] - q(Ft.P.footL)[0]), d2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), spread = d2(fR.t, fL.t) - d2(fR.h, fL.h);
+        // seen from his front and right, each foot points a different way on screen: the toes further apart than the heels
+        ok(anW / shW >= 0.8 && anW / shW <= 1.25 && spread >= 2, `the box squat's set-up, ${W}x${H}: ${says(T.setup[2])} reads on screen: the ankles about as far apart as the shoulders, the toes further apart than the heels`,
+          `ankles ${anW.toFixed(0)} px apart against shoulders ${shW.toFixed(0)} (${(anW / shW).toFixed(2)}x, limit 0.8-1.25 [m]); toes ${d2(fR.t, fL.t).toFixed(0)} px apart against heels ${d2(fR.h, fL.h).toFixed(0)} (at least 2 more [m])`);
+        const bl = ["R", "L"].map((s) => { const bb = bells.filter((b) => b.side === s).flatMap((b) => b.pts.map((p) => q(at(Ft, [p[0], p[1], p[2], p[3]], s)))), xs = bb.map((p) => p[0]); return { span: Math.max(...xs) - Math.min(...xs), x: (Math.max(...xs) + Math.min(...xs)) / 2, y: bb.reduce((a, p) => a + p[1], 0) / bb.length }; });
+        const hipX = ["R", "L"].map((s) => q(Ft.P["femur" + s])[0]), hipY = q(Ft.P.femurR)[1], kneeY = q(Ft.P.tibiaR)[1], beside = bl.every((b, i) => Math.abs(b.x - midX) > Math.abs(hipX[i] - midX) && b.y > hipY && b.y < kneeY);
+        ok(bl.every((b) => b.span >= 12) && beside, `the box squat's set-up, ${W}x${H}: ${says(T.setup[3])} reads on screen: a dumbbell beside each thigh, outside the hips, between hip and knee height`,
+          `the dumbbells ${bl.map((b) => b.span.toFixed(0)).join(" and ")} px long on screen (limit 12 [m]), ${bl.map((b, i) => (Math.abs(b.x - midX) - Math.abs(hipX[i] - midX)).toFixed(0)).join(" and ")} px outside the hip joints`);
+        stillMove("the box squat", sc, exS, W, H, w0, Pt, M, skinAt);
+      }
+    }
+    note(`balance through the rep (centre of mass with both dumbbells, from the heel along the foot): ${Fs.filter((_, i) => i % 5 === 0).map((F, j) => { const c = centreOfMass(F, ex.load(F)), h = L(F, "heel", "R")[0], t = L(F, "toe", "R")[0]; return `${j * 25}% up ${Math.round(((c[0] - h) / (t - h)) * 100)}%`; }).join(", ")}`);
+    note(`not stated: the seat ${B.top} cm (the row's bench; the text names no height, sources.md: unanswered); the knee ${angles(bot, "R").knee.toFixed(0)}, ankle ${angles(bot, "R").ankle.toFixed(1)} at the touch`);
   }
 
   console.log("\nStage 5: the loop that teaches it");
