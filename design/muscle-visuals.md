@@ -2676,6 +2676,45 @@ the proportions are the night's main work: every segment ratio against ANSUR's m
 own lengths checked as a possible root, and a still with the average man's landmarks drawn beside him so
 the mismatch shows at a glance. The camera alone becomes one comparison still, not a candidate fix.
 
+### The deadlift's view stays; the floor press's close view and the shoe marks do not (owner, 2026-12-02, late)
+
+**The deadlift's view: closed, the present one stays.** Shown the three views beside the present one (the prototype
+page, `#options-view`), the owner wrote: "you can leave it as it is in the case of deadlift. i guess we should just live
+with how it looks." So A, B and C are not built into the player, and the check proposed above (a close view never looks
+from straight behind a bent-over pelvis) is dropped: it would fail the view he kept. Whether "live with how it looks"
+also closes the body's proportions is not clear from his words; asked, not assumed. The body options (built, on the
+prototype page at `#options-body`) wait for his answer and nothing of them is applied.
+
+**The floor press, on staging (89e7f28), checked by me at 852x320, 1000x650 and 393x760 (silent WebKit): shown in
+about 6 s, 36 files, no page errors.** It does not stand yet, for two things the owner saw first, at his Mac:
+
+- "don't you think the chest is too zoomed in in the muscle view?" Yes. The close view (from his right and low,
+  `view.close` yaw 20, pitch 20) is so tight that nothing says which part of the body it is: no head, no far shoulder,
+  no hand. At the bottom the upper arm lies across the foreground; at the top it stands through the middle of the
+  picture and the triceps cover the chest, so the two green muscles read as one ragged patch; the chest's edge is cut
+  by the window and the "Triceps" line crosses the whole picture. The same at the phone's 450x280. My miss again in
+  kind: the builder's own checks passed it on each muscle's share of the picture, and a share says nothing about
+  whether a new user can tell what he is looking at.
+- "what are the triangles in the shoe at the start of the animation?" They are the set-up's footprint marks
+  (`view.marks`, kind "print": the outline of five foot landmarks, heel to toe, on the floor), meant to show where the
+  feet are planted. Drawn over the shoe as an angular five-sided outline, they read as stray triangles. Every exercise
+  with a print mark has the same outline; it was only never seen this large and from this side.
+
+Asked of the builder (my direction, not the owner's words): the close view pulled back until the chin, both shoulders
+and the pressing arm up to its dumbbell are in the picture at every moment, from above enough that the chest reads as
+a chest, with the triceps and the chest never overlapping and each name's line short; two or three framings as stills
+at 450x280 and 565x520 on the prototype page, the best of them in the player on staging in place of the rejected one.
+The footprint mark: a sole's outline lying on the floor and hidden behind the shoe where the shoe covers it, or no
+mark at all where the feet are not the point (lying down); the same for every exercise that has one.
+
+**The body options, my look before the owner's (the stills in `design/anatomy/options/`, at 565x520).** The builder's
+diagnosis: the shoulders stand 2.7 cm high for his height (+2.85 sd against ANSUR's men of his height), the legs and
+middle are the survey's. That matches what shows: now, the head sits between the shoulders with no neck. Option 2
+(the shoulders lowered 2.7 cm) gives him a neck and is plainly different at both sizes; option 3 (2 with full muscle
+relief) adds visible shape to the arms and thighs; option 1 (the camera levelled) changes nothing that matters. Not
+fixed by any of them: the soft belly over the waistband at the box squat's bottom, the inner thighs and knees meeting
+at a hip-width stance, the young round face.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
