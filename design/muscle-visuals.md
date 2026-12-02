@@ -2283,6 +2283,11 @@ What the stills show at panel size:
 - **Checked in WebKit:** the `#step4` link lands on the section at 402 x 760 and 852 x 393 with no errors and no sideways scroll. With three loops to pose it is slow to start: at 402 wide it was still getting ready 16 s after opening on this Mac (one wait of 676 ms in that time); once ready the page's line reads 301 of 301 frames on time.
 - **For the owner to decide:** whether this man is now good enough to be the model, which opens step 5 (the squat as the same man), or whether the skin gets the one further test named earlier (photographed skin on the moving body), which would bring back one generated photograph for each exercise.
 
+### The body is agreed as the model (owner, 2026-12-02)
+Asked "Is this man good enough to be the model for every exercise?", with a further test of the skin as the alternative, the owner: **"Yes, squat next"**. This lifts the hold on other exercises that stood since "this will be the work which becomes the model for all other exercises so it is important we get this right and only then proceed". Said to him with it: he reads as a well-made 3D figure, not a photographed person; the row keeps Now's timing; the bench-side shoe's pale sole is to be put right.
+
+Asked of the build session: close step 4 keeping Now's timing; step 5, the goblet squat's loop as the same man, from the app's own text and from data, nothing re-chosen for the squat, the camera the one open choice (two or three views at panel size), and a report of whatever agreed for the row fails or strains on the squat (the loose shorts at the bottom, the knees' pink under B, the hands on the dumbbell, heels down, the floor shadow).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
