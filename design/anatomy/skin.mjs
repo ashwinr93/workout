@@ -293,7 +293,20 @@ export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
     }
     out[3 * v] = px; out[3 * v + 1] = py; out[3 * v + 2] = pz;
   }
+  if (pose && pose.rest && !opts.unrested) restOn(out, pose.rest, (v) => influences[I4[4 * v]].seg);
   return out;
+}
+// Lying on a surface (batch 1, the floor press; the bridge, the dead bug and the lying stretches too): a pose with
+// `rest: { y }` lies on the level surface at height y, and the flesh of the parts it lies on (REST_PARTS: the trunk, the
+// head and neck, the upper arms and thighs, never the hands or feet, which are placed on it by their own landmarks) is
+// pressed flat on it: no skin below it. The exercise places the skeleton so its bones stay above the surface by the
+// flesh under them, the skin sinking into it only as far as that flesh gives (check.mjs measures both on the posed
+// skin, from poseBody with opts.unrested). segOf(v): vertex v's strongest influence's segment
+export const REST_PARTS = /^(pelvis|lumbar|thorax|scapula|clavicle|neck|head|humerus|femur)$/;
+export function restOn(P, rest, segOf) {
+  const y = rest.y || 0;
+  for (let v = 0, n = P.length / 3; v < n; v++) if (P[3 * v + 1] < y && REST_PARTS.test(segOf(v))) P[3 * v + 1] = y;
+  return P;
 }
 // Smooth normals of posed positions (area-weighted, summed at each corner)
 export function bodyNormals(P, out = new Float32Array(P.length), I = BODY_INDEX) {
