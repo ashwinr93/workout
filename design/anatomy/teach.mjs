@@ -7,7 +7,7 @@ import { prepareFigure, drawFigure, paintMuscles, bodyBuffer } from "./figure.mj
 import { prepareMoveSteps, run, moveAt, between, drawLabels, mainBox, coverMap, greenAround, LABEL_R, LABEL_FILL } from "./real.mjs";
 import { solve, at, repAt, EASES, camera } from "./engine.mjs";
 import { LANDMARK, JOINT } from "./skeleton.mjs";
-import { BENCH } from "./exercises.mjs";
+import { BENCH, SQUAT_VIEW } from "./exercises.mjs";
 import { BODY_PART, BODY_INDEX } from "./skin.mjs";
 
 // Second round: the body is drawn solid in the two shots whose subject is the body (the set-up and the rep), so a nearer
@@ -58,10 +58,12 @@ export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: {
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
 const repLength = (ex) => { const { lower, bottom, lift, top } = ex.tempo; return lower + bottom + lift + top; };
-export const teachLength = (ex) => (ex.loop === "still" ? STILL.setup + STILL.turn + (STILL.reps + STILL.closeReps) * repLength(ex) + STILL.out
+export const teachLength = (ex) => (ex.loop === "still" ? stillSetup(ex) + STILL.turn + (STILL.reps + STILL.closeReps) * repLength(ex) + STILL.out
   : SHOT.setup + SHOT.turn + SHOT.reps * repLength(ex) + SHOT.glideIn + SHOT.closeReps * repLength(ex) + SHOT.glideOut);
 // how long the loop's set-up holds still before anything moves (s)
-export const setupLength = (ex) => (ex.loop === "still" ? STILL.setup : SHOT.setup);
+export const setupLength = (ex) => (ex.loop === "still" ? stillSetup(ex) : SHOT.setup);
+// a still loop's set-up: STILL.setup, or the exercise's own (exercises.mjs view.setupTime: 2 s a set-up line)
+const stillSetup = (ex) => (ex.view && ex.view.setupTime) || STILL.setup;
 // The squat's loop (2026-12-02, the owner's rule: the squat taught in one loop as the row is), drawn in two parts: the
 // whole man, on a canvas the size of the whole panel, and the close view of the hip and thigh over its right two thirds
 // (framing B, exercises.mjs loop "still"). The set-up gives the whole panel to the whole man (his set-up camera, `setupF`),
@@ -72,25 +74,21 @@ export const setupLength = (ex) => (ex.loop === "still" ? STILL.setup : SHOT.set
 // window opening as the first begins (`fade` s); one more rep with the close view's main muscles named, the window closing
 // on its top; then the same move back (`out` s) and round again. The close view's camera never moves.
 export const STILL = { setup: 6.0, line: 2.0, turn: 1.0, reps: 2, closeReps: 1, out: 1.0, fade: 0.6, enter: 0.85 };
-// the whole man's set-up camera: near the front and a little above, so the stance (feet a little wider than the hips, toes
-// turned slightly out) and the hold (the dumbbell upright under the chin, the elbows tucked) both read at 393x221 [m]
-export const SQUAT_SETUP = { yaw: -80, pitch: 15 };
+// the goblet squat's set-up camera (exercises.mjs SQUAT_VIEW)
+export const SQUAT_SETUP = SQUAT_VIEW.setup;
 
-// What each contact is, where it is on the body, and the plane it rests in (the bench's top or the floor), from the pose
-const SIDE_NAME = { R: "Right", L: "Left" };
+// What each contact is, where it is on the body, and the plane it rests in (the bench's top or the floor), from the pose:
+// the exercise's own marks (exercises.mjs view.marks)
+const SIDE_NAME = { R: "Right", L: "Left" }, LM_NAME = { palm: "hand", kneeFront: "knee" };
 export function contactsOf(ex, F) {
-  const top = BENCH.top, L = (n, s) => at(F, LANDMARK[n], s), out = [];
-  const work = ex.figure.sides[0], other = work === "R" ? "L" : "R";
-  if (ex.id === "sarow") {
-    out.push({ what: `${SIDE_NAME[other]} hand`, kind: "ring", plane: top, c: L("palm", other), r: 6 });
-    const k = L("kneeFront", other), s = L("shinFront", other);
-    out.push({ what: `${SIDE_NAME[other]} knee`, kind: "ring", plane: top, c: [(k[0] * 2 + s[0]) / 3, top, (k[2] * 2 + s[2]) / 3], r: 7 });
-    out.push({ what: `${SIDE_NAME[work]} foot`, kind: "print", plane: 0, pts: ["heelIn", "ballIn", "toe", "ballOut", "heelOut"].map((n) => L(n, work)) });
-  }
-  // the squat's set-up: both feet, where they stand and which way they point ("Feet a little wider than your hips, toes
-  // turned slightly out"); they stay put through the rep, so the bottom's frame serves
-  if (ex.id === "gobletsquat") for (const s of ["R", "L"]) out.push({ what: `${SIDE_NAME[s]} foot`, kind: "print", plane: 0, pts: ["heelIn", "ballIn", "toe", "ballOut", "heelOut"].map((n) => L(n, s)) });
-  return out;
+  const L = (n, s) => at(F, LANDMARK[n], s);
+  return ((ex.view && ex.view.marks) || []).map((mk) => {
+    if (mk.kind === "print") return { what: `${SIDE_NAME[mk.side]} foot`, kind: "print", plane: 0, pts: ["heelIn", "ballIn", "toe", "ballOut", "heelOut"].map((n) => L(n, mk.side)) };
+    const lms = [].concat(mk.lm), what = `${SIDE_NAME[mk.side]} ${LM_NAME[lms[0]] || lms[0]}`;
+    if (lms.length === 1) return { what, kind: "ring", plane: mk.plane, c: L(lms[0], mk.side), r: mk.r };
+    const ps = lms.map((n) => L(n, mk.side)), mean = (i) => ps.reduce((a, p) => a + p[i], 0) / ps.length;
+    return { what, kind: "ring", plane: mk.plane, c: [mean(0), mk.plane, mean(2)], r: mk.r };
+  });
 }
 
 // The scene: stage 4's third-round scene (still framing, light ground) for the close-up, and a whole-person framing for
@@ -270,13 +268,13 @@ export function teachAt(sc, t) {
 // weight hanging; the squat's is the top, standing)
 function stillAt(sc, t) {
   const ex = sc.ex, T = repLength(ex), L = teachLength(ex), x = ((t % L) + L) % L;
-  const s1 = STILL.setup, s2 = s1 + STILL.turn, s3 = s2 + STILL.reps * T, s4 = s3 + STILL.closeReps * T;
+  const s1 = stillSetup(ex), s2 = s1 + STILL.turn, s3 = s2 + STILL.reps * T, s4 = s3 + STILL.closeReps * T;
   const { lower, bottom, lift, top } = ex.tempo, M = sc.motion || {};
   const repOf = (y) => repAt(ex, (M.fps ? Math.floor(y * M.fps + 1e-6) / M.fps : y) + lift + top, EASES[M.timing || "smooth"]);
   // cam: 0 the set-up's camera, 1 framing B's; the close view shows by it (reveal)
   let shot, u = 1, phase = "lower", rep = 0, part = null, into = 0, marks = 0, g = 0, line = 0, named = 0, cam = 1, path = 0;
-  if (x < s1) { shot = "setup"; cam = 0; marks = Math.min(1, x / 0.4); line = Math.min(2, Math.floor(x / STILL.line)); }
-  else if (x < s2) { shot = "turn"; cam = ease((x - s1) / STILL.turn); marks = 1 - Math.min(1, (x - s1) / 0.5); line = 2; }
+  if (x < s1) { shot = "setup"; cam = 0; marks = Math.min(1, x / 0.4); line = Math.floor(x / STILL.line); }
+  else if (x < s2) { shot = "turn"; cam = ease((x - s1) / STILL.turn); marks = 1 - Math.min(1, (x - s1) / 0.5); line = Math.floor((s1 - 0.01) / STILL.line); }
   else if (x >= s4) { shot = "out"; cam = 1 - ease((x - s4) / STILL.out); marks = Math.max(0, ((x - s4) / STILL.out - 0.7) / 0.3); path = Math.max(0, 1 - (x - s4) / 0.3); }
   else {
     const y = x < s3 ? x - s2 : x - s3, r = y % T;

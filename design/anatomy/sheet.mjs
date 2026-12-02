@@ -371,7 +371,8 @@ function exOf(id, option) {
   exs.set(key, e); return e;
 }
 // where the body can rest: the floor, and the bench's top in the row
-const surfacesOf = (ex) => (ex.id.endsWith("rowtop") || ex.id === "sarow" ? [{ y: 0 }, { y: BENCH.top, x: BENCH.x, z: BENCH.z }] : [{ y: 0 }]);
+// (the exercise's own, exercises.mjs surfaces; the sheet's top of the row is the row's)
+const surfacesOf = (ex) => ex.surfaces || (ex.id.endsWith("rowtop") ? [{ y: 0 }, { y: BENCH.top, x: BENCH.x, z: BENCH.z }] : [{ y: 0 }]);
 
 // The person's parts for one frame: the reduced body re-posed (with this blending and the option's hands), or the whole
 // mesh; the head's pieces; the shadow's points. paint: the cutaway's field on the reduced mesh, or null
