@@ -2357,6 +2357,25 @@ Asked "Keep the tendons pale, or tint them green?", the owner answered: **"Keep 
 
 With that the man is settled on two exercises (row, squat). Next in the agreed order: **the woman**. Asked of the build session as a first round on staging: the same row and squat, the same light, shoes, kit and painted shorts, with a painted top cut by the same rule as the shorts (one raised edge, one window); two or three builds for her side by side in one round; a plain account of how the muscles and bones were fitted to her and where they do not sit right; nothing downloaded without the owner's yes by file name, source and size.
 
+### The woman is parked; the man is finished first (owner, 2026-12-02)
+
+After the woman's first round reached staging, the owner said, verbatim: **"let's do the female body later. for now i want us to complete the entire work with the male model we have before we consider other things"**.
+
+So nothing more is built for her until he says so, and she is not put to him as a choice. Her first round stays as it is, so it is not lost (build commit 0128c5d, section `#woman`; I did not check it on staging myself, the figures below are the build session's):
+
+- **What was built:** her row and squat on three builds (Toned, Athletic, Strong) and three tops (full back, racer back, low back). The build session's picks: Athletic, low back (a hem meets the window's edge twice, against four times for the others).
+- **Only her skin is hers.** She stands on the man's skeleton (174 cm) with his muscles, his skin colour map, his hair, brows and eyes.
+- **Where the fit is poor:** his abdominal muscles lie through 21 to 25% of her waist's skin (his own 14%), hidden on these two exercises but not on a crunch or side plank; the latissimus comes up to 3 cm through at her armpit at the top of the row; bone points outside her skin 51 to 70 of 698 (his 43). `check.mjs` skips her builds on eight checks written for the man.
+- **What she would need, none of it downloaded:** `ANSUR_II_FEMALE_Public.csv` (Penn State open lab, size unknown) to size the skeleton and muscles to a woman; `young_lightskinned_female_diffuse.png` and a woman's hairstyle from MakeHuman's CC0 system assets. Each needs the owner's yes by name in the session that fetches it.
+- **To do when the page is next touched:** move `#woman` below Now, marked parked, so the page leads with what is being decided.
+
+**What "the entire work with the male model" is** (my reading, put to the owner, not agreed):
+
+1. **Finish the squat to the row's standard.** The row is taught in one loop (the set-up held with its contacts, counted reps, the close rep, the text's line under it). The squat is a rep in two panels with a muscle key. It also stops just above thighs-level while the app's text says "Lower until your thighs pass level with the floor", which has to be settled one way or the other.
+2. **Prove one exercise in the real player** (staging only), before building the rest: size over the wire, load time, the 852 x 320 layout, the phone, AirPlay. Anything the player forces on the picture is cheaper to learn on two exercises than on sixty. This crosses the anatomy work's line (app files are read-only for it), so it needs the owner's say and care with the other sessions' edits.
+3. **The rest of the library by family,** the owner's own week first (27 exercises, of which the row is one), then the other 32. New kit: barbell, band, cable and leg-press machines, box, wall, door, table, pull-up bar. Known hard cases: the spine moving segment by segment (cat-cow, thread the needle, the lunge with a twist), the arm overhead (armpit crease), lying flat.
+4. **Replacing YouTube** per exercise, by the two tests below. Production only on the owner's say.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
