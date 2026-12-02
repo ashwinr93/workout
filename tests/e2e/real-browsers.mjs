@@ -102,8 +102,9 @@ async function runBrowser(name, launcher, opts) {
     await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
     await sleep(4000);
     let p = await player(page), d = await diag(page);
-    // Playwright's WebKit build has no AAC decoder (real Safari does): skip voice checks there
-    aac = !d.some((l) => l.includes("NotSupportedError"));
+    // A Playwright WebKit build with no AAC decoder (real Safari has one) refuses the clips: skip voice checks there.
+    // Only a refused clip counts: Firefox refuses the silent sound that unlocks the voice, and plays the clips.
+    aac = !d.some((l) => l.includes("clip blocked: NotSupportedError"));
     if (!aac) lines.push("  – this build can't play AAC voice files (real Safari can); voice checks skipped");
     !aac ? (p.muted ? pass("Coach mode: video muted") : fail("Coach mode: video not muted")) :
     p.mode !== "coach" ? fail(`didn't start in Coach mode (${p.mode})`) :

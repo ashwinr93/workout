@@ -33,19 +33,27 @@
 
   /* ---------- silent stand-ins */
   const textById = Object.fromEntries(allPhrases().map((t) => [clipId(t), t]));
-  const T = { said: [], overlaps: [], cuts: [], deviceSpeech: [], errors: [], playingUntil: 0, playingText: "" };
+  // T.delay: how long a clip takes to start, in ms (a number, or a function of its text): a phone's network.
+  // Infinity never starts. T.said lists what was heard: a clip counts from the moment it starts.
+  const T = { said: [], overlaps: [], cuts: [], deviceSpeech: [], errors: [], playingUntil: 0, playingText: "", delay: 0, plays: 0 };
   Voice.el.play = function () {
     if (this.src.startsWith("data:")) return Promise.resolve();
-    const id = this.src.split("/").pop().replace(".m4a", ""), dur = Voice.manifest[id] || 1;
-    if (Date.now() < T.playingUntil - 50) T.overlaps.push(`step ${Workout.cur + 1}: "${textById[id]}"`);
-    T.playingUntil = Date.now() + dur * 1000; T.playingText = textById[id];
-    T.said.push({ step: Workout.cur, text: textById[id] || "?" + id });
-    const el = this, src = this.src;
-    setTimeout(() => { if (el.src === src && T.playingUntil) { T.playingUntil = 0; el.onended && el.onended(); } }, dur * 1000);
+    const id = this.src.split("/").pop().replace(".m4a", ""), dur = Voice.manifest[id] || 1, text = textById[id];
+    // the clip before this one was still being said: talked over, which is how a clip cut short by the next one shows
+    if (Date.now() < T.playingUntil - 50) T.overlaps.push(`step ${Workout.cur + 1}: "${text}" over "${T.playingText}"`);
+    const el = this, n = ++T.plays, delay = typeof T.delay === "function" ? T.delay(text) : T.delay;
+    const begin = () => {
+      if (n !== T.plays) return;                  // stopped, or another clip asked for, before it started
+      T.playingUntil = Date.now() + dur * 1000; T.playingText = text;
+      T.said.push({ step: Workout.cur, text: text || "?" + id });
+      el.onplaying && el.onplaying();
+      setTimeout(() => { if (n === T.plays && T.playingUntil) { T.playingUntil = 0; el.onended && el.onended(); } }, dur * 1000);
+    };
+    if (!delay) begin(); else if (delay !== Infinity) setTimeout(begin, delay);
     return Promise.resolve();
   };
   // a clip stopped before its end was cut off mid-sentence
-  Voice.el.pause = () => { if (Date.now() < T.playingUntil - 50) T.cuts.push(`step ${Workout.cur + 1}: "${T.playingText}"`); T.playingUntil = 0; };
+  Voice.el.pause = () => { if (Date.now() < T.playingUntil - 50) T.cuts.push(`step ${Workout.cur + 1}: "${T.playingText}"`); T.playingUntil = 0; T.plays++; };
   speechSynthesis.speak = (u) => { T.deviceSpeech.push(u.text); setTimeout(() => u.onend && u.onend(), 1500); };
   Beep.play = () => {};
   window.addEventListener("error", (e) => T.errors.push(e.message));
@@ -692,6 +700,37 @@
     return { name: "Kit, holds and whole sentences", steps: 0, lines: 0, fails };
   }
 
+  /* ---------- a slow or stalled connection never costs a sentence (the owner heard the coach cut off, 2026-12-02) */
+  async function slowClipsCheck() {
+    const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
+    try {
+      // every clip a second and a half late (a poor connection): a whole session still says every line it should,
+      // Up next's set-up lines included, since its count waits for the coach
+      T.delay = 1500;
+      const slow = await runSession(Plans.current.days[0], { warm: true, cool: true, label: "slow" });
+      slow.fails.forEach((f) => fails.push(`every clip 1.5 s late: ${f}`));
+      // one clip in five stalls for six seconds: it's said whole when it comes, never cut short by the next
+      let n = 0; T.delay = () => (++n % 5 ? 200 : 6000);
+      Object.assign(T, { said: [], overlaps: [], cuts: [] }); useSound("coach");
+      openDay(0); Workout.start({ warm: true, cool: false, label: "stalls" });
+      check(await until(() => Workout.step().type === "work", 300), "stalled clips: Up next never ended");
+      const up = Workout.steps[0], said = T.said.map((x) => x.text);
+      for (const m of expected(up)) check(said.includes(m), `stalled clips: Up next ended without "${m}"`);
+      check(await until(() => Voice.idle(), 400), "stalled clips: the coach never finished the first exercise");
+      check(!T.cuts.length && !T.overlaps.length, `a stalled clip was cut off or talked over: ${[...T.cuts, ...T.overlaps].slice(0, 3).join("; ")}`);
+      // a clip that never starts: the coach moves on to the next line instead of waiting for good, and it stays silent
+      const dead = SAY.line(up.key, "move", 0, Workout.variantOf(up.key)); T.delay = (text) => (text === dead ? Infinity : 0);
+      Object.assign(T, { said: [], overlaps: [], cuts: [] });
+      Workout.cur = 1; Workout.render();
+      check(await until(() => Voice.idle(), 400), "a clip that never started stalled the coach for good");
+      const after = T.said.map((x) => x.text);
+      check(!after.includes(dead) && after.includes(SAY.key(up.key, Workout.variantOf(up.key))), "a clip that never started: the lines after it weren't said");
+      check(!T.cuts.length && !T.overlaps.length, `after a clip that never started, a line was cut off or talked over: ${[...T.cuts, ...T.overlaps].slice(0, 3).join("; ")}`);
+      Workout.exit(); await settle(0.5);
+    } finally { T.delay = 0; }
+    return { name: "Slow and stalled voice clips", steps: 0, lines: 0, fails };
+  }
+
   /* ---------- plan links, the AI message, and a recording for everything a plan can ask for */
   function planCheck() {
     const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
@@ -836,6 +875,7 @@
     results.push(await safely("My week", async () => weekCheck()));
     results.push(await safely("Player extras and files", extrasCheck));
     results.push(await safely("Kit, holds and whole sentences", followAlongCheck));
+    results.push(await safely("Slow and stalled voice clips", slowClipsCheck));
     results.push(await safely("Plan links & AI message", async () => planCheck()));
     const sessions = async (plan, which) => {
       for (const i of which) {

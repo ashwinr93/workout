@@ -122,13 +122,19 @@ const Beep = {
    A sentence is never cut by the workout moving on: a new step drops what's queued, but the line
    being spoken carries on to the end of its sentence ("Remember," runs on into the Focus it
    introduces) and the new step's first line waits for it. Leaving, switching the coach off and
-   switching demo variant stop it at once (reset). */
+   switching demo variant stop it at once (reset).
+   Nor by the network: a clip is fetched into memory a step before it's needed (prefetch) and played
+   from there, so saying a line never waits on a download (a phone mirroring to a TV shares its Wi-Fi
+   with the mirroring). A clip not in memory yet plays from its address, and whenever it starts it gets
+   its whole length (playClip). docs/decisions.md, Coach pacing. */
+const START_WAIT = 8;                             // seconds a clip may take to start before the coach moves on
 const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 const Voice = {
   el: new Audio(),
   manifest: {},                                   // clipId → seconds
   unlocked: false,
-  fetched: new Set(),
+  held: new Map(),                                // clipId → the clip in memory (a blob: address), null while it's fetched
+  memory: true,                                   // false once this browser has refused a clip played from memory
   gen: 0, queue: [], playing: false, finishing: false, lastEnd: 0, stepT0: 0, safety: null,
 
   load() {
@@ -149,14 +155,20 @@ const Voice = {
       if (!this.unlocked) log("voice unlock failed:", e.name);
     });
   },
-  // Warm the cache with this step's clips so each line starts instantly
+  // Fetch these lines' clips into memory, so each starts at once (Workout.render does it a step ahead)
   prefetch(lines) {
     if (TEST_MODE) return;
     for (const line of lines) for (const text of line.texts) {
-      const url = this.url(text);
-      if (!this.fetched.has(url) && this.manifest[clipId(text)]) { this.fetched.add(url); fetch(url).catch(() => {}); }
+      const id = clipId(text);
+      if (this.held.has(id) || !this.manifest[id]) continue;
+      this.held.set(id, null);
+      fetch(this.url(text)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+        .then((data) => this.held.set(id, URL.createObjectURL(new Blob([data], { type: "audio/mp4" }))),
+          () => this.held.delete(id));              // not fetched: asked for again the next time it's wanted
     }
   },
+  // A new session: let go of the last one's clips
+  forget() { for (const u of this.held.values()) if (u) URL.revokeObjectURL(u); this.held.clear(); },
 
   // Silence now: leaving the workout, the coach switched off, a different demo variant
   reset() {
@@ -179,6 +191,9 @@ const Voice = {
     for (let i = line.at; i < line.texts.length && !/[.!?]$/.test(line.texts[i - 1].trim()); i++) sec += 0.25 + left(line.texts[i]);
     return sec;
   },
+  // Seconds of talking still owed that isn't tied to the clock: the sentence being spoken, then every queued
+  // line without a moment of its own. Up next's count waits for it (Workout.tick).
+  owed() { return this.busyFor() + Narration.secs(this.queue.filter((l) => !l.when)); },
   sayNow(texts) { this.plan([{ texts, gap: 0 }]); this.tick(); },
   idle() { return !this.playing && !this.queue.length; },
 
@@ -212,23 +227,45 @@ const Voice = {
     };
     next();
   },
+  // One clip, from memory when it's there. It must never stall the coach, and a slow start must never shorten
+  // it: it has START_WAIT to start, and from the moment it starts its whole length and a little more. Counted
+  // from when it was asked for, a clip that arrived late was cut short by the next one.
   playClip(text, done, gen) {
+    const id = clipId(text), dur = this.manifest[id], el = this.el;
     let finished = false;
-    const finish = () => { if (finished || gen !== this.gen) return; finished = true; clearTimeout(this.safety); done(); };
-    const dur = this.manifest[clipId(text)];
+    // why: it never started or never ended; it's stopped, so it can't sound later over another line
+    const finish = (why) => {
+      if (finished || gen !== this.gen) return;
+      finished = true; clearTimeout(this.safety);
+      if (why) { log(why, text.slice(0, 30)); try { el.pause(); } catch {} }
+      done();
+    };
     if (!dur) { log("no recording, device voice:", text); return this.deviceSpeak(text, finish); }
-    this.el.onended = finish;
-    this.el.src = this.url(text);
-    const p = this.el.play();
-    if (p && p.then) p.then(() => { this.unlocked = true; log("said:", text.slice(0, 50)); }, (e) => {
-      log("clip blocked:", e.name, text.slice(0, 30));
-      if (e.name === "NotAllowedError") { this.unlocked = false; finish(); }
-      else if (e.name === "AbortError") finish();
-      else this.deviceSpeak(text, finish);        // this file can't play here: use the device voice
-    });
-    this.safety = setTimeout(finish, (dur + 4) * 1000);   // one clip must never stall the coach
+    const giveUp = (sec, why) => { clearTimeout(this.safety); this.safety = setTimeout(() => finish(why), sec * 1000); };
+    el.onended = () => finish();
+    el.onplaying = () => giveUp(dur - el.currentTime + 4, "clip never ended:");
+    el.onpause = () => { if (!finished && gen === this.gen && !el.ended) log("voice paused by the device at", el.currentTime.toFixed(1), "of", dur, "s:", text.slice(0, 30)); };
+    const start = (src) => {
+      const asked = Date.now();
+      el.src = src;
+      const p = el.play();
+      giveUp(START_WAIT, "clip never started:");
+      if (p && p.then) p.then(() => {
+        const late = (Date.now() - asked) / 1000;
+        this.unlocked = true; log("said:", text.slice(0, 50), ...(late > 1 ? [`(started ${late.toFixed(1)} s late)`] : []));
+      }, (e) => {
+        if (finished || gen !== this.gen) return;
+        log("clip blocked:", e.name, text.slice(0, 30));
+        if (e.name === "NotAllowedError") { this.unlocked = false; finish(); }
+        else if (e.name === "AbortError") finish();
+        else if (src !== this.url(text)) { this.memory = false; log("clips in memory don't play here: playing them from the site"); start(this.url(text)); }
+        else this.deviceSpeak(text, finish);        // this file can't play here: use the device voice
+      });
+    };
+    start((this.memory && this.held.get(id)) || this.url(text));
   },
   deviceSpeak(text, done) {
+    clearTimeout(this.safety);
     try {
       const u = new SpeechSynthesisUtterance(text);
       u.onend = u.onerror = done;
@@ -423,9 +460,9 @@ const Narration = {
   },
 
   // "Up next": what, how much, what it works, the kit, the set-up (a hold: which side first)
-  next(st) {
+  next(st, at = Workout.cur) {
     const vi = Workout.variantOf(st.key), d = describe(st.key, vi), z = st.dose, kit = SAY.kit(st.key, vi);
-    const first = !Workout.steps.slice(0, Workout.cur).some((x) => x.type === "work");
+    const first = !Workout.steps.slice(0, at).some((x) => x.type === "work");
     const amount = [...(z.sets > 1 ? [SAY.sets(z.sets)] : []), SAY.target(z), ...(z.sets > 1 && !z.time && z.rest ? [SAY.restBetween(z.rest)] : [])];
     const lines = [
       { texts: [first ? SAY.firstUp() : SAY.nextUp(), SAY.name(st.key, vi)], intro: true },
@@ -499,6 +536,14 @@ const Narration = {
     else lines = [{ texts: [SAY.rest(p.dur), ...(st.dose.sets > 1 ? [SAY.setOf(p.set, st.dose.sets)] : []), ...(p.side ? [SAY.side(p.side)] : [])], sec: 0 },
       p.dur >= 20 ? { texts: [SAY.tenToGo()], when: () => Workout.pi === pi && t.left <= 10.5, late: 2, sec: p.dur - 10 } : null];
     return lines.filter((l) => l && (!late || l.sec > now));
+  },
+
+  // Every line step number `at` can say, whenever it's reached: what Voice fetches ahead of it
+  all(st, at) {
+    if (st.type === "next") return this.next(st, at);
+    if (!st.dose.time || st.preview) return this.work(st);
+    const hold = { ...st, seq: Workout.phases(st), plan: null };
+    return hold.seq.flatMap((_, pi) => this.phase(hold, pi));
   },
 
   // Coach switched on mid-step: pick up from where the step is now
@@ -614,6 +659,7 @@ const Workout = {
   begin(steps, label, preview) {
     Sound.sessionDefault();
     Voice.unlock();                              // inside the tap that started the session
+    Voice.forget(); Voice.prefetch([{ texts: [SAY.done()] }]);
     Object.assign(this, { steps, cur: 0, preview, label, startedAt: Date.now(), recorded: false });
     UI.show("player");
     $("stage").hidden = false; $("finished").hidden = true;
@@ -660,6 +706,8 @@ const Workout = {
       UI.work(st);
       Voice.plan(Narration.work(st));
     }
+    // this step's clips and the next two steps' (an exercise and the Up next before or after it) go into memory now
+    for (let i = this.cur; i <= this.cur + 2 && i < this.steps.length; i++) Voice.prefetch(Narration.all(this.steps[i], i));
   },
   // A hold moves on to its next part (the first hold, when the step starts); after the last, the next step
   nextPart() {
@@ -697,6 +745,9 @@ const Workout = {
     if (!t.phase || t.paused) { t.t0 = now; return; }
     const before = Math.ceil(t.left);
     t.left -= (now - t.t0) / 1000; t.t0 = now;
+    // Up next never ends on the coach: its count holds above what's still to be said (a line that started late,
+    // lines planned after the count was set)
+    if (t.phase === "next" && Sound.coachSpeaks()) { t.left = Math.max(t.left, Voice.owed()); t.total = Math.max(t.total, t.left); }
     const whole = Math.ceil(t.left);
     if (whole !== before && whole >= 1 && whole <= 3) Beep.tick();
     UI.timer();
