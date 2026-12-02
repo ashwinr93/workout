@@ -1462,7 +1462,7 @@ const UI = {
   },
   // What the day needs, from its own exercises (with the demos chosen for them): "You'll need dumbbells
   // and an adjustable bench" under the title; the warm-up and cool-down headers add what they need on top
-  // (the cool-down: "a doorway, a couch or wall and a cushion"). Redone in place when the day shows
+  // (the cool-down: "a wall and a cushion"). Redone in place when the day shows
   // again, since a preview may have switched an exercise to a demo with other kit.
   dayKit() {
     const W = Workout, day = W.day, all = W.parts(day), names = (ks) => listText(ks.map((k) => KIT[k].name));

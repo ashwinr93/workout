@@ -684,7 +684,7 @@
     const ex = parsePlan(EXAMPLE_PLAN.link);
     check(!ex.problems.length && !ex.fixes.length, `example plan link has problems: ${[...ex.problems, ...ex.fixes].join("; ")}`);
     check(ex.plan?.link === EXAMPLE_PLAN.link, "example plan link doesn't come back unchanged");
-    check(ex.plan?.days.map((d) => d.kind).join() === "workout,workout,workout,activity,workout,workout,stretch", "example plan's days aren't Mon–Sun with Thursday an activity and Sunday stretches");
+    check(ex.plan?.days.map((d) => d.kind).join() === "workout,workout,workout,activity,workout,workout,activity", "example plan's days aren't Mon–Sun with Thursday and Sunday activities");
     // forgiving: spaces, case, near-miss names, odd numbers
     const loose = parsePlan(`${SITE}#V1/t:My Plan/Monday:Leg Day: Box-Squat.3x9–11, sarow.9x25, planktaps.3x33, rdl.3x10s/wed:walk.32m`);
     check(!loose.problems.length, `forgiving link reported problems: ${loose.problems.join("; ")}`);
@@ -753,7 +753,7 @@
     check(names(schedule(lose, [{ plan: planId(lose), i: 0, at: at(16) }], at(19, 9))).startsWith("Thu Strength B, Fri Brisk Walk, Sat Strength C"), "walks didn't keep their place after the session before them");
     const own = examplePlan(), fixed = schedule(own, [{ plan: planId(own), i: 0, at: at(16) }], at(17, 9));
     check(fixed.fixed && names(fixed).startsWith("Tue Lower Body A, Wed Active Recovery, Thu Football Match"), "a plan with a match day didn't keep its weekdays");
-    check(fixed.done.length === 1 && fixed.size === 6, "a fixed plan's round isn't the calendar week");
+    check(fixed.done.length === 1 && fixed.size === 5, "a fixed plan's round isn't the calendar week");
 
     // the screen
     const draw = (log) => { History.mem = log; UI.show("home"); return $("days"); };

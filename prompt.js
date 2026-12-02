@@ -30,7 +30,8 @@ const chatLink = (ai, text) => (ai.paste ? ai.url : ai.url + inQuery(text, ai.pl
 
 function coachPrompt(current) {
   const joints = (list) => list.map((j) => JOINTS[j]).join(", ");
-  // one line per exercise: "bwsquat: Bodyweight Squat | squat, beginner | quads, glutes | loads knees | no kit | harder: gobletsquat"
+  // one line per exercise: "bwsquat: Bodyweight Squat|squat, beginner|quads, glutes|loads knees|no kit|harder: gobletsquat"
+  // (bare "|": a space costs three characters in a chat's address)
   const line = (k) => {
     const ex = EX[k], how = ex.time ? " (hold)" : ex.measure === "m" ? " (carry, metres)" : ex.perSide || /each side/.test(ex.unit) ? " (each side)" : "";
     // a demo variant can be easier or harder than the main one (goblet vs sumo): give the range
@@ -43,7 +44,7 @@ function coachPrompt(current) {
     const kit = [...new Set(ex.videos.map((_, vi) => kitText(k, vi, true)))].join(" or ");
     const alt = [ex.easier ? `easier: ${ex.easier.join(", ")}` : "", ex.harder ? `harder: ${ex.harder.join(", ")}` : ""].filter(Boolean).join("; ");
     return [`${k}: ${ex.name}${how}`, `${TYPES[ex.type]}, ${levels.join(" to ")}`, muscleList(ex.muscles.main).toLowerCase(),
-      joint || "-", kit, ...(alt ? [alt] : [])].join(" | ");
+      joint || "-", kit, ...(alt ? [alt] : [])].join("|");
   };
   const keys = Object.keys(EX).filter((k) => !WARMUP.includes(k));
   const strength = keys.filter((k) => EX[k].type !== "stretch"), stretches = keys.filter((k) => EX[k].type === "stretch");
@@ -68,7 +69,7 @@ When you have what you need, show the plan in that same reply.
 
 2. BUILD THE PLAN
 Use only these exercises, by id. Never invent one; if something I need isn't covered, say so.
-id: name (reps unless marked) | movement, level | main muscles | joints | kit | easier/harder
+id: name (reps unless marked)|movement, level|main muscles|joints|kit|easier/harder
 
 Strength
 ${strength.map(line).join("\n")}

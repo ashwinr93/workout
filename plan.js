@@ -33,23 +33,23 @@ const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 // The example plan: the owner's own week. The link can't carry the extra text, so it's added here.
 const EXAMPLE_PLAN = {
   link: "v1/t:Joint-Friendly-Strength-and-Flexibility"
-    + "/mon:Upper-Body-A:inclinepress.3x8-10,sarow.3x10-12,floorpress.3x10-12,csrow.3x12-15,facepull.3x15-20"
-    + "/tue:Lower-Body-A:rdl.3x8-10,boxsquat.3x10-12,slbridge.3x12,calfraise.3x15,copenhagen.2x20s,planktaps.3x45s"
-    + "/wed:Active-Recovery:couch.2x120s,doorway.2x120s,tibraise.2x20"
+    + "/mon:Upper-Body-A:inclinepress.3x8-10,sarow.3x10-12,floorpress.3x10-12,csrow.3x12-15,facepull.3x15-20,extrot.2x12-15"
+    + "/tue:Lower-Body-A:rdl.3x8-10,boxsquat.3x10-12,slbridge.3x12,calfraise.3x15,copenhagen.2x20s,deadbug.2x8,planktaps.3x45s"
+    + "/wed:Active-Recovery:couch.2x120s,lyinghamstring.2x60s,calfstretch.2x30s,tibraise.2x20"
     + "/thu:Football-Match:sport"
-    + "/fri:Upper-Body-B:seatedohp.3x10-12,pullover.3x12,hammercurl.3x12,triceps.3x12-15,ytw.2x10"
-    + "/sat:Lower-Body-B:dbrevlunge.3x10,sumodl.3x10-12,stepup.3x10,suitcase.3x40"
-    + "/sun:Rest-and-Recovery:pigeon.1x120s,couch.1x120s,crossbody.1x30s,tricepsstretch.1x30s,lyinghamstring.1x60s",
+    + "/fri:Upper-Body-B:wallslide.2x10,seatedohp.3x10-12,inclinepress.3x10-12,sarow.3x10-12,hammercurl.3x12,triceps.3x12-15,ytw.2x10"
+    + "/sat:Lower-Body-B:dbrevlunge.3x10,sumodl.3x10-12,stepup.3x10,deadbug.2x8,suitcase.3x40"
+    + "/sun:Long-Walk:walk.60m",
   title: "Joint-Friendly Strength & Flexibility",
   subtitle: "4-day upper/lower split · Dumbbells & bench · Football-optimized",
   goals: {
-    mon: "Chest/back strength + shoulder stability",
+    mon: "Chest/back strength + rotator cuff",
     tue: "Posterior chain & knee-friendly quads",
-    wed: "Thoracic spine & hip mobility",
+    wed: "Stretches above & below the knee + shins",
     thu: "High-intensity cardio & agility",
-    fri: "Hypertrophy & rotator cuff care",
+    fri: "Hypertrophy & shoulder-blade control",
     sat: "Single-leg balance, hips & knee prehab",
-    sun: "Full-body static stretching",
+    sun: "Easy walk for recovery",
   },
 };
 

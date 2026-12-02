@@ -37,6 +37,12 @@ const YTW = {
   watch: [["Shrugging toward your ears", "start each lift by drawing your shoulder blades back and down"],
     ["Arching your lower back to lift higher", "stop where your back starts to arch"]],
 };
+// External rotation's lines shared by its side-lying and band demos; sources in docs/sources.md
+const EXTROT = {
+  towel: ["Tuck a folded towel between your elbow and your side", "it helps your arm turn, not lift away"],
+  feel: ["Feel it in the back of your shoulder and upper back"],
+  shrug: ["Shrugging your shoulder toward your ear", "keep it down and relaxed"],
+};
 // Cat-cow's description, shared by its two demos (the main one adds child's pose); sources in docs/sources.md
 const CAT_COW = {
   setup: [
@@ -834,6 +840,46 @@ const EX = {
         feel: YTW.feel, watch: YTW.watch }
     ]
   },
+  extrot: {
+    name: "Side-Lying External Rotation", sets: 2, reps: "12–15", unit: "reps each side", rest: 60,
+    muscles: { main: ["reardelts"], help: ["upperback"] },
+    type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
+    kit: ["dumbbell", "towel", "cushion"],
+    key: "Keep your elbow pressed to the towel at your side",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your side, working arm on top, head on a cushion, knees bent",
+      EXTROT.towel,
+      "Bend your elbow to a right angle, the dumbbell in front of your stomach",
+    ],
+    move: [
+      "Breathe out and slowly turn your forearm up, keeping your wrist straight",
+      "Stop where it still feels comfortable and secure",
+      "Breathe in and lower it slowly back down",
+    ],
+    feel: EXTROT.feel,
+    watch: [EXTROT.shrug, ["Rolling back to lift higher", "keep your chest still"]],
+    stop: "If your shoulder feels loose or it hurts, make the turn smaller.",
+    videos: [
+      { id: "UZfJa_jpKxY", label: "Side-lying", start: 3, end: 31.8, voice: true },
+      { id: "y8WKcz0vqzg", name: "Band External Rotation", label: "Band, standing", start: 5, end: 43.5, voice: true,
+        kit: ["band", "door", "towel"], muscles: { main: ["reardelts"], help: [] },
+        setup: [
+          ["Check the band for nicks or tears", "a damaged band can snap"],
+          "Anchor the band at elbow height, in a closed door or round a sturdy post",
+          "Stand side-on to it, holding the band in the hand farther away",
+          EXTROT.towel,
+          "Bend your elbow to a right angle",
+          "Step away until the band is slightly tight, your hand in front of you",
+        ],
+        move: [
+          "Breathe out and turn your forearm out, away from your body, wrist straight",
+          "Stop where it still feels comfortable and secure",
+          ["Breathe in and let it back slowly", "so the band can't snap back"],
+        ],
+        feel: EXTROT.feel, watch: [EXTROT.shrug, ["Twisting your body to turn further", "keep your chest still"]] }
+    ]
+  },
 
   // ---------- Lower body: single-leg and carries ----------
   dbrevlunge: {
@@ -1134,6 +1180,42 @@ const EX = {
         watch: [
           ["Bouncing to reach further", "hold a slow, steady stretch"],
         ] }
+    ]
+  },
+  calfstretch: {
+    name: "Wall Calf Stretch", sets: 2, time: 30, perSide: true, rest: 10, getIn: 10, swap: 6,
+    muscles: { main: ["calves"], help: [] },
+    type: "stretch", level: "beginner", easyOn: [], loads: [],
+    kit: ["wall"],
+    key: "Keep your back heel on the floor",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand facing a wall, hands on it at shoulder height",
+      "Step one foot back, both feet pointing straight ahead",
+      ["Keep your back knee straight", "it stretches the gastrocnemius, which crosses the knee"],
+    ],
+    move: [
+      "Bend your front knee and slowly lean in until you feel a stretch in your back calf",
+      "Hold it there and breathe normally",
+    ],
+    feel: ["Feel a gentle stretch in the calf of your back leg"],
+    watch: [["Bouncing to stretch further", "hold a slow, steady stretch"],
+      ["Bending at the hips, bottom pushed out", "keep your body in a straight line"]],
+    stop: "If the back of your heel hurts, ease off; if it still hurts, leave this stretch out.",
+    videos: [
+      { id: "3_ZrG8PHKrk", label: "Knee straight", start: 3, end: 24, voice: true },
+      { id: "kTnS4Sxnt0E", name: "Bent-Knee Calf Stretch", label: "Knee bent", start: 3, end: 22.6, voice: true,
+        key: "Bend your back knee and keep the heel down",
+        setup: [
+          "Stand facing a wall, hands on it at shoulder height",
+          "Step one foot back a little, both feet pointing straight ahead",
+        ],
+        move: [
+          "Bend both knees and slowly lean in until you feel a stretch low in your back calf",
+          "Hold it there and breathe normally",
+        ],
+        feel: [["Feel it lower down your calf", "the bent knee moves the stretch to the deeper soleus"]],
+        watch: [["Bouncing to stretch further", "hold a slow, steady stretch"]] }
     ]
   },
   // ---------- Bodyweight and bands (batch 1) ----------
@@ -2021,7 +2103,7 @@ const EX = {
 // standing, gentle to dynamic; the cool-down from standing to lying down. Nothing in them is awkward to
 // set up at home or in a gym (the reason, and what was weighed: docs/decisions.md, Day screen).
 const WARMUP = ["catcow", "threadneedle", "hip9090", "armcircles", "revlungetwist"];
-const COOLDOWN = ["crossbody", "doorway", "couch", "pigeon", "lyinghamstring"];
+const COOLDOWN = ["crossbody", "calfstretch", "couch", "pigeon", "lyinghamstring"];
 
 // Activity days: cardio or sport done on your own, with the warm-up before and the stretches after.
 // No demo video; the day screen shows the activity and a tip.
