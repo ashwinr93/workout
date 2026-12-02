@@ -2906,6 +2906,29 @@ In the player the new body is a sibling copy of the player's files (`design/fit-
   moment arms, the survey bands. Adopting the body means refitting each exercise; that is the work after his pick.
 - **Not changed by any of this:** the skin and the face, still a game character's.
 
+### The fit body's last round ("trained"), looked at by me (2026-12-03, 02:47 IST by this Mac's clock)
+
+Built by the body session (main a1dffa3; staging c016123 and 0f45931, the second on staging only). Nothing here is picked: the present body is still what the player shows by default, on staging and everywhere else. This is what the owner reads first when he wakes.
+
+**The page:** https://workout.ashwinraghavan.com/staging/design/anatomy/options/fit-body.html opens on a row of four bodies on the same frame, slim to strong. In the player: https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&body=fit and https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=fit (both show "trained").
+
+**My own look at the four, at the page's 565x520 and at the phone's 450x280** (sheets in my scratchpad, the builder's stills):
+
+- **1, the frame (slim):** a real, slim young man; nobody would say he trains. It answers "does he look like a person", not "does he look fit".
+- **2, full (lean):** the most natural of the four. A lean man with a firmer chest; thin arms. Reads as someone active, not clearly as someone who lifts.
+- **3, trained (the new middle):** the only one that reads as both a person and as trained: visibly broader shoulders, fuller arms and thighs, a chest line and a hint of the stomach's, smooth limbs. Its faults, plain at 565x520: the shoulders' outline from straight ahead is a little square, as if padded; the knees look pinched between fuller thighs and calves, most in the three-quarter view; the chest goes soft and pointed when seen from the side (the deadlift's first seconds).
+- **4, round two (strong):** overshoots, as recorded before. The upper arms stand off the trunk and bulge, the neck sinks into the shoulders. A muscle suit.
+
+**Do they differ at a glance?** At 565x520 yes, all four; 1 and 2 are the closest pair. At 450x280 only three ways: 1 and 2 nearly merge (the chest alone tells them apart), 3 and 4 stand apart from them by the shoulder line and from each other by the arms. So on a phone the choice is really slim, trained or strong.
+
+**In the player with `&body=fit`** (my own captures on staging, WebKit, 852x320, 1000x650 and 393x760, the row and the deadlift): shown in every size, no page errors, about 60 frames a second once loaded, shown after 2.4 to 5.6 s. In motion the skin holds: no tears, no bones through the skin, the hand on the bench and the grip on the dumbbell sit right, the green muscles sit where they did. The row reads as a fit man working; the deadlift's standing man reads as trained from the front three-quarter. Production with the same `&body=fit`: no model, no canvas, and production's `app.js` does not name the new folder. The default body on staging: unchanged by diff (outside the options pages and the new body's own folder, only `app.js`'s folder choice and three tools changed since 5c4ea08).
+
+**My view, for the owner to overrule:** 3 is the one to pick if any is; 2 is the fallback if 3 still looks made up to him. What none of the four changes: the face and the skin are still MakeHuman's, a good game character's, not a photograph's. If that is what still reads as "not a real person", no more shape work will fix it, and step 4 (a scan-based body, a download that needs his yes) is the next move, not another round.
+
+**What picking one costs:** 36 checks fail on the new body, left unfixed on purpose until a body is picked: exercise positions that were fitted to the old body (the goblet squat's dumbbell 3.4 cm off the chest, the box squat's stance and bench, the floor press lying flat, the couch stretch's hands, the row's framing), the rear deltoid's origin on the lowered shoulder blade, two pectoral moment arms and the survey bands. Each of the six built exercises is refitted to the picked body and checked again before it replaces the present one, on staging first.
+
+**Stopped here for the night.** No further tuning rounds: the last one was asked as one build with none after it, and a fourth round of small changes is what the owner already said he cannot see. Waiting on him: which body (or none); the floor press's framing (A is in the player); then the exercise queue.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
