@@ -756,19 +756,22 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
       `at each of ${MOM.length} moments, each dumbbell's nearest part ${Math.min(...gaps).toFixed(1)} to ${Math.max(...gaps).toFixed(1)} cm from its own leg's skin (limit -1, pressing it, to 2 [m]: at the bottom the heads straddle the knee, narrower than the thigh), its handle at most ${Math.max(...handles).toFixed(1)} (limit 4.5 [m]: the heads' rims hold it 3.5 off); ${inside} points inside his body`);
     note(`the dumbbells' handles from the legs' skin through the rep (bottom to top): ${handles.filter((_, i) => i % 4 === 0).map((g) => g.toFixed(1)).join(", ")} cm; the hands turned in ${-RDL.turn} degrees so each dumbbell lies along its thigh [m]`);
     // move 3: "Lower until your hamstrings stop you, around mid-shin": at the bottom the hamstrings are as long as at the end
-    // of an ordinary man's straight-leg raise (exercises.mjs RDL), and nowhere longer; then where the hands are
-    const hl = Fs.map((F) => ex.hams(F)), gBot = L(bot, "grip", "R")[1], kneeY = bot.P.tibiaR[1], ankleY = bot.P.footR[1], midShin = (kneeY + ankleY) / 2;
+    // of an ordinary young man's measured straight-leg raise (exercises.mjs RDL, SOURCES.slr), and nowhere longer; and
+    // there both grips are around mid-shin: in the shin's middle third, from the ankle joint to the knee joint [m]
+    const hl = Fs.map((F) => ex.hams(F)), kneeY = bot.P.tibiaR[1], ankleY = bot.P.footR[1], midShin = (kneeY + ankleY) / 2;
+    const up = ["R", "L"].map((s) => (L(bot, "grip", s)[1] - bot.P["foot" + s][1]) / (bot.P["tibia" + s][1] - bot.P["foot" + s][1])), gBot = L(bot, "grip", "R")[1];
     ok(Math.abs(hl[0] - ex.stop) <= 0.05 && hl.every((h) => h <= hl[0] + 1e-6), `${says(T.move[2])}: he stops where his hamstrings do`, `the hamstrings ${hl[0].toFixed(2)} cm at the bottom against ${ex.stop.toFixed(2)} at the end of a ${RDL.slr} degree straight-leg raise (SOURCES.slr), ${hl[STEPS].toFixed(2)} standing`);
+    const a0 = angles(bot, "R");
+    ok(up.every((f) => f >= 1 / 3 && f <= 2 / 3), `${says(T.move[2])}: at the bottom the grips are around mid-shin`,
+      `the grips ${up.map((f) => Math.round(f * 100) + "%").join(" and ")} of the way up the shin from the ankle joint (limit its middle third, 33-67% [m]): ${gBot.toFixed(0)} cm up against mid-shin ${midShin.toFixed(0)} and the knee joint ${kneeY.toFixed(0)}; there the hip is flexed ${a0.hip.flex.toFixed(0)}, the knee ${a0.knee.toFixed(0)}, the trunk ${a0.trunk.toFixed(0)} from upright`);
     // the measured lifts, posed as the rep is (the back long, the centre of mass RDL.com along the foot): Lee 2018's hip
     // and knee (its hip angle: thigh to pelvis, as here); Lyons 2024's bottom (its hip: the acromion, greater trochanter
     // and lateral epicondyle, here the shoulder, hip and knee joint centres [m], 180 straight; its knee 137.3, a bend of 42.7)
     const inc = (a, b, c) => { const u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * D; };
     const handsAt = (p) => { const F = solve({ ...p, frame: fr }), g = L(F, "grip", "R")[1], k = F.P.tibiaR[1], m = (k + F.P.footR[1]) / 2, a = angles(F, "R"); return { g, k, m, a, hams: ex.hams(F) - ex.stop, F }; };
     const lee = handsAt(ex.posedAt(33.9, (F) => angles(F, "R").hip.flex, 80)), lyons = handsAt(ex.posedAt(42.7, (F) => 180 - inc(L(F, "acromion", "R"), F.P.femurR, F.P.tibiaR), 180 - 64.6));
-    const where = (h) => `the hands ${h.g.toFixed(0)} cm up, ${Math.abs(h.g - h.k).toFixed(0)} cm ${h.g >= h.k ? "above" : "below"} the knee joint, ${(h.g - h.m).toFixed(0)} above mid-shin`;
-    stands(Math.abs(gBot - midShin) <= 6, `${says(T.move[2])}: the hands reach about mid-shin there`,
-      `at the stop (hip ${angles(bot, "R").hip.flex.toFixed(0)}, knee ${angles(bot, "R").knee.toFixed(0)}, trunk ${angles(bot, "R").trunk.toFixed(0)} from upright): the hands ${gBot.toFixed(0)} cm up, ${(gBot - kneeY).toFixed(0)} cm above the knee joint (${kneeY.toFixed(0)}); mid-shin is ${midShin.toFixed(0)}. `
-      + `At Lee 2018's measured hip 80 and knee 33.9 (SOURCES.lee): ${where(lee)}. At Lyons 2024's measured bottom (SOURCES.lyons; hip to thigh 64.6, knee 42.7): ${where(lyons)}, but only with the hip at ${lyons.a.hip.flex.toFixed(0)} degrees and the hamstrings ${lyons.hams.toFixed(1)} cm past an ordinary man's stop; its lifters' backs were not measured, and with the back bent their hip need not go so far`);
+    const where = (h) => `the hands ${h.g.toFixed(0)} cm up, ${Math.abs(h.g - h.k).toFixed(0)} cm ${h.g >= h.k ? "above" : "below"} the knee joint, ${(h.g - h.m).toFixed(0)} above mid-shin, the hip ${h.a.hip.flex.toFixed(0)}, the hamstrings ${Math.abs(h.hams).toFixed(1)} cm ${h.hams > 0 ? "past" : "short of"} his stop`;
+    note(`the measured lifts posed as his rep is: at Lee 2018's hip 80 and knee 33.9 (SOURCES.lee), ${where(lee)}; at Lyons 2024's bottom (SOURCES.lyons; hip to thigh 64.6, knee 42.7), ${where(lyons)}`);
     // move 4: "Let your eyes follow the floor as you go down": the head in line with the spine, so the face turns down with
     // the trunk
     const headTurn = Math.max(...Fs.map((F) => turn(F.R.thorax, F.R.head))), faceDown = (F) => Math.asin(-F.R.head[1][0]) * D;
