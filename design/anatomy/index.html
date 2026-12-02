@@ -186,6 +186,13 @@
   </span>
   <button class="play" id="play" aria-pressed="true">Pause</button>
 </div></div>
+<section class="whole" id="options">
+  <h2>Options for the owner: the deadlift's view, the body <span class="when">2026-12-03</span></h2>
+  <p class="why" id="options-why"></p>
+  <h3 id="options-view">The deadlift's view</h3>
+  <p id="options-view-why"></p>
+  <div id="options-view-grid"></div>
+</section>
 <section class="whole" id="now">
   <div id="now-loop"><div id="now-loop-grid" class="cu-grid fin-grid"></div><div class="key" id="now-key"></div></div>
   <h2>Now: the model's body <span class="when">2026-12-02</span></h2>
@@ -546,10 +553,10 @@ import { JOINT, LANDMARK } from "./skeleton.mjs";
 import { MUSCLES as ANATOMY } from "./muscles.mjs";
 import { createRenderer, closeupScenes, LOOKS } from "./gl.mjs";
 import { prepareFigure, drawFigure, FIGURE_LOOKS, FIGURE_MUSCLES, MISSING, MODEL_NAMES, SPECIFIC_TENSION, PAINT } from "./figure.mjs";
-import { BODY_SIZE } from "./skin.mjs";
+import { BODY_SIZE, seatLabels } from "./skin.mjs";
 import { COMPOSITIONS, prepareReal, prepareClose, drawReal, closeSplit, prepareCompare, VERSIONS, GROUNDS, prepareMove, closeness, FRAMINGS } from "./real.mjs";
 import { SURFACES, REAL_BONES, CREDIT } from "./surface.mjs";
-import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, SQUAT_SETUP, prepareTeach, drawTeach, teachAt, captionOf, thighOnScreen, hipCover, screenAt } from "./teach.mjs";
+import { TEACH, MODEL_BODY, SHAPE_REP, SHOT, SQUAT_SETUP, prepareTeach, drawTeach, teachAt, captionOf, thighOnScreen, hipCover, screenAt, partCover, windowShown, teachLength } from "./teach.mjs";
 import { BODIES, prepareStanding, drawStanding, bodyMeasures, ANSUR_MEN } from "./bodies.mjs";
 import { auditShape, MEASURES as WHOLE_MEASURES, KINDS as WHOLE_KINDS, SWEEPS as WHOLE_SWEEPS } from "./audit.mjs";
 import { ANSUR_N } from "./ansur.mjs";
@@ -2039,10 +2046,76 @@ async function buildDepth() {
 }
 const DEPTH_WHY = (S) => `<b>Closed (2026-12-02), by the owner's rule:</b> "if the text in the app already takes into account the best practices for an exercise and it takes into account my own health conditions, then follow along and try to make the video match the text. if not correct the text to say whatever is ideal and then have the video match that." The text stands, so the picture takes <b>2</b>, and Now's squat is drawn at its bottom (round 11, with each of the text's lines asserted on the pose). What follows is the comparison as it was put, before that rule. <b>Asked (2026-12-02).</b> The app's text says "Lower until your thighs pass level with the floor"; Now stops ${(-S.now.thigh).toFixed(0)}° above level. Thighs level means the knee bends about 90° more than the ankle. Each way below is the bottom of the rep in framing B at the panel's size, as the player shows it, with its close view at twice that further down; and every number under it is measured from the pose drawn. A number marked [m] is my choice with no source. <b>1 · As now</b>: the back flat and the hip at ${S.now.hip.toFixed(1)}°, just under the ${MATA_HIP}° where Mata 2021 found the pelvis starts to tuck, so the thighs stay above level. <b>2 · Thighs level, the chest taller</b>: it can be done, but only just. Leaning less keeps the hip at ${S.level.hip.toFixed(1)}° with the back flat, but it puts his weight back toward his heels (${Math.round(S.level.com * 100)}% along the foot, against ${Math.round(S.now.com * 100)}% now), and his knees must come further forward. That takes the ankle to 38.8°, Konor 2012's mean for the most the ankle bends in a lunge, beyond what most of Zawadka 2020's men used in a deep squat (30.3 ± 6.4). With the ankle at 36° instead, the same depth leaves his weight 12% along the foot, 2 cm from tipping back. <b>3 · Just past level, the pelvis tucking</b>: Now's ankle and chest, the knee bent to ${S.past.knee.toFixed(0)}°, and the pelvis turning back ${(DEPTHS[2].bottom.lean - S.past.pelvis).toFixed(0)}° past the ${MATA_HIP}° hip, so the lower back rounds by as much. This is the rounding the app's Watch for line names ("Heels lifting or your lower back rounding at the bottom", fixed by "stop just above that depth"), drawn at the size Mata's onset and my one-for-one reading give. Mata gives where the tuck starts, not how far it goes, and I could not read the paper this round (the full text was blocked), so the size of the tuck is my reading. <b>My pick: 1.</b> It is what the app's own Watch for line asks of a body whose back would round past level: stop just above that depth. Changing the movement line to match would remove the clash, for example "Lower until your thighs are about level with the floor"; the wording is the owner's. 2 shows the text's depth, but on an ankle and a balance most beginners don't have. 3 is honest, but it would teach the rounding the text warns against. If the picture must reach the text's depth, 2 is the one to draw.`;
 
+// ---------------------------------------------------------------- options for the owner (2026-12-03): stills only, nothing on staging replaced
+// The owner on the deadlift at his Mac's size (design/muscle-visuals.md): "an ass pointed at the screen?" Three other
+// views beside the present one, each at the app's 450x280 and his Mac's 565x520, at the bottom of the rep and mid-rep,
+// laid out as the player lays them out (player.mjs: the whole man on the full canvas fitted to the left share, the close
+// view over the rest). Under each: what fills the picture, measured from the drawn skin (teach.mjs partCover, with the
+// buttocks and crotch told apart by skin.mjs seatLabels), and how much of the hamstrings' and glutes' windows show.
+const OPT_RDL = () => { const V = EXERCISES.find((e) => e.id === "rdl").view, close = (c) => ({ ...V.close, fit: {}, path: false, sides: ["R"], ...c });
+  return [
+    ["present", "As on staging", "the close view from behind and to his right (yaw 45, pitch 5), fitted to the working muscles", { close: close({}) }],
+    ["a", "A · From the side, a little behind", "yaw 20 (20° behind his right side), pitch 5, framed hip to knee", { close: close({ yaw: 20, pitch: 5, fit: { pts: ["kneeFront"] } }) }],
+    ["b", "B · No close view: the whole man from the side", "yaw 10, pitch 6, the whole man filling the picture, hamstrings and glutes opened on him", { whole: { yaw: 10, pitch: 6, fit: { pts: ["vertex", "heel", "toe", "grip"], pad: 0.05 } } }],
+    ["c", "C · The rear view pulled back and lowered", "yaw 40, pitch −20 (from below the hips), framed from the heel to the hip", { close: close({ yaw: 40, pitch: -20, fit: { pts: ["heel"] } }) }],
+  ]; };
+const OPT_NAMES = { seat: "buttocks", crotch: "crotch", femurR: "right thigh", femurL: "left thigh", tibiaR: "right shin", tibiaL: "left shin", pelvis: "hips", thorax: "chest and back", lumbar: "waist", weight: "dumbbell", humerusR: "right upper arm", humerusL: "left upper arm" };
+async function buildOptionsView() {
+  const grid = document.getElementById("options-view-grid"); if (!GL) { grid.innerHTML = NOGL; return; }
+  document.getElementById("options-view-why").innerHTML = OPTIONS_VIEW_WHY;
+  const ex0 = EXERCISES.find((e) => e.id === "rdl"), V = ex0.view, ex = { ...ex0, loop: V.loop }, o = V.look, shape = PERSON_OPTIONS[o].shape, k = kOf(), bg = GROUNDS.paper.bg;
+  const L = await loadPerson(personOf(o)), seat = seatLabels(shape);
+  const scOf = (cam, w, h, setup) => prepareTeachPerson(L, o, viewEx(ex, cam), { W: w, H: h, k, option: "raised", names: MAP_NAMES, rep: cam, ...(setup ? { setup } : {}) });
+  grid.innerHTML = "";
+  for (const [W, H] of [[450, 280], [565, 520]]) {
+    const row = document.createElement("div"); row.className = "cu-grid"; row.style.gridTemplateColumns = `repeat(auto-fill, min(100%, ${W}px))`; row.style.justifyContent = "start";
+    grid.insertAdjacentHTML("beforeend", `<h4>${W}×${H}: ${W === 450 ? "the app's panel, a phone in landscape" : "his Mac (Firefox), the picture as he saw it"}</h4>`); grid.append(row);
+    for (const [id, name, how, spec] of OPT_RDL()) {
+      const w0 = spec.whole ? W : Math.round(W * V.split);
+      const parts = [{ sc: await scOf(spec.whole ? spec.whole : { ...V.whole, w: w0 }, W, H, V.setup), w: W, x: 0, body: spec.whole ? "cut" : "solid" }];
+      if (spec.close) parts.push({ sc: await scOf(spec.close, W - w0, H), w: W - w0, x: w0, body: null });
+      const ref = parts[parts.length - 1].sc, len = teachLength(ex);
+      // the moment: the camera at its rep framing (the close view fully in), the last rep's moment nearest the bottom or its middle (the close rep, its muscles named)
+      const when = (u) => { let best = null; for (let y = 0; y < len; y += 1 / 120) { const m = teachAt(ref, y); if (m.reveal >= 1 && (!best || Math.abs(m.u - u) <= best.d)) best = { y, d: Math.abs(m.u - u) }; } return best.y; };
+      for (const [u, end] of [[0, "the bottom"], [0.5, "mid-rep"]]) {
+        const y = when(u), f = document.createElement("figure"); f.className = "cu"; f.style.margin = "0";
+        f.innerHTML = `<figcaption><b>${name}</b>${end}; ${how}</figcaption><canvas width="${W * k}" height="${H * k}" style="width:100%;aspect-ratio:${W}/${H};background:${bg}"></canvas>`; row.append(f);
+        const g = f.querySelector("canvas").getContext("2d");
+        for (const q of parts) { const off = document.createElement("canvas"); off.width = q.w * k; off.height = H * k; drawTeach(GL, off, q.sc, y, q.body ? { body: q.body } : {}); g.drawImage(off, q.x * k, 0); }
+        f.insertAdjacentHTML("beforeend", optionFill(parts, y, W, H, seat));
+        await yieldFrame();
+      }
+    }
+  }
+}
+// what fills the close view (B: the whole picture, it has no close view): every 2 px cell owned by the skin part nearest
+// the camera, the largest parts, the rear's share (the buttocks and crotch, skin.mjs seatLabels), what is at the centre;
+// and the windows' muscle
+function optionFill(parts, y, W, H, seat) {
+  const q = parts[parts.length - 1], m = teachAt(q.sc, y), pc = partCover(q.sc, m.at.C, m.u, q.w, H, null, seat), own = pc.owner, gw = pc.gw, gh = pc.gh;
+  const wins = windowShown(q.sc, m.at.C, m.u, q.w, H, { mask: true, groups: true }).by, cells = q.w * H;
+  const n = {}; for (const v of own) if (v) n[v] = (n[v] || 0) + 1;
+  const pct = (c, of = own.length) => `${Math.round((c / of) * 100)}%`, nm = (p) => OPT_NAMES[p] || p;
+  const top = Object.entries(n).sort((a, b) => b[1] - a[1]), cen = {}, r = Math.round(gw * 0.04);     // the centre: a square 8% of the width across [m]
+  for (let yy = (gh >> 1) - r; yy <= (gh >> 1) + r; yy++) for (let xx = (gw >> 1) - r; xx <= (gw >> 1) + r; xx++) { const v = own[yy * gw + xx] || "ground"; cen[v] = (cen[v] || 0) + 1; }
+  // the rear: the buttocks and the crotch together, against the largest other part
+  const centre = Object.entries(cen).sort((a, b) => b[1] - a[1])[0][0], rear = (n.seat || 0) + (n.crotch || 0), other = top.find(([p]) => p !== "seat" && p !== "crotch") || ["", 0];
+  const big = rear >= other[1], mid = centre === "seat" || centre === "crotch";
+  const of = q.x ? "of the close view" : "of the picture";
+  const rows = [
+    ["Largest", top.slice(0, 3).map(([p, c]) => `${nm(p)} ${pct(c)}`).join(", "), `${of}, skin nearest the camera`],
+    ["Rear", `${pct(rear)} (buttocks ${pct(n.seat || 0)}, crotch ${pct(n.crotch || 0)})`, big ? `<b>the largest thing</b>: more than the ${nm(other[0])}` : `less than the ${nm(other[0])}; all of him ${pct(Object.values(n).reduce((a, b) => a + b, 0))}`],
+    ["Centre", centre === "ground" ? "the floor or the wall" : nm(centre), mid ? "<b>the buttocks or crotch</b>" : "not the buttocks or crotch"],
+    ["Windows", `hamstrings ${pct(wins.hams || 0, cells)}, glutes ${pct(wins.glutes || 0, cells)}`, `${of}, muscle shown in the opening`],
+  ];
+  return `<table>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</table>`;
+}
+const OPTIONS_VIEW_WHY = `<b>Open, the owner's pick (2026-12-03).</b> He looked at the deadlift on his Mac (Firefox, the picture about 565×520) and asked: "doesn't this look weird to you? an ass pointed at the screen?" He is right, and the measure under each still says so: in the present close view the rear (the buttocks with the crotch, the skin inside the shorts behind the hip joints and above the gluteal fold, or between the legs) is the largest thing, 16–17% of the close view at 565×520 against 13–14% for the near thigh. Three other views below, beside the present one; nothing on staging changes until he picks.<br><b>A</b> (from the side, 20° behind it): the rear falls to 9–11% against the thigh's 15%; the glutes are seen from the side, the hamstrings along the thigh. The window is the present one: it already reaches round the back of the thigh from this side.<br><b>B</b> (no close view): the rear is about 1% of the picture; the hinge reads at once, but the muscles are small (the windows about 1% of the picture each, against 5% in the close views), smallest at 450×280.<br><b>C</b> (the rear view pulled back and lowered): from straight behind and to his right (yaw 45) the rear stays as large as the near thigh however low the camera goes (pitch −5 to −30: 6–7% each at 565×520), because the two buttocks face back whatever the height. Turned 5° toward his side (yaw 40) and lowered to pitch −20 it passes: rear 5–6% against the thigh's 7%, the whole back of the leg in view. So C works only just off the straight-behind line.`;
+
 // ---------------------------------------------------------------- what is built, and when: Now at once, a stage when it is opened
-const BUILD = { depth: buildDepth, woman: buildWoman, "woman-stills": buildWomanStills, "now-tendons": buildNowTendons, step7: buildStep7, "step7-stills": buildStep7Stills, step6: buildStep6, "step6-stills": buildStep6Stills, step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
+const BUILD = { "options-view": buildOptionsView, depth: buildDepth, woman: buildWoman, "woman-stills": buildWomanStills, "now-tendons": buildNowTendons, step7: buildStep7, "step7-stills": buildStep7Stills, step6: buildStep6, "step6-stills": buildStep6Stills, step5: buildStep5, "step5-stills": buildStep5Stills, step4: buildStep4, "step4-stills": buildStep4Stills, "step4-shoe": buildStep4Shoe, step3: buildStep3, "step3-stills": buildStep3Stills, light: buildLight, "light-stills": buildLightStills, photo: buildPhoto, finish: buildFinish, moves: buildMoves, "moves-row": buildMovesRow, whole: buildWhole, "whole-row": buildWholeRow, "whole-joints": buildWholeJoints, "look-real": buildLookReal, now: buildNow, "now-sheet": buildNowSheet, "now-raise": buildNowRaise, "stage7-2": buildPerson, "stage6-3": buildBody6, stage5: buildTeach, "stage4-3": buildReal3, "stage4-2": buildReal2,
   "stage4-1": buildReal1, "stage3-2": () => buildFigures(2), "stage3-1": () => buildFigures(1), stage1: buildCloseup, prototype: buildSvg };
-const FIXED = new Set(["depth", "woman-stills", "now-tendons", "step7", "step7-stills", "step6", "step6-stills", "step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
+const FIXED = new Set(["options-view", "depth", "woman-stills", "now-tendons", "step7", "step7-stills", "step6", "step6-stills", "step5", "step5-stills", "step4", "step4-stills", "step4-shoe", "step3", "step3-stills", "light", "light-stills", "photo", "finish", "moves", "whole", "whole-joints", "look-real", "now-sheet", "now-raise"]);        // the same for every exercise and size
 const built = new Set(), pending = new Set();
 // a closed stage's own loop is built with it
 const WITH = { step4: ["step4-stills", "step4-shoe"], step3: ["step3-stills"], light: ["light-stills"], moves: ["moves-row"], whole: ["whole-row"] };
@@ -2102,7 +2175,7 @@ buildEvolution();
 // The open sections are built when the reader comes within a screen's reach of them (a link that lands on one scrolls it
 // near), never all at load: a phone opened on #photo builds the photographed loop and nothing else until it is scrolled
 // (2026-12-01: building the rest at load took the loop's frames for 15 s). A closed stage is built when it is opened.
-const NEAR = [["woman", "woman-loop"], ["woman-stills", "woman-builds"], ["step7", "step7-grid"], ["step7-stills", "step7-options"], ["step6", "step6-grid"], ["step6-stills", "step6-frame"], ["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
+const NEAR = [["options-view", "options-view-grid"], ["woman", "woman-loop"], ["woman-stills", "woman-builds"], ["step7", "step7-grid"], ["step7-stills", "step7-options"], ["step6", "step6-grid"], ["step6-stills", "step6-frame"], ["step5", "step5-grid"], ["step5-stills", "step5-ends"], ["photo", "photo"], ["now", "now-loop"], ["now-sheet", "now-sheet"], ["now-raise", "now-raise"]];
 const near = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { ensure(e.target.dataset.near); near.unobserve(e.target); } }, { rootMargin: "150px 0px" });
 for (const [sec, id] of NEAR) { const el = document.getElementById(id); el.dataset.near = sec; near.observe(el); }
 // A section above the screen that grows as it is built would push what is being read down: browsers that keep the reader's

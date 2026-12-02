@@ -148,7 +148,8 @@ function liftOf(ex) {
 // Which body part (BODY_PART, e.g. "forearmL"), the weight ("weight") or the bench ("bench") is nearest the camera at each
 // 2 px cell of the panel, with camera C at moment u; or, with `only`, the cells the parts in `only` would cover with
 // nothing else drawn. The set-up check asks how much of the supporting arm and of each contact shows.
-export function partCover(sc, C, u, W, H, only = null) {
+// (`label`: another name per vertex in place of BODY_PART, e.g. skin.mjs seatLabels)
+export function partCover(sc, C, u, W, H, only = null, label = BODY_PART) {
   const CELL = 2, gw = Math.ceil(W / CELL), gh = Math.ceil(H / CELL), fr = sc.frame(u);
   const front = new Float32Array(gw * gh).fill(-Infinity), owner = new Array(gw * gh).fill(null);
   const tri = (A, B, Cc, who) => {
@@ -165,7 +166,7 @@ export function partCover(sc, C, u, W, H, only = null) {
   const vb = fr.body.vb, n = vb.length / 10, Q = new Array(n);
   for (let v = 0; v < n; v++) Q[v] = proj(vb[10 * v], vb[10 * v + 1], vb[10 * v + 2]);
   const I = fr.body.ib;
-  for (let t = 0; t < I.length; t += 3) { const who = BODY_PART[I[t]]; if (!only || only.has(who)) tri(Q[I[t]], Q[I[t + 1]], Q[I[t + 2]], who); }
+  for (let t = 0; t < I.length; t += 3) { const who = label[I[t]]; if (!only || only.has(who)) tri(Q[I[t]], Q[I[t + 1]], Q[I[t + 2]], who); }
   const mm = fr.muscles;
   for (const m of mm.list) if (m.role === "prop") {
     const who = m.backdrop ? "bench" : "weight"; if (only && !only.has(who)) continue;
