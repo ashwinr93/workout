@@ -422,7 +422,7 @@ const boxSquat = (() => {
 //   the legs' front, for the dumbbells: tapered rods round the bones (RDL.leg, the thigh 9.5 to 4.5 cm, the shin 4 to 2.5)
 //     fitted [m] so the dumbbells touch Now's skin from the thigh down to the shin; BOX.leg's rounder rods hold them 3 cm
 //     off it at the knee and the shin
-export const RDL = { shin: 0.6, slrMen: [79.4, 17.8], knee: [(33.9 + 42.7) / 2, 5], ease: 1.5, com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40, leg: { thigh: [9.5, 4.5], shank: [4, 2.5] } };
+export const RDL = { shin: 0.6, slrMen: [79.4, 17.8], knee: [(33.9 + 42.7) / 2, 5], ease: 1.25, com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };
 const rdl = (() => {
   const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
   let Z = 9;
@@ -434,7 +434,7 @@ const rdl = (() => {
   });
   { const F = solve(body([-3, 93], 0)); Z = Math.abs(F.P.femurR[2]); }  // hip-width: each ankle under its hip joint
   // how far forward the front of the leg is at a height y (the bones as tapered rods, RDL.leg)
-  const front = (F, sd, y) => { let f = -1e9; for (const [a, b, [r0, r1]] of [[F.P["femur" + sd], F.P["tibia" + sd], RDL.leg.thigh], [F.P["tibia" + sd], F.P["foot" + sd], RDL.leg.shank]]) for (let i = 0; i <= 40; i++) { const t = i / 40, q = a.map((v, j) => v + (b[j] - v) * t), r = r0 + (r1 - r0) * t, dy = q[1] - y; if (Math.abs(dy) < r) f = Math.max(f, q[0] + Math.sqrt(r * r - dy * dy)); } return f; };
+  const front = (F, sd, y) => { let f = -1e9; for (const [a, b, [r0, r1, p]] of [[F.P["femur" + sd], F.P["tibia" + sd], RDL.leg.thigh], [F.P["tibia" + sd], F.P["foot" + sd], RDL.leg.shank]]) for (let i = 0; i <= 40; i++) { const t = i / 40, q = a.map((v, j) => v + (b[j] - v) * t), r = r0 + (r1 - r0) * t ** p, dy = q[1] - y; if (Math.abs(dy) < r) f = Math.max(f, q[0] + Math.sqrt(r * r - dy * dy)); } return f; };
   const reachLen = BODY.upperArm + BODY.forearm, HEAD = DUMBBELL.across / 2;
   // the arms: each nearly straight (its wrist reachLen - 1 from the shoulder, in line with it across), its grip as far in
   // front of its leg as the dumbbell's heads need at the grip's own height; the grip's offset from the wrist (off, which
