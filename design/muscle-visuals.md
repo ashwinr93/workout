@@ -2615,6 +2615,17 @@ to the next):
 2. `deadbug`, `seatedohp`, `hammercurl`, `triceps`
 3. `dbrevlunge`, `sumodl`, `stepup`, `suitcase`
 
+### The deadlift at mid-shin, checked on staging: stands (2026-12-02)
+
+Checked by the orchestrating session at staging e9dcfef (local 29fc3a0, 2532146, f8947e2, 3b3449e), silent
+WebKit, `?review=model:rdl` at 852x320 and 393x760, a frame every 1.25 s through a whole loop, at the app's
+size and twice it; full rate once shown, no page errors; production shows no model. He now lowers until
+the trunk is about level and the grips are 60% up the shin, the back flat and long, the knees soft, the
+dumbbells against the legs all the way; the close view from behind still shows the hamstrings their length
+and the glutes. By the build's numbers the bottom asks a straight-leg raise of 79.8 degrees, a supple
+trained man's, with the hip at 126. So the line "around mid-shin" is now shown, and `check.mjs` asserts it.
+Left as it is: at the very bottom the near dumbbell runs partly off the close view's lower edge.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
