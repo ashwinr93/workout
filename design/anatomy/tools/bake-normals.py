@@ -118,7 +118,11 @@ REC["handedness"] = {"right": int((hand > 0).sum()), "left": int((hand < 0).sum(
 # the weight: his surface near ours, and not on our head
 w = np.zeros(n)
 dd = hitD[ok]; w[ok] = 1 - np.clip((dd - FADE[0]) / (FADE[1] - FADE[0]), 0, 1)
-h = np.clip((P[:, 1] - yA) / max(0.6 * (yB - yA), 1e-6), 0, 1); w *= 1 - h * h * (3 - 2 * h)
+if "head" in W.get("kept", ["head"]):      # our head kept (a wrap with his head, "hishead", bakes his face too)
+    h = np.clip((P[:, 1] - yA) / max(0.6 * (yB - yA), 1e-6), 0, 1); w *= 1 - h * h * (3 - 2 * h)
+if "groin" in W:                         # the groin flattened by the wrap ("flatgroin"): flat there, so his bulge is not drawn back as light
+    gr = W["groin"]; r = np.hypot((P[:, 1] - gr["lo_y"] - gr["cy"]) / gr["ry"], P[:, 2] / gr["rz"])
+    gm = np.clip((1.15 - r) / 0.35, 0, 1) * np.clip((N[:, 0] + 0.2) / 0.3, 0, 1); w *= 1 - gm * gm * (3 - 2 * gm)
 # our feet are kept as ours (and in shoes): flat below the ankle, his from just above it
 h = np.clip((P[:, 1] - lo_y - 9) / 3, 0, 1); w *= h * h * (3 - 2 * h)
 REC["weight_mean"] = float(w.mean()); REC["weight_full"] = float((w > 0.99).mean())

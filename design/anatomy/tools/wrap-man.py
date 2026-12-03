@@ -5,6 +5,10 @@
 # Run inside Blender only (its Python has numpy and a BVH tree); no .blend is opened:
 #   Blender -b --factory-startup --disable-autoexec --python design/anatomy/tools/wrap-man.py -- \
 #       <mh json from tools/wrap-prep.py> <blender export dir> <out dir> [level=3] [kept parts: "feet", "hands,feet" or ""]
+#       [options, comma-separated: "hishead" (stage 2's head (a): the head wrapped too, onto his skull and face, our face's
+#       parts held to his by landmarks: the fronts of the eyes, nose tip, chin, brow, crown, back and sides of the head),
+#       "flatgroin" (stage 2: the groin's bulge and the creases beside it smoothed into one even surface, as the shorts,
+#       painted on the skin, would span it)]
 # Stage 1 was built with level 3 and "feet": wrapped, the toes caught on his neighbouring toes and folded (his toes and
 # ours lie differently and nearest points cross from one to the next); his hands wrap cleanly
 # Writes <out dir>/blenderman-wrap.target (MakeHuman's axes, decimetres: "vertex dx dy dz") and wrap-*.f32 / wrap.json
@@ -34,10 +38,12 @@ argv = sys.argv[sys.argv.index("--") + 1:]
 prep_path, exp, out = argv[0], argv[1], argv[2]
 level = int(argv[3]) if len(argv) > 3 else 3
 KEEP = set(argv[4].split(",")) if len(argv) > 4 and argv[4] else set()  # parts kept as ours: hands, feet (the head always)
+FLAGS = set(argv[5].split(",")) if len(argv) > 5 and argv[5] else set()
+HISHEAD, FLATGROIN = "hishead" in FLAGS, "flatgroin" in FLAGS
 os.makedirs(out, exist_ok=True)
 T0 = time.time()
 def log(*a): print("WRAP %6.1fs" % (time.time() - T0), *a, flush=True)
-REC = {"level": level, "kept": sorted(KEEP | {"head"})}
+REC = {"level": level, "kept": sorted(KEEP | (set() if HISHEAD else {"head"})), "options": sorted(FLAGS)}
 
 # ---------------------------------------------------------------- ours
 mh = json.load(open(prep_path))
@@ -122,8 +128,8 @@ s = H0 / h1  # his height made ours; our head then rides on his neck (step 6)
 Hm = (Hm - [0, h_lo, 0]) * s + [0, lo_y, 0]
 def torso_x(X, lo, H):
     m = (X[:, 1] > lo + 0.45 * H) & (X[:, 1] < lo + 0.72 * H) & (np.abs(X[:, 2]) < 11); return X[m, 0].mean()
-Hm[:, 0] += torso_x(S0[body], lo_y, H0) - torso_x(Hm, lo_y, H0)
-Hm[:, 2] -= Hm[:, 2].mean() - S0[body, 2].mean() * 0  # his middle on ours side to side (ours is symmetric about 0)
+hx_shift = torso_x(S0[body], lo_y, H0) - torso_x(Hm, lo_y, H0); Hm[:, 0] += hx_shift
+hz_shift = Hm[:, 2].mean() - S0[body, 2].mean() * 0; Hm[:, 2] -= hz_shift  # his middle on ours side to side (ours is symmetric about 0)
 REC.update(his_height_raw=h1, scale=s, his_height_scaled=h1 * s, our_height=H0, neck_ours=yn_o - lo_y, neck_his=(yn_h - h_lo) * s,
            neck_width_ours=wn_o, neck_width_his=wn_h * s, height_scale_plain=H0 / h1)
 log("scale %.4f (plain height scale would be %.4f); his neck narrowest at %.1f (ours %.1f), %.1f wide (ours %.1f)" %
@@ -202,6 +208,7 @@ for g in order:
 log("posed:", fitlog)
 REC["pose_fit"] = fitlog
 X0 = posed(); N0 = vnormals(X0)
+yA_neck = jpos[bones["neck01"]["head"]][1]
 X0.astype(np.float32).tofile(os.path.join(out, "wrap-posed.f32"))
 
 # ---------------------------------------------------------------- 4. landmarks from shape
@@ -262,10 +269,36 @@ for sd in "LR":
         io = mo[np.argmax((X0[mo] - p1) @ dirn)]
         mh_ = near_h(X0[io], 2.5)
         addlm(f"finger{n}.{sd}", np.array([io]), lambda m: 0, mh_, lambda m: np.argmax((Hm[m] - p1) @ dirn))
+if HISHEAD:
+    # the face: his eyeballs (eyes.pos.f32, turned and scaled as his body was) and our eye helpers give each eye's centre;
+    # the rest is read off each head's own surface, the same rule on both
+    ep = np.fromfile(os.path.join(exp, "eyes.pos.f32"), np.float32).reshape(-1, 3).astype(np.float64)
+    Eh = (np.stack([-ep[:, 1], ep[:, 2], -(ep[:, 0] - cx)], 1) * 100 - [0, h_lo, 0]) * s + [0, lo_y, 0] + [hx_shift, 0, -hz_shift]
+    eyes_h = {sd: Eh[(Eh[:, 2] > 0) == (sd == "R")].mean(0) for sd in "LR"}
+    eyes_o = {sd: X0[group == groups.index("helper-%s-eye" % sd.lower())].mean(0) for sd in "LR"}
+    hb = body[X0[body, 1] > yA_neck]; hh = np.nonzero(Hm[:, 1] > yA_neck)[0]   # head points, ours and his
+    def face_points(X, idx, eyes):
+        P_ = X[idx]; ey = (eyes["L"][1] + eyes["R"][1]) / 2; ex = (eyes["L"][0] + eyes["R"][0]) / 2; out_ = {}
+        mid = idx[(np.abs(P_[:, 2]) < 0.8) & (P_[:, 0] > ex)]
+        for sd in "LR":                    # the front of each eye: the most forward point within 0.6 cm of the line ahead of its centre
+            e = eyes[sd]; rr = np.hypot(X[idx, 1] - e[1], X[idx, 2] - e[2]); m = idx[(rr < 0.6) & (X[idx, 0] > e[0])]
+            if not len(m): m = idx[(rr < 1.2) & (X[idx, 0] > e[0])]
+            out_["eye." + sd] = m[np.argmax(X[m, 0])]
+        m = mid[(X[mid, 1] > ey - 6) & (X[mid, 1] < ey - 1)]; nose = m[np.argmax(X[m, 0])]; out_["nose"] = nose
+        m = mid[(X[mid, 1] < X[nose, 1] - 4) & (X[mid, 0] > X[nose, 0] - 3.5)]; out_["chin"] = m[np.argmin(X[m, 1])]
+        m = mid[np.abs(X[mid, 1] - (ey + 6)) < 0.5]; out_["brow"] = m[np.argmax(X[m, 0])]
+        m = idx[np.abs(P_[:, 2]) < 1.5]; out_["crown"] = m[np.argmax(X[m, 1])]
+        m = idx[(np.abs(P_[:, 2]) < 1.5) & (np.abs(P_[:, 1] - ey) < 1.5)]; out_["back"] = m[np.argmin(X[m, 0])]
+        for sd, sg in (("L", -1), ("R", 1)):
+            m = idx[np.abs(P_[:, 1] - (ey + 4)) < 1.0]; out_["side." + sd] = m[np.argmax(sg * X[m, 2])]
+        return out_
+    fo, fh = face_points(X0, hb, eyes_o), face_points(Hm, hh, eyes_h)
+    for k in fo: LM["face." + k] = (int(fo[k]), np.array(Hm[fh[k]]))
+    REC["eyes"] = {"ours": {k: [round(float(c), 2) for c in v] for k, v in eyes_o.items()}, "his": {k: [round(float(c), 2) for c in v] for k, v in eyes_h.items()}}
 lmerr = {k: round(float(np.linalg.norm(X0[i] - p)), 2) for k, (i, p) in LM.items()}
 log("landmarks, gap before the wrap (cm):", lmerr)
 REC["landmark_gap_before"] = lmerr
-LM = {k: v for k, v in LM.items() if lmerr[k] < 6}  # a pair further apart than that is not the same place
+LM = {k: v for k, v in LM.items() if lmerr[k] < 6 or k.startswith("face.")}  # a pair further apart than that is not the same place (the face's are held whatever the gap)
 
 # ---------------------------------------------------------------- 5/6. the smooth field onto his surface, head kept
 bi = {int(v): k for k, v in enumerate(body)}; nb_ = len(body)
@@ -285,6 +318,20 @@ Xb0 = X0[body]
 yA, yB = jpos[bones["neck01"]["head"]][1], jpos[bones["head"]["head"]][1]
 ramp = np.clip((Xb0[:, 1] - yA) / (yB - yA), 0, 1)
 rig = np.maximum(ramp, np.clip(headw[body], 0, 1)); part = np.where(rig > 0, 0, -1); PARTS = ["head"]
+carry = np.zeros(nb_)
+if HISHEAD:
+    rig = np.zeros(nb_); part = np.full(nb_, -1)   # the head is wrapped as the rest
+    # but our ears and eyelids are carried, not pulled onto his: their folds do not pair with his (pulled, they crumple),
+    # so they take no pull of their own and move as their surroundings move (the smooth field alone), keeping our shape
+    sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+    for sd in "LR":
+        carry = np.maximum(carry, sm((2.7 - np.linalg.norm(Xb0 - eyes_o[sd], axis=1)) / 0.8))
+        e = eyes_o[sd]; sg = 1 if sd == "R" else -1
+        band = (Xb0[:, 1] > e[1] - 5) & (Xb0[:, 1] < e[1] + 1.5) & (Xb0[:, 0] < e[0] - 5) & (Xb0[:, 1] > yA)
+        zs = sg * Xb0[:, 2]; top = band & (zs > np.percentile(zs[band], 95))
+        ec = Xb0[top].mean(0); REC.setdefault("ears", {})[sd] = [round(float(c), 2) for c in ec]
+        carry = np.maximum(carry, sm((3.8 - np.linalg.norm(Xb0 - ec - [0, 0.6, 0], axis=1)) / 1.6))
+    REC["carried"] = int((carry > 0.5).sum())
 # hands and feet kept as ours when asked: each rides as one piece on the wrapped wrist or ankle, the same way
 for name, inpart in (("hands", lambda g: g[:-1] == "hand" or re.match(r"^f\d\d$", g[:-1])), ("feet", lambda g: g[:-1] == "foot")):
     if name not in KEEP: continue
@@ -298,17 +345,17 @@ rig = np.clip(rig, 0, 1); rig = rig * rig * (3 - 2 * rig)
 REC["neck_join"] = {"neck_joint_y": float(yA - lo_y), "head_joint_y": float(yB - lo_y)}
 lmi = np.array([bi[i] for i, _ in LM.values()]); lmp = np.array([p for _, p in LM.values()])
 # his points for the his-to-ours pull (every 6th vertex, the head left out: the head is ours)
-hs = np.arange(0, len(Hm), 6); hs = hs[Hm[hs, 1] < yA]
+hs = np.arange(0, len(Hm), 6); hs = hs if HISHEAD else hs[Hm[hs, 1] < yA]
 D = np.zeros((nb_, 3)); t_part = np.zeros((len(PARTS) + 1, 3)); pidx = np.where(part >= 0, part, len(PARTS))
 sched = [(20, 6, 1.0), (10, 5, 1.0), (5, 4, 1.0), (2.5, 3, 1.0), (1.2, 2.5, 1.0), (0.6, 2, 1.0), (0.3, 2, 1.0), (0.15, 1.5, 1.0)]
 for rnd, (alpha, tau, lam) in enumerate(sched):
     X = Xb0 + D
     Xall = X0.copy(); Xall[body] = X; Nall = vnormals(Xall); Nx = Nall[body]
     Q, _, ok = nearest(X, Nx, tau, 0.3)
-    wv = ok * (1 - rig)
+    wv = ok * (1 - rig) * (1 - carry)
     # his to ours: nearest point on our current surface
     ob = BVHTree.FromPolygons(X.tolist(), tb.tolist(), all_triangles=True)
-    Bi, Bw, Bh = [], [], []
+    Bi, Bw, Bh, Bc = [], [], [], []
     for k in hs:
         r = ob.find_nearest(Vector(Hm[k]), tau)
         if r[0] is None or np.dot(np.array(r[1]), Hn[k]) < 0.3: continue
@@ -318,8 +365,10 @@ for rnd, (alpha, tau, lam) in enumerate(sched):
         if den <= 1e-12: continue
         bv = (d11 * d20 - d01 * d21) / den; bw = (d00 * d21 - d01 * d20) / den
         wts = np.array([1 - bv - bw, bv, bw]) * (1 - rig[f].mean())
-        Bi.append(f); Bw.append(wts); Bh.append(Hm[k])
-    Bi, Bw, Bh = np.array(Bi), np.array(Bw), np.array(Bh)
+        Bi.append(f); Bw.append(wts); Bh.append(Hm[k]); Bc.append(1 - carry[f].mean())
+    Bi, Bw, Bh, Bc = np.array(Bi), np.array(Bw), np.array(Bh), np.array(Bc)
+    # (a carried triangle's pull is weighted down as a whole, Bc; scaling its barycentric weights instead would also pull
+    # the point they interpolate toward the origin)
     # the head's shift: only front to back, from the neck's own move (up and down a round neck nothing holds it, so the
     # head stays at our height; side to side both are symmetric). Kept hands and feet stay where the pose put them
     bw_ = rig * (1 - rig); m = part == 0
@@ -329,16 +378,16 @@ for rnd, (alpha, tau, lam) in enumerate(sched):
     def Aop(Y):
         out = wv[:, None] * Y + alpha * lap(Y) + kap * (rig ** 2)[:, None] * Y
         g = (Bw[:, :, None] * Y[Bi]).sum(1)
-        for k in range(3): out += lam * np.stack([np.bincount(Bi[:, k], Bw[:, k] * g[:, j], nb_) for j in range(3)], 1)
+        for k in range(3): out += lam * np.stack([np.bincount(Bi[:, k], Bc * Bw[:, k] * g[:, j], nb_) for j in range(3)], 1)
         out[lmi] += beta * Y[lmi]
         return out
     rhs = wv[:, None] * (Q - Xb0) + kap * (rig ** 2)[:, None] * t_head
     r_ = Bh - (Bw[:, :, None] * Xb0[Bi]).sum(1)
-    for k in range(3): rhs += lam * np.stack([np.bincount(Bi[:, k], Bw[:, k] * r_[:, j], nb_) for j in range(3)], 1)
+    for k in range(3): rhs += lam * np.stack([np.bincount(Bi[:, k], Bc * Bw[:, k] * r_[:, j], nb_) for j in range(3)], 1)
     np.add.at(rhs, lmi, beta * (lmp - Xb0[lmi]))
     # conjugate gradients, Jacobi preconditioned, warm start
     dg = wv + alpha * wdeg + kap * rig ** 2 + 1e-6
-    for k in range(3): dg += lam * np.bincount(Bi[:, k], Bw[:, k] ** 2, nb_)
+    for k in range(3): dg += lam * np.bincount(Bi[:, k], Bc * Bw[:, k] ** 2, nb_)
     dg[lmi] += beta
     Y = D.copy(); R_ = rhs - Aop(Y); Z = R_ / dg[:, None]; Pp = Z.copy(); rz = (R_ * Z).sum(0)
     for it in range(400):
@@ -360,7 +409,7 @@ def turned(Xb):
     return (fA * fb).sum(1) / np.maximum(np.linalg.norm(fA, axis=1) * np.linalg.norm(fb, axis=1), 1e-12) < 0.5
 fA = np.cross(X0[tris[:, 1]] - X0[tris[:, 0]], X0[tris[:, 2]] - X0[tris[:, 0]])
 REC["turned_before_snap"] = int(turned(X).sum())
-X[ok] += (1 - rig[ok])[:, None] * (Q[ok] - X[ok])
+X[ok] += ((1 - rig[ok]) * (1 - carry[ok]))[:, None] * (Q[ok] - X[ok])
 X[lmi] += (1 - rig[lmi])[:, None] * (lmp - X[lmi])
 REC["turned_after_snap"] = int(turned(X).sum())
 # untangle: where a triangle has turned over, its points (and their neighbours) go to their neighbours' average and back
@@ -371,11 +420,11 @@ for it in range(30):
     if not bad.any(): break
     vb = np.zeros(nb_, bool); vb[tb[bad].ravel()] = True
     for _ in range(2): vb = vb | (np.bincount(e0, vb[e1], nb_) + np.bincount(e1, vb[e0], nb_) > 0)
-    vb[lmi] = False
+    vb[lmi] = False; vb &= carry < 0.5
     Xn = X.copy(); Xn[vb] = (nbr_sum(X) / np.maximum(deg, 1)[:, None])[vb]
     Xa = X0.copy(); Xa[body] = Xn; Nn = vnormals(Xa)[body]
     idx = np.nonzero(vb)[0]; Qn, _, okn = nearest(Xn[idx], Nn[idx], 2.0, 0.3)
-    Xn[idx[okn]] += (1 - rig[idx[okn]])[:, None] * (Qn[okn] - Xn[idx[okn]])
+    Xn[idx[okn]] += ((1 - rig[idx[okn]]) * (1 - carry[idx[okn]]))[:, None] * (Qn[okn] - Xn[idx[okn]])
     X = Xn
 REC["untangle_rounds"] = it; REC["turned_after_untangle"] = int(turned(X).sum())
 dom = np.array(GN)[Wg[body].argmax(1)]; dom = np.where(toe > 0.5, "toes", np.where(np.char.startswith(dom, "f") & (np.char.str_len(dom) == 4), "fingers", dom))
@@ -383,8 +432,34 @@ bad = turned(X); where = {}
 for t in np.nonzero(bad)[0]:
     k = str(dom[tb[t, 0]]); where[k] = where.get(k, 0) + 1
 REC["turned_where"] = dict(sorted(where.items(), key=lambda kv: -kv[1]))
+if HISHEAD:   # on the head: inside the mouth (behind the lips' front), about the eyes (within 2 cm of an eye's centre), or elsewhere
+    tv = X[tb[bad]].mean(1); lipx = Xb0[bi[LM["face.nose"][0]], 0] - 2.5
+    near_eye = np.min([np.linalg.norm(tv - (eyes_o[sd] + (X[bi[LM["face.eye." + sd][0]]] - Xb0[bi[LM["face.eye." + sd][0]]])), axis=1) for sd in "LR"], 0) < 2.0
+    onhead = tv[:, 1] > yA_neck
+    REC["turned_head"] = {"eyes": int((onhead & near_eye).sum()), "mouth_inside": int((onhead & ~near_eye & (tv[:, 0] < lipx) & (np.abs(tv[:, 2]) < 3) & (tv[:, 1] < eyes_o["L"][1] - 3)).sum()), "head_all": int(onhead.sum())}
+    log("turned on the head:", REC["turned_head"])
 log("turned over, where:", REC["turned_where"]); log("landmarks after the solve:", REC["landmark_gap_solve"])
 log("turned over: before snap %d, after %d, after untangling (%d rounds) %d" % (REC["turned_before_snap"], REC["turned_after_snap"], it, REC["turned_after_untangle"]))
+if FLATGROIN:
+    # the groin, flattened: the shorts are painted on the skin, so the skin's shape is the shorts' shape there. In a patch
+    # on the front between the crotch and the lower belly (an ellipse across, fading out at its rim and where the surface
+    # turns away from the front), the forward coordinate is relaxed toward its neighbours' mean until it settles: a
+    # membrane spanning the patch from its rim, so the bulge and the creases beside it go, and nothing outside moves
+    Xa = X0.copy(); Xa[body] = X; Nb = vnormals(Xa)[body]
+    mid = np.abs(X[:, 2]) < 1.0; trunk = X[:, 1] > lo_y + 0.4 * H0
+    crotch_y = float(X[mid & trunk, 1].min()); navel_y = float(X[bi[LM["navel"][0]], 1])
+    g = {"crotch_y": crotch_y - lo_y, "cy": crotch_y + 0.35 * (navel_y - crotch_y) - lo_y, "ry": 0.45 * (navel_y - crotch_y), "rz": 9.0, "lo_y": float(lo_y)}
+    r = np.hypot((X[:, 1] - lo_y - g["cy"]) / g["ry"], X[:, 2] / g["rz"])
+    m = np.clip(1 - r, 0, 1) / 0.35; m = np.clip(m, 0, 1); m = m * m * (3 - 2 * m)
+    f = np.clip((Nb[:, 0] - 0.1) / 0.3, 0, 1); m *= f * f * (3 - 2 * f)
+    x0_ = X[:, 0].copy(); xs = x0_.copy()
+    for _ in range(400):
+        avg = (np.bincount(e0, xs[e1], nb_) + np.bincount(e1, xs[e0], nb_)) / np.maximum(deg, 1)
+        xs = xs + m * (avg - xs)
+    dxg = xs - x0_; X[:, 0] = xs
+    g.update(moved=int((np.abs(dxg) > 0.05).sum()), back_max=round(float(-dxg.min()), 2), out_max=round(float(dxg.max()), 2))
+    REC["groin"] = g
+    log("groin flattened:", g)
 Xall[body] = X
 # record: how far from his surface, folds and stretch against our posed mesh
 Q, _, okall = nearest(X, None, 1e9)
@@ -393,7 +468,7 @@ fA = np.cross(X0[tris[:, 1]] - X0[tris[:, 0]], X0[tris[:, 2]] - X0[tris[:, 0]])
 fB = np.cross(Xall[tris[:, 1]] - Xall[tris[:, 0]], Xall[tris[:, 2]] - Xall[tris[:, 0]])
 cosf = (fA * fB).sum(1) / np.maximum(np.linalg.norm(fA, axis=1) * np.linalg.norm(fB, axis=1), 1e-12)
 area = np.linalg.norm(fB, axis=1) / np.maximum(np.linalg.norm(fA, axis=1), 1e-12)
-body_free = rig < 0.05
+body_free = (rig < 0.05) & (carry < 0.05)
 REC.update(off_surface_mean=float(far[body_free].mean()), off_surface_p99=float(np.percentile(far[body_free], 99)), off_surface_max=float(far[body_free].max()),
            folded=int((cosf < 0).sum()), turned_over_60=int((cosf < 0.5).sum()), area_ratio_min=float(area.min()), area_ratio_max=float(area.max()),
            area_ratio_p1=float(np.percentile(area, 1)), area_ratio_p99=float(np.percentile(area, 99)),

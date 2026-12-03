@@ -26,8 +26,9 @@ export function unpackMesh(D) {
 }
 
 // The textures, as images (decoded once); the skin's mean colour, so it can be tinted to stage 6's skin tone. Round two
-// adds the same skin evened (tools/even-skin.py: its broad tone divided out from its own data, its detail kept)
-const TEXTURES = { skin: "person/skin.jpg", skinEven: "person/skin-even.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
+// adds the same skin evened (tools/even-skin.py: its broad tone divided out from its own data, its detail kept); route B
+// stage 2 adds it plain (tools/plain-skin.py: one tone, the head evened; options/scan-look.html)
+const TEXTURES = { skin: "person/skin.jpg", skinEven: "person/skin-even.jpg", skinPlain: "person/skin-plain.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
 // the whole mesh, one module per shape (tools/person.py); the head's pieces are the same for every shape
 const BODIES = { builtChest50: "./person-body.mjs", builtWide: "./person-body-builtWide.mjs", builtWider: "./person-body-builtWider.mjs", fitted: "./person-body-fitted.mjs", fittedLean: "./person-body-fittedLean.mjs" };
 // the woman (2026-12-02, a first look): her three builds, each with its own head's pieces (fitted to her face and neck by
