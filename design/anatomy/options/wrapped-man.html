@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The wrapped man</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .grey img { width: 1360px; height: 485px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; font-weight: normal; }
+  .verdict td { text-align: left; max-width: 620px; }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+<main>
+<h1>The wrapped man: Blender's shape on our mesh (route B, stage 1)</h1>
+<p>Our MakeHuman mesh keeps the same points, in the same order, with the same faces. Each point is moved to the matching place on the surface of Blender's scan-based man (<a href="blender-man.html">assessed here</a>), using sculpt level 3, scaled to our 177.7 cm. Because the mesh is still ours, our skin, bone weights, hair, brows, lashes, eyes and skeleton fit all carry over unchanged. Our head is kept as it is; the face is stage 2. Nothing here is hand-drawn: the shape comes from his file, and everything else comes from our data. On staging, the player shows him with <code>&amp;body=scan</code>. The present body stays the default, and <code>&amp;body=fit</code> is unchanged.</p>
+
+<h2>Verdict: <b class="no">this does not show yet</b></h2>
+<table class="verdict">
+  <tr><th>The test, at a glance at 565 and at 450</th><th>Result</th><th>What shows</th></tr>
+  <tr><td>Reads as the fit adult Blender's original does</td><td><b class="no">fails</b></td><td>He has Blender's outline and widths: a broader chest, rounder shoulders, the V from the side. At 565 there is a chest with a lower edge and a faint stomach outline. At 450 he reads as a plain, softer man, not the trained one. The stomach outline and the separation between the shoulder and the arm are gone, and the chest reads as soft rather than muscular.</td></tr>
+  <tr><td>Nipples, navel and skin where they should be</td><td><b class="ok">passes</b></td><td>The nipples and navel are set exactly on his (landmarks, 0.00 cm after the wrap). Our skin follows our points, so its features stay where his body has them. The neck join doesn't show.</td></tr>
+  <tr><td>Shoulder and upper back at the top of the row</td><td><b class="mid">no crumple, but soft</b></td><td>No crumpling and no thrown points: our own weights move our own mesh. But the chest hangs below the arm as a soft bulge, and the upper back is smooth where his has form. This has the same cause as the first row.</td></tr>
+</table>
+<p><b>Cause.</b> The wrap puts our points on his surface (0.007 cm off on average), but we have about 13,000 points to his 677,000. His definition (the grooves around the chest, the abdomen and the deltoid, and the forms at the knee) is narrower than the gaps between our points. The wrap keeps his outline but cannot keep that detail. The grey renders below prove it without our skin or lighting: the same light falls on his sculpt and on our wrapped mesh, and the detail is gone in ours. Tuning the wrap cannot bring it back.</p>
+<p><b>What would.</b> Draw his detail as shading on our mesh: a normal map taken from his sculpt onto our skin's layout. That is the "shading layer from his sculpt" that stage 1 leaves out, so it isn't started here. It is the usual way a detailed sculpt is carried onto a lighter mesh. Whether it brings back what shows at 450 is the open question for the next stage.</p>
+
+<figure class="row grey"><img src="wm-grey.jpg" alt="grey renders: his sculpt and our wrapped mesh, front and three-quarter"><figcaption><b>Same light, no skin:</b> his sculpt at level 3 | our mesh wrapped onto it, front, then three-quarter (Blender's Workbench render, his pose). The outline matches; his detail does not survive on our points.</figcaption></figure>
+
+<h2>1 · Blender's original, the wrapped man, the present body</h2>
+<p>Pose A (arms about 21° out, elbows bent about 20°, as on the assessment page), the player's light and skin, framed like the fit-body stills. Blender's original is the one drawn on the assessment page, at level 3, in a plain skin tone.</p>
+<div class="row big">
+  <figure><img src="bm-him-front-565.jpg" alt="Blender's original, front"><figcaption><b>Blender's original</b> · front</figcaption></figure>
+  <figure><img src="wm-front-565.jpg" alt="the wrapped man, front"><figcaption><b>the wrapped man</b></figcaption></figure>
+  <figure><img src="bm-now-front-565.jpg" alt="the present body, front"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-him-threeq-565.jpg" alt="Blender's original, three-quarter"><figcaption><b>Blender's original</b> · three-quarter</figcaption></figure>
+  <figure><img src="wm-threeq-565.jpg" alt="the wrapped man, three-quarter"><figcaption><b>the wrapped man</b></figcaption></figure>
+  <figure><img src="bm-now-threeq-565.jpg" alt="the present body, three-quarter"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-him-side-565.jpg" alt="Blender's original, side"><figcaption><b>Blender's original</b> · side</figcaption></figure>
+  <figure><img src="wm-side-565.jpg" alt="the wrapped man, side"><figcaption><b>the wrapped man</b></figcaption></figure>
+  <figure><img src="bm-now-side-565.jpg" alt="the present body, side"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-front-450.jpg" alt="Blender's original, front, 450"><figcaption><b>Blender's original</b> · 450×280</figcaption></figure>
+  <figure><img src="wm-front-450.jpg" alt="the wrapped man, front, 450"><figcaption><b>the wrapped man</b></figcaption></figure>
+  <figure><img src="bm-now-front-450.jpg" alt="the present body, front, 450"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-threeq-450.jpg" alt="Blender's original, three-quarter, 450"><figcaption><b>Blender's original</b></figcaption></figure>
+  <figure><img src="wm-threeq-450.jpg" alt="the wrapped man, three-quarter, 450"><figcaption><b>the wrapped man</b></figcaption></figure>
+  <figure><img src="bm-now-threeq-450.jpg" alt="the present body, three-quarter, 450"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-side-450.jpg" alt="Blender's original, side, 450"><figcaption><b>Blender's original</b></figcaption></figure>
+  <figure><img src="wm-side-450.jpg" alt="the wrapped man, side, 450"><figcaption><b>the wrapped man</b></figcaption></figure>
+  <figure><img src="bm-now-side-450.jpg" alt="the present body, side, 450"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="wm-standing-front-565.jpg" alt="the wrapped man standing"><figcaption><b>the wrapped man, standing</b> (the player's standing pose)</figcaption></figure>
+</div>
+
+<h2>2 · At the top of the row, and arm overhead, beside body 3</h2>
+<p>This is the pose where Blender's own mesh crumpled with borrowed weights (<a href="blender-man.html">assessment, section 5</a>). The wrapped man moves on our own weights, so nothing is thrown off.</p>
+<div class="row big">
+  <figure><img src="bm-b3-rowtop-565.jpg" alt="body 3, top of the row"><figcaption><b>body 3</b> · top of the row</figcaption></figure>
+  <figure><img src="wm-rowtop-565.jpg" alt="the wrapped man, top of the row"><figcaption><b>the wrapped man</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-b3-rowtop-450.jpg" alt="body 3, top of the row, 450"><figcaption><b>body 3</b> · 450×280</figcaption></figure>
+  <figure><img src="wm-rowtop-450.jpg" alt="the wrapped man, top of the row, 450"><figcaption><b>the wrapped man</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-b3-overhead-565.jpg" alt="body 3, arm overhead"><figcaption><b>body 3</b> · arm overhead</figcaption></figure>
+  <figure><img src="wm-overhead-565.jpg" alt="the wrapped man, arm overhead"><figcaption><b>the wrapped man</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-b3-overhead-450.jpg" alt="body 3, arm overhead, 450"><figcaption><b>body 3</b> · 450×280</figcaption></figure>
+  <figure><img src="wm-overhead-450.jpg" alt="the wrapped man, arm overhead, 450"><figcaption><b>the wrapped man</b></figcaption></figure>
+</div>
+
+<h2>3 · Widths and height</h2>
+<table>
+  <tr><th>cm across, front (body-still.html's measure)</th><th>Shoulders</th><th>Waist, narrowest (at navel)</th><th>Hips</th><th>Thigh</th><th>Height</th></tr>
+  <tr><td>the wrapped man, pose A</td><td>54.2</td><td>30.7 (31.5)</td><td>35.5</td><td>19.1</td><td>177.7</td></tr>
+  <tr><td>the wrapped man, standing</td><td>50.7</td><td>30.7 (31.4)</td><td>35.5</td><td>19.1</td><td>177.7</td></tr>
+  <tr><td>Blender's man, scaled to 177.7 cm (pose A, assessment page)</td><td>53.4</td><td>30.7 (31.4)</td><td>39.2</td><td>22.1</td><td>177.7</td></tr>
+  <tr><td>the present body, pose A</td><td>52.8</td><td>27.0 (31.0)</td><td>37.6</td><td>21.3</td><td>177.7</td></tr>
+</table>
+<p class="note">The shoulders and waist agree with Blender's figures. The hips and thigh read smaller, but the wrapped surface lies on his (0.007 cm off on average). The difference is most likely the measure itself: on the assessment page, his parts (which points count as hip or thigh) came from weights borrowed from our skin; here they are our own weights.</p>
+
+<h2>4 · How it was made</h2>
+<ul>
+  <li><b>Tools.</b> Blender's own Python (numpy and Blender's nearest-surface search), run headless with no add-ons: <code>tools/wrap-man.py</code>. MakeHuman's data comes from <code>tools/wrap-prep.py</code>. The result is one MakeHuman shape, <code>blenderman-wrap.target</code>, added at full strength on top of the present body's mix, so the usual build (<code>options/build-frame.sh</code>) makes everything else.</li>
+  <li><b>Matching by landmarks, not by nearest point.</b> The nearest point would pair our chest with his arm wherever the two bodies stand even slightly differently. So first, our arms and legs are posed to his with MakeHuman's own skeleton: a turn per part about its joint, found by search and then refined (swing only for the long bones, so nothing twists). Then landmarks found by shape on both bodies are paired: the navel (a pit), the nipples (bumps), the kneecaps and the fingertips. The elbow was tried and dropped: on the two bodies, the shape test paired places 5 cm apart.</li>
+  <li><b>The wrap.</b> A smooth stretch of our surface toward his, solved in rounds. It is stiff at first and looser each round, pulled both ways (ours toward his nearest surface, and his toward ours) and held at the landmarks. Then each point is set on his surface, the landmarks are set exactly, and the few folds are smoothed out (596 turned triangles are left, 513 of them at the fingertips and nails, which don't show).</li>
+  <li><b>The neck join.</b> Our head is kept. It rides on his neck, moved only front to back (0.21 cm), so he stays our height. The change from his neck to our head is blended between MakeHuman's neck and head joints, following MakeHuman's head-bone weights, and smoothed over the mesh.</li>
+  <li><b>Hands and feet.</b> The hands are wrapped and come out clean. The feet are kept as ours: wrapped, the toes tangled, and the shoes cover them anyway.</li>
+  <li><b>Joints.</b> The skeleton's joints come from the moved mesh, so they sit inside his limbs. His shoulder joint lands at 139.99 of 177.7 (the present body: 141.66). Our skeleton is lowered 4.97 cm to meet it, and the frame width is 2.19 cm a side.</li>
+  <li><b>Not done in stage 1:</b> the face, the groin of the shorts, a shading layer from his sculpt, refitting the muscles and bones, the six exercises, the 36 checks, and the shoulder blade under the lat.</li>
+</ul>
+<p class="note">Reproduce: from the repo root, <code>python3 -I design/anatomy/tools/wrap-prep.py design/anatomy/sources/makehuman fittedLean design/anatomy/sources/blender/export/mh-fittedLean.json</code>, then Blender <code>-b --factory-startup --disable-autoexec --python design/anatomy/tools/wrap-man.py -- …/mh-fittedLean.json …/export …/export/wrap 3 feet</code> (about 20 s, 1.1 GB), then <code>zsh design/anatomy/options/build-frame.sh &lt;out&gt; 4.97 '{**SHAPES["fittedLean"], "blenderman-wrap": 1.0}' 0</code> (about 10 min, 1.8 GB).</p>
+</main>
