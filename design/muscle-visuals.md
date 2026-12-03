@@ -3069,6 +3069,14 @@ This orchestrating session (compacted 12 times) stops here. Everything it knew t
 - **Rules that bind:** the standing rules at the top of this work (AnatoBase inspiration only; no downloads without the owner's yes by file name, source and size; staging first, production only on his say; judge every visual at 565 and 450 and say "this does not show" when options do not differ at a glance; 2 to 3 options in one round). One item per builder session, each started fresh from the hand-over note; never give a new item to a session that has compacted. The orchestrator edits and commits only this file.
 - **Not to touch:** `docs/decisions.md`, `programs.js`, `.agents/`, `AGENTS.md` (someone else's uncommitted work); `library.js`.
 
+### The next orchestrator's own look at stage 1b, before stage 2 (2026-12-03)
+
+A fresh orchestrating session took over from the hand-over above. I looked at the stage 1b stills myself at 1x, 565x520 and 450x280 (front and three-quarter: the present body, stage 1b, Blender's original; at 450 also the evened and plain skins).
+
+- **I agree at 565:** stage 1b reads as a fit adult man (chest with a lower edge, shoulders separate from the arms, a faint stomach outline), and with our hair and eyes more of a person than Blender's bald original.
+- **I agree in part at 450.** The plain tone does show the stomach where our skin as it is loses it; that pair differs at a glance, if not by much. The evened still on the stage 1b page does not look like the scan body to me (rounder chest, wider waist, closer to the present body), so evened is re-shot in stage 2 before it is offered.
+- **Two things I see that the last verdict left as side notes, and that matter as much as the skin at 450:** the legs are plainly slimmer than Blender's in the same stance (thighs and hips; it shows at both sizes, so it is not only the measure), and our head reads boyish on his body. Both are already stage 2 items (the legs checked with the cause; the two heads); I give them the same weight as the skin.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
