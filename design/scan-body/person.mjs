@@ -26,8 +26,11 @@ export function unpackMesh(D) {
 }
 
 // The textures, as images (decoded once); the skin's mean colour, so it can be tinted to stage 6's skin tone. Round two
-// adds the same skin evened (tools/even-skin.py: its broad tone divided out from its own data, its detail kept)
+// adds the same skin evened (tools/even-skin.py: its broad tone divided out from its own data, its detail kept); route B
+// stage 2 adds it plain (tools/plain-skin.py: one tone, the head evened; options/scan-look.html)
 const TEXTURES = { skin: "person/skin.jpg", skinEven: "person/skin-even.jpg", skinPlain: "person/skin-plain.jpg", hair: "person/hair.png", brows: "person/brows.png", lashes: "person/lashes.png", eyes: "person/eyes.jpg" };
+// the picked man (route B, stage 3a; built by options/build-scan.sh): the plain skin always
+TEXTURES.skin = TEXTURES.skinPlain;
 // the whole mesh, one module per shape (tools/person.py); the head's pieces are the same for every shape
 const BODIES = { builtChest50: "./person-body.mjs", builtWide: "./person-body-builtWide.mjs", builtWider: "./person-body-builtWider.mjs", fitted: "./person-body-fitted.mjs", fittedLean: "./person-body-fittedLean.mjs" };
 // the woman (2026-12-02, a first look): her three builds, each with its own head's pieces (fitted to her face and neck by
@@ -35,12 +38,6 @@ const BODIES = { builtChest50: "./person-body.mjs", builtWide: "./person-body-bu
 const WOMEN = ["womanToned", "womanAthletic", "womanStrong"];
 for (const w of WOMEN) BODIES[w] = `./person-body-${w}.mjs`;
 const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`])); HEADS.fittedLean = "./person-head-fittedLean.mjs";
-// Route B, stage 2 (staging only; design/anatomy/options/scan-look.html): with ?body=scan, &skin=even|plain picks the
-// skin picture (the tint brings each to the same tone); &head=his is a
-// sibling tree, design/scan-head/ (app.js)
-const LOOK = new URLSearchParams(globalThis.location?.search || "");
-if (LOOK.get("skin") === "even") TEXTURES.skin = TEXTURES.skinEven;
-if (LOOK.get("skin") === "plain") TEXTURES.skin = TEXTURES.skinPlain;
 function image(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("no texture " + src)); im.src = src; }); }
 function meanColour(im) {
   const c = document.createElement("canvas"); c.width = 64; c.height = 64; const x = c.getContext("2d"); x.drawImage(im, 0, 0, 64, 64);

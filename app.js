@@ -284,10 +284,9 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
    as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
 // ?body=fit: the fit body built overnight (design/fit-body/, a sibling copy of the player's files, staging only, 2026-12-03)
-// ?body=scan&head=his: the scan man with Blender's man's head (design/scan-head/; route B stage 2, staging only); &skin=
-// is read by those trees' own person.mjs
-const MODEL_Q = new URLSearchParams(location.search);
-const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: MODEL_Q.get("head") === "his" ? "design/scan-head" : "design/scan-body" })[MODEL_Q.get("body")] || "design/anatomy";
+// ?body=scan: the picked man, Blender's scan man with his head and the plain skin (design/scan-body/; route B stage 3a,
+// staging only, built by design/anatomy/options/build-scan.sh)
+const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[new URLSearchParams(location.search).get("body")] || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
