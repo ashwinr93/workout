@@ -37,11 +37,19 @@ const note = (s) => { log.push(`${((performance.now() - t0) / 1000).toFixed(1)} 
 // pose A: standing as the present player stands, the arms as Blender delivers him (the upper arm about 21 degrees out
 // from the side, the elbow bent about 20, measured from his mesh; the palms as ours)
 const ARM_A = { shoulder: [3, 21, 0], elbow: 20, pron: 85 };
-POSES.bmA = { label: "Standing, the arms as Blender's man", ex: null, pose: (o) => { const p = POSES.front.pose(o); return { ...p, R: { ...p.R, ...ARM_A }, L: { ...p.L, ...ARM_A } }; }, cam: { yaw, pitch: 0 } };
+// &abduct=deg (ours only): both hips turned out by that much, so ours stands as wide as Blender delivered him (his feet
+// 23.3 cm either side of the middle, window.CAUSE.footZ); without it ours stands as the player stands
+const abduct = q.has("abduct") ? +q.get("abduct") : null;
+const legOut = () => (abduct == null ? {} : { hip: [0, abduct, 0] });
+POSES.bmA = { label: "Standing, the arms as Blender's man", ex: null, pose: (o) => { const p = POSES.front.pose(o); return { ...p, R: { ...p.R, ...legOut(p, "R"), ...ARM_A }, L: { ...p.L, ...legOut(p, "L"), ...ARM_A } }; }, cam: { yaw, pitch: 0 } };
 const rdl = EXERCISES.find((e) => e.id === "rdl");
 POSES.bmrdl = { label: "The bottom of the Romanian deadlift", ex: rdl, pose: () => rdl.pose(0), cam: rdl.figure.cam };
 const ID = { A: "bmA", rowtop: "rowtop", rdl: "bmrdl", overhead: "overhead" }[poseName];
 
+// &skin=as|even|plain (stage 2, options/scan-look.html): which skin picture the body wears (person.mjs TEXTURES); the
+// player's tint brings each to the same tone
+const SKIN_Q = { as: "skin", even: "skinEven", plain: "skinPlain" }[q.get("skin")];
+if (SKIN_Q) OPTIONS.now.skin = SKIN_Q;
 const base = new URL("../", location.href).href, now = OPTIONS.now;
 const L = await loadPerson({ body: true, base, shape: now.shape, skin: now.skin, relief: !!now.relief, moves: !!now.moves });
 note("our body loaded");
@@ -202,6 +210,32 @@ if (ID === "bmA") {
   };
 }
 let top = -Infinity, low = Infinity; for (let v = 1; v < P.length; v += 3) { top = Math.max(top, P[v]); low = Math.min(low, P[v]); }
-window.CAUSE = { who, pose: poseName, level, mock, fix, yaw, fit: sc.fit, ...widths, height: r1(top - low), surface: fitInfo, log };
+// &legs=1: the hips and thigh by shape alone (no bone weights): the drawn mesh cut by level planes into closed loops
+// (joined through shared edges); per height above the floor, the loop round the middle (hips: width side to side) and
+// the right thigh's loop nearest the middle (width, depth front to back, girth)
+let legs = null;
+if (q.get("legs") === "1") {
+  const T = M.iv, loops = (y) => {
+    const segs = [], parent = new Map(), find = (a) => { while (parent.has(a) && parent.get(a) !== a) a = parent.get(a); return a; };
+    for (let t = 0; t < T.length; t += 3) {
+      const pts = [], ks = [];
+      for (let e = 0; e < 3; e++) { const i = T[t + e], j = T[t + (e + 1) % 3], di = P[3 * i + 1] - y, dj = P[3 * j + 1] - y;
+        if ((di > 0) === (dj > 0)) continue; const s = di / (di - dj); pts.push([0, 1, 2].map((c) => P[3 * i + c] + s * (P[3 * j + c] - P[3 * i + c]))); ks.push(Math.min(i, j) * 1e6 + Math.max(i, j)); }
+      if (pts.length !== 2) continue;
+      const a = find(ks[0]), b = find(ks[1]); parent.set(a, a); parent.set(b, b); if (a !== b) parent.set(a, b); segs.push([pts, ks[0]]);
+    }
+    const comp = new Map();
+    for (const [pts, k0] of segs) { const r = find(k0); (comp.get(r) || comp.set(r, []).get(r)).push(pts); }
+    return [...comp.values()].map((c) => { const A = c.flat(); let per = 0; for (const [p, q2] of c) per += Math.hypot(q2[0] - p[0], q2[1] - p[1], q2[2] - p[2]);
+      const zs = A.map((p) => p[2]), xs = A.map((p) => p[0]); return { z0: Math.min(...zs), z1: Math.max(...zs), x0: Math.min(...xs), x1: Math.max(...xs), zc: zs.reduce((a, b) => a + b, 0) / zs.length, per }; }).filter((l) => l.per > 3);
+  };
+  legs = [];
+  for (let h = 50; h <= 100; h += 1) {
+    const L2 = loops(low + h), mid = L2.find((l) => l.z0 < 0 && l.z1 > 0 && Math.abs(l.zc) < 4), right = L2.filter((l) => l.zc > 3 && l.z0 > -2).sort((a, b) => a.zc - b.zc)[0];
+    legs.push({ h, hips: mid ? r1(mid.z1 - mid.z0) : null, thigh: right ? r1(right.z1 - right.z0) : null, depth: right ? r1(right.x1 - right.x0) : null, girth: right ? r1(right.per) : null });
+  }
+}
+let fz = 0, fn = 0; for (let v = 0; v < P.length; v += 3) if (P[v + 1] < low + 8 && P[v + 2] > 0) { fz += P[v + 2]; fn++; }
+window.CAUSE = { who, pose: poseName, level, mock, fix, yaw, fit: sc.fit, ...widths, height: r1(top - low), footZ: r1(fz / fn), surface: fitInfo, legs, log };
 document.body.dataset.done = "1";
 </script>

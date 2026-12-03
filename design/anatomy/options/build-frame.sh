@@ -20,6 +20,8 @@
 # RELIEF 0.5, RELIEF_PARTS thorax,lumbar,pelvis
 # Blender's man by route B, stage 1 (design/scan-body/, ?body=scan; options/wrapped-man.html): DROP 4.97, MIX
 # '{**SHAPES["fittedLean"], "blenderman-wrap": 1.0}' (the present body's mix with the wrap on top), RELIEF 0, RELIEF_PARTS none
+# Route B stage 2 (options/scan-look.html): the same with WRAP=wrap-b (our head, the groin flattened: the scan body on
+# staging) or WRAP=wrap-a (his head with our face's parts), each made by tools/wrap-man.py (its options say how)
 set -e
 R=$(cd "$(dirname $0)/.." && pwd); OUT=${1:?out dir}; DROP=${2:-3.3}; MIX=${3:-'dict(ETHNIC)'}; RELIEF=${4:-0.5}; RELIEF_PARTS=${5:-}
 V=$OUT/design/anatomy
@@ -51,8 +53,9 @@ for p, at in (('tools/from-makehuman.py', 'TARGET_DIRS = ['), ('tools/person.py'
     patch(p, at, 'SHAPES["fittedLean"] = ' + mix + '\n' + at)
 # route B's wrap (tools/wrap-man.py writes sources/blender/export/wrap/blenderman-wrap.target): one more place to find a
 # target; a MIX without "blenderman-wrap" finds nothing there, so every other build is as before
-patch('tools/from-makehuman.py', 'src + "/../measure-more/"]', 'src + "/../measure-more/", src + "/../blender/export/wrap/"]')
-patch('tools/person.py', 'src + "/../measure-more/"):', 'src + "/../measure-more/", src + "/../blender/export/wrap/"):')
+import os; wrap = os.environ.get("WRAP", "wrap")    # stage 2's wraps: WRAP=wrap-a (his head) or wrap-b (our head), both with the groin flattened
+patch('tools/from-makehuman.py', 'src + "/../measure-more/"]', 'src + "/../measure-more/", src + "/../blender/export/%s/"]' % wrap)
+patch('tools/person.py', 'src + "/../measure-more/"):', 'src + "/../measure-more/", src + "/../blender/export/%s/"):' % wrap)
 # his own head's pieces
 patch('person.mjs', 'const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`]));', 'const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`])); HEADS.fittedLean = "./person-head-fittedLean.mjs";')
 # skin.mjs: his chest as made; his own shoulder width as the frame
