@@ -2977,6 +2977,14 @@ The owner, before picking: "can you first do One pass on the three faults I name
 
 **Where this leaves body 3:** this is as far as shape sliders take it. Two of its three faults cannot be fixed at a size that shows, and the third is eased. No further passes on this body. The owner's pick is now between this body (refit the six exercises to it), the present one, or a look test of Blender's scan-based man (CC0, 49 MB, plus Blender itself; both downloads need his yes).
 
+### The row's close view: the shoulder blade comes through the lat (owner, 2026-12-03)
+
+The owner, with two screenshots of the row's close view on staging with `&body=fit` (Firefox on his Mac): "does the bone go through the muscle in this motion?" Yes. At the top of the pull a pale strip of bone shows through the green lat: the lower tip and lower edge of the shoulder blade. In a real body the lat lies over that tip, so it should stay under the muscle. With the arm hanging nothing shows.
+
+My own captures of the same moment (staging, WebKit, 1000x650): with the present body a small sliver shows at the same place, so the fault is older than the new body and was missed by me and by `check.mjs` (which has no check for a bone coming through a muscle drawn over it). With the new body it is about four times as long, before and after the chest pass alike: the new frame seats the shoulder blade lower (step 1 lowered the shoulders 3.3 cm) and the lat's surface was not refitted to it, the same cause as the failing rear-deltoid check.
+
+To do, not started: the lat kept over the blade through the whole pull on whichever body is picked, and a check that fails when a bone's surface comes out through a working muscle that covers it, for every built exercise.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
