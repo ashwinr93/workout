@@ -3175,6 +3175,17 @@ This orchestrating session is past 200k of context, so it starts no new item. It
 
 The owner chose Opus for the next orchestrator. It was started as "Orchestrator: scan man stage 3 (refit, checks, arms)" (local_20b72aa6-5d69-43eb-a0e7-52443b2c8a71) and detached to top level; the old orchestrating session starts nothing more.
 
+### The refit, checked by me on staging; the two things it raises (2026-12-03, third orchestrator)
+
+The finishing builder put the refit on staging (main d7f5d83 `options/scan-refit.html`; staging 9167da5, Deploy Pages succeeded; the page loads). I shot the staging player myself (`tools/pshoot.mjs` against the staging URL, model box 565x520 and 450x280, the teaching moments of all six exercises with `&body=scan`, and the floor press, the row's two moments and the deadlift's bottom with the default body beside them; 32 stills, 131 s, 0.97 GB) and looked at them at 1x in contact sheets.
+
+- **The refit holds:** at the bottom of the deadlift, the goblet squat and the box squat the glute is inside the shorts; on the couch stretch the hip flexors' top is inside. Nothing comes through his skin in any still.
+- **The shorts:** the waistband is 2 to 3 cm higher than before, just under the navel, front and side; it matches the default body's band (the same 10.81 cm over the hip joints), which is what he has seen until now. Before, it sat at his hip bones (low-rise). Both read as ordinary shorts to me at both sizes; it is a look choice, put to the owner with the builder's before/after stills.
+- **The pecs and lats sitting deep: this does not show at 565 or 450.** The cutaway opens the skin wherever a working muscle lies behind it on screen, so how deep it lies is not drawn; only its outline is. Side by side with the default body (floor press bottom, row top, row close view) the windows cover the same share of the chest and back. Fixing it would mean a per-body size for each muscle in `surface.mjs` (its standing volume scaled, grown outward from the bone), a real item with its own checks; not worth it for what is not seen. Where it could show later: a chest or back exercise seen from the side, the muscle's edge against his skin's outline (the incline press in the queue); look again then.
+- **Seen again, already 3b items:** the shoulder blade over the lat in the row's close view (both bodies); the deadlift's bare skin inside the shorts (74 px at 565 by the builder's check; not visible to me at 1x).
+
+Put to the owner: the shorts (higher as now, or the lower band with the glute's top showing above it at the bottom of the hinge, which is true to the anatomy: the glute's origin reaches the back of the iliac crest); the deep muscles reported as not showing. 3b and 3c wait on his answer.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
