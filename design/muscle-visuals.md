@@ -3101,6 +3101,18 @@ The owner looked at the Romanian deadlift in the staging player on his Mac (`&bo
 - **Plain against evened, what I told him:** evened is our skin picture with its broad colour patches taken out and its fine detail kept (nipples, navel, small variation); plain is one tone on the body, the head keeping the evened picture. At these sizes the nipples are the only thing that shows, as he saw. The stretched nipple is the fault I noted above; with plain it is gone because there are no nipples. Proper nipples on plain are a small addition if he wants them.
 - **The arms, what I told him:** on the deadlift, close to the body is the exercise (its text: "a dumbbell in each hand against the front of your thighs", "Slide the weights down your legs, close to them", reason sourced). The stiffness is the model: the arms are placed by a target for the wrist, with a fixed bend at the elbow and a fixed grip, so nothing hangs or settles as a person's arms do. Not checked across all six exercises. A stage 3 item to look at once the body is picked: whether the standing and hanging arms can be loosened without breaking the grips.
 
+### The picked man: plain skin, his head; stage 3 in three sessions (owner, 2026-12-03)
+
+The owner, asked which head: "His head". With "i prefer plain" above, the picked man is the scan body with the plain skin and Blender's head (our hair, brows and eyes on it). He stays behind `&body=scan` on staging until stage 3 passes and the owner says to make him the player's body; the present body stays the default and nothing goes to production.
+
+Stage 3 is split so that no builder session carries more than one piece (each fresh, from the builders' note, one at a time):
+
+- **3a, the picked man made whole:** one tree for him (`&body=scan` alone shows plain skin and his head; the `&skin=` and `&head=` switches retired), the tear in the shorts closed with a check that the shorts cover the skin through every exercise, the pale crease at the ear lobes, and the muscles and bones refitted on him. Shown on one page in the six exercises at 565 and 450, with what still fails named.
+- **3b, the checks:** the failing checks in `check.mjs` cleared on him, the shoulder blade kept under the lat through the row, and a check for a bone coming through a covering muscle.
+- **3c, the arms:** whether the standing and hanging arms can be loosened (the owner's "held so stiffly") without breaking the grips, shown as options if it is a look choice.
+
+I look at each on staging with my own stills before the next starts.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
