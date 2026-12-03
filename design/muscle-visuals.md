@@ -3145,6 +3145,18 @@ The tear's builder built the fix I had chosen (the window opening only where the
 
 The same builder (not compacted) finishes the item with this fix: the proof for the default and fit bodies, the frame cost after, the ear lobes, the page and staging.
 
+### The tear closed, checked by me on staging (2026-12-03)
+
+The tear's builder finished (main f7cd056, 26b0c2f, page e68610a `options/scan-tear.html`; staging a0c07ee, Deploy Pages succeeded) and was then compacted, so it gets no new item.
+
+- **What was built:** the inside-of-skin tone only where a window is open (f7cd056), and on top of it the window opening only where the muscle is nearer than the inside of the skin (26b0c2f): with the first alone a pixel or two of inside still showed in a few moments, so the fix I had first chosen was needed as well, as the second part and not as the cure.
+- **My own stills** of the staging player (`index.html?review=model:rdl&body=scan`, model box 565x520 and 450x280, three moments down to the bottom of the hinge, looked at at true size and at the screen's own pixels): **the slit is gone at both sizes.** What is left at the cleft reads as a crease in the cloth, with one small square mark beside it at the screen's own pixels; neither reads as a tear.
+- **The builder's numbers, not re-measured by me:** inside of the skin showing anywhere, 0 pixels in every moment of the six exercises on the three bodies; the default and fit bodies changed only at former back-face pixels (default: 6 of the stills, at most 389 pixels and none further than 6 from one; fit: the row's top only); frame cost unchanged (row 7.6 to 7.5 ms, deadlift within the run-to-run spread; 301 of 301 frames on time).
+- **Left, by the builder's account:** the fold itself (the skin turning inside out at his cleft at the bottom of the hinge, and less so at the armpit and elbow in the row and press, on all three bodies); bare skin inside the shorts on the deadlift as the close view comes in (scan 23 pixels at 565, 10 at 450; fit 15 and 6; there before this work); the ear lobes' pale crease (his lobe's shape stretches pale parts of the skin picture; not a fold). These go to 3b with the other checks.
+- **Seen in my stills, for the refit:** at the bottom of the hinge the glute's surface stands above the shorts' waistband onto the lower back.
+
+Next, a fresh session: the refit of muscles and bones on him and the six-exercise page.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
