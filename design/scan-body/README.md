@@ -11,3 +11,8 @@ Assessed in `design/anatomy/options/wrapped-man.html`. Not on main: regenerate r
 Stage 1b: his sculpt's definition as a normal map, `person/skin-normals.jpg` (1024, 91 KB; tools/bake-normals.py and
 tools/normals-image.py), named by `PERSON_BODY_NORMALS` in `person-body-fittedLean.mjs` and drawn by this tree's gl.mjs and
 person.mjs (the same as design/anatomy's). Assessed in design/anatomy/options/scan-definition.html.
+
+Stage 2: rebuilt from the wrap with the shorts flattened at the groin (tools/wrap-man.py option `flatgroin`;
+`WRAP=wrap-b` build-frame.sh) and its normal map re-baked. `&skin=even` or `&skin=plain` (with `?body=scan`) picks the
+skin picture; this tree's person.mjs reads it from the page's address. `&head=his` loads the sibling tree
+`design/scan-head/` instead (app.js). Assessed in design/anatomy/options/scan-look.html.
