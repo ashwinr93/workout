@@ -128,8 +128,25 @@ vec3 propLit(vec3 alb, vec3 n, float metal, float gloss) {
   vec3 F0 = mix(vec3(0.04), alb, metal), F = F0 + (1.0 - F0) * pow(1.0 - clamp(n.z, 0.0, 1.0), 5.0);
   return pow(neutral((diff * (1.0 - metal) + env * F) * uExposure), vec3(1.0 / 2.2));
 }
+// route B, stage 1b (tools/bake-normals.py): the body's surface directions from a detailed sculpt, stored relative to
+// our surface. The frame is rebuilt here as the bake built it: T and B the surface's change along the texture's u and
+// v (from the screen-space change of position and texture coordinate, exact within a triangle), made square to the
+// smooth normal N, B's side by the triangle's handedness. Off (uNrmOn 0) for every body without a map
+uniform sampler2D uNrm; uniform float uNrmOn;
+vec3 nrmMapped(vec3 N, vec3 dp1, vec3 dp2, vec2 du1, vec2 du2) {
+  float det = du1.x * du2.y - du1.y * du2.x;
+  if (abs(det) < 1e-14) return N;
+  vec3 T = (dp1 * du2.y - dp2 * du1.y) / det, B = (dp2 * du1.x - dp1 * du2.x) / det;
+  vec3 T1 = T - N * dot(N, T); float lt = length(T1);
+  if (lt < 1e-12) return N;
+  T1 /= lt; vec3 B1 = cross(N, T1) * (dot(cross(T, B), N) < 0.0 ? -1.0 : 1.0);
+  vec3 m = texture(uNrm, vTex).xyz * 2.0 - 1.0;
+  return normalize(T1 * m.x + B1 * m.y + N * m.z);
+}
 void main() {
   vec3 n = length(vN) < 1e-4 ? vec3(0.0, 0.0, 1.0) : normalize(vN);
+  vec3 dp1 = dFdx(vView), dp2 = dFdy(vView); vec2 du1 = dFdx(vTex), du2 = dFdy(vTex);
+  if (uKind == 2 && uNrmOn > 0.5) n = nrmMapped(n, dp1, dp2, du1, du2);
   if (n.z < 0.0) n = -n;                                     // every surface lit from the viewer's side
   float l = dot(n, normalize(vec3(-0.45, 0.62, 0.64)));
   float w = max(fwidth(l), 1e-3), lit = uTwoTone > 0.5 ? smoothstep(0.12 - w, 0.12 + w, l) : 1.0;
@@ -517,6 +534,7 @@ export function createRenderer() {
       gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
       gl.useProgram(scene.p); const U = scene.u;
       gl.uniform1i(U.uTex, 3); gl.uniform1f(U.uTexOn, 0);      // stage 7's textures live on unit 3 only (never a target's)
+      gl.uniform1i(U.uNrm, 4); gl.uniform1f(U.uNrmOn, 0);      // stage 1b's normal map lives on unit 4 only (never a target's)
       realUniforms(U);
       gl.uniformMatrix3fv(U.uView, false, sc.view3); gl.uniform4f(U.uFit, sc.fit.scale, sc.fit.ox, sc.fit.oy, DEPTH); gl.uniform2f(U.uSize, sc.W, sc.H);
       gl.uniform1f(U.uTwoTone, R.twoTone); gl.uniform1f(U.uSmooth, R.smooth || 0); gl.uniform1f(U.uPatchR, 1.0);
@@ -592,6 +610,8 @@ export function createRenderer() {
         if (BB.tex) { if (bodyTex !== BB.tex) { gl.bindBuffer(gl.ARRAY_BUFFER, btb); gl.bufferData(gl.ARRAY_BUFFER, BB.tex, gl.STATIC_DRAW); bodyTex = BB.tex; } gl.enableVertexAttribArray(aTex); }
         else { gl.disableVertexAttribArray(aTex); gl.vertexAttrib2f(aTex, 0, 0); }
         useTexture(U, BB.image || null, 1, BB.tint ? rgb(sc.skin).map((v, i) => v / BB.tint[i]) : null);
+        // stage 1b: the body's own normal map, where its whole mesh has one (person.mjs, PERSON_BODY_NORMALS)
+        if (BB.normals) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, textureOf(BB.normals)); gl.activeTexture(gl.TEXTURE3); gl.uniform1f(U.uNrmOn, 1); }
         gl.uniform1i(U.uKind, 2); gl.uniform1f(U.uStripes, 0); gl.uniform1f(U.uFibres, 0);
         const c = rgb(veil ? sc.veil.color : sc.skin); gl.uniform3fv(U.uLit, c); gl.uniform3fv(U.uShade, c); gl.uniform1f(U.uId, 253);
         gl.uniform1f(U.uCut, mode === "cut" && !veil ? 1 : 0);
@@ -610,6 +630,7 @@ export function createRenderer() {
         }
         // the head's pieces: lit as the skin is, in their own textures, the body's id (so no ink between them and the
         // skin, only round the head's outline), never cut
+        gl.uniform1f(U.uNrmOn, 0);
         if (person) {
           gl.bindVertexArray(pieceVao); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uClosed, 1); gl.uniform1f(U.uShorts, 0); if (RL) gl.uniform1f(U.uSpec, RL.pieceSpec);
           for (const pc of person.pieces) {

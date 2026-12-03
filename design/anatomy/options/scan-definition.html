@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The wrapped man's definition</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .map img { width: 256px; height: 256px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 565px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; font-weight: normal; }
+  .verdict td { text-align: left; max-width: 620px; }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+<main>
+<h1>The wrapped man's definition: his sculpt as a normal map (route B, stage 1b)</h1>
+<p>Stage 1 (<a href="wrapped-man.html">the wrapped man</a>) put our mesh on the surface of Blender's man. It kept his outline but lost his definition, because our 13,380 body points can't hold detail that his 677,442 points carry. Stage 1b brings that detail back as shading. For every texel of our skin's layout, the direction of his level-3 sculpt's surface is baked into a normal map. The map is stored relative to our own surface (tangent space), so it stays right when he bends. The renderer rebuilds the same frame from screen-space derivatives, so nothing extra is stored on the mesh. On staging the player shows him with <code>&amp;body=scan</code>. The default body and <code>&amp;body=fit</code> are unchanged (section 5 proves it).</p>
+
+<h2>Verdict, attempt 1 (the normal map): <b class="no">fails at 450: this does not show plainly</b></h2>
+<table class="verdict">
+  <tr><th>The test, at a glance at 565 and at 450</th><th>Result</th><th>What shows</th></tr>
+  <tr><td>Reads as the same trained adult as Blender's original</td><td><b class="mid">565: nearly</b><br><b class="no">450: fails</b></td><td>At 565 the gain over stage 1 is plain. The chest has a lower edge with a shadow under it, the deltoids separate from the arms, the stomach has a faint outline, and the knees and calves have shape. At 450, the chest edge and the shoulder separation still show, but the stomach outline and the knees mostly go. He reads fitter than stage 1, but not as the same trained man Blender's original is.</td></tr>
+  <tr><td>Shading stays right when he bends</td><td><b class="ok">passes</b></td><td>At the top of the row, at the bottom of the Romanian deadlift and from behind, nothing looks painted on, inverted or seamed. From behind, the shoulder blades, the groove of the spine and the calves show. The map's seams follow our skin's seams, and none shows at either size.</td></tr>
+  <tr><td>Nipples, navel and skin where stage 1 put them</td><td><b class="ok">passes</b></td><td>It's the same mesh with the same skin. The map changes only how light falls, so nothing moves.</td></tr>
+</table>
+<p><b>Why it doesn't show plainly at 450.</b> I measured three causes; the first is the main one.</p>
+<ol>
+  <li><b>The skin picture.</b> The player's skin is uneven: tinted patches, darker areas and dark areolae. At 450 that pattern is as strong as the shading and washes it out. The same normal map under a plain skin tone reads as a trained man at 450: stomach, chest and knees (section 4). Our skin with its tone evened lands in between. Changing the skin is a decision about the look, so it isn't made here.</li>
+  <li><b>Detail beyond our points.</b> His own mesh drawn in our skin (the mock, section 4) reads more defined at 450 than the normal map on ours. A normal map changes the light, but the outline and the self-shadowing stay those of our 13,380 points. That is what attempt 2 (his denser mesh) would add.</li>
+  <li><b>Ruled out.</b> The screen-space shadowing: an occlusion bake from his sculpt measured negligible (mean 0.001, 99th percentile 0.015), so it was dropped. The crease of his dense mesh: about zero. Sharper texture filtering (mip level 0 only): barely different, and it shimmers.</li>
+</ol>
+<p><b>Attempt 2 was not run in this session.</b> The session ran out of room (its history was compacted), and attempt 2 is its own build: his dense mesh skinned from the wrapped mesh's weights and UVs, plus a new loader path. It goes to a fresh session. The mock suggests it would gain at 450, but it wouldn't touch cause 1. The plain-tone still suggests the skin picture is the larger lever. A rough estimate, not measured: at level 3, about 677k points with position, normal, UV and four weights, which is tens of MB before compression. Level 2 (about 170k points) is the realistic size to try first.</p>
+<p><b>The cost of attempt 1:</b> one 1024×1024 JPEG (4:4:4, quality 90), <b>91,366 bytes</b> (<code>person/skin-normals.jpg</code>), plus about 20 lines of shader. The bake takes 11 s and 2.7 GB of memory in Blender's Python.</p>
+
+<h2>1 · Blender's original, stage 1, the new one: 565×520</h2>
+<p>Pose A, the player's light and skin, framed like stage 1's stills. Blender's original is drawn at level 3 in a plain skin tone, as on the assessment page.</p>
+<div class="row big">
+  <figure><img src="bm-him-front-565.jpg" alt="Blender's original, front"><figcaption><b>Blender's original</b> · front</figcaption></figure>
+  <figure><img src="wm-front-565.jpg" alt="stage 1's wrapped man, front"><figcaption><b>stage 1: the wrapped man</b></figcaption></figure>
+  <figure><img src="sd-front-565.jpg" alt="the new one, front"><figcaption><b>stage 1b: with his normal map</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-him-threeq-565.jpg" alt="Blender's original, three-quarter"><figcaption><b>Blender's original</b> · three-quarter</figcaption></figure>
+  <figure><img src="wm-threeq-565.jpg" alt="stage 1, three-quarter"><figcaption><b>stage 1</b></figcaption></figure>
+  <figure><img src="sd-threeq-565.jpg" alt="the new one, three-quarter"><figcaption><b>stage 1b</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-him-side-565.jpg" alt="Blender's original, side"><figcaption><b>Blender's original</b> · side</figcaption></figure>
+  <figure><img src="wm-side-565.jpg" alt="stage 1, side"><figcaption><b>stage 1</b></figcaption></figure>
+  <figure><img src="sd-side-565.jpg" alt="the new one, side"><figcaption><b>stage 1b</b></figcaption></figure>
+</div>
+
+<h2>2 · The same at 450×280</h2>
+<div class="row small">
+  <figure><img src="bm-him-front-450.jpg" alt="Blender's original, front, 450"><figcaption><b>Blender's original</b> · front</figcaption></figure>
+  <figure><img src="wm-front-450.jpg" alt="stage 1, front, 450"><figcaption><b>stage 1</b></figcaption></figure>
+  <figure><img src="sd-front-450.jpg" alt="the new one, front, 450"><figcaption><b>stage 1b</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-threeq-450.jpg" alt="Blender's original, three-quarter, 450"><figcaption><b>Blender's original</b> · three-quarter</figcaption></figure>
+  <figure><img src="wm-threeq-450.jpg" alt="stage 1, three-quarter, 450"><figcaption><b>stage 1</b></figcaption></figure>
+  <figure><img src="sd-threeq-450.jpg" alt="the new one, three-quarter, 450"><figcaption><b>stage 1b</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-side-450.jpg" alt="Blender's original, side, 450"><figcaption><b>Blender's original</b> · side</figcaption></figure>
+  <figure><img src="wm-side-450.jpg" alt="stage 1, side, 450"><figcaption><b>stage 1</b></figcaption></figure>
+  <figure><img src="sd-side-450.jpg" alt="the new one, side, 450"><figcaption><b>stage 1b</b></figcaption></figure>
+</div>
+
+<h2>3 · When he bends, and from behind</h2>
+<p>The new one is shown with stage 1 beside it for reference. The map is stored relative to our surface, so the light should follow him as he bends. Look for any light that looks painted on, inverted or seamed.</p>
+<div class="row big">
+  <figure><img src="wm-rowtop-565.jpg" alt="stage 1, top of the row"><figcaption><b>stage 1</b> · top of the row</figcaption></figure>
+  <figure><img src="sd-rowtop-565.jpg" alt="the new one, top of the row"><figcaption><b>stage 1b</b> · top of the row</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="wm-rdl-565.jpg" alt="stage 1, bottom of the Romanian deadlift"><figcaption><b>stage 1</b> · bottom of the Romanian deadlift</figcaption></figure>
+  <figure><img src="sd-rdl-565.jpg" alt="the new one, bottom of the Romanian deadlift"><figcaption><b>stage 1b</b> · bottom of the Romanian deadlift</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="wm-rowtop-450.jpg" alt="stage 1, top of the row, 450"><figcaption><b>stage 1</b> · top of the row</figcaption></figure>
+  <figure><img src="sd-rowtop-450.jpg" alt="the new one, top of the row, 450"><figcaption><b>stage 1b</b></figcaption></figure>
+  <figure><img src="wm-rdl-450.jpg" alt="stage 1, Romanian deadlift, 450"><figcaption><b>stage 1</b> · Romanian deadlift</figcaption></figure>
+  <figure><img src="sd-rdl-450.jpg" alt="the new one, Romanian deadlift, 450"><figcaption><b>stage 1b</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="wm-back-565.jpg" alt="stage 1 from behind"><figcaption><b>stage 1</b> · from behind, standing</figcaption></figure>
+  <figure><img src="sd-back-565.jpg" alt="the new one from behind"><figcaption><b>stage 1b</b> · from behind, standing</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="wm-back-450.jpg" alt="stage 1 from behind, 450"><figcaption><b>stage 1</b> · from behind</figcaption></figure>
+  <figure><img src="sd-back-450.jpg" alt="the new one from behind, 450"><figcaption><b>stage 1b</b></figcaption></figure>
+</div>
+
+<h2>4 · What still holds him back at 450: the skin picture</h2>
+<p>This section explains the verdict and changes nothing. The stage 1b mesh and normal map are the same in all three stills of ours, and only the skin picture differs. The fourth still is his own dense mesh in our skin, with no normal map.</p>
+<div class="row small">
+  <figure><img src="sd-front-450.jpg" alt="stage 1b, the player's skin"><figcaption><b>stage 1b, the player's skin</b> (what staging shows)</figcaption></figure>
+  <figure><img src="sd-skin-even-450.jpg" alt="stage 1b, skin evened"><figcaption><b>stage 1b, skin evened</b> (its tone patches flattened)</figcaption></figure>
+  <figure><img src="sd-skin-plain-450.jpg" alt="stage 1b, plain skin tone"><figcaption><b>stage 1b, a plain skin tone</b></figcaption></figure>
+  <figure><img src="bm-mock-front-450.jpg" alt="his own mesh in our skin"><figcaption><b>his own mesh in our skin</b> (stage 1's mock)</figcaption></figure>
+</div>
+<p class="note">The evened and plain stills come from a one-off copy of the stills page with two switches (<code>even=1</code>, <code>flat=1</code>). They are not in the repo; the player has no such switch.</p>
+
+<h2>5 · The default body and &amp;body=fit are unchanged</h2>
+<p>The stills page, top of the row, at 565×520, before (the last commit) and after (this change). The two pairs are identical, with 0 of 1,175,200 pixels different in each. Only <code>gl.mjs</code> and <code>person.mjs</code> change on the default path, and the map is used only when a body brings one; only the scan body brings one. <code>design/fit-body</code> is byte for byte the same.</p>
+<div class="row big">
+  <figure><img src="sd-proof-default-before.jpg" alt="default body, before"><figcaption><b>default body, before</b></figcaption></figure>
+  <figure><img src="sd-proof-default-after.jpg" alt="default body, after"><figcaption><b>default body, after</b> · 0 pixels differ</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="sd-proof-fit-before.jpg" alt="fit body, before"><figcaption><b>&amp;body=fit, before</b></figcaption></figure>
+  <figure><img src="sd-proof-fit-after.jpg" alt="fit body, after"><figcaption><b>&amp;body=fit, after</b> · 0 pixels differ</figcaption></figure>
+</div>
+
+<h2>6 · How it was made</h2>
+<div class="row map"><figure><img src="sd-normal-map.jpg" alt="the normal map"><figcaption><b>The map</b> (1024×1024, 91 KB), shown small. Flat blue means no change from our surface (the head and the feet are kept as ours).</figcaption></figure></div>
+<ul>
+  <li><b>The bake</b> (<code>tools/bake-normals.py</code>, Blender's Python, headless, no add-ons). It rasterises our skin layout at 2048 and finds the point on the wrapped mesh for each texel. A ray along our normal, cast both ways within 1.5 cm, finds his level-3 sculpt; the nearer hit that faces our way wins, and his nearest point is the fallback. Results: 98.4% hit, mean distance 0.25 cm, 99th percentile 1.16 cm. His smooth normal at the hit is written in our triangle's frame. That frame is the direction the surface changes along u and along v, made square to our normal, with a handedness sign: 2,616,226 texels are right-handed and 1,490 left-handed, which the sign handles. Mean tilt from our surface: 7.2°, with a 99th percentile of 48°.</li>
+  <li><b>Where it fades to flat.</b> Where his surface is more than 0.6–1.2 cm off ours. On our kept head, from MakeHuman's neck joint upward. On our kept feet, below 9–12 cm above the floor.</li>
+  <li><b>The picture</b> (<code>tools/normals-image.py</code>). Each texel is blended toward flat by its weight and averaged 2×2 down to 1024. The islands are padded 12 texels past their edges, so filtering never reaches the background across a seam. It's saved as a JPEG with full-resolution colour.</li>
+  <li><b>The renderer</b> (<code>gl.mjs</code>). It applies to the body's skin only (not the head pieces, hair or clothes), and only when the body's module exports <code>PERSON_BODY_NORMALS</code>. It uses texture unit 4. The frame comes from <code>dFdx</code>/<code>dFdy</code> of position and UV, the same frame the bake used. Our own muscle relief isn't added to him: the scan body has none.</li>
+</ul>
+<p class="note">Reproduce, from the repo root: dump the built scan body's <code>body.corner</code>, <code>body.uv</code> and <code>body.ib</code> (raw u32/f32 from <code>PERSON_BODY.body</code> in <code>person-body-fittedLean.mjs</code>) into a folder, then run <code>design/anatomy/sources/blender/app/Blender.app/Contents/MacOS/Blender -b --factory-startup --disable-autoexec --python design/anatomy/tools/bake-normals.py -- design/anatomy/sources/blender/export/wrap &lt;dump&gt; &lt;out&gt;/nm2048.npy 2048</code> (11 s, 2.7 GB), then <code>python3 -I design/anatomy/tools/normals-image.py &lt;out&gt;/nm2048.npy &lt;scan body&gt;/person/skin-normals.jpg 1024 90</code>, and add <code>export const PERSON_BODY_NORMALS = "person/skin-normals.jpg";</code> to the scan body's <code>person-body-fittedLean.mjs</code>.</p>
+</main>

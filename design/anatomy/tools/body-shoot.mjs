@@ -22,12 +22,18 @@ try {
   await new Promise((r) => setTimeout(r, 800));
   browser = await launch(chromium, { args: ["--use-angle=metal"] });
   for (const j of jobs) {
-    const page = await browser.newPage({ viewport: { width: j.W, height: j.H }, deviceScaleFactor: k });
-    const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
-    const f = j.fitFrom && results[j.fitFrom]?.fit, fit = f ? `&fit=${f.scale},${f.ox},${f.oy}` : "";
-    const sep = j.page.includes("?") ? "&" : "?";
-    await page.goto(`http://127.0.0.1:${port(j.tree)}/design/anatomy/${j.page}${sep}W=${j.W}&H=${j.H}&k=${k}${fit}`);
-    await page.waitForFunction(() => document.body.dataset.done === "1", null, { timeout: 180000 }).catch((e) => errors.push(String(e)));
+    // a second try when a page fails: the local server now and then resets a connection under the page's many requests
+    let page, errors;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      page = await browser.newPage({ viewport: { width: j.W, height: j.H }, deviceScaleFactor: k });
+      errors = []; page.on("pageerror", (e) => errors.push(String(e)));
+      const f = j.fitFrom && results[j.fitFrom]?.fit, fit = f ? `&fit=${f.scale},${f.ox},${f.oy}` : "";
+      const sep = j.page.includes("?") ? "&" : "?";
+      await page.goto(`http://127.0.0.1:${port(j.tree)}/design/anatomy/${j.page}${sep}W=${j.W}&H=${j.H}&k=${k}${fit}`);
+      await page.waitForFunction(() => document.body.dataset.done === "1", null, { timeout: 90000 }).catch((e) => errors.push(String(e)));
+      if (!errors.length) break;
+      console.log(j.file + ": failed, " + (attempt ? "giving up" : "trying again")); await page.close();
+    }
     if (errors.length) throw new Error(j.file + ": " + errors.join("\n"));
     await page.locator("canvas").screenshot({ path: path.join(out, j.file), type: "jpeg", quality: 88, scale: "device" });
     results[j.file] = await page.evaluate(() => window.CAUSE || null);

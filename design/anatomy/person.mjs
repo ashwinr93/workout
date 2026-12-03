@@ -62,10 +62,10 @@ export async function loadPerson({ body = false, base = "", query = "", shape = 
     });
     let whole = null;
     if (body) whole = await once("body|" + shape, async () => {
-      const { PERSON_BODY } = await import(BODIES[shape]);
+      const { PERSON_BODY, PERSON_BODY_NORMALS } = await import(BODIES[shape]);
       if (PERSON_BODY.influences.join() !== BODY_MESH.influences.join()) throw new Error(BODIES[shape] + ": its influences are not body.mjs's");
       if (PERSON_BODY.shape !== shape) throw new Error(BODIES[shape] + " is " + PERSON_BODY.shape + ", not " + shape);
-      return { ...unpackMesh(PERSON_BODY.body), shape };
+      return { ...unpackMesh(PERSON_BODY.body), shape, normals: PERSON_BODY_NORMALS || null };
     });
     let pieces = head;
     if (swap) for (const [slot, name] of Object.entries(swap)) {
@@ -79,6 +79,8 @@ export async function loadPerson({ body = false, base = "", query = "", shape = 
     const names = [...new Set(Object.values(pieces).map((M) => M.texture))].concat(body ? [skin] : []);
     const images = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await once("im|" + n, () => image(base + (TEXTURES[n] || `person/${n}.png`) + query))])));
     if (body) images.skin = images[skin];
+    // route B, stage 1b: a whole mesh may name its own normal map (tools/bake-normals.py), drawn over its skin by gl.mjs
+    if (whole && whole.normals) images.bodyNormals = await once("im|" + whole.normals, () => image(base + whole.normals + query));
     const skinMean = body ? await once("mean|" + skin, async () => meanColour(images.skin)) : null;
     const rel = relief && body ? await once("relief|" + shape, async () => (await import(`./relief-${shape}.mjs`)).RELIEF) : null;
     const mv = moves && body ? await once("moves|" + shape, async () => unpackMoves((await import(`./moves-${shape}.mjs`)).MOVES_DATA)) : null;
@@ -264,7 +266,7 @@ export function personFrame(L, F, pose, influences, { blend, whole = false, pain
     const sh = shortsField(shape), shorts = new Float32Array(M.N), pp = paint ? new Float32Array(M.N * 2) : null;
     for (let v = 0; v < M.N; v++) { shorts[v] = pick(C, sh, 1, v, 0); if (pp) { pp[2 * v] = pick(C, paint, 2, v, 0); pp[2 * v + 1] = pick(C, paint, 2, v, 1); } }
     if (top) { const tf = topField(M, shape, top); for (let v = 0; v < M.N; v++) shorts[v] = Math.max(shorts[v], tf[v]); }
-    out.body = { ...buffers(MR, P, { paint: pp, shorts }), image: L.images.skin, tint: L.skinMean, P };
+    out.body = { ...buffers(MR, P, { paint: pp, shorts }), image: L.images.skin, tint: L.skinMean, normals: L.images.bodyNormals || null, P };
     if (finish) {                                        // posed with the skin's influences, then moved as the skin under it was
       const moved = bones ? Float32Array.from(P, (x, i) => x - bones[i]) : null;
       for (const g of finishPieces(MR, ((M.shortsOf ||= {})[shape] ||= shortsOf(M, shape)), finish)) {
