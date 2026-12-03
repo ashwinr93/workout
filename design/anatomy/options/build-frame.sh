@@ -15,8 +15,9 @@
 # shorter humerus would shrink the shoulder blade too; his upper arm's skin is stretched to them as before (reported).
 # Usage: design/anatomy/options/build-frame.sh <out dir> [DROP=3.3] [MIX=python dict expr over ETHNIC etc.] [RELIEF=0.5] [RELIEF_PARTS=part,part,...]
 # RELIEF_PARTS keeps the relief on those parts only (tools/relief-mask.mjs), e.g. thorax,lumbar,pelvis for the trunk.
-# The body on staging (design/fit-body/, ?body=fit), "trained": MIX
-# '{**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(0.5, 0.15, 0.5, 0.0)}', RELIEF 0.5, RELIEF_PARTS thorax,lumbar,pelvis
+# The body on staging (design/fit-body/, ?body=fit), "trained" after one pass (options/trained-pass.html): MIX
+# '{**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(0.5, 0.15, 0.5, 0.0), "torso-muscle-pectoral-incr": 0.0}',
+# RELIEF 0.5, RELIEF_PARTS thorax,lumbar,pelvis
 set -e
 R=$(cd "$(dirname $0)/.." && pwd); OUT=${1:?out dir}; DROP=${2:-3.3}; MIX=${3:-'dict(ETHNIC)'}; RELIEF=${4:-0.5}; RELIEF_PARTS=${5:-}
 V=$OUT/design/anatomy
