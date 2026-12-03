@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The scan man's tear: closed</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; } h3 { font-size: 15px; margin: 20px 0 6px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; max-width: none; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .zoom img { width: 510px; height: 660px; } .ear img { width: 320px; height: 320px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 565px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; font-weight: normal; }
+  .note { color: var(--muted); font-size: 13px; }
+  code { font-size: 13px; }
+</style>
+<main>
+<h1>The scan man's tear: closed (route B, stage 3a)</h1>
+<p>On the deadlift's close view the scan man showed a pale slit down his shorts. It was not a hole in the cutaway window. In that pose his skin <b>folds inside out</b> at the cleft, and the cutaway painted every inside-out patch as the inside of the skin, even where the window is shut. Now the inside of the skin is painted only where the window is open. Everywhere else the fold is drawn as the solid man draws it. One renderer, so the default and fit men get the same fix.</p>
+<p><b>Yours to judge:</b> the small navy fold mark left at the bottom of the cleft (below, at true size). It comes from the fold itself, which the refit has to fix.</p>
+
+<h2>The tear, before and after (scan man, deadlift, 8.9 s, the close view at the bottom of a rep)</h2>
+<p class="note">At true size: 565 × 520 (a phone in landscape or a Mac window) and 450 × 280 (a phone in portrait). Look at the shorts' cleft, left of the green hamstrings.</p>
+<div class="row big">
+  <figure><img src="st-tear-before-565.jpg" alt="Before: a pale slit down the shorts"><figcaption><b class="no">Before</b>: the slit (855 px of inside-of-skin tone).</figcaption></figure>
+  <figure><img src="st-tear-after-565.jpg" alt="After: the slit is gone"><figcaption><b class="ok">After</b>: no slit. A thin navy fold line and a small notch at its foot are left.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="st-tear-before-450.jpg" alt="Before, small"><figcaption><b class="no">Before</b>, 450 × 280.</figcaption></figure>
+  <figure><img src="st-tear-after-450.jpg" alt="After, small"><figcaption><b class="ok">After</b>, 450 × 280.</figcaption></figure>
+</div>
+<h3>Close up (3×, only to show where the fold mark is)</h3>
+<div class="row zoom">
+  <figure><img src="st-tear-before-zoom.jpg" alt="Before, enlarged"><figcaption><b class="no">Before</b></figcaption></figure>
+  <figure><img src="st-tear-after-zoom.jpg" alt="After, enlarged"><figcaption><b class="ok">After</b>: the fold mark is the faint line and the small notch at the bottom left.</figcaption></figure>
+</div>
+
+<h2>What changed in the renderer (design/anatomy/gl.mjs, shared by every body)</h2>
+<ol>
+  <li><b>The inside tone only where the window is open.</b> A back face in a shut pixel is drawn as the solid man draws it. This alone removed the slit.</li>
+  <li><b>Muscles stay behind the inside of the skin.</b> A depth pass of the body's back faces in the window. A muscle is drawn only where it is nearer than the inside of the skin. That closes the last 1–2 px of inside tone seen through open windows (goblet squat, box squat).</li>
+</ol>
+
+<h2>The check (shorts-check.mjs, every moment of the six close-view exercises, 565 and 450)</h2>
+<table>
+  <tr><th></th><th>Inside of the skin anywhere, before</th><th>After</th><th>Bare skin inside the shorts, after</th></tr>
+  <tr><td>Default man</td><td>8 px (deadlift)</td><td><b class="ok">0 px everywhere</b></td><td><b class="ok">all pass</b></td></tr>
+  <tr><td>Fit man</td><td>2 px (deadlift)</td><td><b class="ok">0 px everywhere</b></td><td><b class="no">deadlift 565: 15 px</b> (7.4–19.2 s; was 17); 450: 6 px, ok</td></tr>
+  <tr><td>Scan man</td><td>855 px (deadlift), 217 (row), 85 (couch stretch)</td><td><b class="ok">0 px everywhere</b></td><td><b class="no">deadlift 565: 23 px, 450: 10 px</b> (7.1–20.1 s)</td></tr>
+</table>
+<p>The bare-skin failures are left showing; their limit has not been raised. They belong to the refit (below). On the scan man, the same pixels used to show in the inside tone, so they counted there and not as bare skin.</p>
+
+<h2>Proof the default and fit men changed only where the fold was</h2>
+<p>Each before/after pair was compared pixel by pixel below the rep bar. These are deadlift 3, 8.9 and 13.3 s and one-arm row 2, 5.45 and 14.45 s, at both sizes, on all three men. A differing pixel is either a former inside-out pixel (the flat inside tone of the skin, shoe or sock: magenta) or within its outline and shading halo (cyan). Anything else would be a regression.</p>
+<table>
+  <tr><th></th><th>Stills that differ</th><th>Former inside-out px</th><th>Halo px (furthest)</th><th>Anything else</th></tr>
+  <tr><td>Default</td><td>6 of 12</td><td>10–389</td><td>0–52 (6 px)</td><td><b class="ok">none</b></td></tr>
+  <tr><td>Fit</td><td>2 of 12</td><td>167–358</td><td>39–58 (6 px)</td><td><b class="ok">none</b></td></tr>
+  <tr><td>Scan</td><td>6 of 12</td><td>190–3,246</td><td>67–189 (12 px)</td><td><b class="mid">6 px</b> further than 8 px from a flat inside pixel. All are edge pixels where the fold blends into a fingertip or the shorts (5–58 out of 255).</td></tr>
+</table>
+<p class="note">On the default and fit row, the changed pixels are the socks' and shoes' cut edges. Their inside used to be painted flat; now it is lit, as on the solid man.</p>
+<div class="row big">
+  <figure><img src="st-proof-def-rdl-8.9-565.jpg" alt="Difference map, default deadlift"><figcaption><b>Default, deadlift 8.9 s</b>: 34 px, all the old notch.</figcaption></figure>
+  <figure><img src="st-proof-def-sarow-5.45-565.jpg" alt="Difference map, default row"><figcaption><b>Default, row 5.45 s</b>: sock and shoe edges.</figcaption></figure>
+  <figure><img src="st-proof-fit-sarow-5.45-565.jpg" alt="Difference map, fit row"><figcaption><b>Fit, row 5.45 s</b>: the same.</figcaption></figure>
+  <figure><img src="st-proof-scan-rdl-8.9-565.jpg" alt="Difference map, scan deadlift"><figcaption><b>Scan, deadlift 8.9 s</b>: the slit.</figcaption></figure>
+  <figure><img src="st-proof-scan-sarow-5.45-565.jpg" alt="Difference map, scan row"><figcaption><b>Scan, row 5.45 s</b>: sock and shoe edges, a sliver of the fold at the shorts, and one fingertip pixel.</figcaption></figure>
+</div>
+
+<h2>Frame cost</h2>
+<p>Milliseconds to draw each frame that changes, 565 &times; 520 at 2 render pixels per CSS pixel, mean of 3 runs, quiet Chrome on this Mac (Apple M4 Pro). A display frame at 60 Hz has 16.7 ms.</p>
+<table>
+  <tr><th></th><th>Row, before</th><th>After</th><th>Deadlift, before</th><th>After</th></tr>
+  <tr><td>Default man</td><td>7.6</td><td>7.6</td><td>11.7</td><td>11.0</td></tr>
+  <tr><td>Fit man</td><td>7.5</td><td>7.4</td><td>12.0</td><td>11.8</td></tr>
+  <tr><td>Scan man</td><td>7.6</td><td>7.5</td><td>10.9</td><td>11.7</td></tr>
+</table>
+<p>The extra depth pass runs only on a cutaway with a body (the deadlift's close view). It costs at most about 0.8 ms (scan man), which is inside the run-to-run spread (10.9&ndash;12.2 ms before). In the player itself, every man on both exercises drew <b class="ok">301 of 301 frames on time</b> at 60 Hz, before and after.</p>
+
+<h2>Left for the refit (not fixed here)</h2>
+<ul>
+  <li><b>The fold itself.</b> In some poses the skin turns inside out. This is the scan man's cleft at the bottom of the deadlift, and smaller patches on the row, the couch stretch and the floor press (the default man too). It now shows as a small fold mark rather than a slit. Likely cause: skinning pinches where two surfaces press together in deep hip flexion.</li>
+  <li><b>Bare skin inside the shorts on the deadlift</b> (fit 15 px, scan 23 px, as the close view comes in at 7.1–7.5 s). Likely cause: the shorts' area stops short of the fold, so part of it is coloured as skin.</li>
+  <li><b>The ear lobes' pale crease</b> (scan man's head), below.</li>
+</ul>
+
+<h2>The ear lobes: not fixed, and why</h2>
+<p class="note">Enlarged 4× from the 565 × 520 still, three-quarter view.</p>
+<div class="row ear">
+  <figure><img src="st-ear-own.jpg" alt="Our head's ear"><figcaption><b>Our head</b>, same skin: no crease.</figcaption></figure>
+  <figure><img src="st-ear-his.jpg" alt="His head's ear"><figcaption><b>His head</b>: the pale crease on the lobe.</figcaption></figure>
+  <figure><img src="st-ear-his-plain.jpg" alt="His ear, plain skin"><figcaption><b>His head, plain skin picture</b>: still there.</figcaption></figure>
+  <figure><img src="st-ear-his-flat.jpg" alt="His ear, flat tone"><figcaption><b>His head, flat tone</b>: gone.</figcaption></figure>
+</div>
+<p>It is not a fold: no part of the ear is inside out. It goes away with a flat tone, and our head on the same skin picture has none. So his lobe's shape stretches a pale patch of the skin picture across it. A clean fix needs the exact patch of the picture first. It then goes either into the skin picture or into how his lobe is wrapped. Both belong with the refit, not the renderer.</p>
+</main>
