@@ -2948,6 +2948,22 @@ The owner, weighing the scan-based body (my estimate: three to five days of sess
 
 **What it means:** continuing our own is right; there is nothing to switch to. The scan-based body is still the only candidate for a more real shape, and still does not bring skin.
 
+### Anny and Blender's licence line, read by me in Chrome (owner asked, 2026-12-03)
+
+The owner: "can you look more into Anny (NAVER) and Blender's own licence line for the scan-based file using chrome?" Read in his Chrome, nothing downloaded.
+
+**Blender's Human Base Meshes: CC0, now read directly.**
+- https://www.blender.org/download/demo-files/ , the entry itself: "Human Base Meshes v1.4.1 by Blender Studio and community contributions. ... 49 MB – CC0. Updated: Jan 20, 2025. Requires Blender 4.2 LTS or newer". The file it links: `human-base-meshes-bundle-v1.4.1.zip` on blender.org.
+- Blender's own asset repository (projects.blender.org/blender/blender-assets), README: every asset carries "License: 'CC0 - Public Domain'".
+- What the realistic man is, from Blender 4.0's release notes (developer.blender.org/docs/release_notes/4.0/asset_bundles/): "Replaced Realistic Male Body: Based on scan data for increased realism". The bundle is described as "Base meshes to sculpt humanoid figures ... ready to use with the Multiresolution modifier". So he is a starting shape for sculptors: a clean, fairly coarse mesh of an athletic man, not a finished high-detail scan. His only picture I could see is a 256 px thumbnail in that repository: an athletic, muscular build, standing with the arms a little out, coloured by region, no skin.
+- Unchanged: no skin, no rig, needs Blender (4.2 or newer; not installed on this Mac, a second download).
+
+**Anny (github.com/naver/anny): not a different body.**
+- Its own words: "a differentiable human body mesh model written in PyTorch", "based on the tremendous work of the MakeHuman community"; the paper (arXiv 2511.03589) calls it "scan-free". Licence as read in the README: code "Apache License, Version 2.0"; its MakeHuman assets (adapted from MPFB2) "CC0 1.0 Universal"; its optional SMPL-X topology "non-commercial use only" (we would not use that part).
+- What it is: MakeHuman's mesh and MakeHuman's shape sliders (age, gender, height, weight, muscle, proportions, calibrated on WHO statistics) wrapped for machine-learning research, with a trimmed 104-bone rig and converters to other research skeletons (SOMA, SMPL-X).
+- What it does not have: any new body shape, skin, muscle detail, or better bending (its skinning is the ordinary kind; its change log names no corrective shapes).
+- So it would not make him look more real or more fit: it is the body we already have. Its one use for us would be later, as the bridge if we ever take motion from a generator on the SOMA skeleton (Kimodo).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
