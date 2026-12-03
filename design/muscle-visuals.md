@@ -3157,6 +3157,22 @@ The tear's builder finished (main f7cd056, 26b0c2f, page e68610a `options/scan-t
 
 Next, a fresh session: the refit of muscles and bones on him and the six-exercise page.
 
+### The refit so far, and the hand-over for the next orchestrating session (2026-12-03, second hand-over)
+
+This orchestrating session is past 200k of context, so it starts no new item. It is top-level work for a fresh orchestrating session in this folder (not a sub-session of this one), on the model the owner names.
+
+**The refit (3a's last piece), as the builder reported it; not yet looked at by an orchestrator.** Main a32bb4f, 7635365, 71f1528, not on staging when this was written. The builder was compacted after its third step.
+- **The fitting path cannot size muscles.** It moves his skin over our one skeleton (`FIT`, `DROP`); it does not scale or move a muscle. On him the pecs sit 3.1 to 3.5 cm under the skin (present body 2.1 to 2.6) and the lats 2.5 (1.7), so they read small and deep in his broader chest and back. No muscle or bone comes through his skin; `check.mjs` is 51 failing of 1,345 before and after, none of them a fitting fault. A new tool, `tools/muscle-fit.mjs`, measures each working muscle's depth under the skin.
+- **What it changed:** the shorts' waistband now sits on our pelvis (`skin.mjs` `SHORTS.overHip`, 10.81 cm over the hip joints as on the present body; the wrap had carried it 4.3 cm lower), so the glute is inside the shorts at the bottom of the hinge. Side effects: his shorts now sit higher, just under the navel, in every exercise; the bare skin inside the shorts on the deadlift went from 23 to 74 pixels at 565. The default and fit bodies are unchanged (36 stills, 0 pixels).
+- **Running now:** a finishing builder, "Scan man 3a: refit page and staging" (local_7363a5b9-432a-4fcc-8247-f6579fe7a1e2), makes `options/scan-refit.html` and puts the refit on staging. Its result will be in the builders' note under "The refit (stage 3a, steps 4-5)".
+
+**For the next orchestrator, in order:**
+1. Read the builders' note's last sections, then look at the refit yourself on staging at 565x520 and 450x280 (the six exercises; `index.html?review=model:<key>&body=scan`; viewports 1000x572 and 852x320 give exactly those boxes; every browser through `tests/e2e/quiet.mjs`). Record your look.
+2. **Bring the owner two things the refit raises, as choices with stills, not as done:** the higher shorts (a look change he has not seen), and the muscles sitting deep in his chest and back, which the present path cannot fix. Making the muscles fit his shape needs a real step (the muscle surfaces moved or scaled to his surface); say what it would take before proposing it.
+3. Then 3b (the fold at the cleft, the bare skin in the shorts, the ear lobes, the 51 failing checks, the shoulder blade under the lat with a check for a bone through a covering muscle) and 3c (the stiff arms), each in its own fresh builder session.
+
+**Decisions that stand:** the picked man is the scan body with the plain skin and Blender's head, behind `&body=scan` on staging; the present body stays the default until the owner says otherwise; nothing on production. The tear is closed (above). **Rules that bind** are in the first hand-over above. **Lesson from this session:** have a cause proved before choosing its fix (the tear), and give a builder one piece small enough to finish before it compacts: every 3a builder so far was compacted mid-item.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
