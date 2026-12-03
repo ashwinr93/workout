@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trained, one pass</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .player img { width: 852px; height: 393px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  .verdict b.ok { color: var(--ok); } .verdict b.no { color: var(--no); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  td, th { padding: 2px 10px 2px 0; text-align: right; border-bottom: 1px solid var(--line); } th:first-child, td:first-child { text-align: left; font-weight: normal; }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+<main>
+<h1>Trained, one pass on its three faults</h1>
+<p>One fix per fault, each kept only if before and after differ at a glance at both sizes and the after is better. Shapes come from data (MakeHuman's region muscle shapes); the frame and the skeleton's fit are step 1's. Every still is in the player's skin, light, shorts and shoes, framed exactly alike. The record before this pass: <a href="fit-body.html">fit-body.html</a>.</p>
+
+<h2>Trained as it was, and with the fix that stayed (the chest)</h2>
+<div class="row big">
+  <figure><img src="tpass-before-front-565.jpg" alt="trained as it was, front"><figcaption><b>as it was</b> · front</figcaption></figure>
+  <figure><img src="tpass-chest-front-565.jpg" alt="trained with the fix that stayed, front"><figcaption><b>with the fix</b> · front</figcaption></figure>
+  <figure><img src="tpass-before-threeq-565.jpg" alt="trained as it was, three-quarter"><figcaption><b>as it was</b> · three-quarter</figcaption></figure>
+  <figure><img src="tpass-chest-threeq-565.jpg" alt="trained with the fix that stayed, three-quarter"><figcaption><b>with the fix</b> · three-quarter</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="tpass-before-front-450.jpg" alt="as it was, front, 450"><figcaption><b>as it was</b> · 450×280</figcaption></figure>
+  <figure><img src="tpass-chest-front-450.jpg" alt="with the fix, front, 450"><figcaption><b>with the fix</b></figcaption></figure>
+  <figure><img src="tpass-before-threeq-450.jpg" alt="as it was, three-quarter, 450"><figcaption><b>as it was</b></figcaption></figure>
+  <figure><img src="tpass-chest-threeq-450.jpg" alt="with the fix, three-quarter, 450"><figcaption><b>with the fix</b></figcaption></figure>
+</div>
+<table>
+  <tr><th>cm across, front</th><th>Shoulders</th><th>Waist at navel (narrowest)</th><th>Hips</th><th>Thigh</th></tr>
+  <tr><td>trained, as it was</td><td>52.5</td><td>29.6 (26.0)</td><td>35.8</td><td>18.5</td></tr>
+  <tr><td>trained, with the fix (in the player with &amp;body=fit)</td><td>52.5</td><td>29.6 (26.0)</td><td>35.8</td><td>18.5</td></tr>
+</table>
+<p class="note">The widths don't change: the pectoral shape changes the chest's depth, not its width.
+In the player (staging): <a href="../../../index.html?review=model:rdl&amp;body=fit">deadlift, with the fix</a> · <a href="../../../index.html?review=model:sarow&amp;body=fit">row, with the fix</a>.</p>
+<p id="checks" class="note">check.mjs with the fix: 36 failures, the same 36 as trained before it (listed in <a href="fit-body.html#trainedchecks">fit-body.html</a>); nothing new. Inside the skin holds (bone points showing at most 16.5%, limit 17%), the skin stretches at most 7.7 times (limit 8). Not fixed: that follows the owner's pick.</p>
+
+<h2>1 · Shoulders: square from straight ahead</h2>
+<div class="row big">
+  <figure><img src="tpass-before-front-565.jpg" alt="before, front"><figcaption><b>before</b></figcaption></figure>
+  <figure><img src="tpass-shoulders-front-565.jpg" alt="after, front"><figcaption><b>after</b> · upper-body shapes at a quarter</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="tpass-before-front-450.jpg" alt="before, 450"><figcaption><b>before</b> · 450×280</figcaption></figure>
+  <figure><img src="tpass-shoulders-front-450.jpg" alt="after, 450"><figcaption><b>after</b></figcaption></figure>
+</div>
+<p class="verdict"><b>Cause:</b> no single shape: the upper-body region shapes together (deltoid, upper arm, lats and V-shape, each at half) turn the shoulder's slope into a corner; taking any one off barely changes it, taking all four off brings back full's slope. <b>Changed:</b> all four at a quarter (shoulders 52.5 → 51.2 cm; the frame follows his shoulder joint by step 1's rule, 2.56 → 2.35 cm a side). <b class="no">Does not show:</b> at 565 he is a little narrower with the corner still there; at 450 the two look the same. Left as it was.</p>
+
+<h2>2 · Knees: pinched between thigh and calf</h2>
+<div class="row big">
+  <figure><img src="tpass-before-threeq-565.jpg" alt="before, three-quarter"><figcaption><b>before</b></figcaption></figure>
+  <figure><img src="tpass-knees-threeq-565.jpg" alt="after, three-quarter"><figcaption><b>after</b> · thigh and calf shapes off</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="tpass-before-threeq-450.jpg" alt="before, 450"><figcaption><b>before</b> · 450×280</figcaption></figure>
+  <figure><img src="tpass-knees-threeq-450.jpg" alt="after, 450"><figcaption><b>after</b></figcaption></figure>
+</div>
+<p class="verdict"><b>Cause:</b> the thigh and calf region shapes (at half) fill above and below the knee and leave the knee as it was; the relief plays no part (none on the legs), nor does the skin following the muscles (taking it off changes nothing). <b>Changed:</b> both leg shapes off (thigh 18.5 → 17.8 cm, hips 35.8 → 34.8). <b class="no">Does not show:</b> at 565 the legs are slimmer and the knee a little less pinched; at 450 the two look the same. Left as it was.</p>
+
+<h2>3 · Chest from the side: soft and pointed</h2>
+<div class="row big">
+  <figure><img src="tpass-before-threeq-565.jpg" alt="before, three-quarter"><figcaption><b>before</b> · three-quarter</figcaption></figure>
+  <figure><img src="tpass-chest-threeq-565.jpg" alt="after, three-quarter"><figcaption><b>after</b> · pectoral shape off</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="tpass-before-side-565.jpg" alt="before, side"><figcaption><b>before</b> · side</figcaption></figure>
+  <figure><img src="tpass-chest-side-565.jpg" alt="after, side"><figcaption><b>after</b> · side</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="tpass-before-threeq-450.jpg" alt="before, three-quarter, 450"><figcaption><b>before</b> · three-quarter · 450×280</figcaption></figure>
+  <figure><img src="tpass-chest-threeq-450.jpg" alt="after, three-quarter, 450"><figcaption><b>after</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="tpass-before-side-450.jpg" alt="before, side, 450"><figcaption><b>before</b> · side · 450×280</figcaption></figure>
+  <figure><img src="tpass-chest-side-450.jpg" alt="after, side, 450"><figcaption><b>after</b></figcaption></figure>
+</div>
+<div class="row player">
+  <figure><img src="tpass-player-rdl-before-0.jpg" alt="the deadlift's first seconds, before"><figcaption><b>the deadlift's first seconds · before</b></figcaption></figure>
+  <figure><img src="tpass-player-rdl-after-0.jpg" alt="the deadlift's first seconds, after"><figcaption><b>after</b></figcaption></figure>
+</div>
+<p class="verdict"><b>Cause:</b> the pectoral region shape (at half) pushes the lower chest forward and down to a point at the nipple; the trunk's relief adds little (with it off the side view hardly changes). <b>Changed:</b> the pectoral shape off. <b class="ok">Shows:</b> from the side at both sizes, and in the deadlift's first seconds, the soft rounded point is gone and the chest is a firm, flat plane; at three-quarter it is plain at 565 and slight at 450. From the front the chest has a little less shape, which does not read as a fault. Kept.</p>
+
+<p class="note">Built by <code>options/build-frame.sh</code> (MIX with <code>"torso-muscle-pectoral-incr": 0.0</code>, RELIEF 0.5, RELIEF_PARTS thorax,lumbar,pelvis); stills by <code>tools/body-still.html</code> and <code>tools/body-shoot.mjs</code>.</p>
+</main>
+</html>
