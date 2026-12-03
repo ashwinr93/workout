@@ -3029,6 +3029,8 @@ The build goes to the body session in stages, each one committed and put on stag
 2. **The face and the finish.** Both heads tried in one round (our face wrapped onto his head; our own head joined at the neck); the shorts flattened at the groin; if stage 1 lost fine definition, a shading layer taken from his sculpt.
 3. **The exercises.** Muscles and bones refitted on him, the six exercises checked, the failing checks cleared, the shoulder blade kept under the lat through the row and a check added for a bone coming through a covering muscle.
 
+Each stage after the first goes to a fresh session started from that hand-over note, not as a follow-up to the long body session (owner, 2026-12-03: "i see sub sessions keep getting compacted. how come you are not choosing to run different sub sessions before it reaches a stage where it has to compact"); stage 1 finishes where it is, since a switch mid-build would lose the running build.
+
 Until the owner picks him in the player, the present body stays the default and `&body=fit` stays as it is; the wrapped man gets his own switch on staging only. No downloads are needed: everything is already in `sources/blender/`.
 
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
