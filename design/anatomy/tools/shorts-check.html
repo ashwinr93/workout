@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shorts check</title>
+<!-- Route B, stage 3a: do the shorts cover the skin through every moment of an exercise's loop, as the player draws it?
+     The owner found a slit of skin at the back of the scan man's hip at the bottom of the Romanian deadlift: the cutaway's
+     window opened on the shorts where, behind the cut skin, the next thing was the inside of the skin, not a muscle.
+     For each moment of the loop (every STEP s) and each part of the player's picture (the whole man; the close view while
+     it shows), the frame is drawn twice by the player's own scene code: as the player draws it, and with the body solid
+     (no window). Where the solid picture shows the shorts (their navy, on the skin or the cloth), the player's picture must
+     show the shorts, a muscle or the window's rim; it fails where it shows the inside of the skin (gl.mjs, id 254) or bare
+     skin. Served from any copy of design/anatomy; &base= points the modules at another tree (e.g. ../../scan-body/).
+     ?ex=rdl &W= &H= (CSS px, k=1) &step= (s). Result in window.SHORTS (per moment: tear px, bare-skin px, shorts px). -->
+<style>body { margin: 0; background: #fff; } canvas { display: block; }</style>
+<script src="../../../library.js"></script>
+<script type="module">
+const q = new URLSearchParams(location.search), base = new URL(q.get("base") || "../", location.href).href;
+const { EXERCISES } = await import(base + "exercises.mjs");
+const { loadPerson, personOf, prepareTeachPerson } = await import(base + "sheet.mjs");
+const { createRenderer } = await import(base + "gl.mjs");
+const { drawTeach, teachAt, teachLength } = await import(base + "teach.mjs");
+const exId = q.get("ex") || "rdl", W = +q.get("W") || 450, H = +q.get("H") || 280, STEP = +(q.get("step") || 0.1), k = 1;
+const ex0 = EXERCISES.find((e) => e.id === exId), V = ex0.view, still = V.loop === "still" || V.loop === "hold", ex = still ? { ...ex0, loop: V.loop } : ex0, o = V.look;
+const viewEx = (e, cam) => (cam && cam.sides ? { ...e, figure: { ...e.figure, sides: cam.sides } } : e);
+// every frame the renderer draws reports its pixels and ids (gl.mjs sc.probe: the alpha holds the id)
+const GL = createRenderer(), render = GL.render; let PROBE = null;
+GL.render = (out, sc, ...rest) => { if (PROBE) sc.probe = PROBE; return render(out, sc, ...rest); };
+const L = await loadPerson({ ...personOf(o), base }), names = typeof MUSCLES !== "undefined" ? MUSCLES : null;
+const scOf = (cam, w, setup) => prepareTeachPerson(L, o, viewEx(ex, cam), { W: w, H, k, option: "raised", names, ...(cam ? { rep: cam } : {}), ...(setup ? { setup } : {}) });
+// the player's parts (player.mjs partsOf): a still loop's whole man and its close view over the right; a shot loop's one canvas
+const w0 = Math.round(W * (V.split || 1)), parts = [];
+if (still) {
+  parts.push({ name: "whole", sc: await scOf({ ...V.whole, w: w0 }, W, V.setup), w: W, body: "solid" });
+  parts.push({ name: "close", sc: await scOf({ ...V.close, fit: V.close.fit || {}, path: false, sides: ["R"] }, W - w0), w: W - w0, body: null, over: true });
+} else parts.push({ name: "shot", sc: await scOf(null, W), w: W, body: null });
+const navy = (d, i) => d[i + 2] > d[i] + 15 && d[i + 2] > d[i + 1] && d[i + 3] !== 254;
+const bare = (d, i) => d[i + 3] === 253 && d[i] > d[i + 2] + 25 && 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] > 110;
+const draw = (p, t, look) => { const cv = document.createElement("canvas"); cv.width = p.w * k; cv.height = H * k; PROBE = { props: new Set(), shots: [] }; drawTeach(GL, cv, p.sc, t, look); const shots = PROBE.shots; PROBE = null; return shots; };
+const out = [], len = teachLength(ex);
+for (let t = 0; t < len; t += STEP) for (const p of parts) {
+  const m = teachAt(p.sc, t);
+  if (p.over && !(m.reveal > 0)) continue;
+  const look = p.body ? { body: p.body } : {};
+  if (look.body === "solid") continue;                        // drawn solid: nothing is cut, so nothing can open
+  const [ref] = draw(p, t, { body: "solid" }), shots = draw(p, t, look);
+  let tear = 0, skin = 0, shorts = 0;
+  for (const s of shots) {
+    let a = 0, b = 0, c = 0;
+    for (let i = 0; i < ref.ids.length; i += 4) { if (!navy(ref.ids, i)) continue; c++; if (s.ids[i + 3] === 254) a++; else if (bare(s.ids, i)) b++; }
+    tear = Math.max(tear, a); skin = Math.max(skin, b); shorts = Math.max(shorts, c);
+  }
+  out.push({ t: +t.toFixed(2), part: p.name, u: +m.u.toFixed(3), tear, skin, shorts });
+}
+window.SHORTS = { ex: exId, W, H, moments: out };
+document.body.dataset.done = "1";
+</script>
