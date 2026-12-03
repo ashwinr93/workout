@@ -3092,6 +3092,15 @@ A fresh builder session built the round (`options/scan-look.html`; main c75a668 
 
 The builder's page carries its own suggestion (evened). I have not picked for the owner. Waiting on his choice of skin and head; stage 3 (refit on the picked man, the six exercises, the failing checks, the shoulder blade under the lat) starts after it, in its own fresh builder session, and takes the nipple streak with it.
 
+### The owner on stage 2: plain skin; a tear in the shorts; the arms (2026-12-03)
+
+The owner looked at the Romanian deadlift in the staging player on his Mac (`&body=scan&skin=plain` and `&skin=even&head=his`) and wrote: "there's a tear in their pants. also i prefer plain. what exactly is happening between plain and evened? i mainly notice nipple stretched out in evened. also why are the hands always held so stiffly and closely to the body? is that an exercise suggestion or a quirk of our model?"
+
+- **Skin: plain is picked.** The head is not picked yet (asked again).
+- **The tear is real and is the scan body's alone.** I shot the deadlift's close view on staging with the default body, `&body=fit` and `&body=scan&skin=plain` in the same frames: at the bottom of the hinge the scan man's shorts open in a slit of skin at the back of the hip, beside the glutes' window; the default and fit bodies' shorts stay whole. Whether stage 1's wrap or stage 2's flattening at the groin opened it is not known. A stage 3 item, with a check that the shorts cover the skin through every exercise.
+- **Plain against evened, what I told him:** evened is our skin picture with its broad colour patches taken out and its fine detail kept (nipples, navel, small variation); plain is one tone on the body, the head keeping the evened picture. At these sizes the nipples are the only thing that shows, as he saw. The stretched nipple is the fault I noted above; with plain it is gone because there are no nipples. Proper nipples on plain are a small addition if he wants them.
+- **The arms, what I told him:** on the deadlift, close to the body is the exercise (its text: "a dumbbell in each hand against the front of your thighs", "Slide the weights down your legs, close to them", reason sourced). The stiffness is the model: the arms are placed by a target for the wrist, with a fixed bend at the elbow and a fixed grip, so nothing hangs or settles as a person's arms do. Not checked across all six exercises. A stage 3 item to look at once the body is picked: whether the standing and hanging arms can be loosened without breaking the grips.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
