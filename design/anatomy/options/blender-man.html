@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blender's man, assessed</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .sk img { width: 1360px; height: 560px; }
+  .crop img { width: 300px; height: auto; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; font-weight: normal; }
+  .verdict td { text-align: left; max-width: 620px; }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+<main>
+<h1>Blender's scan-based man, assessed before any real work</h1>
+<p>Blender's <i>Human Base Meshes</i> bundle v1.4.1 (Blender Foundation, CC0), the realistic man, drawn in our renderer: the player's light and skin shading, framed exactly like the fit-body stills so sizes compare. Nothing is hand-sculpted or painted. Shapes come from his file, and everything we add comes from our own data. Assessment only: no exercises fitted, no tuning rounds.</p>
+
+<h2>Verdict</h2>
+<table class="verdict">
+  <tr><th>Aspect</th><th>Him vs body 3</th><th>Why</th></tr>
+  <tr><td>Overall shape</td><td><b class="ok">better</b></td><td>He reads as a fit adult man; body 3 reads as a slim youth. Broader chest, rounder shoulders, a real V from the side. Shows at a glance at 565 and at 450. His waist is thicker than body 3's (30.7 vs 26.0 cm narrowest), which is closer to ANSUR's mean.</td></tr>
+  <tr><td>Muscle definition</td><td><b class="ok">better</b></td><td>Pectorals, deltoids, the abdominal outline, biceps and triceps, and the thigh's and knee's forms are sculpted. Ours come from region shapes plus relief. Shows at both sizes. Level 3 (his highest) and level 2 do not differ at a glance at 565.</td></tr>
+  <tr><td>Face</td><td><b class="no">worse</b></td><td>As delivered he is bald, with blank white eyeballs and no brows or lashes. The face sculpt itself is good. Nothing in the bundle fills the rest.</td></tr>
+  <tr><td>Skin</td><td><b class="no">worse</b></td><td>He has no texture: plain tone only. Our texture, borrowed by nearest surface, puts our nipples, lips and navel line where ours are, not where his are (crops below).</td></tr>
+  <tr><td>Hands and feet</td><td><b class="mid">same</b></td><td>The hands are comparable at these sizes. He is barefoot, but finish.mjs built shoes and socks from his own mesh on the first try (the mock-up).</td></tr>
+  <tr><td>Bending</td><td><b class="no">worse, as tried</b></td><td>On our skeleton, with weights borrowed from our skin, his legs, hips, arms and head follow cleanly. The shoulders and upper back crumple, and a few points still fly off. His own weights would be needed. Rough, one attempt (below).</td></tr>
+</table>
+<p><b>Could the finished result beat what we have at a glance, at 565×520 and at 450×280?</b> <b class="ok">Yes, for the body.</b> At both sizes he reads as the trained man we have been trying to reach with shapes, and that shows at once. But it only beats ours if three things are carried over from our MakeHuman set by nearest surface: the hair, the brows and lashes, and the eyes. That is data, but untried here. Without them the face loses at a glance. The skin should stay a plain tone or be properly baked onto his UVs; our texture borrowed as-is shows its features in the wrong places. Bending is the real cost: he needs his own skin weights for our skeleton before he can move as well as body 3 does now.</p>
+
+<h2>1 · As delivered, in our renderer, beside body 3 and the present body</h2>
+<p>Pose: his arms are out about 21° from the side with the elbow bent about 20° (measured from his mesh), so body 3 and the present body stand the same way here (<code>tools/blender-man.html</code>, pose A). He is scaled to body 3's height (177.7 cm; he is 169.0) and drawn at sculpt level 3, his highest: 677,442 vertices and 1,354,880 triangles. Our WebGL takes it; the page draws in about 27 s, 15 s of which is borrowing the weights. A plain skin tone (our skin's mean colour). The shorts are a colour region on every still, as on ours (the base mesh is drawn covered on a public page).</p>
+<div class="row big">
+  <figure><img src="bm-him-front-565.jpg" alt="Blender's man, front"><figcaption><b>Blender's man</b> · front</figcaption></figure>
+  <figure><img src="bm-b3-front-565.jpg" alt="body 3, front"><figcaption><b>body 3</b> (trained with the chest fix)</figcaption></figure>
+  <figure><img src="bm-now-front-565.jpg" alt="the present body, front"><figcaption><b>the present body</b> (the player's)</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-him-threeq-565.jpg" alt="Blender's man, three-quarter"><figcaption><b>Blender's man</b> · three-quarter</figcaption></figure>
+  <figure><img src="bm-b3-threeq-565.jpg" alt="body 3, three-quarter"><figcaption><b>body 3</b></figcaption></figure>
+  <figure><img src="bm-now-threeq-565.jpg" alt="the present body, three-quarter"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-him-side-565.jpg" alt="Blender's man, side"><figcaption><b>Blender's man</b> · side</figcaption></figure>
+  <figure><img src="bm-b3-side-565.jpg" alt="body 3, side"><figcaption><b>body 3</b></figcaption></figure>
+  <figure><img src="bm-now-side-565.jpg" alt="the present body, side"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-front-450.jpg" alt="him, 450"><figcaption><b>Blender's man</b> · 450×280</figcaption></figure>
+  <figure><img src="bm-b3-front-450.jpg" alt="body 3, 450"><figcaption><b>body 3</b></figcaption></figure>
+  <figure><img src="bm-now-front-450.jpg" alt="present, 450"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-threeq-450.jpg" alt="him, three-quarter, 450"><figcaption><b>Blender's man</b></figcaption></figure>
+  <figure><img src="bm-b3-threeq-450.jpg" alt="body 3, three-quarter, 450"><figcaption><b>body 3</b></figcaption></figure>
+  <figure><img src="bm-now-threeq-450.jpg" alt="present, three-quarter, 450"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-him-side-450.jpg" alt="him, side, 450"><figcaption><b>Blender's man</b></figcaption></figure>
+  <figure><img src="bm-b3-side-450.jpg" alt="body 3, side, 450"><figcaption><b>body 3</b></figcaption></figure>
+  <figure><img src="bm-now-side-450.jpg" alt="present, side, 450"><figcaption><b>the present body</b></figcaption></figure>
+</div>
+
+<h2>2 · Close crops, at the 565 stills' own pixels</h2>
+<p class="note">Left to right in each row: Blender's man as delivered, body 3, and the mock-up (section 3). Face, chest and hand come from the front stills; shoulder and knee from the three-quarter.</p>
+<div class="row crop"><figure><img src="bm-crop-face-him.jpg" alt="face, him"><figcaption><b>face and neck</b> · him</figcaption></figure><figure><img src="bm-crop-face-b3.jpg" alt="face, body 3"><figcaption>body 3</figcaption></figure><figure><img src="bm-crop-face-mock.jpg" alt="face, mock-up"><figcaption>mock-up</figcaption></figure></div>
+<div class="row crop"><figure><img src="bm-crop-chest-him.jpg" alt="chest, him"><figcaption><b>chest and stomach</b> · him</figcaption></figure><figure><img src="bm-crop-chest-b3.jpg" alt="chest, body 3"><figcaption>body 3</figcaption></figure><figure><img src="bm-crop-chest-mock.jpg" alt="chest, mock-up"><figcaption>mock-up</figcaption></figure></div>
+<div class="row crop"><figure><img src="bm-crop-shoulder-him.jpg" alt="shoulder, him"><figcaption><b>shoulder and arm</b> · him</figcaption></figure><figure><img src="bm-crop-shoulder-b3.jpg" alt="shoulder, body 3"><figcaption>body 3</figcaption></figure><figure><img src="bm-crop-shoulder-mock.jpg" alt="shoulder, mock-up"><figcaption>mock-up</figcaption></figure></div>
+<div class="row crop"><figure><img src="bm-crop-knee-him.jpg" alt="knee, him"><figcaption><b>knee and thigh</b> · him</figcaption></figure><figure><img src="bm-crop-knee-b3.jpg" alt="knee, body 3"><figcaption>body 3</figcaption></figure><figure><img src="bm-crop-knee-mock.jpg" alt="knee, mock-up"><figcaption>mock-up</figcaption></figure></div>
+<div class="row crop"><figure><img src="bm-crop-hand-him.jpg" alt="hand, him"><figcaption><b>hand</b> · him</figcaption></figure><figure><img src="bm-crop-hand-b3.jpg" alt="hand, body 3"><figcaption>body 3</figcaption></figure><figure><img src="bm-crop-hand-mock.jpg" alt="hand, mock-up"><figcaption>mock-up</figcaption></figure></div>
+<p>Chest: his pectorals have a lower edge and his stomach an outline. Body 3's chest is flatter and soft-edged. He has no nipples (a base mesh). Shoulder: his deltoid is a separate rounded form; body 3's runs into the arm. Knee: his kneecap and the muscle above it are shaped; on body 3 the knee is a narrowing. Face: his is an adult man's face, sculpted, but without hair or eyes it reads as a statue. Hand: alike.</p>
+
+<h2>3 · As close to finished as these assets allow</h2>
+<div class="row big">
+  <figure><img src="bm-mock-front-565.jpg" alt="mock-up, front"><figcaption><b>mock-up</b> · front</figcaption></figure>
+  <figure><img src="bm-mock-threeq-565.jpg" alt="mock-up, three-quarter"><figcaption><b>mock-up</b> · three-quarter</figcaption></figure>
+  <figure><img src="bm-b3-threeq-565.jpg" alt="body 3, three-quarter"><figcaption><b>body 3</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-mock-front-450.jpg" alt="mock-up, 450"><figcaption><b>mock-up</b> · 450×280</figcaption></figure>
+  <figure><img src="bm-mock-threeq-450.jpg" alt="mock-up, three-quarter, 450"><figcaption><b>mock-up</b></figcaption></figure>
+  <figure><img src="bm-b3-threeq-450.jpg" alt="body 3, three-quarter, 450"><figcaption><b>body 3</b></figcaption></figure>
+</div>
+<p>Our skin tone and shading; our shorts, shoes and socks, built by <code>finish.mjs</code> from his own mesh (no changes); our skin texture borrowed by nearest surface; his own eye meshes in a plain white.</p>
+<table>
+  <tr><th>Missing piece</th><th>Data to fill it?</th></tr>
+  <tr><td>Skin texture on his UVs</td><td>None in the bundle (his UVs, the README's UDIMs, have no image). Ours can be carried over, as here, but our features (nipples, lips, navel) land where they are on our body, not his. Carried properly it is at best ours on his shape; a plain tone is the honest default.</td></tr>
+  <tr><td>Hair</td><td>None in the bundle. MakeHuman's short hair (ours) exists as data and could be carried onto his scalp by nearest surface, as the shorts are. Not tried: stays as shown.</td></tr>
+  <tr><td>Shoes and socks</td><td>Made from his own mesh by finish.mjs (shown). Filled.</td></tr>
+  <tr><td>Eyes</td><td>The bundle has eye meshes with UVs but no texture: white, as shown. Our eye texture (MakeHuman) sits on MakeHuman's eye UVs, so it would have to be carried over by surface the same way. Not tried.</td></tr>
+  <tr><td>Brows and lashes</td><td>None in the bundle. Ours exist as data (MakeHuman), with the same carrying needed. Not tried.</td></tr>
+  <tr><td>Face detail</td><td>What the sculpt holds (shown): good form, no skin detail.</td></tr>
+</table>
+
+<h2>4 · Widths and height</h2>
+<table>
+  <tr><th>cm across, front, measured alike (body-still.html's measure)</th><th>Shoulders</th><th>Waist, narrowest (at navel)</th><th>Hips</th><th>Thigh</th><th>Height</th></tr>
+  <tr><td>Blender's man, scaled to 177.7 cm (pose A)</td><td>53.4</td><td>30.7 (31.4)</td><td>39.2</td><td>22.1</td><td>177.7</td></tr>
+  <tr><td>Blender's man, his own size (÷ 1.0513)</td><td>50.8</td><td>29.2 (29.9)</td><td>37.3</td><td>21.0</td><td>169.0</td></tr>
+  <tr><td>body 3, pose A</td><td>55.3</td><td>26.0 (29.6)</td><td>35.8</td><td>18.5</td><td>177.7</td></tr>
+  <tr><td>body 3, standing (fit-body.html)</td><td>52.5</td><td>26.0 (29.6)</td><td>35.8</td><td>18.5</td><td>177.7</td></tr>
+  <tr><td>the present body, pose A</td><td>52.8</td><td>27.0 (31.0)</td><td>37.6</td><td>21.3</td><td>177.7</td></tr>
+  <tr><td>ANSUR II men, mean ± SD</td><td>50.9 ± 3.0</td><td>32.4 ± 3.3</td><td>34.3 ± 2.2</td><td>–</td><td>–</td></tr>
+</table>
+<p class="note">His parts (which vertices count as trunk, thigh, arm) come from the weights he borrowed from our skin, so his figures are close but not exact. The arms out widen the shoulder figure (body 3: 52.5 standing, 55.3 in pose A). He stands 169.0 cm as made.</p>
+
+<h2>5 · Bending, rough</h2>
+<p>Rough, one attempt. Each of his vertices borrows our skin's weights: the four nearest of our vertices facing the same way, weighted by inverse distance, in pose A where both bodies stand alike. His surface lies 4.6 cm from ours on average (17 at most). His rest shape is found by undoing that skinning per vertex, so pose A gives back exactly what Blender delivered. Then he is posed on our skeleton beside body 3 as it is now. First pass: points flew off the shoulders and back. One fix: where undoing the blend threw a rest point far off, that vertex follows its strongest part alone (49 vertices at level 2). The fix took most of the spikes. A first try at smoothing the weights over his surface made it much worse and was dropped.</p>
+<div class="row big">
+  <figure><img src="bm-b3-rowtop-565.jpg" alt="body 3, top of the row"><figcaption><b>body 3</b> · the row's top</figcaption></figure>
+  <figure><img src="bm-bend1-rowtop-565.jpg" alt="him, first pass"><figcaption><b>him, first pass</b></figcaption></figure>
+  <figure><img src="bm-bend2-rowtop-565.jpg" alt="him, with the fix"><figcaption><b>him, with the one fix</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-b3-rdl-565.jpg" alt="body 3, deadlift bottom"><figcaption><b>body 3</b> · the deadlift's bottom</figcaption></figure>
+  <figure><img src="bm-bend1-rdl-565.jpg" alt="him, first pass"><figcaption><b>him, first pass</b></figcaption></figure>
+  <figure><img src="bm-bend2-rdl-565.jpg" alt="him, with the fix"><figcaption><b>him, with the one fix</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="bm-b3-overhead-565.jpg" alt="body 3, arm overhead"><figcaption><b>body 3</b> · right arm overhead</figcaption></figure>
+  <figure><img src="bm-bend1-overhead-565.jpg" alt="him, first pass"><figcaption><b>him, first pass</b></figcaption></figure>
+  <figure><img src="bm-bend2-overhead-565.jpg" alt="him, with the fix"><figcaption><b>him, with the one fix</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="bm-b3-rowtop-450.jpg" alt="body 3, row, 450"><figcaption><b>body 3</b> · 450×280</figcaption></figure>
+  <figure><img src="bm-bend2-rowtop-450.jpg" alt="him, row, 450"><figcaption><b>him, with the fix</b></figcaption></figure>
+  <figure><img src="bm-b3-rdl-450.jpg" alt="body 3, deadlift, 450"><figcaption><b>body 3</b></figcaption></figure>
+  <figure><img src="bm-bend2-rdl-450.jpg" alt="him, deadlift, 450"><figcaption><b>him, with the fix</b></figcaption></figure>
+  <figure><img src="bm-b3-overhead-450.jpg" alt="body 3, overhead, 450"><figcaption><b>body 3</b></figcaption></figure>
+  <figure><img src="bm-bend2-overhead-450.jpg" alt="him, overhead, 450"><figcaption><b>him, with the fix</b></figcaption></figure>
+</div>
+<p><b>What happened:</b> the skeleton carries him. His legs, hips, knees, arms, hands and head go where body 3's go, and the muscle forms hold through the bend (his hamstrings and calves in the deadlift). It breaks where his shape differs most from ours: the shoulders, the upper back and the armpit. There, neighbouring vertices take weights from different parts of our skin, so the skin crumples into scales, and a few points still fly off. At 450 the crumpling still shows on the back. <b>The answer about bending:</b> borrowing our weights is not enough. He needs skin weights made for his own mesh on our skeleton, for example by Blender's own automatic weights once our skeleton is built as an armature there (no download). Until that is done and shown, bending is worse than body 3.</p>
+
+<h2>6 · The bundle's skeleton, see-through</h2>
+<div class="row sk"><figure><img src="bm-skeleton.jpg" alt="the bundle's skeleton inside his silhouette, front and side, as made and scaled"><figcaption><b>the bundle's skeleton</b> (dark) in his silhouette: as made, and scaled to his height</figcaption></figure></div>
+<p>The file keeps the skeleton beside him (5 m to his side), not inside him. Moved over him, it stands in his same arms-out pose but is 4% bigger (1.756 m vs 1.690): the skull comes through his scalp and the arms come out of his skin. Scaled to his height it sits mostly inside, with the forearms and hands out of line. It was made to go with him, not fitted to him. <b>Could it help seat our OpenSim skeleton?</b> Only as a rough first guess at his joint centres (hip, knee, shoulder from the bone ends). It is not fitted, so our own fit inside his skin (check.mjs's inside-the-skin test) would still decide.</p>
+
+<h2>About the files</h2>
+<ul class="note">
+  <li>The bundle: <code>sources/blender/bundle/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend</code>. Collection "Body Male - Realistic": <code>GEO-body_male_realistic</code> (10,582 vertices at base, a Multires modifier with 3 levels, one UV map, no material, no armature, no vertex groups, no shape keys) and two eye meshes. Opened in Blender 4.5.17 LTS headless (<code>-b --factory-startup --disable-autoexec</code>) and exported by <code>tools/blender-export.py</code>. The exports stay under <code>sources/</code> (not in git).</li>
+  <li>Licence: the README text in the file says "All provided assets are public domain under the CC0 license", as does blender.org's downloads page. The file also holds a text block named "License" that is about something else, "the Rain Rig", under CC BY 4.0. It is a stray, not this bundle's licence; we use no Rain Rig.</li>
+  <li>Stills: <code>tools/blender-man.html</code> (<code>?who=him|ours&amp;pose=A|rowtop|rdl|overhead&amp;level&amp;mock&amp;fix</code>) shot by <code>tools/body-shoot.mjs</code>, framed from the present body's own stills.</li>
+</ul>
+</main>
+</html>

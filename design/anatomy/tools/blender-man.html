@@ -1,0 +1,207 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Blender man still</title>
+<!-- An assessment (options/blender-man.html): Blender's Human Base Meshes realistic man (CC0, sources/blender/, exported by
+     tools/blender-export.py) drawn in OUR renderer (sheet.mjs, the present player's light and skin shading), beside our
+     body in the same pose. Served from a design/anatomy tree whose sources/ holds sources/blender/export/.
+     ?who=him|ours  &pose=A (his own pose as delivered: arms out) | rowtop | rdl (the deadlift's bottom) | overhead
+     &yaw= (pose A only: -90 front, -45 three-quarter, 0 side)  &level=3 (his sculpt level exported)
+     &mock=1 (him finished as far as the assets allow: our tone, shorts, shoes and socks made from his own mesh by
+     finish.mjs, our skin texture borrowed onto him by nearest surface)
+     &fix=1 (the bending test's one fix: where undoing the blend throws a rest point far off, that vertex follows its
+     strongest part alone)
+     &W= &H= &k= &fit=scale,ox,oy (as body-still.html)
+     He is drawn with OUR skeleton's skinning: each of his vertices takes the weights of our skin's nearest vertices
+     (inverse distance, the four strongest kept), posed in pose A where both bodies stand alike, and his rest shape is
+     found by undoing that skinning for each vertex (so pose A gives back exactly the shape Blender delivered).
+     window.CAUSE: the widths across (body-still.html's measure), height, how far his surface lay from ours in pose A. -->
+<style>body { margin: 0; background: #fff; } canvas { display: block; }</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { OPTIONS, POSES, prepareSheet, drawSheet } from "../sheet.mjs";
+import { loadPerson } from "../person.mjs";
+import { createRenderer } from "../gl.mjs";
+import { camera, solve } from "../engine.mjs";
+import { poseBody, frameOf, bodyNormals } from "../skin.mjs";
+import { influencesFor } from "../figure.mjs";
+import { BODY_MESH } from "../body.mjs";
+import { JOINT, LEVEL } from "../skeleton.mjs";
+import { EXERCISES } from "../exercises.mjs";
+
+const q = new URLSearchParams(location.search);
+const W = +q.get("W") || 565, H = +q.get("H") || 520, k = +q.get("k") || 2, yaw = +(q.get("yaw") ?? -90);
+const who = q.get("who") || "him", poseName = q.get("pose") || "A", level = +(q.get("level") ?? 3), mock = q.get("mock") === "1", fix = q.get("fix") === "1", FIX_ROUNDS = 8;
+const t0 = performance.now(), log = [];
+const note = (s) => { log.push(`${((performance.now() - t0) / 1000).toFixed(1)} s ${s}`); };
+
+// pose A: standing as the present player stands, the arms as Blender delivers him (the upper arm about 21 degrees out
+// from the side, the elbow bent about 20, measured from his mesh; the palms as ours)
+const ARM_A = { shoulder: [3, 21, 0], elbow: 20, pron: 85 };
+POSES.bmA = { label: "Standing, the arms as Blender's man", ex: null, pose: (o) => { const p = POSES.front.pose(o); return { ...p, R: { ...p.R, ...ARM_A }, L: { ...p.L, ...ARM_A } }; }, cam: { yaw, pitch: 0 } };
+const rdl = EXERCISES.find((e) => e.id === "rdl");
+POSES.bmrdl = { label: "The bottom of the Romanian deadlift", ex: rdl, pose: () => rdl.pose(0), cam: rdl.figure.cam };
+const ID = { A: "bmA", rowtop: "rowtop", rdl: "bmrdl", overhead: "overhead" }[poseName];
+
+const base = new URL("../", location.href).href, now = OPTIONS.now;
+const L = await loadPerson({ body: true, base, shape: now.shape, skin: now.skin, relief: !!now.relief, moves: !!now.moves });
+note("our body loaded");
+const flat = (rgb) => { const c = document.createElement("canvas"); c.width = c.height = 4; const x = c.getContext("2d"); x.fillStyle = `rgb(${rgb.map((v) => Math.round(v * 255)).join(",")})`; x.fillRect(0, 0, 4, 4); return c; };
+
+let LL = L, option = "now", fitInfo = null;
+if (who === "him") {
+  OPTIONS.bm = { ...now, relief: 0, moves: 0, hands: false, finish: mock ? now.finish : null };
+  // our body in pose A, as the sheet would pose it (sheet.mjs dressed: the option's rhythm and frame)
+  const pA = { ...POSES.bmA.pose(OPTIONS.bm), rhythm: !!OPTIONS.bm.rhythm, frame: frameOf(now.shape) }, FA = solve(pA);
+  const inf = influencesFor({ id: "sheet-bmA", hands: {}, props: [] }, now.shape);
+  const B = L.body, PB = poseBody(FA, pA, undefined, inf, { mesh: B, blend: "linear" }), NB = bodyNormals(PB, new Float32Array(PB.length), B.iv);
+  // his mesh, Blender's metres (z up, his front -y, his left +x) turned into ours (x forward, y up, z to his right), in cm
+  const get = async (f, T) => new T(await (await fetch(`${base}sources/blender/export/${f}`)).arrayBuffer());
+  const info = await (await fetch(`${base}sources/blender/export/man-l${level}.json`)).json();
+  const [pos, tri, corner, uv] = await Promise.all([get(`man-l${level}.pos.f32`, Float32Array), get(`man-l${level}.tri.u32`, Uint32Array), get(`man-l${level}.corner.u32`, Uint32Array), get(`man-l${level}.uv.f32`, Float32Array)]);
+  const [epos, etri, ecorner, euv] = await Promise.all([get("eyes.pos.f32", Float32Array), get("eyes.tri.u32", Uint32Array), get("eyes.corner.u32", Uint32Array), get("eyes.uv.f32", Float32Array)]);
+  note(`his level ${level}: ${info.vertices} vertices, ${info.triangles} triangles`);
+  const cx = (info.lo[0] + info.hi[0]) / 2, hisH = (info.hi[2] - info.lo[2]) * 100;
+  let ylo = Infinity, yhi = -Infinity; for (let v = 1; v < PB.length; v += 3) { ylo = Math.min(ylo, PB[v]); yhi = Math.max(yhi, PB[v]); }
+  const s = (yhi - ylo) / hisH;                       // scaled to our body's height in pose A
+  const turn = (src) => { const out = new Float32Array(src.length); for (let i = 0; i < src.length; i += 3) { out[i] = -src[i + 1] * 100 * s; out[i + 1] = (src[i + 2] - info.lo[2]) * 100 * s + ylo; out[i + 2] = -(src[i] - cx) * 100 * s; } return out; };
+  const PH = turn(pos), PE = turn(epos), NH = pos.length / 3, NE = epos.length / 3;
+  // forward: line up the hips (the mean x of a band about our hip joint's height)
+  const hipY = FA.P.femurR[1], band = (P) => { let sx = 0, n = 0; for (let v = 0; v < P.length; v += 3) if (Math.abs(P[v + 1] - hipY) < 5) { sx += P[v]; n++; } return sx / n; };
+  const dx = band(PB) - band(PH); for (let v = 0; v < PH.length; v += 3) PH[v] += dx; for (let v = 0; v < PE.length; v += 3) PE[v] += dx;
+  const ivH = new Uint32Array(tri.length); for (let i = 0; i < tri.length; i++) ivH[i] = corner[tri[i]];
+  const NHn = bodyNormals(PH, new Float32Array(PH.length), ivH);
+  note(`placed: scale ${s.toFixed(4)} (he is ${hisH.toFixed(1)} cm, ours ${(yhi - ylo).toFixed(1)} in pose A), forward ${dx.toFixed(1)} cm`);
+  // borrow our weights: our skin's nearest vertices facing the same way (inverse distance), the four strongest kept
+  const cell = 2, grid = new Map(), key = (a, b, c) => (a * 1000 + b) * 1000 + c;
+  for (let v = 0; v < B.N; v++) { const g = key(Math.floor(PB[3 * v] / cell) + 500, Math.floor(PB[3 * v + 1] / cell) + 500, Math.floor(PB[3 * v + 2] / cell) + 500); (grid.get(g) || grid.set(g, []).get(g)).push(v); }
+  const nearest = (p, n, want) => {
+    const g = [0, 1, 2].map((i) => Math.floor(p[i] / cell) + 500); let found = [];
+    for (let r = 1; r < 12; r++) {
+      found = [];
+      for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let c = -r; c <= r; c++) for (const u of grid.get(key(g[0] + a, g[1] + b, g[2] + c)) || []) {
+        if (n && NB[3 * u] * n[0] + NB[3 * u + 1] * n[1] + NB[3 * u + 2] * n[2] < 0.2) continue;
+        found.push([u, (PB[3 * u] - p[0]) ** 2 + (PB[3 * u + 1] - p[1]) ** 2 + (PB[3 * u + 2] - p[2]) ** 2]);
+      }
+      if (found.length >= want) break;
+    }
+    return found.sort((x, y) => x[1] - y[1]).slice(0, want);
+  };
+  const INF = new Uint8Array(NH * 4), WT = new Uint8Array(NH * 4); let dsum = 0, dmax = 0, far = 0;
+  const near1 = new Uint32Array(NH);
+  for (let v = 0; v < NH; v++) {
+    const p = [PH[3 * v], PH[3 * v + 1], PH[3 * v + 2]], n = [NHn[3 * v], NHn[3 * v + 1], NHn[3 * v + 2]], l = Math.hypot(...n) || 1;
+    let f = nearest(p, n.map((x) => x / l), 4); if (!f.length) f = nearest(p, null, 4);
+    near1[v] = f[0][0];
+    const d = Math.sqrt(f[0][1]); dsum += d; dmax = Math.max(dmax, d); if (d > 2) far++;
+    const acc = new Map();
+    for (const [u, d2] of f) { const iw = 1 / (Math.sqrt(d2) + 0.3); for (let j = 0; j < 4; j++) { const w = B.WT[4 * u + j]; if (w) acc.set(B.INF[4 * u + j], (acc.get(B.INF[4 * u + j]) || 0) + iw * w); } }
+    const top = [...acc].sort((x, y) => y[1] - x[1]).slice(0, 4), tot = top.reduce((a, x) => a + x[1], 0);
+    let left = 255; top.forEach(([i, w], j) => { INF[4 * v + j] = i; const q8 = j === top.length - 1 ? left : Math.round((255 * w) / tot); WT[4 * v + j] = q8; left -= q8; });
+  }
+  fitInfo = { meanCm: +(dsum / NH).toFixed(2), maxCm: +dmax.toFixed(1), over2cm: +((100 * far) / NH).toFixed(1) };
+  note(`weights borrowed: his surface from ours, mean ${fitInfo.meanCm} cm, max ${fitInfo.maxCm}, ${fitInfo.over2cm}% over 2 cm`);
+  // undo the skinning per vertex: pose A is affine in the rest point for fixed weights (p = A r + b); probe it with
+  // 0 and the three unit vectors through the same poseBody, then solve
+  const unskin = (P, I4, W4, n) => {
+    const PR = new Float32Array(n * 12), PI = new Uint8Array(n * 16), PW = new Uint8Array(n * 16);
+    for (let v = 0; v < n; v++) for (let j = 0; j < 4; j++) { if (j) PR[12 * v + 3 * j + j - 1] = 1; PI.set(I4.subarray(4 * v, 4 * v + 4), 16 * v + 4 * j); PW.set(W4.subarray(4 * v, 4 * v + 4), 16 * v + 4 * j); }
+    const O = poseBody(FA, pA, undefined, inf, { mesh: { N: 4 * n, REST: PR, INF: PI, WT: PW }, blend: "linear" }), R = new Float32Array(n * 3);
+    for (let v = 0; v < n; v++) {
+      const o = 12 * v, b = [O[o], O[o + 1], O[o + 2]], c = [0, 1, 2].map((j) => [O[o + 3 * (j + 1)] - b[0], O[o + 3 * (j + 1) + 1] - b[1], O[o + 3 * (j + 1) + 2] - b[2]]);
+      const y = [P[3 * v] - b[0], P[3 * v + 1] - b[1], P[3 * v + 2] - b[2]];
+      // solve [c0 c1 c2] r = y (Cramer)
+      const det3 = (a, bb, cc) => a[0] * (bb[1] * cc[2] - bb[2] * cc[1]) - bb[0] * (a[1] * cc[2] - a[2] * cc[1]) + cc[0] * (a[1] * bb[2] - a[2] * bb[1]), D = det3(c[0], c[1], c[2]);
+      R[3 * v] = det3(y, c[1], c[2]) / D; R[3 * v + 1] = det3(c[0], y, c[2]) / D; R[3 * v + 2] = det3(c[0], c[1], y) / D;
+    }
+    return R;
+  };
+  const REST = unskin(PH, INF, WT, NH);
+  if (fix) {
+    // the fix (one pass): where undoing the blend throws a rest point further from our skin's rest than his surface
+    // lies from ours (a blend of parts that move apart, near flat in one direction), the vertex follows its strongest
+    // part alone, undone exactly
+    const far = [];
+    for (let v = 0; v < NH; v++) {
+      const u = near1[v], dOff = Math.hypot(PH[3 * v] - PB[3 * u], PH[3 * v + 1] - PB[3 * u + 1], PH[3 * v + 2] - PB[3 * u + 2]);
+      const dRest = Math.hypot(REST[3 * v] - B.REST[3 * u], REST[3 * v + 1] - B.REST[3 * u + 1], REST[3 * v + 2] - B.REST[3 * u + 2]);
+      if (dRest > 1.5 * dOff + 1) far.push(v);
+    }
+    const m = far.length, I1 = new Uint8Array(m * 4), W1 = new Uint8Array(m * 4), P1 = new Float32Array(m * 3);
+    far.forEach((v, i) => { let best = 0; for (let j = 1; j < 4; j++) if (WT[4 * v + j] > WT[4 * v + best]) best = j;
+      const part = INF[4 * v + best]; INF.fill(0, 4 * v, 4 * v + 4); WT.fill(0, 4 * v, 4 * v + 4); INF[4 * v] = I1[4 * i] = part; WT[4 * v] = W1[4 * i] = 255; P1.set(PH.subarray(3 * v, 3 * v + 3), 3 * i); });
+    const R1 = m ? unskin(P1, I1, W1, m) : null; far.forEach((v, i) => REST.set(R1.subarray(3 * i, 3 * i + 3), 3 * v));
+    note(`fix: ${m} vertices (${((100 * m) / NH).toFixed(2)}%) follow their strongest part alone`);
+  }
+  const headI = BODY_MESH.influences.indexOf("head"), EI = new Uint8Array(NE * 4), EW = new Uint8Array(NE * 4); for (let v = 0; v < NE; v++) { EI[4 * v] = headI; EW[4 * v] = 255; }
+  const EREST = unskin(PE, EI, EW, NE);
+  {                                                    // how well undone: pose A again, and how far each rest point lies from our skin's
+    const back = poseBody(FA, pA, undefined, inf, { mesh: { N: NH, REST, INF, WT }, blend: "linear" }), BR = B.REST;
+    let e = 0, off = 0, offMax = 0; for (let i = 0; i < back.length; i++) e = Math.max(e, Math.abs(back[i] - PH[i]));
+    for (let v = 0; v < NH; v++) { const u = near1[v], d = Math.hypot(REST[3 * v] - BR[3 * u], REST[3 * v + 1] - BR[3 * u + 1], REST[3 * v + 2] - BR[3 * u + 2]); offMax = Math.max(offMax, d); if (d > 10) off++; }
+    note(`rest shape found (skinning undone): pose A given back within ${e.toFixed(3)} cm; ${off} rest points over 10 cm from our skin's rest (max ${offMax.toFixed(0)} cm)`);
+  }
+  const him = { N: NH, REST, INF, WT, corner, uv, ib: tri, iv: ivH };
+  if (mock) {
+    // our skin's texture borrowed by nearest surface: each of his vertices takes the uv of our nearest vertex's first
+    // corner; a triangle whose borrowed uvs straddle one of our texture's seams takes its first vertex's uv for all three
+    const firstCorner = new Int32Array(B.N).fill(-1); for (let c = 0; c < B.corner.length; c++) if (firstCorner[B.corner[c]] < 0) firstCorner[B.corner[c]] = c;
+    const vuv = new Float32Array(NH * 2); for (let v = 0; v < NH; v++) { const c = firstCorner[near1[v]]; vuv[2 * v] = B.uv[2 * c]; vuv[2 * v + 1] = B.uv[2 * c + 1]; }
+    const ivT = ivH, extraC = [], extraUV = [], ib = new Uint32Array(ivT.length); let straddle = 0;
+    for (let t = 0; t < ivT.length; t += 3) {
+      const a = ivT[t], b2 = ivT[t + 1], c = ivT[t + 2];
+      const span = Math.max(Math.abs(vuv[2 * a] - vuv[2 * b2]), Math.abs(vuv[2 * a] - vuv[2 * c]), Math.abs(vuv[2 * a + 1] - vuv[2 * b2 + 1]), Math.abs(vuv[2 * a + 1] - vuv[2 * c + 1]));
+      if (span < 0.05) { ib[t] = a; ib[t + 1] = b2; ib[t + 2] = c; continue; }
+      straddle++;
+      for (let j = 0; j < 3; j++) { ib[t + j] = NH + extraC.length; extraC.push(ivT[t + j]); extraUV.push(vuv[2 * a], vuv[2 * a + 1]); }
+    }
+    const corner2 = new Uint32Array(NH + extraC.length); for (let v = 0; v < NH; v++) corner2[v] = v; corner2.set(extraC, NH);
+    const uv2 = new Float32Array(corner2.length * 2); uv2.set(vuv); uv2.set(extraUV, NH * 2);
+    Object.assign(him, { corner: corner2, uv: uv2, ib });
+    note(`our texture borrowed; ${straddle} triangles straddle a seam of ours`);
+  }
+  const eyes = { N: NE, REST: EREST, INF: EI, WT: EW, corner: ecorner, uv: euv, ib: etri, iv: Uint32Array.from(etri, (c) => ecorner[c]), texture: "bmEyes" };
+  LL = { ...L, head: { eyes }, body: him, images: { ...L.images, skin: mock ? L.images.skin : flat(L.skinMean), bmEyes: flat([0.93, 0.91, 0.88]) }, relief: null, moves: null, tints: null };
+  option = "bm";
+}
+
+OPTIONS.bmstill = OPTIONS[option];
+if (ID === "bmA") POSES.bmA.cam = { yaw, pitch: 0 };
+const GL = createRenderer();
+let sc = prepareSheet(LL, option, ID, { W, H, k });
+if (q.has("fit")) { const [scale, ox, oy] = q.get("fit").split(",").map(Number); sc = { ...sc, fit: { scale, ox, oy }, C: camera(POSES[ID].cam, scale, ox, oy) }; }
+const cv = document.getElementById("c"); cv.width = W * k; cv.height = H * k; cv.style.width = W + "px"; cv.style.height = H + "px";
+drawSheet(GL, cv, sc);
+note("drawn");
+
+// ---------------------------------------------------------------- the widths across, as drawn (body-still.html's measure)
+const M = LL.body, f = sc.frame(0), P = f.person.body.P, F = f.F;
+const segOf = (n) => (/^f\d\d/.test(n) ? "hand" : n.replace(/[LR]$/, "").replace("forearm2", "forearm"));
+const PART = Array.from({ length: M.N }, (_, v) => { const n = BODY_MESH.influences[M.INF[4 * v]]; return segOf(n) + (/[LR]$/.test(n) && n !== "pelvis" ? n.slice(-1) : ""); });
+const cut = (parts, y) => {
+  const out = [], T = M.iv;
+  for (let t = 0; t < T.length; t += 3) {
+    const v = [T[t], T[t + 1], T[t + 2]]; if (!v.every((i) => parts.has(PART[i]))) continue;
+    for (let e = 0; e < 3; e++) { const a = v[e], b = v[(e + 1) % 3], ya = P[3 * a + 1], yb = P[3 * b + 1];
+      if ((ya - y) * (yb - y) > 0 || ya === yb) continue; const s = (y - ya) / (yb - ya); out.push(P[3 * a + 2] + s * (P[3 * b + 2] - P[3 * a + 2])); }
+  }
+  return out;
+};
+const span = (z) => { let lo = Infinity, hi = -Infinity; for (const x of z) { lo = Math.min(lo, x); hi = Math.max(hi, x); } return z.length ? hi - lo : 0; };
+const range = (y0, y1) => { const ys = []; for (let y = y0; y <= y1 + 1e-9; y += 0.5) ys.push(y); return ys; };
+const r1 = (x) => Math.round(x * 10) / 10;
+let widths = {};
+if (ID === "bmA") {
+  const dy = F.P.femurR[1] - JOINT.femur[1], shY = JOINT.humerus[1] + dy, hipY = JOINT.femur[1] + dy, ribY = JOINT.thorax[1] + dy, navY = LEVEL.navel + dy;
+  const TRUNK = new Set(["thorax", "lumbar", "pelvis"]);
+  widths = {
+    shoulders: r1(Math.max(...range(shY - 6, shY + 6).map((y) => span(cut(new Set(["thorax", "scapulaL", "scapulaR", "clavicleL", "clavicleR", "humerusL", "humerusR"]), y))))),
+    waist: r1(Math.min(...range(hipY + 8, ribY).map((y) => span(cut(TRUNK, y))).filter((w) => w > 0))),
+    waistNavel: r1(span(cut(TRUNK, navY))),
+    hips: r1(Math.max(...range(hipY - 12, hipY + 8).map((y) => span(cut(new Set(["pelvis", "femurL", "femurR"]), y))))),
+    thigh: r1(Math.max(...range(hipY - 20, hipY - 5).map((y) => span(cut(new Set(["femurR"]), y))))),
+  };
+}
+let top = -Infinity, low = Infinity; for (let v = 1; v < P.length; v += 3) { top = Math.max(top, P[v]); low = Math.min(low, P[v]); }
+window.CAUSE = { who, pose: poseName, level, mock, fix, yaw, fit: sc.fit, ...widths, height: r1(top - low), surface: fitInfo, log };
+document.body.dataset.done = "1";
+</script>
