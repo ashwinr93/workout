@@ -17,6 +17,15 @@ B=$R/sources/blender/app/Blender.app/Contents/MacOS/Blender; E=$R/sources/blende
 [ -f $E/$WRAP/blenderman-wrap.target ] || { echo "no wrap in $E/$WRAP: make it first (above)"; exit 1; }
 WRAP=$WRAP FIT=${FIT:-} zsh $R/options/build-frame.sh $OUT $DROP '{**SHAPES["fittedLean"], "blenderman-wrap": 1.0}' 0
 V=$OUT/design/anatomy
+# his shorts on our pelvis (stage 3a, the refit; skin.mjs SHORTS.overHip): the waistband OVERHIP cm over the hip joints,
+# the present body's height, not at his spine04 joint (4.3 cm lower), so the glute stays under it. Only the shorts' field
+# moves: it is read at run time (the build's one use, tools/moves.mjs, is near the elbows, outside the shorts)
+python3 - $V/skin.mjs ${OVERHIP:-10.81} <<'PY'
+import sys
+p, h = sys.argv[1], sys.argv[2]; s = open(p).read(); at = 'export const SHORTS = { hem: 0.5, overHip: null };'
+if at not in s: raise SystemExit(p + ": SHORTS not found")
+open(p, "w").write(s.replace(at, 'export const SHORTS = { hem: 0.5, overHip: %s };' % h, 1))
+PY
 # his sculpt's definition, baked onto our skin's layout
 node $R/tools/dump-body.mjs $V/person-body-fittedLean.mjs $OUT/bake
 $B -b --factory-startup --disable-autoexec --python $R/tools/bake-normals.py -- $E/$WRAP $OUT/bake $OUT/bake/nm2048.npy 2048 > $OUT/var-bake.log
