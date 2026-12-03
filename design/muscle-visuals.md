@@ -2985,6 +2985,21 @@ My own captures of the same moment (staging, WebKit, 1000x650): with the present
 
 To do, not started: the lat kept over the blade through the whole pull on whichever body is picked, and a check that fails when a bone's surface comes out through a working muscle that covers it, for every built exercise.
 
+### Blender's scan-based man: fetched, and an assessment before any real work (owner, 2026-12-03)
+
+The owner: "for the blender way, i would say first download the necessary files and before you start the full work on it, assess what you think would be the final output using those assets. tell me without concern for the effort, whether you think that can be better than the output we already" (have). He had been told it was two downloads, the bundle and Blender itself.
+
+**Fetched by the orchestrating session** from Blender's own file server (download.blender.org; www.blender.org refuses scripts), into `design/anatomy/sources/blender/` (git-ignored):
+- `bundle/human-base-meshes-bundle-v1.4.1.zip`, 50,643,039 bytes, sha256 `811f43ac...b3515` (no published checksum to compare; the size matches the listing). Unpacked beside it: `human_base_meshes_bundle.blend` (49.4 MB) and thumbnails.
+- `app/blender-4.5.17-macos-arm64.dmg`, 311,552,366 bytes (Blender 4.5 LTS, the newest 4.5; the bundle needs 4.2 or newer), sha256 `42e93c32...3e406`, equal to Blender's published `blender-4.5.17.sha256`. `Blender.app` copied out of the image into `app/` (not installed in Applications); signed "Developer ID Application: Stichting Blender Foundation", notarized. Run only as `Blender -b --factory-startup --disable-autoexec`.
+
+**What the file holds** (read with Blender, no window, scripts in the file off):
+- The realistic man, `GEO-body_male_realistic`: 10,582 vertices at base with three sculpt levels on top (a Multires modifier), one UV map, no material, no rig, no vertex groups, no shape keys; 1.69 m tall, arms held out. Two eye objects.
+- A "Skeleton - Realistic" collection of 135 simple bone meshes; not yet checked whether it sits inside him.
+- Its README text: "All provided assets are public domain under the CC0 license." Its text block named "License" is a stray one about another asset ("The Rain Rig ... Creative Commons Attribution 4.0"); it does not name these meshes. Blender's downloads page and asset repository both say CC0.
+
+**The assessment** (the body session, one session, no fitting, no tuning): `design/anatomy/options/blender-man.html`: him in our renderer beside body 3 and the present body at 565x520 and 450x280; close crops of chest, shoulder, knee, face, hand; one mock-up as close to finished as these assets allow, naming each missing piece; his widths; a rough bending test with borrowed skin weights; whether the bundle's skeleton sits inside him; a verdict per aspect. Then my own look, and the answer to the owner's question without weighing the effort.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
