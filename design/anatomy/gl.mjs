@@ -223,8 +223,10 @@ void main() {
     if (uCut > 0.5 && uClosed < 0.5 && uSheer <= 0.0) { float e = (0.5 - vUv.x) / max(fwidth(vUv.x), 1e-5); c = mix(c, uRim, 1.0 - smoothstep(uRimPx * 0.5, uRimPx, e)); }
     // stage 6: through the window the inside of the skin shows (its back faces). Lit as skin it read as shards of skin
     // standing in the opening; drawn as one unlit cavity tone, id 254, with no ink between two of its pixels, it reads as
-    // the inside of the body, in shadow behind the muscles
-    if (uCut > 0.5 && uSkinLook > 0.5 && !gl_FrontFacing) { c = uLit * 0.6; inside = 1.0; }
+    // the inside of the body, in shadow behind the muscles. Only where the window is open (stage 3a, the tear): where it
+    // is shut a back face is the skin folded inside out (the scan man's cleft at the deadlift's bottom), which the solid
+    // body draws as skin, and so does this; painted as the inside it read as a slit in the shorts
+    if (uCut > 0.5 && uClosed < 0.5 && uSkinLook > 0.5 && !gl_FrontFacing) { c = uLit * 0.6; inside = 1.0; }
   }
   // fibre lines: constant across-coordinate, so they run with the fibres. In the anatomy register a tendon carries them
   // too, half as strong and in its own shade: it is fibrous, which is what sets it apart from the smooth bone it meets
