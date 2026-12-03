@@ -13,9 +13,9 @@ const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(h
 const { chromium } = createRequire(e2e + "/")("playwright");
 const { launch } = await import(path.join(e2e, "quiet.mjs"));
 const root = path.resolve(process.argv[2] || repo), tree = process.argv[3] || "design/anatomy";
-const EXS = ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"], SIZES = [[565, 520], [450, 280]], LIMIT = 6, port = 8871;
+const EXS = ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"], SIZES = [[565, 520], [450, 280]], LIMIT = 6, INSIDE = 1e9, port = 8871;
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: root, stdio: "ignore" });
-const baseQ = tree === "design/anatomy" ? "" : "&base=" + encodeURIComponent(path.relative("design/anatomy", tree) + "/");
+const baseQ = tree === "design/anatomy" ? "" : "&base=" + encodeURIComponent(path.relative("design/anatomy/tools", tree) + "/");   // relative to the page, in tools/
 let browser, failed = 0;
 try {
   await new Promise((r) => setTimeout(r, 800));
@@ -31,10 +31,12 @@ try {
       if (!errs.length) r = await page.evaluate(() => window.SHORTS); else if (attempt) throw new Error(ex + ": " + errs.join("\n"));
       await page.close();
     }
-    const bad = r.moments.filter((m) => m.tear > LIMIT || m.skin > LIMIT), worst = r.moments.reduce((a, m) => (m.tear + m.skin > a.tear + a.skin ? m : a), { tear: 0, skin: 0 });
+    const bad = r.moments.filter((m) => m.tear > LIMIT || m.skin > LIMIT || m.inside > INSIDE), worst = r.moments.reduce((a, m) => (m.tear + m.skin > a.tear + a.skin ? m : a), { tear: 0, skin: 0 });
+    const most = r.moments.reduce((a, m) => (m.inside > a.inside ? m : a), { inside: 0 });
     if (bad.length) failed++;
     console.log(`  ${bad.length ? "FAIL" : "ok  "}  ${ex} ${W}x${H}: ${r.moments.length} moments; worst ${worst.tear} px inside of the skin, ${worst.skin} px bare skin` +
-      (worst.t !== undefined ? ` (${worst.part} at ${worst.t} s, u ${worst.u}, of ${worst.shorts} px of shorts)` : "") + (bad.length ? `; ${bad.length} moments over, from ${bad[0].t} to ${bad[bad.length - 1].t} s` : ""));
+      (worst.t !== undefined ? ` (${worst.part} at ${worst.t} s, u ${worst.u}, of ${worst.shorts} px of shorts)` : "") + (bad.length ? `; ${bad.length} moments over, from ${bad[0].t} to ${bad[bad.length - 1].t} s` : "") +
+      `; inside of the skin anywhere: worst ${most.inside} px` + (most.t !== undefined ? ` (${most.part} at ${most.t} s)` : ""));
   }
 } finally {
   if (browser) await browser.close();

@@ -2,14 +2,17 @@
 <meta charset="utf-8">
 <title>Shorts check</title>
 <!-- Route B, stage 3a: do the shorts cover the skin through every moment of an exercise's loop, as the player draws it?
-     The owner found a slit of skin at the back of the scan man's hip at the bottom of the Romanian deadlift: the cutaway's
-     window opened on the shorts where, behind the cut skin, the next thing was the inside of the skin, not a muscle.
+     The owner found a slit of skin at the back of the scan man's hip at the bottom of the Romanian deadlift. Its cause
+     (2026-12-03, stage 3a step 2): not the window. In some poses the skin folds inside out (his cleft at the hinge's
+     bottom), so the eye meets back faces even with nothing cut; the solid body lights them as skin, but the cutaway
+     painted every back face as the inside of the skin (gl.mjs, id 254), in pixels where the window is shut too.
      For each moment of the loop (every STEP s) and each part of the player's picture (the whole man; the close view while
      it shows), the frame is drawn twice by the player's own scene code: as the player draws it, and with the body solid
      (no window). Where the solid picture shows the shorts (their navy, on the skin or the cloth), the player's picture must
      show the shorts, a muscle or the window's rim; it fails where it shows the inside of the skin (gl.mjs, id 254) or bare
      skin. Served from any copy of design/anatomy; &base= points the modules at another tree (e.g. ../../scan-body/).
-     ?ex=rdl &W= &H= (CSS px, k=1) &step= (s). Result in window.SHORTS (per moment: tear px, bare-skin px, shorts px). -->
+     ?ex=rdl &W= &H= (CSS px, k=1) &step= (s). Result in window.SHORTS (per moment: tear px, bare-skin px, shorts px; inside: px of the inside of the skin anywhere
+     in the picture, in or out of the shorts). -->
 <style>body { margin: 0; background: #fff; } canvas { display: block; }</style>
 <script src="../../../library.js"></script>
 <script type="module">
@@ -42,13 +45,13 @@ for (let t = 0; t < len; t += STEP) for (const p of parts) {
   const look = p.body ? { body: p.body } : {};
   if (look.body === "solid") continue;                        // drawn solid: nothing is cut, so nothing can open
   const [ref] = draw(p, t, { body: "solid" }), shots = draw(p, t, look);
-  let tear = 0, skin = 0, shorts = 0;
+  let tear = 0, skin = 0, shorts = 0, inside = 0;
   for (const s of shots) {
-    let a = 0, b = 0, c = 0;
-    for (let i = 0; i < ref.ids.length; i += 4) { if (!navy(ref.ids, i)) continue; c++; if (s.ids[i + 3] === 254) a++; else if (bare(s.ids, i)) b++; }
-    tear = Math.max(tear, a); skin = Math.max(skin, b); shorts = Math.max(shorts, c);
+    let a = 0, b = 0, c = 0, d = 0;
+    for (let i = 0; i < ref.ids.length; i += 4) { if (s.ids[i + 3] === 254) d++; if (!navy(ref.ids, i)) continue; c++; if (s.ids[i + 3] === 254) a++; else if (bare(s.ids, i)) b++; }
+    tear = Math.max(tear, a); skin = Math.max(skin, b); shorts = Math.max(shorts, c); inside = Math.max(inside, d);
   }
-  out.push({ t: +t.toFixed(2), part: p.name, u: +m.u.toFixed(3), tear, skin, shorts });
+  out.push({ t: +t.toFixed(2), part: p.name, u: +m.u.toFixed(3), tear, skin, shorts, inside });
 }
 window.SHORTS = { ex: exId, W, H, moments: out };
 document.body.dataset.done = "1";
