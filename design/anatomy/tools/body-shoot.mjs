@@ -35,7 +35,7 @@ try {
       console.log(j.file + ": failed, " + (attempt ? "giving up" : "trying again")); await page.close();
     }
     if (errors.length) throw new Error(j.file + ": " + errors.join("\n"));
-    await page.locator("canvas").screenshot({ path: path.join(out, j.file), type: "jpeg", quality: 88, scale: "device" });
+    await page.locator("canvas").screenshot({ path: path.join(out, j.file), ...(j.file.endsWith(".png") ? { type: "png" } : { type: "jpeg", quality: 88 }), scale: "device" });
     results[j.file] = await page.evaluate(() => window.CAUSE || null);
     const r = results[j.file];
     console.log(j.file, r ? JSON.stringify({ shoulders: r.shoulders, waist: r.waist, waistNavel: r.waistNavel, hips: r.hips, thigh: r.thigh, height: r.height }) : "");
