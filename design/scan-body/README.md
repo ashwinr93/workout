@@ -7,3 +7,7 @@ mesh (same points, order and faces) wrapped onto the surface of Blender's scan-b
 hands are wrapped and our feet kept. The skeleton is fitted inside him (shoulders lowered 4.97 cm, the frame 2.19 cm a
 side). Shown in the player with `?body=scan` (app.js, staging only), e.g. `/staging/index.html?review=model:rdl&body=scan`.
 Assessed in `design/anatomy/options/wrapped-man.html`. Not on main: regenerate rather than edit.
+
+Stage 1b: his sculpt's definition as a normal map, `person/skin-normals.jpg` (1024, 91 KB; tools/bake-normals.py and
+tools/normals-image.py), named by `PERSON_BODY_NORMALS` in `person-body-fittedLean.mjs` and drawn by this tree's gl.mjs and
+person.mjs (the same as design/anatomy's). Assessed in design/anatomy/options/scan-definition.html.
