@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The scan man's look</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; } h3 { font-size: 15px; margin: 20px 0 6px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; max-width: none; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .crop img { width: 615px; height: 130px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 565px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; font-weight: normal; }
+  .verdict td { text-align: left; max-width: 560px; }
+  .note { color: var(--muted); font-size: 13px; }
+  code { font-size: 13px; }
+</style>
+<main>
+<h1>The scan man's look: skin and head (route B, stage 2)</h1>
+<p>The body is the scan man from <a href="scan-definition.html">stage 1b</a>: our mesh wrapped onto Blender's scan-based man, with his sculpt's definition as a normal map. Two things are yours to choose: the <b>skin picture</b> (three options) and the <b>head</b> (two options). Every still is the same body, the same camera and the same light; only the option named under it changes. Each still is shown at true size (shot at 2 pixels per px). The shorts are now flat at the groin in every option, and the legs were measured against Blender's original (sections 3 and 4).</p>
+<p>Try them in the player on staging: <a href="../../../index.html?review=model:rdl&amp;body=scan">the scan man as is</a> · <a href="../../../index.html?review=model:rdl&amp;body=scan&amp;skin=even">evened skin</a> · <a href="../../../index.html?review=model:rdl&amp;body=scan&amp;skin=plain">plain skin</a> · <a href="../../../index.html?review=model:rdl&amp;body=scan&amp;skin=even&amp;head=his">his head (evened skin)</a>. These switches only work with <code>&amp;body=scan</code>, and only on staging.</p>
+
+<h2>What differs at a glance</h2>
+<table class="verdict">
+  <tr><th>Pair</th><th>At 565</th><th>At 450</th></tr>
+  <tr><td>Skin: as is vs evened</td><td><b class="ok">differs at a glance</b>: as is has red knees and elbows, a blotchy chest and a pinker cast; evened is one tone, and the chest and stomach shading read through it</td><td><b class="ok">differs at a glance</b>: the red knees and the patchy legs and chest still show</td></tr>
+  <tr><td>Skin: evened vs plain</td><td><b class="ok">differs at a glance</b>: plain has no nipples or areolae and no variation in the skin at all, so the chest edge and the stomach read a little stronger; the chest looks like a mannequin's</td><td><b class="mid">differs, but only because the nipples are gone</b>. The extra definition is slight at this size</td></tr>
+  <tr><td>Skin: as is vs plain</td><td><b class="ok">differs at a glance</b></td><td><b class="ok">differs at a glance</b></td></tr>
+  <tr><td>Head: his head vs ours (on the evened skin)</td><td><b class="no">differs, but what shows is a fault</b>: his eyes stare (the openings are too wide, the eyeballs set back, a ring of white round each), and from three-quarter the scalp shows pink through the back of the hair. His skull and face shape alone (a slightly longer face and squarer jaw): <b>this does not show</b></td><td><b class="no">differs, but only through the eye fault</b> (pale rings round the eyes). The head's shape alone: <b>this does not show</b></td></tr>
+</table>
+<p><b>My read, for your call.</b> Evened is the safe pick: it keeps the nipples and skin variation and loses the red blotches that wash out the definition at 450. Plain reads most trained, but at the cost of a mannequin chest. If you want plain, a variant of plain that keeps the evened areolae is a small change (the same mask that keeps the head). The head isn't a fair choice yet: his head as built has faults (section 2), and once they're fixed the shape difference may still not show at the player's sizes.</p>
+
+<h2>1 · The skin picture: as is, evened, plain</h2>
+<p><b>As is</b>: MakeHuman's skin picture, tinted to the player's tone (what the player wears today). <b>Evened</b>: the same picture with its broad tone divided out and its fine detail kept (<code>tools/even-skin.py</code>'s <code>person/skin-even.jpg</code>). Stage 1b's evened still came from a copy of the stills page; this one goes through the player's own loader, as the other two do. <b>Plain</b>: one tone everywhere (the picture's own mean colour, so the tint lands on the same tone) except the head, which keeps the evened picture's lips, eyelids, brows' shadow and ears (<code>tools/plain-skin.py</code>, 47 KB). All three wear the scan body's normal map.</p>
+<p><b>Proof that only the skin differs.</b> The three stills of each view come from one built tree, the same body module and the same framing. The widths measured from the drawn mesh (shoulders, chest, waist, hips, thighs) and the framing are identical in all three (each page's own record). Outside the skin (the backdrop, his cast shadow, the shorts, shoes, socks and hair), at most 14 of 1,175,200 pixels differ, and those are JPEG noise at the skin's edge. That means the same outline, the same camera and the same light.</p>
+<table>
+  <tr><th>View</th><th>Pixels</th><th>Differ between skins</th><th>Differ outside the skin</th></tr>
+  <tr><td>Front, 565</td><td>1,175,200</td><td>58,840</td><td>14</td></tr>
+  <tr><td>Three-quarter, 565</td><td>1,175,200</td><td>51,179</td><td>9</td></tr>
+  <tr><td>Top of the row, 565</td><td>1,175,200</td><td>45,910</td><td>4</td></tr>
+  <tr><td>Front, 450</td><td>504,000</td><td>15,646</td><td>13</td></tr>
+  <tr><td>Three-quarter, 450</td><td>504,000</td><td>13,906</td><td>5</td></tr>
+  <tr><td>Top of the row, 450</td><td>504,000</td><td>18,119</td><td>0</td></tr>
+</table>
+
+<h3>565×520</h3>
+<div class="row big">
+  <figure><img src="sl-skin-as-front-565.jpg" alt="skin as is, front, 565"><figcaption><b>As is</b> · front</figcaption></figure>
+  <figure><img src="sl-skin-even-front-565.jpg" alt="evened skin, front, 565"><figcaption><b>Evened</b> · front</figcaption></figure>
+  <figure><img src="sl-skin-plain-front-565.jpg" alt="plain skin, front, 565"><figcaption><b>Plain</b> · front</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="sl-skin-as-threeq-565.jpg" alt="skin as is, three-quarter, 565"><figcaption><b>As is</b> · three-quarter</figcaption></figure>
+  <figure><img src="sl-skin-even-threeq-565.jpg" alt="evened skin, three-quarter, 565"><figcaption><b>Evened</b> · three-quarter</figcaption></figure>
+  <figure><img src="sl-skin-plain-threeq-565.jpg" alt="plain skin, three-quarter, 565"><figcaption><b>Plain</b> · three-quarter</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="sl-skin-as-rowtop-565.jpg" alt="skin as is, top of the row, 565"><figcaption><b>As is</b> · top of the row</figcaption></figure>
+  <figure><img src="sl-skin-even-rowtop-565.jpg" alt="evened skin, top of the row, 565"><figcaption><b>Evened</b> · top of the row</figcaption></figure>
+  <figure><img src="sl-skin-plain-rowtop-565.jpg" alt="plain skin, top of the row, 565"><figcaption><b>Plain</b> · top of the row</figcaption></figure>
+</div>
+
+<h3>450×280</h3>
+<div class="row small">
+  <figure><img src="sl-skin-as-front-450.jpg" alt="skin as is, front, 450"><figcaption><b>As is</b> · front</figcaption></figure>
+  <figure><img src="sl-skin-even-front-450.jpg" alt="evened skin, front, 450"><figcaption><b>Evened</b> · front</figcaption></figure>
+  <figure><img src="sl-skin-plain-front-450.jpg" alt="plain skin, front, 450"><figcaption><b>Plain</b> · front</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sl-skin-as-threeq-450.jpg" alt="skin as is, three-quarter, 450"><figcaption><b>As is</b> · three-quarter</figcaption></figure>
+  <figure><img src="sl-skin-even-threeq-450.jpg" alt="evened skin, three-quarter, 450"><figcaption><b>Evened</b> · three-quarter</figcaption></figure>
+  <figure><img src="sl-skin-plain-threeq-450.jpg" alt="plain skin, three-quarter, 450"><figcaption><b>Plain</b> · three-quarter</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sl-skin-as-rowtop-450.jpg" alt="skin as is, top of the row, 450"><figcaption><b>As is</b> · top of the row</figcaption></figure>
+  <figure><img src="sl-skin-even-rowtop-450.jpg" alt="evened skin, top of the row, 450"><figcaption><b>Evened</b> · top of the row</figcaption></figure>
+  <figure><img src="sl-skin-plain-rowtop-450.jpg" alt="plain skin, top of the row, 450"><figcaption><b>Plain</b> · top of the row</figcaption></figure>
+</div>
+
+<h2>2 · The head: his head with our face parts, or our own head</h2>
+<p>Both on the <b>evened</b> skin, so only the head differs. <b>His head</b>: the whole head wrapped onto Blender's man's head (his skull, face shape and jaw), with our face parts riding on it. The eye centres, nose tip, chin, brow, crown, back and sides of the head are held to his (after the wrap, each within 0.17 cm). Our ears and eyelids are carried rather than pulled, because their folds don't pair with his and crumple when pulled. Hair, brows, lashes and eyes follow the skin as everywhere else. <b>Our head</b>: stage 1's, our own head joined at his neck.</p>
+<p><b>His head doesn't land right yet.</b> The eye openings come out too wide with the eyeballs set back, so each eye has a ring of white and stares. The back of his skull rises above where our hair reaches, so from three-quarter the scalp shows pink through the back of the hair. In grey renders there are also small creases at the ear lobes, nostrils and lower lip (288 turned triangles on the head: 4 at the eyes, 81 inside the mouth). The likely causes: the eye's landmark sits on our eyelid and is pulled onto the front of his eyeball; the hair is fitted to our skull's size. Fixing them is its own step. Until then this option shows the shape of his head, not a finished look.</p>
+<h3>565×520</h3>
+<div class="row big">
+  <figure><img src="sl-head-his-front-565.jpg" alt="his head, front, 565"><figcaption><b>His head</b> · front</figcaption></figure>
+  <figure><img src="sl-head-own-front-565.jpg" alt="our head, front, 565"><figcaption><b>Our head</b> · front</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="sl-head-his-threeq-565.jpg" alt="his head, three-quarter, 565"><figcaption><b>His head</b> · three-quarter</figcaption></figure>
+  <figure><img src="sl-head-own-threeq-565.jpg" alt="our head, three-quarter, 565"><figcaption><b>Our head</b> · three-quarter</figcaption></figure>
+</div>
+<h3>450×280</h3>
+<div class="row small">
+  <figure><img src="sl-head-his-front-450.jpg" alt="his head, front, 450"><figcaption><b>His head</b> · front</figcaption></figure>
+  <figure><img src="sl-head-own-front-450.jpg" alt="our head, front, 450"><figcaption><b>Our head</b> · front</figcaption></figure>
+  <figure><img src="sl-head-his-threeq-450.jpg" alt="his head, three-quarter, 450"><figcaption><b>His head</b> · three-quarter</figcaption></figure>
+  <figure><img src="sl-head-own-threeq-450.jpg" alt="our head, three-quarter, 450"><figcaption><b>Our head</b> · three-quarter</figcaption></figure>
+</div>
+
+<h2>3 · The shorts, flattened at the groin (in every option)</h2>
+<p>Stage 1b's shorts kept the bulge of his sculpt at the groin. The wrap now relaxes the front of the groin flat over an oval patch from the crotch up toward the navel (<code>tools/wrap-man.py</code>, option <code>flatgroin</code>). 103 points moved, at most 4.65 cm back and 0.51 cm forward, and the normal map fades to flat over the same patch. The bulge is gone; a shallow V where the legs meet stays, as real shorts show. The body elsewhere is unchanged (the wrap differs from stage 1b's only at those 103 points).</p>
+<div class="row crop"><figure><img src="sl-groin.jpg" alt="the groin before and after, front and three-quarter"><figcaption><b>Front</b>: before (stage 1b), after · <b>three-quarter</b>: before, after. Crops from the 565 stills, at true size.</figcaption></figure></div>
+
+<h2>4 · The legs' width against Blender's original</h2>
+<p>The body was sliced across at each height above the floor, as drawn. <b>Hips</b> is the width across the middle slice; the <b>thigh</b> is the right thigh's width across, its depth front to back and its girth. Three stills, each framed the same: Blender's original standing as Blender delivers him (feet 23.3 cm either side of the middle); ours in the same wide stance (hips turned out 9°, feet 23.8 cm out); ours as the player stands (feet 9.6 cm out).</p>
+<div class="row big">
+  <figure><img src="sl-legs-him.jpg" alt="Blender's original, his own stance"><figcaption><b>Blender's original</b> · his stance</figcaption></figure>
+  <figure><img src="sl-legs-scan-wide.jpg" alt="the scan man in his stance"><figcaption><b>Ours</b> · in his stance</figcaption></figure>
+  <figure><img src="sl-legs-scan-player.jpg" alt="the scan man as the player stands"><figcaption><b>Ours</b> · as the player stands</figcaption></figure>
+</div>
+<table>
+  <tr><th>cm (height above the floor)</th><th>Blender's original</th><th>Ours, his stance</th><th>Ours, player's stance</th></tr>
+  <tr><td>Thigh width / depth / girth at 66</td><td>16.2 / 17.7 / 52.6</td><td>16.4 / 17.5 / 52.6</td><td>15.9 / 17.5 / 51.9</td></tr>
+  <tr><td>Thigh at 72</td><td>18.3 / 18.4 / 57.2</td><td>18.5 / 18.0 / 57.1</td><td>18.0 / 18.0 / 56.4</td></tr>
+  <tr><td>Thigh at 76</td><td>19.1 / 18.4 / 59.0</td><td>19.2 / 18.5 / 59.0</td><td>18.9 / 18.2 / 58.4</td></tr>
+  <tr><td>Hips at 82 (the crotch)</td><td>38.9</td><td>38.9</td><td>35.4</td></tr>
+  <tr><td>Hips at 84</td><td>38.2</td><td>38.0</td><td>35.2</td></tr>
+  <tr><td>Hips at 88</td><td>36.2</td><td>35.7</td><td>34.2</td></tr>
+  <tr><td>Hips at 96</td><td>34.0</td><td>33.5</td><td>33.9</td></tr>
+  <tr><td>Hips at 100</td><td>33.0</td><td>32.7</td><td>33.2</td></tr>
+</table>
+<p><b>Cause: the stance, not the wrap. Nothing was changed.</b> In his own stance ours matches him: thighs within 0.4 cm and hips within 0.5 cm. In the wrap's own frame (his pose, before any skinning) the wrapped thigh measures 18.7 against his 18.7, and the hips 38.0 against 38.1. As the player stands, the legs come in toward the middle (feet 9.6 cm out instead of 23.3), and the hips measured at crotch height narrow by about 3.5 cm. The upper thigh is just under 1% narrower, because the leg turned in carries its flesh with it. Higher up, the two converge (33.9 against 34.0 at 96 cm). Stage 1's narrower legs also came partly from its measure: it cut by each point's first bone and missed flesh that leans on two. The borrowed weights don't change the width when standing.</p>
+
+<h2>5 · The player and the proof that the default is unchanged</h2>
+<p>On staging, <code>&amp;body=scan</code> now loads the scan body with the flattened groin. Under it, <code>&amp;skin=even</code> or <code>&amp;skin=plain</code> picks the skin picture, and <code>&amp;head=his</code> loads a sibling tree (<code>design/scan-head/</code>) built with his head; nothing else reads these switches. On main, the only change the player could see is a new name in the skin pictures' list (<code>skinPlain</code>), which nothing picks by default. The default body drawn before and after the change: <b>0 pixels differ</b>. <code>design/fit-body/</code> isn't touched (no file in it changed), so <code>&amp;body=fit</code> is unchanged by construction.</p>
+<div class="row big">
+  <figure><img src="sl-proof-default-before.jpg" alt="the default body before"><figcaption><b>Default, before</b> · top of the row</figcaption></figure>
+  <figure><img src="sl-proof-default-after.jpg" alt="the default body after"><figcaption><b>Default, after</b> · 0 pixels differ</figcaption></figure>
+</div>
+<p class="note">Built with <code>WRAP=wrap-b</code> (our head) and <code>WRAP=wrap-a</code> (his head) <code>options/build-frame.sh … 4.97 '{**SHAPES["fittedLean"], "blenderman-wrap": 1.0}' 0</code> (673 s and 345 MB each); the maps by <code>tools/bake-normals.py</code> (14 s, 2.7 GB) and <code>tools/normals-image.py</code> (90 KB our head, 119 KB his); stills by <code>tools/body-shoot.mjs</code> with <code>tools/blender-man.html</code>'s <code>&amp;skin=</code>, <code>&amp;legs=1</code> and <code>&amp;abduct=</code>.</p>
+</main>
