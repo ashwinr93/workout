@@ -2929,6 +2929,25 @@ Built by the body session (main a1dffa3; staging c016123 and 0f45931, the second
 
 **Stopped here for the night.** No further tuning rounds: the last one was asked as one build with none after it, and a fourth round of small changes is what the owner already said he cannot see. Waiting on him: which body (or none); the floor press's framing (A is in the player); then the exercise queue.
 
+### Does an open project already do this job? Searched: no (owner asked, 2026-12-03)
+
+The owner, weighing the scan-based body (my estimate: three to five days of sessions to bring it to where the present body is, with a half-day look test first): "is there any other open source project which already deals with our problem statement? have you looked them up?" The three earlier surveys covered ready-made visuals, anatomy data and bodies; none had searched for whole projects. A research agent (Opus, web reading only, nothing downloaded; about 32 searches and 40 pages) did. What follows is the agent's reading of the projects' own pages, not re-read by me; whoever builds on any of it reads the licence again first.
+
+**Finding: nothing does this job.** No open project, under any licence, shows exercises as animations of a realistic skinned man with the muscles and bones visible through the skin. No permissive model registers skin, skeleton and muscles in one human (SKEL, HIT, OSSO are Max Planck research-only, no distribution). No CC0 or CC BY realistic, athletic, rigged and textured man was found.
+
+**Closest:** MyoHeat (a three.js simulator of 52 gym exercises on OpenSim's Rajagopal and thoracoscapular models, muscles as fibre strands on bones; discourse.threejs.org thread 94755): built the way ours is, but no skin, no source code, no licence. Somakine (github.com/ivershuo/somakine, MIT code, BodyParts3D 4.0 at CC BY 4.0): a static anatomy viewer.
+
+**Parts that could matter later, each with its biggest risk:**
+- Kimodo (NVIDIA, text-to-motion on the SOMA skeleton, NVIDIA Open Model License): possibly generated exercise motion; nobody has shown it producing correct gym form.
+- Anny (NAVER, Apache-2.0, assets CC0): a cleaner packaging of the MakeHuman body with a 104-bone rig; still MakeHuman's man, so it does not answer "fit and real".
+- OpenCap's squat data (simtk.org, Apache 2.0): measured squats in OpenSim's format; squats only.
+
+**Out on licence or of no use:** Fit3D, FLAG3D (not read, reported research-only), HumanML3D, MuscleMimic's data (AMASS), MyoSuite (no skin, not for the web), CharMorph (MB-Lab bodies), the RenderHub ecorche (as the CGTrader rig), free-exercise-db and wger (photos and names, no anatomy).
+
+**Not read:** Blender's Human Base Meshes licence line again (blender.org returns 403; a search snippet of its downloads page reads "Human Base Meshes v1.4.1 ... 49 MB - CC0"); CMU mocap's licence; UI-PRMD; BONES-SEED's licence; MyoHeat's own site.
+
+**What it means:** continuing our own is right; there is nothing to switch to. The scan-based body is still the only candidate for a more real shape, and still does not bring skin.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
