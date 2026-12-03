@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Frame cost</title>
+<!-- Route B, stage 3a: what one of the player's pictures costs to draw, as the player draws it once every moment is posed.
+     The player's parts are prepared as the player prepares them (player.mjs partsOf: a still loop's whole man and its
+     close view over the right; a shot loop's one canvas), every moment of the loop is drawn once (posed, so the memo is
+     warm), then the loop is walked at 60 steps a second, each part drawn where the player would draw it, and each frame's draws
+     timed to a 1-px read of its canvas (so the GPU has finished). Served from any copy of design/anatomy; &base= points
+     the modules at another tree. ?ex=rdl &W= &H= (CSS px) &k= (render px per CSS px, default 2) &from= &to= (s of the loop,
+     default all). Result in window.COST: ms per display frame that drew (mean, median, p95), how many, and the frames a second the mean allows. -->
+<style>body { margin: 0; background: #fff; } canvas { display: block; }</style>
+<script>addEventListener("error", () => (window.FAILED = 1)); addEventListener("unhandledrejection", () => (window.FAILED = 1));</script>
+<script src="../../../library.js"></script>
+<script type="module">
+const q = new URLSearchParams(location.search), base = new URL(q.get("base") || "../", location.href).href;
+const { EXERCISES } = await import(base + "exercises.mjs");
+const { loadPerson, personOf, prepareTeachPerson } = await import(base + "sheet.mjs");
+const { createRenderer } = await import(base + "gl.mjs");
+const { drawTeach, teachAt, teachLength, bodyAt } = await import(base + "teach.mjs");
+const exId = q.get("ex") || "rdl", W = +q.get("W") || 565, H = +q.get("H") || 520, k = +(q.get("k") || 2);
+const ex0 = EXERCISES.find((e) => e.id === exId), V = ex0.view, still = V.loop === "still" || V.loop === "hold", ex = still ? { ...ex0, loop: V.loop } : ex0, o = V.look;
+const viewEx = (e, cam) => (cam && cam.sides ? { ...e, figure: { ...e.figure, sides: cam.sides } } : e);
+const GL = createRenderer();
+const L = await loadPerson({ ...personOf(o), base }), names = typeof MUSCLES !== "undefined" ? MUSCLES : null;
+const scOf = (cam, w, setup) => prepareTeachPerson(L, o, viewEx(ex, cam), { W: w, H, k, option: "raised", names, ...(cam ? { rep: cam } : {}), ...(setup ? { setup } : {}) });
+const w0 = Math.round(W * (V.split || 1)), parts = [];
+if (still) {
+  parts.push({ sc: await scOf({ ...V.whole, w: w0 }, W, V.setup), w: W, body: "solid" });
+  parts.push({ sc: await scOf({ ...V.close, fit: V.close.fit || {}, path: false, sides: ["R"] }, W - w0), w: W - w0, body: null, over: true });
+} else parts.push({ sc: await scOf(null, W), w: W, body: null });
+for (const p of parts) { p.cv = document.createElement("canvas"); p.cv.width = p.w * k; p.cv.height = H * k; document.body.append(p.cv); p.cx = p.cv.getContext("2d", { willReadFrequently: false }); }
+const look = (p) => (p.body ? { body: p.body } : {}), len = teachLength(ex), from = +(q.get("from") || 0), to = +(q.get("to") || len);
+for (const p of parts) for (let t = 0; t < len; t += 1 / 60) drawTeach(GL, p.cv, p.sc, t, look(p));   // posed, as the player poses every moment first
+const ms = [];
+for (let t = from; t < to; t += 1 / 60) {
+  let f = 0, any = false;                                         // one display frame: every part whose moment changed
+  for (const p of parts) {
+    const m = teachAt(p.sc, t);
+    if (p.over && !(m.reveal > 0)) continue;
+    if (m.key === p.shown) continue;                              // the player draws a part only when its moment changes
+    const a = performance.now(); drawTeach(GL, p.cv, p.sc, t, look(p)); p.cx.getImageData(0, 0, 1, 1); f += performance.now() - a; p.shown = m.key; any = true;
+  }
+  if (any) ms.push(f);
+}
+const s = ms.slice().sort((a, b) => a - b), mean = ms.reduce((a, b) => a + b, 0) / ms.length;
+window.COST = { ex: exId, W, H, k, draws: ms.length, mean: +mean.toFixed(2), median: +s[s.length >> 1].toFixed(2), p95: +s[Math.floor(s.length * 0.95)].toFixed(2), fps: Math.round(1000 / mean), gpu: GL.gpu };
+document.body.dataset.done = "1";
+</script>
