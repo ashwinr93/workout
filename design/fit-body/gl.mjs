@@ -67,6 +67,10 @@ uniform float uReal, uRealMuscle, uSpec, uExposure, uShadowOn, uSss, uCavity;
 uniform float uKeyFloor, uPropShade, uKeyBias;
 // step 3's kit (kit.mjs): a prop lit as its material, uPropMat = (on, metal, gloss, 0)
 uniform vec4 uPropMat;
+// stage 3a (the tear): uBackPass, the inside-of-the-skin pre-pass (render()): only the skin's back faces that the open
+// window would draw, depth alone. uBackOn on a working muscle in the cutaway: it is left out (and so does not open the
+// window) where the inside of the skin, uBackDep, is nearer than it
+uniform float uBackPass, uBackOn; uniform highp sampler2D uBackDep;
 uniform vec3 uKeyDir, uKeyCol, uFillDir, uFillCol, uRimDir, uRimCol, uSky, uGround;
 uniform highp sampler2DShadow uKeyMap; uniform mat3 uKeyM; uniform vec4 uKeyBox; uniform vec2 uKeyZ; uniform float uKeySoft;
 out vec4 o;
@@ -129,6 +133,8 @@ vec3 propLit(vec3 alb, vec3 n, float metal, float gloss) {
   return pow(neutral((diff * (1.0 - metal) + env * F) * uExposure), vec3(1.0 / 2.2));
 }
 void main() {
+  if (uBackPass > 0.5) { if (gl_FrontFacing || vUv.x > 0.5) discard; o = vec4(0.0); return; }
+  if (uBackOn > 0.5 && gl_FragCoord.z >= texelFetch(uBackDep, ivec2(gl_FragCoord.xy), 0).r) discard;
   vec3 n = length(vN) < 1e-4 ? vec3(0.0, 0.0, 1.0) : normalize(vN);
   if (n.z < 0.0) n = -n;                                     // every surface lit from the viewer's side
   float l = dot(n, normalize(vec3(-0.45, 0.62, 0.64)));
@@ -207,7 +213,7 @@ void main() {
     // stage 6: through the window the inside of the skin shows (its back faces). Lit as skin it read as shards of skin
     // standing in the opening; drawn as one unlit cavity tone, id 254, with no ink between two of its pixels, it reads as
     // the inside of the body, in shadow behind the muscles
-    if (uCut > 0.5 && uSkinLook > 0.5 && !gl_FrontFacing) { c = uLit * 0.6; inside = 1.0; }
+    if (uCut > 0.5 && uClosed < 0.5 && uSkinLook > 0.5 && !gl_FrontFacing) { c = uLit * 0.6; inside = 1.0; }   // stage 3a: only where the window is open (design/anatomy/gl.mjs)
   }
   // fibre lines: constant across-coordinate, so they run with the fibres. In the anatomy register a tendon carries them
   // too, half as strong and in its own shade: it is fibrous, which is what sets it apart from the smooth bone it meets
@@ -449,7 +455,10 @@ export function createRenderer() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, col, 0);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.TEXTURE_2D, dep, 0);
-    targets.set(key, t = { fb, col, dep }); return t;
+    // stage 3a: the inside of the skin's depth (render(), the cutaway's pre-pass), read by the muscles on unit 6
+    const back = tex(gl.DEPTH_COMPONENT24), backFb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, backFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, back, 0); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE);
+    targets.set(key, t = { fb, col, dep, back, backFb }); return t;
   };
 
   const CUT_LEAD = 1.5, SHEER = 0.3;                        // SHEER: the see-through shorts' alpha face-on [m]                                     // cm: muscles that poke less than this through the skin stay under it
@@ -523,6 +532,40 @@ export function createRenderer() {
       gl.uniform3fv(U.uOrigin, rgb(L.origin)); gl.uniform3fv(U.uInsertion, rgb(L.insertion));
       gl.uniform3fv(U.uTendon, rgb(L.tendon)); gl.uniform3fv(U.uTendonShade, rgb(L.tendonShade));
       gl.uniform3fv(U.uStripeA, rgb(L.stripeA || "#000000")); gl.uniform3fv(U.uStripeB, rgb(L.stripeB || "#000000")); gl.uniform1f(U.uStripePx, 5 * Math.SQRT2 * k);
+      gl.uniform1f(U.uBackPass, 0); gl.uniform1f(U.uBackOn, 0); gl.uniform1i(U.uBackDep, 6);
+      // stage 3a (the tear): a muscle covering a pixel on screen is not enough to open the window there. Looking into a
+      // deep fold (the scan man's cleft at the bottom of the deadlift) the eye leaves the flesh through the inside of the
+      // skin before it reaches the muscle, and the open window showed that inside as a slit. So first the inside of the
+      // skin (its back faces, and the clothes', that the open window would draw: not those in the window's own region) is
+      // drawn for its depth alone, and each working muscle then marks the stencil, and is drawn, only where it is nearer
+      // than that inside. Behind it a muscle could never be seen anyway (the inside is drawn over it), so the picture
+      // changes only where the window used to open on the inside of the skin: there the skin now stays shut
+      if (masked && body) {
+        const BB = sc.bodyLook && fr.person && fr.person.body ? fr.person.body : fr.body;
+        gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0);     // not read while drawn
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.backFb); gl.viewport(0, 0, W, H); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
+        gl.uniform1f(U.uBackPass, 1); gl.uniform1i(U.uKind, 2); gl.uniform1f(U.uCut, 1); gl.uniform1f(U.uClosed, 0); gl.uniform1f(U.uLead, CUT_LEAD);
+        gl.uniformMatrix4fv(U.uModel, false, ID); gl.uniform1f(U.uTexOn, 0); gl.uniform1f(U.uSheer, 0);
+        gl.bindVertexArray(bodyVao); gl.bindBuffer(gl.ARRAY_BUFFER, bvb); if (bodyVb !== BB.vb) { gl.bufferData(gl.ARRAY_BUFFER, BB.vb, gl.STREAM_DRAW); bodyVb = BB.vb; }
+        if (bodyIb !== BB.ib) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, BB.ib, gl.STATIC_DRAW); bodyIb = BB.ib; }
+        if (BB.tex) { if (bodyTex !== BB.tex) { gl.bindBuffer(gl.ARRAY_BUFFER, btb); gl.bufferData(gl.ARRAY_BUFFER, BB.tex, gl.STATIC_DRAW); bodyTex = BB.tex; } gl.enableVertexAttribArray(aTex); }
+        else { gl.disableVertexAttribArray(aTex); gl.vertexAttrib2f(aTex, 0, 0); }
+        gl.drawElements(gl.TRIANGLES, BB.ib.length, gl.UNSIGNED_INT, 0);
+        const worn = sc.bodyLook && fr.person ? fr.person.pieces.filter((pc) => pc.cloth) : [];
+        if (worn.length) {
+          gl.bindVertexArray(pieceVao);
+          for (const pc of worn) {
+            gl.bindBuffer(gl.ARRAY_BUFFER, pvb); gl.bufferData(gl.ARRAY_BUFFER, pc.vb, gl.STREAM_DRAW);
+            gl.bindBuffer(gl.ARRAY_BUFFER, ptb); gl.bufferData(gl.ARRAY_BUFFER, pc.tex, gl.STREAM_DRAW);
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pc.ib, gl.STREAM_DRAW);
+            gl.drawElements(gl.TRIANGLES, pc.ib.length, gl.UNSIGNED_INT, 0);
+          }
+        }
+        gl.bindVertexArray(null); gl.disable(gl.CULL_FACE); gl.uniform1f(U.uBackPass, 0); gl.uniform1f(U.uCut, 0); gl.uniform1f(U.uLead, 0);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.viewport(0, 0, W, H);
+        gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, t.back); gl.activeTexture(gl.TEXTURE0);
+      }
       let id = 1, drawn = 0, ghostId = 0;
       // bones
       gl.bindVertexArray(boneVao); gl.uniform1i(U.uKind, 0); gl.uniform1f(U.uFibres, 0); gl.uniform1f(U.uStripes, 0);
@@ -577,9 +620,10 @@ export function createRenderer() {
         gl.uniform1f(U.uRealMuscle, RL && RL.litMuscles && !veil && m.role !== "prop" ? 1 : 0);
         gl.uniform4f(U.uPropMat, RL && m.mat ? 1 : 0, m.mat ? m.mat.metal : 0, m.mat ? m.mat.gloss : 1, 0);
         if (masked) { if (m.role === "prop") gl.disable(gl.STENCIL_TEST); else { gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 0xff); gl.stencilOp(gl.REPLACE, gl.REPLACE, gl.REPLACE); } }
+        gl.uniform1f(U.uBackOn, masked && body && m.role !== "prop" ? 1 : 0);   // stage 3a: only where nearer than the inside of the skin
         gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, m.first);
       }
-      gl.disable(gl.STENCIL_TEST); gl.uniform1f(U.uRealMuscle, 0); gl.uniform4f(U.uPropMat, 0, 0, 1, 0);
+      gl.disable(gl.STENCIL_TEST); gl.uniform1f(U.uRealMuscle, 0); gl.uniform4f(U.uPropMat, 0, 0, 1, 0); gl.uniform1f(U.uBackOn, 0);
       gl.colorMask(true, true, true, true);
       // the body's surface, opaque, with its own id
       gl.uniform1i(U.uShades, 0);
