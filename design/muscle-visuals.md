@@ -3173,6 +3173,8 @@ This orchestrating session is past 200k of context, so it starts no new item. It
 
 **Decisions that stand:** the picked man is the scan body with the plain skin and Blender's head, behind `&body=scan` on staging; the present body stays the default until the owner says otherwise; nothing on production. The tear is closed (above). **Rules that bind** are in the first hand-over above. **Lesson from this session:** have a cause proved before choosing its fix (the tear), and give a builder one piece small enough to finish before it compacts: every 3a builder so far was compacted mid-item.
 
+The owner chose Opus for the next orchestrator. It was started as "Orchestrator: scan man stage 3 (refit, checks, arms)" (local_20b72aa6-5d69-43eb-a0e7-52443b2c8a71) and detached to top level; the old orchestrating session starts nothing more.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
