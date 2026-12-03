@@ -284,7 +284,7 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
    as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
 // ?body=fit: the fit body built overnight (design/fit-body/, a sibling copy of the player's files, staging only, 2026-12-03)
-const MODEL_DIR = MODEL_ON && new URLSearchParams(location.search).get("body") === "fit" ? "design/fit-body" : "design/anatomy";
+const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[new URLSearchParams(location.search).get("body")] || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
