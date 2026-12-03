@@ -3134,6 +3134,17 @@ The orchestrating session hit the owner's usage limit before starting the next b
 
 The previous builder's scratch tools (`pshoot.mjs`, `timeline.mjs`) are in its scratchpad only; the path is in the note.
 
+### The tear: my chosen fix was wrong; the skin folds inside out, and the cutaway paints it (2026-12-03)
+
+The tear's builder built the fix I had chosen (the window opening only where the muscle is nearer than the inside of the skin), measured it, found it changes 0 pixels, reverted it and stopped as its brief said (main 8cc6052, tools only; nothing on staging). I chose that fix from the first builder's reading of the cause, which was wrong; I had not asked for the cause to be proved first.
+
+- **The cause, measured:** every pixel of the slit is in a part of the picture where the window is shut, and equals, pixel for pixel, a back face the solid body also shows (scan man, deadlift at the bottom, 565: 855 pixels; the row 217; the couch stretch 70; present body: deadlift 8, row 153, floor press 217; fit body: deadlift 2). The skin folds inside out in those poses, his cleft at the bottom of the hinge most of all. Drawn solid, the fold is lit as skin or shorts and never showed. The cutaway paints every back face as the inside of the skin, also where the window is shut. That is the slit.
+- **The fix now taken, one condition in the shared renderer:** the inside-of-skin tone is used only where the window is open; a back face where it is shut is drawn as the solid body draws it. In the builder's scratch test the inside of the skin shows in 0 pixels in every moment of all six exercises on all three bodies; on the scan man's deadlift the slit is gone and a small navy fold mark is left.
+- **What that does not fix, sent on to the refit session:** the fold itself (his skin turning inside out at the cleft; a skinning fault), and a second fault the check found: bare skin inside the shorts on the deadlift as the close view comes in (scan man 23 pixels at 565 and 10 at 450; fit body 17).
+- Before any change, the player holds 60 frames a second on all three bodies (row and deadlift, 301 of 301 frames on time).
+
+The same builder (not compacted) finishes the item with this fix: the proof for the default and fit bodies, the frame cost after, the ear lobes, the page and staging.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
