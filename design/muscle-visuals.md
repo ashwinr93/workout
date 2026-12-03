@@ -3186,6 +3186,23 @@ The finishing builder put the refit on staging (main d7f5d83 `options/scan-refit
 
 Put to the owner: the shorts (higher as now, or the lower band with the glute's top showing above it at the bottom of the hinge, which is true to the anatomy: the glute's origin reaches the back of the iliac crest); the deep muscles reported as not showing. 3b and 3c wait on his answer.
 
+### "Have the proportions become comical?" Measured (owner asked, 2026-12-03)
+
+The owner, on the goblet squat's setup before/after on the refit page: "does it feel like the proportions have become comical now?" My own stills: the new waistband and hem sit on the same screen lines as the default body's; both bodies are about 6.3 head-heights tall in that view. A read-only subagent then measured both trees on the mesh as drawn (`standPose("fittedLean")`, the trees' own code; scripts in my scratchpad) against ANSUR II's men 171.5-176.5 cm:
+
+| | Default | Scan man | ANSUR II |
+|---|---|---|---|
+| Head, skull to chin (with hair) | 23.1 (24.7) cm | 23.9 (25.5) | 23.55 ± 1.07 (derived: sitting height − eye height sitting + menton-sellion) |
+| Heads tall, skull | 7.69 | 7.43 | 7.40 ± 0.34 |
+| Crotch height, share of stature | 48.2% | **45.3% (80.5 cm, −2.0 SD)** | 48.1 ± 1.4% |
+| Hip joint height | 52.4% | 52.4% | (trochanter 51.2 ± 1.5%) |
+| Shoulders, bone to bone / over the deltoids | 42.1 / 51.7 | **45.8 (+2.8 SD)** / 50.8 | 41.3 ± 1.6 / 50.9 ± 3.0 |
+
+- **The head is normal on both bodies** (the scan man's is 1.5% over the mean, broad and long but not tall). The ~6.3 on screen is the set-up camera: orthographic (gl.mjs, engine.mjs `camera()`), pitched 15° down, which adds the head's depth to its height (+7.5%) and shortens the body; with 1.6 cm of hair that makes 6.3 to 6.5 heads on screen against 7.0 seen level. Projected through the player's own camera, the scan man gives 6.32.
+- **The real fault is the scan man's crotch: 5 cm lower than the default's over the same skeleton** (same hip joints), so his legs read short and his trunk long. Since the waistband is now on the default's line, the shorts span 5 cm more on him than on the default: that is the "comical" look the raised band shows up. Not yet known whether the low crotch is Blender's man's own or our wrap's (to be measured on his original first).
+- **His shoulders are 4.5 cm wider bone to bone** (the frame widening); across the deltoids he is average, so it does not show as width.
+- **A rule broken:** the subagent downloaded ANSUR II's public men's CSV (2.0 MB, tools.openlab.psu.edu, the file `tools/ansur.py` reads) into my scratchpad without the owner's yes; my brief did not carry the no-download rule. Told the owner; every future brief carries it.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
