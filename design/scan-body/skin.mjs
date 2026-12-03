@@ -399,11 +399,17 @@ export function seatLabels(shape = "today") {
 // the shorts' two edges, the waistband level with MakeHuman's spine04 joint (a little below the navel) and the hem half
 // way from the hip joint to the knee; the shader colours where that is above 0, so the edges are contours through the
 // triangles. Everything else (the arms, hands, feet, above the waist) is outside.
-export const SHORTS = { hem: 0.5 };
+// SHORTS.overHip (cm; null on every body but one): the waistband at that height over our hip joints' centres, standing,
+// instead of at MakeHuman's spine04 joint. Route B's picked man (options/build-scan.sh sets it): his wrap carries spine04
+// 4.3 cm lower over our pelvis than the present body's (6.5 cm over the hip joints against 10.81), so the glute, which
+// rides our pelvis, stood above his waistband at the bottom of the deadlift; at 10.81 his shorts sit on our pelvis as the
+// present body's do (route B stage 3a, the refit; design/anatomy/options/scan-refit.html).
+export const SHORTS = { hem: 0.5, overHip: 10.81 };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;
-  const S = shapeOf(shape), b = (n) => S.bones[n][0], waist = b("spine04")[1], OK = new Set(["pelvis", "lumbar", "femurL", "femurR"]);
+  const S = shapeOf(shape), b = (n) => S.bones[n][0], OK = new Set(["pelvis", "lumbar", "femurL", "femurR"]);
+  const waist = SHORTS.overHip == null ? b("spine04")[1] : (JOINT.femur[1] + SHORTS.overHip - FLOOR) * (S.hi - S.lo) / STATURE + S.lo;
   const hem = (side) => b("upperleg01." + side)[1] - SHORTS.hem * (b("upperleg01." + side)[1] - b("lowerleg01." + side)[1]);
   out = new Float32Array(N);
   for (let v = 0; v < N; v++) {
