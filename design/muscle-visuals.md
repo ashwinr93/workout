@@ -3046,6 +3046,29 @@ I had expected "the broad shape that shows at phone and Mac size to survive" on 
 
 **Next, as the plan allowed ("if stage 1 lost fine definition, a shading layer taken from his sculpt"), pulled ahead as its own gate and given to a fresh session:** his sculpt's surface directions drawn as shading on our mesh (a normal map on our skin's layout). Since the difference is all inside the outline, this is the direct remedy. If it does not show at 450, the fallback in the same session: draw his own denser mesh, with bone weights and skin coordinates taken from the wrapped mesh, which now lies on his surface so the nearest place is the right place. If neither reads as the trained man at a glance at 450 and 565, route B fails and the owner chooses between body 3 and the present body. The face, shorts and exercises wait on this gate.
 
+### Route B stage 1b, looked at by me: the shading layer works at 565; at 450 the skin picture is the lever (2026-12-03)
+
+A fresh session built attempt 1 (`options/scan-definition.html`, main 77e436a, staging e09302a + acf8fcf, in the player behind `&body=scan`): his sculpt's surface directions as a normal map on our skin's layout (one 1024 JPEG, 91 KB, about 20 lines of shader). Its own verdict: fails at 450. It compacted part-way, so it did not run attempt 2 (his denser mesh) and left it in the hand-over note. I looked at its stills at the true 565x520 and 450x280.
+
+- **At 565 he now reads as a fit adult man, at a glance.** The chest has a lower edge, the shoulders separate from the arms, the stomach has an outline, the arms have shape. With our hair, eyes and skin he reads more as a person than Blender's bald original does. The difference from stage 1 is plain.
+- **At 450 with our skin as it is, he falls short:** the chest edge holds, the stomach outline mostly goes. Fitter than stage 1, softer than Blender's.
+- **The same map under an evened or a plain skin tone reads as trained at 450** (the page's section 4, three skins side by side). The builder measured the cause: our skin picture's tinted patches are as strong as the shading at that size and wash it out. Sharper texture filtering and an occlusion bake were tried and made no difference.
+- **Bending is clean:** top of the row, bottom of the Romanian deadlift and the back view show no seams and nothing painted on. Nipples, navel and skin are where stage 1 put them. The default body and `&body=fit` are unchanged (the page proves it with before/after stills).
+- **Seen, not settled:** in the player's stance his legs look slimmer than Blender's own (stage 1 measured hips 35.5 against 39.2 and thigh 19.1 against 22.1 and put it down to the measure; not verified). The stepped line along the top of the back in the bent poses was there in stage 1 and on body 3 too.
+
+**My verdict:** the gate is passed at 565 and is a look decision at 450, not a build problem: which skin (as it is, evened, or plain). That choice is the owner's. Attempt 2 (his denser mesh, tens of MB) is held: by the builder's own measure it would not touch the main cause, so it is not worth its cost until the skin is chosen and still falls short.
+
+### Hand-over for the next orchestrating session (2026-12-03)
+
+This orchestrating session (compacted 12 times) stops here. Everything it knew that matters is in this file; the builders' working notes are in the shared notes folder, `blender-man.md`.
+
+- **Objective:** a man who reads as a real, fit person and still teaches (owner's words are in the sections above), as the model for all other exercises. Route B: Blender's scan-based shape on our mesh, his definition as a shading layer.
+- **Where it stands:** stage 1 (wrap) and 1b (shading layer) are on main and staging behind `&body=scan`; the present body is still the default; nothing is on production. Pages: `options/blender-man.html`, `wrapped-man.html`, `scan-definition.html`.
+- **Next, one round for the owner to choose from (stage 2):** skin (as it is, evened, plain) at 565 and 450 and in one bent pose; the two heads (our face on his head; our own head joined at the neck); the shorts flattened at the groin; the legs' width checked against Blender's. One builder session, then your own stills, then the owner picks.
+- **After his pick (stage 3):** muscles and bones refitted on the picked man, the six exercises checked, the 36 failing checks in `check.mjs` cleared, the shoulder blade kept under the lat in the row with a check for a bone coming through a covering muscle. Then the floor press framing (A is in the player) and the exercise queue (inclinepress, csrow, calfraise, slbridge; deadbug, seatedohp, hammercurl, triceps; dbrevlunge, sumodl, stepup, suitcase).
+- **Rules that bind:** the standing rules at the top of this work (AnatoBase inspiration only; no downloads without the owner's yes by file name, source and size; staging first, production only on his say; judge every visual at 565 and 450 and say "this does not show" when options do not differ at a glance; 2 to 3 options in one round). One item per builder session, each started fresh from the hand-over note; never give a new item to a session that has compacted. The orchestrator edits and commits only this file.
+- **Not to touch:** `docs/decisions.md`, `programs.js`, `.agents/`, `AGENTS.md` (someone else's uncommitted work); `library.js`.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
