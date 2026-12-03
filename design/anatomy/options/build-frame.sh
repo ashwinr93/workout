@@ -59,7 +59,8 @@ patch('tools/person.py', 'src + "/../measure-more/"):', 'src + "/../measure-more
 # his own head's pieces
 patch('person.mjs', 'const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`]));', 'const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`])); HEADS.fittedLean = "./person-head-fittedLean.mjs";')
 # skin.mjs: his chest as made; his own shoulder width as the frame
-patch('skin.mjs', 'fitted: [-7, 1, 1], fittedLean: [-7, 1.05, 2],', 'fitted: [-7, 1, 1], fittedLean: [-6, 1, 0],')
+import os; fit = os.environ.get("FIT") or "-6, 1, 0"    # FIT=dx,sx,tx: another fit for the body (the picked man's, options/build-scan.sh)
+patch('skin.mjs', 'fitted: [-7, 1, 1], fittedLean: [-7, 1.05, 2],', 'fitted: [-7, 1, 1], fittedLean: [%s],' % fit)
 patch('skin.mjs', 'export function frameOf(shape) {\n', 'export function frameOf(shape) {\n  if (shape === "fittedLean") { const S = shapeOf(shape), k = STATURE / (S.hi - S.lo); return k * S.bones["upperarm01.R"][0][2] - JOINT.humerus[2]; }\n')
 # the look's relief (the skin still follows the muscles at half)
 s = open('sheet.mjs').read(); n = s.count('shape: "fittedLean", relief: 0.5, moves: 0.5')
