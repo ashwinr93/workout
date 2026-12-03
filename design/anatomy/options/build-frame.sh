@@ -18,6 +18,8 @@
 # The body on staging (design/fit-body/, ?body=fit), "trained" after one pass (options/trained-pass.html): MIX
 # '{**ETHNIC, "universal-male-young-maxmuscle-averageweight": 1.0, **region(0.5, 0.15, 0.5, 0.0), "torso-muscle-pectoral-incr": 0.0}',
 # RELIEF 0.5, RELIEF_PARTS thorax,lumbar,pelvis
+# Blender's man by route B, stage 1 (design/scan-body/, ?body=scan; options/wrapped-man.html): DROP 4.97, MIX
+# '{**SHAPES["fittedLean"], "blenderman-wrap": 1.0}' (the present body's mix with the wrap on top), RELIEF 0, RELIEF_PARTS none
 set -e
 R=$(cd "$(dirname $0)/.." && pwd); OUT=${1:?out dir}; DROP=${2:-3.3}; MIX=${3:-'dict(ETHNIC)'}; RELIEF=${4:-0.5}; RELIEF_PARTS=${5:-}
 V=$OUT/design/anatomy
@@ -47,6 +49,10 @@ patch('skeleton.mjs', 'export const RIBCAGE = { c: [-1.5, 36, 0], r: [10.5, 23, 
 # the model's shape is MakeHuman's own man (or MIX, for step 2's silhouettes)
 for p, at in (('tools/from-makehuman.py', 'TARGET_DIRS = ['), ('tools/person.py', 'MIX = SHAPES[shape_name]')):
     patch(p, at, 'SHAPES["fittedLean"] = ' + mix + '\n' + at)
+# route B's wrap (tools/wrap-man.py writes sources/blender/export/wrap/blenderman-wrap.target): one more place to find a
+# target; a MIX without "blenderman-wrap" finds nothing there, so every other build is as before
+patch('tools/from-makehuman.py', 'src + "/../measure-more/"]', 'src + "/../measure-more/", src + "/../blender/export/wrap/"]')
+patch('tools/person.py', 'src + "/../measure-more/"):', 'src + "/../measure-more/", src + "/../blender/export/wrap/"):')
 # his own head's pieces
 patch('person.mjs', 'const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`]));', 'const HEADS = Object.fromEntries(WOMEN.map((w) => [w, `./person-head-${w}.mjs`])); HEADS.fittedLean = "./person-head-fittedLean.mjs";')
 # skin.mjs: his chest as made; his own shoulder width as the frame
