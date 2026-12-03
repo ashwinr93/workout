@@ -3125,6 +3125,15 @@ The 3a builder finished step 1 and was compacted, so it stopped there (main 8430
 
 3a's remainder goes to two fresh sessions, one at a time: first the tear's fix with its check passing and the ear lobes; then the refit and the six-exercise page.
 
+### Stopped at the usage limit (2026-12-03): where to pick up
+
+The orchestrating session hit the owner's usage limit before starting the next builder. No builder is running. Next, each in a fresh Opus session started from the builders' note (`blender-man.md`, heading "The picked man (stage 3a)", which has the commands, the tear's cause and the fix options):
+
+1. **The tear's fix** (option (b) there: the window opens only where the muscle is nearer than the inside of the skin, in the shared `gl.mjs`), `tools/shorts-check.mjs` passing on `design/scan-body` and put on staging, the default and fit bodies differing only where their own notch closes; and the ear lobes' crease.
+2. **The refit** of muscles and bones on him and `options/scan-refit.html` (six exercises, 565 and 450). Then 3b and 3c as listed above.
+
+The previous builder's scratch tools (`pshoot.mjs`, `timeline.mjs`) are in its scratchpad only; the path is in the note.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
