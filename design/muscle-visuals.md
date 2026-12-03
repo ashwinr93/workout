@@ -2964,6 +2964,19 @@ The owner: "can you look more into Anny (NAVER) and Blender's own licence line f
 - What it does not have: any new body shape, skin, muscle detail, or better bending (its skinning is the ordinary kind; its change log names no corrective shapes).
 - So it would not make him look more real or more fit: it is the body we already have. Its one use for us would be later, as the bridge if we ever take motion from a generator on the SOMA skeleton (Kimodo).
 
+### The one pass on trained's three faults, checked by me (2026-12-03)
+
+The owner, before picking: "can you first do One pass on the three faults I named, with a condition for 3". The condition: one fix per fault, kept only if before and after differ at a glance at both 565x520 and 450x280 and the after is better; no second attempt. Built by the body session (main 1d43d73; staging 2f5234e and fc8b615, the second staging only; deploy finished). Page: https://workout.ashwinraghavan.com/staging/design/anatomy/options/trained-pass.html
+
+**What I saw in its stills, at both sizes:**
+- **Shoulders (the four upper-body shapes at a quarter): does not show.** A little narrower, the corner still there. Left as it was. I agree.
+- **Knees (thigh and calf shapes off): does not show.** Slimmer legs at 565, the same at 450. Left as it was. I agree.
+- **Chest (the pectoral shape off): shows, kept, with a cost.** From the side it is plain at both sizes: the chest no longer juts forward low, it is a flat, firm plane. From the front and the three-quarter the chest has less shape than before, so he reads a little less trained there; the shoulders and arms still set him apart from "full".
+
+**In the player with `&body=fit`** (my own captures on staging, WebKit, the row and the deadlift at 852x320, 1000x650 and 393x760): shown at every size, no page errors; production with the same link shows no model. Compared with my captures before the pass, the deadlift's standing man has a flatter chest, but a small soft point is still there at the nipple: better, not gone. The widths are unchanged (52.5 / 29.6 / 35.8 / 18.5 cm) and the same 36 checks fail, nothing new.
+
+**Where this leaves body 3:** this is as far as shape sliders take it. Two of its three faults cannot be fixed at a size that shows, and the third is eased. No further passes on this body. The owner's pick is now between this body (refit the six exercises to it), the present one, or a look test of Blender's scan-based man (CC0, 49 MB, plus Blender itself; both downloads need his yes).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
