@@ -34,21 +34,21 @@
   <tr><td>Skin: as is vs evened</td><td><b class="ok">differs at a glance</b>: as is has red knees and elbows, a blotchy chest and a pinker cast; evened is one tone, and the chest and stomach shading read through it</td><td><b class="ok">differs at a glance</b>: the red knees and the patchy legs and chest still show</td></tr>
   <tr><td>Skin: evened vs plain</td><td><b class="ok">differs at a glance</b>: plain has no nipples or areolae and no variation in the skin at all, so the chest edge and the stomach read a little stronger; the chest looks like a mannequin's</td><td><b class="mid">differs, but only because the nipples are gone</b>. The extra definition is slight at this size</td></tr>
   <tr><td>Skin: as is vs plain</td><td><b class="ok">differs at a glance</b></td><td><b class="ok">differs at a glance</b></td></tr>
-  <tr><td>Head: his head vs ours (on the evened skin)</td><td><b class="no">differs, but what shows is a fault</b>: his eyes stare (the openings are too wide, the eyeballs set back, a ring of white round each), and from three-quarter the scalp shows pink through the back of the hair. His skull and face shape alone (a slightly longer face and squarer jaw): <b>this does not show</b></td><td><b class="no">differs, but only through the eye fault</b> (pale rings round the eyes). The head's shape alone: <b>this does not show</b></td></tr>
+  <tr><td>Head: his head vs ours (on the evened skin)</td><td><b class="ok">differs at a glance</b>: his face is broader and squarer, with a heavier brow and narrower eyes, and reads older; ours is narrower and boyish</td><td><b>this does not show</b>: the head is about 14 px wide, and the two read the same</td></tr>
 </table>
-<p><b>My read, for your call.</b> Evened is the safe pick: it keeps the nipples and skin variation and loses the red blotches that wash out the definition at 450. Plain reads most trained, but at the cost of a mannequin chest. If you want plain, a variant of plain that keeps the evened areolae is a small change (the same mask that keeps the head). The head isn't a fair choice yet: his head as built has faults (section 2), and once they're fixed the shape difference may still not show at the player's sizes.</p>
+<p><b>My read, for your call.</b> Evened is the safe pick: it keeps the nipples and skin variation and loses the red blotches that wash out the definition at 450. Plain reads most trained, but at the cost of a mannequin chest. If you want plain, a variant of plain that keeps the evened areolae is a small change (the same mask that keeps the head). The head matters only where the head is big: at 565 his reads as a grown man and ours as a boy on a man's body (the mismatch stage 1b's look named); at 450 it makes no difference.</p>
 
 <h2>1 · The skin picture: as is, evened, plain</h2>
 <p><b>As is</b>: MakeHuman's skin picture, tinted to the player's tone (what the player wears today). <b>Evened</b>: the same picture with its broad tone divided out and its fine detail kept (<code>tools/even-skin.py</code>'s <code>person/skin-even.jpg</code>). Stage 1b's evened still came from a copy of the stills page; this one goes through the player's own loader, as the other two do. <b>Plain</b>: one tone everywhere (the picture's own mean colour, so the tint lands on the same tone) except the head, which keeps the evened picture's lips, eyelids, brows' shadow and ears (<code>tools/plain-skin.py</code>, 47 KB). All three wear the scan body's normal map.</p>
 <p><b>Proof that only the skin differs.</b> The three stills of each view come from one built tree, the same body module and the same framing. The widths measured from the drawn mesh (shoulders, chest, waist, hips, thighs) and the framing are identical in all three (each page's own record). Outside the skin (the backdrop, his cast shadow, the shorts, shoes, socks and hair), at most 14 of 1,175,200 pixels differ, and those are JPEG noise at the skin's edge. That means the same outline, the same camera and the same light.</p>
 <table>
   <tr><th>View</th><th>Pixels</th><th>Differ between skins</th><th>Differ outside the skin</th></tr>
-  <tr><td>Front, 565</td><td>1,175,200</td><td>58,840</td><td>14</td></tr>
-  <tr><td>Three-quarter, 565</td><td>1,175,200</td><td>51,179</td><td>9</td></tr>
-  <tr><td>Top of the row, 565</td><td>1,175,200</td><td>45,910</td><td>4</td></tr>
-  <tr><td>Front, 450</td><td>504,000</td><td>15,646</td><td>13</td></tr>
-  <tr><td>Three-quarter, 450</td><td>504,000</td><td>13,906</td><td>5</td></tr>
-  <tr><td>Top of the row, 450</td><td>504,000</td><td>18,119</td><td>0</td></tr>
+  <tr><td>Front, 565</td><td>1,175,200</td><td>58,834</td><td>14</td></tr>
+  <tr><td>Three-quarter, 565</td><td>1,175,200</td><td>51,170</td><td>9</td></tr>
+  <tr><td>Top of the row, 565</td><td>1,175,200</td><td>45,929</td><td>4</td></tr>
+  <tr><td>Front, 450</td><td>504,000</td><td>15,660</td><td>14</td></tr>
+  <tr><td>Three-quarter, 450</td><td>504,000</td><td>13,892</td><td>5</td></tr>
+  <tr><td>Top of the row, 450</td><td>504,000</td><td>18,137</td><td>0</td></tr>
 </table>
 
 <h3>565×520</h3>
@@ -86,8 +86,8 @@
 </div>
 
 <h2>2 · The head: his head with our face parts, or our own head</h2>
-<p>Both on the <b>evened</b> skin, so only the head differs. <b>His head</b>: the whole head wrapped onto Blender's man's head (his skull, face shape and jaw), with our face parts riding on it. The eye centres, nose tip, chin, brow, crown, back and sides of the head are held to his (after the wrap, each within 0.17 cm). Our ears and eyelids are carried rather than pulled, because their folds don't pair with his and crumple when pulled. Hair, brows, lashes and eyes follow the skin as everywhere else. <b>Our head</b>: stage 1's, our own head joined at his neck.</p>
-<p><b>His head doesn't land right yet.</b> The eye openings come out too wide with the eyeballs set back, so each eye has a ring of white and stares. The back of his skull rises above where our hair reaches, so from three-quarter the scalp shows pink through the back of the hair. In grey renders there are also small creases at the ear lobes, nostrils and lower lip (288 turned triangles on the head: 4 at the eyes, 81 inside the mouth). The likely causes: the eye's landmark sits on our eyelid and is pulled onto the front of his eyeball; the hair is fitted to our skull's size. Fixing them is its own step. Until then this option shows the shape of his head, not a finished look.</p>
+<p>Both on the <b>evened</b> skin, so only the head differs. <b>His head</b>: the whole head wrapped onto Blender's man's head (his skull, face shape and jaw), with our face parts riding on it. The eye centres, nose tip, chin, brow, crown, back and sides of the head are held to his (after the wrap, each within 0.17 cm). Our ears and eyelids are carried rather than pulled, because their folds don't pair with his and crumple when pulled. Hair, brows, lashes and eyes are refitted to his head (MakeHuman's own fitting, as for every shape). <b>Our head</b>: stage 1's, our own head joined at his neck.</p>
+<p><b>How his head lands.</b> Hair, brows, lashes and eyes sit right: the hair covers his skull all round, and the eyes sit in their sockets under our eyelids. What's left: a small pale crease at each ear lobe (visible from three-quarter at 565 if you look for it), and, in grey renders only, small creases at the nostrils and lower lip that the skin and lighting hide. On the head, 288 triangles turn over: 4 at the eyes and 81 inside the mouth, where they don't show.</p>
 <h3>565×520</h3>
 <div class="row big">
   <figure><img src="sl-head-his-front-565.jpg" alt="his head, front, 565"><figcaption><b>His head</b> · front</figcaption></figure>
