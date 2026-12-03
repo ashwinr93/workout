@@ -3019,6 +3019,18 @@ What will not get better: the skin and the rendering are ours either way, so he 
 
 Not picked for the owner. Waiting on his choice: the full work on Blender's man, body 3 refitted, or the present body.
 
+### Blender's man, route B: the owner's go-ahead and the staged build (2026-12-03)
+
+After the route was explained (his shape on our man: our points and all they carry, moved by landmarks onto his surface; not his mesh dressed in our parts by nearest surface), the owner wrote: "ok go ahead with your ideal solution but be aware that usage limits may be reached at any moment so keep saving progress".
+
+The build goes to the body session in stages, each one committed and put on staging before the next starts, with its working notes kept in the shared notes folder (`blender-man.md`) so another session can pick up where a limit stops it. I look at each stage myself before the next.
+
+1. **The wrapped man, standing and at the top of the row.** Our mesh (same points, same order, so the skin picture, weights, hair, brows, eyes, shorts and shoes carry over unchanged) moved onto his surface by landmarks; joints re-seated inside his limbs. Shown beside Blender's original and the present body at 565 and 450. Fails if he no longer reads as the fit adult Blender's does, or the shoulder still crumples. No exercise is refitted before this passes.
+2. **The face and the finish.** Both heads tried in one round (our face wrapped onto his head; our own head joined at the neck); the shorts flattened at the groin; if stage 1 lost fine definition, a shading layer taken from his sculpt.
+3. **The exercises.** Muscles and bones refitted on him, the six exercises checked, the failing checks cleared, the shoulder blade kept under the lat through the row and a check added for a bone coming through a covering muscle.
+
+Until the owner picks him in the player, the present body stays the default and `&body=fit` stays as it is; the wrapped man gets his own switch on staging only. No downloads are needed: everything is already in `sources/blender/`.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
