@@ -3000,6 +3000,25 @@ The owner: "for the blender way, i would say first download the necessary files 
 
 **The assessment** (the body session, one session, no fitting, no tuning): `design/anatomy/options/blender-man.html`: him in our renderer beside body 3 and the present body at 565x520 and 450x280; close crops of chest, shoulder, knee, face, hand; one mock-up as close to finished as these assets allow, naming each missing piece; his widths; a rough bending test with borrowed skin weights; whether the bundle's skeleton sits inside him; a verdict per aspect. Then my own look, and the answer to the owner's question without weighing the effort.
 
+### Blender's scan-based man: my own look at the assessment, and my answer (2026-12-03)
+
+The owner asked: "assess what you think would be the final output using those assets. tell me without concern for the effort, whether you think that can be better than the output we already" have. The body session built the assessment (`options/blender-man.html`, main 90ffef0, staging 087b8ea). I read the page and looked at its stills myself at 565 and 450: the three bodies from the front, three-quarter and side, the mock-up, the close crops, the three bent poses and the skeleton still.
+
+What I saw:
+
+- **Body shape and muscle: better, at a glance, at both sizes.** At 450x280 he is the only one of the three who reads as an adult man who trains: a chest with a lower edge, round separate shoulders, a stomach with an outline, a neck that sits naturally, shaped knees and calves. Body 3 beside him reads as a slim youth, the present body as a puffed game character. This is the difference the four slider rounds never produced.
+- **His size is close to the present body's** (at 177.7 cm: 53.4 / 30.7 / 39.2 / 22.1 cm against 51.3 / 30.8 / 37.6 / 21.3), which is the body the muscles and bones were first fitted to. A good sign for the data sitting right on him; not yet tested.
+- **Head: worse as delivered.** Bald, blank white eyes, no brows or lashes; the sculpt underneath is good but reads older and sterner than ours. With our skin borrowed by nearest surface, the lips and eye sockets land wrong (dark streaks under the eyes).
+- **Skin: worse as delivered.** No texture of his own. Ours, borrowed by nearest surface, puts the nipples as large smears and a line below the navel. Left plain he is a statue.
+- **Bending: worse as tried.** With weights borrowed from our skin, legs, hips, arms and head follow; the shoulder and upper back crumple and points fly off in the row, the deadlift and the arm overhead. He has no rig of his own; the bundle's skeleton is bone meshes, arms at another angle, not a rig.
+- **Shorts:** built from his mesh they show the groin's shape plainly at 565. To be flattened in any build.
+
+My answer to the owner's question, effort aside: **yes for the body, and the finished man can be better than both bodies we have, on one condition: his shape is what we take, not his mesh as it stands.** Everything he lacks (skin, hair, brows, eyes, the weights he bends by, the fitting of muscles and bones) our present man already has. The way I expect to work is to give our man his shape (our mesh wrapped onto his surface), so the skin, face parts and bending stay ours and land in the right places by construction. Dressing his mesh in our parts by nearest surface is what the mock-up tried, and it is what put the nipples and lips wrong. This is my expectation, untested.
+
+What will not get better: the skin and the rendering are ours either way, so he will read as a well-made 3D figure of a fit man, not as a photographed person. Part of "doesn't look very realistic overall" is shape (this fixes it) and part is skin, hair and light (this does not). The face is the one open risk: his head with our hair and eyes, or our head on his body, neither tried.
+
+Not picked for the owner. Waiting on his choice: the full work on Blender's man, body 3 refitted, or the present body.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
