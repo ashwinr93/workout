@@ -4,7 +4,8 @@
 // e.g. the scan man in a staging checkout: node design/anatomy/tools/shorts-check.mjs <staging checkout> design/scan-body
 // (the page itself is <root>/design/anatomy/tools/shorts-check.html; the tree's modules are loaded from <tree>).
 // A moment fails where, inside the shorts as the solid body shows them, the player's picture shows more than LIMIT px of
-// the inside of the skin or of bare skin (at 1 px per px). Exits 1 if any moment fails.
+// the inside of the skin or of bare skin (at 1 px per px), or any px of the inside of the skin anywhere (INSIDE: since
+// stage 3a it shows only through an open window, and no window opens on it). Exits 1 if any moment fails.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -13,14 +14,14 @@ const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(h
 const { chromium } = createRequire(e2e + "/")("playwright");
 const { launch } = await import(path.join(e2e, "quiet.mjs"));
 const root = path.resolve(process.argv[2] || repo), tree = process.argv[3] || "design/anatomy";
-const EXS = ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"], SIZES = [[565, 520], [450, 280]], LIMIT = 6, INSIDE = 1e9, port = 8871;
+const EXS = ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"], SIZES = [[565, 520], [450, 280]], LIMIT = 6, INSIDE = 0, port = 8871;
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: root, stdio: "ignore" });
 const baseQ = tree === "design/anatomy" ? "" : "&base=" + encodeURIComponent(path.relative("design/anatomy/tools", tree) + "/");   // relative to the page, in tools/
 let browser, failed = 0;
 try {
   await new Promise((r) => setTimeout(r, 800));
   browser = await launch(chromium, { args: ["--use-angle=metal"] });
-  console.log(`The shorts cover the skin (${tree}; fails over ${LIMIT} px of the inside of the skin or bare skin inside the shorts)`);
+  console.log(`The shorts cover the skin (${tree}; fails over ${LIMIT} px of the inside of the skin or bare skin inside the shorts, or over ${INSIDE} px of the inside of the skin anywhere)`);
   for (const ex of EXS) for (const [W, H] of SIZES) {
     let r = null;
     for (let attempt = 0; attempt < 2 && !r; attempt++) {         // a second try when the local server resets a connection
