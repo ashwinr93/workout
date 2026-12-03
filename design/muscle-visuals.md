@@ -3113,6 +3113,18 @@ Stage 3 is split so that no builder session carries more than one piece (each fr
 
 I look at each on staging with my own stills before the next starts.
 
+### Stage 3a step 1, checked by me: the picked man is `&body=scan` alone; the tear is the window, not the cloth (2026-12-03)
+
+The 3a builder finished step 1 and was compacted, so it stopped there (main 8430651 + 562bd1c, staging 611f136 + f7eb044; the Deploy Pages run succeeded).
+
+- **One tree, one code path:** `options/build-scan.sh` builds the picked man in one go (683 s, 2.3 GB); on staging `design/scan-body/` is him and `design/scan-head/` is gone; `&skin=` and `&head=` are ignored. **Checked by me:** I shot `index.html?review=model:rdl&body=scan` on staging at 565x520 and compared it with my stage 2 stills: the head matches the his-head still (mean difference 0.1 of 255) and the body the plain still (0.4), against 1.4 to 1.7 for the other options. The default and fit bodies are unchanged by the builder's 16 before/after stills (0 pixels); not re-shot by me.
+- **The tear's cause, found by the builder:** not the shorts. It is the glutes' cutaway window: the mask opens the skin wherever a muscle covers the pixel at any depth, and looking into his deeper cleft the eye sees the inside of the skin before the glute. The present body has the same notch, 8 pixels of it at 565, too small to have been noticed.
+- **My call on the fix:** at the cause, in the shared renderer (a muscle opens the window only where it is nearer than the inside of the skin), not by shrinking the deadlift's window on him alone. That changes the default and fit bodies where their own notch closes, which is wanted; the proof asked for is that they differ nowhere else.
+- **A check exists** (`tools/shorts-check.mjs`: every 0.1 s of each loop, the pixels of bare skin or inside-of-skin within the shorts), not yet run on him.
+- **Baseline before any refit:** `check.mjs` on him gives 51 failing of 1,345; the inside-the-skin checks pass.
+
+3a's remainder goes to two fresh sessions, one at a time: first the tear's fix with its check passing and the ear lobes; then the refit and the six-exercise page.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
