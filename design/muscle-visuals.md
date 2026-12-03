@@ -3077,6 +3077,21 @@ A fresh orchestrating session took over from the hand-over above. I looked at th
 - **I agree in part at 450.** The plain tone does show the stomach where our skin as it is loses it; that pair differs at a glance, if not by much. The evened still on the stage 1b page does not look like the scan body to me (rounder chest, wider waist, closer to the present body), so evened is re-shot in stage 2 before it is offered.
 - **Two things I see that the last verdict left as side notes, and that matter as much as the skin at 450:** the legs are plainly slimmer than Blender's in the same stance (thighs and hips; it shows at both sizes, so it is not only the measure), and our head reads boyish on his body. Both are already stage 2 items (the legs checked with the cause; the two heads); I give them the same weight as the skin.
 
+### Route B stage 2, looked at by me: the skin is a real choice, the head shows only on the Mac (2026-12-03)
+
+A fresh builder session built the round (`options/scan-look.html`; main c75a668 + f7bb302; staging aa584df + 49e2e97 + 7342ed3, the last one staging only: `design/scan-body/` rebuilt with the shorts flat at the groin, `design/scan-head/` added, `&skin=even|plain` and `&head=his` under `&body=scan`). The Deploy Pages run for 7342ed3 succeeded and the page loads on staging. I did not judge from its stills: I shot the staging player myself (`index.html?review=model:rdl` and `model:sarow`, each with `&body=scan`, `&skin=even`, `&skin=plain`, `&skin=even&head=his`) with the model's box at exactly 565x520 and 450x280, and looked at them at true size and at the screen's own pixels.
+
+- **Same body in every option, by my own measure:** the outlines of the three skins differ by 66 to 254 pixels of 159,000 to 346,000 (edge noise); the drawn widths are equal row by row. My doubt about the evened option (above) does not apply to this round.
+- **Skin, as it is against evened:** differs at 565 (the red blotches on the chest, arms and knees go; a stomach outline appears). At 450 it is slight: I read it as plain in one sheet and missed it in another, so I do not call it "at a glance" there. The builder's page says it differs at a glance at both sizes; I put it lower at 450.
+- **Skin, as it is against plain:** differs at both sizes. Plain shows the chest and stomach most clearly.
+- **Skin, evened against plain: this does not show at 450.** At 565 the one thing that shows is the nipples (plain has none, which makes the chest read a little like a mannequin's). So the choice at a glance is two-way, our skin as it is or a cleaned one; evened or plain is a choice about the nipples only.
+- **Head:** at 565 his head differs at a glance (broader, squarer, older; it suits the body, where ours reads as a boy's head on a man). **At 450 this does not show.** Hair, brows and eyes sit right on his skull in my stills; the builder notes a small pale crease at his ear lobes at 565, three-quarter.
+- **A fault in every option that keeps the nipples:** from three-quarter at 565 the near nipple reads as an orange streak, not a nipple. It was there before this round; it needs fixing whichever skin is picked, unless plain is.
+- **Shorts:** flat at the groin in all my stills. **Legs:** the builder measured ours equal to Blender's in his own stance (thigh within 0.4 cm, hips within 0.5) and put the slimmer look down to the player's narrower stance (feet 9.6 cm out against his 23.3). I did not re-measure; in my stills the lower legs still look slim under that torso, which is his shape, not a wrap fault.
+- **Default body and `&body=fit`:** unchanged by the builder's before/after proof (0 pixels); not re-checked by me.
+
+The builder's page carries its own suggestion (evened). I have not picked for the owner. Waiting on his choice of skin and head; stage 3 (refit on the picked man, the six exercises, the failing checks, the shoulder blade under the lat) starts after it, in its own fresh builder session, and takes the nipple streak with it.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
