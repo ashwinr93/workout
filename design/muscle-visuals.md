@@ -3033,6 +3033,19 @@ Each stage after the first goes to a fresh session started from that hand-over n
 
 Until the owner picks him in the player, the present body stays the default and `&body=fit` stays as it is; the wrapped man gets his own switch on staging only. No downloads are needed: everything is already in `sources/blender/`.
 
+### Route B stage 1, looked at by me: the outline carries over, the definition does not (2026-12-03)
+
+The body session built the wrapped man (`options/wrapped-man.html`, main ed4aed7, staging 3c49294, in the player behind `&body=scan` on staging only) and judged it a fail at 450. I looked at its stills myself at 565 and 450, beside Blender's original and the present body, plus the top of the row, the arm overhead and the grey renders.
+
+- **Fails as it stands, at both sizes.** He has Blender's outline (broader chest, rounder shoulders) but reads as a soft ordinary man: the chest is a smooth bulge with no lower edge, the stomach has no outline, the shoulder runs into the arm, the knees and calves are plain. At 450 he is nearer to body 3 than to Blender's man. At the top of the row the chest hangs as a soft bulge under the arm.
+- **What works, as route B promised:** the nipples, navel and skin sit right; the neck join does not show; nothing crumples or flies off at the top of the row or with the arm overhead; hair, eyes, shorts and shoes came over with no extra work.
+- **Cause, shown by the grey renders (same light, no skin):** the outlines of his sculpt and of our wrapped mesh match; what is missing is all inside the outline. Our mesh has about 13,000 points against 677,000 in his sculpt, and his grooves are narrower than the gaps between our points. Tuning the wrap cannot bring that back.
+- **Still showing:** the groin's shape in the shorts (stage 2 item).
+
+I had expected "the broad shape that shows at phone and Mac size to survive" on our points. It did not; that expectation was wrong.
+
+**Next, as the plan allowed ("if stage 1 lost fine definition, a shading layer taken from his sculpt"), pulled ahead as its own gate and given to a fresh session:** his sculpt's surface directions drawn as shading on our mesh (a normal map on our skin's layout). Since the difference is all inside the outline, this is the direct remedy. If it does not show at 450, the fallback in the same session: draw his own denser mesh, with bone weights and skin coordinates taken from the wrapped mesh, which now lies on his surface so the nearest place is the right place. If neither reads as the trained man at a glance at 450 and 565, route B fails and the owner chooses between body 3 and the present body. The face, shorts and exercises wait on this gate.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
