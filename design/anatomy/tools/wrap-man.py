@@ -16,7 +16,8 @@
 #     back, scaled so that with our head on his neck he is as tall as ours (the neck's narrowest height matched)
 #  3. our arms and legs posed to his with MakeHuman's own skeleton and weights: each limb part turned about its joint to
 #     fit his surface (rigid, parent before child)
-#  4. landmarks found by shape on both (navel, nipples, kneecaps, elbows, heels, toes, fingertips) and held together
+#  4. landmarks found by shape on both (navel, nipples, kneecaps, fingertips; heels and toes when the feet are wrapped)
+#     and held together; at the end each is set exactly on its own
 #  5. the rest slides onto his surface: our points move by a smooth field (each point's move close to its neighbours'),
 #     pulled toward his nearest surface both ways (ours to his and his to ours, so hollows fill and nothing bridges),
 #     stiff first and looser each round; then each point is set on his surface
@@ -241,7 +242,8 @@ for name, ylo, yhi, zlo, zhi, sign in (("navel", 0.54, 0.65, -2.5, 2.5, -1), ("n
     ih = ch[int(np.argmax(sign * sh))]
     LM[name] = (int(io), np.array(Hm[ih]))
     REC.setdefault("landmark_scores", {})[name] = [float(max(sign * np.array(sc))), float(max(sign * sh))]
-# kneecaps, elbows, heels, toes, fingertips: extremes near our posed joints, on both
+# kneecaps, heels, toes, fingertips: extremes near our posed joints, on both (the elbow's back, tried, paired different
+# places on the two arms, 5 cm apart)
 def near_h(c, r):
     return np.nonzero(np.linalg.norm(Hm - c, axis=1) < r)[0]
 for sd in "LR":
@@ -249,9 +251,6 @@ for sd in "LR":
     mo = body[(np.abs(X0[body, 1] - kj[1]) < 4) & (np.linalg.norm(X0[body][:, [0, 2]] - kj[[0, 2]], axis=1) < 10)]
     mh_ = near_h(kj, 10); mh_ = mh_[np.abs(Hm[mh_, 1] - kj[1]) < 4]
     addlm("kneecap." + sd, mo, lambda m: np.argmax(X0[m, 0]), mh_, lambda m: np.argmax(Hm[m, 0]))
-    ej = apply(G["uarm" + sd], PIV["larm" + sd][None])[0]
-    mo = body[np.linalg.norm(X0[body] - ej, axis=1) < 6]; mh_ = near_h(ej, 6)
-    addlm("elbow." + sd, mo, lambda m: np.argmin(X0[m, 0]), mh_, lambda m: np.argmin(Hm[m, 0]))
     aj = apply(G["lleg" + sd], PIV["foot" + sd][None])[0]
     mo = body[(np.linalg.norm(X0[body] - aj, axis=1) < 30) & (X0[body, 1] < aj[1])]; mh_ = near_h(aj, 30); mh_ = mh_[Hm[mh_, 1] < aj[1]]
     if "feet" not in KEEP: addlm("heel." + sd, mo, lambda m: np.argmin(X0[m, 0]), mh_, lambda m: np.argmin(Hm[m, 0]))
@@ -321,9 +320,10 @@ for rnd, (alpha, tau, lam) in enumerate(sched):
         wts = np.array([1 - bv - bw, bv, bw]) * (1 - rig[f].mean())
         Bi.append(f); Bw.append(wts); Bh.append(Hm[k])
     Bi, Bw, Bh = np.array(Bi), np.array(Bw), np.array(Bh)
-    bw_ = rig * (1 - rig)
-    for k in range(len(PARTS)):
-        m = part == k; t_part[k] = (D[m] * bw_[m, None]).sum(0) / max(bw_[m].sum(), 1e-9)
+    # the head's shift: only front to back, from the neck's own move (up and down a round neck nothing holds it, so the
+    # head stays at our height; side to side both are symmetric). Kept hands and feet stay where the pose put them
+    bw_ = rig * (1 - rig); m = part == 0
+    t_part[0] = [(D[m, 0] * bw_[m]).sum() / max(bw_[m].sum(), 1e-9), 0, 0]
     t_head = t_part[pidx]
     beta, kap = 30.0, 200.0
     def Aop(Y):
@@ -347,9 +347,10 @@ for rnd, (alpha, tau, lam) in enumerate(sched):
         if np.abs(R_).max() < 1e-4: break
         Z = R_ / dg[:, None]; rz2 = (R_ * Z).sum(0); Pp = Z + (rz2 / np.maximum(rz, 1e-30)) * Pp; rz = rz2
     D = Y
+    REC["landmark_gap_solve"] = {k: round(float(np.linalg.norm(Xb0[bi[i]] + D[bi[i]] - p)), 2) for k, (i, p) in LM.items()}
     dist = np.linalg.norm(Q[ok] - (Xb0 + D)[ok], axis=1)
     log("round %d: alpha %.2f tau %.1f, ours->his %d (%.2f cm mean), his->ours %d, cg %d, head shift %s" %
-        (rnd, alpha, tau, ok.sum(), dist.mean(), len(Bi), it, np.round(t_part[0], 2)))
+        (rnd, alpha, tau, ok.sum(), dist.mean(), len(Bi), it, np.round(t_part[:-1], 2).tolist()))
 # set each point on his surface (the head and the neck's top as they are)
 X = Xb0 + D; Xall = X0.copy(); Xall[body] = X; Nx = vnormals(Xall)[body]
 Q, _, ok = nearest(X, Nx, 2.0, 0.3)
@@ -360,6 +361,7 @@ def turned(Xb):
 fA = np.cross(X0[tris[:, 1]] - X0[tris[:, 0]], X0[tris[:, 2]] - X0[tris[:, 0]])
 REC["turned_before_snap"] = int(turned(X).sum())
 X[ok] += (1 - rig[ok])[:, None] * (Q[ok] - X[ok])
+X[lmi] += (1 - rig[lmi])[:, None] * (lmp - X[lmi])
 REC["turned_after_snap"] = int(turned(X).sum())
 # untangle: where a triangle has turned over, its points (and their neighbours) go to their neighbours' average and back
 # onto his surface, a few times
@@ -369,6 +371,7 @@ for it in range(30):
     if not bad.any(): break
     vb = np.zeros(nb_, bool); vb[tb[bad].ravel()] = True
     for _ in range(2): vb = vb | (np.bincount(e0, vb[e1], nb_) + np.bincount(e1, vb[e0], nb_) > 0)
+    vb[lmi] = False
     Xn = X.copy(); Xn[vb] = (nbr_sum(X) / np.maximum(deg, 1)[:, None])[vb]
     Xa = X0.copy(); Xa[body] = Xn; Nn = vnormals(Xa)[body]
     idx = np.nonzero(vb)[0]; Qn, _, okn = nearest(Xn[idx], Nn[idx], 2.0, 0.3)
@@ -380,7 +383,7 @@ bad = turned(X); where = {}
 for t in np.nonzero(bad)[0]:
     k = str(dom[tb[t, 0]]); where[k] = where.get(k, 0) + 1
 REC["turned_where"] = dict(sorted(where.items(), key=lambda kv: -kv[1]))
-log("turned over, where:", REC["turned_where"])
+log("turned over, where:", REC["turned_where"]); log("landmarks after the solve:", REC["landmark_gap_solve"])
 log("turned over: before snap %d, after %d, after untangling (%d rounds) %d" % (REC["turned_before_snap"], REC["turned_after_snap"], it, REC["turned_after_untangle"]))
 Xall[body] = X
 # record: how far from his surface, folds and stretch against our posed mesh
