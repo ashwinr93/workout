@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The scan man's refit</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 40px 0 8px; } h3 { font-size: 15px; margin: 22px 0 6px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; max-width: none; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; font-weight: normal; }
+  .note { color: var(--muted); font-size: 13px; }
+  .verdict { max-width: 900px; margin: 4px 0 0; }
+  code { font-size: 13px; }
+</style>
+<main>
+<h1>The scan man's refit (route B, stage 3a)</h1>
+<p>One change: <b>his shorts now sit on our pelvis.</b> The wrap had carried his waistband 4.3 cm lower than ours, so at the bottom of the deadlift, the squats and the couch stretch the working glute and hip flexors stood above his shorts, on bare skin. The waistband is now 10.81 cm over the hip joints, as on the default man (<code>skin.mjs</code> <code>SHORTS.overHip</code>, set only by <code>build-scan.sh</code>; the default and fit men are unchanged, 0 px differ over 36 stills).</p>
+<p><b>Yours to judge:</b> the shorts now sit higher on every view, just under the navel. That is what puts the glute inside them, but standing he now looks high-waisted.</p>
+<p><b>Not fixed, and why:</b> his pectorals and lats sit deep inside his broader chest and back (table below). The fitting path can only move his skin over our one skeleton; it cannot make muscles bigger. Any shift that lifts the back sinks the chest, and only shrinking his chest helps both, which undoes the shape you picked.</p>
+<p class="note">Every still at true size: 565 × 520 (phone in landscape, Mac window) and 450 × 280 (phone in portrait). Left: before (staging's scan man until now). Right: after. Shot with the player's own clock at the same moment in the loop.</p>
+
+<h2>Romanian deadlift <span class="note">· <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan">open in the staging player</a></span></h2>
+<h3>Bottom of the hinge, close view (8.9 s)</h3>
+<div class="row big">
+  <figure><img src="sr-rdl-bottom-565-before.jpg" alt="Before: the glute's top stands above the shorts"><figcaption><b class="no">Before</b>: the glute's top stands out above the waistband, on his bare lower back.</figcaption></figure>
+  <figure><img src="sr-rdl-bottom-565-after.jpg" alt="After: the glute inside the shorts"><figcaption><b class="ok">After</b>: the glute sits inside the shorts.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-rdl-bottom-450-before.jpg" alt="Before, small"><figcaption><b class="no">Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-rdl-bottom-450-after.jpg" alt="After, small"><figcaption><b class="ok">After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="ok">Shows at a glance at 565 and at 450.</b> Still wrong: a small dark dot where the glute's top meets the band; as the close view comes in (7.5 s) its top still crosses the band slightly; and the <b class="no">bare skin inside the shorts got worse</b>: 23 → 74 px at 565, 10 → 18 px at 450 (shorts-check, worst at 7.5 s, between 7.1 and 20.1 s). The glute itself sits 3.6 cm under his skin (default 3.8): both men's glutes are deep.</p>
+<h3>Setup, standing (3 s)</h3>
+<div class="row big">
+  <figure><img src="sr-rdl-setup-565-before.jpg" alt="Before, standing"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-rdl-setup-565-after.jpg" alt="After, standing"><figcaption><b>After</b>: the waistband just under the navel.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-rdl-setup-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-rdl-setup-450-after.jpg" alt="After, small"><figcaption><b>After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="mid">Shows at a glance at both sizes, and it is the cost:</b> the shorts are taller and he looks high-waisted.</p>
+
+<h2>Goblet squat <span class="note">· <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open in the staging player</a></span></h2>
+<h3>Bottom, close view (8.9 s)</h3>
+<div class="row big">
+  <figure><img src="sr-gobletsquat-bottom-565-before.jpg" alt="Before"><figcaption><b class="no">Before</b>: the glute's top crosses the waistband at the back.</figcaption></figure>
+  <figure><img src="sr-gobletsquat-bottom-565-after.jpg" alt="After"><figcaption><b class="ok">After</b>: inside the shorts.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-gobletsquat-bottom-450-before.jpg" alt="Before, small"><figcaption><b class="no">Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-gobletsquat-bottom-450-after.jpg" alt="After, small"><figcaption><b class="ok">After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="ok">Shows at a glance at 565 and 450.</b> Still wrong: the shorts' front now rides up to his belly line. The thighs are unchanged and fine (the outer quad shows through 37% of its points, as on the default man's 43%).</p>
+<h3>Setup, standing (3 s)</h3>
+<div class="row big">
+  <figure><img src="sr-gobletsquat-setup-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-gobletsquat-setup-565-after.jpg" alt="After"><figcaption><b>After</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-gobletsquat-setup-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-gobletsquat-setup-450-after.jpg" alt="After, small"><figcaption><b>After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="mid">Shows at both sizes:</b> the taller shorts, front on.</p>
+
+<h2>Box squat <span class="note">· <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan">open in the staging player</a></span></h2>
+<h3>Bottom, on the bench, close view (10.9 s)</h3>
+<div class="row big">
+  <figure><img src="sr-boxsquat-bottom-565-before.jpg" alt="Before"><figcaption><b class="no">Before</b>: the glute's top on bare skin above the band.</figcaption></figure>
+  <figure><img src="sr-boxsquat-bottom-565-after.jpg" alt="After"><figcaption><b class="mid">After</b>: the band now rises behind the glute.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-boxsquat-bottom-450-before.jpg" alt="Before, small"><figcaption><b class="no">Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-boxsquat-bottom-450-after.jpg" alt="After, small"><figcaption><b class="mid">After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="ok">Shows at a glance at 565; at 450 it shows but is small.</b> Still wrong: the glute's top front edge still meets bare skin where his belly folds over the hip.</p>
+<h3>Setup (4 s)</h3>
+<div class="row big">
+  <figure><img src="sr-boxsquat-setup-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-boxsquat-setup-565-after.jpg" alt="After"><figcaption><b>After</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-boxsquat-setup-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-boxsquat-setup-450-after.jpg" alt="After, small"><figcaption><b>After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="mid">Shows at both sizes:</b> the taller shorts.</p>
+
+<h2>Couch stretch <span class="note">· <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan">open in the staging player</a></span></h2>
+<h3>The hold, close view (16 s)</h3>
+<div class="row big">
+  <figure><img src="sr-couch-hold-565-before.jpg" alt="Before"><figcaption><b class="no">Before</b>: the hip flexors' top runs out of the shorts onto his belly.</figcaption></figure>
+  <figure><img src="sr-couch-hold-565-after.jpg" alt="After"><figcaption><b class="ok">After</b>: their top inside the shorts.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-couch-hold-450-before.jpg" alt="Before, small"><figcaption><b class="no">Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-couch-hold-450-after.jpg" alt="After, small"><figcaption><b class="ok">After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="ok">Shows at a glance at 565 and 450.</b> Still wrong: the shorts now reach well up his belly, which is most of the change you see.</p>
+<h3>Setup (4 s)</h3>
+<div class="row big">
+  <figure><img src="sr-couch-setup-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-couch-setup-565-after.jpg" alt="After"><figcaption><b>After</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-couch-setup-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-couch-setup-450-after.jpg" alt="After, small"><figcaption><b>After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="mid">Shows at both sizes, smaller at 450:</b> a taller waistband.</p>
+
+<h2>Floor press <span class="note">· <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan">open in the staging player</a></span></h2>
+<h3>Bottom, close view (8.9 s)</h3>
+<div class="row big">
+  <figure><img src="sr-floorpress-bottom-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-floorpress-bottom-565-after.jpg" alt="After"><figcaption><b class="no">After</b>: only the shorts changed.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-floorpress-bottom-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-floorpress-bottom-450-after.jpg" alt="After, small"><figcaption><b class="no">After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="no">The change that shows is the shorts</b> (higher on his belly, at both sizes). The exercise's own fault is untouched: the <b>pectorals show as a small green patch</b> because they sit 3.1–3.4 cm under his skin (default man 2.1–2.6). The refit could not fix this (see the top).</p>
+<h3>Setup (3 s)</h3>
+<div class="row big">
+  <figure><img src="sr-floorpress-setup-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-floorpress-setup-565-after.jpg" alt="After"><figcaption><b>After</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-floorpress-setup-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-floorpress-setup-450-after.jpg" alt="After, small"><figcaption><b>After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="mid">Shows at both sizes:</b> the taller shorts.</p>
+
+<h2>One-arm dumbbell row <span class="note">· <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">open in the staging player</a></span></h2>
+<h3>Top of the rep (5.45 s)</h3>
+<div class="row big">
+  <figure><img src="sr-sarow-top-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-sarow-top-565-after.jpg" alt="After"><figcaption><b class="no">After</b>: only the shorts changed.</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-sarow-top-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-sarow-top-450-after.jpg" alt="After, small"><figcaption><b class="no">After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="mid">Shows at a glance at both sizes, as a taller band at his back.</b> Still wrong: the lats show as a thin green strip because they sit 2.5 cm under his skin (default 1.7); the rhomboids and middle trapezius never reach his skin (0% against the default's 55–81%).</p>
+<h3>Close view, the back at the top (14.45 s)</h3>
+<div class="row big">
+  <figure><img src="sr-sarow-close-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-sarow-close-565-after.jpg" alt="After"><figcaption><b>After</b>: identical (0 px differ).</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-sarow-close-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-sarow-close-450-after.jpg" alt="After, small"><figcaption><b>After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b>No change at either size</b> (0 px differ): the close view cuts the skin away, so neither the shorts nor the muscles' depth show here.</p>
+<h3>Setup (2 s)</h3>
+<div class="row big">
+  <figure><img src="sr-sarow-setup-565-before.jpg" alt="Before"><figcaption><b>Before</b></figcaption></figure>
+  <figure><img src="sr-sarow-setup-565-after.jpg" alt="After"><figcaption><b>After</b></figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sr-sarow-setup-450-before.jpg" alt="Before, small"><figcaption><b>Before</b>, 450 × 280</figcaption></figure>
+  <figure><img src="sr-sarow-setup-450-after.jpg" alt="After, small"><figcaption><b>After</b>, 450 × 280</figcaption></figure>
+</div>
+<p class="verdict"><b class="mid">Shows at both sizes:</b> the taller shorts.</p>
+
+<h2>Where the working muscles sit against his skin</h2>
+<p><code>tools/muscle-fit.mjs</code>: for each exercise at the rep's start, middle and end, the share of a muscle's points outside the skin and how deep its outer face lies (10th percentile, cm). A muscle that should show lies a few millimetres under the skin, or slightly through a slim body. Right side, worst moment. The refit changed only the shorts, so the scan man's numbers are the same before and after (the whole table matches line for line).</p>
+<table>
+  <tr><th>Exercise</th><th>Muscle</th><th>Scan man: out %</th><th>depth cm</th><th>Default man: out %</th><th>depth cm</th></tr>
+  <tr><td>Floor press</td><td>Pectoralis major, clavicular</td><td>12</td><td><b class="no">3.44</b></td><td>13</td><td>2.13</td></tr>
+  <tr><td>Floor press</td><td>Pectoralis major, sternal</td><td>4</td><td><b class="no">3.12</b></td><td>10</td><td>2.62</td></tr>
+  <tr><td>Floor press</td><td>Front deltoid</td><td>7</td><td>1.52</td><td>13</td><td>2.28</td></tr>
+  <tr><td>Row</td><td>Latissimus dorsi</td><td>0</td><td><b class="no">2.53</b></td><td>7</td><td>1.72</td></tr>
+  <tr><td>Row</td><td>Rhomboids</td><td><b class="no">0</b></td><td>3.14</td><td>55</td><td>1.73</td></tr>
+  <tr><td>Row</td><td>Middle trapezius</td><td><b class="no">0</b></td><td>2.66</td><td>81</td><td>2.18</td></tr>
+  <tr><td>Goblet squat</td><td>Vastus lateralis</td><td>37</td><td>1.35</td><td>43</td><td>1.35</td></tr>
+  <tr><td>Goblet squat</td><td>Vastus medialis</td><td>25</td><td>1.40</td><td>30</td><td>1.38</td></tr>
+  <tr><td>Box squat</td><td>Vastus lateralis</td><td>34</td><td>1.33</td><td>40</td><td>1.35</td></tr>
+  <tr><td>Deadlift</td><td>Gluteus maximus</td><td>0</td><td>3.58</td><td>0</td><td>3.80</td></tr>
+  <tr><td>Deadlift</td><td>Biceps femoris</td><td>2</td><td>1.54</td><td>0</td><td>1.84</td></tr>
+  <tr><td>Couch stretch</td><td>Rectus femoris</td><td>12</td><td>1.97</td><td>20</td><td>2.12</td></tr>
+  <tr><td>Couch stretch</td><td>Iliacus</td><td>6</td><td>2.02</td><td>4</td><td>1.74</td></tr>
+</table>
+<p>The chest and back are where he differs: his pectorals lie about 1 cm deeper than the default man's and his lats 0.8 cm deeper; his upper-back muscles never reach the skin. Thighs and glutes match the default man. Full tables: <a href="scan-refit-muscles-before.txt">scan man</a> (before and after alike), <a href="scan-refit-muscles-default.txt">default man</a>.</p>
+
+<h2>The checks</h2>
+<table>
+  <tr><th>Check</th><th></th><th>Before</th><th>After</th></tr>
+  <tr><td><code>check.mjs</code> on the scan man</td><td>failing / passing</td><td>51 / 1,294</td><td>51 / 1,294 (every line and number the same)</td></tr>
+  <tr><td>shorts-check: inside of the skin</td><td>every moment, six exercises, 565 and 450</td><td>0 px</td><td><b class="ok">0 px</b></td></tr>
+  <tr><td>shorts-check: bare skin inside the shorts</td><td>deadlift, 565 / 450</td><td>23 / 10 px</td><td><b class="no">74 / 18 px</b> (worst at 7.5 s)</td></tr>
+  <tr><td>Default and fit men</td><td>36 stills</td><td colspan="2">0 px differ</td></tr>
+  <tr><td>Frame cost, deadlift 565 × 520</td><td>ms per drawn frame, 3 runs</td><td>12.24 / 11.75 / 11.74</td><td>11.96 / 11.86 / 12.09</td></tr>
+  <tr><td>Frame cost, row 565 × 520</td><td>ms per drawn frame</td><td>7.59</td><td>7.31</td></tr>
+</table>
+<p>None of the 51 failing checks is a muscle or bone through his skin. They are the rear deltoid's origin and its guards, the spine fit, the rhomboids' length, the exercise texts' measurements (the goblet dumbbell's distance from the chest, stances, the floor press's touch), the row's supporting arm, the other shapes' fit scans, the skin's stretch at the fold, and the joint sweeps. Full output: <a href="scan-refit-check-before.txt">before</a>, <a href="scan-refit-check-after.txt">after</a>.</p>
+
+<h2>Left</h2>
+<ul>
+  <li><b>The pecs and lats deep in his chest and back.</b> Needs the muscles sized to his body (a per-muscle scale or offset towards his skin), not the fitting path, which only moves his skin over our skeleton.</li>
+  <li><b>The shorts now higher</b>, just under the navel. If that reads wrong, a waistband between his old one and ours, or one that is higher at the back than the front, would keep the glute inside.</li>
+  <li><b>The deadlift's bare skin inside the shorts</b>, worse (23 → 74 px at 565, 10 → 18 at 450). Not looked into here.</li>
+  <li>From the earlier pages: the fold at the cleft (a small navy mark) and his ear lobes' pale crease.</li>
+</ul>
+</main>
