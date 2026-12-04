@@ -3379,6 +3379,12 @@ My own stills (pshoot on the staging URL, `&body=scan` and default, set-up 1 s a
 
 Builder started: "Scan man: floor press, finish" (session local_df26b260-e04a-4c95-89fd-101a999d6a27, Opus): the same-share fit with the per-body targets explicit, the close view's triceps >= 0.5% at both sizes on him with the default 0 px (stop with options if only a general camera change works), proofs at 7.5 s and later too, the page, main and staging.
 
+#### The floor press finished, checked by me on staging (2026-12-04)
+
+The finishing builder (session 820860012277; builders' note "Floor press, finished") landed main f5915f4 (local), staging 01afbf4 (Deploy Pages success). Per body in `skin.mjs`: `FLOOR_SKIN` (flesh pressed at the top; the scan man's 1.73 / 1.67 cm, 48% and 42% of his, as the source), `FLOOR_FIT` re-solved by `tools/floor-fit.mjs` with no flags (`{ y 13.18, lean 5.48, neck -22.05, ankle 56.37, slope -0.09 }`), `FLOOR_VIEW.pad` (the close view's margin; his 0.035 against 0.06, so his chest is drawn as large as the default's, never closer). Scan check.mjs 34 -> 32 FAIL, every floor press line and both close views passing; default 0 FAIL, byte-identical; pixel proof 60 pairs at 1-10.5 s, 0 px but his floor press.
+
+My own stills (staging, `&body=scan`, set-up and the rep at 565x520 and 450x280, 1x sheet; the page's low views): every floor press text line reads right at both sizes, as in my look at the first fit; his head now lies flatter in the low view (neck 22 degrees, the chin no longer lifted). **The cost, seen:** at the top of the rep at 450 the far dumbbell reaches the panel's top edge under the "Rep 1" bar; the default's does nearly the same, so I leave it. **The floor press is done on the scan man.** Exercise-text FAILs left on him: box squat stance (0.89x) and arms (elbow 16); deadlift weights off the legs (2.7 cm).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
