@@ -3423,6 +3423,10 @@ So there is nothing for the owner to choose between A, B and C; I did not send h
 
 **Hand-over (amends the sixth hand-over above):** the step in hand is finished; the next orchestrator starts with the trunk-drop split above, then the box squat and the rest of the list there. Main is at this commit plus 44c6163.
 
+### Seventh orchestrator; the trunk-drop split proposed (2026-12-04)
+
+A seventh orchestrating session took over (Opus, top-level, detached at start) from the sixth hand-over as amended. Main local 94be996, staging 45926b5. Told the owner where things stand (five of six exercises passing every text line on the scan man; the box squat's two left; the deadlift's hump is the skeleton's trunk drop, not his pick). The trunk-drop split builder ("Scan man: trunk-drop split for the deadlift's hump", Opus, fresh) could not be started directly (the app's cap on starts without a card), so it waits as a card for the owner: cause first (which of the girdle, the ribcage and C7/neck makes the bulge and the head's drop, measured with back.mjs on diagnostic skeletons), then `from-opensim.py` with separate amounts (the shoulder joints and arm at 1.41, the hump's parts toward 4.97; no new flag byte-identical), the shoulder blade kept on the ribcage, tree `design/scan-trunk-split` behind `&trunk=split` (under `&body=scan`; `&body=scan` alone 0 px), the `&neck=` switch and its two trees removed in the same staging push, check.mjs with every exercise-text FAIL by line, pixel proofs at 1/3/7.5/9/10.5 s, page `options/scan-trunk.html` (A F against B the split at 565 and 450, deadlift bottom side and close, goblet set-up, standing, row bottom, a 2x zoom of the back). Stop rule: no split that flattens the back without misfitting the arms, lifting the shoulder blade off the ribcage or failing a text line.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
