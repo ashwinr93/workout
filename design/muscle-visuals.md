@@ -3239,6 +3239,17 @@ My own stills (pshoot on the staging URL, goblet squat 3 s and 8.9 s, today / ea
 
 Put to the owner: keep hair and hem, the waistband his choice; the groin lift dropped; then the shoulder lift.
 
+### The goblet squat's bottom: "are the arms and the body supposed to look like this?" (owner, 2026-12-04)
+
+The owner, on the previews page's squat-bottom stills: "are the arms and the body in squat supposed to look like this? anything seem off to you?" My own stills (pshoot on the staging URL, goblet 6 s and 8.9 s, default and scan, 565 and 450; a 1x sheet and one crop of the shoulder at 565), against the text (`library.js` gobletsquat: "Hold one dumbbell upright against your chest, just under your chin"; Focus "Chest tall; elbows inside your knees"):
+
+- **Right:** thighs level at the bottom, heels down, trunk upright, the dumbbell upright under the chin.
+- **Off, the scan man only: his upper arm.** With the arm bent forward, his shoulder, upper arm and the side of his chest are one smooth slab, no deltoid cap, no line between arm and chest, a thin forearm off a pinched elbow, and a small dark pinch at the front of the shoulder by the neck. The default body in the same frame shows a distinct deltoid and arm. Seen at 565 at a glance; at 450 it reads as a bulky, hunched upper body. Cause not proved; reasoned: his wrapped skin bends worst at the shoulder (the diagnostic said so), and the slope puts more skin there. It lives where the shoulder lift works, so the two go together.
+- **Off, both bodies: the hold.** The fingers are curled over the top plate like a fist, and the dumbbell hangs several centimetres in front of the chest (check.mjs already flags 3.2 cm off the chest on the default). The text says against the chest; the usual hold is both palms cupped under the top end. A pose fix in the exercise, not the body.
+- **Seen, not judged yet:** a pale strip along the back's outline at the neck and the top of the shoulders, on both bodies (it looks like a drawing edge, not skin); and "elbows inside your knees" cannot be judged from this side camera (the elbows sit at the belly above the thighs; whether they are between the knees needs a front view).
+
+Put to the owner: the shoulder lift and the arm's shape in the bent pose as the next builder item, checked at the goblet bottom; the hold after.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
