@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The scan man's proportions, diagnosed</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; max-width: 565px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  .key { display: inline-block; width: 22px; height: 3px; vertical-align: middle; margin-right: 4px; }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 3px 12px 3px 0; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; font-weight: normal; }
+  .words td { text-align: left; max-width: 520px; }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+<main>
+<h1>Why the scan man looks oddly proportioned</h1>
+<p>The owner said that the scan man (Blender's scan-based man, wrapped onto our mesh and fitted over our skeleton; <code>?body=scan</code> on staging) still feels oddly proportioned, "an Attack on Titan vibe", while Blender's original did not. This page puts Blender's original and the scan man in the same poses, under the same cameras, measures both part by part, and traces each difference to where it comes from. Nothing in the product has changed.</p>
+
+<h2>In short</h2>
+<ol>
+  <li><b>Our pipeline does not change his proportions.</b> In the same pose the scan man's body matches Blender's sculpt to within about 1% of height in every measure (table below), and their outlines lie on top of each other everywhere above the shins.</li>
+  <li><b>Blender's original looks the same in the player's pose.</b> On the earlier page he was only seen standing in pose A, bald, beside the old body. Posed as the player poses the goblet squat (section 2), his own sculpt shows the same hunched shoulders and long trunk.</li>
+  <li><b>The look is his own build, against the default body the owner is used to.</b> In order of how much it shows at a glance:
+    <ol>
+      <li><b>Sloping shoulders.</b> From the neck outwards his shoulder line falls 4.4 cm by 20 cm out; the default's falls 1.2 cm. His shoulder corner sits about 4 cm lower. With the arms up in front for the goblet, the shoulders then read as a ramp of muscle with the head sat on top.</li>
+      <li><b>A low crotch over a high knee.</b> His crotch is 5 cm lower than the default's (−1.9 SD against the survey), but the knee belongs to our shared skeleton. The thigh below the shorts is 27 cm, not 33: a long trunk on short legs.</li>
+      <li><b>The hair on an already broad skull.</b> His skull is broad (+1.4 SD; the default is −1.3 SD), and our hair adds about 10% to the head's width on screen.</li>
+    </ol>
+  </li>
+</ol>
+
+<h2>1 · Same pose, same camera: Blender's original against the scan man</h2>
+<p>Pose A (arms out about 21°, hips turned out 8°), drawn by <code>tools/blender-man.html</code> with the player's light. Blender's man is scaled to our height and lined up at the hips. Left to right: Blender's man as delivered, the scan man as on staging, the scan man without hair, and the hairless scan man with both outlines drawn over him: <span class="key" style="background:#d60078"></span>Blender's man, <span class="key" style="background:#006ee6"></span>the scan man with hair.</p>
+<div class="row big">
+  <figure><img src="sp-him-front-565.jpg" alt="Blender's man, front"><figcaption><b>Blender's man</b> · front</figcaption></figure>
+  <figure><img src="sp-scan-front-565.jpg" alt="the scan man, front"><figcaption><b>the scan man</b> (staging)</figcaption></figure>
+  <figure><img src="sp-bald-front-565.jpg" alt="the scan man without hair, front"><figcaption><b>the scan man, hair hidden</b></figcaption></figure>
+  <figure><img src="sp-ov-front-565.jpg" alt="both outlines over the hairless scan man"><figcaption><b>outlines</b> · the bodies agree; the arms hang a little further out on his (the tool's arm pose), and the blue bump at the top is the hair</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="sp-him-threeq-565.jpg" alt="Blender's man, three-quarter"><figcaption><b>Blender's man</b> · three-quarter</figcaption></figure>
+  <figure><img src="sp-scan-threeq-565.jpg" alt="the scan man, three-quarter"><figcaption><b>the scan man</b></figcaption></figure>
+  <figure><img src="sp-bald-threeq-565.jpg" alt="the scan man without hair, three-quarter"><figcaption><b>hair hidden</b></figcaption></figure>
+  <figure><img src="sp-ov-threeq-565.jpg" alt="outlines, three-quarter"><figcaption><b>outlines</b></figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="sp-him-side-565.jpg" alt="Blender's man, side"><figcaption><b>Blender's man</b> · side</figcaption></figure>
+  <figure><img src="sp-scan-side-565.jpg" alt="the scan man, side"><figcaption><b>the scan man</b></figcaption></figure>
+  <figure><img src="sp-bald-side-565.jpg" alt="the scan man without hair, side"><figcaption><b>hair hidden</b></figcaption></figure>
+  <figure><img src="sp-ov-side-565.jpg" alt="outlines, side"><figcaption><b>outlines</b> · his whole body leans about 2–3 cm further forward from the ankles (how the tool stands him); the shapes of chest, back, seat and legs are the same</figcaption></figure>
+</div>
+<p class="note">Where the outlines part, counted in pixels on the 565 front still (2 pixels per CSS pixel), Blender's man against the hairless scan man: head 245, neck and shoulders 231, trunk and arms 7,784 (the arms' angle), thighs 5,634, shins 7,149, feet 1,801 (bare feet against shoes). Adding the hair adds 1,150 in the head alone.</p>
+
+<h2>2 · The player's pose: the goblet squat's setup at 3 s</h2>
+<p>The same tool, with the player's own camera (looking 15° down) and pose. Blender's man borrows our skin's weights here, so his elbows and hands are rough; his shoulders, neck and trunk are what to compare. Then the player itself on staging, the scan man and the default body.</p>
+<div class="row big">
+  <figure><img src="sp-him-goblet-565.jpg" alt="Blender's man in the goblet setup"><figcaption><b>Blender's man</b>, in the player's goblet pose · the same ramp of shoulders and the head sat low</figcaption></figure>
+  <figure><img src="sp-scan-goblet-565.jpg" alt="the scan man in the goblet setup"><figcaption><b>the scan man</b>, same tool</figcaption></figure>
+  <figure><img src="sp-bald-goblet-565.jpg" alt="the scan man without hair, goblet"><figcaption><b>hair hidden</b></figcaption></figure>
+  <figure><img src="sp-ov-goblet-565.jpg" alt="outlines, goblet"><figcaption><b>outlines</b> · head, shoulders, trunk and thighs agree; the shins part because his feet sit differently on borrowed weights</figcaption></figure>
+</div>
+<div class="row big">
+  <figure><img src="sp-player-scan-565.jpg" alt="player, scan man"><figcaption><b>the player, scan man</b> (staging, <code>?body=scan</code>)</figcaption></figure>
+  <figure><img src="sp-player-default-565.jpg" alt="player, default body"><figcaption><b>the player, default body</b> · shoulders square and higher, head smaller, more thigh below the shorts</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sp-player-scan-450.jpg" alt="player, scan man, 450"><figcaption><b>scan man</b> · 450×280</figcaption></figure>
+  <figure><img src="sp-player-default-450.jpg" alt="player, default, 450"><figcaption><b>default body</b> · 450×280</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="sp-ov-front-450.jpg" alt="outlines, front, 450"><figcaption><b>outlines at 450</b> · front</figcaption></figure>
+  <figure><img src="sp-ov-goblet-450.jpg" alt="outlines, goblet, 450"><figcaption><b>outlines at 450</b> · goblet</figcaption></figure>
+</div>
+
+<h2>3 · Part by part</h2>
+<p>Measured on the meshes themselves, the same way for every body (level cuts and outlines, no labels). "Sculpt" is Blender's man as delivered, scaled to our height in our axes. "Scan" and "default" are the two bodies of the staging tree. Pose A unless marked. Survey: ANSUR II men 171.5–176.5 cm tall (mean 174.0 cm), as in <code>ansur.mjs</code>; z is in standard deviations, scaled to the same height.</p>
+<table>
+  <tr><th>Measure</th><th>Sculpt</th><th>Scan</th><th>Default</th><th>Survey z, scan / default</th></tr>
+  <tr><td>Height (cm)</td><td>176.9</td><td>176.9</td><td>176.9</td><td></td></tr>
+  <tr><td>Head height, bald, % of height</td><td>13.5</td><td>13.4</td><td>13.1</td><td></td></tr>
+  <tr><td>Head height with hair (cm)</td><td>–</td><td>25.2</td><td>24.7</td><td></td></tr>
+  <tr><td>Skull breadth, bald → with hair (cm)</td><td>16.5</td><td>16.6 → 20.1</td><td>14.9 → 17.9</td><td>+1.4 / −1.3 (bald)</td></tr>
+  <tr><td>Head width on the 565 still, bald → with hair (px)</td><td>108 (ears)</td><td>103 → 113</td><td></td><td></td></tr>
+  <tr><td>Neck width, % of height</td><td>7.3</td><td>7.2</td><td></td><td></td></tr>
+  <tr><td>Neck girth (cm)</td><td></td><td>38.8</td><td></td><td>−0.7</td></tr>
+  <tr><td>Chin above the shoulder line 10 cm out (cm)</td><td>3.5</td><td>3.9</td><td>1.9</td><td>neck length is not the difference</td></tr>
+  <tr><td>Shoulder line 10 → 20 cm out, standing (cm above floor)</td><td>same as scan ±0.5% of height</td><td>149.6 → 145.2</td><td>151.5 → 150.3</td><td></td></tr>
+  <tr><td>Shoulder line 10 → 20 cm out, goblet at 3 s</td><td></td><td>151.0 → 144.1</td><td>151.7 → 149.1</td><td></td></tr>
+  <tr><td>Shoulder corner, goblet (cm above floor)</td><td></td><td>142.8</td><td>147.2</td><td></td></tr>
+  <tr><td>Acromion, skeleton (cm)</td><td></td><td>143.4</td><td>148.4</td><td>−1.1 / +1.3</td></tr>
+  <tr><td>Biacromial, skeleton (cm)</td><td></td><td>45.8</td><td></td><td>+2.2</td></tr>
+  <tr><td>Bideltoid (cm)</td><td></td><td>50.8</td><td></td><td>−0.4</td></tr>
+  <tr><td>Shoulders widest, % of height</td><td>31.8</td><td>31.1</td><td></td><td></td></tr>
+  <tr><td>Chest breadth, trunk only (cm)</td><td></td><td>36.1</td><td>32.1</td><td>+3.9 / +1.5 (broad lats)</td></tr>
+  <tr><td>Chest depth (cm)</td><td></td><td>25.0</td><td></td><td>−0.3</td></tr>
+  <tr><td>Waist breadth, % of height</td><td>17.7</td><td>17.8</td><td></td><td></td></tr>
+  <tr><td>Waist girth (cm)</td><td></td><td>84.3</td><td></td><td>−1.0</td></tr>
+  <tr><td>Hip breadth, % of height</td><td>22.1</td><td>22.2</td><td></td><td>+0.2 (35.5 cm)</td></tr>
+  <tr><td>Crotch, % of height</td><td>45.1</td><td>45.0</td><td>48.0</td><td></td></tr>
+  <tr><td>Crotch height, standing (cm)</td><td></td><td>80.5</td><td>85.7</td><td>−1.9 / +0.1</td></tr>
+  <tr><td>Knee, mid-kneecap (cm, shared skeleton)</td><td></td><td>53.1</td><td>53.1</td><td>+2.3 / +2.3</td></tr>
+  <tr><td>Crotch to knee (cm)</td><td></td><td>27.4</td><td>32.6</td><td></td></tr>
+  <tr><td>Thigh girth, % of height</td><td>33.5</td><td>33.6</td><td></td><td>−0.9 (58.5 cm)</td></tr>
+  <tr><td>Calf girth, % of height</td><td>23.5</td><td>23.5</td><td></td><td>−1.0 / +0.2</td></tr>
+  <tr><td>Goblet stance: ankles / knees / elbows apart (cm)</td><td></td><td>38.0 / 28.6 / 20.1</td><td>same skeleton, same</td><td></td></tr>
+</table>
+<p class="note">Blank cells were not measured for that body. The skeleton's C7 point on the scan man sits at 144.2 cm (−5.4 SD): the trunk drop moved it inside his lower neck. It does not show on screen.</p>
+
+<h2>4 · Where each difference comes from</h2>
+<p>The scan man is made in steps: Blender's sculpt → posed to our limbs → wrapped onto our mesh → unposed → fitted over our skeleton (a uniform scale, plus the trunk drop that lowers our shoulder bones to his shoulder) → posed by the player → hair and head added. Each step was measured with the same tools.</p>
+<table class="words">
+  <tr><th>Difference</th><th>Comes from</th><th>How we know</th></tr>
+  <tr><td>Sloping shoulders, corner 4 cm lower</td><td>Blender's sculpt. Carried through every step unchanged. The trunk drop moves our bones down to his shoulder; it does not move his skin.</td><td><b class="ok">Measured</b>: his shoulder line in the sculpt and on the scan man agree within 0.5% of height at every distance out; the outlines' neck-and-shoulder band differs by 231 px at 565.</td></tr>
+  <tr><td>The shoulders look worse in the goblet pose</td><td>The player's pose: raised arms bring the deltoids up beside the head on both bodies. On a square-shouldered body that reads as shoulders; on his sloping ones as a ramp up to the ears.</td><td><b class="ok">Measured</b>, the line falls 6.9 cm between 10 and 20 cm out in the goblet pose, 4.4 cm standing; seen in his own sculpt in the same pose (section 2). Why it reads as a ramp is <b class="mid">judged</b>.</td></tr>
+  <tr><td>Low crotch, short thighs</td><td>Blender's sculpt (crotch 45.1% of height) set over our skeleton's knee, which sits high (+2.3 SD) for both bodies.</td><td><b class="ok">Measured</b> at each stage (sculpt 45.06%, wrapped and unposed the same, scan 44.96%).</td></tr>
+  <tr><td>Broad, big-looking head</td><td>His skull (the sculpt's) plus our hair, which sits about 1.7 cm off the scalp at the sides.</td><td><b class="ok">Measured</b>: skull 16.6 cm, 20.1 with hair; 103 → 113 px wide on the 565 still.</td></tr>
+  <tr><td>The head looks bigger in the player than in pose A</td><td>The player's camera looks 15° down, which enlarges the head on screen by about 7.5%, for both bodies.</td><td><b class="ok">Measured</b> earlier; the same for the default body, so not his.</td></tr>
+  <tr><td>Leans forward in the side view</td><td>How the tool stands Blender's man (lined up at the hips); not a difference in shape.</td><td><b class="mid">Reasoned</b> from the outlines: same shape, tilted.</td></tr>
+</table>
+<p>The fit over our skeleton (one uniform scale for all of him, then the arms and legs mapped joint to joint) leaves his proportions as they are: the scan man in pose A matches the sculpt to within about 1% of height in head, neck, shoulders, waist, hips, crotch, thigh and calf.</p>
+
+<h2>5 · What a fix would take (none done)</h2>
+<table class="words">
+  <tr><th>Difference</th><th>Fix</th><th>Cost and risk</th></tr>
+  <tr><td>Sloping shoulders</td><td>A smooth local lift of the shoulder corners on his rest shape, about 3–4 cm at the corner, fading to nothing at the neck, the armpit and the chest, the same kind of edit as the groin lift. Our shoulder bones then need less trunk drop (less than 4.97 cm), so they sit where the lifted skin is.</td><td>A day or so. The shoulder is where his bending is weakest already, so the arm-overhead and row poses must be checked. The muscle map's trapezius and deltoid outlines move with the skin and need a look. The default body is untouched.</td></tr>
+  <tr><td>Low crotch, short thighs</td><td>The groin lift already proposed: raise the crotch 3–5 cm, fading out by the hips and mid-thigh. Moving the shorts' hem up 2–3 cm shows more thigh on its own and is cheaper.</td><td>Half a day for the lift; an hour for the hem. The lift changes the seat and the inner thigh, so the squat and lunge bottoms need a look. The default body is untouched.</td></tr>
+  <tr><td>Head and hair</td><td>Pull our hair in towards his scalp (a thinner layer), or a shorter cut. Narrowing the skull itself would change the face that came with the sculpt.</td><td>An hour for the hair. Narrowing the skull: more, and a risk to the face.</td></tr>
+  <tr><td>Camera pitch</td><td>Not his problem: it is the same for every body and every exercise.</td><td>Leave.</td></tr>
+</table>
+
+<h3>Fix parts one by one, or fit our skeleton to him?</h3>
+<p><b>Fix the parts.</b> Fitting our skeleton to his joints (a lower shoulder girdle, a lower crotch, a shorter thigh bone) would make his bones match his skin more closely and help him bend, but it would keep exactly the look the owner dislikes: the look is his build, not a mismatch with our bones. It would also break what the shared skeleton gives: the default body would need its own skeleton or would take his proportions; <code>check.mjs</code> and the survey audit would see a shoulder at −1.1 SD and a crotch at −1.9 SD as the skeleton's own; and every muscle's attachments would have to be checked again. Local lifts of his skin (shoulders, groin), with only the trunk drop recomputed, change what the owner sees, keep one skeleton for both bodies, and leave the default body exactly as it is.</p>
+
+<h2>How this was measured</h2>
+<p class="note">Stills: <code>tools/blender-man.html</code> with the player's goblet pose and camera added, and a black-on-white mask of every mesh for the outlines (eyes and lashes left out), 48 stills at 565×520 and 450×280 (about 10 minutes, under 0.7 GB peak memory). Measures: level cuts of each mesh in 1 cm bands, the front outline per centimetre out from the middle, a face-profile finder for the chin, and the survey audit (<code>audit.mjs</code>) for the standing pose. The player stills are from staging. Blender's man: <i>Human Base Meshes</i> bundle v1.4.1, Blender Foundation, CC0.</p>
+</main>
