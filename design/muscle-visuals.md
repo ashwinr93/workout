@@ -3224,6 +3224,8 @@ A fourth orchestrating session took over (Opus, top-level). The diagnostic build
 
 Put to the owner: the three fixes (shoulders, thighs by hem or groin lift, hair) and the waistband, to be built as previews he can switch between on staging, cheapest first.
 
+The owner (2026-12-04): "All three, cheap first". Builder started: "Scan man: previews of hair, thighs, waistband" (session local_a6bbc85a-eb5b-4d8b-900c-ab403debf821, Opus high): hair pulled in, hem up 2-3 cm or groin lift 3-5 cm, waistband present or low, as switches on staging with a page `options/scan-previews.html`. The shoulder lift follows in its own session.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
