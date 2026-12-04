@@ -366,10 +366,10 @@ export function castShadow(ctx, sc, pts, alpha) {
 //   HAND (round two): a softer cascade, and the fingers drawn together first: each turned in the palm's plane toward the
 //     middle finger by `close` of the angle between them [m]. MakeHuman's rest hand spreads them, which read as a claw.
 //     The thumb is drawn in toward the index finger by `thumb` degrees [m], in the palm's plane, at its base
-// A wrap (`wrap[side]`: the distance from a point to what the hand holds, in that hand's coordinates): each finger bone
-// turns about its joint, from the knuckle out, until the next joint (the tip, for the last) is a finger's half-thickness
-// (`thick`, [m]) from the surface; one that never comes that close stops where it comes closest (gripInfluences' rule,
-// with the hand's own flexion axis instead of a handle's)
+// A wrap (`wrap[side]`: the distance from a point to what the hand holds, in that hand's coordinates): the finger closes
+// joint by joint, from the knuckle out, about the hand's own flexion axis; each joint turns until the finger beyond it
+// would come within a finger's half-thickness (`thick`, [m]) of the surface, so the finger lies along what it holds
+// (closeOn, below)
 export const RELAX = { mcp: [15, 4], pip: [25, 5], dip: [10, 0], close: 0 };
 // lay: a hand laid flat bends each finger joint this much past level (knuckle, middle, end), since the mesh's finger
 // thins toward the tip and its underside would otherwise rise off the surface (measured: 1 to 2 cm at the tips)
@@ -427,6 +427,21 @@ export function relaxedInfluences(influences, sides = ["R", "L"], { angles = REL
       const R = turn(base, middle, best);
       for (let k = 1; k <= 3; k++) { const n = out.findIndex((i) => i.name === `f1${k}${side}`); out[n] = { ...out[n], A: compose(R, hand) }; }
     }
+    // the wrap: the finger closes joint by joint from the knuckle out, as a grip does: each turns a degree at a time until
+    // the finger beyond it would come nearer the surface than `thick` (a point already nearer stays put), so the finger lies
+    // on what it holds and no part of it goes in. The least turn that brought the next joint to the surface, joint by
+    // joint, let the rest of the finger (still straight) through the weight's head
+    const closeOn = (pts, axis, sign) => {
+      const a = [0, 0, 0], at = (g) => {
+        let P = pts; for (let k = 0; k < 3; k++) { const R = turn(P[k], axis, sign * g[k]); P = P.map((p, i) => (i > k ? ap(R, p) : p)); }
+        return P;
+      };
+      const T = [0.25, 0.5, 0.75, 1], on = (P, k, t) => dist(P[k].map((x, i) => x + (P[k + 1][i] - x) * t));
+      const lim = [0, 1, 2].map((k) => T.map((t) => Math.min(ang.thick, on(pts, k, t) - 0.1)));
+      const clear = (P, from) => { for (let k = from; k < 3; k++) for (let j = 0; j < T.length; j++) if (on(P, k, T[j]) < lim[k][j]) return false; return true; };
+      for (let j = 0; j < 3; j++) while (a[j] < ang.most) { const g = a.slice(); g[j]++; if (!clear(at(g), j)) break; a[j] = g[j]; }
+      return a;
+    };
     for (let f = 2; f <= 5; f++) {
       const name = (k) => `finger${f}-${k}.${side}`, deg = ang.per ? ang.per[f - 2] : [ang.mcp[0] + ang.mcp[1] * (f - 2), ang.pip[0] + ang.pip[1] * (f - 2), ang.dip[0] + ang.dip[1] * (f - 2)];
       let pts = [1, 2, 3].map((k) => bone(name(k))).concat([bone(name(3), 1)]);
@@ -438,21 +453,14 @@ export function relaxedInfluences(influences, sides = ["R", "L"], { angles = REL
       // which way round `across` is flexion: the way that moves the fingertip toward the palm (our hand frames face the
       // palm forward, +x, in the anatomical position, for both sides' own coordinates)
       const test = ap(turn(pts[0], across, 10), pts[3]), sign = test[0] > pts[3][0] ? 1 : -1;
+      const closed = dist && !flat ? closeOn(pts, across, sign) : null;
       for (let k = 0; k < 3; k++) {
         let a = deg[k];
         if (flat) {                                      // laid flat: the turn, either way, that sets the bone level with the surface
           let best = 0, bestE = Infinity;
           for (let g = -45; g <= 75; g++) { const e = Math.abs(flat(ap(turn(pts[k], across, sign * g), pts[k + 1])) - flat(pts[k])); if (e < bestE) { bestE = e; best = g; } }
           a = best + (ang.lay ? ang.lay[k] : 0);
-        } else if (dist) {                               // the wrap: the least turn that brings the next joint to the surface
-          let best = 0, bestD = Infinity;
-          for (let g = 0; g <= ang.most; g++) {
-            const e = dist(ap(turn(pts[k], across, sign * g), pts[k + 1]));
-            if (e < bestD) { bestD = e; best = g; }
-            if (e <= ang.thick) { best = g; break; }
-          }
-          a = best;
-        }
+        } else if (closed) a = closed[k];
         const R = turn(pts[k], across, sign * a); T = compose(R, T); pts = pts.map((p, i) => (i > k ? ap(R, p) : p));
         const n = out.findIndex((i) => i.name === `f${f}${k + 1}${side}`);
         out[n] = { ...out[n], A: compose(T, hand), ...(dist ? { grip: a } : {}) };

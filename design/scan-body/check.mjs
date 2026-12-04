@@ -586,6 +586,44 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     const below = Math.min(...elb.flat().map((e) => e.below)), inside = Math.min(...elb.flat().map((e) => e.inside));
     ok(below >= 15 && inside >= 2, `${says(T.setup[2])}: the elbows point down, well under the hands, and in from the shoulders`, `${below.toFixed(0)} cm under the wrists at least (limit 15 [m]), ${inside.toFixed(1)} cm inside the shoulder joints (limit 2 [m])`);
     note(`not shown: "brace your core" (nothing in the picture can show a brace); "breathe in" and "breathe out" (the move's lines)`);
+    // set-up 2 and 3, the hold: "Hold one dumbbell upright against your chest" with the elbows tucked: each forearm in front
+    // of the chest, never through it. Each forearm skin vertex's signed distance to the nearest trunk skin vertex, along
+    // that vertex's normal (inside = below -0.5 cm, the skin's own unevenness), both arms, at 0, 50 and 100% of the rep
+    {
+      const nrm = (P) => { const N = new Float32Array(P.length), iv = M.iv; for (let i = 0; i < iv.length; i += 3) { const a = 3 * iv[i], b = 3 * iv[i + 1], c = 3 * iv[i + 2];
+        const e1 = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], e2 = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]], n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+        for (const k of [a, b, c]) for (let j = 0; j < 3; j++) N[k + j] += n[j]; } return N; };
+      const trunk = [], fore = { R: [], L: [] }; for (let v = 0; v < M.N; v++) { const sg = segOf(v); if (/^(thorax|lumbar|pelvis)$/.test(sg)) trunk.push(v); else if (/^forearm[RL]$/.test(sg)) fore[sg.slice(-1)].push(v); }
+      let n = 0, deep = Infinity, all = 0;
+      for (const i of [0, STEPS / 2, STEPS]) { const P = skinAt(i), N = nrm(P);
+        for (const v of [...fore.R, ...fore.L]) { let best = Infinity, bt = -1; all++;
+          for (const t of trunk) { const d = (P[3 * v] - P[3 * t]) ** 2 + (P[3 * v + 1] - P[3 * t + 1]) ** 2 + (P[3 * v + 2] - P[3 * t + 2]) ** 2; if (d < best) { best = d; bt = t; } }
+          const nn = Math.hypot(N[3 * bt], N[3 * bt + 1], N[3 * bt + 2]), sd = ((P[3 * v] - P[3 * bt]) * N[3 * bt] + (P[3 * v + 1] - P[3 * bt + 1]) * N[3 * bt + 1] + (P[3 * v + 2] - P[3 * bt + 2]) * N[3 * bt + 2]) / nn;
+          if (sd < -0.5) n++; deep = Math.min(deep, sd); } }
+      ok(n === 0, `${says(T.setup[1])} with ${says(T.setup[2])}: the forearms stay in front of the chest, never through its skin`, `${n} of ${all} forearm skin points more than 0.5 cm inside the trunk's skin (limit 0), the nearest ${deep.toFixed(2)} cm off it, both arms at 0, 50 and 100% of the rep`);
+    }
+    // set-up 2, the goblet hold (exercises.mjs HOLD): both palms cupped under the top head, the fingers wrapped round its
+    // sides. At the top of the rep, each hand: every finger's nearest joint within 1.3 cm of the head after the wrap; the
+    // palm's skin under the head's underside by 0 to 1.6 cm (the heel of the hand under the rim, not sunk into the head);
+    // the hand's skin not inside the handle or the head
+    {
+      const F = Fs[STEPS], P = skinAt(STEPS), A = B.axis, HL = DUMBBELL.head;
+      const heads = ex.props.filter((q) => q.pts.length === 12 && q.pts[0][0] !== "hand").map((q) => { const m = (k) => [1, 2, 3].map((j) => q.pts.slice(6 * k, 6 * k + 6).reduce((a, r) => a + r[j], 0) / 6), c0 = m(0), c1 = m(1), rr = q.pts[0][4];
+        const ax = c1.map((x, i) => x - c0[i]), l = len(ax), u = ax.map((x) => x / l), corner = Math.hypot(q.pts[0][1] - c0[0], q.pts[0][2] - c0[1], q.pts[0][3] - c0[2]);
+        return { seg: q.pts[0][0], base: c0.map((x, i) => x - u[i] * rr), axis: u, r: corner + rr, len: l + 2 * rr, y: c0[1] }; });
+      const topHead = heads.sort((a, b) => b.y - a.y)[0], { influencesFor } = await import("./figure.mjs"), { heldCylinder, relaxedInfluences, HAND } = await import("./person.mjs");
+      const fi = influencesFor(ex, "fittedLean"), wrap = { R: heldCylinder(F, at, "R", topHead), L: heldCylinder(F, at, "L", topHead) }, wrapped = relaxedInfluences(fi, [], { angles: HAND, wrap }), S = fi.shape;
+      const ap = (X, q) => [0, 1, 2].map((r) => X.L[3 * r] * q[0] + X.L[3 * r + 1] * q[1] + X.L[3 * r + 2] * q[2] + X.t[r]);
+      const cup = ["R", "L"].map((sd) => { let touch = 0; for (let f = 2; f <= 5; f++) { let m = Infinity; for (let k = 1; k <= 3; k++) { const I = wrapped.find((x) => x.name === `f${f}${k}${sd}`); m = Math.min(m, wrap[sd](ap(I.A, S.bones[`finger${f}-${k}.${sd}`][1]))); } touch = Math.max(touch, m); }
+        let handle = Infinity, head = Infinity, under = Infinity;
+        for (let v = 0; v < M.N; v++) { if (segOf(v) !== "hand" + sd) continue; const q = local(F, [P[3 * v], P[3 * v + 1], P[3 * v + 2]]), d = [q[0] - B.c[0], q[1] - B.c[1], q[2]], t = d[0] * A[0] + d[1] * A[1], rho = Math.hypot(d[0] - A[0] * t, d[1] - A[1] * t, d[2]);
+          if (t > -h && t < h) handle = Math.min(handle, rho - 1.6);      // the handle's radius (exercises.mjs dumbbell)
+           if (t > h && t < h + HL) head = Math.min(head, rho - R); if (rho < R && t < h + 1) under = Math.min(under, h - t); }
+        return { touch, handle, head, under }; });
+      const worst = (k, f) => f(...cup.map((c) => c[k]));
+      ok(worst("touch", Math.max) <= 1.3 && worst("under", Math.min) >= 0 && worst("under", Math.max) <= 1.6 && worst("handle", Math.min) >= 0 && worst("head", Math.min) >= 0, `${says(T.setup[1])}: both palms cupped under the dumbbell's top head, the fingers wrapped round its sides`,
+        `right, left: every finger within ${cup.map((c) => c.touch.toFixed(2)).join(", ")} cm of the head (limit 1.3); the palm's skin ${cup.map((c) => c.under.toFixed(2)).join(", ")} cm under its underside (limit 0-1.6); the hand's skin ${cup.map((c) => c.handle.toFixed(2)).join(", ")} cm off the handle and ${cup.map((c) => c.head.toFixed(2)).join(", ")} off the head (limit 0), at the top of the rep`);
+    }
     // move 1: "Breathe in and send your hips back and down": the hip joints move back and down all the way to the bottom
     const hip = (F) => [(F.P.femurR[0] + F.P.femurL[0]) / 2, (F.P.femurR[1] + F.P.femurL[1]) / 2];
     let steady = true; for (let i = 1; i <= STEPS; i++) { const a = hip(Fs[i - 1]), b = hip(Fs[i]); if (b[0] < a[0] - 1e-6 || b[1] < a[1] - 1e-6) steady = false; }
@@ -601,14 +639,17 @@ const lk = LEADER_KEPT[`${ex.name}, ${size}, ${FRAMINGS[framing].label}`];
     ok(flat <= 1 && a1.knee <= 10 && a1.hip.flex <= 10 && a1.trunk <= 5, `${says(T.move[2])}: both feet flat on the floor all the way up; at the top the knees and hips straight, the trunk upright`,
       `feet ${flat.toFixed(2)} cm off the floor at most (limit 1); at the top knee ${a1.knee.toFixed(1)}, hip ${a1.hip.flex.toFixed(1)}, trunk ${a1.trunk.toFixed(1)} degrees (limits 10, 10, 5 [m])`);
     // key: "Chest tall; elbows inside your knees": the trunk near upright and more upright than the shins at every step; at
-    // the bottom, seen from the front, each elbow's outside within its knee's inside (on the skin)
+    // the bottom, seen from the front, each elbow's centre (the elbow joint) at least 0.5 cm inside its knee's inside (on
+    // the skin). The skin may touch: at the bottom of a goblet squat the elbows rest against the inside of the knees and
+    // push them out [m], so it is the elbow, not its skin, that sits inside the knee
     const lean = Fs.map((F) => ({ trunk: angles(F, "R").trunk, shin: deg(sub(F.P.tibiaR, F.P.footR), [0, 1, 0]) }));
     const P0 = skinAt(0), edge = (side, segs, c, r, outer) => { let z = outer ? -Infinity : Infinity; for (let v = 0; v < M.N; v++) { if (!segs.test(segOf(v))) continue; const q = [P0[3 * v], P0[3 * v + 1], P0[3 * v + 2]]; if (Math.hypot(q[0] - c[0], q[1] - c[1], ...(r.z ? [q[2] - c[2]] : [])) > r.d) continue; z = outer ? Math.max(z, side * q[2]) : Math.min(z, side * q[2]); } return z; };
     const knees = ["R", "L"].map((s, i) => edge(i ? -1 : 1, new RegExp(`^(femur|tibia)${s}$`), bot.P["tibia" + s], { d: 5 }, false));
     const elbows = ["R", "L"].map((s, i) => edge(i ? -1 : 1, new RegExp(`^(humerus|forearm)${s}$`), bot.P["forearm" + s], { d: 7, z: true }, true));
     const room = Math.min(knees[0] - elbows[0], knees[1] - elbows[1]), high = bot.P.forearmR[1] - bot.P.tibiaR[1];
-    ok(lean.every((l) => l.trunk <= 20 && l.trunk < l.shin) && room > 0, `"${T.key}": the trunk stays near upright and more upright than the shins; at the bottom, from the front, the elbows are inside the knees`,
-      `trunk ${Math.max(...lean.map((l) => l.trunk)).toFixed(1)} degrees from upright at most (limit 20 [m]), the shins ${lean[0].shin.toFixed(0)} at the bottom; the elbows' outsides ${room.toFixed(1)} cm inside the knees' insides`);
+    const centre = Math.min(knees[0] - bot.P.forearmR[2], knees[1] + bot.P.forearmL[2]);
+    ok(lean.every((l) => l.trunk <= 20 && l.trunk < l.shin) && centre >= 0.5, `"${T.key}": the trunk stays near upright and more upright than the shins; at the bottom, from the front, the elbows are inside the knees`,
+      `trunk ${Math.max(...lean.map((l) => l.trunk)).toFixed(1)} degrees from upright at most (limit 20 [m]), the shins ${lean[0].shin.toFixed(0)} at the bottom; the elbows' centres ${centre.toFixed(2)} cm inside the knees' insides (limit 0.5), their skin ${(-room).toFixed(2)} cm over them`);
     note(`at the bottom the elbows are ${high.toFixed(0)} cm above the knees: at thighs just past level with the chest tall they cannot touch them, so "inside your knees" is shown as seen from the front`);
     // watch 1: "Knees caving in" ("push them out in line with your toes"): at the bottom the knee joint is over the line
     // from the heel to the second toe, and never more than 2 cm inside it while the knee is bent past 60 degrees

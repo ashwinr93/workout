@@ -403,6 +403,13 @@ export function seatLabels(shape = "today") {
 // 2.5): the owner's pick F (2026-12-04, options/scan-previews.html), so more of his thigh shows. His waistband stays at
 // spine04 as on every body (F; the refit's waistband on our pelvis, options/scan-refit.html, was dropped with it).
 export const SHORTS = { hem: 0.5, hemUp: 2.5 };
+// GOBLET.nearer (cm; 0 on every body but one): the goblet squat's dumbbell held that much nearer the chest than on the
+// default body (exercises.mjs BELL), so its lower head rests on this body's own chest skin (check.mjs: within 1 cm of it).
+// Route B's picked man (options/build-scan.sh sets it): his chest stands 2.96 cm further back at the dumbbell than the
+// default body's, whose fit moves the chest 2 cm forward (FIT_DEPTH.fittedLean). GOBLET.palm (cm; 0 on every body but
+// one): the palms that much further up the handle in the goblet hold (exercises.mjs HOLD), so the cupped hand's skin meets
+// the top head on this body as on the default (check.mjs, the cup; measured, the scan man passes it 0.6 cm higher)
+export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;
