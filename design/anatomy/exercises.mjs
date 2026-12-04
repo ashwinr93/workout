@@ -10,7 +10,7 @@
 // studied movement. Each range says which movement it was measured on.
 import { solve, at, angles, add, sub, mix, centreOfMass, muscleLength } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
-import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW } from "./skin.mjs";
+import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW, RDL_FIT } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -424,7 +424,7 @@ const boxSquat = (() => {
 //   "soft knees" (the Focus) and "keep your shins upright" (watch 2; Nebraska, "shins remain vertical"): the knee unlocks
 //     from RDL.knee[1] standing to RDL.knee[0] at the bottom, midway [m] between the two measured bottoms (Lee 2018: its
 //     men were told "about 15 degrees" and bent 33.9; Lyons 2024: 42.7), and the centre of mass stays RDL.com of the way
-//     from heel to toe [m]; that keeps the shins within a few degrees of vertical
+//     from heel to toe [m; each body's own, skin.mjs RDL_FIT]; that keeps the shins within a few degrees of vertical
 //   "your back long", "your eyes follow the floor ... your head in line with your spine": the lower back, ribcage, neck
 //     and head all straight with the pelvis; the whole trunk turns at the hips
 //   "lower until your hamstrings stop you, around mid-shin" (HSS; NASM: "typically at mid-shin height"): lowered, the
@@ -438,11 +438,11 @@ const boxSquat = (() => {
 //     first going down and straightens last coming up (the knee's bend eased by u ** RDL.ease [m]; 1.5 tilted the shins 5.4
 //     degrees), so the hamstrings are longest at the bottom and the hips move back at every step (the dumbbells, sliding
 //     back past the knee onto the shin, would otherwise pull the hips forward under a fixed balance)
-//   the legs' front, for the dumbbells: tapered rods round the bones (RDL.leg: the thigh 9.5 to 4.5 cm, tapering as the
-//     square of the way down it, so it stays full to mid-thigh and narrows to the knee; the shin 4 to 2.5, evenly) fitted
-//     [m] so the dumbbells touch Now's skin from the thigh down to the shin without entering it; BOX.leg's rounder rods
-//     hold them 3 cm off it at the knee and the shin
-export const RDL = { shin: 0.6, slrMen: [79.4, 17.8], knee: [(33.9 + 42.7) / 2, 5], ease: 1.25, com: 0.4, toeOut: 5, sc: [10, -4], clear: -5, turn: -40, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };
+//   the legs' front, for the dumbbells: tapered rods round the bones (RDL.leg, each body's own: skin.mjs RDL_FIT; the
+//     default's thigh 9.5 to 4.5 cm, tapering as the square of the way down it, so it stays full to mid-thigh and narrows
+//     to the knee; the shin 4 to 2.5, evenly) fitted [m] so the dumbbells touch Now's skin from the thigh down to the shin
+//     without entering it; BOX.leg's rounder rods hold them 3 cm off it at the knee and the shin
+export const RDL = { shin: 0.6, slrMen: [79.4, 17.8], knee: [(33.9 + 42.7) / 2, 5], ease: 1.25, com: RDL_FIT.com, toeOut: 5, sc: [10, -4], clear: -5, turn: -40, leg: RDL_FIT.leg };
 const rdl = (() => {
   const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
   let Z = 9;
