@@ -3226,6 +3226,19 @@ Put to the owner: the three fixes (shoulders, thighs by hem or groin lift, hair)
 
 The owner (2026-12-04): "All three, cheap first". Builder started: "Scan man: previews of hair, thighs, waistband" (session local_a6bbc85a-eb5b-4d8b-900c-ab403debf821, Opus high): hair pulled in, hem up 2-3 cm or groin lift 3-5 cm, waistband present or low, as switches on staging with a page `options/scan-previews.html`. The shoulder lift follows in its own session.
 
+### The previews, checked by me on staging (2026-12-04)
+
+The builder (session local_a6bbc85a, Opus; notes in the builders' note, "The previews (stage 3a)") put the switches on staging (main a269a16, 8103e5a, local; staging 649b202, 7d8a14f, Deploy Pages success): `&hair=thin` (the hair's gap to his scalp cut to 0.4), `&hem=up` (2.5 cm), `&band=low` (the band at spine04, as before the refit), `&groin=lift` (a second tree, `design/scan-groin/`, crotch +4 cm, 45.2% -> 47.5% of height). Page `options/scan-previews.html`. With no switch both bodies draw as before (0 px, its check). Shorts check: no new fault (the deadlift's 74/18 px of bare skin stays with or without the hem; 23/10 with the low band, the pre-refit figure). Muscle-fit on the groin tree: semimembranosus's farthest point out 0.7 -> 2.4 cm (1% of points).
+
+My own stills (pshoot on the staging URL, goblet squat 3 s and 8.9 s, today / each switch / hair+hem / all, 565x520 and 450x280, 28 stills, 93 s, 0.16 GB), at 1x:
+- **Hem up shows** at both sizes: more bare thigh, the legs read longer. The clearest of the four.
+- **Band low shows** at both: the shorts are shorter overall and more belly is bare; at the squat bottom the glute's top shows above the band (true to the anatomy, as recorded before).
+- **Thin hair shows a little at 565** (a narrower head), **barely at 450**.
+- **The groin lift does not show** at either size, standing or at the bottom: the crotch is inside the dark shorts. My engineering view: drop it, and its second tree with it (it adds a fault and a second build to keep).
+- **None of them touches what makes the look most**, the head sitting on the sloping shoulders in the goblet: that is the shoulder lift, next.
+
+Put to the owner: keep hair and hem, the waistband his choice; the groin lift dropped; then the shoulder lift.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
