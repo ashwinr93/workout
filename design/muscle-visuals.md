@@ -3415,6 +3415,14 @@ This orchestrating session passed 200k of context while the neck's lift options 
 - **The app:** after one owner message it starts only so many sessions without a card, and its permission check refused one direct start; propose a card when that happens.
 - **Standing rules:** unchanged (first hand-over; "Two standing rules from the owner"). Builders' notes: `blender-man.md` in the notes folder `local_52003b51-...`, the latest sections "Floor press fit", "Floor press, finished", "Deadlift weights", "Deadlift weights, landed", then the neck's options.
 
+#### The neck's lift options: no difference; the hump is the skeleton's trunk drop (2026-12-04)
+
+The builder (session 911708327761; builders' note "The neck's lift, options") built B (the lift tapered to nothing at the neck, `wrap-man.py shoulderneck=0`) and C (half), on staging 45926b5 behind `&neck=taper|half` (under `&body=scan` only; `&body=scan` alone 0 px against fa54f16), page `options/scan-neck.html`, main 44c6163 (local). **Measured:** bulge A 3.53 / B 3.51 / C 3.52 cm, the head's back 11.4 cm below the shoulders on all three; B and C differ from A by 23-190 pixels of 126k-294k at 1x: **this does not show** at either size. check.mjs 31 FAIL on each, the same text FAILs (box squat stance and arms). **Cause found:** a diagnostic tree with F's skin on the old skeleton drop (DROP 4.97 instead of 1.41) gives the unlifted numbers (bulge 1.92, head 7.2 below, hip to C7 52.0): the hump follows the skeleton's trunk drop (`from-opensim.py --trunk-drop` moves the shoulder girdle, ribcage and C7 together), not the lifted skin. My look at the 2x zooms (A, B, D at the deadlift's bottom): A and B the same; D's upper back flatter and the head in line with it. D is not an option (its arms misfit by 3.5 cm).
+
+So there is nothing for the owner to choose between A, B and C; I did not send him the sheet as a choice. **Next for this fault:** a builder to split the drop (the shoulder joints stay at 1.41, keeping F's square shoulders; C7 and the neck go down toward 4.97), measured with back.mjs, then A against it shown to the owner as a labelled sheet at 565 and 450 (it changes his picked look). The B/C trees and the `&neck=` switch on staging can be removed in that builder's staging push.
+
+**Hand-over (amends the sixth hand-over above):** the step in hand is finished; the next orchestrator starts with the trunk-drop split above, then the box squat and the rest of the list there. Main is at this commit plus 44c6163.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
