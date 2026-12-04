@@ -412,10 +412,24 @@ export const GOBLET = { nearer: 0, lower: 0, palm: 0 };
 // FLOOR_FIT (exercises.mjs FLOOR_PRESS.fit): how the floor press lays this body on the floor: the pelvis's height (cm) and
 // lean beyond the tilt, the neck, the ankles along the floor (cm) and the upper arm's slope at the bottom (degrees), solved
 // on this body's own posed skin by tools/floor-fit.mjs for FLOOR_PRESS.skin (the flesh pressed under the buttocks, upper
-// back, head and elbow) and the knees at FLOOR_PRESS.knee. Route B's picked man has his own (options/build-scan.sh sets
-// it): his flesh lies differently under the pelvis and the back, so the default's fit pressed his back 2.65 cm, his
-// buttocks 0.34 and his elbows 1.77, his head off the floor
+// back, head and elbow; the first two this body's own, FLOOR_SKIN) and the knees at FLOOR_PRESS.knee. Route B's picked
+// man has his own (options/build-scan.sh sets it): his flesh lies differently under the pelvis and the back, so the
+// default's fit pressed his back 2.65 cm, his buttocks 0.34 and his elbows 1.77, his head off the floor
 export const FLOOR_FIT = { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 };
+// FLOOR_SKIN (cm; exercises.mjs FLOOR_PRESS.skin, what tools/floor-fit.mjs solves FLOOR_FIT for): the flesh pressed into
+// the floor under the buttocks and under the upper back at the top, a share of the flesh this body has there (its lowest
+// bone over its lowest skin): the default body's 2.5 of 5.5 cm and 1 of 2.4, 45% and 44%, under the 48 (14)% measured
+// under 30% of body weight (exercises.mjs SOURCES.flesh). Route B's picked man (options/build-scan.sh sets it): the same
+// shares of his own flesh (3.6 cm under the buttocks, 4.0 under the upper back): 1.73 and 1.67, 48% and 42% as solved
+// (the default's cm pressed 65% of his buttocks' flesh, outside the source's spread)
+export const FLOOR_SKIN = { buttocks: 2.5, back: 1 };
+// FLOOR_VIEW.pad: the floor press's close view's margin (exercises.mjs view.close.fit.pad: the share of the panel kept
+// round his head, chin, shoulders, grips and dumbbells at every moment). Route B's picked man (options/build-scan.sh sets
+// it): 0.035, which frames his chest as large as the default's at 0.06 (the top of the rep: 1.41% of the 450x280 close
+// panel against 1.42, 1.28 at 393x221 against 1.29), never closer (the owner, 2026-12-03: "the chest is too zoomed in");
+// at 0.06 his lying fit (neck and lean) stretched the frame 4% taller and his triceps, a seventh smaller in its window
+// than the default's at one scale, filled 0.49% (check.mjs: at least 0.5)
+export const FLOOR_VIEW = { pad: 0.06 };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;

@@ -36,13 +36,19 @@ at = 'export const GOBLET = { nearer: 0, lower: 0, palm: 0 };'
 if at not in s: raise SystemExit(p + ": GOBLET not found")
 s = s.replace(at, 'export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };', 1)
 # the floor press's lying fit on his own skin (skin.mjs FLOOR_FIT; read at run time by exercises.mjs FLOOR_PRESS): he has
-# less flesh under the buttocks than the default body (3.8 cm against 5.5) and more under the upper back (3.9 against
+# less flesh under the buttocks than the default body (3.6 cm against 5.5) and more under the upper back (4.0 against
 # 2.4), so the default's fit pressed his back 2.65 cm into the floor, his buttocks 0.34 and his upper arms 1.77, his head
-# off it. Solved by tools/floor-fit.mjs on this tree for the same flesh pressed (buttocks 2.5, back 1, head 0.3, elbow
-# 0.3) and the knees at 100: re-run it when his body or the floor press's pose changes
-at = 'export const FLOOR_FIT = { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 };'
-if at not in s: raise SystemExit(p + ": FLOOR_FIT not found")
-open(p, "w").write(s.replace(at, 'export const FLOOR_FIT = { y: 12.42, lean: 7.44, neck: -27.42, ankle: 56.45, slope: 11.94 };', 1))
+# off it. FLOOR_SKIN: the same shares of his flesh pressed as the default's (45% and 44%: buttocks 1.73 cm, back 1.67;
+# the default's own cm, 2.5 and 1, pressed 65% of his buttocks' flesh). FLOOR_FIT solved by tools/floor-fit.mjs on this
+# tree for those, the head 0.3 and the upper arms 0.3, the knees at 100: re-run it when his body or the floor press's
+# pose changes. FLOOR_VIEW: the close view's margin 0.035 (the default's 0.06), his chest then as large in it as the
+# default's, so his triceps shows its 0.5% (check.mjs; skin.mjs FLOOR_VIEW says why)
+for at, to in [('export const FLOOR_SKIN = { buttocks: 2.5, back: 1 };', 'export const FLOOR_SKIN = { buttocks: 1.73, back: 1.67 };'),
+               ('export const FLOOR_FIT = { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 };', 'export const FLOOR_FIT = { y: 13.18, lean: 5.48, neck: -22.05, ankle: 56.37, slope: -0.09 };'),
+               ('export const FLOOR_VIEW = { pad: 0.06 };', 'export const FLOOR_VIEW = { pad: 0.035 };')]:
+    if at not in s: raise SystemExit(p + ": " + at + " not found")
+    s = s.replace(at, to, 1)
+open(p, "w").write(s)
 PY
 # his sculpt's definition, baked onto our skin's layout
 node $R/tools/dump-body.mjs $V/person-body-fittedLean.mjs $OUT/bake
