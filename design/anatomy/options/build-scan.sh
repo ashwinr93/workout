@@ -49,10 +49,17 @@ s = s.replace(at, 'export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
 # they sit 0.9-1.1 cm off the surface there, as the default's do (1.0-1.1). The rod pulls the dumbbells back, so his
 # balance goes back: held at the default's com 0.4 heel to toe his shins tipped 5.1 degrees (limit 5), so his
 # centre of mass is held at 0.38 (about 0.5 cm further back along his foot; com is [m], unsourced): gap -0.4 to 1.9, shin 4.7
+# BOX_FIT: the box squat on his shoulders. His frame puts his shoulder joints 38.0 cm apart (the default's 34.7), so the
+# default's stance (ankles 17 cm out) stood him 0.89x his shoulders apart (check.mjs 0.9-1.15), and his arms, placed from
+# the frameless shoulder, bent 16 degrees at the elbow when the frame moved the shoulder out (limit 15; at the bottom,
+# where the hands are furthest out). framed: the arms placed from his framed shoulders (elbow 4, as set). stance: ankles
+# 17.8 cm out (0.94x), each foot turned 15 (heel-to-toe 9.2 degrees, limit 10): a wider stance alone tipped his knees
+# inside the line of his feet (18.6 at 13: -1.5 cm at the bottom, limit 0.5); turned 15 they sit -0.3 cm off it
 for at, to in [('export const FLOOR_SKIN = { buttocks: 2.5, back: 1 };', 'export const FLOOR_SKIN = { buttocks: 1.73, back: 1.67 };'),
                ('export const FLOOR_FIT = { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 };', 'export const FLOOR_FIT = { y: 13.18, lean: 5.48, neck: -22.05, ankle: 56.37, slope: -0.09 };'),
                ('export const FLOOR_VIEW = { pad: 0.06 };', 'export const FLOOR_VIEW = { pad: 0.035 };'),
-               ('export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };', 'export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0, 1] } };')]:
+               ('export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };', 'export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0, 1] } };'),
+               ('export const BOX_FIT = { stance: { z: 17.0, toeOut: 13 }, framed: false };', 'export const BOX_FIT = { stance: { z: 17.8, toeOut: 15 }, framed: true };')]:
     if at not in s: raise SystemExit(p + ": " + at + " not found")
     s = s.replace(at, to, 1)
 open(p, "w").write(s)

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Box squat fit</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 520px; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<main>
+<h1>The box squat on the scan man: his stance and his arms</h1>
+<p>The text: <i>"Feet about shoulder-width apart, toes turned slightly out"</i> and <i>"Arms by your sides, with a dumbbell in each hand"</i>. On the scan man the first failed at 0.89&times; (his ankles against his shoulder joints, check.mjs 0.9&ndash;1.15&times;) and the second at an elbow bent 16&deg; (at most 15). The default man passes both and is unchanged.</p>
+<p><b>Cause, measured.</b> Both come from his shoulders, not his legs. The player draws each body with its own frame: the default's shoulder joints 0.39 cm a side further out than the skeleton's, his 2.21. So his shoulder joints are 38.0 cm apart against the default's 34.7, while the stance (each ankle 17 cm from the middle) was set for the default: ankles 34.0 cm apart on both, so 0.89&times; is his wider shoulders alone. The arms were placed from the shoulder <i>without</i> the frame. The frame then moves his shoulder 2 cm out while the hand stays put, so the shoulder-to-hand distance shrinks from 55.0 to 54.5 cm and the elbow bends. It is worst at the bottom of the rep, where the hands are furthest out (16.4&deg;; 11.9&deg; standing; the default's 7.9&deg;). His thighs don't enter it: the hands are placed against rods round the bones, which are the same on both, and the hands sit at the same width on both (32 cm from the middle at the bottom).</p>
+<p><b>Fix, per body</b> (<code>skin.mjs BOX_FIT</code>, the default's numbers unchanged and its output byte-identical; <code>options/build-scan.sh</code> sets his): his arms placed from his shoulders where his frame puts them, so the elbow is the 4&deg; it was set to, and his ankles 17.8 cm from the middle (0.94&times;). A wider stance alone tipped his knees inside the line of his feet (at 18.6 cm, 0.98&times; like the default's, they sat 1.5 cm inside it at the bottom; <i>"Knees caving in"</i> allows 0.5). So his feet are also turned a little more: 15&deg; against the default's 13, the heel-to-toe line 9.2&deg; (limit 10, Myer), and his knees sit 0.3 cm off the line.</p>
+<p>In the player on staging: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat">the default man</a> (unchanged) &middot; <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan">the scan man</a> (<code>&amp;body=scan</code>)</p>
+
+<h2>Set-up from the front, 565&times;520</h2>
+<p class="note">Standing, as he holds the set-up. Look at the feet against the shoulders, the toes, and the arms hanging straight.</p>
+<div class="row">
+  <figure class="big"><img src="bs-before-setup-front-565.jpg" alt="Scan man, box squat set-up from the front, before, 565"><figcaption><b class="no">Before</b>: staging 45926b5, ankles 0.89&times; his shoulders</figcaption></figure>
+  <figure class="big"><img src="bs-now-setup-front-565.jpg" alt="Scan man, box squat set-up from the front, now, 565"><figcaption><b class="ok">Now</b>: ankles 0.94&times;, feet turned 9.2&deg;</figcaption></figure>
+  <figure class="big"><img src="bs-def-setup-front-565.jpg" alt="Default man, box squat set-up from the front, 565"><figcaption><b>The default man</b> (unchanged): 0.98&times;, 7.2&deg;</figcaption></figure>
+</div>
+
+<h2>The bottom from the front, 565&times;520</h2>
+<p class="note">Where his elbow bent most: the hands furthest out, past the thighs.</p>
+<div class="row">
+  <figure class="big"><img src="bs-before-bottom-front-565.jpg" alt="Scan man, box squat bottom from the front, before, 565"><figcaption><b class="no">Before</b>: the elbow 16.4&deg;</figcaption></figure>
+  <figure class="big"><img src="bs-now-bottom-front-565.jpg" alt="Scan man, box squat bottom from the front, now, 565"><figcaption><b class="ok">Now</b>: 4.0&deg;</figcaption></figure>
+  <figure class="big"><img src="bs-def-bottom-front-565.jpg" alt="Default man, box squat bottom from the front, 565"><figcaption><b>The default man</b> (unchanged): 7.9&deg;</figcaption></figure>
+</div>
+
+<h2>The bottom from the side, 565&times;520</h2>
+<p class="note">The light touch on the bench, the flat back, the arms near plumb.</p>
+<div class="row">
+  <figure class="big"><img src="bs-before-bottom-side-565.jpg" alt="Scan man, box squat bottom from the side, before, 565"><figcaption><b class="no">Before</b></figcaption></figure>
+  <figure class="big"><img src="bs-now-bottom-side-565.jpg" alt="Scan man, box squat bottom from the side, now, 565"><figcaption><b class="ok">Now</b></figcaption></figure>
+  <figure class="big"><img src="bs-def-bottom-side-565.jpg" alt="Default man, box squat bottom from the side, 565"><figcaption><b>The default man</b> (unchanged)</figcaption></figure>
+</div>
+
+<h2>The same at 450&times;280</h2>
+<div class="row">
+  <figure class="small"><img src="bs-before-setup-front-450.jpg" alt="Scan man, set-up from the front, before, 450"><figcaption><b class="no">Before</b>: set-up from the front</figcaption></figure>
+  <figure class="small"><img src="bs-now-setup-front-450.jpg" alt="Scan man, set-up from the front, now, 450"><figcaption><b class="ok">Now</b></figcaption></figure>
+  <figure class="small"><img src="bs-def-setup-front-450.jpg" alt="Default man, set-up from the front, 450"><figcaption><b>The default man</b></figcaption></figure>
+</div>
+<div class="row">
+  <figure class="small"><img src="bs-before-bottom-front-450.jpg" alt="Scan man, bottom from the front, before, 450"><figcaption><b class="no">Before</b>: the bottom from the front</figcaption></figure>
+  <figure class="small"><img src="bs-now-bottom-front-450.jpg" alt="Scan man, bottom from the front, now, 450"><figcaption><b class="ok">Now</b></figcaption></figure>
+  <figure class="small"><img src="bs-def-bottom-front-450.jpg" alt="Default man, bottom from the front, 450"><figcaption><b>The default man</b></figcaption></figure>
+</div>
+<div class="row">
+  <figure class="small"><img src="bs-before-bottom-side-450.jpg" alt="Scan man, bottom from the side, before, 450"><figcaption><b class="no">Before</b>: the bottom from the side</figcaption></figure>
+  <figure class="small"><img src="bs-now-bottom-side-450.jpg" alt="Scan man, bottom from the side, now, 450"><figcaption><b class="ok">Now</b></figcaption></figure>
+  <figure class="small"><img src="bs-def-bottom-side-450.jpg" alt="Default man, bottom from the side, 450"><figcaption><b>The default man</b></figcaption></figure>
+</div>
+
+<h2>The checks (the scan man's check.mjs)</h2>
+<table>
+<tr><th>Line</th><th>Before (45926b5)</th><th>Now</th></tr>
+<tr><td>"Feet about shoulder-width apart, toes turned slightly out" (ankles 0.9&ndash;1.15&times; the shoulder joints; each foot turned 3&ndash;10&deg;)</td><td><b class="no">FAIL</b> 34.0 cm against 38.0 (0.89&times;); 7.2&deg;</td><td><b class="ok">ok</b> 35.6 cm against 38.0 (0.94&times;); 9.2&deg;</td></tr>
+<tr><td>"Arms by your sides, with a dumbbell in each hand" (the arm within 20&deg; of plumb, the elbow at most 15&deg;, the dumbbells clear of his body)</td><td><b class="no">FAIL</b> arm 13.7&deg;, elbow 16&deg;; 0 points inside</td><td><b class="ok">ok</b> arm 15.2&deg;, elbow 4&deg;; 0 points inside</td></tr>
+<tr><td>"Knees caving in" (the knee within 0.5 cm of the foot's line at the bottom; at least &minus;2 cm while bent past 60&deg;)</td><td>ok &minus;0.25 cm; &minus;1.0</td><td>ok &minus;0.29 cm; &minus;1.2</td></tr>
+<tr><td>"Touch the bench lightly, then stand" (skin &minus;1 to +0.5 cm from the pad; weight past 5% heel to toe)</td><td>ok &minus;0.46 cm; 15%</td><td>ok &minus;0.44 cm; 15%</td></tr>
+<tr><td>"Breathe in, push your hips back and bend your knees"</td><td>ok 21.4 cm back, 36.4 down</td><td>ok 21.8 cm back, 36.3 down</td></tr>
+<tr><td>"Lean your chest forward a little, back straight"</td><td>ok trunk 29.7&deg;, shins 28.3&deg;; ribcage 2.6&deg;</td><td>ok trunk 29.7&deg;, shins 28.0&deg;; ribcage 2.6&deg;</td></tr>
+<tr><td>"Breathe out and push through your heels to stand, hips and shoulders together"</td><td>ok pace 0.001; top knee 5.0, hip 6.6, trunk 3.7</td><td>ok pace 0.000; top knee 5.0, hip 6.3, trunk 3.7</td></tr>
+<tr><td>"Use a seat that leaves your thighs about level when you sit"</td><td>ok 6.9&deg; sat; 13.8&deg; at the touch</td><td>ok 6.9&deg; sat; 13.7&deg; at the touch</td></tr>
+<tr><td>The set-up on screen, 450&times;280 / 393&times;221: feet against shoulders</td><td>ok 0.89&times; / 0.89&times; (limit 0.8&ndash;1.25)</td><td>ok 0.94&times; / 0.94&times;</td></tr>
+<tr><td>The set-up on screen: a dumbbell beside each thigh</td><td>ok 16 and 19 px / 13 and 15 px outside the hips</td><td>ok 17 and 19 / 13 and 15</td></tr>
+</table>
+<p class="note">Every box squat text line passes on him. The scan man's check.mjs: 31 &rarr; 29 FAIL; the two FAIL&rarr;ok are the lines above, no line went from ok to FAIL, and every changed line is a box squat line. The 29 left are none of them exercise text (fits, skin stretch, windows, the body's measures). The default man's check.mjs: 0 FAIL, its output byte-identical to the last run's. Pixel proof (565&times;520, 1 / 3 / 7.5 / 9 / 10.5 s, all six exercises, both bodies, staging 45926b5 against the fix): 0 px everywhere but the scan man's box squat.</p>
+</main>
