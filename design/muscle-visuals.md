@@ -3250,6 +3250,8 @@ The owner, on the previews page's squat-bottom stills: "are the arms and the bod
 
 Put to the owner: the shoulder lift and the arm's shape in the bent pose as the next builder item, checked at the goblet bottom; the hold after.
 
+The owner: "Yes, both together". Builder started: "Scan man: shoulder lift and the bent arm" (session local_f3a8cc3c-72e0-4925-9ff1-dfc69cac518f, Opus high): the arm's cause found first, then the shoulder corners lifted 3-4 cm with less trunk drop, behind `&shoulders=lift`, page `options/scan-shoulders.html`. Still open with the owner: the waistband; the groin lift (my view: drop it). Then the hold, the pale strip on the back's outline, 3b, 3c.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
