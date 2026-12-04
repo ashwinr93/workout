@@ -3399,6 +3399,8 @@ The owner started the card; the builder (session 715744897659; builders' note "D
 
 My own stills (staging, `&body=scan`, set-up 1 s and the rep 7.5-10.5 s, 565x520 and 450x280, 1x sheet), against the text: "Feet hip-width apart, a dumbbell in each hand against the front of your thighs": right (front view). "Push your hips back… your back long": the hips go back, the spine straight; the upper back still reads humped at 565 in the close view (the shoulder lift; the owner's look choice, next). "Slide the weights down your legs, close to them": right at both sizes, the weights along the shins at the bottom. "Lower until… around mid-shin": right. "Let your eyes follow the floor": right, the head down with the trunk. "drive your hips forward to stand tall": right. Shins upright: right. **Exercise-text FAILs left on him: the box squat's stance (0.89x) and arms (elbow 16).**
 
+Next, proposed as a card for the owner to start (the app's permission check refused a direct start): "Scan man: shoulder lift options for the back": A (F as it is), B (the lift tapered to nothing at the base of the neck), C (half way), each its own tree behind a staging switch, `&body=scan` alone staying F; back.mjs's measures and check.mjs per option; page `options/scan-neck.html` as one labelled sheet at 565 and 450 (deadlift bottom side and close, goblet set-up, standing). After his pick: the box squat (stance, arms), then the row.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
