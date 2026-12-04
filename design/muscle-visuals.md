@@ -3401,6 +3401,20 @@ My own stills (staging, `&body=scan`, set-up 1 s and the rep 7.5-10.5 s, 565x520
 
 Next, proposed as a card for the owner to start (the app's permission check refused a direct start): "Scan man: shoulder lift options for the back": A (F as it is), B (the lift tapered to nothing at the base of the neck), C (half way), each its own tree behind a staging switch, `&body=scan` alone staying F; back.mjs's measures and check.mjs per option; page `options/scan-neck.html` as one labelled sheet at 565 and 450 (deadlift bottom side and close, goblet set-up, standing). After his pick: the box squat (stance, arms), then the row.
 
+The owner started the card: builder session local_bde79d6a-4b08-45c1-99a3-39432b6deb84 ("Scan man: shoulder lift options for the back").
+
+### Hand-over for the next orchestrating session (2026-12-04, sixth hand-over)
+
+This orchestrating session passed 200k of context while the neck's lift options were being built. It finishes that step (checks the builder's sheet on staging and brings it to the owner) if it can; the next orchestrator starts with whatever of that step is left, then the box squat.
+
+- **Objective:** as before: a man who reads as a real, fit person and teaches each exercise correctly; the scan man behind `&body=scan` on staging; the default body still the player's; nothing on production.
+- **Where it stands:** main (local, never pushed without the owner's say): 1e6a56e + f5915f4 (floor press per-body fit, `tools/floor-fit.mjs`), e07bbe6 (deadlift `RDL_FIT`), the record's commits. Staging fa54f16: F, goblet W, the floor press and deadlift fits. Exercise-text FAILs on the scan man: **only the box squat's stance (0.89x the shoulders) and arms (elbow 16 > 15)**; default 0 FAIL. Scan check.mjs 31 FAIL in all (29 non-text: row windows and dots, stage-6 body fits, fittedLean measures).
+- **Pattern that worked this session:** per-body values in each tree's `skin.mjs` (`GOBLET`, `FLOOR_FIT`/`FLOOR_SKIN`/`FLOOR_VIEW`, `RDL_FIT`), the default byte-identical, set for the scan man by `options/build-scan.sh`; the cause proven before the fix; builders stopping at a stop rule with numbers came back cheap. Pixel proofs need times in the rep (7.5 s and later), not only 1/3/6 s (the held set-up).
+- **In hand:** the neck's lift options (A F as it is, B tapered at the neck, C half), page `options/scan-neck.html`, staging switch. Check its sheet yourself at 565 and 450 (does B/C differ at a glance; does the deadlift's back still read humped), then bring it to the owner as the labelled sheet with links; build his pick into the scan man in a fresh builder (check.mjs, 0 px for the default).
+- **Next, in order:** the box squat (stance 0.89x, arms elbow 16; cause first), the row (non-text FAILs: the supporting arm 48%, the cut's zigzag in portrait, the turned view's arm: say what each measures before fixing), then step 3 (the bent arm's slab at the goblet bottom), step 4 (3b's remainder, the pale strip on the back's outline, 3c arms less stiff as picture options), step 5 (the owner decides whether the scan man becomes the player's body).
+- **The app:** after one owner message it starts only so many sessions without a card, and its permission check refused one direct start; propose a card when that happens.
+- **Standing rules:** unchanged (first hand-over; "Two standing rules from the owner"). Builders' notes: `blender-man.md` in the notes folder `local_52003b51-...`, the latest sections "Floor press fit", "Floor press, finished", "Deadlift weights", "Deadlift weights, landed", then the neck's options.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
