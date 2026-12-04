@@ -3254,6 +3254,18 @@ The owner: "Yes, both together". Builder started: "Scan man: shoulder lift and t
 
 The shoulders builder (session 710657315619) stopped past 200k after the build: main d607f9d (wrap-man.py `shoulderlift=<cm>`; wrap-s at 3.5 cm: the rest shoulder line's fall from 10 to 20 cm out 4.5 -> 1.8 cm, default 1.2; DROP 4.97 -> 1.41), the lifted tree built in its scratch, the no-switch proof done (0 px). Its arm finding, measured: the scan man's deltoid cap is thin (skin 4.6 cm outward of the joint against 7.7), the back of the armpit sits 2.4-2.7 cm further out, at the goblet bottom the skin there stretches 5.3x (default 1.6x); and the default's arm skin is carried 3.3 cm up against its trunk by the fit, which the scan man never got. That these make the slab is reasoned until the lifted build is looked at. A fresh finishing builder takes its five steps left (builders' note, "Stopped here").
 
+### The shoulder lift, checked by me on staging (2026-12-04)
+
+The finishing builder (session local_63a0745b, Opus) put it on staging: 9ae0b97 (`&shoulders=lift` loads `design/scan-shoulders/`, wrap-man.py shoulderlift=3.5, DROP 1.41), page 581e615 (`options/scan-shoulders.html`, main e5d9aaa, local); Deploy Pages success. Its numbers: shoulder corner standing 144.7 -> 148.3 cm (default 148.6); at the goblet bottom the worst skin stretch near the shoulder 5.32 -> 3.03x, triangles over 3x 8 -> 5; check.mjs 51 -> 38 FAIL, with new ones: the floor press's upper back 2.65 cm into the floor (limit 0.05), the row's opening, cut and Tight dot, flexed biceps girth just over its band, neck girth -0.46 SD; muscle-fit: floor press pecs and front deltoid further out of the skin (17-22%, 19-21%), the row's mid-trapezius and rhomboids now reach his skin; the deadlift's bare skin in the shorts 74 -> 34 px. Neck-to-shoulder slope 20.9 -> 9.9 degrees (default 23.9). Slab: less, not gone; what it still needs (not built): the skin at the back of the armpit weighted to the trunk and shoulder blade instead of the arm, scan only.
+
+My own stills (pshoot on the staging URL; goblet 3 s and 8.9 s, floor press 8.9 s, row 5.45 s, deadlift 0.5 s; today, lift, lift + thin hair + hem up; 565 and 450; 30 stills, 159 s, 0.16 GB), at 1x:
+- **The square shoulders show at both sizes**: in the goblet's set-up the head now sits between two shoulders instead of on a ramp, and standing (deadlift) he reads broader and squarer, more like a man who trains. With the thin hair and the hem up, the goblet set-up no longer reads oddly proportioned to me.
+- **The bent arm at the goblet bottom:** the deltoid has a top edge now at 565; the arm is still broad and joined to his side at the back. Less, not gone, as the builder says; at 450 it hardly shows either way.
+- **The neck reads a little shorter** standing at 565 (the trapezius higher); not at 450.
+- **The floor press's back in the floor does not show** at either size in the player's views; the floor press's pec window is a little larger on the lift. It is a real fault for check.mjs and must be fixed before he becomes the player's body.
+
+Put to the owner: keep the lift or not (a look choice, with the links); the arm's back-of-armpit weighting as the next item if he wants the slab gone; the waistband still open.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
