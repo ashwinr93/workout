@@ -9,7 +9,9 @@
 #       parts held to his by landmarks: the fronts of the eyes, nose tip, chin, brow, crown, back and sides of the head),
 #       "flatgroin" (stage 2: the groin's bulge and the creases beside it smoothed into one even surface, as the shorts,
 #       painted on the skin, would span it), "groinlift=<cm>" (stage 3a, the previews: the crotch raised that much in the
-#       rest pose, after the joints are placed, so they stay where they are; options/scan-previews.html)]
+#       rest pose, after the joints are placed, so they stay where they are; options/scan-previews.html), "shoulderlift=<cm>"
+#       (stage 3a: the shoulder corners and the arms raised that much, fading to nothing at the neck, the armpit and the
+#       chest; the arm's joints rise with them; options/scan-shoulders.html)]
 # Stage 1 was built with level 3 and "feet": wrapped, the toes caught on his neighbouring toes and folded (his toes and
 # ours lie differently and nearest points cross from one to the next); his hands wrap cleanly
 # Writes <out dir>/blenderman-wrap.target (MakeHuman's axes, decimetres: "vertex dx dy dz") and wrap-*.f32 / wrap.json
@@ -42,6 +44,7 @@ KEEP = set(argv[4].split(",")) if len(argv) > 4 and argv[4] else set()  # parts 
 FLAGS = set(argv[5].split(",")) if len(argv) > 5 and argv[5] else set()
 HISHEAD, FLATGROIN = "hishead" in FLAGS, "flatgroin" in FLAGS
 GROINLIFT = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("groinlift=")), 0.0)
+SHOULDERLIFT = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("shoulderlift=")), 0.0)
 os.makedirs(out, exist_ok=True)
 T0 = time.time()
 def log(*a): print("WRAP %6.1fs" % (time.time() - T0), *a, flush=True)
@@ -522,6 +525,38 @@ if GROINLIFT:
                         "height": round(float(Hr), 2), "hip": round(float(hipy - ylo_r), 2), "mid_thigh": round(float(thigh - ylo_r), 2),
                         "share_before": round(100 * (crot - ylo_r) / Hr, 2), "share_after": round(100 * (crot2 - ylo_r) / Hr, 2), "moved": int((lift > 0.05).sum())}
     log("groin lifted:", REC["groinlift"])
+if SHOULDERLIFT:
+    # the shoulders squared (stage 3a, options/scan-shoulders.html): his sculpt's shoulders slope (the line falls 4.4 cm
+    # from 10 to 20 cm out, the default's 1.2), so his corner is about 4 cm lower. In the rest pose, after the helpers have
+    # followed the body, each side is raised by SHOULDERLIFT x f, f the larger of (a) how much the point belongs to the arm
+    # (MakeHuman's weights on the upper arm, forearm, hand and fingers: the arm rises whole, as one piece, so its own
+    # shape and its fit to our arm bones are unchanged) and (b) the corner: full from the shoulder joint outward and from
+    # its height up, fading smoothly to nothing at the neck's side (S_IN cm from the middle), S_DOWN cm below the joint
+    # (the armpit, the chest and the back under the shoulder blade's spine) and above the neck's base. The arm's joints
+    # (the helpers fitInfluences reads) rise with it; every other joint stays. Our skeleton's shoulder then needs that much
+    # less trunk drop (options/build-scan.sh DROP), so our bones sit where the raised skin is.
+    S_IN, S_DOWN, S_TOP = 6.5, 8.0, 4.0
+    joint_v = np.zeros(NV, bool); joint_v[np.concatenate([np.asarray(ix) for ix in mh["joints"].values()])] = True
+    ss = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0, 1))
+    necky = Rest[mh["joints"][bones["neck01"]["head"]]].mean(0)[1]
+    y, az = Rest[:, 1], np.abs(Rest[:, 2])
+    rec = {"cm": SHOULDERLIFT, "s_in": S_IN, "s_down": S_DOWN, "s_top": S_TOP, "neck_base": round(float(necky - lo_y), 2)}
+    for sd in "LR":
+        j = Rest[mh["joints"][bones["upperarm01." + sd]["head"]]].mean(0); sgn = 1 if j[2] > 0 else -1
+        arm = sum(Wg[:, GI[g]] for g in GN if g.endswith(sd) and re.match(r"^(uarm|larm|hand|f\d\d)", g))
+        corner = ss((az - S_IN) / (abs(j[2]) - S_IN)) * ss((y - (j[1] - S_DOWN)) / S_DOWN) * (1 - ss((y - necky) / S_TOP))
+        side = (Rest[:, 2] * sgn > 0)
+        f = np.where(side, np.maximum(arm, corner), 0.0)
+        armj = np.zeros(NV, bool)
+        for b in bones:
+            if b.endswith("." + sd) and fitgroup(b)[:-1] in ("uarm", "larm", "hand") or re.match(r"^finger\d-\d\." + sd + "$", b): armj[mh["joints"][bones[b]["head"]]] = True; armj[mh["joints"][bones[b]["tail"]]] = True
+        f[joint_v] = 0; f[armj] = 1
+        before = Rest[mh["joints"][bones["upperarm01." + sd]["head"]]].mean(0)[1]
+        Rest[:, 1] += SHOULDERLIFT * f
+        rec[sd] = {"joint_before": round(float(before - lo_y), 2), "joint_after": round(float(Rest[mh["joints"][bones["upperarm01." + sd]["head"]]].mean(0)[1] - lo_y), 2),
+                   "moved_body": int(((SHOULDERLIFT * f > 0.05) & isbody).sum()), "full_body": int(((f > 0.99) & isbody).sum())}
+    REC["shoulderlift"] = rec
+    log("shoulders lifted:", rec)
 Rest.astype(np.float32).tofile(os.path.join(out, "wrap-rest.f32"))
 off = Rest - S0
 with open(os.path.join(out, "blenderman-wrap.target"), "w") as f:
