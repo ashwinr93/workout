@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Row fit</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 520px; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<main>
+<h1>The box squat on the scan man: his stance and his arms</h1>
+<p>The text: <i>"Feet about shoulder-width apart, toes turned slightly out"</i> and <i>"Arms by your sides, with a dumbbell in each hand"</i>. On the scan man the first failed at 0.89&times; (his ankles against his shoulder joints, check.mjs 0.9&ndash;1.15&times;) and the second at an elbow bent 16&deg; (at most 15). The default man passes both and is unchanged.</p>
+<main>
+<h1>The Single-Arm Row on the scan man: his rep camera</h1>
+<p>Nine row lines in check.mjs failed on the scan tree; the default body passes all of them and is unchanged (its output byte-identical). Three of them measure <b>him</b>, the body the player draws. The other six measure two older bodies the scan tree carries but staging never draws. Those are left, with the numbers below.</p>
+<p><b>His three, fixed.</b> The row's rep camera for the player's body was the raised view turned back 6&deg; (stage 9). From there his working muscles showed 81/74/77% of round five's (limit 80) and his supporting arm 25% at the bottom (limit 26, the default's 29 less 3). Measured by swapping one tree file at a time: with his shape alone, on the default skeleton, his fuller back and working arm cover the window (74/66/70%); the skeleton built to fit him (the shoulder girdle 1.41 cm lower) alone takes the supporting arm to 25/37/41%. His shoulder frame (2.2 cm a side) changes neither. Fix, per body: <code>skin.mjs ROW_VIEW</code> (the default's <code>{ yaw: -6, pitch: 40 }</code>, unchanged; his <code>{ yaw: -13, pitch: 46 }</code>, set by <code>build-scan.sh</code>). Chosen from a sweep of 30 views as the one with the most margin on both: window 82&ndash;101%, arm 41&ndash;44%. The dumbbell's rise on screen keeps 99% of the old view's. The pose is untouched, so the text still holds: the supporting hand and knee on the bench, the back flat, the elbow pulled to the hip.</p>
+<p><b>To judge:</b> he is seen a little more from above and from the supporting side. More of his supporting arm and hand show, and his back's window is bigger. The set-up and the close rep don't change.</p>
+<h2>The bottom, 565&times;520</h2>
+<div class="row">
+  <figure class="big"><img src="row-before-bottom-565.jpg" alt="Single-arm row, the bottom, before, 565"><figcaption><b class="no">Before</b>: staging cbbbe36, turned 6&deg;, from 40&deg;</figcaption></figure>
+  <figure class="big"><img src="row-now-bottom-565.jpg" alt="Single-arm row, the bottom, now, 565"><figcaption><b class="ok">Now</b>: turned 13&deg;, from 46&deg;</figcaption></figure>
+  <figure class="big"><img src="row-def-bottom-565.jpg" alt="Single-arm row, the bottom, def, 565"><figcaption><b>The default man</b> (unchanged): turned 6&deg;, from 40&deg;</figcaption></figure>
+</div>
+<h2>Mid-lift, 565&times;520</h2>
+<div class="row">
+  <figure class="big"><img src="row-before-mid-565.jpg" alt="Single-arm row, mid-lift, before, 565"><figcaption><b class="no">Before</b>: staging cbbbe36, turned 6&deg;, from 40&deg;</figcaption></figure>
+  <figure class="big"><img src="row-now-mid-565.jpg" alt="Single-arm row, mid-lift, now, 565"><figcaption><b class="ok">Now</b>: turned 13&deg;, from 46&deg;</figcaption></figure>
+  <figure class="big"><img src="row-def-mid-565.jpg" alt="Single-arm row, mid-lift, def, 565"><figcaption><b>The default man</b> (unchanged): turned 6&deg;, from 40&deg;</figcaption></figure>
+</div>
+<h2>The top of the pull, 565&times;520</h2>
+<div class="row">
+  <figure class="big"><img src="row-before-top-565.jpg" alt="Single-arm row, the top of the pull, before, 565"><figcaption><b class="no">Before</b>: staging cbbbe36, turned 6&deg;, from 40&deg;</figcaption></figure>
+  <figure class="big"><img src="row-now-top-565.jpg" alt="Single-arm row, the top of the pull, now, 565"><figcaption><b class="ok">Now</b>: turned 13&deg;, from 46&deg;</figcaption></figure>
+  <figure class="big"><img src="row-def-top-565.jpg" alt="Single-arm row, the top of the pull, def, 565"><figcaption><b>The default man</b> (unchanged): turned 6&deg;, from 40&deg;</figcaption></figure>
+</div>
+<h2>The bottom, 450&times;280</h2>
+<div class="row">
+  <figure class="small"><img src="row-before-bottom-450.jpg" alt="Single-arm row, the bottom, before, 450"><figcaption><b class="no">Before</b>: staging cbbbe36, turned 6&deg;, from 40&deg;</figcaption></figure>
+  <figure class="small"><img src="row-now-bottom-450.jpg" alt="Single-arm row, the bottom, now, 450"><figcaption><b class="ok">Now</b>: turned 13&deg;, from 46&deg;</figcaption></figure>
+  <figure class="small"><img src="row-def-bottom-450.jpg" alt="Single-arm row, the bottom, def, 450"><figcaption><b>The default man</b> (unchanged): turned 6&deg;, from 40&deg;</figcaption></figure>
+</div>
+<h2>Mid-lift, 450&times;280</h2>
+<div class="row">
+  <figure class="small"><img src="row-before-mid-450.jpg" alt="Single-arm row, mid-lift, before, 450"><figcaption><b class="no">Before</b>: staging cbbbe36, turned 6&deg;, from 40&deg;</figcaption></figure>
+  <figure class="small"><img src="row-now-mid-450.jpg" alt="Single-arm row, mid-lift, now, 450"><figcaption><b class="ok">Now</b>: turned 13&deg;, from 46&deg;</figcaption></figure>
+  <figure class="small"><img src="row-def-mid-450.jpg" alt="Single-arm row, mid-lift, def, 450"><figcaption><b>The default man</b> (unchanged): turned 6&deg;, from 40&deg;</figcaption></figure>
+</div>
+<h2>The top of the pull, 450&times;280</h2>
+<div class="row">
+  <figure class="small"><img src="row-before-top-450.jpg" alt="Single-arm row, the top of the pull, before, 450"><figcaption><b class="no">Before</b>: staging cbbbe36, turned 6&deg;, from 40&deg;</figcaption></figure>
+  <figure class="small"><img src="row-now-top-450.jpg" alt="Single-arm row, the top of the pull, now, 450"><figcaption><b class="ok">Now</b>: turned 13&deg;, from 46&deg;</figcaption></figure>
+  <figure class="small"><img src="row-def-top-450.jpg" alt="Single-arm row, the top of the pull, def, 450"><figcaption><b>The default man</b> (unchanged): turned 6&deg;, from 40&deg;</figcaption></figure>
+</div>
+
+<h2>The checks (the scan man's check.mjs: 29 &rarr; 26 FAIL; no ok &rarr; FAIL; no exercise-text FAIL)</h2>
+<table>
+<tr><th>Line</th><th>Before</th><th>Now</th></tr>
+<tr><td>His row's opening shows its working muscles, portrait (limit 80% of round five's)</td><td><b class="no">81/74/77%</b></td><td><b class="ok">87/82/101%</b></td></tr>
+<tr><td>The same, landscape</td><td><b class="no">81/74/76%</b></td><td><b class="ok">88/82/101%</b></td></tr>
+<tr><td>His supporting arm, portrait (limit 26/37/41%)</td><td>26/39/44%</td><td><b class="ok">42/41/44%</b></td></tr>
+<tr><td>His supporting arm, landscape</td><td><b class="no">25/39/43%</b></td><td><b class="ok">41/42/43%</b></td></tr>
+<tr><td>Through the turn and the rep, everything stays in the panel</td><td>9 px to spare</td><td>8 px</td></tr>
+</table>
+<h2>Left, with why: six lines about bodies staging never draws</h2>
+<p>On the scan tree the skeleton is fitted to him, and every body there sits on it. These lines measure round five's grey body (stage 4) and the stage-6 model body ("B, the chest at half") on that skeleton. The player on staging draws only him. The model body's own numbers come back to the default's when the scan tree's bone files are swapped for the default's, and his shape changes nothing for it.</p>
+<table>
+<tr><th>Line</th><th>Scan</th><th>Default</th><th>Why left</th></tr>
+<tr><td>760: round five's body, portrait, Tight, following: the Upper back dot on solid green</td><td>79% (limit 80)</td><td>82%</td><td rowspan="2">A per-tree dot or cut value would tune a picture nobody on staging sees</td></tr>
+<tr><td>976: the model body's opening, portrait, no scraps</td><td>395+104+2+1 px (3 px of scraps, limit 2)</td><td>429+115</td></tr>
+<tr><td>979, 983, 1535, 1539: the model body's supporting arm at least half shown</td><td>48/48/49%</td><td>50&ndash;51%</td><td>No camera passes. Turned 18&ndash;20&deg; (from 17&deg;) the arm reaches 49.4&ndash;49.8% only where the window drops under 80%; raised to 42&deg; it falls to 47&ndash;49%</td></tr>
+</table>
+<p class="note">Pixel proof (565&times;520 PNG, six exercises &times; default/scan &times; t 1, 3, 7.5, 9, 10.5 s, staging cbbbe36 against the fix): 57 of 60 pairs byte-identical; only the scan man's row differs, at 7.5, 9 and 10.5 s (at 1 and 3 s he is still in the set-up).</p>
+</main>
