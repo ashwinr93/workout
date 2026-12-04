@@ -287,11 +287,7 @@ const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.h
 // ?body=scan: the picked man, Blender's scan man with his head and the plain skin, as the owner picked him (look F,
 // 2026-12-04: shoulders lifted, hair pulled in, hem 2.5 cm up, waistband at spine04; design/scan-body/; route B stage 3a,
 // staging only, built by design/anatomy/options/build-scan.sh)
-// &neck=taper|half (with ?body=scan only): the scan man with his shoulder lift taken off next to the neck (taper: none
-// there, rising to all of it at the shoulder joint; half: half of it there), everything else F; options for the owner
-// (design/anatomy/options/scan-neck.html; design/scan-neck-taper/, design/scan-neck-half/)
-const MODEL_DIR = MODEL_ON && (QUERY.get("body") === "scan" && ({ taper: "design/scan-neck-taper", half: "design/scan-neck-half" })[QUERY.get("neck")]
-  || ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")]) || "design/anatomy";
+const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")] || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,

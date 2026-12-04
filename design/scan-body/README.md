@@ -17,7 +17,9 @@ is the owner's pick F (2026-12-04): the shoulder lift, his hair pulled in toward
 His own exercise fits, set by options/build-scan.sh in `skin.mjs`: GOBLET (the goblet squat's dumbbell and palms) and
 FLOOR_FIT (how the floor press lays him on the floor, solved on his skin by tools/floor-fit.mjs for FLOOR_SKIN, the
 flesh pressed: the default's share of his own), FLOOR_VIEW (the close view's margin; options/floor-press-fit.html),
-RDL_FIT (the Romanian deadlift's shin rod for his slimmer shin, and his balance, 0.38 heel to toe; options/rdl-fit.html).
+RDL_FIT (the Romanian deadlift's shin rod for his slimmer shin, and his balance, 0.38 heel to toe; options/rdl-fit.html),
+BOX_FIT (the box squat on his wider framed shoulders: ankles 17.8 cm out, feet turned 15, the arms placed from his
+framed shoulders; options/box-squat-fit.html).
 
 History: stage 1 the wrap (options/wrapped-man.html), 1b the normal map (options/scan-definition.html), 2 the look options
 (options/scan-look.html, when `&skin=` and `&head=his` chose among trees; those switches are gone), 3a the one tree, the

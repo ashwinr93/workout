@@ -10,7 +10,7 @@
 // studied movement. Each range says which movement it was measured on.
 import { solve, at, angles, add, sub, mix, centreOfMass, muscleLength } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
-import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW, RDL_FIT } from "./skin.mjs";
+import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW, RDL_FIT, BOX_FIT, frameOf } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -304,7 +304,7 @@ const row = (() => {
 //     when you sit" (Healthline): sat on it normally, shins upright, his thighs are about 7 degrees from level (check.mjs)
 //   the feet: "about shoulder-width apart" (Prehab Guys): the ankles as far apart as the shoulder joints [m on the
 //     reading]; "toes turned slightly out", no more than 10 degrees (Myer 2014): the foot turned 13 [m] (its heel-to-toe
-//     line about 8)
+//     line about 7); each body's own (skin.mjs BOX_FIT.stance: wider shoulders, a wider stance, the foot turned more)
 //   the shins: "allow knees to move naturally over toes" (HSS; the old "shins vertical" was dropped, sources.md): how far
 //     is not set but follows from the flat back and the balance below (about 28 degrees at the ankle at the touch)
 //   the lean: "Lean your chest forward a little, back straight" (Physitrack): the back flat (lumbar 0) and the hip short of
@@ -320,7 +320,7 @@ const row = (() => {
 //     posed skin in check.mjs: it touches the pad within 1 cm, "lightly")
 // At the light touch his weight is over his feet and his shins lean, so his knees are lower than when he sits and the
 // thighs slope about 14 degrees; sat normally on the same seat they are about 7 (check.mjs reports both).
-export const BOX = { stance: { z: 17.0, toeOut: 13 }, hip: 108, com: 0.15, sit: 13.2, elbow: 4, leg: { thigh: [9.5, 7], shank: [6.5, 4.5] }, clear: 1 };
+export const BOX = { stance: BOX_FIT.stance, hip: 108, com: 0.15, sit: 13.2, elbow: 4, leg: { thigh: [9.5, 7], shank: [6.5, 4.5] }, clear: 1 };
 const boxSquat = (() => {
   const STANCE = BOX.stance, TOP = { knee: 5, ankle: 1, lean: 4 };                 // standing tall [m], as the goblet squat
   const toe = (sd) => [Math.cos(STANCE.toeOut * RAD), 0, sd * Math.sin(STANCE.toeOut * RAD)];
@@ -330,7 +330,9 @@ const boxSquat = (() => {
     spine: { lumbar: 0, thorax: -lean * 0.08, neck: -lean * 0.3, head: -lean * 0.45 },      // back flat (ribcage within 3 degrees of the pelvis), chest up, eyes ahead
     R: { pron: 90 }, L: { pron: 90 }, reach: { ...legs },
   });
-  // the arms hang plumb from the shoulders (found from the body without them), BOX.out further out
+  // the arms hang plumb from the shoulders, found from the body without them, and the hands out as far as the legs need;
+  // with BOX_FIT.framed the shoulders where this body's frame puts them (skin.mjs BOX_FIT says why)
+  const FRAME = BOX_FIT.framed ? frameOf("fittedLean") : 0;
   const reachLen = (BODY.upperArm + BODY.forearm) * Math.cos((BOX.elbow / 2) * RAD);
   // how far out from the midline the leg's surface is near a point (x, y): the bones as rods, each tapering from its top
   // radius to its bottom one, looked at over the dumbbell's length along x and its heads' height
@@ -343,9 +345,11 @@ const boxSquat = (() => {
     return out;
   };
   const make = (pelvis, lean) => {
-    const p = body(pelvis, lean), F = solve(p), arm = (sd, s) => {
+    const p = body(pelvis, lean), F = solve(FRAME ? { ...p, frame: FRAME } : p), arm = (sd, s) => {
       const S = F.P["humerus" + sd], x = S[0], y = S[1] - reachLen - 6, z = Math.max(Math.abs(S[2]), legOut(F, sd, x, y) + HEAD + BOX.clear);
-      return { wrist: [x, S[1] - Math.sqrt(reachLen ** 2 - (z - Math.abs(S[2])) ** 2), s * z], pole: [-1, 0, 0] };
+      const w = [x, S[1] - Math.sqrt(reachLen ** 2 - (z - Math.abs(S[2])) ** 2), s * z];
+      // framed: the wrist as an offset from the shoulder joint (engine.mjs reach `from`), so it is in reach with or without the frame
+      return FRAME ? { from: "shoulder", wrist: sub(w, S), pole: [-1, 0, 0] } : { wrist: w, pole: [-1, 0, 0] };
     };
     return { ...p, reach: { ...p.reach, armR: arm("R", 1), armL: arm("L", -1) } };
   };

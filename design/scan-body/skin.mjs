@@ -443,6 +443,20 @@ export const FLOOR_VIEW = { pad: 0.035 };
 // dumbbells back, which moves his balance back, and held at the default's 0.4 his shins tipped 5.1 degrees, so his
 // centre of mass is held a little further back
 export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0, 1] } };
+// BOX_FIT (exercises.mjs BOX.stance and the box squat's arms): the box squat fitted to this body's shoulders.
+//   stance: "feet about shoulder-width apart, toes turned slightly out": each ankle z cm from the midline, against the
+//     shoulder joints where the player draws them (with this body's frame, frameOf; check.mjs: 0.9-1.15x), and each foot
+//     turned toeOut degrees (its heel-to-second-toe line about 6 less; check.mjs: 3-10, Myer). The knee bends toward the
+//     foot's turn, so a wider stance needs the foot turned a little more to keep the knee over it ("Knees caving in":
+//     check.mjs, within 0.5 cm of the foot's line at the bottom)
+//   framed: the arms' reach placed from the shoulder joints where this body's frame puts them (frameOf("fittedLean"), the
+//     body the player draws), so each arm hangs at the length it was set for ("the elbow nearly straight"); false places
+//     it from the frameless shoulder, and the frame then moves the shoulder out under a hand that stays put, which bends
+//     the elbow (the default body's frame is 0.39 cm a side: its elbow 8 degrees at most, kept as it was)
+// Route B's picked man has his own (options/build-scan.sh sets them): his frame is 2.21 cm a side, his shoulder joints
+// 38.0 cm apart against the default's 34.7, so the default's stance put his ankles 0.89x his shoulders apart, and his
+// elbows bent to 16 degrees at the bottom (limit 15), where the hands are furthest out from the shoulders
+export const BOX_FIT = { stance: { z: 17.8, toeOut: 15 }, framed: true };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;
