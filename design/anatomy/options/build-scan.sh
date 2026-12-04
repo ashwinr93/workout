@@ -22,9 +22,9 @@ V=$OUT/design/anatomy
 # moves: it is read at run time (the build's one use, tools/moves.mjs, is near the elbows, outside the shorts)
 python3 - $V/skin.mjs ${OVERHIP:-10.81} <<'PY'
 import sys
-p, h = sys.argv[1], sys.argv[2]; s = open(p).read(); at = 'export const SHORTS = { hem: 0.5, overHip: null };'
+p, h = sys.argv[1], sys.argv[2]; s = open(p).read(); at = 'export const SHORTS = { hem: 0.5, overHip: null, previews: false };'
 if at not in s: raise SystemExit(p + ": SHORTS not found")
-open(p, "w").write(s.replace(at, 'export const SHORTS = { hem: 0.5, overHip: %s };' % h, 1))
+open(p, "w").write(s.replace(at, 'export const SHORTS = { hem: 0.5, overHip: %s, previews: true };' % h, 1))
 PY
 # his sculpt's definition, baked onto our skin's layout
 node $R/tools/dump-body.mjs $V/person-body-fittedLean.mjs $OUT/bake
@@ -39,6 +39,8 @@ p = sys.argv[1]; s = open(p).read(); at = 'skinPlain: "person/skin-plain.jpg", h
 if at not in s: raise SystemExit(p + ": TEXTURES not found")
 open(p, "w").write(s.replace(at, at + '// the picked man (route B, stage 3a; built by options/build-scan.sh): the plain skin always\nTEXTURES.skin = TEXTURES.skinPlain;\n', 1))
 PY
+# the &hair=thin preview's hair (stage 3a, the previews; skin.mjs PREVIEW): his own hair pulled in towards his scalp
+node $R/tools/thin-hair.mjs $V
 (cd $V && node tools/player-files.mjs > player-files.json)
 echo "built $V"
 # the tree the player loads: the modules, their file list and the pictures (its README kept)
