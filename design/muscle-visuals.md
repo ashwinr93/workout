@@ -3293,6 +3293,10 @@ This orchestrating session passed 200k of context after recording F, so it start
 - **Next:** the plan above, step 1 first. Check each result yourself on staging (pshoot against the staging URL, 565x520 and 450x280, 1x contact sheets), including the correctness pass against the text, before you bring it to him; any look choice goes to him as a labelled picture sheet.
 - **Standing rules:** as in the first hand-over (no downloads without the owner's yes by file name, source and size, in every brief; staging first; judge at 565 and 450 and say "this does not show"; one small item per fresh builder; the orchestrator edits and commits only this file; don't touch `docs/decisions.md`, `programs.js`, `.agents/`, `AGENTS.md`, `library.js`), plus the two of today (above). Builders' notes: `blender-man.md` in the notes folder `local_52003b51-…`, the latest sections "The previews" and "The shoulders".
 
+### Fifth orchestrator; step 1 started (2026-12-04)
+
+A fifth orchestrating session took over (Opus high, top-level, detached at start), read the hand-over above and the builders' note. Staging is at 581e615 (the previews and the shoulder lift as switches); main is local only. Builder started for step 1, "Scan man: fold F in (step 1)" (session local_6983940e-4542-4863-946c-b7e8e051768d, Opus high, shares this checkout): `design/scan-body/` becomes the lifted build with thin hair, hem up and low band fixed on; the switches, `design/scan-groin/`, `design/scan-shoulders/` and `wrap-g` removed; `build-scan.sh` defaults to wrap-s / DROP 1.41; the old pages kept with a line saying their links now show F; 0 px proofs for the default body and against staging's F switches; check.mjs (exercise-text FAILs listed in full, not fixed), muscle-fit, shorts-check.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
