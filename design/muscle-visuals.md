@@ -3266,6 +3266,8 @@ My own stills (pshoot on the staging URL; goblet 3 s and 8.9 s, floor press 8.9 
 
 Put to the owner: keep the lift or not (a look choice, with the links); the arm's back-of-armpit weighting as the next item if he wants the slab gone; the waistband still open.
 
+The owner: "Keep it" (the shoulder lift, 2026-12-04).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
