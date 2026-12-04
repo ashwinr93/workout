@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan man previews</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 420px; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<main>
+<h1>The scan man: three cheap fixes, to pick by eye</h1>
+<p>The scan man (<code>?body=scan</code> on staging) looked oddly proportioned: sloping shoulders, short thighs below the shorts, and a big head of hair (<a href="scan-proportions.html">the diagnosis</a>). The owner asked for the cheap fixes as previews, switchable in the staging player. Each switch can be added to any player link with <code>&amp;body=scan</code>, and they combine. With no switch the scan man and the default body draw exactly as before (0 px differ, checked). The shoulders are a separate, later piece of work.</p>
+
+<h2>In short</h2>
+<table>
+  <tr><th>Fix</th><th>Switch</th><th>What it changes</th><th>At 565 × 520</th><th>At 450 × 280</th></tr>
+  <tr><td>Hair pulled in</td><td><code>&amp;hair=thin</code></td><td>Our hair, one layer closer to his scalp: its gap to the skin, wherever over 0.2 cm, cut to 0.4 of itself. Median gap 0.67 → 0.39 cm, the sides (90th percentile) 1.46 → 0.71, at most 2.41 → 1.08. Skull and face untouched. On screen the hair's widest span is 55 → 49 px.</td><td><b class="ok">Shows</b>: a smaller, tidier head</td><td><b class="ok">Shows</b>, less (28 → 25 px)</td></tr>
+  <tr><td>Hem up</td><td><code>&amp;hem=up</code></td><td>The shorts' hem 2.5 cm higher on both legs: from about 21 cm above the knee joint to about 24.</td><td><b class="ok">Shows</b>: more bare thigh, longer-looking legs</td><td><b class="ok">Shows</b></td></tr>
+  <tr><td>Groin lift</td><td><code>&amp;groin=lift</code></td><td>His crotch raised 4 cm in his own shape (78.2 → 82.2 cm of 173 standing, 45.2% → 47.5% of height; the default body is 48.2%), fading out at the hip joints and at mid-thigh, and past 12 cm out from the middle. Hips, knees, waist and skeleton unchanged. A second built copy of him.</td><td><b class="no">Does not show</b> standing; a little at the squat's bottom</td><td><b class="no">Does not show</b></td></tr>
+  <tr><td>Waistband low</td><td><code>&amp;band=low</code></td><td>The band back where it was before the refit: 6.5 cm over the hip joints instead of 10.81, so 4.3 cm lower, at his hip bones instead of just under the navel.</td><td><b class="ok">Shows</b>: more belly, the navel above the band</td><td><b class="ok">Shows</b></td></tr>
+</table>
+<p><b>Why the groin lift barely shows:</b> the crotch sits inside the dark shorts, between the legs. The bare thigh you see runs from the hem to the knee, and the hem is placed from the hip joint and knee, not the crotch. So the "27 cm of thigh against 33" in the diagnosis measured the crotch to the knee, which the shorts hide. What makes the legs look longer on screen is the hem.</p>
+
+<h2>Open each in the player</h2>
+<p>Each link opens the staging player on the goblet squat.</p>
+<ul>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan">Today's man</a> <code>&amp;body=scan</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&hair=thin">Hair pulled in</a> <code>&amp;body=scan&amp;hair=thin</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&hem=up">Hem up</a> <code>&amp;body=scan&amp;hem=up</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&groin=lift">Groin lift</a> <code>&amp;body=scan&amp;groin=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&band=low">Waistband low</a> <code>&amp;body=scan&amp;band=low</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&hair=thin&hem=up&groin=lift">All three: hair, hem, groin</a> <code>&amp;body=scan&amp;hair=thin&amp;hem=up&amp;groin=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&hair=thin&hem=up&groin=lift&band=low">All three, waistband low</a> <code>&amp;hair=thin&amp;hem=up&amp;groin=lift&amp;band=low</code></li>
+</ul>
+<h2>Goblet squat, setup at 3 s (arms raised: where the look was strongest)</h2>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="pv-today-goblet-565.jpg" alt="Today's man, goblet, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging today</figcaption></figure>
+  <figure><img src="pv-hair-goblet-565.jpg" alt="Hair pulled in, goblet, 565" loading="lazy"><figcaption><b>Hair pulled in</b> · the hair hugs the skull; head narrower</figcaption></figure>
+  <figure><img src="pv-hem-goblet-565.jpg" alt="Hem up, goblet, 565" loading="lazy"><figcaption><b>Hem up</b> · more bare thigh above the knee</figcaption></figure>
+  <figure><img src="pv-groin-goblet-565.jpg" alt="Groin lift, goblet, 565" loading="lazy"><figcaption><b>Groin lift</b> · the shorts' crotch a touch higher; hard to see</figcaption></figure>
+  <figure><img src="pv-band-goblet-565.jpg" alt="Waistband low, goblet, 565" loading="lazy"><figcaption><b>Waistband low</b> · band lower; the belly and navel show above it</figcaption></figure>
+  <figure><img src="pv-all-goblet-565.jpg" alt="All three: hair, hem, groin, goblet, 565" loading="lazy"><figcaption><b>All three: hair, hem, groin</b> · smaller head, longer bare thigh</figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="pv-today-goblet-450.jpg" alt="Today's man, goblet, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging today</figcaption></figure>
+  <figure><img src="pv-hair-goblet-450.jpg" alt="Hair pulled in, goblet, 450" loading="lazy"><figcaption><b>Hair pulled in</b> · the hair hugs the skull; head narrower</figcaption></figure>
+  <figure><img src="pv-hem-goblet-450.jpg" alt="Hem up, goblet, 450" loading="lazy"><figcaption><b>Hem up</b> · more bare thigh above the knee</figcaption></figure>
+  <figure><img src="pv-groin-goblet-450.jpg" alt="Groin lift, goblet, 450" loading="lazy"><figcaption><b>Groin lift</b> · the shorts' crotch a touch higher; hard to see</figcaption></figure>
+  <figure><img src="pv-band-goblet-450.jpg" alt="Waistband low, goblet, 450" loading="lazy"><figcaption><b>Waistband low</b> · band lower; the belly and navel show above it</figcaption></figure>
+  <figure><img src="pv-all-goblet-450.jpg" alt="All three: hair, hem, groin, goblet, 450" loading="lazy"><figcaption><b>All three: hair, hem, groin</b> · smaller head, longer bare thigh</figcaption></figure>
+</div>
+<h2>Deadlift, standing at 0.5 s (arms down)</h2>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="pv-today-rdl-565.jpg" alt="Today's man, rdl, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging today</figcaption></figure>
+  <figure><img src="pv-hair-rdl-565.jpg" alt="Hair pulled in, rdl, 565" loading="lazy"><figcaption><b>Hair pulled in</b> · head slimmer</figcaption></figure>
+  <figure><img src="pv-hem-rdl-565.jpg" alt="Hem up, rdl, 565" loading="lazy"><figcaption><b>Hem up</b> · more bare thigh</figcaption></figure>
+  <figure><img src="pv-groin-rdl-565.jpg" alt="Groin lift, rdl, 565" loading="lazy"><figcaption><b>Groin lift</b> · no visible change (the crotch is behind the hands)</figcaption></figure>
+  <figure><img src="pv-band-rdl-565.jpg" alt="Waistband low, rdl, 565" loading="lazy"><figcaption><b>Waistband low</b> · band lower; navel above it</figcaption></figure>
+  <figure><img src="pv-all-rdl-565.jpg" alt="All three: hair, hem, groin, rdl, 565" loading="lazy"><figcaption><b>All three: hair, hem, groin</b> · slimmer head, more bare thigh</figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="pv-today-rdl-450.jpg" alt="Today's man, rdl, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging today</figcaption></figure>
+  <figure><img src="pv-hair-rdl-450.jpg" alt="Hair pulled in, rdl, 450" loading="lazy"><figcaption><b>Hair pulled in</b> · head slimmer</figcaption></figure>
+  <figure><img src="pv-hem-rdl-450.jpg" alt="Hem up, rdl, 450" loading="lazy"><figcaption><b>Hem up</b> · more bare thigh</figcaption></figure>
+  <figure><img src="pv-groin-rdl-450.jpg" alt="Groin lift, rdl, 450" loading="lazy"><figcaption><b>Groin lift</b> · no visible change (the crotch is behind the hands)</figcaption></figure>
+  <figure><img src="pv-band-rdl-450.jpg" alt="Waistband low, rdl, 450" loading="lazy"><figcaption><b>Waistband low</b> · band lower; navel above it</figcaption></figure>
+  <figure><img src="pv-all-rdl-450.jpg" alt="All three: hair, hem, groin, rdl, 450" loading="lazy"><figcaption><b>All three: hair, hem, groin</b> · slimmer head, more bare thigh</figcaption></figure>
+</div>
+<h2>Goblet squat, the bottom at 8.9 s (the close view of the working muscles)</h2>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="pv-today-bottom-565.jpg" alt="Today's man, bottom, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging today</figcaption></figure>
+  <figure><img src="pv-hair-bottom-565.jpg" alt="Hair pulled in, bottom, 565" loading="lazy"><figcaption><b>Hair pulled in</b> · the head is cut off in the close view; the small man's head is slimmer</figcaption></figure>
+  <figure><img src="pv-hem-bottom-565.jpg" alt="Hem up, bottom, 565" loading="lazy"><figcaption><b>Hem up</b> · the close view's hem moves up the thigh</figcaption></figure>
+  <figure><img src="pv-groin-bottom-565.jpg" alt="Groin lift, bottom, 565" loading="lazy"><figcaption><b>Groin lift</b> · the seat's underside a little higher in the close view</figcaption></figure>
+  <figure><img src="pv-band-bottom-565.jpg" alt="Waistband low, bottom, 565" loading="lazy"><figcaption><b>Waistband low</b> · band lower at the back and side</figcaption></figure>
+  <figure><img src="pv-all-bottom-565.jpg" alt="All three: hair, hem, groin, bottom, 565" loading="lazy"><figcaption><b>All three: hair, hem, groin</b> · hem higher, seat a little higher</figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="pv-today-bottom-450.jpg" alt="Today's man, bottom, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging today</figcaption></figure>
+  <figure><img src="pv-hair-bottom-450.jpg" alt="Hair pulled in, bottom, 450" loading="lazy"><figcaption><b>Hair pulled in</b> · the head is cut off in the close view; the small man's head is slimmer</figcaption></figure>
+  <figure><img src="pv-hem-bottom-450.jpg" alt="Hem up, bottom, 450" loading="lazy"><figcaption><b>Hem up</b> · the close view's hem moves up the thigh</figcaption></figure>
+  <figure><img src="pv-groin-bottom-450.jpg" alt="Groin lift, bottom, 450" loading="lazy"><figcaption><b>Groin lift</b> · the seat's underside a little higher in the close view</figcaption></figure>
+  <figure><img src="pv-band-bottom-450.jpg" alt="Waistband low, bottom, 450" loading="lazy"><figcaption><b>Waistband low</b> · band lower at the back and side</figcaption></figure>
+  <figure><img src="pv-all-bottom-450.jpg" alt="All three: hair, hem, groin, bottom, 450" loading="lazy"><figcaption><b>All three: hair, hem, groin</b> · hem higher, seat a little higher</figcaption></figure>
+</div>
+
+<h2>Checks</h2>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>No switch set: the default body and the scan man, goblet 3 s and 8.9 s, deadlift 0.5 s, at 565</td><td><b class="ok">0 px differ</b> from staging before this change</td></tr>
+  <tr><td>Shorts cover the skin (<code>tools/shorts-check.mjs</code>, all six exercises, both sizes)</td><td>Today's man, <code>&amp;hem=up</code>, the groin tree, and the groin tree with <code>&amp;hem=up</code>: <b class="ok">no new fault</b>; the deadlift's known bare skin in the shorts stays 74 px at 565 and 18 px at 450 (7.1–20.1 s). <code>&amp;band=low</code> (and all switches with the low band): 23 px and 10 px, the figures from before the refit. Inside of the skin: 0 px everywhere.</td></tr>
+  <tr><td>Muscles against the skin (<code>tools/muscle-fit.mjs</code>), groin tree against today's</td><td><b class="ok">Better</b>: adductor magnus no longer shows through his skin in the goblet squat, box squat and deadlift (1–2% of its points out → 0). <b class="no">Worse</b>: in the deadlift the right semimembranosus's farthest point outside the skin went from 0.7 to 2.4 cm (still 1% of its points; the left side was 2.4 already); box squat semimembranosus 2.0 → 2.4 cm, 1% of points. Not visible in the stills.</td></tr>
+</table>
+<p class="note">Stills from the staging player (<code>tools/pshoot.mjs</code> against workout.ashwinraghavan.com/staging, the model's box at exactly 565 × 520 and 450 × 280, 2 px per px). Code: <code>skin.mjs</code> PREVIEW (read only by the scan man's trees), <code>sheet.mjs</code> (the hair), <code>tools/thin-hair.mjs</code>, <code>tools/wrap-man.py</code> option <code>groinlift</code>, <code>options/build-scan.sh</code>; the groin tree is <code>design/scan-groin/</code> on staging.</p>
+</main>
