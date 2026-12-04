@@ -3268,6 +3268,12 @@ Put to the owner: keep the lift or not (a look choice, with the links); the arm'
 
 The owner: "Keep it" (the shoulder lift, 2026-12-04).
 
+### Two standing rules from the owner (2026-12-04)
+
+- **"whenever you ask me to select something visual, show me the options so i can decide."** (He skipped a text-only question form on hair, shorts, waistband and groin.) Every look choice goes to him as a labelled sheet of the options at 565 and 450, with links. Memory: `visual-choices-shown`.
+- **"i hope you are checking grip, posture, correctness etc as you build the model in different poses. i hope you don't forget that the main idea is to maintain accuracy and learn to do the exercises properly."** The second time (after "The text decides what the picture shows", 2026-12-02). Until now my looks at the scan man's builds judged his shape only, and check.mjs's exercise-text checks (the goblet's dumbbell off the chest, stance and arms; the floor press's touch and arch; the row's supporting arm) were failing unattended. From now on: every look I take at a build includes a correctness pass against the exercise's text, line by line (grip, where the weight is, posture, joint angles, the Focus line); every builder brief asks for check.mjs's exercise-text FAILs in its report; no body becomes the player's default with one failing. Next item after the look choices: the accuracy pass on the kept man (all six exercises against their text, the failing exercise-text checks cleared, the goblet hold fixed, a front view to judge "elbows inside your knees").
+- Sent him the look choices as one sheet with the shoulder lift on (A lift only, B + thin hair, C + hem up, D + low band, E + hair + hem, F + all three; goblet set-up at 565 and 450, the squat bottom at 565). The groin lift is dropped as engineering (it does not show and adds a fault).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
