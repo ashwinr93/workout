@@ -410,6 +410,13 @@ export const SHORTS = { hem: 0.5, hemUp: 2.5 };
 // one): the palms that much further up the handle in the goblet hold (exercises.mjs HOLD), so the cupped hand's skin meets
 // the top head on this body as on the default (check.mjs, the cup; measured, the scan man passes it 0.6 cm higher)
 export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
+// FLOOR_FIT (exercises.mjs FLOOR_PRESS.fit): how the floor press lays this body on the floor: the pelvis's height (cm) and
+// lean beyond the tilt, the neck, the ankles along the floor (cm) and the upper arm's slope at the bottom (degrees), solved
+// on this body's own posed skin by tools/floor-fit.mjs for FLOOR_PRESS.skin (the flesh pressed under the buttocks, upper
+// back, head and elbow) and the knees at FLOOR_PRESS.knee. Route B's picked man has his own (options/build-scan.sh sets
+// it): his flesh lies differently under the pelvis and the back, so the default's fit pressed his back 2.65 cm, his
+// buttocks 0.34 and his elbows 1.77, his head off the floor
+export const FLOOR_FIT = { y: 12.42, lean: 7.44, neck: -27.42, ankle: 56.45, slope: 11.94 };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;

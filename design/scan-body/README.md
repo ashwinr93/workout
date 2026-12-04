@@ -14,6 +14,8 @@ fitted inside him (the shoulder girdle lowered 1.41 cm). His sculpt's definition
 `person/skin-plain.jpg` (tools/plain-skin.py): the owner's picks of stage 2 (plain skin, his head; 2026-12-03). His look
 is the owner's pick F (2026-12-04): the shoulder lift, his hair pulled in towards his scalp (tools/thin-hair.mjs rewrites
 `person-head-fittedLean.mjs`), the hem 2.5 cm up (`skin.mjs` SHORTS.hemUp) and the waistband at spine04.
+His own exercise fits, set by options/build-scan.sh in `skin.mjs`: GOBLET (the goblet squat's dumbbell and palms) and
+FLOOR_FIT (how the floor press lays him on the floor, solved on his skin by tools/floor-fit.mjs; options/floor-press-fit.html).
 
 History: stage 1 the wrap (options/wrapped-man.html), 1b the normal map (options/scan-definition.html), 2 the look options
 (options/scan-look.html, when `&skin=` and `&head=his` chose among trees; those switches are gone), 3a the one tree, the

@@ -10,7 +10,7 @@
 // studied movement. Each range says which movement it was measured on.
 import { solve, at, angles, add, sub, mix, centreOfMass, muscleLength } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
-import { GOBLET } from "./skin.mjs";
+import { GOBLET, FLOOR_FIT } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -698,14 +698,15 @@ const couch = (() => {
 //     floor
 //   "press back up over your shoulders": at the top each grip straight over its shoulder joint, the elbow bent
 //     FLOOR_PRESS.topBend [m] (not locked)
-// u: 0 the bottom, 1 the top. FLOOR_PRESS.fit: the pelvis's height and the lean beyond the tilt, the neck, the ankles
-// along the floor and the upper arm's slope at the bottom, solved on Now's posed skin for the numbers above (found once;
-// check.mjs measures each on the skin); the slope with the player's pose, the shoulder blade's rhythm on (its shoulder
-// then lies 0.7 cm lower than without, and the upper arm all but level reaches the floor)
+// u: 0 the bottom, 1 the top. FLOOR_PRESS.fit (skin.mjs FLOOR_FIT, each body's own): the pelvis's height and the lean
+// beyond the tilt, the neck, the ankles along the floor and the upper arm's slope at the bottom, solved on that body's
+// posed skin for the numbers above by tools/floor-fit.mjs (check.mjs measures each on the skin); the slope with the
+// player's pose, the shoulder blade's rhythm on (its shoulder then lies 0.7 cm lower than without, and the upper arm all
+// but level reaches the floor). floorPressOf(fit): the exercise for another fit (the solver's)
 export const FLOOR_PRESS = { knee: 100, tilt: 8.9, sc: [10, 0], abd: 45, topBend: 10, skin: { buttocks: 2.5, back: 1, head: 0.3, elbow: 0.3 },
-  fit: { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 } };
-const floorPress = (() => {
-  const P = FLOOR_PRESS, f = P.fit;
+  fit: FLOOR_FIT };
+export const floorPressOf = (f) => {
+  const P = FLOOR_PRESS;
   let Z = 9;
   const legs = () => ({ legR: { ankle: [f.ankle, BODY.ankleHeight, Z], pole: [0, 1, 0], foot: { yaw: 0 } }, legL: { ankle: [f.ankle, BODY.ankleHeight, -Z], pole: [0, 1, 0], foot: { yaw: 0 } } });
   const arm = { pron: 90 - P.abd, sc: P.sc };
@@ -765,7 +766,8 @@ const floorPress = (() => {
       ["knee flexion", a.knee, 90, 137.7, "prehab (at least 90); soucie"],
     ]; },
   };
-})();
+};
+const floorPress = floorPressOf(FLOOR_PRESS.fit);
 
 export const EXERCISES = [squat, row, boxSquat, rdl, couch, floorPress];
 export { BENCH, AXES };
