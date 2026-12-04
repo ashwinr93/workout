@@ -11,7 +11,7 @@
 // person.mjs says where each piece comes from.
 import { prepareFigure, drawFigure, influencesFor, bodyBuffer } from "./figure.mjs";
 import { solve, at, camera } from "./engine.mjs";
-import { poseBody, frameOf } from "./skin.mjs";
+import { poseBody, frameOf, PREVIEW } from "./skin.mjs";
 import { LANDMARK, BODY } from "./skeleton.mjs";
 import { EXERCISES, BENCH } from "./exercises.mjs";
 import { kitProps } from "./kit.mjs";
@@ -195,7 +195,9 @@ const groundOf = (o) => {
   };
 };
 // the person a look needs loaded (loadPerson's options)
-export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves, swap: o.swap || null }; };
+// the picked man's &hair=thin preview (skin.mjs PREVIEW): his own hair pulled in towards his scalp (tools/thin-hair.mjs)
+const swapOf = (o) => (PREVIEW.hair === "thin" && o.shape === "fittedLean" ? { ...(o.swap || {}), hair: "short02thin" } : o.swap || null);
+export const personOf = (option) => { const o = OPTIONS[option]; return { body: true, shape: o.shape, skin: o.skin, relief: !!o.relief, moves: !!o.moves, swap: swapOf(o) }; };
 // a look's own settings for the skin's light (gl.mjs REAL), copied per scene so the page can change one panel's
 const realOf = (o) => (o.real ? { ...MODEL_BODY.look, ...(o.tone ? { skin: o.tone } : {}), real: { ...o.real } } : MODEL_BODY.look);
 // the blending the options use: linear. With the shoulder blade turning under the raised arm, linear's wedge down the

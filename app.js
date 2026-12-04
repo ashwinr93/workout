@@ -285,8 +285,10 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
 // ?body=fit: the fit body built overnight (design/fit-body/, a sibling copy of the player's files, staging only, 2026-12-03)
 // ?body=scan: the picked man, Blender's scan man with his head and the plain skin (design/scan-body/; route B stage 3a,
-// staging only, built by design/anatomy/options/build-scan.sh)
-const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[new URLSearchParams(location.search).get("body")] || "design/anatomy";
+// staging only, built by design/anatomy/options/build-scan.sh). Its previews (route B stage 3a, options/scan-previews.html):
+// &groin=lift loads the same man built with his crotch raised 4 cm (design/scan-groin/, build-scan.sh with WRAP=wrap-g);
+// &hem=up, &band=low and &hair=thin are read by either tree itself (skin.mjs PREVIEW)
+const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: QUERY.get("groin") === "lift" ? "design/scan-groin" : "design/scan-body" })[QUERY.get("body")] || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
