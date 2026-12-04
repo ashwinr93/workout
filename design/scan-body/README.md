@@ -19,7 +19,7 @@ FLOOR_FIT (how the floor press lays him on the floor, solved on his skin by tool
 flesh pressed: the default's share of his own), FLOOR_VIEW (the close view's margin; options/floor-press-fit.html),
 RDL_FIT (the Romanian deadlift's shin rod for his slimmer shin, and his balance, 0.38 heel to toe; options/rdl-fit.html),
 BOX_FIT (the box squat on his wider framed shoulders: ankles 17.8 cm out, feet turned 15, the arms placed from his
-framed shoulders; options/box-squat-fit.html).
+framed shoulders; options/box-squat-fit.html), ROW_VIEW (the row's rep camera for him, turned 13 and raised 46; options/row-fit.html).
 
 History: stage 1 the wrap (options/wrapped-man.html), 1b the normal map (options/scan-definition.html), 2 the look options
 (options/scan-look.html, when `&skin=` and `&head=his` chose among trees; those switches are gone), 3a the one tree, the

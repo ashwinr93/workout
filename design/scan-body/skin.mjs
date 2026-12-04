@@ -457,6 +457,15 @@ export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0,
 // 38.0 cm apart against the default's 34.7, so the default's stance put his ankles 0.89x his shoulders apart, and his
 // elbows bent to 16 degrees at the bottom (limit 15), where the hands are furthest out from the shoulders
 export const BOX_FIT = { stance: { z: 17.8, toeOut: 15 }, framed: true };
+// ROW_VIEW (teach.mjs SHAPE_REP.fittedLean): the Single-Arm Row's rep camera for the body the player draws (degrees: yaw
+// from behind, + to the right; pitch from above). The default body's is the raised view turned back 6 toward square on
+// (stage 9: the least turn whose window shows at least 80% of round five's working muscles with a margin, 84-95%, the
+// supporting arm 29-44% shown; check.mjs). Route B's picked man has his own (options/build-scan.sh sets it): from the
+// default's view his fuller back and working arm hid his muscles (74% of round five's at mid-lift; his shape: the
+// default's skeleton under his skin shows 66%), and the skeleton fitted inside him (the shoulder girdle 1.41 cm lower)
+// hid more of his supporting arm (25% at the bottom, against 29); turned 13 and raised 46, both show with a margin
+// (window 82-101%, arm 41-44%, the dumbbell's rise 99% of the default view's; options/row-fit.html)
+export const ROW_VIEW = { yaw: -13, pitch: 46 };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;

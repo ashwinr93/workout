@@ -8,7 +8,7 @@ import { prepareMoveSteps, run, moveAt, between, drawLabels, mainBox, coverMap, 
 import { solve, at, repAt, EASES, camera } from "./engine.mjs";
 import { LANDMARK, JOINT } from "./skeleton.mjs";
 import { BENCH, SQUAT_VIEW } from "./exercises.mjs";
-import { BODY_PART, BODY_INDEX } from "./skin.mjs";
+import { BODY_PART, BODY_INDEX, ROW_VIEW } from "./skin.mjs";
 
 // Second round: the body is drawn solid in the two shots whose subject is the body (the set-up and the rep), so a nearer
 // limb covers a farther one and the hands read as hands. The set-up is seen from the front and to the right, where the
@@ -53,7 +53,8 @@ export const MODEL_BODY = { shape: "builtChest50", look: { skin: SKIN_TONE, shor
 // real choice, put to the owner (design/muscle-visuals.md, Stage 9). The owner picked "fittedLean" (2026-12-01: "Go with
 // B"): it is Now's body (sheet.mjs OPTIONS.now), seen from its own rep camera here and MODEL_BODY's set-up camera.
 // MODEL_BODY itself stays the body stages 5 and 6 drew.
-export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: { ...REP_CAMS.raised, yaw: -6 } };
+// (fittedLean's, the body the player draws: skin.mjs ROW_VIEW, each body's own)
+export const SHAPE_REP = { fitted: { ...REP_CAMS.raised, yaw: 0 }, fittedLean: { ...REP_CAMS.raised, ...ROW_VIEW } };
 // how long each part of the loop lasts (s); the reps run at the exercise's tempo
 export const SHOT = { setup: 3.2, turn: 1.0, reps: 2, glideIn: 1.4, closeReps: 1, glideOut: 1.4 };
 const ease = (x) => { const v = Math.max(0, Math.min(1, x)); return v * v * (3 - 2 * v); };
