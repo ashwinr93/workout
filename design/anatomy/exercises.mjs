@@ -10,6 +10,7 @@
 // studied movement. Each range says which movement it was measured on.
 import { solve, at, angles, add, sub, mix, centreOfMass, muscleLength } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
+import { GOBLET } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -86,13 +87,26 @@ export const SQUAT_BOTTOM_WAS = { knee: 115, ankle: 36, lean: 31 };
 // lower head rests on the chest, its top 2 to 5 cm under the chin, and it stays within 6 degrees of upright through the rep
 // (the ribcage leans 15 degrees at the bottom and 3.5 at the top, so the tilt back is about half of the most it leans).
 // The upper chest falls away toward the throat, so the top head stands a few cm off it, as a dumbbell held upright does.
-export const BELL = { x: 15.5, y: 47, back: 9 };
+// On a body whose chest stands further back the dumbbell comes in with it (skin.mjs GOBLET).
+export const BELL = { x: 15.5 - GOBLET.nearer, y: 47 - GOBLET.lower, back: 9 };
 // the squat's feet and elbows (round 11, each of the text's lines asserted on the pose, check.mjs): the feet 19 cm either
 // side of his centre at the ankle, turned out 25 degrees (the heel-to-toe line 19), so the foot centres are 1.23 times
 // ANSUR II's men's hip breadth apart ("a little wider than your hips, toes turned slightly out" [m]) and the knees, bent
-// out over the feet, pass outside the elbows at the bottom; the elbows tucked down in front of the trunk (the arm's pole
-// [m]) ("Tuck your elbows in"; the Focus, "elbows inside your knees")
-export const STANCE = { z: 19, toeOut: 25 }, ELBOWS = 0.1;
+// out over the feet, pass outside the elbows' centres at the bottom (the elbows against the inside of the knees, as a
+// goblet squat's are: they push the knees out); the elbows down at the sides of the trunk (the arm's pole [m]) ("Tuck
+// your elbows in"; the Focus, "elbows inside your knees")
+export const STANCE = { z: 19, toeOut: 25 }, ELBOWS = -0.9;
+// the hands on the dumbbell, the goblet hold (hold W): both palms cupped under the top head, the fingers wrapped up round
+// its sides (person.mjs, the wrap) [m], the forearms rising in a V from the elbows to the hands, in front of the chest.
+// The palm's middle (LANDMARK.palm) `up` cm along the handle past its end (the top head's underside; plus skin.mjs
+// GOBLET.palm on a body whose hand meets the head differently), `out` across and `fwd` forward of the handle's line; the
+// forearm turned `pron` degrees from palm-forward and the hand bent back `wrist` degrees, so each palm faces up and in
+// under the head's rim, the heels of the hands under it and the fingers on its sides and front. The collarbones
+// `protract` degrees forward and `depress` down (the shoulders round a little to hold a weight in front, 15 degrees the
+// bottom of the 15-30 a front hold takes), so the forearms clear the chest with the elbows at the flanks. `ahead` is the
+// forward part of the arm's pole. Picked by measure on both bodies (check.mjs: the forearm's skin outside the chest's,
+// the cup, the elbows inside the knees): with the elbows any more tucked the forearms sink into the chest
+export const HOLD = { up: -0.9, out: 3.5, fwd: 4.5, pron: 70, wrist: -55, ahead: 1.15, protract: 15, depress: 10 };
 // how far the right knee joint is out from the line from the heel to the second toe, on the floor (cm, + outward)
 export const kneeOver = (F, side = "R") => {
   const h = landmark(F, "heel", side), t = landmark(F, "toe", side), k = F.P["tibia" + side], d = [t[0] - h[0], t[2] - h[2]], l = Math.hypot(d[0], d[1]), s = side === "R" ? 1 : -1;
@@ -111,12 +125,12 @@ export const kneeOver = (F, side = "R") => {
 // toes turned slightly out) and the hold (the dumbbell upright under the chin, the elbows tucked) both read at 393x221 [m]
 export const SQUAT_VIEW = { loop: "still", look: "nowSquat", split: 150 / 450, whole: { yaw: -45, pitch: 6 }, setup: { yaw: -80, pitch: 15 }, close: { yaw: 0, pitch: 5 },
   marks: [{ kind: "print", side: "R" }, { kind: "print", side: "L" }] };
-export const squatOf = (BOTTOM, { tuck = false, bell: BL = BELL, stance = STANCE, elbows = ELBOWS, knees = "over" } = {}) => {
+export const squatOf = (BOTTOM, { tuck = false, bell: BL = BELL, stance = STANCE, elbows = ELBOWS, knees = "over", hold = HOLD } = {}) => {
   const STANCE = stance;                                    // [m] library.js: "feet a little wider than your hips, toes slightly out" (hip breadth 34.3 [A])
   const TOP = { knee: 5, ankle: 1, lean: 4 };                               // [m] standing tall, as before
   const tb = BL.back * RAD, AX = [[-Math.sin(tb), Math.cos(tb), 0], [0, 0, 1], [Math.cos(tb), Math.sin(tb), 0]];      // the handle's direction, then across it
-  const bell = [BL.x, BL.y, 0], along = (d, s) => bell.map((v, i) => v + AX[0][i] * d + AX[1][i] * s);
-  const cup = (s) => ["thorax", ...along(DUMBBELL.handle / 2 + 1.5, s * (DUMBBELL.across / 2 - 0.4))];      // the heel of the hand under the top head, fingers up its sides
+  const bell = [BL.x, BL.y, 0], along = (d, s, f = 0) => bell.map((v, i) => v + AX[0][i] * d + AX[1][i] * s + AX[2][i] * f);
+  const cup = (s) => ["thorax", ...along(DUMBBELL.handle / 2 + hold.up + GOBLET.palm, s * hold.out, hold.fwd)];      // the palm's middle against the top head
   // the knee bends out over the foot ("push them out in line with your toes"): the direction it bends in is turned until,
   // at the bottom, the knee joint is over the line from the heel to the second toe (below, `turn`)
   let turn = STANCE.toeOut * RAD;
@@ -125,12 +139,12 @@ export const squatOf = (BOTTOM, { tuck = false, bell: BL = BELL, stance = STANCE
   const make = (pelvis, lean, back = 0) => ({
     pelvis: { x: pelvis[0], y: pelvis[1], lean: lean - back },
     spine: { lumbar: back, thorax: -lean * 0.12, neck: -lean * 0.3, head: -lean * 0.45 },      // chest tall, eyes ahead
-    R: { pron: 80 }, L: { pron: 80 },
+    R: { pron: hold.pron, wrist: hold.wrist, sc: [-hold.protract, -hold.depress] }, L: { pron: hold.pron, wrist: hold.wrist, sc: [-hold.protract, -hold.depress] },
     reach: {
       legR: { ankle: [0, BODY.ankleHeight, STANCE.z], pole: toe(1), foot: { yaw: STANCE.toeOut } },
       legL: { ankle: [0, BODY.ankleHeight, -STANCE.z], pole: toe(-1), foot: { yaw: STANCE.toeOut } },
-      armR: { wrist: wrists.R, pole: ["thorax", -0.25, -1, elbows] },        // elbows down, a little out
-      armL: { wrist: wrists.L, pole: ["thorax", -0.25, -1, -elbows] },
+      armR: { wrist: wrists.R, pole: ["thorax", hold.ahead, -1, elbows] },        // elbows down, a little out
+      armL: { wrist: wrists.L, pole: ["thorax", hold.ahead, -1, -elbows] },
     },
   });
   // Seat the pelvis so the knee and ankle are at the angles asked for (the feet stay where they are)

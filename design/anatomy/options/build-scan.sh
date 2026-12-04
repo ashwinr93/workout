@@ -27,7 +27,14 @@ python3 - $V/skin.mjs <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read(); at = 'export const SHORTS = { hem: 0.5, hemUp: 0 };'
 if at not in s: raise SystemExit(p + ": SHORTS not found")
-open(p, "w").write(s.replace(at, 'export const SHORTS = { hem: 0.5, hemUp: 2.5 };', 1))
+s = s.replace(at, 'export const SHORTS = { hem: 0.5, hemUp: 2.5 };', 1)
+# the goblet squat's dumbbell 2.9 cm nearer his chest and 0.7 lower (skin.mjs GOBLET; read at run time by exercises.mjs
+# BELL): his chest stands 2.96 cm further back at the dumbbell than the default body's, so the lower head rests on his
+# skin (check.mjs, within 1 cm), and its top stays under his chin through the rep (0.4 cm at the top, standing); his palms
+# 0.6 cm further up the handle, where his hand's skin cups the top head as the default's does (check.mjs, the cup; measured)
+at = 'export const GOBLET = { nearer: 0, lower: 0, palm: 0 };'
+if at not in s: raise SystemExit(p + ": GOBLET not found")
+open(p, "w").write(s.replace(at, 'export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };', 1))
 PY
 # his sculpt's definition, baked onto our skin's layout
 node $R/tools/dump-body.mjs $V/person-body-fittedLean.mjs $OUT/bake
