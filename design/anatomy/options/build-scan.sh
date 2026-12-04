@@ -43,9 +43,16 @@ s = s.replace(at, 'export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
 # tree for those, the head 0.3 and the upper arms 0.3, the knees at 100: re-run it when his body or the floor press's
 # pose changes. FLOOR_VIEW: the close view's margin 0.035 (the default's 0.06), his chest then as large in it as the
 # default's, so his triceps shows its 0.5% (check.mjs; skin.mjs FLOOR_VIEW says why)
+# RDL_FIT: the Romanian deadlift's shin rod 3.5 cm at the knee to 0 at the ankle (the default's 4 to 2.5): his shin's front
+# stands 1.2 cm nearer its bones than the default's from 26 to 35 cm up, so the default's rod held his dumbbells 2.1 cm off
+# his shin's surface at the bottom (2.7 to its nearest vertex, check.mjs's reading; his shin's mesh is coarser). With it
+# they sit 0.9-1.1 cm off the surface there, as the default's do (1.0-1.1). The rod pulls the dumbbells back, so his
+# balance goes back: held at the default's com 0.4 heel to toe his shins tipped 5.1 degrees (limit 5), so his
+# centre of mass is held at 0.38 (about 0.5 cm further back along his foot; com is [m], unsourced): gap -0.4 to 1.9, shin 4.7
 for at, to in [('export const FLOOR_SKIN = { buttocks: 2.5, back: 1 };', 'export const FLOOR_SKIN = { buttocks: 1.73, back: 1.67 };'),
                ('export const FLOOR_FIT = { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 };', 'export const FLOOR_FIT = { y: 13.18, lean: 5.48, neck: -22.05, ankle: 56.37, slope: -0.09 };'),
-               ('export const FLOOR_VIEW = { pad: 0.06 };', 'export const FLOOR_VIEW = { pad: 0.035 };')]:
+               ('export const FLOOR_VIEW = { pad: 0.06 };', 'export const FLOOR_VIEW = { pad: 0.035 };'),
+               ('export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };', 'export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0, 1] } };')]:
     if at not in s: raise SystemExit(p + ": " + at + " not found")
     s = s.replace(at, to, 1)
 open(p, "w").write(s)

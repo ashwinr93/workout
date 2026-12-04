@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadlift weights fit</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .bells img { width: 360px; height: 320px; } .back5 img { width: 190px; height: 200px; } .back4 img { width: 150px; height: 160px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; } .bells figcaption { max-width: 360px; } .back5 figcaption { max-width: 190px; } .back4 figcaption { max-width: 150px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 520px; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<main>
+<h1>The Romanian deadlift: the scan man's dumbbells against his shins</h1>
+<p>The text: <i>"Slide the weights down your legs, close to them"</i>, and watch for <i>"Bending your knees into a squat"</i> (<i>"keep your shins upright and push your hips back"</i>). On the scan man the dumbbells stood 2.7 cm off his legs at the bottom (check.mjs: at most 2), while the default man's stood 1.2.</p>
+<p><b>Cause, measured.</b> The gap was only at the bottom, the inner head against the shin, not the thigh. His shin is slimmer at the front: from 26 to 35 cm up its skin stands 1.8&ndash;2.0 cm ahead of the bone against the default's 3.0&ndash;3.3 (the same standing and at the bottom, so it is his shape, not the pose). The dumbbells are placed against tapered rods round the bones, fitted to the default's shin, so they stopped short of his. His shin's mesh is also coarser, so the check's nearest-point reading added about 0.7 cm on top of the true 2.1.</p>
+<p><b>Fix, per body</b> (<code>skin.mjs RDL_FIT</code>, the default's numbers unchanged; <code>options/build-scan.sh</code> sets his): his shin rod 3.5 cm at the knee to 0 at the ankle (the default's 4 to 2.5), which holds his dumbbells 0.9&ndash;1.1 cm off his shin's surface at the bottom, as the default's are (1.0&ndash;1.1). Pulling the weights back moves his balance back, and with the centre of mass held 40% of the way from heel to toe the hips sat further forward and his shins tipped 5.1&deg; (limit 5). So his centre of mass is held at 38% (about half a centimetre along the foot). That figure is my own [m], not a published one, so giving him his own value fits his shape rather than loosening a check. 38% was picked over 37% and 36% because it leaves the most room on both lines (gap 1.90/1.91/1.92 cm, shin 4.69/4.50/4.33&deg;).</p>
+<p>In the player on staging: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl">the default man</a> (unchanged) &middot; <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan">the scan man</a> (<code>&amp;body=scan</code>)</p>
+
+<h2>The dumbbells against the shin, at the bottom (2&times; close-up)</h2>
+<p class="note">From the 565&times;520 frame at the bottom (the small side view on the left), at twice the player's pixels.</p>
+<div class="row">
+  <figure class="bells"><img src="rdl-bells-before-2x.jpg" alt="Dumbbells against the shin, before"><figcaption><b class="no">Before</b>: the inner head 2.7 cm off the shin</figcaption></figure>
+  <figure class="bells"><img src="rdl-bells-after-2x.jpg" alt="Dumbbells against the shin, now"><figcaption><b class="ok">Now</b>: 1.9 cm at most (to the nearest vertex)</figcaption></figure>
+  <figure class="bells"><img src="rdl-bells-def-2x.jpg" alt="Dumbbells against the shin, default man"><figcaption><b>The default man</b>: 1.2 cm</figcaption></figure>
+</div>
+
+<h2>Bottom (the rep's camera), 565&times;520</h2>
+<div class="row">
+  <figure class="big"><img src="rdl-before-bottom-565.jpg" alt="Scan man, deadlift bottom, before, 565"><figcaption><b class="no">Before</b>: staging 01afbf4</figcaption></figure>
+  <figure class="big"><img src="rdl-after-bottom-565.jpg" alt="Scan man, deadlift bottom, now, 565"><figcaption><b class="ok">Now</b>: his own shin rod and balance</figcaption></figure>
+  <figure class="big"><img src="rdl-def-bottom-565.jpg" alt="Default man, deadlift bottom, 565"><figcaption><b>The default man</b> (unchanged), for comparison</figcaption></figure>
+</div>
+
+<h2>Set-up, 565&times;520</h2>
+<div class="row">
+  <figure class="big"><img src="rdl-before-setup-565.jpg" alt="Scan man, deadlift setup, before, 565"><figcaption><b class="no">Before</b>: staging 01afbf4</figcaption></figure>
+  <figure class="big"><img src="rdl-after-setup-565.jpg" alt="Scan man, deadlift setup, now, 565"><figcaption><b class="ok">Now</b>: his own shin rod and balance</figcaption></figure>
+  <figure class="big"><img src="rdl-def-setup-565.jpg" alt="Default man, deadlift setup, 565"><figcaption><b>The default man</b> (unchanged), for comparison</figcaption></figure>
+</div>
+
+<h2>Bottom and set-up, 450&times;280</h2>
+<div class="row">
+  <figure class="small"><img src="rdl-before-bottom-450.jpg" alt="Scan man, deadlift bottom, before, 450"><figcaption><b class="no">Before</b>: staging 01afbf4</figcaption></figure>
+  <figure class="small"><img src="rdl-after-bottom-450.jpg" alt="Scan man, deadlift bottom, now, 450"><figcaption><b class="ok">Now</b>: his own shin rod and balance</figcaption></figure>
+  <figure class="small"><img src="rdl-def-bottom-450.jpg" alt="Default man, deadlift bottom, 450"><figcaption><b>The default man</b> (unchanged), for comparison</figcaption></figure>
+</div>
+<div class="row">
+  <figure class="small"><img src="rdl-before-setup-450.jpg" alt="Scan man, deadlift setup, before, 450"><figcaption><b class="no">Before</b>: staging 01afbf4</figcaption></figure>
+  <figure class="small"><img src="rdl-after-setup-450.jpg" alt="Scan man, deadlift setup, now, 450"><figcaption><b class="ok">Now</b>: his own shin rod and balance</figcaption></figure>
+  <figure class="small"><img src="rdl-def-setup-450.jpg" alt="Default man, deadlift setup, 450"><figcaption><b>The default man</b> (unchanged), for comparison</figcaption></figure>
+</div>
+
+<h2>The checks (the scan man's check.mjs)</h2>
+<table>
+<tr><th>Line</th><th>Before (01afbf4)</th><th>Now</th></tr>
+<tr><td>"Slide the weights down your legs, close to them" (each dumbbell -1 to 2 cm from its leg at all 21 moments)</td><td><b class="no">FAIL</b> -0.3 to 2.7 cm</td><td><b class="ok">ok</b> -0.4 to 1.9 cm</td></tr>
+<tr><td>"Bending your knees into a squat": the shins upright (at most 5&deg;)</td><td><b class="ok">ok</b> 4.8&deg;</td><td><b class="ok">ok</b> 4.7&deg;</td></tr>
+<tr><td>His weight over his feet (10&ndash;90% heel to toe)</td><td>ok 21&ndash;48%</td><td>ok 21&ndash;47%</td></tr>
+<tr><td>"Push your hips back", the back long</td><td>ok 19.4 cm back, 0.0&deg;</td><td>ok 19.7 cm back, 0.0&deg;</td></tr>
+<tr><td>"Lower until your hamstrings stop you, around mid-shin"</td><td>ok grips 60%; straight-leg raise 79.7&deg;; trunk to thigh 58.7&deg;</td><td>ok grips 60%; 79.8&deg;; 58.0&deg; (limit 55.7)</td></tr>
+<tr><td>"Let your eyes follow the floor", "Rounding your back"</td><td>ok 0.0&deg;, 0.0&deg;</td><td>ok 0.0&deg;, 0.0&deg;</td></tr>
+<tr><td>The bottom on screen, 450&times;280 / 393&times;221</td><td>ok shin 3.4&deg;, dumbbell 0.5 / 0.4 px</td><td>ok shin 3.2&deg;, dumbbell 0.7 / 0.6 px</td></tr>
+</table>
+<p class="note">Every deadlift text line passes on him. The scan man's check.mjs: 32 &rarr; 31 FAIL; every changed line is a deadlift line. The exercise-text FAILs left are the box squat's two ("Feet about shoulder-width apart", 0.89&times;; "Arms by your sides", the elbow). The default man's check.mjs: 0 FAIL, its output byte-identical to the last run's. Pixel proof (565&times;520, 1 / 3 / 7.5 / 9 / 10.5 s, all six exercises, both bodies): 0 px everywhere but the scan man's deadlift.</p>
+
+<h2>Measured, not changed: his back's outline at the bottom</h2>
+<p>His back can read a little rounded at the bottom. The bones are straight (ribcage to pelvis 0.0&deg;, the head in line with the spine), so the check passes; it is the skin's outline. From the sacrum to the base of the neck it bulges 3.5 cm off its chord (the default man's 3.2), over the shoulder blades, and the back of his head sits 11.4 cm below his shoulders' outline (the default's 8.9). The cause is the shoulder lift chosen in pick F: without it the bulge was 1.9 cm and the head 7.2 cm below. It is a look choice, so it goes to the owner separately; nothing here changes it. (Crops at 1&times; from the bottom frame.)</p>
+<div class="row">
+  <figure class="back5"><img src="rdl-back-scan-565.jpg" alt="Scan man's back at the bottom, 565"><figcaption><b>Scan man</b>, 565</figcaption></figure>
+  <figure class="back5"><img src="rdl-back-def-565.jpg" alt="Default man's back at the bottom, 565"><figcaption><b>Default man</b>, 565</figcaption></figure>
+</div>
+<div class="row">
+  <figure class="back4"><img src="rdl-back-scan-450.jpg" alt="Scan man's back at the bottom, 450"><figcaption><b>Scan man</b>, 450</figcaption></figure>
+  <figure class="back4"><img src="rdl-back-def-450.jpg" alt="Default man's back at the bottom, 450"><figcaption><b>Default man</b>, 450</figcaption></figure>
+</div>
+</main>

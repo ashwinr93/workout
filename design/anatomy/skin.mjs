@@ -430,6 +430,18 @@ export const FLOOR_SKIN = { buttocks: 2.5, back: 1 };
 // at 0.06 his lying fit (neck and lean) stretched the frame 4% taller and his triceps, a seventh smaller in its window
 // than the default's at one scale, filled 0.49% (check.mjs: at least 0.5)
 export const FLOOR_VIEW = { pad: 0.06 };
+// RDL_FIT (exercises.mjs RDL.com and RDL.leg): the Romanian deadlift fitted to this body.
+//   leg: the front of this body's legs for the dumbbells, as tapered rods round the bones (radius in cm at the top and the
+//     bottom of each bone, and the taper's power), fitted so the dumbbells touch this body's own skin from the thigh down
+//     to the shin without entering it (check.mjs: -1 to 2 cm at every moment)
+//   com: where the centre of mass is held, heel to toe [m: no source gives it]; with the rods it sets how far the hips
+//     sit back, so how upright the shins stay ("keep your shins upright": check.mjs at most 5 degrees)
+// Route B's picked man has his own (options/build-scan.sh sets them): his shin's front stands 1.8-2.0 cm ahead of the
+// bones' axis from 26 to 35 cm up against the default body's 3.0-3.3 (the same standing and at the bottom: his shape, not
+// the pose), so the default's rods held his dumbbells 2.7 cm off his shins at the bottom; his slimmer rod pulls the
+// dumbbells back, which moves his balance back, and held at the default's 0.4 his shins tipped 5.1 degrees, so his
+// centre of mass is held a little further back
+export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;
