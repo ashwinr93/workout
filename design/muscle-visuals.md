@@ -3274,6 +3274,25 @@ The owner: "Keep it" (the shoulder lift, 2026-12-04).
 - **"i hope you are checking grip, posture, correctness etc as you build the model in different poses. i hope you don't forget that the main idea is to maintain accuracy and learn to do the exercises properly."** The second time (after "The text decides what the picture shows", 2026-12-02). Until now my looks at the scan man's builds judged his shape only, and check.mjs's exercise-text checks (the goblet's dumbbell off the chest, stance and arms; the floor press's touch and arch; the row's supporting arm) were failing unattended. From now on: every look I take at a build includes a correctness pass against the exercise's text, line by line (grip, where the weight is, posture, joint angles, the Focus line); every builder brief asks for check.mjs's exercise-text FAILs in its report; no body becomes the player's default with one failing. Next item after the look choices: the accuracy pass on the kept man (all six exercises against their text, the failing exercise-text checks cleared, the goblet hold fixed, a front view to judge "elbows inside your knees").
 - Sent him the look choices as one sheet with the shoulder lift on (A lift only, B + thin hair, C + hem up, D + low band, E + hair + hem, F + all three; goblet set-up at 565 and 450, the squat bottom at 565). The groin lift is dropped as engineering (it does not show and adds a fault).
 
+### The look is picked: F (owner, 2026-12-04)
+
+From the sheet (A to F, all with the shoulder lift): **"F"**: the shoulder lift, thin hair, the hem 2.5 cm up and the low waistband (spine04, at his hip bones; the glute's top shows above it at the bottom of squats, true to the anatomy). The groin lift is dropped. He asked how to proceed; my plan, in order, one fresh Opus builder each, every brief carrying the standing rules and asking for check.mjs's exercise-text FAILs:
+
+1. **Fold F into the scan man:** `design/scan-body/` becomes the lifted build (wrap-s, DROP 1.41) with the hair, hem and band fixed on; the switches, `design/scan-groin/` and `design/scan-shoulders/` removed (and `sources/blender/export/wrap-g`); `&body=scan` alone shows F; the default body unchanged (0 px); check.mjs, muscle-fit, shorts-check on it. Mechanical.
+2. **The accuracy pass** (the owner's priority): each of the six exercises against its text, line by line (grip, where the weight is, posture, joint angles, the Focus): the goblet hold (palms cupped under the top end, against the chest), the floor press's upper back on the floor (2.65 cm into it since the lift), the failing exercise-text checks cleared, a front view to judge "elbows inside your knees". If one item is too big for one builder, split by exercise.
+3. **The bent arm's slab:** the skin at the back of the armpit weighted to the trunk and shoulder blade, scan only; judged at the goblet bottom at 565.
+4. **3b's remainder and the pale strip** on the back's outline; **3c**, the arms held less stiffly, as options with pictures.
+5. Then the owner decides whether the scan man becomes the player's body (staging), and the exercise queue resumes on him.
+
+### Hand-over for the next orchestrating session (2026-12-04, fourth hand-over)
+
+This orchestrating session passed 200k of context after recording F, so it starts no new item.
+
+- **Objective:** a man who reads as a real, fit person and teaches each exercise correctly (the owner: "the main idea is to maintain accuracy and learn to do the exercises properly"), as the model for all exercises. Route B, the scan man, behind `&body=scan` on staging; the present body stays the default; nothing on production.
+- **Where it stands:** main 989a0df and this commit (local; main is never pushed without the owner's say); staging 581e615 has the previews (`&hair=thin`, `&hem=up`, `&band=low`, `&groin=lift`, `&shoulders=lift`) and the pages `options/scan-proportions.html`, `scan-previews.html`, `scan-shoulders.html`. The owner's picks: the shoulder lift kept, then F.
+- **Next:** the plan above, step 1 first. Check each result yourself on staging (pshoot against the staging URL, 565x520 and 450x280, 1x contact sheets), including the correctness pass against the text, before you bring it to him; any look choice goes to him as a labelled picture sheet.
+- **Standing rules:** as in the first hand-over (no downloads without the owner's yes by file name, source and size, in every brief; staging first; judge at 565 and 450 and say "this does not show"; one small item per fresh builder; the orchestrator edits and commits only this file; don't touch `docs/decisions.md`, `programs.js`, `.agents/`, `AGENTS.md`, `library.js`), plus the two of today (above). Builders' notes: `blender-man.md` in the notes folder `local_52003b51-…`, the latest sections "The previews" and "The shoulders".
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
