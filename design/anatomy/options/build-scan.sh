@@ -55,11 +55,15 @@ s = s.replace(at, 'export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
 # where the hands are furthest out). framed: the arms placed from his framed shoulders (elbow 4, as set). stance: ankles
 # 17.8 cm out (0.94x), each foot turned 15 (heel-to-toe 9.2 degrees, limit 10): a wider stance alone tipped his knees
 # inside the line of his feet (18.6 at 13: -1.5 cm at the bottom, limit 0.5); turned 15 they sit -0.3 cm off it
+# ROW_VIEW: the row's rep camera for him, turned 13 and raised 46 (the default's 6 and 40). From the default's view his
+# fuller back and working arm hid his working muscles (74% of round five's at mid-lift, limit 80) and the skeleton fitted
+# inside him (girdle 1.41 lower) hid more of his supporting arm (25% at the bottom, limit 26): now 82-101% and 41-44%
 for at, to in [('export const FLOOR_SKIN = { buttocks: 2.5, back: 1 };', 'export const FLOOR_SKIN = { buttocks: 1.73, back: 1.67 };'),
                ('export const FLOOR_FIT = { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 };', 'export const FLOOR_FIT = { y: 13.18, lean: 5.48, neck: -22.05, ankle: 56.37, slope: -0.09 };'),
                ('export const FLOOR_VIEW = { pad: 0.06 };', 'export const FLOOR_VIEW = { pad: 0.035 };'),
                ('export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };', 'export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0, 1] } };'),
-               ('export const BOX_FIT = { stance: { z: 17.0, toeOut: 13 }, framed: false };', 'export const BOX_FIT = { stance: { z: 17.8, toeOut: 15 }, framed: true };')]:
+               ('export const BOX_FIT = { stance: { z: 17.0, toeOut: 13 }, framed: false };', 'export const BOX_FIT = { stance: { z: 17.8, toeOut: 15 }, framed: true };'),
+               ('export const ROW_VIEW = { yaw: -6, pitch: 40 };', 'export const ROW_VIEW = { yaw: -13, pitch: 46 };')]:
     if at not in s: raise SystemExit(p + ": " + at + " not found")
     s = s.replace(at, to, 1)
 open(p, "w").write(s)
