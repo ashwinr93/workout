@@ -3385,6 +3385,8 @@ The finishing builder (session 820860012277; builders' note "Floor press, finish
 
 My own stills (staging, `&body=scan`, set-up and the rep at 565x520 and 450x280, 1x sheet; the page's low views): every floor press text line reads right at both sizes, as in my look at the first fit; his head now lies flatter in the low view (neck 22 degrees, the chin no longer lifted). **The cost, seen:** at the top of the rep at 450 the far dumbbell reaches the panel's top edge under the "Rep 1" bar; the default's does nearly the same, so I leave it. **The floor press is done on the scan man.** Exercise-text FAILs left on him: box squat stance (0.89x) and arms (elbow 16); deadlift weights off the legs (2.7 cm).
 
+Builder started: "Scan man: deadlift weights against the legs" (session local_0880feb0-e916-4975-a061-e99ecc98d393, Opus): the weights 2.7 cm off his legs, cause proven first and fixed per body; and, measure only, whether his back reads rounded at the bottom (the skin's outline and the head against the trunk line; check.mjs's bone line passes), with crops at 565 and 450; page `options/rdl-fit.html`, main and staging.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
