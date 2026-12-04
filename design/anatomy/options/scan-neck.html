@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan man neck options</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; } h3 { font-size: 15px; margin: 20px 0 6px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; } .zoom figcaption { max-width: 340px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  .glance { font-size: 14px; margin: 4px 0 18px; }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 420px; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<main>
+<h1>The scan man: the shoulder lift at the neck, three options</h1>
+<p>At the bottom of the Romanian deadlift the scan man's upper back reads humped and his head dropped (plain at 565&nbsp;&times;&nbsp;520, slight at 450&nbsp;&times;&nbsp;280). That looks like the text's Watch line <i>"Rounding your back to reach lower"</i>, though his spine is straight (ribcage to pelvis 0.0&deg;, head in line). The last measure blamed the shoulder lift in the picked look F, so two options take the lift off next to the neck and keep it at the shoulder corner. Everything else of F stays: thin hair, the hem 2.5&nbsp;cm up, the low band, plain skin, his head, and the corner's height.</p>
+<ul>
+<li><b>A, F as it is</b>: today's <code>&amp;body=scan</code>.</li>
+<li><b>B, tapered to nothing at the neck</b> (<code>&amp;neck=taper</code>): no lift next to the neck, rising to all of it at the shoulder joint.</li>
+<li><b>C, half way</b> (<code>&amp;neck=half</code>): half the lift next to the neck, rising to all of it at the shoulder joint.</li>
+</ul>
+
+<h2>In short</h2>
+<p><b class="no">Neither B nor C changes the deadlift's back</b>. They lower his trapezius next to the neck by up to 1&nbsp;cm standing (B), which hardly shows even in a close-up. The hump doesn't come from the lifted skin: it comes from where the skeleton sits inside him since the lift (see "Where the hump comes from" below).</p>
+<table>
+  <tr><th></th><th>A, F as it is</th><th>B, tapered</th><th>C, half way</th><th>For comparison</th></tr>
+  <tr><td>Deadlift bottom: the back's outline off its chord (sacrum to the base of the neck)</td><td>3.53 cm</td><td>3.51 cm</td><td>3.52 cm</td><td>unlifted man 1.86; default body 3.21</td></tr>
+  <tr><td>Deadlift bottom: the back of the head below the shoulders' outline</td><td>11.4 cm</td><td>11.4 cm</td><td>11.4 cm</td><td>unlifted 7.2; default 8.9</td></tr>
+  <tr><td>Trapezius line, standing (slope of the shoulder line from 10 to 18 cm out)</td><td>9.9&deg;</td><td>12.6&deg;</td><td>11.9&deg;</td><td>unlifted 20.9&deg;; default 23.9&deg;</td></tr>
+  <tr><td>Shoulder line standing, 10 / 12 / 14 / 16 / 18 cm out (cm up)</td><td>150.6 / 150.6 / 150.7 / 150.2 / 149.2</td><td>150.8 / 149.8 / 149.9 / 149.5 / 149.0</td><td>150.8 / 150.2 / 150.3 / 149.8 / 149.1</td><td></td></tr>
+  <tr><td>Shoulder corner, standing / goblet set-up (cm up)</td><td>148.27 / 145.07</td><td>148.27 / 145.06</td><td>148.27 / 145.07</td><td>acromion 147.0 on all three</td></tr>
+  <tr><td>check.mjs: FAILs (exercise-text FAILs)</td><td>31 (2: <i>"Feet about shoulder-width apart, toes turned slightly out"</i>; <i>"Arms by your sides, with a dumbbell in each hand if you use them"</i>)</td><td>31 (2: <i>"Feet about shoulder-width apart, toes turned slightly out"</i>; <i>"Arms by your sides, with a dumbbell in each hand if you use them"</i>)</td><td>31 (2: <i>"Feet about shoulder-width apart, toes turned slightly out"</i>; <i>"Arms by your sides, with a dumbbell in each hand if you use them"</i>)</td><td>the default body 0</td></tr>
+</table>
+<p class="note">The two exercise-text FAILs are the box squat's (ankles 0.89&times; the shoulders' width, limit 0.9; the elbow 16&deg;, limit 15&deg;). Today's man has them too, and neither option adds one. Against today's man, B's other check.mjs lines move by tenths only (the row's opening 81/74/76% &rarr; 82/75/77%, still under 80%); C's likewise (82/74/77% landscape).</p>
+<p class="note">How the slope can't go back to 21&deg; with the corner kept: the unlifted man's 21&deg; came with his corner 3.6&nbsp;cm lower. Both options keep F's corner, so the line from the neck to the corner stays nearly as flat as F's. B's line also dips 0.1&nbsp;cm at 12&nbsp;cm out before rising to the corner.</p>
+
+<h2>Open each in the player (staging)</h2>
+<ul>
+<li>Romanian deadlift: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan">A</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;neck=taper">B</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;neck=half">C</a></li>
+<li>Goblet squat: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">A</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;neck=taper">B</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;neck=half">C</a></li>
+<li>Box squat: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan">A</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan&amp;neck=taper">B</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan&amp;neck=half">C</a></li>
+<li>Single-arm row: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">A</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;neck=taper">B</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;neck=half">C</a></li>
+<li>Floor press: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan">A</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;neck=taper">B</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;neck=half">C</a></li>
+<li>Couch stretch: <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan">A</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan&amp;neck=taper">B</a> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan&amp;neck=half">C</a></li>
+</ul>
+<h2>Romanian deadlift, the bottom at 9 s</h2>
+<p class="note">the player's side view (left) and its close view (right): where his upper back reads humped</p>
+<h3>565 &times; 520</h3>
+<div class="row big">
+  <figure><img src="nk-A-rdl-bottom-565.jpg" alt="Romanian deadlift, the bottom at 9 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-rdl-bottom-565.jpg" alt="Romanian deadlift, the bottom at 9 s, B, 565" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-rdl-bottom-565.jpg" alt="Romanian deadlift, the bottom at 9 s, C, 565" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 145 and 109 pixels of 293,800 (more than 24/255).</p>
+<h3>450 &times; 280</h3>
+<div class="row small">
+  <figure><img src="nk-A-rdl-bottom-450.jpg" alt="Romanian deadlift, the bottom at 9 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-rdl-bottom-450.jpg" alt="Romanian deadlift, the bottom at 9 s, B, 450" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-rdl-bottom-450.jpg" alt="Romanian deadlift, the bottom at 9 s, C, 450" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 96 and 65 pixels of 126,000 (more than 24/255).</p>
+<h2>Goblet squat, the set-up at 3 s</h2>
+<p class="note">standing, front: where the shoulder lift was chosen</p>
+<h3>565 &times; 520</h3>
+<div class="row big">
+  <figure><img src="nk-A-goblet-setup-565.jpg" alt="Goblet squat, the set-up at 3 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-goblet-setup-565.jpg" alt="Goblet squat, the set-up at 3 s, B, 565" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-goblet-setup-565.jpg" alt="Goblet squat, the set-up at 3 s, C, 565" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 190 and 130 pixels of 293,800 (more than 24/255).</p>
+<h3>450 &times; 280</h3>
+<div class="row small">
+  <figure><img src="nk-A-goblet-setup-450.jpg" alt="Goblet squat, the set-up at 3 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-goblet-setup-450.jpg" alt="Goblet squat, the set-up at 3 s, B, 450" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-goblet-setup-450.jpg" alt="Goblet squat, the set-up at 3 s, C, 450" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 57 and 39 pixels of 126,000 (more than 24/255).</p>
+<h2>Romanian deadlift, standing at 1 s</h2>
+<p class="note">standing, three-quarter, arms by his sides</p>
+<h3>565 &times; 520</h3>
+<div class="row big">
+  <figure><img src="nk-A-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, B, 565" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, C, 565" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 88 and 65 pixels of 293,800 (more than 24/255).</p>
+<h3>450 &times; 280</h3>
+<div class="row small">
+  <figure><img src="nk-A-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, B, 450" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, C, 450" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 27 and 23 pixels of 126,000 (more than 24/255).</p>
+<h2>Goblet squat, turning at 6.6 s</h2>
+<p class="note">standing, three-quarter, the dumbbell at his chest</p>
+<h3>565 &times; 520</h3>
+<div class="row big">
+  <figure><img src="nk-A-goblet-turn-565.jpg" alt="Goblet squat, turning at 6.6 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-goblet-turn-565.jpg" alt="Goblet squat, turning at 6.6 s, B, 565" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-goblet-turn-565.jpg" alt="Goblet squat, turning at 6.6 s, C, 565" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 68 and 50 pixels of 293,800 (more than 24/255).</p>
+<h3>450 &times; 280</h3>
+<div class="row small">
+  <figure><img src="nk-A-goblet-turn-450.jpg" alt="Goblet squat, turning at 6.6 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="nk-B-goblet-turn-450.jpg" alt="Goblet squat, turning at 6.6 s, B, 450" loading="lazy"><figcaption><b>B, Tapered to nothing at the neck</b> · <code>&amp;neck=taper</code></figcaption></figure>
+  <figure><img src="nk-C-goblet-turn-450.jpg" alt="Goblet squat, turning at 6.6 s, C, 450" loading="lazy"><figcaption><b>C, Half way</b> · <code>&amp;neck=half</code></figcaption></figure>
+</div>
+<p class="glance"><b class="mid">This does not show</b> at a glance: B and C differ from A in 31 and 23 pixels of 126,000 (more than 24/255).</p>
+<h2>Close-ups (2&times;, not the player's size)</h2>
+<p class="note">Cut from the 565&nbsp;&times;&nbsp;520 frames at 2 pixels per point, to show where the options differ at all.</p>
+<div class="row zoom">
+  <figure><img src="nk-A-shoulders-zoom.jpg" alt="Goblet set-up shoulders, A" width="340" height="200" loading="lazy"><figcaption><b>A</b> · goblet set-up, the shoulders</figcaption></figure>
+  <figure><img src="nk-B-shoulders-zoom.jpg" alt="Goblet set-up shoulders, B" width="340" height="200" loading="lazy"><figcaption><b>B</b> · goblet set-up, the shoulders</figcaption></figure>
+  <figure><img src="nk-C-shoulders-zoom.jpg" alt="Goblet set-up shoulders, C" width="340" height="200" loading="lazy"><figcaption><b>C</b> · goblet set-up, the shoulders</figcaption></figure>
+</div>
+<div class="row zoom">
+  <figure><img src="nk-A-back-zoom.jpg" alt="Deadlift bottom back, A" width="340" height="220" loading="lazy"><figcaption><b>A</b> · deadlift bottom, the back</figcaption></figure>
+  <figure><img src="nk-B-back-zoom.jpg" alt="Deadlift bottom back, B" width="340" height="220" loading="lazy"><figcaption><b>B</b> · deadlift bottom, the back</figcaption></figure>
+  <figure><img src="nk-C-back-zoom.jpg" alt="Deadlift bottom back, C" width="340" height="220" loading="lazy"><figcaption><b>C</b> · deadlift bottom, the back</figcaption></figure>
+</div>
+
+<h2>Where the hump comes from (a diagnosis, not an option)</h2>
+<p>The shoulder lift did two things at once. It raised his skin at the shoulder corners and arms 3.5&nbsp;cm. It also moved the skeleton 3.56&nbsp;cm higher inside him to match: the shoulder girdle, ribcage and C7 are lowered 1.41&nbsp;cm instead of 4.97 (<code>build-scan.sh</code> DROP). To tell the two apart, one tree was built with F's lifted skin on the old skeleton (DROP 4.97). It isn't an option: its arms hang from joints 3.5&nbsp;cm below where his skin's shoulders now are.</p>
+<table>
+  <tr><th></th><th>F (A)</th><th>F's skin, old skeleton</th><th>Unlifted man (earlier measure)</th></tr>
+  <tr><td>Back's outline off its chord</td><td>3.53 cm</td><td>1.92 cm</td><td>1.86 cm</td></tr>
+  <tr><td>The back of the head below the shoulders' outline</td><td>11.4 cm</td><td>7.2 cm</td><td>7.2 cm</td></tr>
+  <tr><td>Hip joints to C7</td><td>55.5 cm</td><td>52.0 cm</td><td>52.0 cm</td></tr>
+</table>
+<p>So the hump follows the skeleton, not the skin: with the shoulder girdle, ribcage and C7 lowered 4.97&nbsp;cm as before, F's own skin measures as the unlifted man did. How exactly the higher C7 shapes the outline isn't measured. Not built: a skeleton that keeps the shoulder joints where F puts them but lowers C7 and the neck as before (from-opensim.py's trunk drop takes one number for all of them today).</p>
+<div class="row big">
+  <figure><img src="nk-A-rdl-bottom-565.jpg" alt="Deadlift bottom, F, 565" loading="lazy"><figcaption><b>F as it is</b> · 565 &times; 520</figcaption></figure>
+  <figure><img src="nk-D-rdl-bottom-565.jpg" alt="Deadlift bottom, F's skin on the old skeleton, 565" loading="lazy"><figcaption><b>F's skin, old skeleton</b> · not an option (the arms are off)</figcaption></figure>
+</div>
+<div class="row small">
+  <figure><img src="nk-A-rdl-bottom-450.jpg" alt="Deadlift bottom, F, 450" loading="lazy"><figcaption><b>F as it is</b> · 450 &times; 280</figcaption></figure>
+  <figure><img src="nk-D-rdl-bottom-450.jpg" alt="Deadlift bottom, F's skin on the old skeleton, 450" loading="lazy"><figcaption><b>F's skin, old skeleton</b> · not an option</figcaption></figure>
+</div>
+<div class="row zoom">
+  <figure><img src="nk-A-back-zoom.jpg" alt="Back zoom, F" width="340" height="220" loading="lazy"><figcaption><b>F</b> · 2&times; close-up</figcaption></figure>
+  <figure><img src="nk-D-back-zoom.jpg" alt="Back zoom, old skeleton" width="340" height="220" loading="lazy"><figcaption><b>F's skin, old skeleton</b> · 2&times; close-up</figcaption></figure>
+</div>
+<p class="note">How these were made: wrap-man.py option <code>shoulderneck=&lt;share&gt;</code> (0 for B, 0.5 for C; the share of the lift kept next to the neck, rising to all of it at the shoulder joint), then <code>build-scan.sh</code> as for F. Measures: back.mjs (the deadlift's bottom, u&nbsp;=&nbsp;0) and the shoulder lines of the earlier shoulders work. Stills: the player through pshoot.mjs, scaled to 1&times;. Pixel counts: changed by more than 24/255 at 1&times;.</p>
+</main>

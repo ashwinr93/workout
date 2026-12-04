@@ -11,7 +11,8 @@
 #       painted on the skin, would span it), "groinlift=<cm>" (stage 3a, the previews: the crotch raised that much in the
 #       rest pose, after the joints are placed, so they stay where they are; options/scan-previews.html), "shoulderlift=<cm>"
 #       (stage 3a: the shoulder corners and the arms raised that much, fading to nothing at the neck, the armpit and the
-#       chest; the arm's joints rise with them; options/scan-shoulders.html)]
+#       chest; the arm's joints rise with them; options/scan-shoulders.html), "shoulderneck=<share>" (with shoulderlift: the share
+#       of the lift kept next to the neck, rising to all of it at the shoulder joint; 1, F, by default; options/scan-neck.html)]
 # Stage 1 was built with level 3 and "feet": wrapped, the toes caught on his neighbouring toes and folded (his toes and
 # ours lie differently and nearest points cross from one to the next); his hands wrap cleanly
 # Writes <out dir>/blenderman-wrap.target (MakeHuman's axes, decimetres: "vertex dx dy dz") and wrap-*.f32 / wrap.json
@@ -45,6 +46,7 @@ FLAGS = set(argv[5].split(",")) if len(argv) > 5 and argv[5] else set()
 HISHEAD, FLATGROIN = "hishead" in FLAGS, "flatgroin" in FLAGS
 GROINLIFT = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("groinlift=")), 0.0)
 SHOULDERLIFT = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("shoulderlift=")), 0.0)
+SHOULDERNECK = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("shoulderneck=")), 1.0)
 os.makedirs(out, exist_ok=True)
 T0 = time.time()
 def log(*a): print("WRAP %6.1fs" % (time.time() - T0), *a, flush=True)
@@ -540,11 +542,16 @@ if SHOULDERLIFT:
     ss = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0, 1))
     necky = Rest[mh["joints"][bones["neck01"]["head"]]].mean(0)[1]
     y, az = Rest[:, 1], np.abs(Rest[:, 2])
-    rec = {"cm": SHOULDERLIFT, "s_in": S_IN, "s_down": S_DOWN, "s_top": S_TOP, "neck_base": round(float(necky - lo_y), 2)}
+    rec = {"cm": SHOULDERLIFT, "s_in": S_IN, "s_down": S_DOWN, "s_top": S_TOP, "neck_share": SHOULDERNECK, "neck_base": round(float(necky - lo_y), 2)}
     for sd in "LR":
         j = Rest[mh["joints"][bones["upperarm01." + sd]["head"]]].mean(0); sgn = 1 if j[2] > 0 else -1
         arm = sum(Wg[:, GI[g]] for g in GN if g.endswith(sd) and re.match(r"^(uarm|larm|hand|f\d\d)", g))
         corner = ss((az - S_IN) / (abs(j[2]) - S_IN)) * ss((y - (j[1] - S_DOWN)) / S_DOWN) * (1 - ss((y - necky) / S_TOP))
+        # the neck's share (stage 3a, options/scan-neck.html): between the neck's side and the shoulder joint the corner's
+        # lift is scaled from SHOULDERNECK at the neck to all of it at the joint (1 = the picked F; 0 = nothing next to the
+        # neck: the lift there falls as the square of F's fade), so the corner and everything outward of the joint keep F's lift
+        if SHOULDERNECK != 1.0:
+            corner = corner * (SHOULDERNECK + (1 - SHOULDERNECK) * ss((az - S_IN) / (abs(j[2]) - S_IN)))
         side = (Rest[:, 2] * sgn > 0)
         f = np.where(side, np.maximum(arm, corner), 0.0)
         armj = np.zeros(NV, bool)
