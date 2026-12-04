@@ -284,13 +284,10 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
    as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
 // ?body=fit: the fit body built overnight (design/fit-body/, a sibling copy of the player's files, staging only, 2026-12-03)
-// ?body=scan: the picked man, Blender's scan man with his head and the plain skin (design/scan-body/; route B stage 3a,
-// staging only, built by design/anatomy/options/build-scan.sh). Its previews (route B stage 3a, options/scan-previews.html):
-// &groin=lift loads the same man built with his crotch raised 4 cm (design/scan-groin/, build-scan.sh with WRAP=wrap-g);
-// &shoulders=lift loads the same man built with his shoulder corners and arms raised 3.5 cm and less trunk drop
-// (design/scan-shoulders/, build-scan.sh with WRAP=wrap-s DROP=1.41; options/scan-shoulders.html; it wins over &groin);
-// &hem=up, &band=low and &hair=thin are read by each tree itself (skin.mjs PREVIEW)
-const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: QUERY.get("shoulders") === "lift" ? "design/scan-shoulders" : QUERY.get("groin") === "lift" ? "design/scan-groin" : "design/scan-body" })[QUERY.get("body")] || "design/anatomy";
+// ?body=scan: the picked man, Blender's scan man with his head and the plain skin, as the owner picked him (look F,
+// 2026-12-04: shoulders lifted, hair pulled in, hem 2.5 cm up, waistband at spine04; design/scan-body/; route B stage 3a,
+// staging only, built by design/anatomy/options/build-scan.sh)
+const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")] || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,

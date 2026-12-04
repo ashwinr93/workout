@@ -14,26 +14,26 @@ export const TSM_REGISTRATION = {
   scapula: "the TSM scapula mesh is Arm26's turned 0.0 degrees and moved: 764 of its 770 vertices land on one within 0.0014 mm, the rest within 1.27 mm",
 };
 // The TSM's glenohumeral centre, in the scapula; this skeleton turns the arm about Arm26's (gait2392.mjs SHOULDER)
-export const TSM_GH = ["scapula", -2.68, 46.94, 17.0];
+export const TSM_GH = ["scapula", -2.68, 50.5, 17.0];
 // The TSM's own landmarks (ISB names), placed on this skeleton the same way, for the check to compare with ours
-export const TSM_LANDMARKS = { ij: ["thorax", -0.48, 47.31, 0.09], c7: ["thorax", -9.92, 50.92, 0.0], t8: ["thorax", -12.05, 34.17, 0.0], px: ["thorax", 6.05, 33.31, 0.0], ac: ["scapula", -2.91, 50.04, 14.42], ai: ["scapula", -12.94, 38.95, 7.31], ts: ["scapula", -9.76, 50.03, 7.42], aa: ["scapula", -4.3, 50.91, 18.36], EpL: ["humerus", -3.13, 19.38, 20.32], EpM: ["humerus", -3.11, 19.46, 13.83] };
+export const TSM_LANDMARKS = { ij: ["thorax", -0.48, 50.87, 0.09], c7: ["thorax", -9.92, 54.48, 0.0], t8: ["thorax", -12.05, 36.32, 0.0], px: ["thorax", 6.05, 35.37, 0.0], ac: ["scapula", -2.91, 53.6, 14.42], ai: ["scapula", -12.94, 42.51, 7.31], ts: ["scapula", -9.76, 53.59, 7.42], aa: ["scapula", -4.3, 54.47, 18.36], EpL: ["humerus", -3.13, 22.94, 20.32], EpM: ["humerus", -3.11, 23.02, 13.83] };
 // Ellipsoid wrapping surfaces: centre, radii (cm) and the ellipsoid's own x, y, z axes, in neutral coordinates
 export const TSM_WRAPS = {
-  thorax: {seg: "thorax", c: [-3.13, 34.84, 7.0], r: [7.22, 17.0, 7.05], axes: [[0.97684, 0.21395, 0.00135], [-0.21049, 0.9621, -0.17336], [-0.03839, 0.16906, 0.98486]]},
-  deltsca: {seg: "scapula", c: [-5.08, 47.0, 11.84], r: [3.91, 8.78, 2.91], axes: [[0.89006, 0.1054, -0.44349], [0.42688, 0.14857, 0.89202], [0.15991, -0.98327, 0.08724]]},
+  thorax: {seg: "thorax", c: [-3.13, 37.06, 7.0], r: [7.22, 17.0, 7.05], axes: [[0.97684, 0.21395, 0.00135], [-0.21049, 0.9621, -0.17336], [-0.03839, 0.16906, 0.98486]]},
+  deltsca: {seg: "scapula", c: [-5.08, 50.56, 11.84], r: [3.91, 8.78, 2.91], axes: [[0.89006, 0.1054, -0.44349], [0.42688, 0.14857, 0.89202], [0.15991, -0.98327, 0.08724]]},
 };
 // The elevation angle the moving points follow: the scapula's Y axis and the humerus's axial-rotation axis, neutral
 export const TSM_ELEVATION = { scapulaY: [-0.0, 1.0, 0.0], axis: [-0.06374, 0.9929, -0.10047], ay: 0.9947, az: -0.0584 };
 // Each muscle's path, origin first, as engine.mjs reads it; [optimal fibre length, tendon slack length] in m (subject)
 export const TSM_PATHS = {
-  DeltoideusScapula_P: [["scapula", -7.35, 49.56, 13.49], ["scapula", -7.08, 47.1, 16.84], ["humerus", -3.32, 38.64, 17.96]],
-  LatissimusDorsi_S: [["thorax", -11.02, 37.44, 0.17], ["thorax", -12.48, 37.46, 2.88], ["thorax", -13.19, 39.0, 10.1, {elv: [-0.04, -0.26, 0.44]}], ["thorax", -10.21, 40.33, 13.58, {elv: [-0.05, -0.05, 0.28]}], ["humerus", -2.15, 45.07, 16.74]],
-  LatissimusDorsi_M: [["thorax", -10.01, 28.71, -0.16], ["thorax", -11.7, 29.75, 2.62], ["thorax", -11.32, 34.76, 11.36, {elv: [0.07, -0.06, 0.28]}], ["thorax", -8.55, 37.99, 14.0, {elv: [-0.05, -0.05, 0.28]}], ["humerus", -2.2, 42.96, 17.07]],
-  LatissimusDorsi_I: [["thorax", -7.2, 25.47, 9.06], ["thorax", -7.99, 29.71, 12.75], ["thorax", -4.96, 37.44, 14.62, {elv: [0.28, 0.23, 0.11]}], ["humerus", -2.37, 42.09, 17.19]],
-  Rhomboideus_S: [["thorax", -8.26, 51.66, -0.2], ["scapula", -9.77, 48.01, 6.27]],
-  Rhomboideus_I: [["thorax", -10.0, 46.74, -0.05], ["scapula", -12.57, 39.95, 7.27]],
-  TrapeziusScapula_S: [["thorax", -8.42, 52.23, -0.36], ["scapula", -6.77, 50.9, 13.76]],
-  TrapeziusScapula_M: [["thorax", -9.38, 47.6, -0.18], ["scapula", -7.4, 50.04, 12.61]],
-  TrapeziusScapula_I: [["thorax", -11.09, 35.89, 0.11], ["scapula", -9.09, 49.32, 8.97]],
+  DeltoideusScapula_P: [["scapula", -7.35, 53.12, 13.49], ["scapula", -7.08, 50.66, 16.84], ["humerus", -3.32, 42.2, 17.96]],
+  LatissimusDorsi_S: [["thorax", -11.02, 39.95, 0.17], ["thorax", -12.48, 39.98, 2.88], ["thorax", -13.19, 41.69, 10.1, {elv: [-0.04, -0.26, 0.44]}], ["thorax", -10.21, 43.16, 13.58, {elv: [-0.05, -0.05, 0.28]}], ["humerus", -2.15, 48.63, 16.74]],
+  LatissimusDorsi_M: [["thorax", -10.01, 30.25, -0.16], ["thorax", -11.7, 31.41, 2.62], ["thorax", -11.32, 36.98, 11.36, {elv: [0.07, -0.06, 0.28]}], ["thorax", -8.55, 40.56, 14.0, {elv: [-0.05, -0.05, 0.28]}], ["humerus", -2.2, 46.52, 17.07]],
+  LatissimusDorsi_I: [["thorax", -7.2, 26.66, 9.06], ["thorax", -7.99, 31.36, 12.75], ["thorax", -4.96, 39.95, 14.62, {elv: [0.28, 0.23, 0.11]}], ["humerus", -2.37, 45.65, 17.19]],
+  Rhomboideus_S: [["thorax", -8.26, 55.22, -0.2], ["scapula", -9.77, 51.57, 6.27]],
+  Rhomboideus_I: [["thorax", -10.0, 50.28, -0.05], ["scapula", -12.57, 43.51, 7.27]],
+  TrapeziusScapula_S: [["thorax", -8.42, 55.73, -0.36], ["scapula", -6.77, 54.46, 13.76]],
+  TrapeziusScapula_M: [["thorax", -9.38, 51.16, -0.18], ["scapula", -7.4, 53.6, 12.61]],
+  TrapeziusScapula_I: [["thorax", -11.09, 38.23, 0.11], ["scapula", -9.09, 52.88, 8.97]],
 };
 export const TSM_LENGTHS = { DeltoideusScapula_P: [0.0842, 0.0674], LatissimusDorsi_S: [0.2245, 0.0862], LatissimusDorsi_M: [0.2822, 0.1004], LatissimusDorsi_I: [0.3261, 0.0661], Rhomboideus_S: [0.1026, 0.0156], Rhomboideus_I: [0.1166, 0.0283], TrapeziusScapula_S: [0.1023, 0.0245], TrapeziusScapula_M: [0.0856, 0.0329], TrapeziusScapula_I: [0.1338, 0.037] };

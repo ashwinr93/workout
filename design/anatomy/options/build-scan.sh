@@ -1,30 +1,33 @@
 #!/bin/zsh
-# Route B, stage 3a: the picked man, built in one go (design/muscle-visuals.md, "The picked man: plain skin, his head").
-# Blender's scan-based man's shape on our mesh with his head (tools/wrap-man.py, options "hishead,flatgroin": the wrap in
-# sources/blender/export/$WRAP), his sculpt's definition as a normal map (tools/bake-normals.py, tools/normals-image.py)
-# and the plain skin (tools/plain-skin.py), shown with that skin always: the one tree the player loads with ?body=scan on
-# staging (design/scan-body/). Nothing here touches design/anatomy itself, so the default body is unchanged.
+# Route B, stage 3a: the picked man, built in one go (design/muscle-visuals.md, "The picked man: plain skin, his head",
+# and "The look is picked: F"). Blender's scan-based man's shape on our mesh with his head and his shoulders lifted
+# (tools/wrap-man.py, options "hishead,flatgroin,shoulderlift=3.5": the wrap in sources/blender/export/$WRAP), his
+# sculpt's definition as a normal map (tools/bake-normals.py, tools/normals-image.py), the plain skin (tools/plain-skin.py)
+# and the owner's pick F (2026-12-04): his hair pulled in (tools/thin-hair.mjs), the hem 2.5 cm up (skin.mjs
+# SHORTS.hemUp), the waistband at spine04 as on every body. The one tree the player loads with ?body=scan on staging
+# (design/scan-body/). Nothing here touches design/anatomy itself, so the default body is unchanged.
 #   zsh design/anatomy/options/build-scan.sh <out dir> [<tree to fill, e.g. a staging checkout's design/scan-body>]
 # The wrap is made first, when it changes (about 20 s, 1.1 GB):
 #   B=design/anatomy/sources/blender/app/Blender.app/Contents/MacOS/Blender; E=design/anatomy/sources/blender/export
-#   $B -b --factory-startup --disable-autoexec --python design/anatomy/tools/wrap-man.py -- $E/mh-fittedLean.json $E $E/wrap-a 3 feet hishead,flatgroin
-# Times on this Mac: the build about 11 minutes (345 MB), the bake 14 s (2.7 GB). DROP (cm, the shoulder girdle lowered to
-# his shoulder joint, stage 1) and FIT (skin.mjs FIT_DEPTH for him: body shift, chest depth, chest forward) may be set.
+#   $B -b --factory-startup --disable-autoexec --python design/anatomy/tools/wrap-man.py -- $E/mh-fittedLean.json $E $E/wrap-s 3 feet hishead,flatgroin,shoulderlift=3.5
+# (Blender exits 0 even on a Python traceback: grep its output.) Times on this Mac: the build about 10 minutes (345 MB),
+# the bake 14 s (2.8 GB). DROP (cm, the shoulder girdle lowered to his shoulder joint: 4.97 for the unlifted wrap-a, 1.41
+# with the lift, options/scan-shoulders.html) and FIT (skin.mjs FIT_DEPTH for him: body shift, chest depth, chest
+# forward) may be set.
 set -e
 R=$(cd "$(dirname $0)/.." && pwd); OUT=${1:?out dir}; DEST=${2:-}
-WRAP=${WRAP:-wrap-a}; DROP=${DROP:-4.97}
+WRAP=${WRAP:-wrap-s}; DROP=${DROP:-1.41}
 B=$R/sources/blender/app/Blender.app/Contents/MacOS/Blender; E=$R/sources/blender/export
 [ -f $E/$WRAP/blenderman-wrap.target ] || { echo "no wrap in $E/$WRAP: make it first (above)"; exit 1; }
 WRAP=$WRAP FIT=${FIT:-} zsh $R/options/build-frame.sh $OUT $DROP '{**SHAPES["fittedLean"], "blenderman-wrap": 1.0}' 0
 V=$OUT/design/anatomy
-# his shorts on our pelvis (stage 3a, the refit; skin.mjs SHORTS.overHip): the waistband OVERHIP cm over the hip joints,
-# the present body's height, not at his spine04 joint (4.3 cm lower), so the glute stays under it. Only the shorts' field
-# moves: it is read at run time (the build's one use, tools/moves.mjs, is near the elbows, outside the shorts)
-python3 - $V/skin.mjs ${OVERHIP:-10.81} <<'PY'
+# his hem 2.5 cm up (F; skin.mjs SHORTS.hemUp). Only the shorts' field moves: it is read at run time (the build's one
+# use, tools/moves.mjs, is near the elbows, outside the shorts)
+python3 - $V/skin.mjs <<'PY'
 import sys
-p, h = sys.argv[1], sys.argv[2]; s = open(p).read(); at = 'export const SHORTS = { hem: 0.5, overHip: null, previews: false };'
+p = sys.argv[1]; s = open(p).read(); at = 'export const SHORTS = { hem: 0.5, hemUp: 0 };'
 if at not in s: raise SystemExit(p + ": SHORTS not found")
-open(p, "w").write(s.replace(at, 'export const SHORTS = { hem: 0.5, overHip: %s, previews: true };' % h, 1))
+open(p, "w").write(s.replace(at, 'export const SHORTS = { hem: 0.5, hemUp: 2.5 };', 1))
 PY
 # his sculpt's definition, baked onto our skin's layout
 node $R/tools/dump-body.mjs $V/person-body-fittedLean.mjs $OUT/bake
@@ -39,7 +42,7 @@ p = sys.argv[1]; s = open(p).read(); at = 'skinPlain: "person/skin-plain.jpg", h
 if at not in s: raise SystemExit(p + ": TEXTURES not found")
 open(p, "w").write(s.replace(at, at + '// the picked man (route B, stage 3a; built by options/build-scan.sh): the plain skin always\nTEXTURES.skin = TEXTURES.skinPlain;\n', 1))
 PY
-# the &hair=thin preview's hair (stage 3a, the previews; skin.mjs PREVIEW): his own hair pulled in towards his scalp
+# his own hair pulled in towards his scalp (F): the head file rewritten
 node $R/tools/thin-hair.mjs $V
 (cd $V && node tools/player-files.mjs > player-files.json)
 echo "built $V"

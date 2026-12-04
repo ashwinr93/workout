@@ -48,7 +48,7 @@ export const BODY = {
 
 export const FLOOR = AJC[1] - BODY.ankleHeight;
 const Y = { c7: BODY.toC7, supra: BODY.toSuprasternale, sh: BODY.toShoulders };
-Y.supra -= 4.970; Y.xiph = Y.supra - BODY.upperTrunk * 0.8762; Y.navel = 14.57 + 0; Y.vertex = Y.c7 + BODY.head;
+Y.supra -= 1.410; Y.xiph = Y.supra - BODY.upperTrunk * 0.9649; Y.navel = 14.57 + 0; Y.vertex = Y.c7 + BODY.head;
 
 // ---------------------------------------------------------------- joints (each segment turns about its joint)
 // The shoulder's centre [M]: where the arm model's shoulder sits once its trunk is laid on Gait 2392's (they share one rib
@@ -60,8 +60,8 @@ export const JOINT = {
   // The mesh's C7 stands 4 cm below de Leva's cervicale: his trunk is a different body's; both are kept as published.
   lumbar: SPINE_JOINTS.lumbar, thorax: SPINE_JOINTS.thorax, neck: SPINE_JOINTS.neck,
   head: [-2.0, Y.vertex - 13.1, 0], // [m] skull on C1, at ear level: tragion is 13.1 below the vertex [A]
-  clavicle: [5.5, 47.43, 2.3],       // [m] sternoclavicular joint, beside the suprasternal notch
-  scapula: [-1.0, 50.03, 17.2],      // [m] acromioclavicular joint; shoulder centre is 3.45 below the acromion [dL Table 2]
+  clavicle: [5.5, 50.99, 2.3],       // [m] sternoclavicular joint, beside the suprasternal notch
+  scapula: [-1.0, 53.59, 17.2],      // [m] acromioclavicular joint; shoulder centre is 3.45 below the acromion [dL Table 2]
   humerus: GH, forearm: EJC, hand: WJC,
   // the ulna: the forearm before its turn (engine.mjs), for what attaches to the ulna (the triceps at the olecranon)
   ulna: EJC,
@@ -77,7 +77,7 @@ export const SIDES = ["R", "L"];
 
 // The ribcage as an ellipsoid on the thorax: where the shoulder blade glides, and (squarer) what sheets are drawn over.
 // Top at the first rib (y 59), back 12 behind the hips, 13.5 to each side (chest breadth 28.8, depth 25.2 with flesh [A]).
-export const RIBCAGE = { c: [-1.5, 33.16, 0], r: [10.5, 19.92, 13.5] };   // [m]
+export const RIBCAGE = { c: [-1.5, 35.19, 0], r: [10.5, 22.13, 13.5] };   // [m]
 
 // ---------------------------------------------------------------- the spine [M]: each vertebra's body and spinous tip, from the trunk mesh
 const SEG_OF = (name) => (name[0] === "L" ? "lumbar" : name[0] === "T" ? "thorax" : "neck");

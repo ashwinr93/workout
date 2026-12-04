@@ -398,25 +398,15 @@ export function seatLabels(shape = "today") {
 // the shorts' two edges, the waistband level with MakeHuman's spine04 joint (a little below the navel) and the hem half
 // way from the hip joint to the knee; the shader colours where that is above 0, so the edges are contours through the
 // triangles. Everything else (the arms, hands, feet, above the waist) is outside.
-// SHORTS.overHip (cm; null on every body but one): the waistband at that height over our hip joints' centres, standing,
-// instead of at MakeHuman's spine04 joint. Route B's picked man (options/build-scan.sh sets it): his wrap carries spine04
-// 4.3 cm lower over our pelvis than the present body's (6.5 cm over the hip joints against 10.81), so the glute, which
-// rides our pelvis, stood above his waistband at the bottom of the deadlift; at 10.81 his shorts sit on our pelvis as the
-// present body's do (route B stage 3a, the refit; design/anatomy/options/scan-refit.html).
-// SHORTS.previews (false on every tree but the picked man's; build-scan.sh sets it): the tree reads PREVIEW, switches on
-// the player's URL that let the owner compare fixes to his look by eye on staging (route B stage 3a, the previews;
-// options/scan-previews.html): &hem=up (the hem HEM_UP cm higher), &band=low (the waistband at MakeHuman's spine04
-// joint, as before the refit), &hair=thin (his hair pulled in towards his scalp, sheet.mjs personOf; tools/thin-hair.mjs).
-// The groin lift is a tree of its own (&groin=lift: design/scan-groin/, app.js). In Node: SCAN_PREVIEW="hem=up&band=low".
-export const SHORTS = { hem: 0.5, overHip: null, previews: false };
-export const HEM_UP = 2.5;
-export const PREVIEW = SHORTS.previews ? Object.fromEntries(new URLSearchParams(globalThis.location ? globalThis.location.search : (globalThis.process?.env?.SCAN_PREVIEW || ""))) : {};
+// SHORTS.hemUp (cm; 0 on every body but one): the hem that much higher. Route B's picked man (options/build-scan.sh sets
+// 2.5): the owner's pick F (2026-12-04, options/scan-previews.html), so more of his thigh shows. His waistband stays at
+// spine04 as on every body (F; the refit's waistband on our pelvis, options/scan-refit.html, was dropped with it).
+export const SHORTS = { hem: 0.5, hemUp: 0 };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;
   const S = shapeOf(shape), b = (n) => S.bones[n][0], OK = new Set(["pelvis", "lumbar", "femurL", "femurR"]);
-  const overHip = PREVIEW.band === "low" ? null : SHORTS.overHip, up = PREVIEW.hem === "up" ? HEM_UP * (S.hi - S.lo) / STATURE : 0;
-  const waist = overHip == null ? b("spine04")[1] : (JOINT.femur[1] + overHip - FLOOR) * (S.hi - S.lo) / STATURE + S.lo;
+  const up = SHORTS.hemUp * (S.hi - S.lo) / STATURE, waist = b("spine04")[1];
   const hem = (side) => b("upperleg01." + side)[1] - SHORTS.hem * (b("upperleg01." + side)[1] - b("lowerleg01." + side)[1]) + up;
   out = new Float32Array(N);
   for (let v = 0; v < N; v++) {
