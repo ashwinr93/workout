@@ -61,7 +61,7 @@ s = s.replace(at, 'export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
 for at, to in [('export const FLOOR_SKIN = { buttocks: 2.5, back: 1 };', 'export const FLOOR_SKIN = { buttocks: 1.73, back: 1.67 };'),
                ('export const FLOOR_FIT = { y: 14.65, lean: 2.08, neck: -11.75, ankle: 56.18, slope: 1.27 };', 'export const FLOOR_FIT = { y: 13.18, lean: 5.48, neck: -22.05, ankle: 56.37, slope: -0.09 };'),
                ('export const FLOOR_VIEW = { pad: 0.06 };', 'export const FLOOR_VIEW = { pad: 0.035 };'),
-               ('export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };', 'export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0, 1] } };'),
+               ('export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] }, neck: 0 };', 'export const RDL_FIT = { com: 0.38, leg: { thigh: [9.5, 4.5, 2], shank: [3.5, 0, 1] }, neck: %s };' % __import__('os').environ.get('RDLNECK', '0')),
                ('export const BOX_FIT = { stance: { z: 17.0, toeOut: 13 }, framed: false };', 'export const BOX_FIT = { stance: { z: 17.8, toeOut: 15 }, framed: true };'),
                ('export const ROW_VIEW = { yaw: -6, pitch: 40 };', 'export const ROW_VIEW = { yaw: -13, pitch: 46 };')]:
     if at not in s: raise SystemExit(p + ": " + at + " not found")
