@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan man shoulders</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; --mid: #6b5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; --mid: #e0c860; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; }
+  p, ul, ol { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  b.ok { color: var(--ok); } b.no { color: var(--no); } b.mid { color: var(--mid); }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 420px; }
+  .note { color: var(--muted); font-size: 13px; margin: 12px 0 6px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<main>
+<h1>The scan man: shoulders squared, to judge by eye</h1>
+<p>The scan man (<code>?body=scan</code> on staging) has sloping shoulders, and at the goblet squat's bottom his bent upper arm reads as one smooth slab with the side of his chest (<a href="scan-proportions.html">the diagnosis</a>). The owner chose to try both fixes in one preview switch: <code>&amp;shoulders=lift</code>, added to any staging player link with <code>&amp;body=scan</code>. It loads a second built copy of him (<code>design/scan-shoulders/</code>). With no switch the scan man and the default body draw exactly as before (0 px differ, checked).</p>
+
+<h2>In short</h2>
+<table>
+  <tr><th>What</th><th>Measured</th><th>At 565 × 520</th><th>At 450 × 280</th></tr>
+  <tr><td>Sloping shoulders</td><td>Shoulder corner, standing: 144.7 → 148.3 cm (the default body 148.6). Shoulder line 20 cm out from the middle: 145.2 → 148.8 (default 150.3). At the goblet's setup (3 s): corner 142.8 → 147.5 (default 147.2).</td><td><b class="ok">Shows</b>: square shoulders, standing and in the squat's setup</td><td><b class="ok">Shows</b>, less</td></tr>
+  <tr><td>The bent arm (goblet bottom)</td><td>Worst stretch of the skin round the right shoulder 5.32× → 3.03× (default 1.63×); edges over 2× 5 → 3 (default 0); triangles over 3× their standing size 8 → 5 (default 0); turned over 5 → 2 (default 4).</td><td><b class="mid">Less, not gone</b>: the deltoid gets a rounded top and a clearer line behind the arm, but the upper arm is still as broad as his side and runs into the chest at the front</td><td><b class="no">Hardly shows</b>: the deltoid a touch rounder; the arm and side still one surface</td></tr>
+  <tr><td>What got worse</td><td>The slope from neck to shoulder 20.9° → 9.9° (default 23.9°): the trapezius rises almost flat from the neck. The floor press's chest and front deltoid sit further out of his skin (pecs 4–12% of points → 17–22%, front deltoid 7–8% → 19–21%); the row's middle trapezius 0 → 14%.</td><td><b class="mid">Shows</b>: a shorter-looking neck, a touch shrugged</td><td><b class="mid">Shows</b> a little</td></tr>
+</table>
+
+<h2>Open each in the player</h2>
+<p>Each link opens the staging player on that exercise with the shoulders lifted; drop <code>&amp;shoulders=lift</code> for today's man.</p>
+<ul>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;shoulders=lift">Goblet squat</a> <code>?review=model:gobletsquat&amp;body=scan&amp;shoulders=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;shoulders=lift">Romanian deadlift</a> <code>?review=model:rdl&amp;body=scan&amp;shoulders=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;shoulders=lift">One-arm row</a> <code>?review=model:sarow&amp;body=scan&amp;shoulders=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;shoulders=lift">Floor press</a> <code>?review=model:floorpress&amp;body=scan&amp;shoulders=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan&amp;shoulders=lift">Box squat</a> <code>?review=model:boxsquat&amp;body=scan&amp;shoulders=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan&amp;shoulders=lift">Couch stretch</a> <code>?review=model:couch&amp;body=scan&amp;shoulders=lift</code></li>
+<li><a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">Today's man, goblet squat</a> <code>&amp;body=scan</code></li>
+</ul>
+<h2>The slab: its cause, and how it is known</h2>
+<ol>
+<li><b>Not the skin weights.</b> MakeHuman's weights (which skin follows which bone) are byte for byte the same on both bodies.</li>
+<li><b>Where the wrap put his skin round the shoulder joint</b> (measured, at rest): the deltoid's top is 7.1 → 5.5 cm from the joint and 1.2 cm lower, a thin cap; the skin at the back of the armpit is 2.4–2.7 cm further out and 1–2 cm further back (his broad lats). Standing, the skin outward of the joint is 4.6 cm on him, 7.7 on the default.</li>
+<li><b>No arm lift.</b> On the default body MakeHuman's shoulder joint sits 3.3 cm below ours, so its whole arm skin is carried 3.3 cm up against its trunk: that is where its square, high deltoid comes from. On the scan man the trunk drop made the two joints meet, so his arm got no such lift.</li>
+<li><b>The web.</b> At the goblet bottom the skin at the back of the armpit, 9–13 cm below the joint and 7–9 behind, stretches up to 5.3× as the arm comes forward: lat skin that mostly follows the arm (88–98% arm-weighted), so it goes with it and the arm and side read as one surface.</li>
+</ol>
+<p><b>What the lift proved, by the before and after:</b> it gives him the arm lift (3.5 cm, the default's 3.3). The stretch halves and the deltoid gets a top, so (3) was part of it. The slab is less but not gone: the worst stretch left is in the same place, the back of the armpit (3.03×, 98% and 88% arm-weighted, 13 cm below and 7 behind the joint). So what remains is (4): that skin follows the arm. <b>Not built:</b> the next step would move some of that skin's weight from the arm to the trunk (the shoulder blade and ribcage), on the scan man only, so the arm separates from his side when it comes forward.</p>
+<h2>Changed pixels, today against lift</h2>
+<p class="note">Pixels that differ by more than 24 of 255, at true size. The close views move most because the camera frames them on the skeleton, whose shoulders now sit 3.5 cm higher.</p>
+<table><tr><th>Moment</th><th>565 × 520</th><th>450 × 280</th></tr>
+<tr><td>Goblet squat, setup at 3 s (arms raised)</td><td>3,370</td><td>900</td></tr>
+<tr><td>Goblet squat, bottom at 8.9 s (close view: the bent arm)</td><td>13,804</td><td>4,560</td></tr>
+<tr><td>Deadlift, standing at 0.5 s (arms down)</td><td>7,518</td><td>2,070</td></tr>
+<tr><td>Deadlift, bottom at 8.9 s (close view)</td><td>22,058</td><td>10,079</td></tr>
+<tr><td>One-arm row, setup at 2 s</td><td>13,069</td><td>6,278</td></tr>
+<tr><td>One-arm row, rep top at 5.45 s</td><td>9,776</td><td>5,120</td></tr>
+<tr><td>One-arm row, close view at 14.45 s</td><td>51,760</td><td>21,435</td></tr>
+<tr><td>Floor press, bottom at 8.9 s</td><td>23,279</td><td>15,339</td></tr>
+<tr><td>Box squat, bottom at 10.9 s</td><td>28,443</td><td>10,473</td></tr>
+<tr><td>Couch stretch, hold at 16 s</td><td>27,932</td><td>13,351</td></tr>
+</table>
+<h2>Goblet squat, setup at 3 s (arms raised)</h2>
+<p>Look at: the shoulder line: squarer, the corner 3.6 cm higher; the neck looks shorter. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-gobletsquat-stand-565-today.jpg" alt="Today, Goblet squat, setup at 3 s (arms raised), 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-gobletsquat-stand-565-lift.jpg" alt="Lift, Goblet squat, setup at 3 s (arms raised), 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-gobletsquat-stand-450-today.jpg" alt="Today, Goblet squat, setup at 3 s (arms raised), 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-gobletsquat-stand-450-lift.jpg" alt="Lift, Goblet squat, setup at 3 s (arms raised), 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>Goblet squat, bottom at 8.9 s (close view: the bent arm)</h2>
+<p>Look at: the deltoid gets a rounded top; the upper arm still runs into the chest at the front. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-gobletsquat-bottom-565-today.jpg" alt="Today, Goblet squat, bottom at 8.9 s (close view: the bent arm), 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-gobletsquat-bottom-565-lift.jpg" alt="Lift, Goblet squat, bottom at 8.9 s (close view: the bent arm), 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-gobletsquat-bottom-450-today.jpg" alt="Today, Goblet squat, bottom at 8.9 s (close view: the bent arm), 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-gobletsquat-bottom-450-lift.jpg" alt="Lift, Goblet squat, bottom at 8.9 s (close view: the bent arm), 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>Deadlift, standing at 0.5 s (arms down)</h2>
+<p>Look at: squarer shoulders, a shorter-looking neck. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-rdl-setup-565-today.jpg" alt="Today, Deadlift, standing at 0.5 s (arms down), 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-rdl-setup-565-lift.jpg" alt="Lift, Deadlift, standing at 0.5 s (arms down), 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-rdl-setup-450-today.jpg" alt="Today, Deadlift, standing at 0.5 s (arms down), 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-rdl-setup-450-lift.jpg" alt="Lift, Deadlift, standing at 0.5 s (arms down), 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>Deadlift, bottom at 8.9 s (close view)</h2>
+<p>Look at: little change; the view sits a touch lower on him. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-rdl-bottom-565-today.jpg" alt="Today, Deadlift, bottom at 8.9 s (close view), 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-rdl-bottom-565-lift.jpg" alt="Lift, Deadlift, bottom at 8.9 s (close view), 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-rdl-bottom-450-today.jpg" alt="Today, Deadlift, bottom at 8.9 s (close view), 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-rdl-bottom-450-lift.jpg" alt="Lift, Deadlift, bottom at 8.9 s (close view), 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>One-arm row, setup at 2 s</h2>
+<p>Look at: the shoulders a little higher over the bench. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-sarow-setup-565-today.jpg" alt="Today, One-arm row, setup at 2 s, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-sarow-setup-565-lift.jpg" alt="Lift, One-arm row, setup at 2 s, 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-sarow-setup-450-today.jpg" alt="Today, One-arm row, setup at 2 s, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-sarow-setup-450-lift.jpg" alt="Lift, One-arm row, setup at 2 s, 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>One-arm row, rep top at 5.45 s</h2>
+<p>Look at: the shoulders a little higher; the back&#x27;s line much the same. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-sarow-top-565-today.jpg" alt="Today, One-arm row, rep top at 5.45 s, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-sarow-top-565-lift.jpg" alt="Lift, One-arm row, rep top at 5.45 s, 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-sarow-top-450-today.jpg" alt="Today, One-arm row, rep top at 5.45 s, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-sarow-top-450-lift.jpg" alt="Lift, One-arm row, rep top at 5.45 s, 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>One-arm row, close view at 14.45 s</h2>
+<p>Look at: the same muscles, framed a little differently (the shoulder bones sit 3.5 cm higher). <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-sarow-close-565-today.jpg" alt="Today, One-arm row, close view at 14.45 s, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-sarow-close-565-lift.jpg" alt="Lift, One-arm row, close view at 14.45 s, 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-sarow-close-450-today.jpg" alt="Today, One-arm row, close view at 14.45 s, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-sarow-close-450-lift.jpg" alt="Lift, One-arm row, close view at 14.45 s, 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>Floor press, bottom at 8.9 s</h2>
+<p>Look at: the chest and shoulders a little fuller. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-floorpress-bottom-565-today.jpg" alt="Today, Floor press, bottom at 8.9 s, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-floorpress-bottom-565-lift.jpg" alt="Lift, Floor press, bottom at 8.9 s, 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-floorpress-bottom-450-today.jpg" alt="Today, Floor press, bottom at 8.9 s, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-floorpress-bottom-450-lift.jpg" alt="Lift, Floor press, bottom at 8.9 s, 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>Box squat, bottom at 10.9 s</h2>
+<p>Look at: the deltoid a little rounder; otherwise much the same. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-boxsquat-bottom-565-today.jpg" alt="Today, Box squat, bottom at 10.9 s, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-boxsquat-bottom-565-lift.jpg" alt="Lift, Box squat, bottom at 10.9 s, 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-boxsquat-bottom-450-today.jpg" alt="Today, Box squat, bottom at 10.9 s, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-boxsquat-bottom-450-lift.jpg" alt="Lift, Box squat, bottom at 10.9 s, 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<h2>Couch stretch, hold at 16 s</h2>
+<p>Look at: much the same. <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan&amp;shoulders=lift">Open in the player</a>.</p>
+<p class="note">565 × 520, true size</p>
+<div class="row big">
+  <figure><img src="ss-couch-hold-565-today.jpg" alt="Today, Couch stretch, hold at 16 s, 565" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-couch-hold-565-lift.jpg" alt="Lift, Couch stretch, hold at 16 s, 565" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+<p class="note">450 × 280, true size</p>
+<div class="row small">
+  <figure><img src="ss-couch-hold-450-today.jpg" alt="Today, Couch stretch, hold at 16 s, 450" loading="lazy"><figcaption><b>Today's man</b> · as on staging</figcaption></figure>
+  <figure><img src="ss-couch-hold-450-lift.jpg" alt="Lift, Couch stretch, hold at 16 s, 450" loading="lazy"><figcaption><b>Shoulders lifted</b> · <code>&amp;shoulders=lift</code></figcaption></figure>
+</div>
+
+<h2>Checks on the lifted man</h2>
+<p><b>check.mjs</b> (the model's own checks; full output <a href="scan-shoulders-check.txt">scan-shoulders-check.txt</a>, against today's <a href="scan-refit-check-after.txt">scan-refit-check-after.txt</a>): <b>51 → 38 failing.</b> Most of today's failures came from the trunk drop of 4.97 cm, which cutting it to 1.41 undoes.</p>
+<table>
+  <tr><th>Gone</th><th>New</th><th>Moved</th></tr>
+  <tr><td>
+    The rear deltoid's origin off the shoulder blade (3.8 and 4.5 cm), and the three moment-arm guards tied to it<br>
+    BodyParts3D's spine fitting our skeleton (1.06 cm, limit 1.0)<br>
+    The row's rhomboid length against its path<br>
+    The floor press close view at 450 × 280: chest and triceps now show through the window<br>
+    His chest depth back in its band (25.0 cm, band 25.2–27.7, before)<br>
+    The supporting arm in the row's turned view (fitted, and fittedLean portrait)<br>
+    The fitted body's row skin stretch (8.5×) and its standing fit
+  </td><td>
+    Floor press, lying down: his upper back's skin 2.65 cm into the floor before it is pressed flat (limit 0.05), the buttocks 0.34<br>
+    The row's opening at fittedLean landscape: 81/74/76% of its working muscles (limit 80%; portrait was already failing, now 81/74/77)<br>
+    The row's cut edge zigzags (portrait), and one label dot (Upper back) sits 79% in its green (limit 80%)<br>
+    The flexed biceps' girth 39.3 cm, just over its band (32.4–39.0)<br>
+    The arm raised forward: its girth below the shoulder falls to 0.86 of hanging (limit 0.9)
+  </td><td>
+    C7's height 144.2 → 147.8 cm (band 148.7–152.1): nearer<br>
+    The standing fit of the built bodies 62 → 53 bone points out of 700<br>
+    The row's skin stretch 13.5 → 12.1×; the floor press's elbow into the floor 1.94 → 1.77 cm<br>
+    The row's supporting arm 40 → 48% shown (still under half)<br>
+    The neck's girth −0.31 → −0.46 SD
+  </td></tr>
+</table>
+<p><b>Muscles against the skin</b> (<code>tools/muscle-fit.mjs</code>; <a href="scan-shoulders-muscles.txt">scan-shoulders-muscles.txt</a>): share of each working muscle's points outside his skin, today → lift. Floor press: chest 4–12% → 17–22% (farthest 2.3–2.7 cm), front deltoid 7–8% → 19–21%; middle deltoid unchanged (6%). Row: middle trapezius 0 → 14%, rhomboids 0 → 5%, rear deltoid 8 → 11%; the middle trapezius and rhomboids now lie 1.0–1.4 cm under the skin, was 2.4–3.1 (on the default body most of them lie outside it). The legs unchanged. These muscles are drawn through windows, so a share out means they sit at the skin's surface rather than well under it; in the floor press stills it does not show at either size.</p>
+<p><b>Shorts</b> (<code>tools/shorts-check.mjs</code>): as today, only the deadlift's known strip of bare skin at the waistband's back, smaller: 74 → 34 px at 565, 18 → 13 px at 450; no inside of the skin anywhere.</p>
+
+<h2>How it is made</h2>
+<p>The lift is made in the wrap's rest pose, after the joints are placed (<code>wrap-man.py</code> option <code>shoulderlift=3.5</code>): each point of his skin rises by the larger of how much it belongs to the arm (MakeHuman's weights; the arm and its joints rise whole) and a corner field, full from the shoulder joint outward and from its height up, fading to nothing at the neck's side, 8 cm below the joint (the armpit, chest and back) and above the neck's base. Our skeleton's trunk drop is cut from 4.97 to 1.41 cm so our shoulder joint sits where his lifted one lands. Rebuild: <code>WRAP=wrap-s DROP=1.41 zsh design/anatomy/options/build-scan.sh &lt;out&gt; &lt;dest&gt;</code> (the commands are in <code>design/scan-shoulders/README.md</code>). Staging only; nothing on production changes.</p>
+</main>
