@@ -8,7 +8,8 @@
 #       [options, comma-separated: "hishead" (stage 2's head (a): the head wrapped too, onto his skull and face, our face's
 #       parts held to his by landmarks: the fronts of the eyes, nose tip, chin, brow, crown, back and sides of the head),
 #       "flatgroin" (stage 2: the groin's bulge and the creases beside it smoothed into one even surface, as the shorts,
-#       painted on the skin, would span it)]
+#       painted on the skin, would span it), "groinlift=<cm>" (stage 3a, the previews: the crotch raised that much in the
+#       rest pose, after the joints are placed, so they stay where they are; options/scan-previews.html)]
 # Stage 1 was built with level 3 and "feet": wrapped, the toes caught on his neighbouring toes and folded (his toes and
 # ours lie differently and nearest points cross from one to the next); his hands wrap cleanly
 # Writes <out dir>/blenderman-wrap.target (MakeHuman's axes, decimetres: "vertex dx dy dz") and wrap-*.f32 / wrap.json
@@ -40,6 +41,7 @@ level = int(argv[3]) if len(argv) > 3 else 3
 KEEP = set(argv[4].split(",")) if len(argv) > 4 and argv[4] else set()  # parts kept as ours: hands, feet (the head always)
 FLAGS = set(argv[5].split(",")) if len(argv) > 5 and argv[5] else set()
 HISHEAD, FLATGROIN = "hishead" in FLAGS, "flatgroin" in FLAGS
+GROINLIFT = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("groinlift=")), 0.0)
 os.makedirs(out, exist_ok=True)
 T0 = time.time()
 def log(*a): print("WRAP %6.1fs" % (time.time() - T0), *a, flush=True)
@@ -493,6 +495,33 @@ for i in helpers:
     reg = 0.5 * w.sum()  # pulls the fit toward a plain shift where the neighbours say little
     M = np.linalg.solve(A.T @ A + np.diag([reg, reg, reg, 1e-9]), A.T @ B)
     Rest[i] = S0[i] + M[3]
+if GROINLIFT:
+    # the crotch raised (stage 3a, the previews; options/scan-previews.html): his sculpt's crotch hangs 13.4 cm under his
+    # hip joints against our 8.5, so over our skeleton's high knee little thigh shows. In the rest pose, after every
+    # helper has followed the body (so the joints, and with them the hips and knees, stay where the wrap put them), each
+    # point of the body and the non-joint helpers rises GROINLIFT x along x across: along, full at the crotch's height and
+    # fading smoothly to nothing at the hip joints' height above and at mid-thigh below; across, full within Z_IN cm of
+    # the middle and nothing past Z_OUT, so the outer hips and thighs stay. The whole underside rises (front and back);
+    # the waist, being above the hip joints, does not move. Nothing folds: the lift changes by less than 1 cm per cm.
+    Z_IN, Z_OUT = 3.0, 12.0
+    joint_v = np.zeros(NV, bool); joint_v[np.concatenate([np.asarray(ix) for ix in mh["joints"].values()])] = True
+    jr = lambda b: Rest[mh["joints"][bones[b]["head"]]].mean(0)
+    ylo_r = Rest[body, 1].min(); Hr = Rest[body, 1].max() - ylo_r
+    hipy = (jr("upperleg01.L")[1] + jr("upperleg01.R")[1]) / 2; kneey = (jr("lowerleg01.L")[1] + jr("lowerleg01.R")[1]) / 2
+    # the crotch: the midline section's lowest point (the inner thighs lie 0.75 cm or more out from it)
+    Rb = Rest[body]; mid = (np.abs(Rb[:, 2]) < 0.3) & (Rb[:, 1] > ylo_r + 0.35 * Hr); crot = float(Rb[mid, 1].min())
+    ss = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0, 1))
+    thigh = (hipy + kneey) / 2
+    y, az = Rest[:, 1], np.abs(Rest[:, 2])
+    along = np.where(y <= crot, ss((y - thigh) / (crot - thigh)), ss((hipy - y) / (hipy - crot)))
+    lift = GROINLIFT * along * (1 - ss((az - Z_IN) / (Z_OUT - Z_IN)))
+    lift[joint_v] = 0
+    Rest[:, 1] += lift
+    Rb = Rest[body]; crot2 = float(Rb[mid, 1].min())
+    REC["groinlift"] = {"cm": GROINLIFT, "z_in": Z_IN, "z_out": Z_OUT, "crotch_before": round(crot - ylo_r, 2), "crotch_after": round(crot2 - ylo_r, 2),
+                        "height": round(float(Hr), 2), "hip": round(float(hipy - ylo_r), 2), "mid_thigh": round(float(thigh - ylo_r), 2),
+                        "share_before": round(100 * (crot - ylo_r) / Hr, 2), "share_after": round(100 * (crot2 - ylo_r) / Hr, 2), "moved": int((lift > 0.05).sum())}
+    log("groin lifted:", REC["groinlift"])
 Rest.astype(np.float32).tofile(os.path.join(out, "wrap-rest.f32"))
 off = Rest - S0
 with open(os.path.join(out, "blenderman-wrap.target"), "w") as f:
