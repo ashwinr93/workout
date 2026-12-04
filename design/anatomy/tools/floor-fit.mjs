@@ -1,16 +1,17 @@
 // The floor press's lying fit (exercises.mjs FLOOR_PRESS.fit, skin.mjs FLOOR_FIT), solved on a body's own posed skin, so it
 // is never "found once" by hand again. Five numbers, five targets, each read as check.mjs reads it (its floor press block):
-//   y, lean, neck  -> the flesh pressed under the buttocks, the upper back and the head at the top (FLOOR_PRESS.skin:
+//   y, lean, neck  -> the flesh pressed under the buttocks, the upper back and the head at the top (FLOOR_PRESS.skin, the
+//                     buttocks' and the back's the tree's own skin.mjs FLOOR_SKIN, the same share of its flesh on every body:
 //                     the lowest skin of pelvis|femur, thorax|scapula, head|neck before it is pressed flat, at -that)
 //   slope          -> the skin under each upper arm at the bottom pressed FLOOR_PRESS.skin.elbow
 //   ankle          -> the knees bent FLOOR_PRESS.knee
 // Newton's method on finite differences, from the tree's own fit. Then it prints what check.mjs will see: the lowest skin
 // of each part, every bone above the floor at every moment, the low back's arch (the pressed skin), and each part's flesh
-// (its lowest bone over its lowest skin) with the share pressed, beside the default's measured 48 (14)% (SOURCES.flesh).
+// (its lowest bone over its lowest skin) with the share pressed, beside the 48 (14)% measured under 30% of body weight (SOURCES.flesh).
 //   node design/anatomy/tools/floor-fit.mjs [<tree, default design/anatomy>] [--measure] [--skin buttocks=2,back=1.5]
-// (--skin: other targets than FLOOR_PRESS.skin, to compare)
+// (--skin: other targets than FLOOR_PRESS.skin, to compare; the printed shares pressed are what FLOOR_SKIN is set by)
 // The tree's modules are loaded (a built tree such as a staging checkout's design/scan-body). It writes nothing: put the
-// printed fit in that tree's skin.mjs FLOOR_FIT (the scan man's: options/build-scan.sh).
+// printed fit in that tree's skin.mjs FLOOR_FIT (the scan man's: options/build-scan.sh, with his FLOOR_SKIN).
 import { pathToFileURL, fileURLToPath } from "url";
 import { resolve } from "path";
 const args = process.argv.slice(2), only = args.includes("--measure"), dir = resolve(args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--skin") || fileURLToPath(new URL("..", import.meta.url)));
