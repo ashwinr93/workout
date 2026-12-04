@@ -3377,6 +3377,8 @@ My own stills (pshoot on the staging URL, `&body=scan` and default, set-up 1 s a
 - **Not in the text, seen:** his chin a little higher than the default's (neck 27 degrees against 12); it does not show at 565 or 450 in the player's views, only in the low view.
 - **My call (not a look choice):** the fit's targets were in cm taken from the default's flesh, which press 65% of his buttock flesh, outside the source the comment cites (48 +- 14% under 30% of body weight). The builder found a same-share fit (`--skin buttocks=1.73,back=1.67` -> `{ y 13.18, lean 5.48, neck -22.05, ankle 56.37, slope -0.09 }`) that passes every line by its tool and extends the neck less. One more small builder takes it, with the close view's triceps share, to finish the floor press.
 
+Builder started: "Scan man: floor press, finish" (session local_df26b260-e04a-4c95-89fd-101a999d6a27, Opus): the same-share fit with the per-body targets explicit, the close view's triceps >= 0.5% at both sizes on him with the default 0 px (stop with options if only a general camera change works), proofs at 7.5 s and later too, the page, main and staging.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
