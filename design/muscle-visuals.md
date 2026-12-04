@@ -3313,6 +3313,10 @@ My own stills (pshoot on the staging URL, `&body=scan`, all six exercises at set
   - Single-arm row: knee and hand of one side on the bench, other foot on the floor, back about flat, the dumbbell pulled to the side of the waist: right as seen. Hand under the shoulder and knee under the hip look right; the "supporting arm 48%" FAIL needs the builder to say what it measures.
   - Couch stretch: top of the back foot on the couch, knee on the cushion, front knee over the ankle, hands on the front thigh: right.
 
+### The accuracy pass: the goblet squat first (owner, 2026-12-04)
+
+The owner: "Yes, goblet first" (one exercise per builder, in order). Builder started: "Scan man: goblet squat accuracy" (session local_bb408a24-5dd2-42bd-8013-b8be2c2dfdcf, Opus high, shares this checkout): on both bodies, the standard goblet hold (palms cupped under the top head, the dumbbell against the sternum, top head under the chin, through the rep), elbows tucked at set-up, a new front-view check that the elbows are inside the knees at the bottom, every goblet exercise-text check passing; page `options/goblet-hold.html` with before/after stills; the five other exercises 0 px; all exercise-text FAILs listed before and after.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
