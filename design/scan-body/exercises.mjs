@@ -10,7 +10,7 @@
 // studied movement. Each range says which movement it was measured on.
 import { solve, at, angles, add, sub, mix, centreOfMass, muscleLength } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
-import { GOBLET, FLOOR_FIT } from "./skin.mjs";
+import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -676,8 +676,9 @@ const couch = (() => {
 // in, the lower back kept flat. Nobody has published joint angles for it (none was found), so the pose is built from the
 // text, each choice marked:
 //   lying on the floor (skin.mjs restOn: the pose's `rest`): the skeleton placed so the flesh under the buttocks gives
-//     FLOOR_PRESS.skin.buttocks cm and under the upper back skin.back (Now's mesh: 5.5 cm of flesh under the sacrum, 2.3
-//     under the ribs at T6, so 45% and 43% of it, under the 48 (14)% measured under 30% of body weight, SOURCES.flesh);
+//     FLOOR_PRESS.skin.buttocks cm and under the upper back skin.back, each body's own (skin.mjs FLOOR_SKIN: Now's mesh
+//     5.5 cm of flesh under the sacrum, 2.3 under the ribs at T6, so 45% and 43% of it, under the 48 (14)% measured under
+//     30% of body weight, SOURCES.flesh; another body the same shares of its own flesh);
 //     the back of the head skin.head [m]; the skin then pressed flat on the floor, the bones above it (check.mjs)
 //   "knees bent and feet flat": the knees bent FLOOR_PRESS.knee [m] ("at least 90", SOURCES.prehab), the feet flat,
 //     hip-width, each ankle under its hip joint across
@@ -703,7 +704,7 @@ const couch = (() => {
 // posed skin for the numbers above by tools/floor-fit.mjs (check.mjs measures each on the skin); the slope with the
 // player's pose, the shoulder blade's rhythm on (its shoulder then lies 0.7 cm lower than without, and the upper arm all
 // but level reaches the floor). floorPressOf(fit): the exercise for another fit (the solver's)
-export const FLOOR_PRESS = { knee: 100, tilt: 8.9, sc: [10, 0], abd: 45, topBend: 10, skin: { buttocks: 2.5, back: 1, head: 0.3, elbow: 0.3 },
+export const FLOOR_PRESS = { knee: 100, tilt: 8.9, sc: [10, 0], abd: 45, topBend: 10, skin: { ...FLOOR_SKIN, head: 0.3, elbow: 0.3 },
   fit: FLOOR_FIT };
 export const floorPressOf = (f) => {
   const P = FLOOR_PRESS;
@@ -747,10 +748,10 @@ export const floorPressOf = (f) => {
     // [m] cameras: see the stills on the prototype page
     // the close view (2026-12-03, the owner: "the chest is too zoomed in"; option A of index.html #options-floorpress):
     // from above, from his head's side and a little to his right, pulled back to his head, chin, both shoulders and both
-    // dumbbells at every moment, so the chest reads as a chest and the triceps stand beside it, never over it. No
-    // footprints: lying, the feet are not the point
+    // dumbbells at every moment, so the chest reads as a chest and the triceps stand beside it, never over it (the margin
+    // round them each body's own, skin.mjs FLOOR_VIEW). No footprints: lying, the feet are not the point
     view: { loop: "still", look: "now", split: 150 / 450, whole: { yaw: -40, pitch: 30 }, setup: { yaw: -55, pitch: 35 },
-      close: { yaw: 70, pitch: 45, fit: { pts: ["vertex", "chin", "acromion", "grip"], kit: true, pad: 0.06 } },
+      close: { yaw: 70, pitch: 45, fit: { pts: ["vertex", "chin", "acromion", "grip"], kit: true, pad: FLOOR_VIEW.pad } },
       cut: { parts: ["humerusR"] } },
     surfaces: [{ y: 0 }],
     load: (F) => SIDES.map((sd) => ({ kg: DUMBBELL.kg, at: landmark(F, "grip", sd) })),
