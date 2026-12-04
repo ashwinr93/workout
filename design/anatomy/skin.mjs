@@ -441,7 +441,12 @@ export const FLOOR_VIEW = { pad: 0.06 };
 // the pose), so the default's rods held his dumbbells 2.7 cm off his shins at the bottom; his slimmer rod pulls the
 // dumbbells back, which moves his balance back, and held at the default's 0.4 his shins tipped 5.1 degrees, so his
 // centre of mass is held a little further back
-export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] } };
+//   neck: the head drawn back over the shoulders at the hinge, degrees: the lower neck extended by that much and the head
+//     bent forward on it by the same, so the head keeps the ribcage's line (the face turns to the floor with the trunk,
+//     check.mjs: head to ribcage) and moves back along the trunk, as in a chin tuck; scaled by the trunk's lean (all of it
+//     level, none standing). 0 on the default body. Route B's scan man carries his head forward of his upper back, so at
+//     the bottom it hung below his back's line: option C of options/scan-back.html sets his own
+export const RDL_FIT = { com: 0.4, leg: { thigh: [9.5, 4.5, 2], shank: [4, 2.5, 1] }, neck: 0 };
 // BOX_FIT (exercises.mjs BOX.stance and the box squat's arms): the box squat fitted to this body's shoulders.
 //   stance: "feet about shoulder-width apart, toes turned slightly out": each ankle z cm from the midline, against the
 //     shoulder joints where the player draws them (with this body's frame, frameOf; check.mjs: 0.9-1.15x), and each foot

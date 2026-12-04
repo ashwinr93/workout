@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan man back options</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; } h3 { font-size: 15px; margin: 22px 0 6px; }
+  p, ul { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .zoom img { width: 360px; height: 240px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; } .zoom figcaption { max-width: 360px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  .glance { font-size: 14px; margin: 4px 0 18px; max-width: 900px; }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 440px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+<main>
+<h1>The scan man's back at the deadlift's bottom: A, B and C</h1>
+<p>At the Romanian deadlift's bottom the scan man (F, <code>&amp;body=scan</code>) reads humped through the upper back, with his head dropped below it. Three options, all built and checked, none picked. The default man is unchanged by all three (60 pixel pairs, 0 differ; its check.mjs output byte-identical).</p>
+<ul>
+<li><b>A, F as it is.</b> Nothing changes.</li>
+<li><b>B, his upper back straightened</b> (<code>&amp;back=straight</code>, tree <code>design/scan-back-straight</code>). His mesh is reshaped in <code>tools/wrap-man.py</code> (<code>backstraight=1.5/2/2.5</code>: the skin over the shoulder blades 1.5 cm forward, the neck's base 2 cm and the head 2.5 cm back, at rest). It shows in every exercise, standing too. The amounts were chosen to land on the default man's numbers at the bottom.</li>
+<li><b>C, his head drawn back at the hinge</b> (<code>&amp;back=head</code>, tree <code>design/scan-back-head</code>). A neck tuck of 12&deg; at the deadlift's bottom (<code>skin.mjs RDL_FIT.neck</code>), scaled by the hinge and zero standing. The head stays in line with the ribcage (0&deg;, limit 3), so <i>"Let your eyes follow the floor"</i> still holds. Nothing else changes.</li>
+</ul>
+<p><b>What B costs, plainly.</b> (1) The row's working back muscles show through his skin more: mid trapezius 14 &rarr; 18% out, rhomboids 0 &rarr; 6% and 5 &rarr; 9%, lat 0 &rarr; 1% (A and C identical to each other). (2) The floor press: his head moved back 2.5 cm, and FLOOR_FIT was solved on A, so the back of his head now sits 2.77 cm into the floor (A 0.30 cm). It passes "Lie on your back" but would need refitting. (3) The skull shows 3.0 cm through his head in every exercise (A 2.4&ndash;2.6, limit 4.5), because the skeleton doesn't move with his head. (4) B's first build tore the face: 75 face and neck vertices stayed put while his head moved back, leaving lumps over the face and spikes under the chin. It was fixed in <code>wrap-man.py</code> and rebuilt; the stills below are the fixed build, with 0 head vertices left behind.</p>
+<p><b>What C costs.</b> Little: it shows only at the deadlift's bottom; the hump itself is A's (4.42 cm against A's 4.90), only his head comes up.</p><h2>The deadlift's upper back at 2&times;</h2>
+<p class="glance">The side figure's upper back at the deadlift's bottom, from the 565&times;520 still at 2&times; magnification. The player shows it at a quarter of this size.</p>
+<div class="row zoom">
+  <figure><img src="bk-A-back-zoom.jpg" alt="Deadlift bottom, upper back at 2x, A" loading="lazy"><figcaption><b>A, F as it is</b> · 2&times; close-up of the 565 bottom</figcaption></figure>
+  <figure><img src="bk-B-back-zoom.jpg" alt="Deadlift bottom, upper back at 2x, B" loading="lazy"><figcaption><b>B, His upper back straightened</b> · 2&times; close-up of the 565 bottom</figcaption></figure>
+  <figure><img src="bk-C-back-zoom.jpg" alt="Deadlift bottom, upper back at 2x, C" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · 2&times; close-up of the 565 bottom</figcaption></figure>
+</div>
+<h2>Romanian deadlift, the bottom at 9 s</h2>
+<p class="glance">the player&#x27;s side view (left) and close view (right): where his upper back read humped and his head dropped.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="bk-A-rdl-bottom-565.jpg" alt="Romanian deadlift, the bottom at 9 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-rdl-bottom-565.jpg" alt="Romanian deadlift, the bottom at 9 s, B, 565" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-rdl-bottom-565.jpg" alt="Romanian deadlift, the bottom at 9 s, C, 565" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> Yes, in the small side figure. A's head hangs below his back. B's sits level with it, and the hump is lower. C's head is higher, but the hump is A's. The close view crops the upper back, so there is little difference there.</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="bk-A-rdl-bottom-450.jpg" alt="Romanian deadlift, the bottom at 9 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-rdl-bottom-450.jpg" alt="Romanian deadlift, the bottom at 9 s, B, 450" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-rdl-bottom-450.jpg" alt="Romanian deadlift, the bottom at 9 s, C, 450" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> The same as at 565, smaller; just visible.</p>
+<h2>Romanian deadlift, standing at 1 s</h2>
+<p class="glance">standing, three-quarter, arms by his sides.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="bk-A-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, B, 565" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, C, 565" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> Just: B's head sits a little further back over his shoulders. C is A (the tuck is zero standing).</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="bk-A-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, B, 450" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, C, 450" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> Does not show.</p>
+<h2>Goblet squat, the set-up at 3 s</h2>
+<p class="glance">standing, front, the dumbbell at his chest.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="bk-A-goblet-setup-565.jpg" alt="Goblet squat, the set-up at 3 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-goblet-setup-565.jpg" alt="Goblet squat, the set-up at 3 s, B, 565" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-goblet-setup-565.jpg" alt="Goblet squat, the set-up at 3 s, C, 565" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> Does not show. C is byte-identical to A.</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="bk-A-goblet-setup-450.jpg" alt="Goblet squat, the set-up at 3 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-goblet-setup-450.jpg" alt="Goblet squat, the set-up at 3 s, B, 450" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-goblet-setup-450.jpg" alt="Goblet squat, the set-up at 3 s, C, 450" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> Does not show. C is byte-identical to A.</p>
+<h2>Single-arm row, mid-lift at 8.65 s</h2>
+<p class="glance">bent over on the bench, from above and behind.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="bk-A-row-mid-565.jpg" alt="Single-arm row, mid-lift at 8.65 s, A, 565" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-row-mid-565.jpg" alt="Single-arm row, mid-lift at 8.65 s, B, 565" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-row-mid-565.jpg" alt="Single-arm row, mid-lift at 8.65 s, C, 565" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> Barely: B's back by the neck is a little flatter. C is byte-identical to A.</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="bk-A-row-mid-450.jpg" alt="Single-arm row, mid-lift at 8.65 s, A, 450" loading="lazy"><figcaption><b>A, F as it is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&body=scan">open</a></figcaption></figure>
+  <figure><img src="bk-B-row-mid-450.jpg" alt="Single-arm row, mid-lift at 8.65 s, B, 450" loading="lazy"><figcaption><b>B, His upper back straightened</b> · <code>&amp;back=straight</code>, every exercise · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&body=scan&back=straight">open</a></figcaption></figure>
+  <figure><img src="bk-C-row-mid-450.jpg" alt="Single-arm row, mid-lift at 8.65 s, C, 450" loading="lazy"><figcaption><b>C, His head drawn back at the hinge</b> · <code>&amp;back=head</code>, the deadlift only · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&body=scan&back=head">open</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> Does not show. C is byte-identical to A.</p>
+<h2>Measures</h2>
+<h3>His back's outline in profile</h3>
+<p class="glance">Hump: the back's outline off the line from the sacrum to the base of the neck. Head: how far the back of his head sits below the line of his shoulders' outline. Both in cm, lower is straighter.</p>
+<table>
+<tr><th>Moment</th><th>A</th><th>B</th><th>C</th><th>Default man</th></tr>
+<tr><td>Bottom: hump / head</td><td>4.90 / 11.6</td><td>3.20 / 8.4</td><td>4.42 / 8.3</td><td>3.19 / 8.4</td></tr>
+<tr><td>Mid-rep: hump / head</td><td>3.94 / 11.7</td><td>2.62 / 8.6</td><td>3.94 / 10.0</td><td></td></tr>
+<tr><td>Standing: hump / head</td><td>3.61 / 11.7</td><td>2.59 / 8.8</td><td>3.61 / 11.7</td><td></td></tr>
+</table>
+<h3>Standing posture</h3>
+<table>
+<tr><th>Measure</th><th>A</th><th>B</th><th>C</th><th>Default man</th></tr>
+<tr><td>Craniovertebral angle (C7 to the ear)</td><td>61.6&deg;</td><td>65.0&deg;</td><td>61.6&deg;</td><td>70.7&deg;</td></tr>
+<tr><td>Ear ahead of the shoulder</td><td>2.5 cm</td><td>&minus;0.1 cm</td><td>2.5 cm</td><td>0.7 cm</td></tr>
+<tr><td>Back of the head ahead of the upper back</td><td>5.9 cm</td><td>1.8 cm</td><td>5.9 cm</td><td>4.0 cm</td></tr>
+</table>
+<p class="glance">B standing is straighter than the default man (the back of his head 1.8 cm off his upper back's line, close to a wall-test posture). Whether that reads stiff is for the pictures.</p>
+<h3>Checks</h3>
+<table>
+<tr><th>Check</th><th>A</th><th>B</th><th>C</th></tr>
+<tr><td>check.mjs FAILs (the default man: 0, unchanged)</td><td>26</td><td>26, the same set; no ok &rarr; FAIL</td><td>26, the same set; no ok &rarr; FAIL</td></tr>
+<tr><td>Exercise-text FAILs</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Lines changed from A</td><td></td><td>38</td><td>10, all the deadlift, all ok</td></tr>
+<tr><td>Skull through the head (limit 4.5 cm)</td><td>2.4&ndash;2.6 cm</td><td>3.0 cm, every exercise</td><td>as A (the deadlift's worst moment moves to standing; ok)</td></tr>
+<tr><td>Floor press: back of the head into the floor</td><td>0.30 cm</td><td>2.77 cm (FLOOR_FIT solved on A)</td><td>0.30 cm</td></tr>
+<tr><td>Row muscle-fit: mid trapezius out</td><td>14%</td><td>18%</td><td>14%</td></tr>
+<tr><td>Row muscle-fit: rhomboids out</td><td>0% and 5%</td><td>6% and 9%</td><td>0% and 5%</td></tr>
+<tr><td>Row muscle-fit: lat out</td><td>0%</td><td>1%</td><td>0%</td></tr>
+<tr><td>Shorts check (12)</td><td>all pass</td><td>all pass (deadlift 565 bare skin 4 &rarr; 5 px, limit 6)</td><td>as A</td></tr>
+<tr><td>Head to ribcage at the bottom (limit 3&deg;)</td><td>0&deg;</td><td>0&deg;</td><td>0&deg;</td></tr>
+</table>
+<h3>Pixels that differ from A (2&times; stills, 565 / 450)</h3>
+<table>
+<tr><th>Moment</th><th>B</th><th>C</th></tr>
+<tr><td>Deadlift bottom</td><td>16,845 / 11,168</td><td>9,001 / 9,761</td></tr>
+<tr><td>Deadlift standing</td><td>13,104 / 3,509</td><td>4,905 / 1,335 (the whole figure shifted under a pixel by the deadlift's framing)</td></tr>
+<tr><td>Goblet squat set-up</td><td>15,064 / 4,159</td><td>0 / 0</td></tr>
+<tr><td>Row mid-lift</td><td>16,834 / 8,400</td><td>0 / 0</td></tr>
+</table>
+<p class="glance">Stills: the player at 565&times;520 and 450&times;280, shown at 1&times;, shot from the player (<code>tools/pshoot.mjs</code>) on the staging tree with each option's switch.</p>
+</main>

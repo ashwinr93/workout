@@ -12,7 +12,9 @@
 #       rest pose, after the joints are placed, so they stay where they are; options/scan-previews.html), "shoulderlift=<cm>"
 #       (stage 3a: the shoulder corners and the arms raised that much, fading to nothing at the neck, the armpit and the
 #       chest; the arm's joints rise with them; options/scan-shoulders.html), "shoulderneck=<share>" (with shoulderlift: the share
-#       of the lift kept next to the neck, rising to all of it at the shoulder joint; 1, F, by default; options/scan-neck.html)]
+#       of the lift kept next to the neck, rising to all of it at the shoulder joint; 1, F, by default; options/scan-neck.html),
+#       "backstraight=<blades>/<neck>/<head>" (his upper back straightened: the skin over the shoulder blades eased forward,
+#       the neck's base and the head back, by those cm; option B of options/scan-back.html)]
 # Stage 1 was built with level 3 and "feet": wrapped, the toes caught on his neighbouring toes and folded (his toes and
 # ours lie differently and nearest points cross from one to the next); his hands wrap cleanly
 # Writes <out dir>/blenderman-wrap.target (MakeHuman's axes, decimetres: "vertex dx dy dz") and wrap-*.f32 / wrap.json
@@ -47,6 +49,7 @@ HISHEAD, FLATGROIN = "hishead" in FLAGS, "flatgroin" in FLAGS
 GROINLIFT = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("groinlift=")), 0.0)
 SHOULDERLIFT = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("shoulderlift=")), 0.0)
 SHOULDERNECK = next((float(f.split("=")[1]) for f in FLAGS if f.startswith("shoulderneck=")), 1.0)
+BACKSTRAIGHT = next((tuple(float(v) for v in f.split("=")[1].split("/")) for f in FLAGS if f.startswith("backstraight=")), None)
 os.makedirs(out, exist_ok=True)
 T0 = time.time()
 def log(*a): print("WRAP %6.1fs" % (time.time() - T0), *a, flush=True)
@@ -564,6 +567,42 @@ if SHOULDERLIFT:
                    "moved_body": int(((SHOULDERLIFT * f > 0.05) & isbody).sum()), "full_body": int(((f > 0.99) & isbody).sum())}
     REC["shoulderlift"] = rec
     log("shoulders lifted:", rec)
+if BACKSTRAIGHT:
+    # his upper back straightened (options/scan-back.html, option B): his sculpt carries a rounded upper back and his head
+    # forward of it, so at the deadlift's bottom his back's outline humped 4.9 cm off the line from the sacrum to the base of
+    # the neck and the back of his head hung 11.6 cm below his shoulders (the default body: 3.2 and 8.4). In the rest pose,
+    # after the helpers have followed the body, each point moves front to back only, by the sum of:
+    #  (a) the blades: points behind the spine's line (MakeHuman's spine01 to neck01 joints) forward by up to <blades> cm,
+    #      the most at the back's surface (none at the spine's line, all of it DEPTH cm behind it); along the back from
+    #      nothing 10 cm below spine01 to all of it at spine01, held HOLD cm, then back to nothing at the neck's base
+    #      (neck01); across, all of it within B_IN cm of the middle, nothing past B_IN + B_W (the shoulder corner stays)
+    #  (b) the neck and head: back by <neck> cm at the neck's base, rising from nothing N_RISE cm below it, and by <head>
+    #      cm from the skull's joint up, the head moving whole; across, all within N_IN cm of the middle, nothing past
+    #      N_IN + N_W at the neck's base (the trapezius' slope to the shoulder stays), the whole width at the head
+    # Both are scaled by how little the point belongs to the arm (MakeHuman's weights), so the arm and the shoulder joint stay;
+    # the joints' helpers stay, so the skeleton fitted inside him does not move. The skin's own points that MakeHuman also
+    # places joints by (the face's: oris, oculi, levator...; the neck's three rings of 24) move with the skin: held still
+    # they stood 2.5 cm out of the face and the neck as spikes (the first build). Smooth throughout; nothing folds (the
+    # moves change by well under 1 cm per cm).
+    BL, NK, HD = BACKSTRAIGHT
+    DEPTH, HOLD, B_IN, B_W, N_RISE, N_IN, N_W = 4.0, 6.0, 12.0, 5.0, 8.0, 6.0, 4.0
+    joint_v = np.zeros(NV, bool); joint_v[np.concatenate([np.asarray(ix) for ix in mh["joints"].values()])] = True
+    ss = lambda t: (lambda u: u * u * (3 - 2 * u))(np.clip(t, 0, 1))
+    jr = lambda b: Rest[mh["joints"][bones[b]["head"]]].mean(0)
+    sp1, nk1, hd = jr("spine01"), jr("neck01"), jr("head")
+    x, y, az = Rest[:, 0], Rest[:, 1], np.abs(Rest[:, 2])
+    Y0, Y1, Y2 = sp1[1] - 10, sp1[1], nk1[1]
+    xs = np.interp(y, [sp1[1], nk1[1]], [sp1[0], nk1[0]])
+    fb = BL * ss((xs - x) / DEPTH) * ss((y - Y0) / (Y1 - Y0)) * (1 - ss((y - Y1 - HOLD) / (Y2 - Y1 - HOLD))) * (1 - ss((az - B_IN) / B_W))
+    alongh = ss((y - Y2) / (hd[1] - Y2))
+    fn = (NK + (HD - NK) * alongh) * ss((y - (Y2 - N_RISE)) / N_RISE) * np.maximum(1 - ss((az - N_IN) / N_W), alongh)
+    arm = np.clip(sum(Wg[:, GI[g]] for g in GN if re.match(r"^(uarm|larm|hand|f\d\d)", g)), 0, 1)
+    d = (fb - fn) * (1 - arm); d[joint_v & ~isbody] = 0
+    Rest[:, 0] += d
+    REC["backstraight"] = {"blades": BL, "neck": NK, "head": HD, "spine01": round(float(sp1[1] - lo_y), 2), "neck01": round(float(nk1[1] - lo_y), 2),
+                           "head_joint": round(float(hd[1] - lo_y), 2), "forward_max": round(float(d.max()), 2), "back_max": round(float(-d.min()), 2),
+                           "moved_body": int(((np.abs(d) > 0.05) & isbody).sum())}
+    log("upper back straightened:", REC["backstraight"])
 Rest.astype(np.float32).tofile(os.path.join(out, "wrap-rest.f32"))
 off = Rest - S0
 with open(os.path.join(out, "blenderman-wrap.target"), "w") as f:
