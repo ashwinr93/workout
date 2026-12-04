@@ -3252,6 +3252,8 @@ Put to the owner: the shoulder lift and the arm's shape in the bent pose as the 
 
 The owner: "Yes, both together". Builder started: "Scan man: shoulder lift and the bent arm" (session local_f3a8cc3c-72e0-4925-9ff1-dfc69cac518f, Opus high): the arm's cause found first, then the shoulder corners lifted 3-4 cm with less trunk drop, behind `&shoulders=lift`, page `options/scan-shoulders.html`. Still open with the owner: the waistband; the groin lift (my view: drop it). Then the hold, the pale strip on the back's outline, 3b, 3c.
 
+The shoulders builder (session 710657315619) stopped past 200k after the build: main d607f9d (wrap-man.py `shoulderlift=<cm>`; wrap-s at 3.5 cm: the rest shoulder line's fall from 10 to 20 cm out 4.5 -> 1.8 cm, default 1.2; DROP 4.97 -> 1.41), the lifted tree built in its scratch, the no-switch proof done (0 px). Its arm finding, measured: the scan man's deltoid cap is thin (skin 4.6 cm outward of the joint against 7.7), the back of the armpit sits 2.4-2.7 cm further out, at the goblet bottom the skin there stretches 5.3x (default 1.6x); and the default's arm skin is carried 3.3 cm up against its trunk by the fit, which the scan man never got. That these make the slab is reasoned until the lifted build is looked at. A fresh finishing builder takes its five steps left (builders' note, "Stopped here").
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
