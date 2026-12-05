@@ -1118,6 +1118,8 @@ const UI = {
     const s = schedule(plan, mine ? History.all() : [], Date.now(), 14);
     const next = (i) => s.upcoming.find((x) => x.i === i)?.date ?? null;
     const when = (i) => (next(i) == null ? DAY_NAMES[plan.days[i].d] : this.when(next(i)));
+    // how its days fall: from the day you start, or on the weekdays a match or class fixes
+    const whenNote = mine ? "" : s.fixed ? this.calendarNote(plan) : "Your first workout is the day you start. Miss a day and the plan waits for you.";
     // each day opens its day screen (muscles, exercises to preview, even a try-out session)
     const dayCard = (d, i) => `<button class="card plan-day" data-day="${i}">${this.dayMark(d)}<span><span class="label">${when(i)}</span><b>${esc(d.name)}</b>
       ${d.kind === "activity" ? "" : `<span class="areas">${esc(this.dayAreas(d))}</span>`}
@@ -1131,8 +1133,8 @@ const UI = {
         <div>${this.planDays(e.plan)}<h1 class="title">${esc(plan.title)}</h1></div></div>
       <p class="plan-meta view-meta"><span class="plan-level">${this.levelLabel(e)}</span>${esc(this.planFacts(e, false))}</p>
       <p class="card-text">${esc(e.about)}</p>
+      ${whenNote ? `<p class="note plan-when">${esc(whenNote)}</p>` : ""}
       ${days}
-      ${s.fixed || mine ? "" : '<p class="note">Your first workout is the day you start. Miss a day and the plan waits for you.</p>'}
       <p class="note"><button class="link" id="plan-adjust">Adjust it to suit you with AI</button>${
         e.own && !mine ? ' · <button class="link" id="plan-forget">Remove from Your plans</button>' : ""}</p>`;
     Figure.paint($("plan-view-body"));
@@ -1145,6 +1147,14 @@ const UI = {
     $("plan-view-back").onclick = () => this.tab("plans");
     this.show("plan-view");
     Analytics.event("plan-view", { plan: Analytics.plan(plan) });
+  },
+  // A plan with a match or a class keeps its weekdays (schedule): say so, and the day its week begins
+  calendarNote(plan, now = Date.now()) {
+    const fixed = plan.days.find((d) => d.activity && FIXED_ACTIVITIES.includes(d.activity.key));
+    const first = plan.days.filter((d) => d.kind !== "activity").sort((a, b) => (a.d + 6) % 7 - (b.d + 6) % 7)[0];
+    if (!fixed || !first) return "";
+    const start = new Date(now).getDay() === first.d ? "today" : `on ${DAY_NAMES[first.d]}`;
+    return `This plan keeps its weekdays, because ${fixed.name} is on ${DAY_NAMES[fixed.d]}s. To begin with ${first.name}, start ${start}.`;
   },
   confirmPlan(plan) {
     $("plan-confirm-title").textContent = `Switch to ${plan.title}?`;
