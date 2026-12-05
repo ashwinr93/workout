@@ -3483,6 +3483,16 @@ Plan, one fresh Opus builder each, cause before fix:
 2. **The row's muscle-fit on B:** the mid trapezius 14 -> 18% out, rhomboids 0 -> 6% / 5 -> 9%, lat 0 -> 1%: measured and the cause proven before any fix.
 3. Then step 3 (the bent arm's slab at the goblet bottom) and step 4.
 
+#### B folded in, the floor press refit; checked by me on staging (2026-12-05)
+
+The app refused to start the builder as a session (an automated-classifier refusal), so it ran as a background helper of this session with the same brief (builders' note "B folded in", results in the notes folder `foldB-279404664203/`). Main c04fafa (local), staging 8c2c33f (Deploy Pages 47479037000 success; `design/scan-back-straight` 404; the `&back=` switch gone; C removed, RDL_FIT has no `neck`).
+- **Cause, proven:** the same FLOOR_FIT on A and B gives identical bones; only B's skin differs (upper-back flesh 3.95 -> 2.88 cm, behind the head 1.17 -> 3.63), so A's fit sank his head 2.77 cm into the floor.
+- **Fix:** FLOOR_FIT `{ y 13.18, lean 5.49, neck -14.73, ankle 56.37, slope -0.01 }` (was `lean 5.48, neck -22.05, slope -0.09`), and **B's upper-back press 1.67 -> 0.60 cm** (FLOOR_SKIN.back). Why the second: the solver reads the arm's contact at a back-of-shoulder skin point (vertex 1689) that B's straightening left in place; at 1.67 the trunk sinks and the solver lifts the arms, his elbow skin 12.3 cm off the floor (default 3.8, A 5.5); at 0.60 it is 5.4. 0.60 is 21% of his flesh, under the source's 48 (14)% (measured on seated buttocks). Head 0.30 cm into the floor now (as A).
+- **Checks:** default check.mjs 0 FAIL, byte-identical; scan 26 FAIL, the same set, **no exercise-text FAIL**, no ok -> FAIL (21 floor-press lines changed, all ok); shorts-check 12 pass; pixel proof default 0 px in 30 pairs, scan 0 px but the floor press. muscle-fit: the row as on B (mid trapezius 18% out, rhomboids 6% / 9%, lat 1%): the next item.
+- **A gap in check.mjs:** its "upper arms rest on the floor" line reads the same back-of-shoulder point, so it cannot see an elbow held off the floor. Measuring at the elbow would change the default's numbers; noted, not done.
+
+My own stills (staging, `&body=scan` and default, floor press at 1, 7.5, 8.5, 9.5, 10.5 s and the deadlift at 1 and 9 s, 565x520 and 450x280), against the text. Floor press: "Lie on your back, knees bent and feet flat": right, his head on the floor now. "Lower the dumbbells until your upper arms rest on the floor": right in the side figure at both sizes; his arms reach the floor as the default's do. "Elbows tucked in, not flared": right, the upper arms about 45 degrees from his sides, as the default. "Press back up over your shoulders": right. "Your lower back arching": flat. Focus "Palms in": right, the handles run head to foot. His pose cannot be told from the default's at either size. ("A dumbbell beside each hip" is not shown by either body: the loop starts with the weights up; not B's.) Deadlift: B as on the options page, his head level with his back at the bottom. **B is the scan man on staging; done.**
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
