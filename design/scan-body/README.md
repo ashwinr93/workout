@@ -23,6 +23,11 @@ before B; build-scan.sh says why), FLOOR_VIEW (the close view's margin; options/
 RDL_FIT (the Romanian deadlift's shin rod for his slimmer shin, and his balance, 0.38 heel to toe; options/rdl-fit.html),
 BOX_FIT (the box squat on his wider framed shoulders: ankles 17.8 cm out, feet turned 15, the arms placed from his
 framed shoulders; options/box-squat-fit.html), ROW_VIEW (the row's rep camera for him, turned 13 and raised 46; options/row-fit.html).
+His bent upper arm is the owner's pick C (2026-12-05, options/scan-arm.html): the skin behind his shoulder and at the
+back of his armpit carries a second weighting, to the shoulder blade ("alt" on the fittedLean shape in `body.mjs` and
+`person-body-fittedLean.mjs`; `skin.mjs` unpackAlt/altShare), taken as the upper arm comes forward of the blade (none
+at 5 degrees or less, all from 20, fading back to his own weights between 35 and 50), so the goblet squat's hold shows
+no mass behind the arm and the row's top no fold (build-scan.sh runs `tools/armpit-weights.mjs <tree> 1 5 20 35,50`).
 
 History: stage 1 the wrap (options/wrapped-man.html), 1b the normal map (options/scan-definition.html), 2 the look options
 (options/scan-look.html, when `&skin=` and `&head=his` chose among trees; those switches are gone), 3a the one tree, the
@@ -30,4 +35,4 @@ shorts' tear and the refit (options/scan-refit.html), the previews and the shoul
 scan-shoulders.html, when `&hair=`, `&hem=`, `&band=`, `&groin=` and `&shoulders=` switched among looks and trees; F folded
 in on 2026-12-04, those switches are gone; the refit's high waistband was dropped with F), the back at the deadlift's
 bottom (options/scan-back.html, when `&back=straight|head` chose among trees; B folded in on 2026-12-05 with the floor
-press refitted on him, C dropped).
+press refitted on him, C dropped), the bent upper arm (options/scan-arm.html, when `&arm=c|d` chose among trees; C folded in on 2026-12-05, D dropped).
