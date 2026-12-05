@@ -5,7 +5,7 @@
 # "hishead,flatgroin,shoulderlift=3.5,backstraight=1.5/2/2.5": the wrap in sources/blender/export/$WRAP, wrap-sb), his
 # sculpt's definition as a normal map (tools/bake-normals.py, tools/normals-image.py), the plain skin (tools/plain-skin.py)
 # and the owner's pick F (2026-12-04): his hair pulled in (tools/thin-hair.mjs), the hem 2.5 cm up (skin.mjs
-# SHORTS.hemUp), the waistband at spine04 as on every body. The one tree the player loads with ?body=scan on staging
+# SHORTS.hemUp), the waistband at spine04 as on every body, and his bent upper arm, C (2026-12-05; tools/armpit-weights.mjs). The one tree the player loads with ?body=scan on staging
 # (design/scan-body/). Nothing here touches design/anatomy itself, so the default body is unchanged.
 #   zsh design/anatomy/options/build-scan.sh <out dir> [<tree to fill, e.g. a staging checkout's design/scan-body>]
 # The wrap is made first, when it changes (about 20 s, 1.1 GB):
@@ -92,6 +92,10 @@ open(p, "w").write(s.replace(at, at + '// the picked man (route B, stage 3a; bui
 PY
 # his own hair pulled in towards his scalp (F): the head file rewritten
 node $R/tools/thin-hair.mjs $V
+# his bent upper arm, the owner's pick C (2026-12-05, options/scan-arm.html): the skin behind his shoulder gets a second
+# weighting, to the shoulder blade, taken as the upper arm comes forward (all of it, 5 to 20 degrees, fading back 35 to
+# 50). On scan-body before C this gives C's tree byte for byte (body.mjs, person-body-fittedLean.mjs)
+node $R/tools/armpit-weights.mjs $V 1 5 20 35,50
 (cd $V && node tools/player-files.mjs > player-files.json)
 echo "built $V"
 # the tree the player loads: the modules, their file list and the pictures (its README kept)
