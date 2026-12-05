@@ -125,6 +125,10 @@ if "groin" in W:                         # the groin flattened by the wrap ("fla
     gm = np.clip((1.15 - r) / 0.35, 0, 1) * np.clip((N[:, 0] + 0.2) / 0.3, 0, 1); w *= 1 - gm * gm * (3 - 2 * gm)
 # our feet are kept as ours (and in shoes): flat below the ankle, his from just above it
 h = np.clip((P[:, 1] - lo_y - 9) / 3, 0, 1); w *= h * h * (3 - 2 * h)
+# our hands kept as ours (tools/keep-hands.py): flat on them, his over the blend into his forearm
+if os.path.exists(os.path.join(wrap, "wrap-kept.f32")):
+    kf = np.fromfile(os.path.join(wrap, "wrap-kept.f32"), np.float32).astype(np.float64)[:NV]
+    w *= 1 - (kf[iv[tt]] * bb).sum(1); REC["kept_hands_flat"] = float((kf[iv[tt]] * bb).sum(1).mean())
 REC["weight_mean"] = float(w.mean()); REC["weight_full"] = float((w > 0.99).mean())
 REC["tilt_deg_mean"] = float(np.degrees(np.arccos(np.clip(enc[ok][:, 2], -1, 1))).mean())
 REC["tilt_deg_p99"] = float(np.percentile(np.degrees(np.arccos(np.clip(enc[ok][:, 2], -1, 1))), 99))

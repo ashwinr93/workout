@@ -499,6 +499,11 @@ export const BOX_FIT = { stance: { z: 17.0, toeOut: 13 }, framed: false };
 // hid more of his supporting arm (25% at the bottom, against 29); turned 13 and raised 46, both show with a margin
 // (window 82-101%, arm 41-44%, the dumbbell's rise 99% of the default view's; options/row-fit.html)
 export const ROW_VIEW = { yaw: -6, pitch: 40 };
+// COUCH_FIT.palm (cm; 0 on every body but one): added to exercises.mjs COUCH.palm, each palm's landmark that much
+// further above the top of the front thigh in the couch stretch, so the hand's skin rests on this body's own thigh skin
+// (check.mjs, within 1 cm). Route B's picked man (options/build-scan.sh sets it): with our own hands kept on his wrists
+// (2026-12-05) his right palm, the one nearer the hip, stood 1.5-1.6 cm off his thigh at the default's height
+export const COUCH_FIT = { palm: { L: 0, R: 0 } };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;
