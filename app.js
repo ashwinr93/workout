@@ -283,6 +283,16 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
    live site the list of demos is YouTube's alone and nothing of the model loads. It has no sound: the coach speaks,
    as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
+// ?body=fit: the fit body built overnight (design/fit-body/, a sibling copy of the player's files, staging only, 2026-12-03)
+// ?body=scan: the picked man, Blender's scan man with his head and the plain skin, as the owner picked him (look F,
+// 2026-12-04: shoulders lifted, hair pulled in, hem 2.5 cm up, waistband at spine04; his upper back straightened, B,
+// 2026-12-05; design/scan-body/; route B stage 3a,
+// staging only, built by design/anatomy/options/build-scan.sh)
+// &arm=a|b (with ?body=scan only): options for the owner on his bent upper arm (design/anatomy/options/scan-arm.html):
+// the skin at the back of his armpit weighted partly (a) or fully (b) to the shoulder blade instead of the upper arm
+// (design/scan-arm-a/, design/scan-arm-b/; tools/armpit-weights.mjs); everything else as design/scan-body
+const MODEL_DIR = MODEL_ON && (QUERY.get("body") === "scan" && ({ a: "design/scan-arm-a", b: "design/scan-arm-b" })[QUERY.get("arm")]
+  || ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")]) || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
@@ -296,7 +306,7 @@ const Model = {
     const t0 = performance.now(); let ctl;
     try {
       await this.stamp();
-      const { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
+      const { mount } = await import(`./${MODEL_DIR}/player.mjs?v=${BUILD}`);
       if (this.want !== key) return;
       ctl = await mount(this.box, key, { names: MUSCLES, onFail: (why) => this.failed(key, why) });
     } catch (e) { return this.failed(key, e.message); }
@@ -312,8 +322,8 @@ const Model = {
   hide() { this.want = null; this.ctl?.stop(); this.ctl = null; if (this.box) this.box.hidden = true; },
   // every module the model may load, mapped to its release-stamped URL (Releases), before the first one is imported
   stamp() {
-    return this.mapped ||= fetch(`design/anatomy/player-files.json?v=${BUILD}`).then((r) => r.json()).then((files) => {
-      const imports = Object.fromEntries(files.map((f) => [`./design/anatomy/${f}`, `./design/anatomy/${f}?v=${BUILD}`]));
+    return this.mapped ||= fetch(`${MODEL_DIR}/player-files.json?v=${BUILD}`).then((r) => r.json()).then((files) => {
+      const imports = Object.fromEntries(files.map((f) => [`./${MODEL_DIR}/${f}`, `./${MODEL_DIR}/${f}?v=${BUILD}`]));
       document.head.append(Object.assign(document.createElement("script"), { type: "importmap", textContent: JSON.stringify({ imports }) }));
     });
   },
