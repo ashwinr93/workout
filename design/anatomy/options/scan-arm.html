@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan man bent-arm options</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; } h3 { font-size: 15px; margin: 22px 0 6px; }
+  p, ul { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .zoom img { width: 360px; height: 240px; } .zoom2 img { width: 560px; height: 620px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; } .zoom figcaption { max-width: 360px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  .glance { font-size: 14px; margin: 4px 0 18px; max-width: 900px; }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 440px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+
+<main>
+<h1>The scan man's bent upper arm at the goblet squat's bottom: now, A and B</h1>
+<p><b>Not picked: these are options for the owner.</b> The default man and <code>&amp;body=scan</code> alone are unchanged (0 px, below).</p>
+<p><b>What is off.</b> In the close view at the bottom (565), his shoulder, upper arm and the side of his chest read as one smooth slab: a rounded mass behind the upper arm with a dark crease under it, and no line where the arm leaves his back. The default body in the same frame shows a distinct deltoid and arm. At 450 it hardly shows.</p>
+<p><b>The cause, proven.</b> The skin behind his shoulder and at the back of his armpit is weighted to the upper arm (MakeHuman's weights, the same numbers as the default body's). On his broader back that is a large patch of skin, and when the arm comes forward it rolls down and forward with the arm into a mass behind it. Two tests, each changing one thing:</p>
+<ul>
+<li><b>Only those weights</b> moved to the shoulder blade: the mass and the crease go. At the bottom the worst skin edge near the shoulder stretches 3.9 times its standing length, against 8.2 now (the default body 3.4), and 2 edges stretch past 2 times, against 22.</li>
+<li><b>Only the arm's carry</b> (the default body's arm skin sits 3.3 cm higher against its trunk; his does not): nothing changes. The worst edge is 8.0 times, and the mass is as it is now.</li>
+</ul>
+<p>His thin deltoid cap (4.6 cm of skin outward of the joint, against the default's 7.7) is his shape, and no weighting changes it. It is the same in every option.</p>
+<p><b>How the options are made</b> (<code>design/anatomy/tools/armpit-weights.mjs</code>, run on a copy of his tree). The skin behind the shoulder joint, beyond the arm's own flesh, from above the joint down to the armpit, gives its upper-arm weight to the shoulder blade. Its rest place is moved too, so standing he is exactly as before (within 0.002 cm), and only the moving arm differs. Moving the weight alone flared his armpits like a lat spread whenever his arms were down (in the goblet set-up from the front), because MakeHuman's rest pose holds the arms raised. Taking the region further down the arm left a pouch hanging under the arm. Both were tried and dropped.</p>
+<ul>
+<li><b>A, light</b> (<code>&amp;arm=a</code>, tree <code>design/scan-arm-a</code>): half of that skin's upper-arm weight moved (330 of 13,380 skin points).</li>
+<li><b>B, full</b> (<code>&amp;arm=b</code>, tree <code>design/scan-arm-b</code>): all of it moved (335 points).</li>
+</ul>
+<p><b>What they cost, plainly.</b> Both change the floor press. The skin that rested his upper arms on the floor was the back of his shoulder, and it now moves with the shoulder blade, so his upper arm itself was 1.1 cm (A) or 1.5 cm (B) above the floor and the text's “upper arms rest on the floor” failed. Each option's floor press is therefore re-solved on its own skin (<code>tools/floor-fit.mjs</code>, as for every body): his upper arms lie lower (8 and 8.6 degrees, against 0 now), the skin at his elbow 1.8 cm (A) and 1.7 cm (B) off the floor, against 5.4 now and 3.8 on the default body. The dumbbells sit lower in the frame. That is closer to the text, but it is a change to the floor press, and the man as he is now could be given it on its own. B pushes his middle deltoid further through the skin at the floor press (7% of it outside now, 9 to 10% with A, 14% with B) and his rear deltoid in the row (10% now, 13% with B; 1.7 to 2.8 cm). The worst skin edge at the back of his armpit stays (7.5 times its standing length with A, 6.5 with B, 8.2 now; the default body 3.4). His upper arm is still as broad as his side, with no deltoid line at the front: that is his thin deltoid cap, his shape, in every option.</p>
+<h2>The shoulder at the goblet squat's bottom, 2&times;</h2>
+<p class="glance">The close view's shoulder at 9 s, from the 565&times;520 still at 2&times; magnification. The player shows it at half this size.</p>
+<div class="row zoom2">
+  <figure><img src="sa-now-shoulder-zoom.jpg" alt="Goblet squat bottom, shoulder at 2x, Now, as he is" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code></figcaption></figure>
+  <figure><img src="sa-a-shoulder-zoom.jpg" alt="Goblet squat bottom, shoulder at 2x, A, light" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved</figcaption></figure>
+  <figure><img src="sa-b-shoulder-zoom.jpg" alt="Goblet squat bottom, shoulder at 2x, B, full" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved</figcaption></figure>
+</div>
+<h2>Goblet squat, the bottom's close view at 8.5 s</h2>
+<p class="glance">Where the slab was seen: the close view (right), his arm bent with the dumbbell under his chin.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="sa-now-goblet-close-565.jpg" alt="Goblet squat, the bottom&#x27;s close view at 8.5 s, Now, as he is, 565" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-goblet-close-565.jpg" alt="Goblet squat, the bottom&#x27;s close view at 8.5 s, A, light, 565" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-goblet-close-565.jpg" alt="Goblet squat, the bottom&#x27;s close view at 8.5 s, B, full, 565" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> Yes. Now: a rounded mass behind the upper arm with a dark crease under it. A: a smaller mass and a lighter crease. B: the mass gone and the crease nearly gone, the back of the arm shown by an edge instead. In all three the arm is as broad as his side, joined to his back by a long fold, with no deltoid line at the front.</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="sa-now-goblet-close-450.jpg" alt="Goblet squat, the bottom&#x27;s close view at 8.5 s, Now, as he is, 450" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-goblet-close-450.jpg" alt="Goblet squat, the bottom&#x27;s close view at 8.5 s, A, light, 450" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-goblet-close-450.jpg" alt="Goblet squat, the bottom&#x27;s close view at 8.5 s, B, full, 450" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> Only just: B's crease is lighter; otherwise alike.</p>
+<h2>Goblet squat, the bottom at 9.5 s</h2>
+<p class="glance">The same bottom a second later: the side figure (left) and the close view.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="sa-now-goblet-full-565.jpg" alt="Goblet squat, the bottom at 9.5 s, Now, as he is, 565" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-goblet-full-565.jpg" alt="Goblet squat, the bottom at 9.5 s, A, light, 565" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-goblet-full-565.jpg" alt="Goblet squat, the bottom at 9.5 s, B, full, 565" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> In the close view, as at 8.5 s (A lighter, B the mass gone). The side figure: no.</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="sa-now-goblet-full-450.jpg" alt="Goblet squat, the bottom at 9.5 s, Now, as he is, 450" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-goblet-full-450.jpg" alt="Goblet squat, the bottom at 9.5 s, A, light, 450" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-goblet-full-450.jpg" alt="Goblet squat, the bottom at 9.5 s, B, full, 450" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> Only just, as at 8.5 s.</p>
+<h2>Goblet squat, the set-up from the front at 1 s</h2>
+<p class="glance">Arms down to the dumbbell, elbows tucked: where moving the weights alone flared his armpits.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="sa-now-goblet-setup-565.jpg" alt="Goblet squat, the set-up from the front at 1 s, Now, as he is, 565" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-goblet-setup-565.jpg" alt="Goblet squat, the set-up from the front at 1 s, A, light, 565" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-goblet-setup-565.jpg" alt="Goblet squat, the set-up from the front at 1 s, B, full, 565" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> No: his armpits are as now (the flare the first test had is gone).</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="sa-now-goblet-setup-450.jpg" alt="Goblet squat, the set-up from the front at 1 s, Now, as he is, 450" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-goblet-setup-450.jpg" alt="Goblet squat, the set-up from the front at 1 s, A, light, 450" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-goblet-setup-450.jpg" alt="Goblet squat, the set-up from the front at 1 s, B, full, 450" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> No.</p>
+<h2>Single-arm row, the top of the pull at 9.5 s</h2>
+<p class="glance">His working arm pulled back, the skin behind the shoulder squeezed. (At 8.65 s this loop shows the dumbbell low; 9.5 s is the top.)</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="sa-now-row-top-565.jpg" alt="Single-arm row, the top of the pull at 9.5 s, Now, as he is, 565" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-row-top-565.jpg" alt="Single-arm row, the top of the pull at 9.5 s, A, light, 565" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-row-top-565.jpg" alt="Single-arm row, the top of the pull at 9.5 s, B, full, 565" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> No. B's picture sits 2 px higher (the camera frames his skin); with that taken out, only his shoulder differs, and not so you would see it.</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="sa-now-row-top-450.jpg" alt="Single-arm row, the top of the pull at 9.5 s, Now, as he is, 450" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-row-top-450.jpg" alt="Single-arm row, the top of the pull at 9.5 s, A, light, 450" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-row-top-450.jpg" alt="Single-arm row, the top of the pull at 9.5 s, B, full, 450" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> No.</p>
+<h2>Floor press, the bottom at 8.9 s</h2>
+<p class="glance">His upper arms on the floor, out to the side.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="sa-now-floor-bottom-565.jpg" alt="Floor press, the bottom at 8.9 s, Now, as he is, 565" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-floor-bottom-565.jpg" alt="Floor press, the bottom at 8.9 s, A, light, 565" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-floor-bottom-565.jpg" alt="Floor press, the bottom at 8.9 s, B, full, 565" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> Yes, from the refitted floor press, not the shoulder: his upper arms lie lower, so the dumbbells sit lower and the close view is framed a little differently. The shoulder itself looks the same.</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="sa-now-floor-bottom-450.jpg" alt="Floor press, the bottom at 8.9 s, Now, as he is, 450" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-floor-bottom-450.jpg" alt="Floor press, the bottom at 8.9 s, A, light, 450" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-floor-bottom-450.jpg" alt="Floor press, the bottom at 8.9 s, B, full, 450" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> Yes, the same: the dumbbells lower.</p>
+<h2>Romanian deadlift, standing at 1 s</h2>
+<p class="glance">Standing, arms by his sides: unchanged by construction.</p>
+<h3>565 &times; 520, 1&times;</h3>
+<div class="row big">
+  <figure><img src="sa-now-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, Now, as he is, 565" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, A, light, 565" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-rdl-stand-565.jpg" alt="Romanian deadlift, standing at 1 s, B, full, 565" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 565:</b> No (standing he is the same within 0.002 cm).</p>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="sa-now-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, Now, as he is, 450" loading="lazy"><figcaption><b>Now, as he is</b> · today's <code>&amp;body=scan</code> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan">open on staging</a></figcaption></figure>
+  <figure><img src="sa-a-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, A, light, 450" loading="lazy"><figcaption><b>A, light</b> · <code>&amp;arm=a</code>: half the weight moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;arm=a">open on staging</a></figcaption></figure>
+  <figure><img src="sa-b-rdl-stand-450.jpg" alt="Romanian deadlift, standing at 1 s, B, full, 450" loading="lazy"><figcaption><b>B, full</b> · <code>&amp;arm=b</code>: all of it moved · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan&amp;arm=b">open on staging</a></figcaption></figure>
+</div>
+<p class="glance"><b>At a glance, 450:</b> No.</p>
+<h2>Measures (the right shoulder, goblet squat's bottom against standing)</h2>
+<p>Skin travel: how far the skin 3 cm or more behind the shoulder joint, from 3 cm above it to 8 below, moves with the arm against the shoulder blade (whole mesh). Stretch and triangles: the model mesh within 18 cm of the joint (tools of the shoulders builder, arm.mjs).</p>
+<table><tr><th></th><th>Now</th><th>A, light</th><th>B, full</th><th>Default body</th></tr>
+<tr><td>Worst skin edge near the shoulder (times its standing length)</td><td>8.21</td><td>7.47</td><td>6.50</td><td>3.41</td></tr>
+<tr><td>Edges past 2 times / past 3 times</td><td>22 / 8</td><td>20 / 4</td><td>24 / 6</td><td>13 / 2</td></tr>
+<tr><td>Edges at the 99th percentile (times)</td><td>3.23</td><td>2.74</td><td>3.05</td><td>2.58</td></tr>
+<tr><td>Triangles stretched past 3 times</td><td>24</td><td>18</td><td>19</td><td>9</td></tr>
+<tr><td>Skin behind the shoulder carried with the arm, cm (mean / 90th percentile / most)</td><td>4.77 / 8.42 / 9.45</td><td>3.15 / 5.22 / 6.23</td><td>2.51 / 5.23 / 6.46</td><td>3.90 / 6.61 / 7.47</td></tr>
+<tr><td>Skin points reweighted (whole mesh)</td><td>0</td><td>330</td><td>335</td><td>0</td></tr>
+<tr><td>Rest place moved, most (cm); standing after, most off (cm)</td><td>0</td><td>3.97; 0.0018</td><td>7.65; 0.0017</td><td>0</td></tr>
+<tr><td>Floor press: the upper arm's slope at the bottom (degrees); the skin at the elbow off the floor (cm)</td><td>-0.01; 5.4</td><td>8; 1.8</td><td>8.64; 1.7</td><td>1.27; 3.8</td></tr>
+</table>
+<h2>Pixels changed against now (2&times; stills, any channel more than 16 of 255)</h2>
+<p>B's row picture sits 2 px higher at 1&times; (the camera frames his skin): with that shift taken out, 18,130 px differ at 565, his shoulder.</p>
+<table><tr><th>Moment</th><th>565: A / B</th><th>450: A / B</th></tr>
+<tr><td>Goblet set-up, 1 s</td><td>1,155 / 1,647</td><td>349 / 469</td></tr>
+<tr><td>Goblet bottom, 8.5 s</td><td>11,044 / 23,539</td><td>3,360 / 7,356</td></tr>
+<tr><td>Goblet bottom, 9.5 s</td><td>10,972 / 23,685</td><td>3,370 / 7,374</td></tr>
+<tr><td>Row top, 9.5 s</td><td>3,879 / 63,924</td><td>1,912 / 43,210</td></tr>
+<tr><td>Floor press bottom, 8.9 s</td><td>81,416 / 89,216</td><td>44,259 / 48,572</td></tr>
+<tr><td>Deadlift standing, 1 s</td><td>88 / 134</td><td>12 / 29</td></tr>
+</table>
+<h2>Checks</h2>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>check.mjs, the default man</td><td>0 FAIL, the same output byte for byte as before</td></tr>
+<tr><td>check.mjs, the scan man now (<code>&amp;body=scan</code>)</td><td>26 FAIL, none of them exercise text (unchanged)</td></tr>
+<tr><td>check.mjs, A</td><td>24 FAIL, none of them exercise text, nothing that passed now fails. Now passing: the flexed arm's measures (biceps 38.2, band to 39.0) and the chest's depth with the arm raised to the side. The arm's girth below the shoulder, raised to the side or forward, already fails and grows (to 1.40 of hanging raised to the side, at most 1.13 now; forward to 1.34, at most 1.00 now). Floor press: the upper arms rest (pressed 0.31 / 0.29 cm); shoulder extension 5.8&deg; at the bottom (limit 16.7), external rotation 7.9&deg; (limit 35.75), the elbow bent 98&deg; (was 90).</td></tr>
+<tr><td>check.mjs, B</td><td>26 FAIL, none of them exercise text. Now passing: the same two as A. Now failing: the row's supporting arm shows a little less than at stage 9, in portrait and landscape (37&ndash;40%, known 29/40/44%; not exercise text). The arm's girth grows more (to 1.65 of hanging raised to the side, 1.58 forward). Floor press as A (extension 6.5&deg;, external rotation 8.5&deg;, the elbow 99&deg;).</td></tr>
+<tr><td>Before the floor press was re-solved</td><td>Both options failed one exercise-text line, “Breathe in and lower the dumbbells until your upper arms rest on the floor”: the skin under the upper arms 1.11 cm (A) and 1.54 cm (B) above the floor. Re-solving each option's floor press fixed it.</td></tr>
+<tr><td>Muscles against the skin (muscle-fit), moved more than 1 point</td><td>A: floor press middle deltoid 7 &rarr; 10% / 9% outside the skin, triceps medial head 6 &rarr; 8%. B: floor press middle deltoid 7 &rarr; 14%, triceps medial head 6 &rarr; 8%; the row's rear deltoid 10 &rarr; 13% (1.7 &rarr; 2.8 cm). Everything else within 1 point.</td></tr>
+<tr><td>Shorts check (12)</td><td>All pass on A and B. Only the row's numbers move, on B: 2 px of bare skin (565) and 1 px (450), limit 6.</td></tr>
+<tr><td>Pixel proof (565&times;520, t 1, 3, 7.5, 9, 10.5 s, six exercises)</td><td>The default man and <code>&amp;body=scan</code>: 0 px differ in all 60 stills, before against after.</td></tr>
+</table>
+<p class="glance">Stills: the player at 565&times;520 and 450&times;280, shown at 1&times;, shot from the player (<code>tools/pshoot.mjs</code>) on the staging tree with each option's switch. The measures: <code>tools/armpit-weights.mjs</code> prints its own; the rest come from the builder's scripts (side-session notes, arm-279404664203).</p>
+</main>
