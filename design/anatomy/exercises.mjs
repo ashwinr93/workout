@@ -10,7 +10,7 @@
 // studied movement. Each range says which movement it was measured on.
 import { solve, at, angles, add, sub, mix, centreOfMass, muscleLength } from "./engine.mjs";
 import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
-import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW, RDL_FIT, BOX_FIT, frameOf } from "./skin.mjs";
+import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW, RDL_FIT, BOX_FIT, COUCH_FIT, frameOf } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -573,7 +573,7 @@ const rdl = (() => {
 //     draws (Now's body, the shoe on the foot) lies COUCH.skin cm beyond them, measured on the posed skin by check.mjs; so
 //     the landmarks are held that far above the cushion's and the seat's tops, and the skin rests on them
 //   the hands: each palm's landmark COUCH.palm cm above the top of the thigh as tapered rods (BOX.leg), set so the palm's
-//     skin meets the thigh's skin (check.mjs measures it)
+//     skin meets the thigh's skin (check.mjs measures it); a body whose hand rests differently adds skin.mjs COUCH_FIT.palm
 export const COUCH = { seat: 42, cushion: 12, skin: { knee: 4.1, foot: 3.9 }, knee: 118, lean: [35, 20], tuck: 10, toeOut: 5, hands: [6, 17], palm: { L: -0.7, R: 1.3 } };
 const couch = (() => {
   const C = COUCH, KNEE_Y = C.cushion + C.skin.knee, FOOT_Y = C.seat + C.skin.foot;       // where the landmarks are held
@@ -610,7 +610,7 @@ const couch = (() => {
   // against the posed skin
   const Fl = solve(legsAt(pel0, L0, 0, XF)), KN = Fl.P.tibiaL, HP = Fl.P.femurL, len = Math.hypot(...sub(HP, KN));
   const onThigh = (d, palm) => { const t = d / len, q = add(KN, sub(HP, KN).map((v) => v * t)), r = lerp(BOX.leg.thigh[1], BOX.leg.thigh[0], t); return [q[0], q[1] + r + palm, q[2]]; };
-  const HANDS = { L: onThigh(C.hands[0], C.palm.L), R: onThigh(C.hands[1], C.palm.R) };
+  const HANDS = { L: onThigh(C.hands[0], C.palm.L + COUCH_FIT.palm.L), R: onThigh(C.hands[1], C.palm.R + COUCH_FIT.palm.R) };      // skin.mjs COUCH_FIT: per body
   const make = (u) => {
     const { lumbar, lean } = trunkAt(u), pel = seatPelvis(lean, lumbar, pel0);
     let p = legsAt(pel, lean, lumbar, XF), off = { R: [0, 0, 0], L: [0, 0, 0] };

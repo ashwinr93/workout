@@ -442,7 +442,7 @@ export const SHORTS = { hem: 0.5, hemUp: 2.5 };
 // default body's, whose fit moves the chest 2 cm forward (FIT_DEPTH.fittedLean). GOBLET.palm (cm; 0 on every body but
 // one): the palms that much further up the handle in the goblet hold (exercises.mjs HOLD), so the cupped hand's skin meets
 // the top head on this body as on the default (check.mjs, the cup; measured, the scan man passes it 0.6 cm higher)
-export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
+export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 1.5 };
 // FLOOR_FIT (exercises.mjs FLOOR_PRESS.fit): how the floor press lays this body on the floor: the pelvis's height (cm) and
 // lean beyond the tilt, the neck, the ankles along the floor (cm) and the upper arm's slope at the bottom (degrees), solved
 // on this body's own posed skin by tools/floor-fit.mjs for FLOOR_PRESS.skin (the flesh pressed under the buttocks, upper
@@ -500,6 +500,11 @@ export const BOX_FIT = { stance: { z: 17.8, toeOut: 15 }, framed: true };
 // hid more of his supporting arm (25% at the bottom, against 29); turned 13 and raised 46, both show with a margin
 // (window 82-101%, arm 41-44%, the dumbbell's rise 99% of the default view's; options/row-fit.html)
 export const ROW_VIEW = { yaw: -13, pitch: 46 };
+// COUCH_FIT.palm (cm; 0 on every body but one): added to exercises.mjs COUCH.palm, each palm's landmark that much
+// further above the top of the front thigh in the couch stretch, so the hand's skin rests on this body's own thigh skin
+// (check.mjs, within 1 cm). Route B's picked man (options/build-scan.sh sets it): with our own hands kept on his wrists
+// (2026-12-05) his right palm, the one nearer the hip, stood 1.5-1.6 cm off his thigh at the default's height
+export const COUCH_FIT = { palm: { L: 0, R: -1.4 } };
 const shortsMemo = new Map();
 export function shortsField(shape = "today") {
   let out = shortsMemo.get(shape); if (out) return out;

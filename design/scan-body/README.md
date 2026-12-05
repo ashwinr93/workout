@@ -10,7 +10,10 @@ scaled to 177.7 cm, with his head (our face's eyes, brows, lashes and hair fitte
 groin, his shoulder corners and arms raised 3.5 cm, his upper back straightened (the owner's pick B, 2026-12-05,
 options/scan-back.html: the skin over his shoulder blades 1.5 cm forward, his neck's base 2 and his head 2.5 back)
 (`design/anatomy/tools/wrap-man.py`, options `hishead,flatgroin,shoulderlift=3.5,backstraight=1.5/2/2.5`, the target
-`blenderman-wrap` in `sources/blender/export/wrap-sb`). The skeleton is
+`blenderman-wrap` in `sources/blender/export/wrap-sbk`), with our own hands kept on his wrists (2026-12-05,
+tools/keep-hands.py: his hands are closed and curled, so wrapping ours onto them squeezed our little finger to a sliver
+and the flat hand on the row's bench splayed like a claw; the hands and their blend into the forearm come from a wrap
+run with `hands,feet` kept, everything else from `wrap-sb`). The skeleton is
 fitted inside him (the shoulder girdle lowered 1.41 cm). His sculpt's definition is a normal map,
 `person/skin-normals.jpg` (tools/bake-normals.py, tools/normals-image.py), and the skin is always the plain one,
 `person/skin-plain.jpg` (tools/plain-skin.py): the owner's picks of stage 2 (plain skin, his head; 2026-12-03). His look
@@ -22,7 +25,8 @@ flesh pressed: the buttocks the default's share of his own, the upper back 0.6 c
 before B; build-scan.sh says why), FLOOR_VIEW (the close view's margin; options/floor-press-fit.html),
 RDL_FIT (the Romanian deadlift's shin rod for his slimmer shin, and his balance, 0.38 heel to toe; options/rdl-fit.html),
 BOX_FIT (the box squat on his wider framed shoulders: ankles 17.8 cm out, feet turned 15, the arms placed from his
-framed shoulders; options/box-squat-fit.html), ROW_VIEW (the row's rep camera for him, turned 13 and raised 46; options/row-fit.html).
+framed shoulders; options/box-squat-fit.html), ROW_VIEW (the row's rep camera for him, turned 13 and raised 46; options/row-fit.html), COUCH_FIT (the couch
+stretch's right palm 1.4 cm lower, onto his thigh, since his hands are ours; GOBLET.palm 1.5 since then too).
 His bent upper arm is the owner's pick C (2026-12-05, options/scan-arm.html): the skin behind his shoulder and at the
 back of his armpit carries a second weighting, to the shoulder blade ("alt" on the fittedLean shape in `body.mjs` and
 `person-body-fittedLean.mjs`; `skin.mjs` unpackAlt/altShare), taken as the upper arm comes forward of the blade (none
