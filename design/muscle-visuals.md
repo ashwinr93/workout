@@ -3547,6 +3547,10 @@ This (ninth) orchestrating session compacted once, so it hands over after the ar
 - **Staging hazard:** a force push of main to staging drops the scan man; merge instead (see above).
 - **How this session worked:** a builder session can't be started on a turn another session's message began, and the eighth found `start_session` refused by the classifier, so builders ran as background Opus subagents with the full standing-rules brief (this one finished at 152k).
 
+### Tenth orchestrator; the bent arm is picked: C (owner, 2026-12-05)
+
+A tenth orchestrating session took over (Opus, top-level, detached at start) from the ninth hand-over and asked the owner with the staging page and the 2x close-up (row top now/C/D/A/B over goblet bottom now/C/D). **"C"** (my recommendation). Next: one fresh Opus builder folds C into `design/scan-body/` (the `&arm=` switch and both trees removed), with check.mjs, shorts-check, the default's 0 px and the blend's frame time on the phone-sized player; then the splayed supporting hand in the row; then step 4.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
