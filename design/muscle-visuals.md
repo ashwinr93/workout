@@ -3474,6 +3474,15 @@ A background helper of this session landed them (the app refused new sessions on
 
 My own stills (staging, the deadlift at 1, 8 and 9 s, A/B/C, 565x520 and 450x280, 1x): **at 565 B differs at the bottom in the small side figure** (his upper back flatter, his head level with it rather than hanging); C's head is a little higher, A's hump kept. **At 450 it is faint** in the side figure. **The close view does not show it** (it crops the upper back) and **standing does not show** at either size. Against the text, all three are right on every line (weights along the legs, hips back, mid-shin, eyes to the floor, shins upright); B reads closest to "your back long". **Waiting on the owner: A, B or C.** If B: FLOOR_FIT re-solved on it (his head 2.77 cm into the floor), the row's muscle-fit looked at, then `&body=scan` becomes B. The next orchestrator (proposed as a card; the app would not start it on an automated turn) takes it from the seventh hand-over above, this section first.
 
+### Eighth orchestrator; the back is picked: B (owner, 2026-12-05)
+
+An eighth orchestrating session took over (Opus, top-level, detached at start) from the seventh hand-over. Asked the owner A, B or C from `options/scan-back.html` (B recommended: the only one that shows "your back long"; its costs said). **The owner: "B, straightened".** B becomes the scan man: his upper back straightened in the wrap (`wrap-man.py backstraight=1.5/2/2.5`, wrap `wrap-sb`) in every exercise. C (the deadlift's neck tuck) is dropped.
+
+Plan, one fresh Opus builder each, cause before fix:
+1. **B folded in, the floor press refit on him:** FLOOR_FIT re-solved on B with `tools/floor-fit.mjs` (his head 2.77 cm into the floor on A's fit); `design/scan-body/` becomes B's build; the `&back=` switch and both trees (`design/scan-back-straight`, `design/scan-back-head`) removed; `RDL_FIT.neck` left at 0 or removed. Checks: check.mjs (no exercise-text FAIL, no ok -> FAIL against B's own run), shorts-check, the default byte-identical (0 px).
+2. **The row's muscle-fit on B:** the mid trapezius 14 -> 18% out, rhomboids 0 -> 6% / 5 -> 9%, lat 0 -> 1%: measured and the cause proven before any fix.
+3. Then step 3 (the bent arm's slab at the goblet bottom) and step 4.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
