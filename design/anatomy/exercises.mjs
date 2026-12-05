@@ -451,12 +451,9 @@ const rdl = (() => {
   const TO = RDL.toeOut, TOP = { lean: 0 }, toe = (sd) => [Math.cos(TO * RAD), 0, sd * Math.sin(TO * RAD)];
   let Z = 9;
   const legs = () => ({ legR: { ankle: [0, BODY.ankleHeight, Z], pole: toe(1), foot: { yaw: TO } }, legL: { ankle: [0, BODY.ankleHeight, -Z], pole: toe(-1), foot: { yaw: TO } } });
-  // back long, head in line with the spine; a body's own RDL_FIT.neck draws the head back along the trunk at the hinge
-  // (skin.mjs: the lower neck extended, the head bent forward on it by as much), none on the default body
-  const tuck = (lean) => RDL_FIT.neck * Math.min(1, Math.max(0, lean) / 90);
   const body = (pelvis, lean) => ({
     pelvis: { x: pelvis[0], y: pelvis[1], lean },
-    spine: RDL_FIT.neck ? { lumbar: 0, thorax: 0, neck: -tuck(lean), head: tuck(lean) } : { lumbar: 0, thorax: 0, neck: 0, head: 0 },
+    spine: { lumbar: 0, thorax: 0, neck: 0, head: 0 },                    // back long, head in line with the spine
     R: { pron: RDL.turn, sc: RDL.sc }, L: { pron: RDL.turn, sc: RDL.sc }, reach: legs(),
   });
   { const F = solve(body([-3, 93], 0)); Z = Math.abs(F.P.femurR[2]); }  // hip-width: each ankle under its hip joint

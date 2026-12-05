@@ -285,14 +285,10 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
 const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
 // ?body=fit: the fit body built overnight (design/fit-body/, a sibling copy of the player's files, staging only, 2026-12-03)
 // ?body=scan: the picked man, Blender's scan man with his head and the plain skin, as the owner picked him (look F,
-// 2026-12-04: shoulders lifted, hair pulled in, hem 2.5 cm up, waistband at spine04; design/scan-body/; route B stage 3a,
+// 2026-12-04: shoulders lifted, hair pulled in, hem 2.5 cm up, waistband at spine04; his upper back straightened, B,
+// 2026-12-05; design/scan-body/; route B stage 3a,
 // staging only, built by design/anatomy/options/build-scan.sh)
-// &back=straight|head (with ?body=scan only): options for the owner on his back at the deadlift's bottom
-// (design/anatomy/options/scan-back.html): straight = his upper back straightened in the wrap, in every exercise
-// (design/scan-back-straight/); head = his head drawn back along the trunk at the deadlift's hinge only
-// (design/scan-back-head/, skin.mjs RDL_FIT.neck); everything else F
-const MODEL_DIR = MODEL_ON && (QUERY.get("body") === "scan" && ({ straight: "design/scan-back-straight", head: "design/scan-back-head" })[QUERY.get("back")]
-  || ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")]) || "design/anatomy";
+const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")] || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
