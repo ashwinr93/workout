@@ -97,11 +97,14 @@ const turnAbout = (pivot, axis, deg) => {   // a turn of deg about the line thro
 
 // ---------------------------------------------------------------- the fit
 const SHAPE = new Map();
+// A shape may carry its own weights ("inf", "wt" beside its "pos"; else body.mjs's): the scan man's arm options
+// (options/scan-arm.html; tools/armpit-weights.mjs) weight the skin at the back of his armpit to the shoulder blade, his
+// rest pose moved with them so he stands exactly as before. The whole mesh carries its own (person-body-<shape>.mjs)
 function shapeOf(name) {
   let S = SHAPE.get(name); if (S) return S;
   const D = shapeData(name), REST = unpack(D);
   let lo = 1e9, hi = -1e9; for (let v = 0; v < N; v++) { lo = Math.min(lo, REST[3 * v + 1]); hi = Math.max(hi, REST[3 * v + 1]); }
-  S = { name, REST, bones: D.bones, lo, hi }; SHAPE.set(name, S); return S;
+  S = { name, REST, bones: D.bones, lo, hi, INF: D.inf ? bytes(D.inf) : INF, WT: D.wt ? bytes(D.wt) : WT }; SHAPE.set(name, S); return S;
 }
 const STATURE = LANDMARK.vertex[2] - FLOOR;
 // MakeHuman's hip joints are the centres of its thighs' top rings, well in front of a hip's joint centre: with them over
@@ -235,7 +238,7 @@ const quatOf = (R) => {                    // row-major 3x3 rotation -> unit qua
 };
 const MIRROR = { L: [1, 0, 0, 0, 1, 0, 0, 0, -1], t: [0, 0, 0] };
 export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
-  const mesh = opts.mesh || null, n = mesh ? mesh.N : N, REST = mesh ? mesh.REST : influences.shape.REST, I4 = mesh ? mesh.INF : INF, W4 = mesh ? mesh.WT : WT;
+  const mesh = opts.mesh || null, n = mesh ? mesh.N : N, REST = mesh ? mesh.REST : influences.shape.REST, I4 = mesh ? mesh.INF : influences.shape.INF || INF, W4 = mesh ? mesh.WT : influences.shape.WT || WT;
   if (!out) out = new Float32Array(n * 3);
   const twistOf = (inf) => {
     if (inf.twist === null) return null;
