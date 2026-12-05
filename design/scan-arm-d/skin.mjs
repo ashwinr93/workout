@@ -97,14 +97,13 @@ const turnAbout = (pivot, axis, deg) => {   // a turn of deg about the line thro
 
 // ---------------------------------------------------------------- the fit
 const SHAPE = new Map();
-// A shape may carry its own weights ("inf", "wt" beside its "pos"; else body.mjs's): the scan man's arm options
-// (options/scan-arm.html; tools/armpit-weights.mjs) weight the skin at the back of his armpit to the shoulder blade, his
-// rest pose moved with them so he stands exactly as before. The whole mesh carries its own (person-body-<shape>.mjs)
+// A shape may carry a second weighting of a few vertices ("alt" beside its "pos"; unpackAlt), taken as each upper arm is
+// brought forward: the scan man's arm options (options/scan-arm.html; tools/armpit-weights.mjs). No default shape has one
 function shapeOf(name) {
   let S = SHAPE.get(name); if (S) return S;
   const D = shapeData(name), REST = unpack(D);
   let lo = 1e9, hi = -1e9; for (let v = 0; v < N; v++) { lo = Math.min(lo, REST[3 * v + 1]); hi = Math.max(hi, REST[3 * v + 1]); }
-  S = { name, REST, bones: D.bones, lo, hi, INF: D.inf ? bytes(D.inf) : INF, WT: D.wt ? bytes(D.wt) : WT }; SHAPE.set(name, S); return S;
+  S = { name, REST, bones: D.bones, lo, hi }; if (D.alt) S.ALT = unpackAlt(D.alt, D); SHAPE.set(name, S); return S;
 }
 const STATURE = LANDMARK.vertex[2] - FLOOR;
 // MakeHuman's hip joints are the centres of its thighs' top rings, well in front of a hip's joint centre: with them over
@@ -239,7 +238,7 @@ const quatOf = (R) => {                    // row-major 3x3 rotation -> unit qua
 };
 const MIRROR = { L: [1, 0, 0, 0, 1, 0, 0, 0, -1], t: [0, 0, 0] };
 export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
-  const mesh = opts.mesh || null, n = mesh ? mesh.N : N, REST = mesh ? mesh.REST : influences.shape.REST, I4 = mesh ? mesh.INF : influences.shape.INF || INF, W4 = mesh ? mesh.WT : influences.shape.WT || WT;
+  const mesh = opts.mesh || null, n = mesh ? mesh.N : N, REST = mesh ? mesh.REST : influences.shape.REST, I4 = mesh ? mesh.INF : INF, W4 = mesh ? mesh.WT : WT;
   if (!out) out = new Float32Array(n * 3);
   const twistOf = (inf) => {
     if (inf.twist === null) return null;
@@ -297,8 +296,39 @@ export function poseBody(F, pose, out, influences = INFLUENCES, opts = {}) {
     }
     out[3 * v] = px; out[3 * v + 1] = py; out[3 * v + 2] = pz;
   }
+  const alt = mesh ? mesh.ALT : influences.shape.ALT;
+  if (alt) {
+    const share = { R: altShare(F, "R", alt.rule), L: altShare(F, "L", alt.rule) };
+    if (share.R || share.L) {
+      const Q = poseBody(F, pose, undefined, influences, { ...opts, mesh: alt, unrested: true });
+      for (let i = 0; i < alt.N; i++) {
+        const v = alt.idx[i], s = alt.side[i] ? share.L : share.R; if (!s) continue;
+        for (let k = 0; k < 3; k++) out[3 * v + k] += s * (Q[3 * i + k] - out[3 * v + k]);
+      }
+    }
+  }
   if (pose && pose.rest && !opts.unrested) restOn(out, pose.rest, (v) => influences[I4[4 * v]].seg);
   return out;
+}
+// The second weighting (the scan man's arm, options/scan-arm.html; tools/armpit-weights.mjs): the skin behind his shoulder
+// and at the back of his armpit weighted to the shoulder blade instead of the upper arm, its rest place solved so that,
+// standing, it lies exactly where the first weighting puts it. A vertex is posed by both and placed between them by how
+// far its upper arm is brought forward of its shoulder blade (flexion, the arm's long axis in the blade's frame, seen from
+// the side): none of the second at rule.from degrees or less (the arm hanging, or pulled back, as at the row's top, where
+// the skin goes with the arm), all of it at rule.to or more (the goblet squat's hold, where the first weighting rolls
+// that skin forward with the arm into a mass behind it); smoothly between; and with rule.off [a, b], none again from b
+// degrees on (the arm reaching further forward, where the first weighting showed no mass). data: { idx, side (0 right,
+// 1 left), inf, wt, pos (quantized as the shape's own), rule }, as the tool writes it
+export function unpackAlt(A, D) {
+  const idx = Uint32Array.from(new Uint16Array(bytes(A.idx).buffer)), n = idx.length, q = new Uint16Array(bytes(A.pos).buffer), REST = new Float32Array(n * 3);
+  for (let i = 0; i < n * 3; i++) REST[i] = D.lo[i % 3] + q[i] * D.step[i % 3];
+  return { N: n, idx, side: bytes(A.side), REST, INF: bytes(A.inf), WT: bytes(A.wt), rule: A.rule };
+}
+export function altShare(F, side, rule) {
+  const H = modelOfF(F, "humerus", side), S = modelOfF(F, "scapula", side), y = [H[4], H[5], H[6]];
+  const a = [0, 1, 2].map((r) => S[4 * r] * y[0] + S[4 * r + 1] * y[1] + S[4 * r + 2] * y[2]), flex = Math.atan2(-a[0], a[1]) * 180 / Math.PI;
+  const ss = (e0, e1) => { const t = Math.min(1, Math.max(0, (flex - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  return ss(rule.from, rule.to) * (rule.off ? 1 - ss(rule.off[0], rule.off[1]) : 1);
 }
 // Lying on a surface (batch 1, the floor press; the bridge, the dead bug and the lying stretches too): a pose with
 // `rest: { y }` lies on the level surface at height y, and the flesh of the parts it lies on (REST_PARTS: the trunk, the
@@ -419,10 +449,7 @@ export const GOBLET = { nearer: 2.9, lower: 0.7, palm: 0.6 };
 // back, head and elbow; the first two this body's own, FLOOR_SKIN) and the knees at FLOOR_PRESS.knee. Route B's picked
 // man has his own (options/build-scan.sh sets it): his flesh lies differently under the pelvis and the back, so the
 // default's fit pressed his back 2.65 cm, his buttocks 0.34 and his elbows 1.77, his head off the floor
-// Arm option a (options/scan-arm.html): re-solved by tools/floor-fit.mjs on this tree. The skin that rested his upper arms
-// on the floor was the back of his shoulder (v1689), now moving with the shoulder blade; the arm's own lowest skin was 1.1 cm
-// up, so the fit lowers the upper arm (slope -0.01 -> 8): his elbow's skin 5.4 -> 1.8 cm off the floor (default 3.8)
-export const FLOOR_FIT = { y: 13.18, lean: 5.49, neck: -14.73, ankle: 56.37, slope: 8 };
+export const FLOOR_FIT = { y: 13.18, lean: 5.49, neck: -14.73, ankle: 56.37, slope: -0.01 };
 // FLOOR_SKIN (cm; exercises.mjs FLOOR_PRESS.skin, what tools/floor-fit.mjs solves FLOOR_FIT for): the flesh pressed into
 // the floor under the buttocks and under the upper back at the top, a share of the flesh this body has there (its lowest
 // bone over its lowest skin): the default body's 2.5 of 5.5 cm and 1 of 2.4, 45% and 44%, under the 48 (14)% measured

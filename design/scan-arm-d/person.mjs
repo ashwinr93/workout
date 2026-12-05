@@ -8,7 +8,7 @@
 // Nothing here is drawn by hand: every shape and texture is MakeHuman's (CC0), and where the whole mesh needs the
 // reduced mesh's per-vertex fields (the cutaway's window, the shorts), they are carried over by where each whole-mesh
 // vertex lies on the reduced surface in the rest pose (`carry`).
-import { poseBody, bodyNormals, shapeRest, shapeBones, shortsField, restOn, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
+import { poseBody, bodyNormals, shapeRest, shapeBones, shortsField, restOn, unpackAlt, BODY_INDEX, BODY_SIZE } from "./skin.mjs";
 import { BODY_MESH } from "./body.mjs";
 import { unpackMoves, applyMoves, keepJoints, restPosed, JOINT_DQ } from "./moves.mjs";
 import { finishPieces, onGarment } from "./finish.mjs";
@@ -22,7 +22,9 @@ export function unpackMesh(D) {
   const corner = Uint32Array.from(u16(D.corner)), ib = Uint32Array.from(u16(D.idx));
   // the triangles over the vertices themselves (for normals smooth across the texture's seams)
   const iv = new Uint32Array(ib.length); for (let i = 0; i < ib.length; i++) iv[i] = corner[ib[i]];
-  return { N, REST, INF: bytes(D.inf), WT: bytes(D.wt), corner, uv, ib, iv, texture: D.texture };
+  const M = { N, REST, INF: bytes(D.inf), WT: bytes(D.wt), corner, uv, ib, iv, texture: D.texture };
+  if (D.alt) M.ALT = unpackAlt(D.alt, D);           // the scan man's arm (skin.mjs unpackAlt)
+  return M;
 }
 
 // The textures, as images (decoded once); the skin's mean colour, so it can be tinted to stage 6's skin tone. Round two
@@ -247,7 +249,13 @@ function reliefMesh(M, R, share) {
     const l = Math.hypot(Nn[3 * v], Nn[3 * v + 1], Nn[3 * v + 2]) || 1, m = d[v] * R.step * share / l;
     REST[3 * v] += Nn[3 * v] * m; REST[3 * v + 1] += Nn[3 * v + 1] * m; REST[3 * v + 2] += Nn[3 * v + 2] * m;
   }
-  memo.set(share, out = { ...M, REST, ring: undefined, reliefs: undefined }); return out;
+  out = { ...M, REST, ring: undefined, reliefs: undefined };
+  if (M.ALT) {                                         // the second weighting's vertices moved as the first's (skin.mjs unpackAlt)
+    const A = M.ALT, R2 = A.REST.slice();
+    for (let i = 0; i < A.N; i++) for (let k = 0; k < 3; k++) R2[3 * i + k] += REST[3 * A.idx[i] + k] - M.REST[3 * A.idx[i] + k];
+    out.ALT = { ...A, REST: R2 };
+  }
+  memo.set(share, out); return out;
 }
 // The person in frame F: `head` pieces always; `whole` the whole mesh instead of the reduced one, with the reduced
 // mesh's paint (2 per reduced vertex: the cutaway's window, or null) carried over. opts: { blend, whole, paint, shape,

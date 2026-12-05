@@ -288,10 +288,11 @@ const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.h
 // 2026-12-04: shoulders lifted, hair pulled in, hem 2.5 cm up, waistband at spine04; his upper back straightened, B,
 // 2026-12-05; design/scan-body/; route B stage 3a,
 // staging only, built by design/anatomy/options/build-scan.sh)
-// &arm=a|b (with ?body=scan only): options for the owner on his bent upper arm (design/anatomy/options/scan-arm.html):
-// the skin at the back of his armpit weighted partly (a) or fully (b) to the shoulder blade instead of the upper arm
-// (design/scan-arm-a/, design/scan-arm-b/; tools/armpit-weights.mjs); everything else as design/scan-body
-const MODEL_DIR = MODEL_ON && (QUERY.get("body") === "scan" && ({ a: "design/scan-arm-a", b: "design/scan-arm-b" })[QUERY.get("arm")]
+// &arm=c|d (with ?body=scan only): options for the owner on his bent upper arm (design/anatomy/options/scan-arm.html):
+// the skin at the back of his armpit weighted fully (c) or half (d) to the shoulder blade instead of the upper arm, only
+// as the arm comes forward (c: and none once it is well forward, as the row's supporting arm) (design/scan-arm-c/,
+// design/scan-arm-d/; tools/armpit-weights.mjs); everything else as design/scan-body. (a and b, the same without the arm's direction, were withdrawn: a fold at the row's top)
+const MODEL_DIR = MODEL_ON && (QUERY.get("body") === "scan" && ({ c: "design/scan-arm-c", d: "design/scan-arm-d" })[QUERY.get("arm")]
   || ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")]) || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
