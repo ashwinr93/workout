@@ -1,25 +1,31 @@
-// The scan man's bent upper arm (design/muscle-visuals.md, step 3; options/scan-arm.html): with his arm brought forward
-// (the goblet squat's bottom), the skin behind his shoulder and at the back of his armpit went with the upper arm, as
+// The scan man's upper arm (design/muscle-visuals.md, step 3; options/scan-arm.html). With his arm brought forward (the
+// goblet squat's hold), the skin behind his shoulder and at the back of his armpit went with the upper arm, as
 // MakeHuman's weights have it, and on his broad back that skin is a large mass: it rolled down and forward with the arm
-// into one slab with his side, with a crease under it (its edges stretched up to 8.2x; the default body's 3.4x). Here
-// that skin is weighted to the shoulder blade instead, by AMOUNT (1: all of its upper-arm weight; 0.5: half), and its
-// rest place moved so that, standing, it lies exactly where it did: only the moving arm differs. Moving weight alone,
-// without the rest place, left it out where MakeHuman's A pose holds it (the arms raised), so his armpits flared like a
-// lat spread whenever his arms were down.
+// into one slab with his side, with a crease under it (its edges stretched up to 8.2x; the default body's 3.4x). Weighted
+// to the shoulder blade instead (by AMOUNT: 1 all of its upper-arm weight, 0.5 half), with its rest place moved so that,
+// standing, it lies exactly where it did, the mass went; but with the arm pulled back (the row's top) that skin then
+// stayed with the blade while the arm's flesh moved up and back past it: it sank up to 5.8 cm (all) / 2.3 cm (half) under
+// where the arm's surface is, a dark notch with the back of the shoulder standing off as a lump (2026-12-05, the owner).
+// So it is written as a second weighting of those vertices (skin.mjs unpackAlt), taken by how far the arm is brought
+// forward of its shoulder blade: none of it at FROM degrees of flexion or less, all of it at TO or more.
 // Which skin (MakeHuman's rest pose, about each upper arm's own axis, shoulder joint to elbow, length L):
 //   behind the shoulder joint by BACK cm (0 to full), further than R cm from the arm's axis (beyond the arm's own
 //   flesh), between T of L along it (from above the joint to the armpit): smooth steps between each pair. Further down
 //   the arm (T to 0.8) the skin that lies along the back of his hanging arm stayed behind when the arm came forward and
-//   hung under it as a pouch; less far (0.3) left most of the mass rolling with the arm (tried, 2026-12-05).
-// Rewrites <tree>/body.mjs (the fittedLean shape gets its own "inf"/"wt" and its "pos" moved; skin.mjs reads them) and
-// <tree>/person-body-fittedLean.mjs (its inf, wt, pos); every other shape is untouched. A second run refuses.
-//   node design/anatomy/tools/armpit-weights.mjs <tree, e.g. a build's design/anatomy> <amount 0-1> [{"R":[..],"BACK":[..],"T":[..]}]
-// Then re-solve the tree's floor press (node design/anatomy/tools/floor-fit.mjs <tree>, into its skin.mjs FLOOR_FIT): the
-// skin that rested his upper arms on the floor (the back of the shoulder) moves with the shoulder blade afterwards
+//   hung under it as a pouch; less far (0.3) left most of the mass rolling with the arm (tried, 2026-12-05). The skin
+//   that sank at the row's top is the same skin (T 0.2-0.42, 6-9 cm behind the arm's axis) as the mass's, so no field
+//   tells them apart: the arm's direction does.
+// Adds "alt" to the fittedLean shape in <tree>/body.mjs and to <tree>/person-body-fittedLean.mjs; every weight and rest
+// place already there is untouched. A second run refuses.
+//   node design/anatomy/tools/armpit-weights.mjs <tree, e.g. a build's design/anatomy> <amount 0-1> <from> <to> [<off a>,<off b> | -] [{"R":[..],"BACK":[..],"T":[..]}]
+// (off: none of it again from b degrees on, fading from a)
+// FROM above the floor press's bottom (19 degrees: its upper arms on the floor) leaves the floor press as it was, its
+// FLOOR_FIT still right (tools/floor-fit.mjs re-solves it if not)
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-const [arg, amt, field] = process.argv.slice(2), AMOUNT = +amt, dir = arg && resolve(arg);
-if (!arg || !(AMOUNT > 0 && AMOUNT <= 1)) throw new Error("usage: armpit-weights.mjs <tree> <amount 0-1>");
+const [arg, amt, from, to, off, field] = process.argv.slice(2), AMOUNT = +amt, dir = arg && resolve(arg);
+const RULE = { from: +from, to: +to, ...(off && off !== "-" ? { off: off.split(",").map(Number) } : {}) };
+if (!arg || !(AMOUNT > 0 && AMOUNT <= 1) || !(RULE.to > RULE.from) || (RULE.off && !(RULE.off[0] >= RULE.to && RULE.off[1] > RULE.off[0]))) throw new Error("usage: armpit-weights.mjs <tree> <amount 0-1> <from> <to> [<off from>,<off to> | -]");
 const { R, BACK, T } = { R: [5, 7.5], BACK: [1, 4], T: [-0.5, -0.3, 0.35, 0.55], ...JSON.parse(field || "{}") };   // a third argument (JSON) tries other edges
 globalThis.window = globalThis;
 const S = await import("file://" + dir + "/skin.mjs");
@@ -28,8 +34,8 @@ const { unpackMesh } = await import("file://" + dir + "/person.mjs");
 const { PERSON_BODY } = await import("file://" + dir + "/person-body-fittedLean.mjs");
 const { BODY_MESH } = await import("file://" + dir + "/body.mjs");
 const shape = "fittedLean", D = BODY_MESH.shapes[shape];
-if (D.inf || D.wt) throw new Error(dir + "/body.mjs: " + shape + " already has its own weights (a second run)");
-if (!readFileSync(dir + "/skin.mjs", "utf8").includes("D.inf ? bytes(D.inf) : INF")) throw new Error(dir + "/skin.mjs reads no shape's own weights");
+if (D.alt) throw new Error(dir + "/body.mjs: " + shape + " already has a second weighting (a second run)");
+if (!readFileSync(dir + "/skin.mjs", "utf8").includes("export function unpackAlt")) throw new Error(dir + "/skin.mjs reads no second weighting");
 const names = BODY_MESH.influences, ix = (n) => names.indexOf(n), bones = S.shapeBones(shape);
 const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -39,7 +45,7 @@ const pose = (P, I4, W4) => S.poseBody(F0, rp, undefined, inf, { mesh: { N: P.le
 // new weights, then each changed vertex's rest place solved so that its standing place is unchanged (the pose is affine
 // in the rest place for fixed weights: one step with its Jacobian)
 function reweight(REST, INF, WT, N) {
-  const I0 = INF.slice(), W0 = WT.slice(), changed = [];
+  const I0 = INF.slice(), W0 = WT.slice(), changed = [], sideOf = new Map();
   for (const side of ["R", "L"]) {
     const J = bones["upperarm01." + side][0], E = bones["lowerarm01." + side][0];
     const ax = [E[0] - J[0], E[1] - J[1], E[2] - J[2]], L = Math.hypot(...ax), u = ax.map((x) => x / L);
@@ -56,7 +62,7 @@ function reweight(REST, INF, WT, N) {
       const top = [...m].filter((x) => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 4), sum = top.reduce((q, x) => q + x[1], 0);
       const q = top.map((x) => Math.round(x[1] / sum * 255)); q[0] += 255 - q.reduce((x, y) => x + y, 0);
       for (let k = 0; k < 4; k++) { INF[4 * v + k] = top[k] ? top[k][0] : 0; WT[4 * v + k] = top[k] ? q[k] : 0; }
-      changed.push(v);
+      changed.push(v); sideOf.set(v, side === "L" ? 1 : 0);
     }
   }
   const n = changed.length, P = new Float32Array(n * 15), I4 = new Uint8Array(n * 20), W4 = new Uint8Array(n * 20);
@@ -77,26 +83,32 @@ function reweight(REST, INF, WT, N) {
     for (let k = 0; k < 3; k++) out[3 * v + k] = REST[3 * v + k] + x[k];
     most = Math.max(most, Math.hypot(...x));
   });
-  return { changed, REST: out, most };
+  return { changed, sideOf, REST: out, most };
 }
 const quant = (P, Dd) => { const q = new Uint16Array(P.length); for (let i = 0; i < P.length; i++) { const x = Math.round((P[i] - Dd.lo[i % 3]) / Dd.step[i % 3]); if (x < 0 || x > 65535) throw new Error("rest place out of range"); q[i] = x; } return q; };
-// the check: standing places before and after (both meshes), after quantizing
-function standing(REST0, I0, W0, Dd, res, I1, W1) {
-  const q = quant(res.REST, Dd), R1 = new Float32Array(q.length); for (let i = 0; i < q.length; i++) R1[i] = Dd.lo[i % 3] + q[i] * Dd.step[i % 3];
-  const a = pose(REST0, I0, W0), b = pose(R1, I1, W1); let worst = 0; for (let v = 0; v < a.length / 3; v++) worst = Math.max(worst, Math.hypot(a[3 * v] - b[3 * v], a[3 * v + 1] - b[3 * v + 1], a[3 * v + 2] - b[3 * v + 2]));
-  return { q, worst };
+// the second weighting of the changed vertices, and the check: their standing places by it (quantized) against the first's
+function altOf(REST0, I0, W0, Dd, res, I1, W1) {
+  const n = res.changed.length, idx = new Uint16Array(n), side = new Uint8Array(n), P = new Float32Array(n * 3), inf = new Uint8Array(n * 4), wt = new Uint8Array(n * 4);
+  const Pa = new Float32Array(n * 3), ia = new Uint8Array(n * 4), wa = new Uint8Array(n * 4);
+  res.changed.forEach((v, i) => {
+    if (v > 65535) throw new Error("vertex index past 16 bits"); idx[i] = v; side[i] = res.sideOf.get(v);
+    for (let k = 0; k < 3; k++) { P[3 * i + k] = res.REST[3 * v + k]; Pa[3 * i + k] = REST0[3 * v + k]; }
+    for (let k = 0; k < 4; k++) { inf[4 * i + k] = I1[4 * v + k]; wt[4 * i + k] = W1[4 * v + k]; ia[4 * i + k] = I0[4 * v + k]; wa[4 * i + k] = W0[4 * v + k]; }
+  });
+  const q = quant(P, Dd), R1 = new Float32Array(q.length); for (let i = 0; i < q.length; i++) R1[i] = Dd.lo[i % 3] + q[i] * Dd.step[i % 3];
+  const a = pose(Pa, ia, wa), b = pose(R1, inf, wt); let worst = 0; for (let i = 0; i < n; i++) worst = Math.max(worst, Math.hypot(a[3 * i] - b[3 * i], a[3 * i + 1] - b[3 * i + 1], a[3 * i + 2] - b[3 * i + 2]));
+  return { alt: { idx: b64(idx), side: b64(side), inf: b64(inf), wt: b64(wt), pos: b64(q), rule: RULE }, worst, n };
 }
 const Rr = S.shapeRest(shape), Bi = bytes(BODY_MESH.inf), Bw = bytes(BODY_MESH.wt), Bi0 = Bi.slice(), Bw0 = Bw.slice();
-const rr = reweight(Rr, Bi, Bw, BODY_MESH.vertices), sr = standing(Rr, Bi0, Bw0, D, rr, Bi, Bw);
+const rr = reweight(Rr, Bi, Bw, BODY_MESH.vertices), ar = altOf(Rr, Bi0, Bw0, D, rr, Bi, Bw);
 const M = unpackMesh(PERSON_BODY.body), Mi0 = M.INF.slice(), Mw0 = M.WT.slice();
-const rw = reweight(M.REST, M.INF, M.WT, M.N), sw = standing(M.REST, Mi0, Mw0, PERSON_BODY.body, rw, M.INF, M.WT);
+const rw = reweight(M.REST, M.INF, M.WT, M.N), aw = altOf(M.REST, Mi0, Mw0, PERSON_BODY.body, rw, M.INF, M.WT);
 let s = readFileSync(dir + "/body.mjs", "utf8"), at = `"pos":"${D.pos}"`;
 if (s.split(at).length !== 2) throw new Error("body.mjs: " + shape + "'s pos not found once");
-s = s.replace(at, `"inf":"${b64(Bi)}","wt":"${b64(Bw)}","pos":"${b64(sr.q)}"`);
+s = s.replace(at, `${at},"alt":${JSON.stringify(ar.alt)}`);
 writeFileSync(dir + "/body.mjs", s);
-s = readFileSync(dir + "/person-body-fittedLean.mjs", "utf8");
-for (const [k, old, nu] of [["inf", PERSON_BODY.body.inf, b64(M.INF)], ["wt", PERSON_BODY.body.wt, b64(M.WT)], ["pos", PERSON_BODY.body.pos, b64(sw.q)]]) {
-  at = `"${k}":"${old}"`; if (s.split(at).length !== 2) throw new Error("person-body-fittedLean.mjs: " + k + " not found once"); s = s.replace(at, `"${k}":"${nu}"`);
-}
+s = readFileSync(dir + "/person-body-fittedLean.mjs", "utf8"); at = `"pos":"${PERSON_BODY.body.pos}"`;
+if (s.split(at).length !== 2) throw new Error("person-body-fittedLean.mjs: pos not found once");
+s = s.replace(at, `${at},"alt":${JSON.stringify(aw.alt)}`);
 writeFileSync(dir + "/person-body-fittedLean.mjs", s);
-console.log(JSON.stringify({ amount: AMOUNT, reduced: { changed: rr.changed.length, restMovedMax: +rr.most.toFixed(2), standingWorst: +sr.worst.toFixed(4) }, whole: { changed: rw.changed.length, restMovedMax: +rw.most.toFixed(2), standingWorst: +sw.worst.toFixed(4) } }));
+console.log(JSON.stringify({ amount: AMOUNT, rule: RULE, reduced: { changed: ar.n, restMovedMax: +rr.most.toFixed(2), standingWorst: +ar.worst.toFixed(4) }, whole: { changed: aw.n, restMovedMax: +rw.most.toFixed(2), standingWorst: +aw.worst.toFixed(4) } }));
