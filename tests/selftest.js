@@ -813,6 +813,17 @@
     check(/Today/.test($("plan-view-body").querySelector(".plan-day .label")?.textContent || ""), "a plan's preview doesn't start today");
     check(/^[A-Z][a-z]+(, [a-z]+)*( and [a-z]+)?$/.test($("plan-view-body").querySelector(".plan-day .areas")?.textContent || ""), "a plan's preview doesn't name the body areas each day works");
     check([...$("plan-view-body").querySelectorAll(".plan-day")].every((c) => c.querySelector(".fig.badge svg, .day-ic svg")), "a day in a plan's preview has no muscle badge or icon");
+    // how a plan's days fall is said above them: from the day you start, or on the weekdays a match fixes
+    const whenAbove = () => { const n = $("plan-view-body").querySelector(".plan-when"), d = $("plan-view-body").querySelector(".plan-day");
+      return n && d && n.compareDocumentPosition(d) & Node.DOCUMENT_POSITION_FOLLOWING ? n.textContent : ""; };
+    check(!$("plan-view-body").querySelector(".plan-when"), "your own week's preview explains when to start it");
+    UI.planView("gym-first");
+    check(/^Your first workout is the day you start/.test(whenAbove()), "a plan's preview doesn't say, above its days, that the first workout is the day you start");
+    const joint = UI.planEntry("joint").plan, sat = new Date(2026, 11, 5, 9).getTime(), mon = new Date(2026, 11, 7, 9).getTime();
+    check(UI.calendarNote(joint, sat) === "This plan keeps its weekdays, because Football Match is on Thursdays. To begin with Upper Body A, start on Monday."
+      && UI.calendarNote(joint, mon).endsWith("To begin with Upper Body A, start today."), `a plan with a match doesn't say its week starts on its first day: "${UI.calendarNote(joint, sat)}"`);
+    UI.planView("joint");
+    check(/^This plan keeps its weekdays/.test(whenAbove()), "the preview of a plan with a match doesn't say, above its days, that it keeps its weekdays");
     el = draw([{ day: "t", at: now - day, mins: 30, plan: id, i: 0 }]); top = el.querySelector(".day-card.today");
     check(/Up next/.test(top.textContent) && top.textContent.includes("Full Body B") && /Rest today/.test(top.textContent), "the day after a session doesn't say rest, then what's next");
     check(/1 of 3/.test(el.querySelector(".round")?.textContent || "") && /Yesterday/.test(el.querySelector(".round").textContent), "this round doesn't show yesterday's session");
