@@ -266,7 +266,10 @@ precision highp float;
 in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClear, uEdgesOnly, uBodyJump; uniform vec3 uInk, uBg;
 // stage 8: uSkinInk scales the outline round the skin (0: none); uAO darkens the skin where something nearer lies
 // close by on screen (the arm by the trunk, the thighs, under the chin): screen-space occlusion over 0.6 to 4 cm, uCm
-// render pixels to the cm, the depth's units to the cm 2 x 300
+// render pixels to the cm, the depth's units to the cm 2 x 300. A sample that falls past the body (the room, nothing
+// drawn) is left out of the share rather than counted as open: counted, the skin within 4 cm of every outline lost up
+// to half its darkening and read as a pale strip drawn along the edge (the back's outline at the goblet squat's bottom,
+// 2026-12-06; options/scan-strip.html)
 uniform float uSkinInk, uAO, uCm;
 // step 3: uPropInk scales the outline round a prop lit as its material (ids 243 to 246; kit.mjs), as uSkinInk the skin's
 uniform float uPropInk;
@@ -299,13 +302,15 @@ void main() {
   vec3 ink = uGhost > 0.5 && id > 127.5 && id < 247.5 ? mix(uInk, uBg, 0.62) : uInk;
   float ao = 1.0;
   if (uAO > 0.0 && abs(id0 - 253.0) < 0.5) {
-    float occ = 0.0, a0 = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float occ = 0.0, n = 0.0, a0 = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     for (int i = 0; i < 12; i++) {
       float a = a0 + float(i) * 2.3999632, r = uCm * (0.6 + 3.4 * (float(i) + 0.5) / 12.0);
-      float dz = (d - texture(uDep, vT + vec2(cos(a), sin(a)) * r * px).r) * 600.0;
+      vec2 t = vT + vec2(cos(a), sin(a)) * r * px; float ds = texture(uDep, t).r;
+      if (ds >= 1.0 || (uClear > 0.5 && texture(uCol, t).a < 0.5 / 255.0)) continue;
+      float dz = (d - ds) * 600.0; n += 1.0;
       occ += smoothstep(0.4, 2.5, dz) * (1.0 - smoothstep(10.0, 16.0, dz));
     }
-    ao = 1.0 - uAO * occ / 12.0;
+    ao = 1.0 - uAO * occ / max(n, 1.0);
   }
   vec3 col = c.rgb * ao; float alpha = 1.0;
   // the skin's own edge with its outline thinned or off: the pixels along it take a share of what lies past it, more
