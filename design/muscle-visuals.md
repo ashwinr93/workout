@@ -3575,6 +3575,10 @@ This (tenth) orchestrating session compacted once, so it hands over after the ha
 - **Staging hazard:** a force push of main to staging drops the scan man; merge instead.
 - **How this session worked:** builders ran as background Opus subagents with the full standing-rules brief (C fold 167k; the hand ~195k after one compaction: a cause-plus-fix item is about one builder's whole budget, so brief 3b and 3c as separate builders). Own stills with `design/anatomy/tools/pshoot.mjs` against the staging URL (jobs JSON; ~2 min for 12 stills, 0.16 GB), 1x sheets with PIL.
 
+### Eleventh orchestrator; step 4 started: the pale strip (2026-12-06)
+
+An eleventh orchestrating session took over (Opus, top-level, detached at start) from the tenth hand-over. My own stills on staging (dd58826, pshoot, goblet bottom 9.5 s at 565, scan and default, and a 2x crop of the back): the pale strip is still there on both bodies, a lighter thin band along the back's outline from the base of the neck over the upper back, with the outline slightly stair-stepped there. One background Opus builder (builders' note "The pale strip on the back's outline", results `strip-eleventh/`): cause first, proven by switching it off; if it shows at 565 or 450, two or three options on `options/scan-strip.html`; if not, "this does not show" and stop. 3c follows in its own builder.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
