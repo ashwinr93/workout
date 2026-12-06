@@ -381,6 +381,10 @@ export function castShadow(ctx, sc, pts, alpha) {
 // would come within a finger's half-thickness (`thick`, [m]) of the surface, so the finger lies along what it holds
 // (closeOn, below)
 export const RELAX = { mcp: [15, 4], pip: [25, 5], dip: [10, 0], close: 0 };
+// &hands=closed (staging option, 3c; options/scan-arms.html): a hand laid flat (the row's supporting hand, the couch
+// stretch's hands) draws its fingers together as a hanging or holding hand does (the angles' own `close`); none: they keep
+// the mesh's own spread when laid flat, as before. Node reads process.env.HANDS
+export const LAY_CLOSE = (() => { try { const q = globalThis.location && new URLSearchParams(globalThis.location.search).get("hands"); return (q || (globalThis.process && globalThis.process.env && globalThis.process.env.HANDS)) === "closed"; } catch { return false; } })();
 // lay: a hand laid flat bends each finger joint this much past level (knuckle, middle, end), since the mesh's finger
 // thins toward the tip and its underside would otherwise rise off the surface (measured: 1 to 2 cm at the tips)
 export const HAND = { mcp: [14, 4], pip: [22, 5], dip: [10, 2], close: 0.75, thumb: 15, thick: 0.9, most: 110, lay: [10, 4, 0] };
@@ -456,7 +460,7 @@ export function relaxedInfluences(influences, sides = ["R", "L"], { angles = REL
       const name = (k) => `finger${f}-${k}.${side}`, deg = ang.per ? ang.per[f - 2] : [ang.mcp[0] + ang.mcp[1] * (f - 2), ang.pip[0] + ang.pip[1] * (f - 2), ang.dip[0] + ang.dip[1] * (f - 2)];
       let pts = [1, 2, 3].map((k) => bone(name(k))).concat([bone(name(3), 1)]);
       let T = { L: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] };
-      if (ang.close && f !== 3 && !flat) {                     // drawn toward the middle finger, about the knuckle
+      if (ang.close && f !== 3 && (!flat || LAY_CLOSE)) {      // drawn toward the middle finger, about the knuckle
         const d = unit(sub(pts[1], pts[0])), ax = cross(d, middle), a = Math.asin(Math.min(1, Math.hypot(...ax))) / Math.PI * 180;
         if (a > 0.5) { const R = turn(pts[0], ax, ang.close * a); T = R; pts = pts.map((p) => ap(R, p)); }
       }

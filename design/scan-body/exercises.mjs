@@ -13,6 +13,13 @@ import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
 import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW, RDL_FIT, BOX_FIT, COUCH_FIT, frameOf } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
+// &arms= (staging options, 3c, the arms held less stiffly; options/scan-arms.html): "b" the deadlift's arms long, straight
+// but for a soft elbow (LOOSE.rdlElbow) from top to bottom, posed with the shoulder where the player puts it (the girdle's
+// rhythm and the body's frame); anything else (or none): as before. Node reads process.env.ARMS. (Tried for the couch
+// stretch and dropped: its right hand reaches across to the front thigh, and any elbow lower than now's buries that upper
+// arm in the chest.)
+export const ARMS = (() => { try { const q = globalThis.location && new URLSearchParams(globalThis.location.search).get("arms"); return q || (globalThis.process && globalThis.process.env && globalThis.process.env.ARMS) || "a"; } catch { return "a"; } })();
+export const LOOSE = { rdlElbow: 6 };
 const lerp = (a, b, t) => a + (b - a) * t;
 const landmark = (F, name, side) => at(F, LANDMARK[name], side);
 
@@ -463,12 +470,18 @@ const rdl = (() => {
   // the arms: each nearly straight (its wrist reachLen - 1 from the shoulder, in line with it across), its grip as far in
   // front of its leg as the dumbbell's heads need at the grip's own height; the grip's offset from the wrist (off, which
   // turns with the hand) found by posing again
+  // option b (ARMS): the arm's reach for a soft elbow of LOOSE.rdlElbow degrees (engine.mjs armShape), the pose carrying the
+  // player's rhythm and frame so the elbow is that soft where he is drawn (before: reachLen - 1, a 22 degree bend standing
+  // and, with the rhythm, out of reach and locked straight at the bottom)
+  const LOOSE_ARM = ARMS === "b", FRAME = LOOSE_ARM ? frameOf("fittedLean") : 0;
+  const reachB = Math.sqrt(BODY.upperArm ** 2 + BODY.forearm ** 2 + 2 * BODY.upperArm * BODY.forearm * Math.cos(LOOSE.rdlElbow * RAD));
   const make = (pelvis, lean) => {
-    let p = body(pelvis, lean), F = solve(p);
+    let p = body(pelvis, lean); if (LOOSE_ARM) p = { ...p, rhythm: true, frame: FRAME };
+    let F = solve(p);
     const off = { R: [0, -8], L: [0, -8] };
-    for (let it = 0; it < 3; it++) {
+    for (let it = 0; it < (LOOSE_ARM ? 5 : 3); it++) {
       const arm = (sd, s) => {
-        const S = F.P["humerus" + sd], r = reachLen - 1; let wy = S[1] - r, wx = S[0];
+        const S = F.P["humerus" + sd], r = LOOSE_ARM ? reachB : reachLen - 1; let wy = S[1] - r, wx = S[0];
         for (let k = 0; k < 6; k++) { wx = Math.max(S[0] - r * 0.7, front(F, sd, wy + off[sd][1]) + HEAD + RDL.clear - off[sd][0]); wy = S[1] - Math.sqrt(Math.max(1, r * r - (wx - S[0]) ** 2)); }
         return { wrist: [wx, wy, s * Math.abs(S[2])], pole: [-1, 0, 0] };
       };

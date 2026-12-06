@@ -16,7 +16,7 @@ const { launch } = await import(path.join(e2e, "quiet.mjs"));
 const root = path.resolve(process.argv[2] || repo), tree = process.argv[3] || "design/anatomy";
 const EXS = ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"], SIZES = [[565, 520], [450, 280]], LIMIT = 6, INSIDE = 0, port = 8871;
 const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1"], { cwd: root, stdio: "ignore" });
-const baseQ = tree === "design/anatomy" ? "" : "&base=" + encodeURIComponent(path.relative("design/anatomy/tools", tree) + "/");   // relative to the page, in tools/
+const baseQ = (tree === "design/anatomy" ? "" : "&base=" + encodeURIComponent(path.relative("design/anatomy/tools", tree) + "/")) + (process.env.Q || "");   // relative to the page, in tools/; Q: more of the query (an option, e.g. "&arms=b")
 let browser, failed = 0;
 try {
   await new Promise((r) => setTimeout(r, 800));
