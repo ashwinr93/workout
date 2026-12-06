@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The pale strip on the back's outline</title>
+<style>
+  :root { --bg: #fff; --fg: #1d1d1f; --muted: #5f6368; --line: #e3e3e3; --ok: #1a7f37; --no: #9a3412; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; } }
+  :root[data-theme="dark"] { --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --line: #333; --ok: #6fd08c; --no: #f0a070; }
+  body { margin: 0; padding: 24px 16px 48px; background: var(--bg); color: var(--fg); font: 15px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 1760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 36px 0 8px; } h3 { font-size: 15px; margin: 22px 0 6px; }
+  p, ul { max-width: 900px; } a { color: inherit; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
+  figure { margin: 0; flex: 0 0 auto; } figure img { display: block; }
+  .big img { width: 565px; height: 520px; } .small img { width: 450px; height: 280px; } .zoom img { width: 360px; height: 240px; } .zoom2 img { width: 440px; height: 440px; } .zoom3 img { width: 300px; height: 340px; }
+  .big figcaption { max-width: 565px; } .small figcaption { max-width: 450px; } .zoom figcaption { max-width: 360px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; } figcaption b { color: var(--fg); font-size: 14px; }
+  .glance { font-size: 14px; margin: 4px 0 18px; max-width: 900px; }
+  table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+  td, th { padding: 4px 14px 4px 0; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; max-width: 440px; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+</style>
+
+
+<main>
+<h1>The pale strip along the back's outline: a fault, fixed (both men)</h1>
+<p><b>This is a fault with one right answer, not a look choice, so there is one fix with before and after, no options.</b> The fix is in the shared renderer (<code>gl.mjs</code>), so it is on both men: the default and <code>&amp;body=scan</code>. On staging it is what both show now. <b>Recommendation: keep it</b>: it takes away a light band the light never made and changes nothing else.</p>
+<p><b>What was seen</b> (2026-12-04): at the goblet squat's bottom, along his back's outline from the base of the neck over the top of the shoulders and down the upper back, a lighter thin band that reads like a drawing edge, not skin, on both men.</p>
+<p><b>The cause, proven.</b> The skin is darkened a little where something nearer lies close by on screen (the arm by the trunk, the thighs, under the chin): the outline pass samples twelve points up to 4 cm around each pixel. A sample that fell past the body, on the room behind him, counted as open. So within 4 cm of every outline, where up to half the samples fall on the room, the skin lost up to half of that darkening and came out lighter than the skin just inside it: a pale strip drawn along every edge. It is widest and lightest where the surface turns away steeply, as his back does at the goblet's bottom. <b>Fix:</b> a sample on the room is left out of the share, not counted as open. Pixels whose twelve samples all land on him are untouched.</p>
+<table><tr><th>Switched off in a local copy (goblet bottom, 565)</th><th>The strip</th></tr>
+<tr><td>The warm rim light behind him</td><td>stays</td></tr>
+<tr><td>Faces turned to the viewer for lighting</td><td>stays</td></tr>
+<tr><td>The ink where the body passes behind itself</td><td>stays (0 px change: no ink is drawn there)</td></tr>
+<tr><td>The softened edge (the outline's anti-aliasing)</td><td>stays</td></tr>
+<tr><td>The skin picture (plain colour instead)</td><td>stays (not the picture's seam or padding)</td></tr>
+<tr><td>The occlusion (the darkening by what lies near)</td><td><b>goes</b>, but the whole man turns lighter</td></tr>
+<tr><td>The occlusion with the room's samples left out (the fix)</td><td><b>goes</b>; only pixels within the samples' reach of the room change</td></tr>
+</table>
+<p><b>Its size</b> (pixels changed by the fix, the goblet's bottom): at 565 it is 4 px wide (median from the edge), 11 px at the 90th percentile and up to about 25 px, on both men, and 17 levels lighter on average (of 255; 90th percentile 32 to 34). At 450 it is 2 px, 5.5 px at the 90th percentile and up to 13 px, as light. <b>Where else:</b> on every outline against the room, in all six exercises, on both men: the row's back and working arm, the deadlift's thighs and back, the floor press's thighs and arms; thinnest in the box squat and couch stretch (about 1 to 1.5 px), where it does not show.</p>
+<p><b>Left after the fix</b> (seen at 2&times;, faint at 565, not at 450): on the scan man at the goblet's bottom a hairline along the very top of the shoulder by the neck. It is not this fault: it is the far side of his upper back, seen past the near shoulder from the camera's angle (a little behind him), lit by the key light. The stair steps on the outline are the picture's edge without anti-aliasing, on every edge; the strip's own inner edge, which stepped too, is gone.</p>
+<h2>The goblet squat's bottom (9.5 s), his back at 2&times;</h2>
+<div class="row zoom3">
+  <figure><img src="ps-now-def-goblet-zoom.jpg" alt="Goblet bottom, back at 2x, Default man, now" loading="lazy"><figcaption><b>Default man, now</b></figcaption></figure>
+  <figure><img src="ps-fix-def-goblet-zoom.jpg" alt="Goblet bottom, back at 2x, Default man, fixed" loading="lazy"><figcaption><b>Default man, fixed</b></figcaption></figure>
+  <figure><img src="ps-now-scan-goblet-zoom.jpg" alt="Goblet bottom, back at 2x, Scan man, now" loading="lazy"><figcaption><b>Scan man, now</b></figcaption></figure>
+  <figure><img src="ps-fix-scan-goblet-zoom.jpg" alt="Goblet bottom, back at 2x, Scan man, fixed" loading="lazy"><figcaption><b>Scan man, fixed</b></figcaption></figure>
+</div>
+<h2>The goblet squat's bottom, 9.5 s</h2>
+<p class="glance">Now: a pale band along his back from the base of the neck over the top of the shoulder and down the upper back, on both men; fixed: the back shades evenly to its edge. At 565 it shows at a glance once you know where to look; at 450 only just.</p>
+<div class="row big">
+  <figure><img src="ps-now-def-goblet-bottom-565.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Default man, now, 565" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-goblet-bottom-565.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Default man, fixed, 565" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-goblet-bottom-565.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Scan man, now, 565" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-goblet-bottom-565.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Scan man, fixed, 565" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="ps-now-def-goblet-bottom-450.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Default man, now, 450" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-goblet-bottom-450.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Default man, fixed, 450" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-goblet-bottom-450.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Scan man, now, 450" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-goblet-bottom-450.jpg" alt="The goblet squat&#x27;s bottom, 9.5 s, Scan man, fixed, 450" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:gobletsquat&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h2>The row's top, 9.0 s</h2>
+<p class="glance">Now: a pale rim along the top of his back and the working arm; fixed: gone. Narrower than at the goblet.</p>
+<div class="row big">
+  <figure><img src="ps-now-def-row-top90-565.jpg" alt="The row&#x27;s top, 9.0 s, Default man, now, 565" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-row-top90-565.jpg" alt="The row&#x27;s top, 9.0 s, Default man, fixed, 565" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-row-top90-565.jpg" alt="The row&#x27;s top, 9.0 s, Scan man, now, 565" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-row-top90-565.jpg" alt="The row&#x27;s top, 9.0 s, Scan man, fixed, 565" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="ps-now-def-row-top90-450.jpg" alt="The row&#x27;s top, 9.0 s, Default man, now, 450" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-row-top90-450.jpg" alt="The row&#x27;s top, 9.0 s, Default man, fixed, 450" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-row-top90-450.jpg" alt="The row&#x27;s top, 9.0 s, Scan man, now, 450" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-row-top90-450.jpg" alt="The row&#x27;s top, 9.0 s, Scan man, fixed, 450" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h2>The row's top, 9.5 s</h2>
+<p class="glance">As at 9.0 s.</p>
+<div class="row big">
+  <figure><img src="ps-now-def-row-top95-565.jpg" alt="The row&#x27;s top, 9.5 s, Default man, now, 565" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-row-top95-565.jpg" alt="The row&#x27;s top, 9.5 s, Default man, fixed, 565" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-row-top95-565.jpg" alt="The row&#x27;s top, 9.5 s, Scan man, now, 565" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-row-top95-565.jpg" alt="The row&#x27;s top, 9.5 s, Scan man, fixed, 565" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="ps-now-def-row-top95-450.jpg" alt="The row&#x27;s top, 9.5 s, Default man, now, 450" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-row-top95-450.jpg" alt="The row&#x27;s top, 9.5 s, Default man, fixed, 450" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-row-top95-450.jpg" alt="The row&#x27;s top, 9.5 s, Scan man, now, 450" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-row-top95-450.jpg" alt="The row&#x27;s top, 9.5 s, Scan man, fixed, 450" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:sarow&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h2>The Romanian deadlift's bottom, 8.3 s</h2>
+<p class="glance">Now: a pale rim along the back of the thighs, the shorts and the back; fixed: gone.</p>
+<div class="row big">
+  <figure><img src="ps-now-def-rdl-bottom-565.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Default man, now, 565" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-rdl-bottom-565.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Default man, fixed, 565" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-rdl-bottom-565.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Scan man, now, 565" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-rdl-bottom-565.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Scan man, fixed, 565" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="ps-now-def-rdl-bottom-450.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Default man, now, 450" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-rdl-bottom-450.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Default man, fixed, 450" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-rdl-bottom-450.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Scan man, now, 450" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-rdl-bottom-450.jpg" alt="The Romanian deadlift&#x27;s bottom, 8.3 s, Scan man, fixed, 450" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:rdl&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h2>The floor press, 8.5 s</h2>
+<p class="glance">Now: a pale rim round the thighs, arms and trunk against the floor; fixed: gone, his edges shade into the floor.</p>
+<div class="row big">
+  <figure><img src="ps-now-def-floor-85-565.jpg" alt="The floor press, 8.5 s, Default man, now, 565" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-floor-85-565.jpg" alt="The floor press, 8.5 s, Default man, fixed, 565" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-floor-85-565.jpg" alt="The floor press, 8.5 s, Scan man, now, 565" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-floor-85-565.jpg" alt="The floor press, 8.5 s, Scan man, fixed, 565" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="ps-now-def-floor-85-450.jpg" alt="The floor press, 8.5 s, Default man, now, 450" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-floor-85-450.jpg" alt="The floor press, 8.5 s, Default man, fixed, 450" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-floor-85-450.jpg" alt="The floor press, 8.5 s, Scan man, now, 450" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-floor-85-450.jpg" alt="The floor press, 8.5 s, Scan man, fixed, 450" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:floorpress&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h2>The box squat's bottom, 8.3 s</h2>
+<p class="glance">Now: a thin pale rim (about 1.5 px); fixed: gone. Does not show at a glance.</p>
+<div class="row big">
+  <figure><img src="ps-now-def-box-bottom-565.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Default man, now, 565" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-box-bottom-565.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Default man, fixed, 565" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-box-bottom-565.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Scan man, now, 565" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-box-bottom-565.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Scan man, fixed, 565" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="ps-now-def-box-bottom-450.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Default man, now, 450" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-box-bottom-450.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Default man, fixed, 450" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-box-bottom-450.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Scan man, now, 450" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-box-bottom-450.jpg" alt="The box squat&#x27;s bottom, 8.3 s, Scan man, fixed, 450" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:boxsquat&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h2>The couch stretch, 8.3 s</h2>
+<p class="glance">Now: a thin pale rim; fixed: gone. Does not show at a glance.</p>
+<div class="row big">
+  <figure><img src="ps-now-def-couch-83-565.jpg" alt="The couch stretch, 8.3 s, Default man, now, 565" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-couch-83-565.jpg" alt="The couch stretch, 8.3 s, Default man, fixed, 565" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-couch-83-565.jpg" alt="The couch stretch, 8.3 s, Scan man, now, 565" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-couch-83-565.jpg" alt="The couch stretch, 8.3 s, Scan man, fixed, 565" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h3>450 &times; 280, 1&times;</h3>
+<div class="row small">
+  <figure><img src="ps-now-def-couch-83-450.jpg" alt="The couch stretch, 8.3 s, Default man, now, 450" loading="lazy"><figcaption><b>Default man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-def-couch-83-450.jpg" alt="The couch stretch, 8.3 s, Default man, fixed, 450" loading="lazy"><figcaption><b>Default man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch">open on staging</a></figcaption></figure>
+  <figure><img src="ps-now-scan-couch-83-450.jpg" alt="The couch stretch, 8.3 s, Scan man, now, 450" loading="lazy"><figcaption><b>Scan man, now</b> (the strip)</figcaption></figure>
+  <figure><img src="ps-fix-scan-couch-83-450.jpg" alt="The couch stretch, 8.3 s, Scan man, fixed, 450" loading="lazy"><figcaption><b>Scan man, fixed</b> · <a href="https://workout.ashwinraghavan.com/staging/index.html?review=model:couch&amp;body=scan">open on staging</a></figcaption></figure>
+</div>
+<h2>Sheets at 1&times;</h2>
+<p>All the stills above in one image per size, shown at 1&times; (columns: default now, default fixed, scan now, scan fixed): <a href="ps-sheet-565.jpg">565 &times; 520</a>, <a href="ps-sheet-450.jpg">450 &times; 280</a>.</p>
+<h2>Also tried, not offered</h2>
+<p>The occlusion measured against each pixel's own surface carried on at its slope, so a surface turning away no longer darkens itself and only real creases and contacts do. It also clears the strip, but it is a different look: the whole man lighter and flatter, creases harder, and a dark ragged line along parts of the back's outline. It answers a different question (how much the edges shade), so it is not offered here.</p>
+<div class="row big">
+  <figure><img src="ps-tried-scan-goblet-bottom-565.jpg" alt="Scan man, goblet bottom, tried" loading="lazy"><figcaption><b>Scan man, goblet bottom</b> (tried, not offered)</figcaption></figure>
+  <figure><img src="ps-tried-def-goblet-bottom-565.jpg" alt="Default man, goblet bottom, tried" loading="lazy"><figcaption><b>Default man, goblet bottom</b> (tried, not offered)</figcaption></figure>
+  <figure><img src="ps-tried-scan-row-top95-565.jpg" alt="Scan man, row top 9.5 s, tried" loading="lazy"><figcaption><b>Scan man, row top 9.5 s</b> (tried, not offered)</figcaption></figure>
+  <figure><img src="ps-tried-scan-floor-85-565.jpg" alt="Scan man, floor press 8.5 s, tried" loading="lazy"><figcaption><b>Scan man, floor press 8.5 s</b> (tried, not offered)</figcaption></figure>
+</div>
+<h2>Checks</h2>
+<table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>check.mjs (the scan man's tree)</td><td>26 FAIL, output byte-identical to the last run (the hands, 2026-12-05): no ok &rarr; FAIL, no exercise-text line fails</td></tr>
+<tr><td>Shorts check (12)</td><td>All 12 pass, output identical to the last run</td></tr>
+<tr><td>Pixel proof</td><td>Every changed pixel lies along an outline against the room, within the samples' reach (28 stills: six exercises, both men, 565 and 450); nothing inside him or away from his edges moves. The stills shot from the final code match the switch's stills they were judged on to within one level (at most 2 px differ by 1 to 3 levels).</td></tr>
+<tr><td>Poses, grips, weights</td><td>Untouched: the change is in the outline pass's shading only</td></tr>
+<tr><td>Frame time (phone-sized player, 852&times;393 at 3&times;, Chromium, 4&times; CPU throttle, 3 runs, the scan man)</td><td>No cost seen. Goblet squat: main-thread work per frame 2.63&ndash;2.83 ms after, 2.79&ndash;3.29 before (p95 9.1&ndash;10.2 / 9.8&ndash;10.9); gaps between frames p95 16.7&ndash;16.8 ms both; 293&ndash;294 of 301 frames on time both (the one ~117 ms draw is there before too). Row: 301 of 301 on time both. A CPU throttle does not slow the GPU, where this pass runs: not measured on a real phone or WebKit</td></tr>
+</table>
+<p class="glance">Stills: the player at 565&times;520 and 450&times;280, shown at 1&times;, shot from the player (<code>tools/pshoot.mjs</code>) on a local copy of staging before and after the fix. The measures come from the builder's scripts (side-session notes, strip-eleventh).</p>
+</main>
