@@ -3768,6 +3768,24 @@ A fourteenth orchestrating session took over (Opus, top-level, detached at start
   - **No frame is worse:** goblet 9.5, box squat 10.9 and the couch, with the green muscles in place.
 - **Next:** a fresh Sonnet builder (session "Scan man: legs L1 and L2 onto staging") commits the tool and `options/scan-legs.html`, then builds both trees on staging behind `&legs=l1|l2` and proves them. Then I check them on staging and put them to the owner.
 
+#### L1 and L2 on staging; checked by me; put to the owner (2026-12-07)
+
+The staging builder (builders' note "B's legs, L1 and L2 on staging", results `legs-fourteenth/staged/`) committed main ef609b0 (local: `tools/keep-legs.mjs`, `options/scan-legs.html` and its stills). It put staging 0faf70f up, a fast-forward from 6edab1e, with the trees `design/scan-legs-l1|l2` and `&body=scan&legs=l1|l2`. Deploy Pages 47874200207.
+- **The builder's checks:** for the default man and plain `&body=scan`, 40/40 pairs are 0 px against 6edab1e. The options' stills from the live site are byte-identical to the round-1 builder's.
+- **My own check:** the stamp is v=0faf70f, and both trees and the page answer 200. I shot A, B, L1 and L2 with pshoot on staging, 48 jobs, peak about 1 GB, 305 s: box squat 4, 9.0 and 10.9; goblet 2 and 9.5; deadlift 2, 8.3 and 10.9; row 2; couch 8.3; floor press 8.5; at 565 and 450. I made 1x sheets from them.
+  - **Box squat 9.0:** B is a straight tube. L1 and L2 have a knee and a calf, as A has. Plain at 565 and at 450.
+  - **Goblet set-up from the front:** L1 has knees and calves. L2's thighs are fuller, with a teardrop above the knee, and read heavy for his frame.
+  - **Deadlift from behind (10.9):** the backs of the knees and the calves read.
+  - **The rest:** whole-body frames improve, and no frame is worse.
+- **Against the text, line by line:**
+  - **Goblet:** feet a little wider than the hips, toes slightly out; the knees not caving.
+  - **Box squat:** feet about shoulder-width, toes slightly out, standing close to the bench; at 10.9 he touches it lightly.
+  - **Deadlift:** feet hip-width, the dumbbells against the fronts of the thighs.
+  - **Couch:** the top of the back foot on the couch, the back knee on the cushion, the front knee over the ankle, the hands on the front thigh.
+  - **Row:** knee and hand on the bench, the other foot flat.
+  - **Result:** only the legs' shape changed, and every line still matches.
+- **Put to the owner** as a private claude.ai artifact, "The scan man's legs" (A, B, L1, L2 two by two at true size, box squat 9.0 first, a 565/450 switch, staging links). **My recommendation: L1.** It gives him a real knee and calf at both sizes and reads as a fit man's legs. L2 starts to look heavy from the front. After his pick: fold it in, then rebuild "Which body plays" (my stills from fc6026c are in the scratchpad, but the legs will change B, so they will be re-shot).
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
