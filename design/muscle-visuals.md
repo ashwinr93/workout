@@ -3703,6 +3703,20 @@ The fold builder (builders' note "O7 folded into the scan man", results `foldO7-
 - **My own check:** the stamp is v=509765f. pshoot of plain `&body=scan` from staging (goblet 9.5, box 10.9, floor 8.9 and row 9.0, at 565 and 450) is 0 px against my O7 stills from dc30793, 8 of 8. So my look at O7 and my text pass above carry over unchanged.
 - **Next, (b) the ragged edge:** a fresh background Opus builder (session "Scan man: the ragged pale edge", results `edge-thirteenth/`), cause first. In my 2x crop of the goblet bottom at 565 (A beside the scan man), a pale, stepped band lies just outside the upper back's outline from the neck down to the shoulder, on both men, plainer on the scan man. The pale-strip fix of 2026-12-06 left "a faint hairline along the top of the shoulder" and the outline's stair steps, and those may be the same thing.
 
+#### The ragged edge: cause proven, a look choice; options O1 and O2 built (2026-12-07)
+
+The edge builder (builders' note "The ragged pale edge", results `edge-thirteenth/`) handed over at about 207k with options built and checked, but nothing committed. Staging is unchanged at 509765f.
+- **Cause, proven by switching terms off** (goblet 9.5, 565, both men): the band stays with the outline ink, the body-on-itself ink, the rim light, the normal flip, the edge softening and the skin picture each off. **It goes only with the screen-space occlusion off.**
+- **What it is:** the far side of his upper back, a real second silhouette more than 10 cm behind the near shoulder, seen past the near shoulder's outline. There, every occlusion sample lands on the room (left out since 2026-12-06) or on the near shoulder more than 10 cm nearer. The range check counts both as open, so the sliver keeps almost none of the darkening the rest of the back gets, and reads pale. Its stair steps are the far ridge's own outline, which has no anti-aliasing.
+- **Why it is a look choice, not a bug fix:** leaving the nearer samples out of the share removes the band, but a depth buffer cannot tell this rim from any other. So every big curved outline darkens a little, along the rims and the edges where one part of the body crosses another (thigh over hip, arm over trunk).
+- **The options:** `gl.mjs` (both copies) reads `&edge=o1|o2`. O1 fades the nearer samples out of the share. O2 does the same, with the share counted over at least 3 samples, so the sliver does not speckle dark. The default is 0 px against before.
+- **The builder's checks:**
+  - check.mjs: the scan man byte-identical (24 FAIL, 0 exercise-text FAILs); the default man "All checks pass".
+  - shorts-check: 12/12.
+  - Pixel proof: the silhouettes are identical, and changes fall only along outlines.
+- **My own look at its 1x sheet** (goblet 9.5 at 565, A and the scan man, now, O1, O2): the pale band beside the upper back is gone under O1 and O2 on both men, and the back's outline reads as one edge. O1 and O2 do not differ at 1x.
+- **Next:** a fresh background Opus builder (session "Scan man: edge options on staging") measures the frame time, commits the switch and `options/scan-edge.html`, and puts them on staging. Then I check them there and put them to the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
