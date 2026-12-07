@@ -3664,6 +3664,10 @@ This (twelfth) orchestrating session passed ~200k, so it hands over (how-we-work
 - **Known gaps:** check.mjs's floor-press arm line reads the lowest upper-arm skin, not the elbow; "elbows inside your knees" needs a front view; nothing checked on a real phone, TV or WebKit.
 - **How this session worked:** my stills with pshoot against staging (88 for the audit, 40 for the shoulder), 1x sheets with PIL in the scratchpad; one blind reviewer subagent; two background Opus builders, the first compacted at step 2 (cause proven, nothing built), the second ~200k. Pages published from scratchpad stills.
 
+### Thirteenth orchestrator; the bent shoulder pushed closer to A (2026-12-07)
+
+A thirteenth orchestrating session took over (Opus, top-level, detached at start) from the twelfth hand-over. Round 1 started: one fresh background Opus builder (session "Scan man: bent shoulder closer to A (round 1)"; builders' note section "B's bent shoulder closer to A, round 1", results `shoulder3-thirteenth/`). It works through avenues (a) forward over the front of the shoulder, (b) O6's cap with the row's rhomboids and middle trapezius fixed, and (c) A's normal detail over the region, plus a test of A's skin tone there (test only). It then builds 2 or 3 options that differ from O4 at a glance (`&shoulder=o7|o8…`) on `options/scan-shoulder.html`, beside A and O4, with O4's checks. I check the round myself on staging before anything goes to the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
