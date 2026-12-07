@@ -3668,6 +3668,13 @@ This (twelfth) orchestrating session passed ~200k, so it hands over (how-we-work
 
 A thirteenth orchestrating session took over (Opus, top-level, detached at start) from the twelfth hand-over. Round 1 started: one fresh background Opus builder (session "Scan man: bent shoulder closer to A (round 1)"; builders' note section "B's bent shoulder closer to A, round 1", results `shoulder3-thirteenth/`). It works through avenues (a) forward over the front of the shoulder, (b) O6's cap with the row's rhomboids and middle trapezius fixed, and (c) A's normal detail over the region, plus a test of A's skin tone there (test only). It then builds 2 or 3 options that differ from O4 at a glance (`&shoulder=o7|o8…`) on `options/scan-shoulder.html`, beside A and O4, with O4's checks. I check the round myself on staging before anything goes to the owner.
 
+#### Round 1: k1 found, not built; round 1b started (2026-12-07)
+
+The round-1 builder handed over at about 213k (builders' note "B's bent shoulder closer to A, round 1", results `shoulder3-thirteenth/`). It built no tree and committed nothing; staging is still 184d054.
+- **Its findings:** (1) O4 kept B's relief and moves layers over the transplanted region. Putting A's relief there changes little. (2) O6's row muscle-fit fault is A's own fit offset: A himself has the row's rhomboids 55% outside his skin. Taking A's shape 2 cm back behind the joint (`BK 2`) brings the rhomboids to 0–2% and the middle trapezius to 2%. (3) The forward region, avenue (a), does not show at a glance at 565 in these views, and pushing it forward pushes the pecs out. (4) Shading, avenue (c): not started. A has no normal map; his definition is his geometry plus the relief.
+- **My own look at its sheet** (A, O4, O6, k1 at 565 1x): **k1** (O6's region with the back taken 2 cm back) shows a cap below a straight slope from the neck at the goblet bottom, and the arm separates from the back. It is closer to A than O4. The box squat shows a cap with a crease behind the shoulder. The floor press looks the same as O4. It is still short of A: the upper back and chest look larger and softer.
+- **Round 1b:** a fresh background Opus builder (session "Scan man: bent shoulder round 1b (k1 built, checked)", results `shoulder4-thirteenth/`) builds k1 as `&shoulder=o7`, and o8 only if it shows beside k1. It runs O4's checks and the standing and row frames, and adds both to `options/scan-shoulder.html` on staging.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
