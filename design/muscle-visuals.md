@@ -3596,6 +3596,10 @@ A background Opus builder (builders' note "The arms and hands held less stiffly 
 - **My own stills** (pshoot on staging, `&body=scan`, A against `&arms=b&hands=closed`: deadlift set-up 2 s, standing tall 10.9 s, bottom 8.3 s at 565 and 450; the row 9.0 and 9.5 s, goblet 9.5 s and couch 2 s at 565 under B): **B shows at a glance at 565** (set-up and standing tall: the arms hang long and the dumbbells sit lower on the fronts of the thighs instead of at the hips); at 450 it shows in the rep's view, slightly in the set-up; at the bottom A and B look the same. **The closed fingers do not show at 1x at either size**, only at 2x. **Against the text:** deadlift: a dumbbell in each hand against the front of the thighs, close to the legs on the way down, back flat; the row at the top: hand on the bench, knee under the hip, the dumbbell by the trunk; goblet unchanged. B reads truer to "against the front of your thighs" than A.
 - Put to the owner with one labelled sheet (deadlift A/B at 565 and 450, the 2x hands) and the page link. My recommendation: B with the fingers closed.
 
+#### The arms are picked: B with the fingers closed (owner, 2026-12-07)
+
+From the sheet (deadlift A/B at 565 and 450, the hands at 2x): **"B, fingers closed"** (my recommendation). Next: one fresh Opus builder folds both in on both men (the `&arms=` and `&hands=` switches removed, `options/scan-arms.html` marked picked), with check.mjs on both men (the default man under B was not run), shorts-check and the pixel proof; then step 5's sheet.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
