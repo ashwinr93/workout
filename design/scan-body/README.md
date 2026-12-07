@@ -39,4 +39,6 @@ shorts' tear and the refit (options/scan-refit.html), the previews and the shoul
 scan-shoulders.html, when `&hair=`, `&hem=`, `&band=`, `&groin=` and `&shoulders=` switched among looks and trees; F folded
 in on 2026-12-04, those switches are gone; the refit's high waistband was dropped with F), the back at the deadlift's
 bottom (options/scan-back.html, when `&back=straight|head` chose among trees; B folded in on 2026-12-05 with the floor
-press refitted on him, C dropped), the bent upper arm (options/scan-arm.html, when `&arm=c|d` chose among trees; C folded in on 2026-12-05, D dropped).
+press refitted on him, C dropped), the bent upper arm (options/scan-arm.html, when `&arm=c|d` chose among trees; C folded in on 2026-12-05, D dropped), the arms and hands held less stiffly (options/scan-arms.html, when `&arms=b` and `&hands=closed`
+switched them on both men; B with the fingers closed folded in on 2026-12-07: the deadlift's arms long with a soft 6 degree
+elbow, and hands laid flat draw their fingers together; shared with the default body, in `exercises.mjs` and `person.mjs`).
