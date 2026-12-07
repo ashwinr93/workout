@@ -287,14 +287,10 @@ const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.h
 // ?body=scan: the picked man, Blender's scan man with his head and the plain skin, as the owner picked him (look F,
 // 2026-12-04: shoulders lifted, hair pulled in, hem 2.5 cm up, waistband at spine04; his upper back straightened, B,
 // 2026-12-05; his bent upper arm, C, 2026-12-05: the skin behind his shoulder goes to the shoulder blade as the arm comes
-// forward, options/scan-arm.html; design/scan-body/; route B stage 3a,
+// forward, options/scan-arm.html; his bent shoulder, O7, 2026-12-07: the default man's shoulder shape put on him,
+// options/scan-shoulder.html; design/scan-body/; route B stage 3a,
 // staging only, built by design/anatomy/options/build-scan.sh)
-// &shoulder=o4|o6|o7 (with ?body=scan only): options for the owner on his bent shoulder (design/anatomy/options/scan-shoulder.html):
-// the default man's shoulder and upper-arm shape put on him (o4), and also over the top of the shoulder and the upper back
-// beside it (o6), and o6 with the back taken 2 cm back (o7), his own normal map faded flat there (design/scan-shoulder-o4|o6|o7/;
-// tools/keep-shoulder.mjs, tools/fade-normals.py); everything else as design/scan-body
-const MODEL_DIR = MODEL_ON && (QUERY.get("body") === "scan" && ({ o4: "design/scan-shoulder-o4", o6: "design/scan-shoulder-o6", o7: "design/scan-shoulder-o7" })[QUERY.get("shoulder")]
-  || ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")]) || "design/anatomy";
+const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")] || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
