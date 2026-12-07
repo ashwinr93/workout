@@ -290,7 +290,12 @@ const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.h
 // forward, options/scan-arm.html; his bent shoulder, O7, 2026-12-07: the default man's shoulder shape put on him,
 // options/scan-shoulder.html; design/scan-body/; route B stage 3a,
 // staging only, built by design/anatomy/options/build-scan.sh)
-const MODEL_DIR = MODEL_ON && ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")] || "design/anatomy";
+// &legs=l1|l2 (with ?body=scan only): options for the owner on his legs (design/anatomy/options/scan-legs.html): the default
+// man's leg shape put on him from the shorts down to the shoe (l1: his knee and calf as the default man's), and that
+// change taken half as far again (l2), his own normal map faded flat there (design/scan-legs-l1|l2/; tools/keep-legs.mjs,
+// tools/fade-normals.py); everything else as design/scan-body
+const MODEL_DIR = MODEL_ON && (QUERY.get("body") === "scan" && ({ l1: "design/scan-legs-l1", l2: "design/scan-legs-l2" })[QUERY.get("legs")]
+  || ({ fit: "design/fit-body", scan: "design/scan-body" })[QUERY.get("body")]) || "design/anatomy";
 const Model = {
   keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
   box: null, ctl: null, want: null, mapped: null,
