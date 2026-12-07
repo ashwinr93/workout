@@ -3717,6 +3717,17 @@ The edge builder (builders' note "The ragged pale edge", results `edge-thirteent
 - **My own look at its 1x sheet** (goblet 9.5 at 565, A and the scan man, now, O1, O2): the pale band beside the upper back is gone under O1 and O2 on both men, and the back's outline reads as one edge. O1 and O2 do not differ at 1x.
 - **Next:** a fresh background Opus builder (session "Scan man: edge options on staging") measures the frame time, commits the switch and `options/scan-edge.html`, and puts them on staging. Then I check them there and put them to the owner.
 
+#### The edge options on staging; checked by me; O2 put to the owner (2026-12-07)
+
+The staging builder (builders' note "The ragged edge's options on staging", results `edge-thirteenth/staged/`) committed main ea6aabe (local) and put staging fc6026c up (a fast-forward from 509765f; Deploy Pages 47778145931, first try). It shipped `gl.mjs` in both trees and `options/scan-edge.html`.
+- **The builder's checks:** the base was byte-checked before the edit. Frame time on the phone-sized player (852x393, 4x CPU, goblet and row, both men) shows **no cost**: frame work 3.2–3.8 ms with and without O2. The served files are byte-identical to the commit, and `&edge=o2` from the live site is 0 px against the page's still.
+- **My own stills** (pshoot on staging fc6026c, both men, now, O1 and O2: goblet 9.5, box 10.9, row 9.0, deadlift 2, at 565 and 450):
+  - At 565, in the goblet and box squat close views, the pale band beside the upper back is gone under O1 and O2 on both men, and the back reads as one edge.
+  - The row and the standing deadlift: no difference at a glance. At 450 it only just shows.
+  - **O1 and O2 do not differ at either size**, so only now against O2 goes to the owner.
+- **Against the text:** shading only. Goblet: the dumbbell upright under the chin, elbows tucked. Box squat: the dumbbells at the sides, touching the bench. Row: hand and knee on the bench, back flat. Deadlift: the dumbbells against the thighs. All unchanged.
+- **Put to the owner** as a private claude.ai artifact, "The pale edge on his back" (now against O2: 2x close-ups, 565, 450 and standing, both men; staging links). **My recommendation:** O2 on both men. Waiting on his answer. After it: fold the pick in, then (c) B's legs.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
