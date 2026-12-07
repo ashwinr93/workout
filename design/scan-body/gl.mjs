@@ -33,6 +33,11 @@ export const REGISTERS = { schematic: { twoTone: 0, fibres: 0 }, plate: { twoTon
   anatomy: { twoTone: 0, fibres: 1, smooth: 2 } };
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+// the ragged pale edge's options (options/scan-edge.html; staging only, not picked): &edge=o1 leaves a screen-space
+// occlusion sample that lands more than 10 cm nearer out of the share, as the room's are; o2 does that and counts a pixel
+// with fewer than 3 samples left as if it had 3, so a thin sliver does not speckle. Neither: as before (counted as open)
+const EDGE_AO = (() => { const m = typeof location !== "undefined" && /[?&]edge=(o1|o2)(?:&|$)/.exec(location.search);
+  return m ? { far: 1, floor: m[1] === "o2" ? 3 : 1e-3 } : { far: 0, floor: 1 }; })();
 
 // ---------------------------------------------------------------- shaders
 const SCENE_VS = `#version 300 es
@@ -269,8 +274,9 @@ in vec2 vT; uniform sampler2D uCol, uDep; uniform float uR, uJump, uGhost, uClea
 // render pixels to the cm, the depth's units to the cm 2 x 300. A sample that falls past the body (the room, nothing
 // drawn) is left out of the share rather than counted as open: counted, the skin within 4 cm of every outline lost up
 // to half its darkening and read as a pale strip drawn along the edge (the back's outline at the goblet squat's bottom,
-// 2026-12-06; options/scan-strip.html)
-uniform float uSkinInk, uAO, uCm;
+// 2026-12-06; options/scan-strip.html). uAOFar 1 leaves a sample more than 10 cm nearer out of the share too, and
+// uAOFloor is the least share's denominator (EDGE_AO: the ragged pale edge's options; 0 and 1: as before)
+uniform float uSkinInk, uAO, uCm, uAOFar, uAOFloor;
 // step 3: uPropInk scales the outline round a prop lit as its material (ids 243 to 246; kit.mjs), as uSkinInk the skin's
 uniform float uPropInk;
 out vec4 o;
@@ -307,10 +313,10 @@ void main() {
       float a = a0 + float(i) * 2.3999632, r = uCm * (0.6 + 3.4 * (float(i) + 0.5) / 12.0);
       vec2 t = vT + vec2(cos(a), sin(a)) * r * px; float ds = texture(uDep, t).r;
       if (ds >= 1.0 || (uClear > 0.5 && texture(uCol, t).a < 0.5 / 255.0)) continue;
-      float dz = (d - ds) * 600.0; n += 1.0;
-      occ += smoothstep(0.4, 2.5, dz) * (1.0 - smoothstep(10.0, 16.0, dz));
+      float dz = (d - ds) * 600.0, near = 1.0 - smoothstep(10.0, 16.0, dz); n += mix(1.0, near, uAOFar);
+      occ += smoothstep(0.4, 2.5, dz) * near;
     }
-    ao = 1.0 - uAO * occ / max(n, 1.0);
+    ao = 1.0 - uAO * occ / max(n, uAOFloor);
   }
   vec3 col = c.rgb * ao; float alpha = 1.0;
   // the skin's own edge with its outline thinned or off: the pixels along it take a share of what lies past it, more
@@ -747,6 +753,7 @@ export function createRenderer() {
       gl.uniform3fv(edge.u.uInk, rgb(ink)); gl.uniform3fv(edge.u.uBg, bg); gl.uniform1f(edge.u.uGhost, sc.focusSegs || sc.quietBones ? 1 : 0);
       gl.uniform1f(edge.u.uClear, sc.clear ? 1 : 0); gl.uniform1f(edge.u.uEdgesOnly, edgesOnly ? 1 : 0);
       gl.uniform1f(edge.u.uSkinInk, RL && !edgesOnly ? RL.ink : 1); gl.uniform1f(edge.u.uPropInk, RL && !edgesOnly ? RL.propInk ?? 1 : 1); gl.uniform1f(edge.u.uAO, RL && !edgesOnly && ink === L.ink ? RL.ao : 0); gl.uniform1f(edge.u.uCm, sc.fit.scale * k);
+      gl.uniform1f(edge.u.uAOFar, EDGE_AO.far); gl.uniform1f(edge.u.uAOFloor, EDGE_AO.floor);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = alpha;
       ctx.drawImage(canvas, 0, 0, W, H, 0, 0, out.width, out.height); ctx.globalAlpha = 1;
