@@ -3728,6 +3728,24 @@ The staging builder (builders' note "The ragged edge's options on staging", resu
 - **Against the text:** shading only. Goblet: the dumbbell upright under the chin, elbows tucked. Box squat: the dumbbells at the sides, touching the bench. Row: hand and knee on the bench, back flat. Deadlift: the dumbbells against the thighs. All unchanged.
 - **Put to the owner** as a private claude.ai artifact, "The pale edge on his back" (now against O2: 2x close-ups, 565, 450 and standing, both men; staging links). **My recommendation:** O2 on both men. Waiting on his answer. After it: fold the pick in, then (c) B's legs.
 
+#### The edge fix dropped (owner, 2026-12-07)
+
+The owner looked at the close-ups on "The pale edge on his back" and wrote: **"I cant even tell what you are fixing anymore."** He's right. Even at twice the app's size, the strip is a few pixels wide, and his screenshot of the page still shows most of it under O2. My stills had been read as "gone at 565". They showed a sliver changing, which nobody would notice at a glance. **Decision: keep the edge as it is.** O2 is not folded in. The `&edge=` switch stays on staging, unused, until the next builder takes it out: both `gl.mjs` copies lose EDGE_AO and its uniforms (uAOFar, uAOFloor), the pixel proof is 0 px against fc6026c for both men, and `options/scan-edge.html` is marked "Not taken".
+- **The lesson** (this is the fourth time; memory "judge-at-the-size-shown"): an audit finding goes to a round only if it shows at a glance at 565 beside A. That holds for the finding itself, not only for the options. The orchestrator writes that one sentence before briefing a builder. If he can't, the item is dropped and the owner is told in one line.
+
+### Hand-over for the next orchestrating session (2026-12-07, thirteenth hand-over)
+
+This (thirteenth) orchestrating session compacted and passed 200k, so it hands over (how-we-work.md, Tokens). **Done here:**
+- **The shoulder:** O7 was built, checked and picked, and is now folded into the scan man (plain `&body=scan`).
+- **The ragged edge:** its cause was proven, and the O2 fix was built and put on staging. The owner dropped it (above).
+- **Branches:** main (local, never pushed) is at ea6aabe plus this record's commits. Staging is at fc6026c, which still carries the unused `&edge=` switch.
+- **Not this work's:** `docs/decisions.md` and `programs.js` (modified), `.agents/` and `AGENTS.md` (untracked).
+- **Material:** the builders' notes folder (`.../side-session-notes/local_52003b51-1aad-4ce5-a735-71e0d53ab87c`). In `blender-man.md`, the last five sections are this session's builders'. Results are in `shoulder3-`, `shoulder4-`, `foldO7-` and `edge-thirteenth/`. The owner's pages (private claude.ai artifacts) are "The scan man's shoulder, round 2" and "The pale edge on his back".
+- **First, a chore** (a Sonnet builder is enough): take the `&edge=` switch out, as described above, and put that on staging.
+- **Then the owner's call:** (c) B's legs, or straight to deciding which body plays. **Legs (calves, tendons behind the knee, kneecap; proportion to his torso) go ahead only if** the next orchestrator can name, in one sentence, what is wrong with them at a glance at 565 beside A, in frames the app shows (standing deadlift, box squat side view). If it can't, rebuild the A-against-B comparison at 565 and 450 for the owner to pick a body.
+- **Known gaps:** check.mjs's floor-press arm line reads the lowest upper-arm skin, not the elbow. "Elbows inside your knees" needs a front view. Nothing has been checked on a real phone, a TV or in WebKit.
+- **How this session worked:** I took my own stills with pshoot against staging (peak about 1.1 GB for 48 jobs; 161 MB for small batches), made 1x sheets with PIL in the scratchpad, and published pages from them. Five background Opus builders ran, one at a time. Two of them hit about 200k before building, and fresh builders picked up from their notes. Builders must check `git status` after `git add`: one staging commit went out without its edits.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
