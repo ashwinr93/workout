@@ -3695,6 +3695,14 @@ The round-1b builder (builders' note "B's bent shoulder closer to A, round 1b", 
 
 From the page "The scan man's shoulder, round 2", the owner said: "Take O7, move on." Next: O7 folded into the scan man by a fresh background Opus builder (session "Scan man: fold O7 in", results `foldO7-thirteenth/`). After that comes (b), the ragged pale edge, cause first.
 
+#### O7 folded in; checked by me on staging (2026-12-07)
+
+The fold builder (builders' note "O7 folded into the scan man", results `foldO7-thirteenth/`; past 200k, so it gets no new item) committed main 4edc7d0 (local) and put staging 509765f up (a fast-forward from dc30793 via 7ba02d7). Deploy Pages 47772622078 succeeded on attempt 2, after GitHub's "No artifacts" failure. Plain `&body=scan` now draws O7. The `&shoulder=` switch and the trees o4, o6 and o7 are gone (404 on staging). `build-scan.sh` runs keep-shoulder, fade-normals and floor-fit with O7's options, and reproduces the four files byte for byte (Blender not re-run). `options/scan-shoulder.html` is marked "Picked: O7".
+- **The builder's checks:** the pixel proof is 0 px in 42 of 42 pairs for folded `&body=scan` against `&shoulder=o7`, and 42 of 42 for the default man. check.mjs on the scan man is byte-identical to O7's (24 FAIL, 0 exercise-text FAILs). The default man: "All checks pass". shorts-check: 12/12.
+- **A slip:** staging 7ba02d7 held only the deleted trees, because a failed `git add` left the edits unstaged. For about 2 minutes, `&body=scan` showed B as before. 509765f followed at once.
+- **My own check:** the stamp is v=509765f. pshoot of plain `&body=scan` from staging (goblet 9.5, box 10.9, floor 8.9 and row 9.0, at 565 and 450) is 0 px against my O7 stills from dc30793, 8 of 8. So my look at O7 and my text pass above carry over unchanged.
+- **Next, (b) the ragged edge:** a fresh background Opus builder (session "Scan man: the ragged pale edge", results `edge-thirteenth/`), cause first. In my 2x crop of the goblet bottom at 565 (A beside the scan man), a pale, stepped band lies just outside the upper back's outline from the neck down to the shoulder, on both men, plainer on the scan man. The pale-strip fix of 2026-12-06 left "a faint hairline along the top of the shoulder" and the outline's stair steps, and those may be the same thing.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
