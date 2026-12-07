@@ -3691,6 +3691,10 @@ The round-1b builder (builders' note "B's bent shoulder closer to A, round 1b", 
 - **Against the text, line by line:** goblet: the dumbbell upright against the chest under the chin, elbows tucked, thighs past level, chest tall ("elbows inside your knees" needs a front view, the known gap). Box squat: he touches the bench, the dumbbells at his sides, his chest a little forward with a straight back. Floor press: palms in, elbows tucked, upper arms on the floor at the bottom, pressed over the shoulders at the top. Row: hand under the shoulder, knee under the hip, back flat, the pull toward the hip. Deadlift set-up: the dumbbells against the thighs. Nothing posed changed except the floor press head.
 - **Put to the owner** as a private claude.ai artifact, "The scan man's shoulder, round 2" (A, O4 and O7: the bent frames at 565, close-ups, the bent frames at 450, standing and the row; staging links). **My recommendation:** take O7 into the scan man, then (b) the ragged edge and (c) the legs. The other choice is to slim B's upper back and chest toward A's, which changes the trunk he picked as the base, as its own round. Waiting on his answer.
 
+#### The shoulder is picked: O7 (owner, 2026-12-07)
+
+From the page "The scan man's shoulder, round 2", the owner said: "Take O7, move on." Next: O7 folded into the scan man by a fresh background Opus builder (session "Scan man: fold O7 in", results `foldO7-thirteenth/`). After that comes (b), the ragged pale edge, cause first.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
