@@ -9,6 +9,8 @@
 # our hands kept on his wrists (2026-12-05; tools/keep-hands.py: his own hands do not wrap: our little finger was squeezed
 # to a sliver, a three-fingered hand that splayed like a claw flat on the row's bench). The one tree the player loads with ?body=scan on staging
 # (design/scan-body/). Nothing here touches design/anatomy itself, so the default body is unchanged.
+# Shared with the default body, so they come with design/anatomy's files: the owner's pick B with the fingers closed
+# (2026-12-07, options/scan-arms.html; exercises.mjs LOOSE, person.mjs): the deadlift's arms long, hands laid flat closed.
 #   zsh design/anatomy/options/build-scan.sh <out dir> [<tree to fill, e.g. a staging checkout's design/scan-body>]
 # The wrap is made first, when it changes (about 25 s, 1.1 GB each run): his hands wrapped (wrap-sb), his hands kept as
 # ours (wrap-sbh), then the two joined, the hands from the second and everything else from the first (wrap-sbk; the

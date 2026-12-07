@@ -13,12 +13,10 @@ import { BODY, LANDMARK, GH, SIDES } from "./skeleton.mjs";
 import { GOBLET, FLOOR_FIT, FLOOR_SKIN, FLOOR_VIEW, RDL_FIT, BOX_FIT, COUCH_FIT, frameOf } from "./skin.mjs";
 
 const RAD = Math.PI / 180;
-// &arms= (staging options, 3c, the arms held less stiffly; options/scan-arms.html): "b" the deadlift's arms long, straight
-// but for a soft elbow (LOOSE.rdlElbow) from top to bottom, posed with the shoulder where the player puts it (the girdle's
-// rhythm and the body's frame); anything else (or none): as before. Node reads process.env.ARMS. (Tried for the couch
-// stretch and dropped: its right hand reaches across to the front thigh, and any elbow lower than now's buries that upper
-// arm in the chest.)
-export const ARMS = (() => { try { const q = globalThis.location && new URLSearchParams(globalThis.location.search).get("arms"); return q || (globalThis.process && globalThis.process.env && globalThis.process.env.ARMS) || "a"; } catch { return "a"; } })();
+// LOOSE.rdlElbow: the deadlift's arms hang long, straight but for this soft elbow from top to bottom (the owner's pick B,
+// 2026-12-07, options/scan-arms.html; before: a 22 degree bend held standing and a locked arm at the bottom). (Tried for
+// the couch stretch and dropped: its right hand reaches across to the front thigh, and any elbow lower than now's buries
+// that upper arm in the chest.)
 export const LOOSE = { rdlElbow: 6 };
 const lerp = (a, b, t) => a + (b - a) * t;
 const landmark = (F, name, side) => at(F, LANDMARK[name], side);
@@ -466,22 +464,20 @@ const rdl = (() => {
   { const F = solve(body([-3, 93], 0)); Z = Math.abs(F.P.femurR[2]); }  // hip-width: each ankle under its hip joint
   // how far forward the front of the leg is at a height y (the bones as tapered rods, RDL.leg)
   const front = (F, sd, y) => { let f = -1e9; for (const [a, b, [r0, r1, p]] of [[F.P["femur" + sd], F.P["tibia" + sd], RDL.leg.thigh], [F.P["tibia" + sd], F.P["foot" + sd], RDL.leg.shank]]) for (let i = 0; i <= 40; i++) { const t = i / 40, q = a.map((v, j) => v + (b[j] - v) * t), r = r0 + (r1 - r0) * t ** p, dy = q[1] - y; if (Math.abs(dy) < r) f = Math.max(f, q[0] + Math.sqrt(r * r - dy * dy)); } return f; };
-  const reachLen = BODY.upperArm + BODY.forearm, HEAD = DUMBBELL.across / 2;
-  // the arms: each nearly straight (its wrist reachLen - 1 from the shoulder, in line with it across), its grip as far in
-  // front of its leg as the dumbbell's heads need at the grip's own height; the grip's offset from the wrist (off, which
-  // turns with the hand) found by posing again
-  // option b (ARMS): the arm's reach for a soft elbow of LOOSE.rdlElbow degrees (engine.mjs armShape), the pose carrying the
-  // player's rhythm and frame so the elbow is that soft where he is drawn (before: reachLen - 1, a 22 degree bend standing
-  // and, with the rhythm, out of reach and locked straight at the bottom)
-  const LOOSE_ARM = ARMS === "b", FRAME = LOOSE_ARM ? frameOf("fittedLean") : 0;
-  const reachB = Math.sqrt(BODY.upperArm ** 2 + BODY.forearm ** 2 + 2 * BODY.upperArm * BODY.forearm * Math.cos(LOOSE.rdlElbow * RAD));
+  const HEAD = DUMBBELL.across / 2;
+  // the arms: each long, the elbow soft at LOOSE.rdlElbow degrees (the wrist that far from the shoulder: engine.mjs
+  // armShape, in line with it across), the pose carrying the player's rhythm and frame so the elbow is that soft where he
+  // is drawn; its grip as far in front of its leg as the dumbbell's heads need at the grip's own height; the grip's offset
+  // from the wrist (off, which turns with the hand) found by posing again
+  const FRAME = frameOf("fittedLean");
+  const reach = Math.sqrt(BODY.upperArm ** 2 + BODY.forearm ** 2 + 2 * BODY.upperArm * BODY.forearm * Math.cos(LOOSE.rdlElbow * RAD));
   const make = (pelvis, lean) => {
-    let p = body(pelvis, lean); if (LOOSE_ARM) p = { ...p, rhythm: true, frame: FRAME };
+    let p = { ...body(pelvis, lean), rhythm: true, frame: FRAME };
     let F = solve(p);
     const off = { R: [0, -8], L: [0, -8] };
-    for (let it = 0; it < (LOOSE_ARM ? 5 : 3); it++) {
+    for (let it = 0; it < 5; it++) {
       const arm = (sd, s) => {
-        const S = F.P["humerus" + sd], r = LOOSE_ARM ? reachB : reachLen - 1; let wy = S[1] - r, wx = S[0];
+        const S = F.P["humerus" + sd], r = reach; let wy = S[1] - r, wx = S[0];
         for (let k = 0; k < 6; k++) { wx = Math.max(S[0] - r * 0.7, front(F, sd, wy + off[sd][1]) + HEAD + RDL.clear - off[sd][0]); wy = S[1] - Math.sqrt(Math.max(1, r * r - (wx - S[0]) ** 2)); }
         return { wrist: [wx, wy, s * Math.abs(S[2])], pole: [-1, 0, 0] };
       };
