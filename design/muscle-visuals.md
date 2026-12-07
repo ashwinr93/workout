@@ -3754,6 +3754,20 @@ A fourteenth orchestrating session took over (Opus, top-level, detached at start
 - **Legs round 1:** a fresh background Opus builder (session "Scan man: B's legs, round 1 (cause first)", builders' note "B's legs, round 1", results `legs-fourteenth/`, my stills in `legs-fourteenth/look/`): cause first (outline or shading; which build step), then 2 or 3 options behind `&legs=` that differ from B now at a glance in box squat 9.0 at 565 and 450, with muscle-fit for the leg muscles, check.mjs, shorts-check, the pixel proof and a text pass; `options/scan-legs.html`. It commits only after the chore builder's commit is on staging, and fast-forwards from it.
 - **The comparison stills for the pick are shot** (same set, both sizes, in my scratchpad); "Which body plays" is rebuilt from them once the legs are settled.
 
+#### The switch out; legs round 1: cause proven, L1 and L2 built (2026-12-07)
+
+- **The chore is done** (builders' note "The unused &edge= switch taken out", results `edge-out-fourteenth/`). Main e3d2cea (local). Staging 6edab1e, a fast-forward from fc6026c built by plumbing, because staging is its own line carrying `design/scan-body` and `design/fit-body`. Deploy Pages 47869812696. Both served `gl.mjs` copies (`design/anatomy`, `design/scan-body`) are back to 509765f's blob, with no `EDGE_AO`. The pixel proof is 20 of 20 pairs at 0 px for both men. check.mjs output is byte-identical (scan man 24 FAIL; default "All checks pass"). `options/scan-edge.html` is marked "Not taken". I checked the stamp myself: v=6edab1e, and the served `gl.mjs` has no `EDGE_AO`.
+- **Legs round 1** (builders' note "B's legs, round 1", results `legs-fourteenth/`). The builder handed over at about 255k, with nothing committed.
+  - **Cause: the scan's own leg shape, geometry not shading.** Giving B A's leg shape (new `tools/keep-legs.mjs`, keep-shoulder.mjs with the region swapped) brings the knee pit and calf into the outline. A's skin picture or a flat normal map leaves the tube. Measured: the knee-pit-to-calf range at the back of the outline is A 4.7 cm, B 3.2 cm, and the scan itself 3.2 cm. So no build step lost it. B's calf also sits about 4 cm lower, and his hamstring is 2.2 cm slimmer.
+  - **Options:** **L1**, B's legs from the shorts to the shoe take A's shape. **L2**, that change taken 1.5x (deeper knee pit, fuller calf and hamstring, a teardrop above the knee). A knee-and-calf-only option was tried and did not stand apart from L1.
+  - **The builder's checks:** check.mjs is the same 24 FAIL for L1 and L2, with 0 exercise-text FAILs. Only values changed: the couch's skin stretch went from 14.8x to 17.3x (L1) and 18.8x (L2). The text lines pass (goblet elbows 2.1–2.2 cm inside the knees; the box squat thigh -0.6/-0.7 cm into the pad, limit -1; deadlift dumbbells within limits; couch knee on the cushion). shorts-check 12/12. muscle-fit: L1's leg muscles sit as on A, so no refit is needed. The pixel proof for the default and plain scan man: 40/40 at 0 px.
+- **My own look at its sheets** (A, B, L1, L2 at 565 and 450):
+  - **Box squat 9.0:** B is a tube. L1 has a knee pit and a calf like A's, at 565 and at 450. L2 is stronger, with the hamstring standing out at the hem.
+  - **Goblet set-up from the front:** L1's thighs are fuller, with knees and calves. L2 shows a teardrop above the knee, which sets it apart from L1 at a glance.
+  - Box squat 4 and the deadlift: the knees and calves now read.
+  - **No frame is worse:** goblet 9.5, box squat 10.9 and the couch, with the green muscles in place.
+- **Next:** a fresh Sonnet builder (session "Scan man: legs L1 and L2 onto staging") commits the tool and `options/scan-legs.html`, then builds both trees on staging behind `&legs=l1|l2` and proves them. Then I check them on staging and put them to the owner.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
