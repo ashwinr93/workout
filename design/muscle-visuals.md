@@ -3786,6 +3786,28 @@ The staging builder (builders' note "B's legs, L1 and L2 on staging", results `l
   - **Result:** only the legs' shape changed, and every line still matches.
 - **Put to the owner** as a private claude.ai artifact, "The scan man's legs" (A, B, L1, L2 two by two at true size, box squat 9.0 first, a 565/450 switch, staging links). **My recommendation: L1.** It gives him a real knee and calf at both sizes and reads as a fit man's legs. L2 starts to look heavy from the front. After his pick: fold it in, then rebuild "Which body plays" (my stills from fc6026c are in the scratchpad, but the legs will change B, so they will be re-shot).
 
+#### "A is way better": what A itself needs (owner, 2026-12-07)
+
+Before picking a leg option, the owner wrote: "Tbh I'm starting to feel like in almost every instance A is way better than whatever you have been fixing. can you tell me what all you think needs fixing in A now?"
+- **My answer:** I agree. B wins only in the standing, front-on frames. The player spends most of its time on bent close views, where A reads as the real man. I recommended stopping work on B and making A the body.
+- **What shows on A at a glance at 565** (my stills of today, plus the realism audit's Man 1):
+  1. **Red-brown blotchy knees and joints**, which read as dirt or bruising (goblet 2, box squat 4, deadlift 2, couch; still at 450).
+  2. **A soft chest** with low nipples, reading as fat, not muscle (deadlift 2, box squat 4).
+  3. **No waist**, and a belly that pushes forward over the shorts when he bends (box squat 10.9, goblet 9.5).
+  4. **Grainy, reddish skin on the legs** in the close views (box squat 9.0, deadlift 10.9). Less sure that this matters.
+- **What doesn't show, so it's left out:** tendons behind the knee; the pale edge on the back (already dropped).
+- **Waiting on the owner:** whether to stop B (L1 and L2 stay on staging, unused) and which of A's items to take on.
+
+### Hand-over for the next orchestrating session (2026-12-07, fourteenth hand-over)
+
+This (fourteenth) orchestrating session passed ~200k, so it hands over (how-we-work.md, Tokens).
+- **Done here:** the `&edge=` switch taken out (staging 6edab1e). B's legs: the cause proven, and L1 and L2 built, put on staging 0faf70f, checked by me, and put to the owner (page "The scan man's legs"). Then the owner's question about A (above).
+- **Branches:** main (local, never pushed) is at ef609b0 plus this record's commits. Staging is 0faf70f.
+- **Not this work's:** `docs/decisions.md`, `programs.js`, `.agents/`, `AGENTS.md`.
+- **Material:** in the builders' notes folder (`.../local_52003b51-1aad-4ce5-a735-71e0d53ab87c`): `edge-out-fourteenth/`, `legs-fourteenth/` (`look/` holds my A-against-B stills), and the realism audit's `review.md`, which covers Man 1 = A. My stills of A, B, L1 and L2 from staging are in this session's scratchpad, which won't survive; re-shoot with pshoot.
+- **Next: the owner's answer.** If he stops B, the job is to make A the body for good and then fix A's items, in the order he picks. For each item, first write one sentence on what he sees wrong at a glance at 565 beside a real photo or the present A. Cause first. Options must differ at a glance, shown at 565 and 450. If he wants B kept, fold in his leg pick and rebuild "Which body plays".
+- **How this session worked:** one round at a time. A Sonnet builder handled the chore and the staging step. One Opus builder did the cause and the options; it handed over at 255k before committing, so a fresh Sonnet builder put its work on staging. I took my own pshoot stills (48 jobs, about 1 GB, 5 min) and made 1x sheets.
+
 ### Replacing the YouTube demos (owner asked, 2026-11-29)
 **Not now, and not all at once.**
 - A real person shows set-up, equipment, how to get into position and the tempo, which beginners need. The cues are written to match what the demo shows.
