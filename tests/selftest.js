@@ -3,7 +3,8 @@
    Plays every session end to end on a virtual clock (time jumps straight to the next timer,
    so a 45-minute workout takes well under a second), with the voice clips and YouTube
    replaced by silent stand-ins. It "presses Done" whenever the coach has finished talking,
-   then checks what was said on every step. Also: sound-button scenarios and on-screen fit.
+   then checks what was said on every step. Also: the coach's timing on every plan, played by
+   people who tap early or at random; sound-button scenarios and on-screen fit.
 
    Results: window.SELFTEST.report (short text; also shown on the page) once SELFTEST.done is true.
 */
@@ -34,18 +35,22 @@
   /* ---------- silent stand-ins */
   const textById = Object.fromEntries(allPhrases().map((t) => [clipId(t), t]));
   // T.delay: how long a clip takes to start, in ms (a number, or a function of its text): a phone's network.
-  // Infinity never starts. T.said lists what was heard: a clip counts from the moment it starts.
-  const T = { said: [], overlaps: [], cuts: [], deviceSpeech: [], errors: [], playingUntil: 0, playingText: "", delay: 0, plays: 0 };
+  // Infinity never starts. T.said lists what was heard: a clip counts from the moment it starts (t), and notes
+  // where the workout was when the coach asked for it (step, pi, phase, left, into).
+  const T = { said: [], overlaps: [], overVideo: [], beepsOver: [], cuts: [], deviceSpeech: [], errors: [], playingUntil: 0, playingText: "", delay: 0, plays: 0 };
   Voice.el.play = function () {
     if (this.src.startsWith("data:")) return Promise.resolve();
     const id = this.src.split("/").pop().replace(".m4a", ""), dur = Voice.manifest[id] || 1, text = textById[id];
     // the clip before this one was still being said: talked over, which is how a clip cut short by the next one shows
     if (Date.now() < T.playingUntil - 50) T.overlaps.push(`step ${Workout.cur + 1}: "${text}" over "${T.playingText}"`);
     const el = this, n = ++T.plays, delay = typeof T.delay === "function" ? T.delay(text) : T.delay;
+    // where the workout was when the coach asked for the clip (a slow start is the network's, not the coach's timing)
+    const tm = Workout.timer, asked = { step: Workout.cur, pi: Workout.pi, phase: tm.phase, left: tm.left, into: tm.total - tm.left };
     const begin = () => {
       if (n !== T.plays) return;                  // stopped, or another clip asked for, before it started
+      if (!FY.muted && FY.state === 1) T.overVideo.push(`step ${Workout.cur + 1}: "${text}" over the demo's own voice`);
       T.playingUntil = Date.now() + dur * 1000; T.playingText = text;
-      T.said.push({ step: Workout.cur, text: text || "?" + id });
+      T.said.push({ ...asked, step: Workout.cur, text: text || "?" + id, t: Date.now(), dur });
       el.onplaying && el.onplaying();
       setTimeout(() => { if (n === T.plays && T.playingUntil) { T.playingUntil = 0; el.onended && el.onended(); } }, dur * 1000);
     };
@@ -54,8 +59,12 @@
   };
   // a clip stopped before its end was cut off mid-sentence
   Voice.el.pause = () => { if (Date.now() < T.playingUntil - 50) T.cuts.push(`step ${Workout.cur + 1}: "${T.playingText}"`); T.playingUntil = 0; T.plays++; };
+  // each line remembers the step (and part of a hold) it was planned for: a line said after its step moved on shows
+  const realPlan = Voice.plan;
+  Voice.plan = function (lines) { lines.forEach((l) => l && Object.assign(l, { _step: Workout.cur, _pi: Workout.pi })); return realPlan.call(this, lines); };
   speechSynthesis.speak = (u) => { T.deviceSpeech.push(u.text); setTimeout(() => u.onend && u.onend(), 1500); };
-  Beep.play = () => {};
+  // a countdown beep while the coach is talking sounds like an interruption (checked by coachTimingCheck)
+  Beep.play = (freq) => { if (freq === 660 && Date.now() < T.playingUntil - 50) T.beepsOver.push(`step ${Workout.cur + 1}: a 3-2-1 beep over "${T.playingText}"`); };
   window.addEventListener("error", (e) => T.errors.push(e.message));
 
   // YouTube stand-in that behaves like an embedded player in a browser:
@@ -73,7 +82,13 @@
       clearTimeout(FY.timer); setState(-1); FY.loads++;
       if (FY.stall > 0) { FY.stall--; setState(3); } else FY.timer = setTimeout(() => setState(1), FY.delay);
     },
-    mute() { FY.muted = true; }, unMute() { if (FY.policy === "allow" || FY.activated) FY.muted = false; },
+    mute() { FY.muted = true; },
+    unMute() {
+      if (!(FY.policy === "allow" || FY.activated)) return;
+      // the demo's voice comes in while the coach is still talking: two voices at once (checked by coachTimingCheck)
+      if (FY.muted && Date.now() < T.playingUntil - 50) T.overVideo.push(`step ${Workout.cur + 1}: the demo's voice came in over "${T.playingText}"`);
+      FY.muted = false;
+    },
     isMuted: () => FY.muted, getPlayerState: () => FY.state,
     playVideo() { if (FY.state !== 1) { clearTimeout(FY.timer); FY.timer = setTimeout(() => setState(1), FY.delay); } },
     pauseVideo() { FY.state = 2; }, stopVideo() { clearTimeout(FY.timer); FY.state = 5; }, setVolume() {}, seekTo() {},
@@ -717,6 +732,125 @@
     return { name: "Slow and stalled voice clips", steps: 0, lines: 0, fails };
   }
 
+  /* ---------- the coach's timing on every ready-made plan, played the way people do (2026-12-09: the owner still
+     heard the coach cut off or speak at the wrong moment). Two people: one who lets every count run and finishes
+     each set in a realistic time, and one in a hurry (I'm ready after 6 s, All sets done after 45 s, Skip › halfway
+     through a hold). Every clip is checked against the moment it's said: "Go" as a hold starts, "Ten seconds left"
+     with ten seconds left, "Ten seconds. Get ready." ten seconds before a hold, "Switch sides" while changing sides,
+     "Rest" while resting; none of those is dropped, and nothing is cut off or talked over. */
+  const realisticSec = (z) => {
+    const reps = Math.max(...String(z.reps || "10").match(/\d+/g).map(Number)), sides = /each (side|leg|direction|arm)/.test(z.unit || "") ? 2 : 1;
+    return z.sets * (z.measure === "m" ? reps : reps * sides * 3) + (z.sets - 1) * (z.rest || 60);
+  };
+  // a person who taps at random (seeded): I'm ready, +15s, ‹, Again, All sets done, Pause and Resume, Skip ›
+  const rng = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  function fidget(random, dt) {
+    const W = Workout, st = W.step(), ph = W.timer.phase, press = (id) => $(id) && !$(id).disabled && ($(id).click(), true);
+    const maybe = (perSec) => random() < dt / perSec;
+    if (W.timer.paused) { if (maybe(8)) press("c-pause"); return; }
+    if (maybe(400) && W.cur > 0) return press("c-prev");
+    if (st.type === "next") return maybe(20) ? press("c-done") : maybe(40) && press("c-add");
+    if (ph === "hold") return maybe(60) ? press("c-done") : maybe(80) ? press("c-pause") : maybe(120) && press("c-again");
+    if (ph) return maybe(10) ? press("c-done") : maybe(40) && press("c-pause");
+    return maybe(60) ? press("c-done") : maybe(90) && press("c-again");
+  }
+  async function timedSession(day, opts, hurry, mode = "coach") {
+    const fails = [], parts = [], W = Workout;   // parts: each step, or part of a hold, as it began
+    Object.assign(T, { said: [], overlaps: [], overVideo: [], beepsOver: [], cuts: [], deviceSpeech: [], errors: [] });
+    FY.reset(); useSound("coach"); store.set("demos", {});
+    UI.openDay(day); W.start(opts);
+    if (mode !== "coach") Sound.set(mode);
+    let lastCur = -1, lastPi = -2, t0 = Date.now(), tap = null, last = Date.now();
+    const random = typeof hurry === "number" ? rng(hurry) : null;
+    // a new step or part of a hold: noted the moment it begins (a tap begins one too)
+    const notice = () => {
+      if (W.cur === lastCur && W.pi === lastPi) return;
+      const st = W.step(), p = W.part(), now = Date.now();
+      parts.push({ t: now, cur: W.cur, pi: W.pi, kind: st.type === "next" ? "next" : p ? p.kind : "work", dur: st.type === "next" ? W.timer.total : p ? p.dur : 0 });
+      t0 = now; lastCur = W.cur; lastPi = W.pi;
+      tap = random ? null : st.type === "next" ? (hurry ? 6 : null) : !st.dose.time ? (hurry ? 45 : realisticSec(st.dose)) : p?.kind === "hold" && hurry ? p.dur / 2 : null;
+    };
+    while ($("finished").hidden) {
+      await step();
+      notice();
+      const st = W.step(), now = Date.now();
+      if (random) { fidget(random, (now - last) / 1000); last = now; if (!$("finished").hidden) break; notice(); }
+      if (tap != null && (now - t0) / 1000 >= tap) { tap = null; if (st.type === "next") W.ready(); else if (W.part()) W.skipPart(); else W.go(1); notice(); }
+      if ((now - t0) / 1000 > 1500) { fails.push(`step ${W.cur + 1} stuck`); W.go(1); }
+    }
+    parts.push({ t: Date.now(), kind: "end" });
+    await settle(5);
+    const name = (i) => `step ${i + 1} ${W.steps[i]?.type} ${W.steps[i]?.key}`, n = (x) => (x == null ? "?" : x.toFixed(1));
+    for (const s of mode === "coach" ? T.said : []) {
+      const where = `${name(s.step)}, ${s.phase || "exercise"} at ${n(s.into)} s with ${n(s.left)} s left`;
+      // "Go." as the hold starts, or as soon as a sentence still being finished allows
+      const before = T.said[T.said.indexOf(s) - 1], free = Math.max(0, before ? (before.t + before.dur * 1000 - s.t) / 1000 + s.into : 0);
+      if (s.text === SAY.go() && !(s.phase === "hold" && s.into <= Math.max(1.5, free + 1))) fails.push(`"Go." out of time: ${where}`);
+      if (s.text === SAY.tenLeft() && !(s.phase === "hold" && s.left >= 8 && s.left <= 11)) fails.push(`"Ten seconds left." out of time: ${where}`);
+      if (s.text === SAY.tenToGo() && !(["next", "rest"].includes(s.phase) && s.left >= 8 && s.left <= 11)) fails.push(`"Ten seconds. Get ready." out of time: ${where}`);
+      if (s.text === SAY.switchSides() && s.phase !== "swap") fails.push(`"Switch sides." out of time: ${where}`);
+      if (/^Rest \w+ (seconds|minutes?)\.$/.test(s.text) && s.phase !== "rest") fails.push(`"${s.text}" out of time: ${where}`);
+    }
+    if (!random && mode === "coach") parts.forEach((e, i) => {    // (in Video mode a demo with a voice speaks for itself)
+      const end = parts[i + 1]?.t ?? Infinity, ran = (end - e.t) / 1000 >= e.dur - 0.5, at = `${name(e.cur)}${e.kind !== "work" && e.kind !== "next" ? ` ${e.kind}` : ""}`;
+      const said = (test, from = e.t, to = end) => T.said.some((s) => s.t >= from && s.t < to && (typeof test === "string" ? s.text === test : test.test(s.text)));
+      if (e.kind === "hold" && !said(SAY.go())) fails.push(`no "Go." as the hold started: ${at}`);
+      if (e.kind === "hold" && e.dur >= 30 && ran && !said(SAY.tenLeft())) fails.push(`no "Ten seconds left.": ${at}`);
+      if (e.kind === "swap" && !said(SAY.switchSides())) fails.push(`no "Switch sides." while changing sides (${e.dur} s): ${at}`);
+      if (e.kind === "rest" && !said(/^Rest /)) fails.push(`no "Rest" while resting (${e.dur} s): ${at}`);
+      if (e.kind === "next" && W.steps[e.cur].dose.time && ran && e.dur >= 12 && !said(SAY.tenToGo())) fails.push(`no "Ten seconds. Get ready." before the hold (a ${Math.round(e.dur)} s count): ${at}`);
+      if (e.kind === "next" && !hurry) { const heard = T.said.filter((s) => s.step === e.cur).map((s) => s.text); for (const m of expected(W.steps[e.cur])) if (!heard.includes(m)) fails.push(`${at}: Up next ended without "${m.slice(0, 50)}"`); }
+    });
+    T.overlaps.forEach((o) => fails.push("talked over " + o));
+    T.overVideo.forEach((o) => fails.push("two voices " + o));
+    T.beepsOver.forEach((o) => fails.push(o));
+    T.cuts.forEach((o) => fails.push("cut off " + o));
+    T.deviceSpeech.forEach((t) => fails.push(`no recording for "${t}"`));
+    T.errors.forEach((e) => fails.push("JS error " + e));
+    $("done-close").click();
+    return fails.map((f) => `${opts.label}${random ? ` (tapping at random, seed ${hurry})` : hurry ? " (in a hurry)" : ""}${mode !== "coach" ? ` (${mode})` : ""}: ${f}`);
+  }
+  async function coachTimingCheck({ only, delay = 0, mode = "coach", people = [false, true, 1, 2] } = {}) {
+    T.delay = delay;
+    const fails = [];
+    let sessions = 0;
+    for (const p of PROGRAMS) {
+      if (only && !only.includes(p.id)) continue;
+      for (const day of parsePlan(p.link).plan.days) {
+        const label = `${p.id} ${day.name}`, runs = day.kind === "activity"
+          ? [[{ warm: true, cool: false, label: `${label} warm-up` }], [{ warm: false, cool: true, label: `${label} cool-down` }]]
+          : [[{ warm: true, cool: true, label }]];
+        for (const [opts] of runs) for (const person of people) { fails.push(...await timedSession(day, opts, person, mode)); sessions++; }
+      }
+    }
+    T.delay = 0;
+    return { name: `Coach timing, every plan${mode !== "coach" ? ` (${mode} mode)` : ""}`, steps: sessions, lines: 0, fails };
+  }
+  // Again during a hold keeps the hold's clock; a clip the device pauses carries on from where it stopped
+  async function coachTapsCheck() {
+    const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
+    if (!Plans.current) Plans.use(null);                    // the example plan
+    Object.assign(T, { said: [], overlaps: [], cuts: [] }); FY.reset(); useSound("coach");
+    openDay(0); Workout.start({ warm: false, cool: true, label: "taps" });
+    const h = Workout.steps.findIndex((st) => st.type === "work" && st.dose.time >= 60);
+    Workout.cur = h; Workout.render();
+    await until(() => Workout.timer.phase === "hold" && Workout.timer.left < 45, 300);
+    $("c-again").click();
+    const k = Workout.steps[h].key, vi = Workout.variantOf(k);
+    await until(() => Workout.timer.phase !== "hold", 60);
+    const heard = T.said.map((x) => x.text);
+    check(heard.includes(SAY.line(k, "move", 0, vi)), "Again during a hold didn't say the movement");
+    check(heard.includes(SAY.tenLeft()), "Again during a hold lost its \"Ten seconds left.\"");
+    // the device pauses a clip mid-sentence (another sound, an interruption): it's played on, not dropped
+    Voice.sayNow([SAY.key(k, vi)]); await settle(0.3);
+    const text = T.playingText, n = T.said.length; T.plays++; T.playingUntil = 0; Voice.el.onpause();
+    await settle(1);
+    check(T.said.slice(n).some((x) => x.text === text), "a clip the device paused wasn't played on");
+    check(!T.cuts.length && !T.overlaps.length, `cut off or talked over: ${[...T.cuts, ...T.overlaps].join("; ")}`);
+    Workout.exit(); await settle(0.5);
+    return { name: "Again in a hold, a paused clip", steps: 0, lines: 0, fails };
+  }
+
   /* ---------- plan links, the AI message, and a recording for everything a plan can ask for */
   function planCheck() {
     const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
@@ -893,6 +1027,9 @@
       await sessions(plan, plan.days.map((_, i) => i).filter((i) => plan.days[i].kind !== "activity"));
     }
     if (previews) {
+      results.push(await safely("Coach timing, every plan", () => coachTimingCheck()));
+      results.push(await safely("Coach timing, every plan (video mode)", () => coachTimingCheck({ mode: "video", people: [false, true] })));
+      results.push(await safely("Again in a hold, a paused clip", coachTapsCheck));
       results.push(await safely("Previews", runPreviews));
       results.push(await safely("Sound buttons & video sound", runSoundScenarios));
     }
@@ -913,6 +1050,6 @@
     return SELFTEST.report;
   }
 
-  window.SELFTEST = { run, layoutCheck, wordingCheck, demoStampCheck, planCheck, detailsCheck, done: false, report: "", timers };
+  window.SELFTEST = { run, coachTimingCheck, coachTapsCheck,  layoutCheck, wordingCheck, demoStampCheck, planCheck, detailsCheck, done: false, report: "", timers };
   if (QUERY.get("selftest") !== "manual") rawTimeout(() => run(), 300);
 })();
