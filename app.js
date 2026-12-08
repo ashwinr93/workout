@@ -182,18 +182,20 @@ const Voice = {
     if (this.playing) this.finishing = true; else this.lastEnd = this.stepT0;
     this.queue = lines.filter((l) => l && l.texts.length);
     this.prefetch(this.queue);
+    this.tick();                                  // a line due now starts now, not at the next tick
   },
-  // Seconds until the sentence being spoken ends (0 when quiet): a new step's timing makes room for it
-  busyFor() {
+  // Seconds until the sentence being spoken ends (0 when quiet): a new step's timing makes room for it.
+  // whole: until the line ends, unless it's finishing (it then stops at the end of its sentence)
+  busyFor(whole = false) {
     if (!this.playing) return 0;
-    const line = this.line, left = (t) => this.manifest[clipId(t)] || 2;
+    const line = this.line, left = (t) => this.manifest[clipId(t)] || 2, rest = whole && !this.finishing;
     let sec = Math.max(0, (this.el.duration || left(line.texts[line.at - 1])) - (this.el.currentTime || 0));
-    for (let i = line.at; i < line.texts.length && !/[.!?]$/.test(line.texts[i - 1].trim()); i++) sec += 0.25 + left(line.texts[i]);
+    for (let i = line.at; i < line.texts.length && (rest || !/[.!?]$/.test(line.texts[i - 1].trim())); i++) sec += 0.25 + left(line.texts[i]);
     return sec;
   },
-  // Seconds of talking still owed that isn't tied to the clock: the sentence being spoken, then every queued
+  // Seconds of talking still owed that isn't tied to the clock: the line being spoken, then every queued
   // line without a moment of its own. Up next's count waits for it (Workout.tick).
-  owed() { return this.busyFor() + Narration.secs(this.queue.filter((l) => !l.when)); },
+  owed() { return this.busyFor(true) + Narration.secs(this.queue.filter((l) => !l.when)); },
   sayNow(texts) { this.plan([{ texts, gap: 0 }]); this.tick(); },
   idle() { return !this.playing && !this.queue.length; },
 
@@ -218,6 +220,8 @@ const Voice = {
       const i = line.at, sentenceEnded = i > 0 && /[.!?]$/.test(line.texts[i - 1].trim());
       if (i >= line.texts.length || (this.finishing && sentenceEnded)) {
         this.playing = this.finishing = false; this.lastEnd = Date.now();
+        // a demo with its own voice waited for the coach's sentence (Video mode): it speaks now
+        if (Sound.videoSounds() && Video.active) { Video.applySound(); Video.watchSound(); }
         // the next line starts on time even when nothing else is ticking (the finish screen)
         if (this.queue.length) setTimeout(() => this.tick(), ((this.queue[0].gap ?? 0.6) * 1000) + 10);
         return;
@@ -244,7 +248,17 @@ const Voice = {
     const giveUp = (sec, why) => { clearTimeout(this.safety); this.safety = setTimeout(() => finish(why), sec * 1000); };
     el.onended = () => finish();
     el.onplaying = () => giveUp(dur - el.currentTime + 4, "clip never ended:");
-    el.onpause = () => { if (!finished && gen === this.gen && !el.ended) log("voice paused by the device at", el.currentTime.toFixed(1), "of", dur, "s:", text.slice(0, 30)); };
+    // Paused by the device (another sound, an interruption): it carries on from where it stopped rather than
+    // lose the rest of its sentence, twice at most (a device that keeps pausing it isn't fought). Only its time
+    // running out (giveUp) ends it.
+    let resumes = 0;
+    el.onpause = () => {
+      if (finished || gen !== this.gen || el.ended) return;
+      log("voice paused by the device at", el.currentTime.toFixed(1), "of", dur, "s:", text.slice(0, 30));
+      if (!document.hidden && resumes++ < 2) setTimeout(() => {
+        if (!finished && gen === this.gen && el.paused && !el.ended) el.play()?.catch?.((e) => log("voice resume failed:", e.name));
+      }, 250);
+    };
     const start = (src) => {
       const asked = Date.now();
       el.src = src;
@@ -424,14 +438,15 @@ const Video = {
   applySound() {
     if (!this.ready) return;
     this.lastMuteCall = Date.now();
-    if (Sound.videoSounds()) { this.yt.unMute(); this.yt.setVolume(100); } else this.yt.mute();
+    // one voice at a time: a demo's own voice waits for the coach to finish its sentence (Voice.speak unmutes it)
+    if (Sound.videoSounds() && !Voice.playing) { this.yt.unMute(); this.yt.setVolume(100); } else this.yt.mute();
   },
   // After a clip starts, check whether the browser actually let it make sound
   watchSound() {
     clearTimeout(this.soundTimer);
-    if (!Sound.videoSounds()) return;
+    if (!Sound.videoSounds() || Voice.playing) return;
     this.soundTimer = setTimeout(() => {
-      if (this.active && Sound.videoSounds() && this.yt.getPlayerState() === YT.PlayerState.PLAYING && this.yt.isMuted()) {
+      if (this.active && Sound.videoSounds() && !Voice.playing && this.yt.getPlayerState() === YT.PlayerState.PLAYING && this.yt.isMuted()) {
         this.blocked = true; this.hint("Tap the video's 🔇 icon to hear it"); log("video sound blocked by browser");
       }
     }, 2500);
@@ -484,9 +499,10 @@ const Sound = {
     log("sound:", this.mode, "→", mode, fromVideo ? "(video controls)" : "");
     this.mode = mode; store.set("audioMode", mode);
     Video.blocked = false; Video.hint(null);
+    if (!this.coachSpeaks()) Voice.reset();       // first, so the demo isn't held back for the coach's sentence
     if (!fromVideo) Video.applySound();          // inside the tap, which browsers need for sound
     UI.soundButtons();
-    if (this.coachSpeaks()) Narration.resume(); else Voice.reset();
+    if (this.coachSpeaks()) Narration.resume();
     if (this.videoSounds() && !fromVideo && Video.active) { Video.yt.playVideo(); Video.watchSound(); }
   },
   sessionDefault() { if (this.mode === "video") { this.mode = "coach"; store.set("audioMode", "coach"); } },
@@ -530,9 +546,12 @@ const Narration = {
       z.time && z.perSide ? { texts: [SAY.side("First side")], gap: 0.8 } : null,
     ].filter(Boolean);
     // the hold starts on its own when this ends: a warning first, when there's room
-    if (z.time) lines.push({ texts: [SAY.tenToGo()], when: () => Workout.timer.phase === "next" && Workout.timer.left <= 10.5, late: 2 });
+    if (z.time) lines.push({ texts: [SAY.tenToGo()], when: () => Workout.timer.phase === "next" && Workout.timer.left <= WARN_AT, late: 2, warn: true });
     return lines;
   },
+  // How long Up next runs on after the coach's last line: before a hold, until "Ten seconds. Get ready." is due
+  // (said at ten seconds, so the talking must be over by then); otherwise room for the 3-2-1 beeps after the voice
+  tail(lines) { return lines.some((l) => l.warn) ? WARN_AT + 1.5 : 3.5; },
 
   // a counted exercise (or a preview): the walkthrough, once
   work(st) {
@@ -550,8 +569,12 @@ const Narration = {
     later.forEach((l, i) => { l.at = moveSpan + (i + (several ? 1 : 0)) * step; l.gap = 1.5; });
     return [...move, ...later];
   },
-  // Again: the movement lines and the Focus, now
-  again(st) { return [...this.movement(st), this.focus(st)].map((l) => ({ ...l, gap: 1.2 })); },
+  // Again: the movement lines and the Focus, now. In a hold, its clock's own lines still to come stay
+  // ("Ten seconds left", "Ten seconds. Get ready.")
+  again(st) {
+    const timed = Workout.holding() ? this.phase(st, Workout.pi, true).filter((l) => l.late != null) : [];
+    return [...[...this.movement(st), this.focus(st)].map((l) => ({ ...l, gap: 1.2 })), ...timed];
+  },
 
   // A hold's walkthrough, placed on the hold clock: { phase index: [lines with `sec` into that hold] }
   holdPlan(st) {
@@ -588,10 +611,10 @@ const Narration = {
     if (p.kind === "hold") {
       lines = [{ texts: [SAY.go()], when: here(0), late: Voice.busyFor() + 1.5, gap: 0, sec: 0 },
         ...((st.plan ||= this.holdPlan(st))[pi] || []).map((l) => ({ ...l, when: here(l.sec) })),
-        p.dur >= 30 ? { texts: [SAY.tenLeft()], when: here(p.dur - 10), late: 3, gap: 0.5, sec: p.dur - 10 } : null];
+        p.dur >= 30 ? { texts: [SAY.tenLeft()], when: here(p.dur - 10), late: 1.5, gap: 0.5, sec: p.dur - 10 } : null];
     } else if (p.kind === "swap") lines = [{ texts: [SAY.switchSides(), SAY.side(p.side)], sec: 0 }];
     else lines = [{ texts: [SAY.rest(p.dur), ...(st.dose.sets > 1 ? [SAY.setOf(p.set, st.dose.sets)] : []), ...(p.side ? [SAY.side(p.side)] : [])], sec: 0 },
-      p.dur >= 20 ? { texts: [SAY.tenToGo()], when: () => Workout.pi === pi && t.left <= 10.5, late: 2, sec: p.dur - 10 } : null];
+      p.dur >= 20 ? { texts: [SAY.tenToGo()], when: () => Workout.pi === pi && t.left <= WARN_AT, late: 2, sec: p.dur - 10 } : null];
     return lines.filter((l) => l && (!late || l.sec > now));
   },
 
@@ -636,6 +659,7 @@ const History = {
      work  a counted exercise stays until All sets done (no rest timer); a hold runs its parts on
            its own (st.seq): hold → change sides → hold → rest → … for every set */
 const SETUP_SEC = 15;
+const WARN_AT = 10.5;                             // seconds left when "Ten seconds. Get ready." is due
 const Workout = {
   day: null, plan: null, warm: true, cool: true, recorded: false,
   steps: [], cur: 0, pi: -1, preview: false, label: "", startedAt: 0, tickId: null, wakeLock: null,
@@ -749,7 +773,7 @@ const Workout = {
     this.pi = -1; st.seq = st.plan = null;
     if (st.type === "next") {
       const lines = Narration.next(st), v = variant(st.key, this.variantOf(st.key));
-      const talk = Sound.coachSpeaks() ? Voice.busyFor() + Narration.secs(lines.filter((l) => !l.when)) + 1.5 : 0;
+      const talk = Sound.coachSpeaks() ? Voice.busyFor() + Narration.secs(lines.filter((l) => !l.when)) + Narration.tail(lines) : 0;
       const sec = Math.ceil(Math.max(st.after, st.dose.time ? v.getIn : 0, talk));
       this.timer = { phase: "next", left: sec, total: sec, paused: false, t0: Date.now() };
       UI.next(st);
@@ -802,11 +826,13 @@ const Workout = {
     if (!t.phase || t.paused) { t.t0 = now; return; }
     const before = Math.ceil(t.left);
     t.left -= (now - t.t0) / 1000; t.t0 = now;
-    // Up next never ends on the coach: its count holds above what's still to be said (a line that started late,
-    // lines planned after the count was set)
-    if (t.phase === "next" && Sound.coachSpeaks()) { t.left = Math.max(t.left, Voice.owed()); t.total = Math.max(t.total, t.left); }
+    // Up next never ends on the coach: while it talks, its count holds above what's still to be said and the tail
+    // after it (a line that started late, lines planned after the count was set)
+    const owed = t.phase === "next" && Sound.coachSpeaks() ? Voice.owed() : 0;
+    if (owed) { t.left = Math.max(t.left, owed + Narration.tail(Voice.queue)); t.total = Math.max(t.total, t.left); }
     const whole = Math.ceil(t.left);
-    if (whole !== before && whole >= 1 && whole <= 3) Beep.tick();
+    // 3, 2, 1: a beep, unless the coach is talking (its voice marks the moment; a beep over it cuts in)
+    if (whole !== before && whole >= 1 && whole <= 3 && !Voice.playing) Beep.tick();
     UI.timer();
     if (t.left > 0) return;
     this.ready();
