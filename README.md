@@ -32,7 +32,7 @@ So don't feel like you need to understand every line of code before touching thi
 
 ## Using it: tips
 
-**Start any day.** Your first workout is the day you start a plan, and the rest follow with the rest days the plan has. Miss a day and the plan waits for you: My week shows what's next, what you've done this round (tap one to see it again or repeat it), and what's coming up.
+**Start any day.** Your first workout is the day you start a plan, and the rest follow with the rest days the plan has. Miss a day and the plan waits for you: My week shows what's next, what you've done this round (tap one to see it again or repeat it), and what's coming up. Your progress is kept on each device, so if you did a session on another one, open that day and tap **Mark it as done**.
 
 **Make it an app on your phone.**
 - iPhone: open the site in Safari → Share (on iOS 26 it's in the ⋯ menu beside the address) → **Add to Home Screen** (under View More if it isn't listed; keep "Open as Web App" on).

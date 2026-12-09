@@ -638,7 +638,8 @@ const Narration = {
 
 /* ============================================================ History: finished sessions, on this phone only
    { day: what the finished screen showed, at, mins, plan: planId, i: the plan day's index,
-   part?: "warm-up" / "cool-down" of an activity day }. Entries from before plans had a schedule
+   part?: "warm-up" / "cool-down" of an activity day, marked?: ticked off with "Mark it as done"
+   (done on another device, or without the app) }. Entries from before plans had a schedule
    carry only day, at and mins. Test and review runs keep theirs in memory. */
 const History = {
   MAX: 500,
@@ -646,6 +647,11 @@ const History = {
   all() { return TEST_MODE || REVIEW_MODE ? this.mem : store.get("log", []); },
   add(entry) {
     const list = [...this.all(), entry].slice(-this.MAX);
+    if (TEST_MODE || REVIEW_MODE) this.mem = list; else store.set("log", list);
+  },
+  // Undo "Mark it as done": only a marked session can be taken back, never one you played
+  unmark(at) {
+    const list = this.all().filter((e) => !(e.marked && e.at === at));
     if (TEST_MODE || REVIEW_MODE) this.mem = list; else store.set("log", list);
   },
   // workouts finished on any plan (an activity day's warm-up or cool-down isn't one)
@@ -1317,7 +1323,7 @@ const UI = {
     $("days").onclick = (e) => {
       const b = e.target.closest("[data-u], [data-done]");
       if (b?.dataset.u) { const u = s.upcoming[+b.dataset.u]; this.openDay(u.day, "home", plan, this.when(u.date)); }
-      else if (b) { const d = s.done[+b.dataset.done]; this.openDay(d.day, "home", plan, `Done · ${this.when(d.at)}`, true); }
+      else if (b) { const d = s.done[+b.dataset.done]; this.openDay(d.day, "home", plan, `Done · ${this.when(d.at)}`, true, d.at); }
     };
   },
   // The days with nothing on them between two dates (neither included), shown like any other day
@@ -1504,8 +1510,9 @@ const UI = {
 
   /* ---------- day */
   // from: the screen its back button returns to (your week, or the plan being previewed)
-  openDay(day, from = "home", plan = Plans.current, when = DAY_NAMES[day.d], again = false) {
-    this.dayFrom = from; this.dayAgain = again;
+  // `again`: a session finished this round, opened from This round (doneAt: when it was finished)
+  openDay(day, from = "home", plan = Plans.current, when = DAY_NAMES[day.d], again = false, doneAt = null) {
+    this.dayFrom = from; this.dayAgain = again; this.dayDoneAt = doneAt;
     $("day-back").textContent = from === "home" ? "‹ Days" : "‹ Plan";
     Object.assign(Workout, { day, plan, warm: true, cool: true });
     $("day-kicker").textContent = when;
@@ -1595,6 +1602,7 @@ const UI = {
     // Only phones mirror to a TV; the tip sits where you're about to start
     if (matchMedia("(pointer: coarse)").matches)
       $("day-body").insertAdjacentHTML("beforeend", `<p class="note tv-tip">Want it bigger? Mirror your phone to a TV: turn off Rotation Lock, hold the phone sideways, then Control Center → Screen Mirroring.</p>`);
+    this.markDone(label);
     $("day-body").onclick = (e) => {
       const f = e.target.closest(".fig-toggle");
       if (f) { Figure.choose(f.dataset.kind); return this.redrawDayMuscles(); }
@@ -1603,6 +1611,24 @@ const UI = {
     this.dayKit();
     Figure.paint($("day-body"));
     this.fitMuscleKey();
+  },
+  // A session done on another device (or without the app) can be ticked off here, so your week moves
+  // on: a quiet line at the end of a day still to come in your week; a marked one can be undone from
+  // This round. Walks and other activities are never ticked off (My week).
+  markDone(label) {
+    const W = Workout, day = W.day;
+    if (this.dayFrom !== "home" || W.plan !== Plans.current || day.kind === "activity") return;
+    const marked = this.dayAgain && History.all().some((e) => e.marked && e.at === this.dayDoneAt);
+    if (this.dayAgain && !marked) return;
+    $("day-body").insertAdjacentHTML("beforeend", marked
+      ? `<p class="note mark-done">You marked this as done. <button class="link" id="day-unmark">Undo</button></p>`
+      : `<p class="note mark-done">Done it on another device? <button class="link" id="day-mark">Mark it as done</button></p>`);
+    const home = () => { W.day = null; this.show("home"); };
+    if (marked) $("day-unmark").onclick = () => { History.unmark(this.dayDoneAt); home(); };
+    else $("day-mark").onclick = () => {
+      History.add({ day: label, at: Date.now(), mins: 0, plan: planId(W.plan), i: W.plan.days.indexOf(day), marked: true });
+      home();
+    };
   },
   // What the day needs, from its own exercises (with the demos chosen for them): "You'll need dumbbells
   // and an adjustable bench" under the title; the warm-up and cool-down headers add what they need on top

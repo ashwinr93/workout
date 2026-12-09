@@ -90,7 +90,8 @@ h1, h2, h3, p { margin: 0; }
 .cta { margin: 28px 0 8px; }
 .cta p { color: var(--muted); margin-bottom: 10px; }
 .cta .big-btn { display: block; width: 100%; max-width: 480px; border-radius: 12px; }   /* as wide as the cards on a phone */
-.tv-tip { margin-top: 20px; }
+.tv-tip, .mark-done { margin-top: 20px; }
+.tv-tip + .mark-done { margin-top: 8px; }
 .wrap.narrow { max-width: 640px; }
 .card-text { color: var(--muted); margin: 8px 0 0; line-height: 1.45; }
 .card-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
