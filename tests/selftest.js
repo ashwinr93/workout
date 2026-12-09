@@ -944,6 +944,7 @@
 
     // the screen
     const draw = (log) => { History.mem = log; UI.show("home"); return $("days"); };
+    const walk0 = (p) => p.days.findIndex((d) => d.kind === "activity");
     const day = 864e5, now = Date.now();
     Plans.use(start);
     let el = draw([]), top = el.querySelector(".day-card.today");
@@ -982,6 +983,22 @@
     el = draw([{ day: "t", at: now - day, mins: 30, plan: id, i: 0 }]);
     el.querySelector(".coming-row[data-u]")?.click();
     check(!$("day").hidden && $("start-btn")?.textContent.startsWith("Start workout"), "a day still to come doesn't say Start workout");
+    // a session done on another device is ticked off from its day screen, and a marked one can be undone
+    check(!$("day-unmark") && !$("start-bar").contains($("day-mark")), "Mark it as done isn't a quiet line at the end of the day");
+    const marking = start.days.indexOf(Workout.day);
+    $("day-mark")?.click();
+    check(UI.screen === "home" && History.mem.length === 2 && History.mem[1].marked && History.mem[1].i === marking && History.mem[1].plan === id,
+      "Mark it as done doesn't tick the session off and return to My week");
+    check(/2 of 3/.test($("days").querySelector(".round")?.textContent || "") && /Workouts done: 2/.test($("days").textContent), "a marked session isn't in This round and the count");
+    $("days").querySelectorAll(".round .round-row")[0]?.click();
+    check(!$("day-unmark") && !$("day-mark"), "a session you played can be undone or marked again");
+    UI.show("home"); $("days").querySelectorAll(".round .round-row")[1]?.click();
+    $("day-unmark")?.click();
+    check(UI.screen === "home" && History.mem.length === 1 && /1 of 3/.test($("days").querySelector(".round")?.textContent || ""), "undoing a marked session doesn't take it back");
+    UI.planView("start"); $("plan-view-body").querySelector(".plan-day")?.click();
+    check(!$("day-mark"), "a plan's preview offers Mark it as done");
+    UI.openDay(start.days[walk0(start)]);
+    check(!$("day-mark"), "an activity can be marked as done");
     el = draw([{ day: "t", at: now - 10 * day, mins: 30, plan: id, i: 0 }]); top = el.querySelector(".day-card.today");
     check(/Welcome back/.test(top.textContent) && top.textContent.includes("Full Body B"), "coming back after a gap doesn't welcome you back to the next session");
     check(/Workouts done: 1/.test(el.textContent), "the workout count is missing");
