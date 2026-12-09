@@ -1622,7 +1622,7 @@ const UI = {
     if (this.dayAgain && !marked) return;
     $("day-body").insertAdjacentHTML("beforeend", marked
       ? `<p class="note mark-done">You marked this as done. <button class="link" id="day-unmark">Undo</button></p>`
-      : `<p class="note mark-done">Done it on another device? <button class="link" id="day-mark">Mark it as done</button></p>`);
+      : `<p class="note mark-done">Did this on another device? <button class="link" id="day-mark">Mark it as done</button></p>`);
     const home = () => { W.day = null; this.show("home"); };
     if (marked) $("day-unmark").onclick = () => { History.unmark(this.dayDoneAt); home(); };
     else $("day-mark").onclick = () => {
