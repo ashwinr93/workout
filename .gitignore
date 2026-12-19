@@ -1,5 +1,6 @@
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 voice-samples/
 .DS_Store
 __pycache__/
