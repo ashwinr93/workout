@@ -110,6 +110,15 @@ async function runBrowser(name, launcher, opts) {
     p.mode !== "coach" ? fail(`didn't start in Coach mode (${p.mode})`) :
     p.muted && d.some((l) => l.includes("said:")) ? pass("starts in Coach mode: coach talks, video muted") : fail(`Coach mode: muted=${p.muted}, coach spoke=${d.some((l) => l.includes("said:"))}`);
 
+    // the hiss that keeps a TV's sound link open plays beside the coach, a beep plays over both, and the clips weren't held up
+    const link = await page.evaluate(async () => {
+      const t = Link.el.currentTime, beep = await Beep.play(660).then(() => "ok", (e) => e.name);
+      await new Promise((r) => setTimeout(r, 700));
+      return { open: !Link.el.paused && Link.el.currentTime !== t, beep, held: Diag.lines.filter((l) => l.includes("hesitated")) };
+    });
+    link.open && link.beep === "ok" ? pass("sound link open, beeps play") : fail(`sound link open=${link.open}, beep=${link.beep}`);
+    if (link.held.length) fail(`voice hesitated: ${link.held.slice(0, 2).join(" | ")}`);
+
     await page.click("#sound-btn");
     await sleep(3500);
     p = await player(page);

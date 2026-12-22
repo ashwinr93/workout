@@ -3,6 +3,7 @@
  * Parts (each owns its own state):
  *   Diag       rolling diagnostics log (Home → Diagnostics)
  *   Beep       countdown beeps
+ *   Link       the sound link to a TV, kept open between the coach's lines
  *   Voice      the coach: pre-recorded clips (audio/*.m4a), played in order on a schedule
  *   Video      the YouTube demo player
  *   Sound      which one talks — the coach, the demo video, or neither
@@ -92,26 +93,56 @@ const Diag = {
 const log = (...parts) => Diag.log(...parts);
 window.addEventListener("error", (e) => log("JS error:", e.message, `${(e.filename || "").split("/").pop()}:${e.lineno}`));
 
-/* ============================================================ Beep */
+/* ============================================================ Beep, and the sound link kept open
+   No Web Audio anywhere: while a page has an AudioContext, even a silent one, iPhones run all its sound on
+   the smallest buffer there is (128 samples, under 3 ms), so a busy phone mirroring to a TV can drop bits of the
+   coach's voice. Beeps are small recordings made here and played like the coach's clips.
+   docs/decisions.md, Coach pacing (Stutter). */
+// A sound as an audio address: sample(t) from -1 to 1, 16-bit mono
+function wavUrl(sec, sample, rate = 24000) {
+  const n = Math.round(sec * rate), b = new DataView(new ArrayBuffer(44 + n * 2));
+  const text = (at, x) => [...x].forEach((c, i) => b.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF"); b.setUint32(4, 36 + n * 2, true); text(8, "WAVEfmt "); b.setUint32(16, 16, true);
+  b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, rate, true); b.setUint32(28, rate * 2, true);
+  b.setUint16(32, 2, true); b.setUint16(34, 16, true); text(36, "data"); b.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.round(sample(i / rate) * 32767), true);
+  const bytes = new Uint8Array(b.buffer);
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 8192) out += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return "data:audio/wav;base64," + btoa(out);
+}
 const Beep = {
-  ctx: null,
+  el: new Audio(),
+  made: {},                                       // each beep's sound, made the first time it's played
   wake() {
     // Let sound play even with the iPhone's silent switch on (Safari 16.4+)
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
-    try { this.ctx ||= new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch {}
+    if (this.el.paused) this.play(0, 0.05, 0);    // inside a tap: afterwards beeps can play on their own
   },
   play(freq = 880, dur = 0.14, vol = 0.18) {
-    try {
-      this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-      const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
-      o.frequency.value = freq;
-      g.gain.setValueAtTime(0.0001, t);                 // soft attack and release: no clicks
-      g.gain.linearRampToValueAtTime(vol, t + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + dur);
-    } catch {}
+    // soft attack and release: no clicks
+    this.el.src = this.made[`${freq} ${dur} ${vol}`] ||= wavUrl(dur, (t) =>
+      vol * Math.min(1, t / 0.012) * Math.min(1, Math.exp(-(t - 0.012) * 7.5 / dur)) * Math.min(1, (dur - t) / 0.01) * Math.sin(2 * Math.PI * freq * t));
+    const p = this.el.play();
+    p?.catch?.((e) => { if (e.name !== "AbortError") log("beep blocked:", e.name); });
+    return p;
   },
   tick: () => Beep.play(660), go: () => Beep.play(1320, 0.25), done: () => Beep.play(1320, 0.1),
+};
+// A TV (or AirPlay, or a Bluetooth speaker) lets go of the sound between the coach's lines and can swallow the start of the
+// next one while it wakes. During a session a hiss far too quiet to hear (about -80 dB) plays on, so it never lets go.
+// It stops with the session and whenever the app is hidden, so it never keeps a workout running in the background.
+const Link = {
+  el: new Audio(), on: false,
+  open() {
+    this.on = true;
+    if (!this.el.src) { this.el.loop = true; this.el.src = wavUrl(10, () => (Math.random() - 0.5) * 0.0003, 8000); }
+    this.keep();
+  },
+  // Paused by the device: on again, with the coach's next line
+  keep() { if (this.on && !document.hidden && this.el.paused) this.el.play()?.catch?.((e) => { if (e.name !== "AbortError") log("sound link not open:", e.name); }); },
+  rest() { this.el.pause(); },
+  close() { this.on = false; this.rest(); },
 };
 
 /* ============================================================ Voice (the coach)
@@ -236,6 +267,7 @@ const Voice = {
   // from when it was asked for, a clip that arrived late was cut short by the next one.
   playClip(text, done, gen) {
     const id = clipId(text), dur = this.manifest[id], el = this.el;
+    Link.keep();
     let finished = false;
     // why: it never started or never ended; it's stopped, so it can't sound later over another line
     const finish = (why) => {
@@ -246,7 +278,18 @@ const Voice = {
     };
     if (!dur) { log("no recording, device voice:", text); return this.deviceSpeak(text, finish); }
     const giveUp = (sec, why) => { clearTimeout(this.safety); this.safety = setTimeout(() => finish(why), sec * 1000); };
-    el.onended = () => finish();
+    // How far the clip falls behind the clock once it's under way (a slow start isn't a stutter): a hesitation heard
+    // on the TV but not logged here came from the casting
+    let least = Infinity, behind = 0;
+    el.ontimeupdate = () => {
+      if (finished || gen !== this.gen || !el.currentTime) return;
+      const lag = Date.now() / 1000 - el.currentTime;
+      least = Math.min(least, lag); behind = Math.max(behind, lag - least);
+    };
+    el.onended = () => {
+      if (behind > 0.3) log(`voice hesitated ${behind.toFixed(1)} s in:`, text.slice(0, 30));
+      finish();
+    };
     el.onplaying = () => giveUp(dur - el.currentTime + 4, "clip never ended:");
     // Paused by the device (another sound, an interruption): it carries on from where it stopped rather than
     // lose the rest of its sentence, twice at most (a device that keeps pausing it isn't fought). Only its time
@@ -746,6 +789,7 @@ const Workout = {
   begin(steps, label, preview) {
     Sound.sessionDefault();
     Voice.unlock();                              // inside the tap that started the session
+    Link.open();
     Voice.forget(); Voice.prefetch([{ texts: [SAY.done()] }]);
     Object.assign(this, { steps, cur: 0, preview, label, startedAt: Date.now(), recorded: false });
     UI.show("player");
@@ -759,7 +803,7 @@ const Workout = {
   exit() {
     clearInterval(this.tickId); this.tickId = null;
     $("exit-sheet").hidden = true;
-    Voice.reset(); Video.stop(); UI.stopCues();
+    Voice.reset(); Link.close(); Video.stop(); UI.stopCues();
     try { this.wakeLock?.release(); } catch {}
     const back = this.returnTo; this.returnTo = null;
     UI.show(back || (this.day ? "day" : "home"));
@@ -813,6 +857,7 @@ const Workout = {
     UI.finished(mins);
     if (!this.preview) Analytics.event("workout-finish", { plan: Analytics.plan(Plans.current), mins, sound: Sound.mode, from: HomeScreen.standalone() ? "home screen" : "browser" });
     Voice.sayNow([SAY.done()]);
+    setTimeout(() => { if (!this.tickId) Link.close(); }, 10000);   // the coach's last line is over by then
     this.record();
   },
   // A session counts once its exercises are done: at the cool-down (which is optional) or the end
@@ -863,6 +908,7 @@ document.addEventListener("visibilitychange", () => {
   // back from an AI chat on the Create screen: ask for the link it gave you
   if (!document.hidden && UI.screen === "create" && Date.now() - store.get("leftForChat", 0) < 3600e3) UI.showPaste(true);
   if (!document.hidden && UI.screen === "home" && Plans.current) UI.week();   // a new day since: redrawn
+  if (document.hidden) Link.rest(); else Link.keep();
   if (document.hidden || !Video.active) return;
   if (Voice.playing && Voice.el.paused) Voice.el.play().catch((e) => log("voice resume failed:", e.name));
   Workout.keepAwake();
@@ -1912,8 +1958,8 @@ const Diagnostics = {
     note(events.filter((e) => e === "end").length === 3, `coach voice finished ${events.filter((e) => e === "end").length}/3 clips`);
     note(!events.some((e, i) => e === "start" && events[i - 1] === "start"), "voice clips never overlapped");
 
-    Beep.play(880, 0.2);
-    note(Beep.ctx?.state === "running", `beep audio ${Beep.ctx ? Beep.ctx.state : "unavailable"}`);
+    const beep = await Promise.resolve(Beep.play(880, 0.2)).then(() => "", (e) => e.name);
+    note(!beep, `beep plays${beep ? ` (no: ${beep})` : ""}`);
 
     if (!window.YT?.Player) note(false, "YouTube player didn't load");
     else {
