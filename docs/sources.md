@@ -1301,6 +1301,30 @@ found.
 
 **Decided (owner, 2026-12-01):** "easy on the knees" removed: no source supports it either way.
 
+## `dbglutebridge`: Dumbbell Glute Bridge
+
+Read 2026-12-22. No hospital or physio page was found for the dumbbell version, so what is particular
+to the dumbbell rests on trainers' pages; the bridge itself is sourced under `glutebridge`.
+
+Sources:
+- **NASM**, H. Cherry CPT, "Why the Glute Bridge Belongs in Almost Every Client Program" (updated 22 Jul 2026). Certifying body; names the dumbbell glute bridge as a way to add resistance, without describing it.
+- **Elite Performance Institute**, "Glute Bridge With Dumbbell"; **Well Fit Insider**, H. Sullivan CSCS, "Dumbbell Glute Bridge"; **Woman & Home**, A. Bartter quoting E. McCaffrey, personal trainer (5 Oct 2025); **Stronger**, "Dumbbell Glute Bridge" (no author). Trainers.
+
+| Line | Source |
+|---|---|
+| Set-up: sit with the dumbbell across the front of the hips, then lie back | Well Fit Insider ("across the front of your hips near the hip crease"; "Hold it with both hands as you lower yourself onto your back"); Elite Performance. The demo starts already lying down. |
+| Set-up: hold it in place with both hands: stops it rolling | Woman & Home ("Secure the weight with both hands to keep it from rolling"); Elite Performance ("so it does not shift"); Stronger; the demo. |
+| Set-up: a folded towel under it if it digs in: cushions the hips | Woman & Home ("use a pad or towel for cushioning"); Well Fit Insider ("use a towel or pad if the pressure is uncomfortable"); Stronger. |
+| Set-up: feet close to the hips; brace the stomach. Movement; Feel | As under `glutebridge`; the demo. |
+| Watch: arching the lower back to push higher → stop at the straight line | Stronger ("over-arching shifts stress to the lower back"); Well Fit Insider ("Arching the lower back to lift higher"); Elite Performance; NASM ("lift with your hips, not your back"). |
+| Watch: knees caving inward → in line with the toes | Stronger ("keep them aligned with your toes"); Well Fit Insider; Woman & Home. |
+
+The Focus ("Squeeze your glutes at the top"): Elite Performance ("Squeeze the glutes at the top
+without overextending the low back"). The safety line: Well Fit Insider ("lift only as high as you can
+while controlling your lower back"; "Using more weight than you can manage"). It comes after the
+bodyweight bridge (Elite Performance: "once the bodyweight glute bridge is easy and well controlled").
+No joint tags: no source read measures the lower back's or the knees' load with the weight added.
+
 ## `deadbug`: Dead Bug
 
 Read 2026-11-30 (session C, fifth batch).

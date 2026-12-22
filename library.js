@@ -441,7 +441,7 @@ const EX = {
   slbridge: {
     name: "Single-Leg Glute Bridge", sets: 3, reps: "12", unit: "reps each side", rest: 60,
     muscles: { main: ["glutes"], help: ["hams"] },
-    type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["rdl"], easier: ["glutebridge"],
+    type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["rdl"], easier: ["glutebridge", "dbglutebridge"],
     kit: [],
     key: "Squeeze your glute at the top",
     // sources for every reason and mistake: docs/sources.md
@@ -1444,7 +1444,7 @@ const EX = {
     name: "Glute Bridge", sets: 3, reps: "12", unit: "reps", rest: 45,
     kit: [],
     muscles: { main: ["glutes"], help: ["hams"] },
-    type: "hinge", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["slbridge"],
+    type: "hinge", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["dbglutebridge", "slbridge"],
     key: "Squeeze your glutes at the top; don't arch your back",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1468,6 +1468,37 @@ const EX = {
     stop: "If your hamstrings cramp, move your feet closer to your hips.",
     videos: [
       { id: "tqp5XQPpTxY" }
+    ]
+  },
+  dbglutebridge: {
+    name: "Dumbbell Glute Bridge", sets: 3, reps: "10–12", unit: "reps", rest: 60,
+    kit: ["dumbbell"],
+    muscles: { main: ["glutes"], help: ["hams"] },
+    type: "hinge", level: "beginner", easyOn: [], loads: [], easier: ["glutebridge"], harder: ["slbridge"],
+    key: "Squeeze your glutes at the top",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Sit with the dumbbell across the front of your hips, then lie back, knees bent and feet flat",
+      ["Hold the dumbbell in place with both hands", "that stops it rolling"],
+      ["Put a folded towel under it if it digs in", "it cushions your hips"],
+      ["Bring your feet close to your hips", "that keeps the work in your glutes, not your hamstrings"],
+      ["Brace your stomach", "that stops your lower back arching as you lift"],
+    ],
+    move: [
+      "Breathe out and press through your feet to lift your hips",
+      "Lift until your shoulders, hips and knees are in a straight line",
+      "Breathe in and lower slowly to the floor",
+    ],
+    feel: [
+      ["Feel it in your glutes", "they're the main muscle working"],
+    ],
+    watch: [
+      ["Arching your lower back to push higher", "stop at the straight line and let your glutes lift you"],
+      ["Your knees caving inward", "keep them in line with your toes"],
+    ],
+    stop: "If your lower back hurts, use a lighter weight and don't lift as high.",
+    videos: [
+      { id: "PSMW7iSi2BU", end: 31, voice: true }
     ]
   },
   deadbug: {
