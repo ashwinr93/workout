@@ -393,7 +393,7 @@ const Model = {
    Browsers (iPhones especially) may refuse sound until the video itself is tapped. When that
    happens the demo keeps playing muted and we ask for a tap; the app never mutes on a guess. */
 const Video = {
-  yt: null, ready: false, active: false,
+  yt: null, ready: false, active: false, looped: null,   // looped: the demo whose loop is in the log
   key: null, list: [], idx: 0, tried: new Set(), pending: null,
   blocked: false, lastMuteCall: 0, stallTimer: null, soundTimer: null,
 
@@ -418,9 +418,11 @@ const Video = {
   },
   onState(state) {
     const S = YT.PlayerState;
-    log("video", this.current()?.id, ["unstarted", "ended", "playing", "paused", "buffering", "", "cued"][state + 1] ?? state, "muted:", this.yt.isMuted());
+    // a demo's loops aren't logged after the first: a few lines every ten seconds would push the coach's out of the log
+    const id = this.current()?.id;
+    if (this.looped !== id || ![S.ENDED, S.PLAYING, S.BUFFERING].includes(state)) log("video", id, ["unstarted", "ended", "playing", "paused", "buffering", "", "cued"][state + 1] ?? state, "muted:", this.yt.isMuted());
     if (!this.active || this.current()?.model) { if (state === S.PLAYING || state === S.BUFFERING) this.yt.pauseVideo(); return; }
-    if (state === S.ENDED) this.restart();                       // demos loop
+    if (state === S.ENDED) { this.looped = id; this.restart(); }  // demos loop
     if (state === S.CUED) this.yt.playVideo();
     if (state === S.PLAYING) { clearTimeout(this.stallTimer); if (!this.blocked) this.hint(null); this.watchSound(); this.hideCaptions(); }
   },
