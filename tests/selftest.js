@@ -890,11 +890,18 @@
         at.forEach((ms, i) => check(ms.length && ms.every((t) => inside(t, s.reps)), `${key}: a moment of ${part} line ${i + 1} is outside the reps`));
       }
     }
+    // Up next for a demo: a warm-up move in the warm-up, as it's always done, any other as a main exercise
+    const open = (key, amount) => {
+      const warm = WARMUP.includes(key);
+      UI.openDay(parsePlan(`v1/t:T/mon:A:${warm ? "rdl" : key}.${amount}`).plan.days[0]);
+      Workout.start({ warm, cool: false, label: "follow" });
+      const at = Workout.steps.findIndex((x) => x.key === key); if (at) Workout.go(at);
+    };
     // a session on each: at every tick, the picture is in the part the line belongs to (half a second to get there)
     for (const { key, vi, s } of marked) {
       const d = describe(key, vi);
       store.set("demos", { [key]: vi }); FY.reset(); useSound("coach"); T.said = []; T.cuts = [];
-      UI.openDay(parsePlan(`v1/t:T/mon:A:${key}.3x10`).plan.days[0]); Workout.start({ warm: false, cool: false, label: "follow" });
+      open(key, "3x10");
       const L = lineOf(key, vi), of = {};
       for (const [part, n] of [["setup", describe(key, vi).setup.length], ["move", describe(key, vi).move.length], ["rep", 1]]) for (let i = 0; i < n; i++) if (part !== "rep" || describe(key, vi).rep) of[L(part, i)] = [part, i];
       const wrong = new Set();
@@ -922,7 +929,7 @@
         const close = FY.seeks.find((j, n) => n && j.at - FY.seeks[n - 1].at < 5000);
         check(!close, `${key}: in Up next, jumped to ${close?.t} s within 5 s of the last jump`);
         Workout.exit(); await settle(0.5); T.said = []; FY.reset();
-        UI.openDay(parsePlan(`v1/t:T/mon:A:${key}.3x10`).plan.days[0]); Workout.start({ warm: false, cool: false, label: "follow" });
+        open(key, "3x10");
       }
       const upNext = Workout.step();
       await until(() => Workout.step() !== upNext || T.said.some((x) => x.text === L("setup", 0)), 60);
@@ -938,7 +945,7 @@
       // it breaks off part-way (YouTube's error 5): it's loaded again, each time, not given up on
       for (let n = 0; n < 2; n++) { const was = FY.loads; Video.onError(5); await settle(12); await until(() => FY.state === 1, 1); check(FY.loads > was && FY.state === 1 && $("video-fallback").hidden, `${key}: a demo that broke off wasn't loaded again`); }
       // paused by you: the picture is left alone, and nothing starts it again
-      FY.seeks = []; Video.yt.pauseVideo(); $("c-again").click(); await settle(30);
+      FY.seeks = []; Video.yt.pauseVideo(); $("c-again")?.click(); await settle(30);
       check(FY.state === 2 && !FY.seeks.length, `${key}: a demo you paused was moved or started again`);
       // its own voice: it plays whole, never moved by a line
       Video.yt.playVideo(); await settle(1);
@@ -946,6 +953,18 @@
         $("sound-btn").click(); FY.seeks = []; await settle(25);
         check(!FY.seeks.length || FY.seeks.every((x) => x.t === (Video.current().start || 0)), `${key}: a demo telling its own story was moved`);
       }
+      Workout.exit(); await settle(0.5);
+    }
+    // the set-up's jump comes at any point of the reps' loop, depending on how much is said before it (sets, amount,
+    // kit): never within 5 s of that loop, and every set-up line is still said before Up next ends
+    for (const { key, vi, s } of marked.filter((x) => x.s.setup)) for (const amount of ["1x8", "2x10", "3x12", "4x15"]) for (const late of [0, 2500, 5000]) {
+      store.set("demos", { [key]: vi }); FY.reset({ delay: 300 + late }); useSound("coach"); T.said = [];
+      open(key, amount);
+      const next = Workout.step(), L = lineOf(key, vi);
+      await until(() => Workout.step() !== next, 120);
+      const close = FY.seeks.find((j, n) => n && j.at - FY.seeks[n - 1].at < 5000);
+      check(!close, `${key} ${amount}: in Up next, jumped to ${close?.t} s within 5 s of the last jump`);
+      check(describe(key, vi).setup.every((_, i) => T.said.some((x) => x.text === L("setup", i) && x.step === Workout.cur - 1)), `${key} ${amount}: Up next ended before its set-up was said`);
       Workout.exit(); await settle(0.5);
     }
     // a trimmed demo without marks keeps to its trim, also after ⟲ (YouTube then forgets endSeconds)

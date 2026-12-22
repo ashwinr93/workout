@@ -499,15 +499,18 @@ const Video = {
   // A line of the description is due: is the picture right for it? (Voice.tick asks until it is.) A set-up line: at
   // once, from its moment if it has one, which the picture then loops back to. A movement line: as one of its moments
   // comes round, or at once with a jump there when that's more than WAIT seconds off (the first line hardly waits: it
-  // answers Again, or starts the exercise), unless the picture has just jumped. Loading: a few seconds for it, never
-  // for one you paused.
+  // answers Again, or starts the exercise). Either waits rather than jump within five seconds of the last jump, except
+  // from the set-up into the reps. Loading: a few seconds for it, never for one you paused.
   WAIT: 8,
   shows(part, i) {
     const s = this.current()?.sync, playing = () => this.yt.getPlayerState() === YT.PlayerState.PLAYING;
     if (!this.active || !this.ready || !s) return true;
     if (part === "setup") {
-      const at = s.at.setup?.[i];
-      this.span = s.setup ? [at ?? (i && this.span ? this.span[0] : s.setup[0]), s.setup[1]] : s.reps;
+      const at = s.at.setup?.[i], t = this.yt.getCurrentTime() || 0;
+      const span = s.setup ? [at ?? (i && this.span ? this.span[0] : s.setup[0]), s.setup[1]] : s.reps;
+      const jump = at != null ? Math.abs(t - at) >= 0.4 : t >= span[1] || t <= span[0] - 0.5;
+      if (jump && playing() && Date.now() - this.seekAt < 5000) return false;   // the picture has just looped
+      this.span = span;
       if (at != null) this.seek(at); else this.keepIn(true);
       return true;
     }
