@@ -441,7 +441,8 @@ const Video = {
   // A line of the description is due: is the picture right for it? (Voice.tick asks until it is.) A set-up line: at
   // once, from its moment if it has one, which the picture then loops back to. A movement line: as one of its moments
   // comes round, or at once with a jump there when that's more than WAIT seconds off (the first line hardly waits: it
-  // answers Again, or starts the exercise). Loading: a few seconds for it, never for one you paused.
+  // answers Again, or starts the exercise), unless the picture has just jumped. Loading: a few seconds for it, never
+  // for one you paused.
   WAIT: 8,
   shows(part, i) {
     const s = this.current()?.sync, playing = () => this.yt.getPlayerState() === YT.PlayerState.PLAYING;
@@ -453,13 +454,14 @@ const Video = {
       return true;
     }
     const moments = s.at[part]?.[i];
-    if (!moments || !playing()) { this.span = s.reps; return !moments || this.yt.getPlayerState() === YT.PlayerState.PAUSED || Date.now() - this.seekAt > 4000; }
+    this.span = s.reps;                           // also from a set-up that runs on into the reps
+    if (!moments || !playing()) return !moments || this.yt.getPlayerState() === YT.PlayerState.PAUSED || Date.now() - this.seekAt > 4000;
     const t = this.yt.getCurrentTime() || 0, [from, to] = s.reps;
-    if (t < from - 0.5 || t > to + 0.5) { this.span = s.reps; this.seek(moments[0]); return true; }   // from the set-up
+    if (t < from - 0.5 || t > to + 0.5) { this.seek(moments[0]); return true; }   // from the set-up
     if (moments.some((m) => t >= m - 0.15 && t <= m + 0.5)) return true;
     const wait = (m) => (m > t ? m - t : to - t + m - from), next = moments.reduce((a, m) => (wait(m) < wait(a) ? m : a));
     const first = part === "move" && i === 0;
-    if (wait(next) <= (first ? 1.5 : this.WAIT) || (!first && Date.now() - this.seekAt < 5000)) return false;   // never two jumps in a row
+    if (wait(next) <= (first ? 1.5 : this.WAIT) || Date.now() - this.seekAt < 5000) return false;   // never two jumps in a row
     this.seek(next);
     return true;
   },

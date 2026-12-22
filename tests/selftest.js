@@ -85,7 +85,7 @@
   const rest = (s, at = FY.time()) => { FY.at = at; FY.t0 = Date.now(); FY.state = s; };
   const setState = (s) => { rest(s); Video.onState(s); };
   FY.userUnmute = () => { FY.activated = true; FY.muted = false; };
-  FY.reset = (o = {}) => Object.assign(FY, { policy: "allow", delay: 300, muted: true, activated: false }, o);
+  FY.reset = (o = {}) => Object.assign(FY, { policy: "allow", delay: 300, muted: true, activated: false, seeks: [] }, o);
   Video.yt = {
     loadVideoById({ startSeconds }) {
       clearTimeout(FY.timer); setState(-1); FY.at = startSeconds || 0; FY.loads++;
@@ -950,7 +950,7 @@
       check(!close, `${key}: jumped to ${close?.t} s within 5 s of the last jump (YouTube's title covers the picture after each)`);
       wrong.forEach((w) => fails.push(w));
       // it breaks off part-way (YouTube's error 5): it's loaded again, each time, not given up on
-      for (let n = 0; n < 2; n++) { const was = FY.loads; Video.onError(5); await settle(12); check(FY.loads > was && FY.state === 1 && $("video-fallback").hidden, `${key}: a demo that broke off wasn't loaded again`); }
+      for (let n = 0; n < 2; n++) { const was = FY.loads; Video.onError(5); await settle(12); await until(() => FY.state === 1, 1); check(FY.loads > was && FY.state === 1 && $("video-fallback").hidden, `${key}: a demo that broke off wasn't loaded again`); }
       // paused by you: the picture is left alone, and nothing starts it again
       FY.seeks = []; Video.yt.pauseVideo(); $("c-again").click(); await settle(30);
       check(FY.state === 2 && !FY.seeks.length, `${key}: a demo you paused was moved or started again`);
@@ -963,9 +963,10 @@
       Workout.exit(); await settle(0.5);
     }
     // a trimmed demo without marks keeps to its trim, also after ⟲ (YouTube then forgets endSeconds)
-    store.set("demos", {}); FY.reset(); useSound("coach"); Workout.startPreview("floorpress"); await settle(4); Video.restart(); FY.seeks = [];
+    const plain = Object.keys(EX).find((k) => { const v = EX[k].videos[0]; return v.end && !v.sync && !EX[k].time && v.end - (v.start || 0) < 16; });
+    store.set("demos", {}); FY.reset(); useSound("coach"); Workout.startPreview(plain); await settle(4); Video.restart(); FY.seeks = [];
     let most = 0; for (let i = 0; i < 160; i++) { await step(); most = Math.max(most, FY.time()); }
-    check(most < EX.floorpress.videos[0].end + 0.6 && FY.seeks.length >= 2, `a trimmed demo played on to ${most.toFixed(1)} s`);
+    check(most < EX[plain].videos[0].end + 0.6 && FY.seeks.length >= 2, `a trimmed demo played on to ${most.toFixed(1)} s`);
     Workout.exit(); await settle(0.5); store.set("demos", {});
     return { name: `Picture and coach together (${marked.length} demos)`, steps: 0, lines: 0, fails };
   }

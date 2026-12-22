@@ -1,7 +1,7 @@
 // Picture and coach together, filmed: plays each demo that has `sync` marks (library.js) in the real app with the
 // real YouTube player, from its Up next into its first minute, and saves what's on screen as each line is said.
-//   cd tests/e2e && node follow.mjs [--out <dir>] [--base <url>] [--browser chromium|firefox] [key ...]
-// → <dir>/<key>.png: a row per line, frames just after it starts, a second in and near its end, each with the video's
+//   cd tests/e2e && node follow.mjs [--out <dir>] [--base <url>] [--browser chromium|firefox] [key|id ...]
+// → <dir>/<key>-<n>.png (its nth demo): a row per line, frames just after it starts, a second in and near its end, each with the video's
 //   second; and in the terminal, how long each jump took. Read a row as a beginner: does the picture show the line?
 // All the demos play at once, so it takes about as long as one (a minute and a half).
 import fs from "node:fs";
@@ -14,7 +14,7 @@ import http from "node:http";
 const argv = process.argv.slice(2), opt = (f, d) => { const i = argv.indexOf(f); return i >= 0 ? argv[i + 1] : d; };
 const OUT = path.resolve(opt("--out", path.join(ROOT, "tests/e2e/follow"))), engine = opt("--browser", "chromium");
 const only = argv.filter((a, i) => !a.startsWith("--") && !["--out", "--base", "--browser"].includes(argv[i - 1]));
-const demos = allDemos().filter((d) => d.sync && (!only.length || only.includes(d.key)));
+const demos = allDemos().filter((d) => d.sync && (!only.length || only.includes(d.key) || only.includes(d.id)));
 if (!demos.length) { console.log("No demo with sync marks", only.join(" ")); process.exit(1); }
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -65,8 +65,8 @@ async function film(d) {
   await sheet.setContent(`<body style="margin:0;background:#1b1b1b;color:#ddd;font:15px/1.35 sans-serif;padding:10px"><h2 style="margin:0 0 8px">${d.name}</h2>${rows.map((r) =>
     `<div style="display:grid;grid-template-columns:250px repeat(3,400px);gap:8px;margin-bottom:8px"><div><b>${r.part}${r.mark ? ` · shown at ${r.mark} s` : ""}</b><br>${r.text}</div>${r.shots.map((s) =>
       `<div><img width="400" src="data:image/jpeg;base64,${s.img}"><br>${s.t.toFixed(1)} s</div>`).join("")}</div>`).join("")}</body>`);
-  await sheet.screenshot({ path: path.join(OUT, `${d.key}.png`), fullPage: true });
-  console.log(`${d.key}: ${rows.length - 1} lines → ${path.join(OUT, `${d.key}.png`)}\n  jumps (to second: ms): ${jumps.map((j) => `${j.t}: ${j.ms ?? "never landed"}`).join(", ")}${errors.length ? `\n  ${errors.join("\n  ")}` : ""}`);
+  await sheet.screenshot({ path: path.join(OUT, `${d.key}-${d.vi + 1}.png`), fullPage: true });
+  console.log(`${d.key} ${d.vi + 1}: ${rows.length - 1} lines → ${path.join(OUT, `${d.key}-${d.vi + 1}.png`)}\n  jumps (to second: ms): ${jumps.map((j) => `${j.t}: ${j.ms ?? "never landed"}`).join(", ")}${errors.length ? `\n  ${errors.join("\n  ")}` : ""}`);
 }
-await Promise.all(demos.map((d) => film(d).catch((e) => { console.log(`${d.key}: ${e.message}`); process.exitCode = 1; })));
+await Promise.all(demos.map((d) => film(d).catch((e) => { console.log(`${d.key} ${d.vi + 1}: ${e.message}`); process.exitCode = 1; })));
 await browser.close(); server?.close();
