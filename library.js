@@ -231,8 +231,10 @@ const EX = {
     ],
     stop: "If you feel a pinch at the front of the shoulder, don't lower as far, or use a lighter weight.",
     videos: [
-      { id: "2SU_K4-knrc", start: 4, voice: true },
-      { id: "g4tj2lnUgpM", label: "Alternate", end: 9.8 }
+      { id: "2SU_K4-knrc", start: 4, voice: true,
+        sync: { setup: [12.9, 36.2], reps: [22.6, 32.9], at: { setup: [12.9, null, null, null], move: [[22.8, 26.2, 29.4], [23.4, 26.8], [24.5, 27.7]] } } },
+      { id: "g4tj2lnUgpM", label: "Alternate", end: 9.8,
+        sync: { reps: [0.1, 9.3], at: { move: [[1.3, 4.4], [1.9, 5], [0.1, 3.1]] } } }
     ]
   },
   sarow: {
@@ -264,8 +266,10 @@ const EX = {
     ],
     stop: "If your lower back strains, brace your core harder or use a lighter weight.",
     videos: [
-      { id: "ZRSGpBUVcNw" },
-      { id: "DMo3HJoawrU", label: "Alternate" }
+      { id: "ZRSGpBUVcNw",
+        sync: { reps: [0, 8.1], at: { move: [[2, 4.6], [0, 2.4], [0.4, 3], [0.8, 3.5]], rep: [[0, 2.4, 5]] } } },
+      { id: "DMo3HJoawrU", label: "Alternate",
+        sync: { reps: [0.2, 11.4], at: { move: [[0.2, 3, 5.5, 8], [0.5, 3.4, 6], [1.2, 4, 6.6], [1.8, 4.6, 7.1]], rep: [[0.2, 3, 5.5, 8]] } } }
     ]
   },
   floorpress: {
@@ -293,8 +297,10 @@ const EX = {
     ],
     stop: "If your elbow or shoulder hurts at the bottom, use a lighter weight and slow the lowering down.",
     videos: [
-      { id: "oqnNivBhveM", end: 10.3, voice: true },
-      { id: "IaY4EncHDHU", label: "Alternate", start: 4, end: 17.5, voice: true }
+      { id: "oqnNivBhveM", end: 10.3, voice: true,
+        sync: { reps: [0.9, 9], at: { move: [[1.1, 5], [2.2, 6.1], [3.6, 7.2]] } } },
+      { id: "IaY4EncHDHU", label: "Alternate", start: 4, end: 17.5, voice: true,
+        sync: { setup: [4, 16.6], reps: [8.6, 16.6], at: { setup: [4, null], move: [[10.6, 13], [11.2, 13.5], [12, 14]] } } }
     ]
   },
   csrow: {
@@ -323,7 +329,8 @@ const EX = {
     ],
     stop: "If your neck tenses up, tuck your chin and keep your shoulders down.",
     videos: [
-      { id: "ym-Mp8tCF00", start: 20.5, end: 46.5, voice: true }
+      { id: "ym-Mp8tCF00", start: 20.5, end: 46.5, voice: true,
+        sync: { setup: [20.5, 44.1], reps: [32.6, 44.1], at: { setup: [20.5, null, null], move: [[32.6, 39.9], [33, 40.2], [33.3, 40.4]] } } }
     ]
   },
   facepull: {
@@ -429,7 +436,8 @@ const EX = {
     ],
     stop: "If your knees hurt, use a higher surface to sit to.",
     videos: [
-      { id: "DqWrOnzZ5No", voice: true }
+      { id: "DqWrOnzZ5No", voice: true,
+        sync: { reps: [4.6, 18.4], at: { move: [[4.7, 8.5, 12.2], [5.2, 9, 12.8], [6.9, 10, 13.7]] } } }
     ]
   },
   slbridge: {
@@ -1195,7 +1203,8 @@ const EX = {
     ],
     stop: "If your knees or lower back hurt, don't go as deep.",
     videos: [
-      { id: "2LnkzQ7paAc", start: 2, end: 26.4, voice: true }
+      { id: "2LnkzQ7paAc", start: 2, end: 26.4, voice: true,
+        sync: { reps: [4.2, 24.2], at: { move: [[4.3, 6.9, 9.2, 11.9, 14.4, 16.8, 19.5], [5, 7.5, 10, 12.6, 15, 17.6, 20], [5.4, 7.9, 10.4, 13, 15.3, 18, 20.2]] } } }
     ]
   },
   splitsquat: {
@@ -1225,7 +1234,8 @@ const EX = {
     ],
     stop: "If your front knee hurts, take a longer stance and don't go as low.",
     videos: [
-      { id: "qW5OGJ62ZjY", start: 4, end: 51, voice: true }
+      { id: "qW5OGJ62ZjY", start: 4, end: 51, voice: true,
+        sync: { setup: [9.2, 34.5], reps: [41.6, 50.3], at: { move: [[42.7], [46.3], [42, 44, 46]], rep: [[42, 44, 46, 48]] } } }
     ]
   },
   inclinepushup: {
@@ -1256,7 +1266,8 @@ const EX = {
     ],
     stop: "If your wrists or shoulders hurt, use a higher surface.",
     videos: [
-      { id: "E--Ls5QtFqI", end: 11.8 }
+      { id: "E--Ls5QtFqI", end: 11.8,
+        sync: { reps: [0.2, 8.4], at: { move: [[0.5, 4], [1.4, 5.1], [2.4, 6.3]] } } }
     ]
   },
   pushup: {
@@ -1386,7 +1397,8 @@ const EX = {
     ],
     stop: "If your hamstrings cramp, move your feet closer to your hips.",
     videos: [
-      { id: "tqp5XQPpTxY" }
+      { id: "tqp5XQPpTxY",
+        sync: { reps: [0, 17.9], at: { move: [[0, 4.2, 8.9, 13.5], [0.6, 5.2, 9.8, 14.3], [2, 6.5, 10.9, 15.5]] } } }
     ]
   },
   dbglutebridge: {
@@ -1448,7 +1460,8 @@ const EX = {
     ],
     stop: "If your lower back lifts, don't lower your arm and leg as far. If it hurts, stop.",
     videos: [
-      { id: "GbSC02oU3To", start: 10, end: 61, voice: true }
+      { id: "GbSC02oU3To", start: 10, end: 61, voice: true,
+        sync: { setup: [10, 34], reps: [44.4, 59.4], at: { move: [[45.8, 53.4], [47.6, 48.6, 55.4], [50, 56.1], [45.8, 48, 50.5, 53.4]], rep: [[45.5, 52.8]] } } }
     ]
   },
   birddog: {
@@ -2099,12 +2112,14 @@ function describe(key, vi = 0) {
     watch: part("watch") || [], focus: vr.key, stop: vr.stop };
 }
 /* A demo's `sync` marks keep its picture and the coach together (Video.shows in app.js), in seconds of the video:
-     setup  [from, to] getting into position (left out when the demo doesn't show it)
+     setup  [from, to] getting into position (left out when the demo doesn't show it). A short one may run on into the
+            reps, so that it doesn't loop under the coach; its first line then needs its moment (at.setup)
      reps   [from, to] clean reps, starting and ending in the same position; what loops once the coach is quiet.
             It ends at least half a second before the demo does
      at     setup (optional): the second a set-up line starts from, or null to play on; the set-up then loops back to it.
             { move, rep }: for each line, the moments that show it, one or more, each about half a second before the
-            movement it names. The coach waits for the next one, so mark several reps where there are several */
+            movement it names. The coach waits for the next one, so mark several reps where there are several, but not one so late that
+            the line runs over the loop when an earlier one is within reach */
 // A line's two halves: what to do (or the mistake), and the reason (or the fix)
 const lineParts = (l) => (Array.isArray(l) ? l : [l, ""]);
 

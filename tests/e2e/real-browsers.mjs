@@ -156,8 +156,10 @@ async function runBrowser(name, launcher, opts) {
     const saidLater = (await diag(page)).filter((l) => l.includes("said:")).length;
     saidLater === saidAfter ? pass("coach silent on a talking demo in Video mode") : fail(`coach spoke ${saidLater - saidAfter} lines over a talking demo`);
 
+    // on a demo with sync marks the coach waits for the rep that shows its line: up to 5 s after a jump or a loop, never two in a row
     await page.click("#voice-btn");
-    await sleep(4000);
+    await sleep(2000);
+    if (aac) for (let i = 0; i < 12 && (await diag(page)).filter((l) => l.includes("said:")).length <= saidAfter; i++) await sleep(500);
     p = await player(page); d = await diag(page);
     !aac ? (p.muted ? pass("tap Coach: video mutes") : fail("tap Coach: video not muted")) :
     p.muted && d.filter((l) => l.includes("said:")).length > saidAfter ? pass("tap Coach: video mutes, coach restarts this exercise") : fail(`tap Coach: muted=${p.muted} coach spoke=${d.filter((l) => l.includes("said:")).length > saidAfter}`);
