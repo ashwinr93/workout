@@ -427,6 +427,20 @@
         else if (!(EX[other][back] || []).includes(key)) fails.push(`${key}.${dir} has ${other}, but ${other}.${back} doesn't have ${key}`);
       }
     }
+    // the warm-up and cool-down never send anyone back up once they're down (docs/decisions.md, Day
+    // screen): the warm-up runs floor → standing, the cool-down standing → kneeling → floor → lying.
+    // A new member needs its position stated here (all fours and sitting count as floor).
+    const HEIGHT = { lying: 0, floor: 1, kneeling: 2, standing: 3 };
+    const POSITION = { catcow: "floor", threadneedle: "floor", hip9090: "floor", armcircles: "standing", revlungetwist: "standing",
+      crossbody: "standing", calfstretch: "standing", couch: "kneeling", pigeon: "floor", lyinghamstring: "lying" };
+    for (const [name, list, up] of [["warm-up", WARMUP, true], ["cool-down", COOLDOWN, false]]) {
+      for (const k of list) if (!POSITION[k]) fails.push(`${name}: say where ${k} is done (standing, kneeling, floor or lying) in the self-test's POSITION`);
+      list.forEach((k, i) => {
+        const a = HEIGHT[POSITION[list[i - 1]]], b = HEIGHT[POSITION[k]];
+        if (i && a !== undefined && b !== undefined && (up ? b < a : b > a))
+          fails.push(`${name}: ${k} (${POSITION[k]}) after ${list[i - 1]} (${POSITION[list[i - 1]]}) sends people ${up ? "back down" : "back up"}`);
+      });
+    }
     return { name: "Exercise details", steps: 0, lines: 0, fails };
   }
 
@@ -860,7 +874,7 @@
     // a clip that stalls part-way is in the phone's log; one that only started late isn't (it's how to tell the phone from the TV)
     const el = Voice.el, noted = () => Diag.lines.filter((l) => l.includes("voice hesitated")).length;
     const play = async (stall) => {
-      await until(() => Voice.idle(), 60); Voice.sayNow([SAY.key(k, vi)]);
+      await until(() => Voice.idle(), 60); Voice.sayNow([SAY.line(k, "move", 0, vi)]);   // long enough to stall in
       Object.defineProperty(el, "currentTime", { configurable: true, get: () => at }); let at = 0;
       await settle(0.6); at = 0.1; el.ontimeupdate(); await settle(0.25); at = 0.35; el.ontimeupdate(); await settle(0.25 + stall); at = 0.6; el.ontimeupdate();
       delete el.currentTime; await until(() => Voice.idle(), 60);
@@ -1090,7 +1104,7 @@
     const ex = parsePlan(EXAMPLE_PLAN.link);
     check(!ex.problems.length && !ex.fixes.length, `example plan link has problems: ${[...ex.problems, ...ex.fixes].join("; ")}`);
     check(ex.plan?.link === EXAMPLE_PLAN.link, "example plan link doesn't come back unchanged");
-    check(ex.plan?.days.map((d) => d.kind).join() === "workout,workout,workout,activity,workout,workout,stretch", "example plan's days aren't Mon–Sun with Thursday an activity and Sunday stretches");
+    check(ex.plan?.days.map((d) => d.kind).join() === "workout,workout,workout,activity,workout,workout,activity", "example plan's days aren't Mon–Sun with Thursday and Sunday activities");
     // forgiving: spaces, case, near-miss names, odd numbers
     const loose = parsePlan(`${SITE}#V1/t:My Plan/Monday:Leg Day: Box-Squat.3x9–11, sarow.9x25, planktaps.3x33, rdl.3x10s/wed:walk.32m`);
     check(!loose.problems.length, `forgiving link reported problems: ${loose.problems.join("; ")}`);
@@ -1159,7 +1173,7 @@
     check(names(schedule(lose, [{ plan: planId(lose), i: 0, at: at(16) }], at(19, 9))).startsWith("Thu Strength B, Fri Brisk Walk, Sat Strength C"), "walks didn't keep their place after the session before them");
     const own = examplePlan(), fixed = schedule(own, [{ plan: planId(own), i: 0, at: at(16) }], at(17, 9));
     check(fixed.fixed && names(fixed).startsWith("Tue Lower Body A, Wed Active Recovery, Thu Football Match"), "a plan with a match day didn't keep its weekdays");
-    check(fixed.done.length === 1 && fixed.size === 6, "a fixed plan's round isn't the calendar week");
+    check(fixed.done.length === 1 && fixed.size === 5, "a fixed plan's round isn't the calendar week");
 
     // the screen
     const draw = (log) => { History.mem = log; UI.show("home"); return $("days"); };
