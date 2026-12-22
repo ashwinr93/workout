@@ -1038,6 +1038,11 @@
     check(top.textContent.includes(start.days[walk].name) && top.querySelector(".act-head .day-ic svg"), "My week's next card has no icon for an activity");
     UI.openDay(start.days[walk]);
     check($("day-body").querySelector(".match-card .day-ic svg"), "an activity's day screen has no icon");
+    // Diagnostics opens below the page's last line: it has to come into view, or the tap seems to do nothing
+    UI.show("home"); $("diag").hidden = true; $("diag-open").click();
+    const copy = $("diag-copy").getBoundingClientRect();
+    check(copy.height && copy.top >= 0 && copy.bottom <= innerHeight - 60, `Diagnostics opened out of sight (Copy log at ${Math.round(copy.top)} of ${innerHeight})`);
+    $("diag-open").click(); check($("diag").hidden, "a second tap didn't close Diagnostics"); scrollTo(0, 0);
     // a session counts once its exercises are done: reaching the cool-down is enough
     History.mem = [];
     UI.openDay(start.days[0]); Workout.start({ warm: false, cool: true, label: "t" });
