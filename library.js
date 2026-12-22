@@ -76,9 +76,9 @@ const EX = {
     type: "mobility", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: ["wrists", "knees"],
     key: "Move slowly, with your breath",
     ...CAT_COW,
-    move: [...CAT_COW.move, "After every second rep, sit your hips back toward your heels with your arms long, then come back up"],
+    move: [...CAT_COW.move, "After every third rep, sit your hips back toward your heels with your arms long, then come back up"],
     stop: "Stop if you feel sharp back pain. If sitting back hurts your knees, put a cushion behind them.",
-    // the main demo does two cat-cows, then child's pose, and again; the alternate is cat-cow alone
+    // the main demo does three cat-cows, then child's pose, and again; the alternate is cat-cow alone
     // (it goes on to bird dog after 48 s)
     videos: [
       { id: "Kegpy6v-NfA",
@@ -110,8 +110,8 @@ const EX = {
     stop: "If you feel a pinch at the top or front of the shoulder, make the circles smaller.",
     // the main demo turns the palms up halfway through each direction; the alternate keeps them down
     videos: [
-      { id: "ndmSvkEdNQQ", end: 19.5, voice: true,
-        sync: { setup: [0, 8.4], reps: [5, 18.9], at: { setup: [0, null], move: [[5.1, 6.4, 9, 10.5], [8.2], [13.6, 14.8]] } } },
+      { id: "ndmSvkEdNQQ", end: 21.9, voice: true,
+        sync: { setup: [0, 8.4], reps: [5, 21.4], at: { setup: [0, null], move: [[5.1, 6.4, 9, 10.5], [8.2], [15.8, 16.8]] } } },
       { id: "UVMEnIaY8aU", label: "Palms down", start: 8, end: 19.8, voice: true,
         key: "Palms down; keep the circles small",
         setup: [
