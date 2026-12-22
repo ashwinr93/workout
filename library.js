@@ -940,7 +940,8 @@ const EX = {
     ],
     stop: "If your lower back rounds, shorten the range by starting the dumbbell on a block.",
     videos: [
-      { id: "xK4ED_yQcoU", name: "Sumo Deadlift", label: "Sumo", voice: true },
+      { id: "xK4ED_yQcoU", name: "Sumo Deadlift", label: "Sumo", voice: true,
+        sync: { setup: [2.6, 14.4], reps: [14.8, 30.8], at: { setup: [null, 4.5, null, null], move: [[14.8, 26], [15.3, 26.3], [16.3, 26.5, 28.6], [19.5, 27.4, 29.7]] } } },
       { id: "TC2jOPCNYhU", name: "Goblet Deadlift", label: "Goblet", end: 32.2, level: "beginner",
         muscles: { main: ["glutes", "hams"], help: ["quads", "lowerback", "forearms"] },
         key: "Chest up, back flat; knees follow your toes",
@@ -1498,7 +1499,8 @@ const EX = {
     ],
     stop: "If your lower back hurts, use a lighter weight and don't lift as high.",
     videos: [
-      { id: "PSMW7iSi2BU", end: 31, voice: true }
+      { id: "PSMW7iSi2BU", end: 31, voice: true,                      // no set-up shown: the reps play through it
+        sync: { reps: [1, 26], at: { move: [[1, 5.2, 9.2, 13.3, 17.9, 22.1], [5.7, 9.7, 13.9, 18.4, 22.5], [7, 11.8, 16.4, 19.8, 23.8]] } } }
     ]
   },
   deadbug: {
@@ -1558,7 +1560,8 @@ const EX = {
     ],
     stop: "If kneeling hurts your knees, add padding. If your wrists hurt, make fists.",
     videos: [
-      { id: "xEDnlOxeJH4", start: 10, end: 73, voice: true }
+      { id: "xEDnlOxeJH4", start: 10, end: 73, voice: true,
+        sync: { setup: [10, 18.4], reps: [43.6, 58.7], at: { move: [[44, 54.9], [46.4, 56.2], [49.2, 56.6]], rep: [[51.6, 57.6]] } } }
     ]
   },
   sideplank: {
@@ -2177,17 +2180,24 @@ function describe(key, vi = 0) {
   return { setup: part("setup") || [], move: part("move"), rep: part("rep") || null, feel: part("feel") || [],
     watch: part("watch") || [], focus: vr.key, stop: vr.stop };
 }
+/* A demo's `sync` marks keep its picture and the coach together (Video.shows in app.js), in seconds of the video:
+     setup  [from, to] getting into position (left out when the demo doesn't show it)
+     reps   [from, to] clean reps, starting and ending in the same position; what loops once the coach is quiet.
+            It ends at least half a second before the demo does
+     at     setup (optional): the second a set-up line starts from, or null to play on; the set-up then loops back to it.
+            { move, rep }: for each line, the moments that show it, one or more, each about half a second before the
+            movement it names. The coach waits for the next one, so mark several reps where there are several */
 // A line's two halves: what to do (or the mistake), and the reason (or the fix)
 const lineParts = (l) => (Array.isArray(l) ? l : [l, ""]);
 
 // A demo's stamp: a hash of everything we say about what it shows (name, kit, the description, Focus,
-// safety line) and which part of it plays (id, start, end). tests/e2e/demo-text.mjs puts a demo's frames
+// safety line) and which part of it plays (id, start, end, sync). tests/e2e/demo-text.mjs puts a demo's frames
 // beside its text and records the stamp once someone has compared them (tests/demo-stamps.json);
 // the self-test fails when a stamped demo's text or trim changes without a new stamp.
 function demoStamp(key, vi = 0) {
   const v = EX[key].videos[vi], vr = variant(key, vi), d = describe(key, vi);
   return clipId(JSON.stringify([v.id, v.start ?? 0, v.end ?? null, vr.name, kitText(key, vi), vr.kitNote ?? null,
-    d.setup, d.move, d.rep, d.feel, d.watch, d.focus, d.stop]));
+    d.setup, d.move, d.rep, d.feel, d.watch, d.focus, d.stop, ...(v.sync ? [v.sync] : [])]));
 }
 
 // Movement patterns, so a week can be balanced (names as the AI prompt shows them)
