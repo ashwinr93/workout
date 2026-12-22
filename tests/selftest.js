@@ -79,12 +79,16 @@
   window.YT = { PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 } };
   //  - FY.stall: that many loads get stuck buffering for good (as a real stream sometimes does)
   const FY = { policy: "allow", delay: 300, state: -1, muted: true, activated: false, timer: null, stall: 0, loads: 0 };
-  const setState = (s) => { FY.state = s; Video.onState(s); };
+  //  - it keeps time: FY.time() is the second of the video on screen; FY.seeks, every jump { t, at }
+  FY.at = FY.t0 = 0; FY.seeks = [];
+  FY.time = () => FY.at + (FY.state === 1 ? (Date.now() - FY.t0) / 1000 : 0);
+  const rest = (s, at = FY.time()) => { FY.at = at; FY.t0 = Date.now(); FY.state = s; };
+  const setState = (s) => { rest(s); Video.onState(s); };
   FY.userUnmute = () => { FY.activated = true; FY.muted = false; };
   FY.reset = (o = {}) => Object.assign(FY, { policy: "allow", delay: 300, muted: true, activated: false }, o);
   Video.yt = {
-    loadVideoById() {
-      clearTimeout(FY.timer); setState(-1); FY.loads++;
+    loadVideoById({ startSeconds }) {
+      clearTimeout(FY.timer); setState(-1); FY.at = startSeconds || 0; FY.loads++;
       if (FY.stall > 0) { FY.stall--; setState(3); } else FY.timer = setTimeout(() => setState(1), FY.delay);
     },
     mute() { FY.muted = true; },
@@ -96,7 +100,9 @@
     },
     isMuted: () => FY.muted, getPlayerState: () => FY.state,
     playVideo() { if (FY.state !== 1) { clearTimeout(FY.timer); FY.timer = setTimeout(() => setState(1), FY.delay); } },
-    pauseVideo() { FY.state = 2; }, stopVideo() { clearTimeout(FY.timer); FY.state = 5; }, setVolume() {}, seekTo() {},
+    pauseVideo() { rest(2); }, stopVideo() { clearTimeout(FY.timer); rest(5); }, setVolume() {},
+    getCurrentTime: () => FY.time(),
+    seekTo(t) { FY.seeks.push({ t, at: Date.now() }); rest(FY.state, t); if (FY.state === 1) { setState(3); clearTimeout(FY.timer); FY.timer = setTimeout(() => setState(1), 300); } },
   };
   Video.ready = true;
 
@@ -870,6 +876,86 @@
     return { name: "Again in a hold, a paused clip", steps: 0, lines: 0, fails };
   }
 
+  /* ---------- picture and coach together: on a demo with `sync` marks, what's on screen is what's being said */
+  async function followCheck() {
+    const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
+    const marked = Object.keys(EX).flatMap((key) => EX[key].videos.map((v, vi) => ({ key, vi, v, s: v.sync }))).filter((x) => x.s);
+    const inside = (t, [from, to], slack = 0) => t >= from - slack && t <= to + slack;
+    for (const { key, vi, v, s } of marked) {
+      const d = describe(key, vi), count = { move: d.move.length, rep: d.rep ? 1 : 0 }, trim = [v.start || 0, (v.end || Infinity) - 0.5];
+      for (const span of [s.setup, s.reps]) check(!span || (span[1] - span[0] >= 8 && inside(span[0], trim) && inside(span[1], trim)), `${key}: a marked part is too short (YouTube's title shows at every loop) or outside the demo's trim`);
+      for (const part of Object.keys(count)) {
+        const at = s.at[part] || [];
+        check(at.length === count[part], `${key}: marks for ${at.length} of ${count[part]} ${part} lines`);
+        at.forEach((ms, i) => check(ms.length && ms.every((t) => inside(t, s.reps)), `${key}: a moment of ${part} line ${i + 1} is outside the reps`));
+      }
+    }
+    // a session on each: at every tick, the picture is in the part the line belongs to (half a second to get there)
+    for (const { key, vi, s } of marked) {
+      const d = describe(key, vi);
+      store.set("demos", { [key]: vi }); FY.reset(); useSound("coach"); T.said = []; T.cuts = [];
+      UI.openDay(parsePlan(`v1/t:T/mon:A:${key}.3x10`).plan.days[0]); Workout.start({ warm: false, cool: false, label: "follow" });
+      const L = lineOf(key, vi), of = {};
+      for (const [part, n] of [["setup", describe(key, vi).setup.length], ["move", describe(key, vi).move.length], ["rep", 1]]) for (let i = 0; i < n; i++) if (part !== "rep" || describe(key, vi).rep) of[L(part, i)] = [part, i];
+      const wrong = new Set();
+      const watch = async (sec) => {
+        for (const until = Date.now() + sec * 1000; Date.now() < until;) {
+          await step();
+          const now = T.said.at(-1), talking = Date.now() < T.playingUntil, [part, i] = (talking && of[now.text]) || [], into = now ? (Date.now() - now.t) / 1000 : 0, t = FY.time();
+          if (part && into > 1.3 && !inside(t, (part === "setup" && s.setup) || s.reps, 0.6)) wrong.add(`${key}: at ${t.toFixed(1)} s during "${now.text.slice(0, 40)}"`);
+          // half a second in, the picture is half a second past one of the line's moments
+          if (part && part !== "setup" && s.at[part]?.[i] && into > 0.5 && into < 0.8 && !s.at[part][i].some((m) => inside(t - into, [m - 0.7, m + 0.7]))) wrong.add(`${key}: "${now.text.slice(0, 40)}" is said at ${(t - into).toFixed(1)} s, not at one of its moments`);
+          const quiet = Voice.idle() ? (Date.now() - Voice.lastEnd) / 1000 : 0;
+          if (Workout.step()?.type === "work" && quiet > 2 && !inside(t, s.reps, 0.6)) wrong.add(`${key}: at ${t.toFixed(1)} s with the coach quiet, not in its reps`);
+        }
+      };
+      const next = Workout.step();
+      if (s.at.setup) {                                         // Up next to the end of its count: the set-up lines' own moments
+        check(s.at.setup.length === d.setup.length && s.at.setup.every((t) => t == null || inside(t, s.setup)), `${key}: set-up marks don't fit its lines or its set-up`);
+        const heard = {};
+        for (const end = Date.now() + 90000; Workout.step() === next && Date.now() < end;) {
+          await watch(0.2);
+          const now = T.said.at(-1), i = now && Date.now() < T.playingUntil && of[now.text]?.[0] === "setup" ? of[now.text][1] : null;
+          if (i != null && heard[i] == null && Date.now() - now.t > 600) heard[i] = FY.time() - (Date.now() - now.t) / 1000;
+        }
+        s.at.setup.forEach((t, i) => check(t == null || Math.abs(heard[i] - t) < 0.8, `${key}: set-up line ${i + 1} is said at ${heard[i]?.toFixed(1)} s, not ${t}`));
+        const close = FY.seeks.find((j, n) => n && j.at - FY.seeks[n - 1].at < 5000);
+        check(!close, `${key}: in Up next, jumped to ${close?.t} s within 5 s of the last jump`);
+        Workout.exit(); await settle(0.5); T.said = []; FY.reset();
+        UI.openDay(parsePlan(`v1/t:T/mon:A:${key}.3x10`).plan.days[0]); Workout.start({ warm: false, cool: false, label: "follow" });
+      }
+      const upNext = Workout.step();
+      await until(() => Workout.step() !== upNext || T.said.some((x) => x.text === L("setup", 0)), 60);
+      await watch(1.5);
+      const started = Date.now();
+      Workout.ready();                                          // I'm ready, part-way through a set-up sentence
+      if (s.setup) check(T.playingUntil && inside(FY.time(), s.setup, 0.6), `${key}: I'm ready took the picture off the set-up sentence being finished`);
+      await watch(260);
+      check(walkthrough(key, vi).every((m) => T.said.some((x) => x.text === m)), `${key}: a line was never said`);
+      const jumps = FY.seeks.filter((j) => j.at > started + 1000), close = jumps.find((j, n) => n && j.at - jumps[n - 1].at < 5000);
+      check(!close, `${key}: jumped to ${close?.t} s within 5 s of the last jump (YouTube's title covers the picture after each)`);
+      wrong.forEach((w) => fails.push(w));
+      // it breaks off part-way (YouTube's error 5): it's loaded again, each time, not given up on
+      for (let n = 0; n < 2; n++) { const was = FY.loads; Video.onError(5); await settle(12); check(FY.loads > was && FY.state === 1 && $("video-fallback").hidden, `${key}: a demo that broke off wasn't loaded again`); }
+      // paused by you: the picture is left alone, and nothing starts it again
+      FY.seeks = []; Video.yt.pauseVideo(); $("c-again").click(); await settle(30);
+      check(FY.state === 2 && !FY.seeks.length, `${key}: a demo you paused was moved or started again`);
+      // its own voice: it plays whole, never moved by a line
+      Video.yt.playVideo(); await settle(1);
+      if (Video.talks()) {
+        $("sound-btn").click(); FY.seeks = []; await settle(25);
+        check(!FY.seeks.length || FY.seeks.every((x) => x.t === (Video.current().start || 0)), `${key}: a demo telling its own story was moved`);
+      }
+      Workout.exit(); await settle(0.5);
+    }
+    // a trimmed demo without marks keeps to its trim, also after ⟲ (YouTube then forgets endSeconds)
+    store.set("demos", {}); FY.reset(); useSound("coach"); Workout.startPreview("floorpress"); await settle(4); Video.restart(); FY.seeks = [];
+    let most = 0; for (let i = 0; i < 160; i++) { await step(); most = Math.max(most, FY.time()); }
+    check(most < EX.floorpress.videos[0].end + 0.6 && FY.seeks.length >= 2, `a trimmed demo played on to ${most.toFixed(1)} s`);
+    Workout.exit(); await settle(0.5); store.set("demos", {});
+    return { name: `Picture and coach together (${marked.length} demos)`, steps: 0, lines: 0, fails };
+  }
+
   /* ---------- the sound link to a TV: open for the whole session, never after it or behind another app; no Web Audio */
   async function soundLinkCheck() {
     const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
@@ -1078,6 +1164,7 @@
     results.push(await safely("Kit, holds and whole sentences", followAlongCheck));
     results.push(await safely("Slow and stalled voice clips", slowClipsCheck));
     results.push(await safely("Sound link to the TV", soundLinkCheck));
+    results.push(await safely("Picture and coach together", followCheck));
     results.push(await safely("Plan links & AI message", async () => planCheck()));
     const sessions = async (plan, which) => {
       for (const i of which) {
@@ -1121,6 +1208,6 @@
     return SELFTEST.report;
   }
 
-  window.SELFTEST = { run, coachTimingCheck, coachTapsCheck,  layoutCheck, wordingCheck, demoStampCheck, planCheck, detailsCheck, done: false, report: "", timers };
+  window.SELFTEST = { run, coachTimingCheck, coachTapsCheck, followCheck, layoutCheck, wordingCheck, demoStampCheck, planCheck, detailsCheck, done: false, report: "", timers };
   if (QUERY.get("selftest") !== "manual") rawTimeout(() => run(), 300);
 })();
