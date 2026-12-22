@@ -1359,7 +1359,8 @@ const EX = {
     ],
     stop: "If your shoulder pinches at the top, don't reach as high.",
     videos: [
-      { id: "84D8bVJWB3s", start: 38, end: 75.5, voice: true }
+      { id: "84D8bVJWB3s", start: 38, end: 75.5, voice: true,
+        sync: { setup: [38, 59.6], reps: [45.1, 55.2], at: { setup: [38, null, null, null, null], move: [[45.3, 49.2], [45.7, 49.4], [46.2, 49.9], [47.4, 51]] } } }
     ]
   },
   bandrow: {
@@ -1390,14 +1391,16 @@ const EX = {
     ],
     stop: "If your lower back aches, bend your knees a little more.",
     videos: [
-      { id: "b3035OyY4c8", start: 14, end: 73, voice: true },
+      { id: "b3035OyY4c8", start: 14, end: 73, voice: true,
+        sync: { setup: [14, 28.3], reps: [28.3, 47.6], at: { setup: [14, null, 16, null], move: [[28.4, 31.2, 33.8, 36.2, 38.9, 41.3], [28.7, 31.5, 34.1, 36.5, 39.2, 41.6], [29.2, 31.9, 34.4, 36.9, 39.6, 42.1], [30.6, 33, 35.3, 38, 40.4]] } } },
       { id: "aafaCFMvDKk", label: "Band on a door", start: 10, end: 44, kit: ["band", "door"],
         setup: [
           ["Check the band for nicks or tears", "a damaged band can snap"],
           ["Anchor it low on a closed door that opens away from you", "so the band can't pull it open"],
           "Sit facing the door, legs out in front, feet against it",
           "Hold an end in each hand, arms straight",
-        ] }
+        ],
+        sync: { reps: [10.7, 42.6], at: { move: [[13.7, 23.6, 25.6, 27.2, 30.5, 33.6, 38.6], [11, 14.1, 24, 27.7, 33.9, 38.9], [16.9, 18.8, 26, 39.3], [12.3, 24.7, 26.6, 29, 36.3]] } } }
     ]
   },
   glutebridge: {
@@ -1577,7 +1580,8 @@ const EX = {
     ],
     stop: "If you feel a sharp pinch, stop lower down.",
     videos: [
-      { id: "Eaj_NG5_hIo", start: 10, end: 44.5, voice: true }
+      { id: "Eaj_NG5_hIo", start: 10, end: 44.5, voice: true,
+        sync: { setup: [10, 27], reps: [18, 42.3], at: { setup: [10, null, null], move: [[18.2, 27, 30.1, 35.3], [24.2, 28.4, 32.3, 36.6]] } } }
     ]
   }
 ,
@@ -1612,7 +1616,8 @@ const EX = {
     ],
     stop: "If your knees or lower back hurt, don't lower the platform as far.",
     videos: [
-      { id: "p5dCqF7wWUw", start: 11, end: 57, voice: true }
+      { id: "p5dCqF7wWUw", start: 11, end: 57, voice: true,
+        sync: { setup: [14.2, 40.2], reps: [40.6, 55.8], at: { setup: [14.2, null, null, null], move: [[40.9, 51.8], [43.2, 45.2], [48.7], [49.7]] } } }
     ]
   },
   latpulldown: {
@@ -1642,7 +1647,8 @@ const EX = {
     ],
     stop: "If your shoulders pinch, use a narrower grip and don't reach as high.",
     videos: [
-      { id: "oMJmAHRZXBk", start: 15, end: 70, voice: true }
+      { id: "oMJmAHRZXBk", start: 15, end: 70, voice: true,
+        sync: { setup: [15, 30.2], reps: [35.4, 58], at: { move: [[35.7, 41.8, 47.2, 52.4], [36.9, 42.8, 48.3, 53.4], [37.4, 43.3, 48.8, 53.9], [39, 44.7]] } } }
     ]
   },
   cablerow: {
@@ -1673,7 +1679,8 @@ const EX = {
     ],
     stop: "If your lower back aches, bend your knees more and stay upright.",
     videos: [
-      { id: "f_r95UajQcg", end: 30, voice: true }
+      { id: "f_r95UajQcg", end: 30, voice: true,
+        sync: { reps: [0, 26.9], at: { move: [[0.5, 7.3, 13], [1.1, 7.9, 13.3, 18.4], [1.6, 8.9, 18.8], [3.3, 14.5, 24.3]] } } }
     ]
   },
   chestpress: {
@@ -1704,7 +1711,8 @@ const EX = {
     ],
     stop: "If the front of your shoulder hurts, don't let the handles come as far back.",
     videos: [
-      { id: "sqNwDkUU_Ps", start: 10, end: 55, voice: true }
+      { id: "sqNwDkUU_Ps", start: 10, end: 55, voice: true,
+        sync: { setup: [15.8, 31.8], reps: [31.8, 49.4], at: { move: [[32.2, 37.6, 40.9, 43.8, 46.6], [32.6, 38, 41.2, 44.1], [34.9, 39.3, 42.5, 45.4], [36.2, 39.9, 43.1, 45.9]] } } }
     ]
   },
   bbsquat: {
@@ -1741,7 +1749,8 @@ const EX = {
     ],
     stop: "Squat inside a rack with the safety bars set. If your knees or back hurt, lower the weight and the depth.",
     videos: [
-      { id: "ZaSetOZFo-k", start: 15, end: 55, voice: true }
+      { id: "ZaSetOZFo-k", start: 15, end: 55, voice: true,
+        sync: { setup: [15, 43], reps: [43.4, 54.5], at: { setup: [15, null, null, 17.5, null, 27.6, null], move: [[46.2], [43.6], [46.9], [48.7]], rep: [[49.4]] } } }
     ]
   },
   deadlift: {
@@ -1777,7 +1786,8 @@ const EX = {
     ],
     stop: "If your lower back rounds or hurts, stop and lighten the weight.",
     videos: [
-      { id: "yPqv3ejnZvc", start: 0.5, end: 15 }
+      { id: "yPqv3ejnZvc", start: 0.5, end: 15,
+        sync: { setup: [0.5, 13.2], reps: [2, 13.2], at: { setup: [0.5, null, null, null, null, null], move: [[2.1, 5.9, 9.4], [2.4, 6.2, 9.7], [2.9, 6.6, 10.1], [4.1, 7.9], [5.3, 8.9]] } } }
     ]
   },
   benchpress: {
@@ -1809,7 +1819,8 @@ const EX = {
     ],
     stop: "Use a spotter or safety arms. If your shoulder hurts at the bottom, stop a little above your chest.",
     videos: [
-      { id: "xS3MqdFppiY", start: 5 }
+      { id: "xS3MqdFppiY", start: 5,
+        sync: { reps: [5.8, 28.6], at: { move: [[6.1, 9.7, 13.6, 17.3, 20.8, 25], [7.9, 11.2, 15, 18.7, 22.2]], rep: [[12.6, 16.1]] } } }
     ]
   },
   ohp: {
@@ -1842,7 +1853,8 @@ const EX = {
     ],
     stop: "If your lower back arches or your shoulder pinches, use a lighter weight.",
     videos: [
-      { id: "afR3tPH6y_g", end: 42.5, voice: true }
+      { id: "afR3tPH6y_g", end: 42.5, voice: true,
+        sync: { setup: [0, 24.8], reps: [10, 32.2], at: { setup: [0, null, 6.4, null, null], move: [[10.1, 14.3, 19.2, 24.4], [10.7, 15.4, 20.3, 26.4], [11.8, 16.6, 21.7, 28.2], [13, 17.8, 22.9, 29.4], [10.7, 15.4, 20.3, 26.4]] } } }
     ]
   },
   bbrow: {
@@ -1872,7 +1884,8 @@ const EX = {
     ],
     stop: "If your lower back aches, don't lean as far forward.",
     videos: [
-      { id: "rqTOAM8WoeM", start: 0.5, end: 35.5, voice: true }
+      { id: "rqTOAM8WoeM", start: 0.5, end: 35.5, voice: true,
+        sync: { setup: [0.5, 23.6], reps: [19.2, 34.4], at: { setup: [0.5, null, null, null, null], move: [[19.6, 24.1, 27.4, 30.7], [22.2, 25.7, 28.9]] } } }
     ]
   },
 
@@ -1905,7 +1918,8 @@ const EX = {
     ],
     stop: "Only use a table that can't tip or slide. If your shoulders hurt, bend your knees more.",
     videos: [
-      { id: "DfVqXebqoaw", start: 4, end: 35, voice: true }
+      { id: "DfVqXebqoaw", start: 4, end: 35, voice: true,
+        sync: { setup: [4, 26.3], reps: [21.5, 32.7], at: { setup: [4, null, null, null, null], move: [[22.1, 24.4, 27.9], [22.8, 24.8, 28.5], [23.1, 25.2, 29.1]] } } }
     ]
   },
   lowjacks: {
@@ -1966,7 +1980,8 @@ const EX = {
     ],
     stop: "Don't curl up any higher. If your neck strains, keep your head in line with your shoulders.",
     videos: [
-      { id: "h1qxPsQORW4", start: 5.5, end: 27.5, voice: true }
+      { id: "h1qxPsQORW4", start: 5.5, end: 27.5, voice: true,
+        sync: { setup: [5.5, 20.9], reps: [13.8, 26.8], at: { setup: [5.5, null, null], move: [[14.5, 22], [16.9], [15.3], [20.9, 23.1]], rep: [[13.8, 21.6]] } } }
     ]
   },
   // ---------- Injury prevention for field sports ----------
@@ -1995,7 +2010,8 @@ const EX = {
     ],
     stop: "Stop if you feel a sharp pull or a cramp at the back of your thigh.",
     videos: [
-      { id: "qPRZcNx_C0A", start: 3, end: 27 }
+      { id: "qPRZcNx_C0A", start: 3, end: 27,
+        sync: { reps: [3.3, 26.4], at: { move: [[3.9, 10, 16.2, 21], [5.3, 11.7, 18.2, 22.5], [6.7, 13.1, 23.6]] } } }
     ]
   },
   copenhagen: {
@@ -2055,8 +2071,10 @@ const EX = {
     ],
     stop: "If the back of your knee hurts, use a lighter weight and a smaller range.",
     videos: [
-      { id: "s_S60gTMTl8", start: 6, end: 73.5, voice: true },
-      { id: "3tcjzbziRk0", label: "Alternate", start: 18, end: 45.5, voice: true }
+      { id: "s_S60gTMTl8", start: 6, end: 73.5, voice: true,
+        sync: { setup: [8.4, 47.4], reps: [48.2, 57.2], at: { setup: [8.4, null, 19.8, null], move: [[49.3], [51.6], [53, 53.4], [48.4]] } } },
+      { id: "3tcjzbziRk0", label: "Alternate", start: 18, end: 45.5, voice: true,
+        sync: { reps: [25.1, 43], at: { move: [[26.2, 33.2, 38.1], [27.7, 34.7, 39.7], [28.8, 35.8], [25.4, 30, 33]] } } }
     ]
   },
   legext: {
@@ -2087,7 +2105,8 @@ const EX = {
     ],
     stop: "If your kneecaps hurt, use a lighter weight and stop short of straightening your legs fully.",
     videos: [
-      { id: "EAR4tit2Dac", start: 4, end: 33 }
+      { id: "EAR4tit2Dac", start: 4, end: 33,
+        sync: { setup: [11.6, 27.9], reps: [18.9, 31.4], at: { setup: [11.6, null, null, null], move: [[19, 22, 25.1, 28.2], [19.9, 22.8, 25.9, 28.9], [20.7, 23.8, 26.7, 29.8], [21.1, 24.3, 27.2]] } } }
     ]
   }
 };
