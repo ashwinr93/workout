@@ -4,7 +4,7 @@
 // runs in a real browser with the real YouTube player, with sound OFF (the screen alone has to say
 // where you are), in portrait and landscape. For each screen it saves a screenshot and a line on
 // what the screen says, then a contact sheet of them all.
-//   cd tests/e2e && node walkthrough.mjs [--out <dir>] [--steps 24]
+//   cd tests/e2e && node walkthrough.mjs [--out <dir>] [--steps 40]
 // Then read <out>/walkthrough.txt and look at <out>/sheet-*.png as someone who has never seen the app:
 // can you always tell what to do, which exercise you're on and how much of it, and whether you're
 // getting ready, working, holding or changing sides?
@@ -17,7 +17,7 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
 const OUT = path.resolve(arg("out", path.join(ROOT, "tests/e2e/walkthrough")));
-const STEPS = +arg("steps", 24);                 // most taps before giving up on reaching a stretch
+const STEPS = +arg("steps", 40);                 // most taps (the stretch day needs ~30) before giving up on reaching a stretch
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".m4a": "audio/mp4",
   ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
 const server = http.createServer((req, res) => {
