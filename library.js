@@ -612,7 +612,8 @@ const EX = {
     ],
     stop: "If your kneecap hurts, add more padding, and stop if it still hurts.",
     videos: [
-      { id: "fHKndvWwenc", start: 16, end: 51, voice: true },
+      { id: "fHKndvWwenc", start: 16, end: 51, voice: true,
+        sync: { setup: [16, 46.5], reps: [23.6, 46.5], go: 23, at: { setup: [16, null, null, null] } } },
       { id: "Fg-lwNBzVV8", label: "Alternate", start: 12.6, end: 42.5, voice: true }
     ]
   },
@@ -637,7 +638,8 @@ const EX = {
     ],
     stop: "If your arm or hand tingles or goes numb, ease off, and stop if it doesn't settle.",
     videos: [
-      { id: "CEQMx4zFwYs", start: 12.8, end: 30, voice: true }
+      { id: "CEQMx4zFwYs", start: 12.8, end: 30, voice: true,
+        sync: { setup: [12.9, 29.5], reps: [18.4, 29.5], go: 19.5, at: { setup: [15.2, null] } } }
     ]
   },
   tibraise: {
@@ -1090,8 +1092,10 @@ const EX = {
     ],
     stop: "If your front knee hurts, switch to the figure-4 demo.",
     videos: [
-      { id: "1o7awuDGzag", name: "Pigeon Pose", label: "Pigeon", start: 1, end: 20, voice: true },
+      { id: "1o7awuDGzag", name: "Pigeon Pose", label: "Pigeon", start: 1, end: 20, voice: true,
+        sync: { reps: [1, 12.5] } },
       { id: "xVq2-g_leTI", name: "Figure-4 Stretch", label: "Figure-4", getIn: 15, swap: 8, start: 11, voice: true, level: "beginner", loads: [],
+        sync: { setup: [11, 31], reps: [19.2, 31], go: 14, at: { setup: [11, null] } },
         key: "Gentle stretch; keep your lower back down",
         setup: [
           "Lie on your back with both knees bent and your feet flat",
@@ -1125,7 +1129,8 @@ const EX = {
     ],
     stop: "If you feel pinching at the front of the shoulder, ease off.",
     videos: [
-      { id: "aIq0fLi8iak", start: 4, voice: true }
+      { id: "aIq0fLi8iak", start: 4, voice: true,
+        sync: { setup: [4, 18.6], reps: [10.5, 18.6], go: 5, at: { setup: [4] } } }
     ]
   },
   tricepsstretch: {
@@ -1151,7 +1156,8 @@ const EX = {
     ],
     stop: "If your shoulder pinches, lower the elbow or ease the pressure.",
     videos: [
-      { id: "_IOHtPSYGbk", start: 4, end: 14.5, voice: true }
+      { id: "_IOHtPSYGbk", start: 4, end: 14.5, voice: true,
+        sync: { setup: [4, 14], reps: [6, 14], go: 9, at: { setup: [4, 5, null] } } }
     ]
   },
   hamstring: {
@@ -1178,8 +1184,10 @@ const EX = {
     ],
     stop: "If you feel tingling down the leg, back off. That's a nerve, not the muscle.",
     videos: [
-      { id: "VWk9QD10Xjg", start: 1, voice: true },
-      { id: "b7k-9CZVYbA", label: "Alternate", start: 1, end: 49, voice: true }
+      { id: "VWk9QD10Xjg", start: 1, voice: true,
+        sync: { setup: [1.7, 22.2], reps: [14.1, 22.2], go: 9, at: { setup: [2.2, null] } } },
+      { id: "b7k-9CZVYbA", label: "Alternate", start: 1, end: 49, voice: true,
+        sync: { setup: [2.2, 48], reps: [9.4, 48], go: 4.6, at: { setup: [2.2, null] } } }
     ]
   },
   lyinghamstring: {
@@ -1204,8 +1212,10 @@ const EX = {
     ],
     stop: "If you feel tingling down the leg, back off. That's a nerve, not the muscle.",
     videos: [
-      { id: "rRh5NT4N6Zg", start: 5, end: 35, voice: true },
+      { id: "rRh5NT4N6Zg", start: 5, end: 35, voice: true,
+        sync: { setup: [5, 31.8], reps: [11.9, 31.8], go: 7.4, at: { setup: [6, null] } } },
       { id: "5P3E8Pec_L8", label: "Leg straight", start: 3, voice: true,
+        sync: { setup: [3, 15.2], reps: [6.1, 15.2], go: 4, at: { setup: [3] } },
         setup: ["Lie on your back with your legs straight"],
         move: [
           "Lift one leg toward the ceiling, the knee straight or slightly bent",
@@ -1637,7 +1647,8 @@ const EX = {
     ],
     stop: "If your shoulder hurts, lower down and rest.",
     videos: [
-      { id: "UurF0EhHFLg", end: 35.5, voice: true }
+      { id: "UurF0EhHFLg", end: 35.5, voice: true,
+        sync: { reps: [1.4, 35] } }
     ]
   },
   wallslide: {
@@ -2031,7 +2042,8 @@ const EX = {
     ],
     stop: "If you feel dizzy or can't catch your breath, slow down or rest.",
     videos: [
-      { id: "0N6_Pqk5DPI", start: 5, end: 19 }
+      { id: "0N6_Pqk5DPI", start: 5, end: 19,
+        sync: { reps: [5.1, 18.5], go: 7.4 } }
     ]
   },
   curlup: {
@@ -2250,7 +2262,14 @@ function describe(key, vi = 0) {
      at     setup (optional): the second a set-up line starts from, or null to play on; the set-up then loops back to it.
             { move, rep }: for each line, the moments that show it, one or more, each about half a second before the
             movement it names. The coach waits for the next one, so mark several reps where there are several, but not one so late that
-            the line runs over the loop when an earlier one is within reach */
+            the line runs over the loop when an earlier one is within reach
+   A timed exercise (a hold, a stretch) runs on a clock, so its coach never waits and its lines have no moments:
+     reps   the hold itself, as long a part as the demo has: nobody getting in or out of it
+     go     the second to be at when the hold starts: about three seconds before the movement its first line names. At
+            the end of Up next, of a change of sides and of a rest, the picture plays from the set-up (without one, from
+            the start of `reps`) so that it gets there with "Go." and carries on into the hold. 1 to 10 s after that start
+     setup  as above, but it runs on into the hold, so only the end of the hold makes it loop
+   A demo that is nothing but the hold needs no marks: it loops whole */
 // A line's two halves: what to do (or the mistake), and the reason (or the fix)
 const lineParts = (l) => (Array.isArray(l) ? l : [l, ""]);
 
