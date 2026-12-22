@@ -970,10 +970,14 @@
       Workout.exit(); await settle(0.5);
     }
     // a trimmed demo without marks keeps to its trim, also after ⟲ (YouTube then forgets endSeconds)
-    const plain = Object.keys(EX).find((k) => { const v = EX[k].videos[0]; return v.end && !v.sync && !EX[k].time && v.end - (v.start || 0) < 16; });
-    store.set("demos", {}); FY.reset(); useSound("coach"); Workout.startPreview(plain); await settle(4); Video.restart(); FY.seeks = [];
-    let most = 0; for (let i = 0; i < 160; i++) { await step(); most = Math.max(most, FY.time()); }
-    check(most < EX[plain].videos[0].end + 0.6 && FY.seeks.length >= 2, `a trimmed demo played on to ${most.toFixed(1)} s`);
+    // (one that has marks plays here without them: every short one may have some)
+    const plain = Object.keys(EX).find((k) => { const v = EX[k].videos[0]; return v.end && !EX[k].time && v.end - (v.start || 0) < 16; }), clip = EX[plain].videos[0], marks = clip.sync;
+    delete clip.sync;
+    try {
+      store.set("demos", {}); FY.reset(); useSound("coach"); Workout.startPreview(plain); await settle(4); Video.restart(); FY.seeks = [];
+      let most = 0; for (let i = 0; i < 160; i++) { await step(); most = Math.max(most, FY.time()); }
+      check(most < clip.end + 0.6 && FY.seeks.length >= 2, `a trimmed demo played on to ${most.toFixed(1)} s`);
+    } finally { if (marks) clip.sync = marks; }
     Workout.exit(); await settle(0.5); store.set("demos", {});
     return { name: `Picture and coach together (${marked.length} demos)`, steps: 0, lines: 0, fails };
   }

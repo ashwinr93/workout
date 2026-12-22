@@ -28,10 +28,13 @@
   "compared": "2026-12-22",
   "note": "session C batch 6: frames compared with the new text"
  },
- "bbsquat/ZaSetOZFo-k": {
-  "stamp": "93760d83",
-  "compared": "2026-12-22",
-  "note": "session C batch 6: frames compared with the new text"
+ "bbsquat/Gi9XXhJ-BOs": {
+  "stamp": "3085bf49",
+  "compared": "2026-12-22"
+ },
+ "benchpress/_QFCI4hhy70": {
+  "stamp": "bd331db8",
+  "compared": "2026-12-22"
  },
  "benchpress/xS3MqdFppiY": {
   "stamp": "a834f9de",
@@ -84,9 +87,9 @@
   "compared": "2026-12-22",
   "note": "session C batch 6: frames compared with the new text"
  },
- "copenhagen/bU8aazv5voo": {
-  "stamp": "faa9cf7e",
-  "compared": "2026-11-30"
+ "copenhagen/5Z9W6DgxK50": {
+  "stamp": "9a25b686",
+  "compared": "2026-12-22"
  },
  "couch/Fg-lwNBzVV8": {
   "stamp": "feb89ce7",
@@ -160,15 +163,14 @@
   "stamp": "20575a66",
   "compared": "2026-12-22"
  },
- "hammercurl/1Z6XiaBxwHQ": {
-  "stamp": "d44f6f5c",
-  "compared": "2026-11-30",
-  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
- },
  "hammercurl/cbRSu8Ws_hs": {
   "stamp": "ab0fd52b",
   "compared": "2026-12-22",
   "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ },
+ "hammercurl/H56GDPznsT4": {
+  "stamp": "38b282a5",
+  "compared": "2026-12-22"
  },
  "hamstring/b7k-9CZVYbA": {
   "stamp": "f9ece39e",
@@ -177,11 +179,6 @@
  "hamstring/VWk9QD10Xjg": {
   "stamp": "817cde53",
   "compared": "2026-12-22"
- },
- "hip9090/F1XdXdCjERk": {
-  "stamp": "f48dc066",
-  "compared": "2026-11-30",
-  "note": "demo 1 hands behind, back knee first; demo 2 hands clasped, retrimmed 6.4-15.4 to drop title and end card"
  },
  "hip9090/YxECcOkUCEY": {
   "stamp": "4766545d",
@@ -324,17 +321,13 @@
   "stamp": "53883581",
   "compared": "2026-12-22"
  },
- "stepup/DxUNi119Qzs": {
-  "stamp": "9a41ed1a",
+ "stepup/T7PT5nVHE6s": {
+  "stamp": "896648cd",
   "compared": "2026-12-22"
  },
- "suitcase/3RKKnZhhelE": {
-  "stamp": "980c8726",
-  "compared": "2026-11-30"
- },
- "suitcase/bAnCoDrvXc4": {
-  "stamp": "b3e94ab1",
-  "compared": "2026-11-30"
+ "suitcase/VD6u03iRsD8": {
+  "stamp": "216fb878",
+  "compared": "2026-12-22"
  },
  "sumodl/TC2jOPCNYhU": {
   "stamp": "c7c8356f",
@@ -361,18 +354,17 @@
   "stamp": "2e12a131",
   "compared": "2026-12-22"
  },
- "triceps/HADoxgsslvw": {
-  "stamp": "d9ac0ced",
-  "compared": "2026-11-30",
-  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
+ "triceps/JJcN8VHAsl0": {
+  "stamp": "656ed6a4",
+  "compared": "2026-12-22"
  },
  "triceps/Py4I0J6i2kY": {
   "stamp": "b68e17c9",
   "compared": "2026-12-22",
   "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
  },
- "tricepsstretch/_IOHtPSYGbk": {
-  "stamp": "bc3f6bba",
+ "tricepsstretch/zzvDO56B0HE": {
+  "stamp": "633e0eba",
   "compared": "2026-12-22"
  },
  "wallslide/Eaj_NG5_hIo": {
