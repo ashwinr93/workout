@@ -896,7 +896,8 @@ const EX = {
     watch: [EXTROT.shrug, ["Rolling back to lift higher", "keep your chest still"]],
     stop: "If your shoulder feels loose or it hurts, make the turn smaller.",
     videos: [
-      { id: "UZfJa_jpKxY", label: "Side-lying", start: 3, end: 31.8, voice: true },
+      { id: "UZfJa_jpKxY", label: "Side-lying", start: 3, end: 31.8, voice: true,
+        sync: { setup: [3, 24], reps: [4.2, 31.3], at: { setup: [3.2, null, null], move: [[6.8, 15.2, 24.3], [8.6, 17.5, 26.6], [10.8, 19.7, 28.3]] } } },
       { id: "y8WKcz0vqzg", name: "Band External Rotation", label: "Band, standing", start: 5, end: 43.5, voice: true,
         kit: ["band", "door", "towel"], muscles: { main: ["reardelts"], help: [] },
         setup: [
@@ -912,7 +913,8 @@ const EX = {
           "Stop where it still feels comfortable and secure",
           ["Breathe in and let it back slowly", "so the band can't snap back"],
         ],
-        feel: EXTROT.feel, watch: [EXTROT.shrug, ["Twisting your body to turn further", "keep your chest still"]] }
+        feel: EXTROT.feel, watch: [EXTROT.shrug, ["Twisting your body to turn further", "keep your chest still"]],
+        sync: { setup: [5, 21.6], reps: [20.5, 39.8], at: { setup: [5, null, null, null, null, null], move: [[21.4, 27.1, 34.2], [22.7, 28.5, 35.5], [24.3, 30, 37.3]] } } }
     ]
   },
 
@@ -1250,7 +1252,8 @@ const EX = {
       ["Bending at the hips, bottom pushed out", "keep your body in a straight line"]],
     stop: "If the back of your heel hurts, ease off; if it still hurts, leave this stretch out.",
     videos: [
-      { id: "3_ZrG8PHKrk", label: "Knee straight", start: 3, end: 24, voice: true },
+      { id: "3_ZrG8PHKrk", label: "Knee straight", start: 3, end: 24, voice: true,
+        sync: { setup: [5.3, 23.5], reps: [12.8, 23.5], go: 8.2, at: { setup: [5.9, null, null] } } },
       { id: "kTnS4Sxnt0E", name: "Bent-Knee Calf Stretch", label: "Knee bent", start: 3, end: 22.6, voice: true,
         key: "Bend your back knee and keep the heel down",
         setup: [
@@ -1262,7 +1265,8 @@ const EX = {
           "Hold it there and breathe normally",
         ],
         feel: [["Feel it lower down your calf", "the bent knee moves the stretch to the deeper soleus"]],
-        watch: [["Bouncing to stretch further", "hold a slow, steady stretch"]] }
+        watch: [["Bouncing to stretch further", "hold a slow, steady stretch"]],
+        sync: { setup: [3, 22], reps: [9.6, 22], go: 5.8, at: { setup: [3.3, null] } } }
     ]
   },
   // ---------- Bodyweight and bands (batch 1) ----------
