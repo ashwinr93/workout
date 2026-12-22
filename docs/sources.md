@@ -1162,7 +1162,8 @@ access); MacEwan University's carry pages (gone).
 
 **Demo swapped 2026-12-22** (`VD6u03iRsD8`, Strong Made Simple; the second demo is dropped). "The demos" above are the
 two it replaces, which walked for 3 s and 5 s. The new one squats to pick the dumbbell up, walks about 9 s, squats to
-set it down and turns to take it with the other hand, so every line has its picture. Text unchanged.
+set it down and turns round beside it, ready for the other hand; the clip ends before he picks it up again. Text
+unchanged.
 
 ## `bwsquat`: Bodyweight Squat, both demos
 
