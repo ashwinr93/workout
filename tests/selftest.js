@@ -861,6 +861,10 @@
     };
     const before = noted(); await play(0); check(noted() === before, "a clip that only started late was logged as a stutter");
     await play(0.6); check(noted() === before + 1, "a clip that stalled part-way wasn't logged");
+    // a demo looping doesn't fill the phone's log, which has to hold a whole workout
+    const lines = () => Diag.lines.filter((l) => l.includes(" video ")).length, had = lines();
+    for (let n = 0; n < 50; n++) for (const s of [0, 1, 3, 1]) Video.onState(s);
+    check(lines() <= had + 1, `a looping demo fills the phone's log (${lines() - had} lines for 50 loops)`);
     check(!T.cuts.length && !T.overlaps.length, `cut off or talked over: ${[...T.cuts, ...T.overlaps].join("; ")}`);
     Workout.exit(); await settle(0.5);
     return { name: "Again in a hold, a paused clip", steps: 0, lines: 0, fails };
