@@ -71,7 +71,7 @@ There are no accounts and no ads (every demo video is checked for ads), and noth
 
 ## Ready-made plans
 
-The **Plans** tab has plans to start from, like a first full-body plan at home, losing weight with bands and walks, first steps in a gym, building muscle with dumbbells or in a gym, a desk worker's posture plan, a mobility plan and my own week. They're built from published guidance (ACSM progression models, Schoenfeld's work on training volume, the WHO activity guidelines). Filter by goal, open one to see each day, and tap **Start this plan** to make it your week. Browsing never changes your week, and switching asks first.
+The **Plans** tab has plans to start from, like a first full-body plan at home, losing weight at home with bands or dumbbells, first steps in a gym, building muscle with dumbbells or in a gym, a desk worker's posture plan, a mobility plan and my own week. They're built from published guidance (ACSM progression models, Schoenfeld's work on training volume, the WHO activity guidelines). Filter by goal, open one to see each day, and tap **Start this plan** to make it your week. Browsing never changes your week, and switching asks first.
 
 ## Get your own plan (no code needed)
 
@@ -159,7 +159,7 @@ This is a player for a plan, not medical advice. The cues and "back off" lines c
 ## Demo videos
 
 <!-- credits:start -->
-Every demo is the creator's own video, played through YouTube's embedded player (start and end points only; nothing is downloaded or edited). Thank you to these 62 channels:
+Every demo is the creator's own video, played through YouTube's embedded player (start and end points only; nothing is downloaded or edited). Thank you to these 63 channels:
 
 - **[Advanced Therapy and Performance](https://www.youtube.com/@advancedtherapyperformance)**: [90/90 Hip Swivels](https://www.youtube.com/watch?v=YxECcOkUCEY)
 - **[Andrew Coates](https://www.youtube.com/@Andrewcoatesfitness)**: [Neutral-Grip Incline Press](https://www.youtube.com/watch?v=2SU_K4-knrc)
@@ -222,12 +222,14 @@ Every demo is the creator's own video, played through YouTube's embedded player 
 - **[Three Lakes Physical Therapy](https://www.youtube.com/@threelakesphysicaltherapya927)**: [Cat-Cow → Child's Pose](https://www.youtube.com/watch?v=Kegpy6v-NfA)
 - **[UC Davis Health](https://www.youtube.com/@UCDavisHealth)**: [Lat Pulldown](https://www.youtube.com/watch?v=oMJmAHRZXBk)
 - **[Wade Bass](https://www.youtube.com/@Tglcoach)**: [Tibialis Raises](https://www.youtube.com/watch?v=OPEuhclsTUQ)
+- **[Women's Strength Nation by Holly Perkins](https://www.youtube.com/@WomensStrengthNation)**: [Dumbbell Glute Bridge](https://www.youtube.com/watch?v=PSMW7iSi2BU)
 - **[www.sportsinjuryclinic.net](https://www.youtube.com/@SportsinjuryclinicNet)**: [Nordic Hamstring Curl](https://www.youtube.com/watch?v=qPRZcNx_C0A)
 
 The plan photos come from [Unsplash](https://unsplash.com) (free to use under the [Unsplash License](https://unsplash.com/license)) (copies are saved in `photos/`). Thank you to these photographers:
 
 - [Start Here: Full Body](https://unsplash.com/photos/funsezUxxe4) by Vitaly Gariev
 - [Lose Weight at Home](https://unsplash.com/photos/oLStrTTMz2s) by bruce mars
+- [Lose Weight: Dumbbells](https://unsplash.com/photos/1lkg9MLl_rU) by engin akyurt
 - [Gym First Steps](https://unsplash.com/photos/SMSpk9fprcU) by Nate Johnston
 - [Build Muscle: Dumbbells](https://unsplash.com/photos/1P2iWpwuNAs) by Vitaly Gariev
 - [Build Muscle: Gym](https://unsplash.com/photos/3jAN9InapQI) by Cathy Pham

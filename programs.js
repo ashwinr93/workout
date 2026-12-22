@@ -39,6 +39,15 @@ const PROGRAMS = [
       + "/thu:Brisk-Walk:walk.40m"
       + "/fri:Strength-C:bwsquat.3x12,inclinepushup.3x10-12,bandrow.3x12-15,birddog.3x8,lowjacks.3x45s"
       + "/sat:Long-Walk:walk.60m" },
+  { id: "lose-db", photo: OWN_PHOTOS.dumbbells, title: "Lose Weight: Dumbbells", goals: ["lose"], level: "beginner", gear: "Dumbbells and a bench", mins: 40,
+    about: "Three full-body dumbbell sessions keep your muscle while you lose fat, and walks add the activity. Do two sets of everything for the first two weeks. What you eat still does most of the work.",
+    link: "v1/t:Lose-Weight-Dumbbells"
+      + "/mon:Full-Body-A:boxsquat.3x10-12,sarow.3x10-12,floorpress.3x10-12,glutebridge.3x12-15,deadbug.2x8"
+      + "/tue:Brisk-Walk:walk.45m"
+      + "/wed:Full-Body-B:sumodl.3x10-12,splitsquat.2x8,inclinepress.3x10-12,csrow.3x10-12,sideplank.2x20s"
+      + "/thu:Brisk-Walk:walk.45m"
+      + "/fri:Full-Body-C:gobletsquat.3x10-12,inclinepushup.3x8-10,sarow.3x10-12,dbglutebridge.3x10-12,birddog.2x8"
+      + "/sat:Long-Walk:walk.60m" },
   { id: "gym-first", photo: { img: "1675026482808-33f7515ecddd", by: "Nate Johnston", page: "SMSpk9fprcU" }, title: "Gym First Steps", goals: ["strong"], level: "beginner", gear: "Gym machines", mins: 40,
     about: "For your first weeks in a gym: machines that guide the movement, so you can focus on doing it right.",
     link: "v1/t:Gym-First-Steps"
