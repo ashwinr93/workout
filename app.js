@@ -237,6 +237,7 @@ const Voice = {
     const due = line.when ? line.when() : (now - this.stepT0) / 1000 >= (line.at || 0);
     if (due && !line.dueAt) line.dueAt = now;
     if (!due || this.playing || now - this.lastEnd < (line.gap ?? 0.6) * 1000) return;
+    if (line.show && !Video.shows(...line.show) && now - line.dueAt < 15000) return;   // the picture is about to show it
     this.queue.shift();
     // Time-critical lines ("Go", "Ten seconds left") are dropped rather than said late
     if (line.late != null && (now - line.dueAt) / 1000 > line.late) return;
@@ -341,6 +342,7 @@ const Video = {
   yt: null, ready: false, active: false, looped: null,   // looped: the demo whose loop is in the log
   key: null, list: [], idx: 0, tried: new Set(), pending: null,
   blocked: false, lastMuteCall: 0, stallTimer: null, soundTimer: null,
+  span: null, seekAt: 0, seeking: false, retriedAt: 0,
 
   load() {
     if (TEST_MODE) return;                        // the self-test supplies its own player
@@ -357,7 +359,7 @@ const Video = {
         onReady: () => { this.ready = true; this.applySound(); if (this.pending && this.active) this.play(this.pending); this.pending = null; },
         onStateChange: (e) => this.onState(e.data),
         onApiChange: () => this.hideCaptions(),
-        onError: (e) => { log("video error", e.data, this.current()?.id); this.onError(); },
+        onError: (e) => { log("video error", e.data, this.current()?.id); this.onError(e.data); },
       },
     });
   },
@@ -369,7 +371,7 @@ const Video = {
     if (!this.active) { if (state === S.PLAYING || state === S.BUFFERING) this.yt.pauseVideo(); return; }
     if (state === S.ENDED) { this.looped = id; this.restart(); }  // demos loop
     if (state === S.CUED) this.yt.playVideo();
-    if (state === S.PLAYING) { clearTimeout(this.stallTimer); if (!this.blocked) this.hint(null); this.watchSound(); this.hideCaptions(); }
+    if (state === S.PLAYING) { clearTimeout(this.stallTimer); if (!this.blocked) this.hint(null); this.watchSound(); this.hideCaptions(); this.landed(); }
   },
   // The demo's own subtitles follow its speaker, not the coach, and cover the movement. YouTube
   // turns them on by itself (on a muted video, by the viewer's YouTube setting) despite
@@ -407,6 +409,7 @@ const Video = {
   },
   play(v) {
     if (!this.active) return;
+    this.span = null;
     if (!this.ready) { this.pending = v; return; }
     $("video-fallback").hidden = true;
     this.cue(v);
@@ -414,9 +417,83 @@ const Video = {
     if (!this.blocked) this.hint(null);
     this.watchStall();
   },
-  cue(v) { this.clip = v; this.yt.loadVideoById({ videoId: v.id, startSeconds: v.start || 0, endSeconds: v.end || undefined }); },
-  restart() { const v = this.current(); if (this.ready && v) { this.yt.seekTo(v.start || 0, true); this.yt.playVideo(); } },
-  onError() {
+  cue(v) {
+    this.clip = v; this.seekAt = Date.now(); this.seeking = false;
+    this.yt.loadVideoById({ videoId: v.id, startSeconds: (this.span || this.home())[0], endSeconds: v.end || undefined });
+  },
+  restart() {
+    const v = this.current();
+    if (this.ready && v) { this.seekAt = Date.now(); this.yt.seekTo((this.span || this.home())[0], true); this.yt.playVideo(); }
+  },
+
+  /* Picture and coach together (docs/decisions.md, same name). A demo with `sync` marks (library.js) says where its
+     set-up and its reps are, and the moments that show each movement line. The part being talked about loops, and a
+     movement line waits for the next moment that shows it. The coach waits for the picture, rather than the picture
+     jumping to the coach, because YouTube covers the picture with its title and buttons for about four seconds after
+     every jump. A demo without marks loops whole, and nothing waits for it. */
+  // What loops when no line has asked for a part: the reps, or the whole trimmed demo when its own voice is on, or in
+  // Up next with no coach to go with the set-up
+  home() {
+    const v = this.current(), s = v.sync;
+    if (s && !Sound.videoSounds() && (Sound.coachSpeaks() || Workout.step()?.type === "work")) return s.reps;
+    return [v.start || 0, v.end || Infinity];
+  },
+  // A line of the description is due: is the picture right for it? (Voice.tick asks until it is.) A set-up line: at
+  // once, from its moment if it has one, which the picture then loops back to. A movement line: as one of its moments
+  // comes round, or at once with a jump there when that's more than WAIT seconds off (the first line hardly waits: it
+  // answers Again, or starts the exercise). Loading: a few seconds for it, never for one you paused.
+  WAIT: 8,
+  shows(part, i) {
+    const s = this.current()?.sync, playing = () => this.yt.getPlayerState() === YT.PlayerState.PLAYING;
+    if (!this.active || !this.ready || !s) return true;
+    if (part === "setup") {
+      const at = s.at.setup?.[i];
+      this.span = s.setup ? [at ?? (i && this.span ? this.span[0] : s.setup[0]), s.setup[1]] : s.reps;
+      if (at != null) this.seek(at); else this.keepIn(true);
+      return true;
+    }
+    const moments = s.at[part]?.[i];
+    if (!moments || !playing()) { this.span = s.reps; return !moments || this.yt.getPlayerState() === YT.PlayerState.PAUSED || Date.now() - this.seekAt > 4000; }
+    const t = this.yt.getCurrentTime() || 0, [from, to] = s.reps;
+    if (t < from - 0.5 || t > to + 0.5) { this.span = s.reps; this.seek(moments[0]); return true; }   // from the set-up
+    if (moments.some((m) => t >= m - 0.15 && t <= m + 0.5)) return true;
+    const wait = (m) => (m > t ? m - t : to - t + m - from), next = moments.reduce((a, m) => (wait(m) < wait(a) ? m : a));
+    const first = part === "move" && i === 0;
+    if (wait(next) <= (first ? 1.5 : this.WAIT) || (!first && Date.now() - this.seekAt < 5000)) return false;   // never two jumps in a row
+    this.seek(next);
+    return true;
+  },
+  // Every tick: past the end of the part that's playing (or outside it), back to its start. Trimmed demos too:
+  // YouTube forgets endSeconds once it has been sent to another second.
+  keepIn(now = false) {
+    const t = this.yt.getCurrentTime?.(), v = this.current();
+    if (t == null || !v || (!now && Date.now() - this.seekAt < 1000)) return;
+    if (!Sound.coachSpeaks()) this.span = null;
+    const [from, to] = this.span || this.home();
+    // (without marks: only what endSeconds missed)
+    if (v.sync ? t < to && t > from - 0.5 : t < to + 0.3) return;
+    if (!now && !Voice.playing && !Voice.queue.some((l) => !l.when)) this.span = null;    // the coach has said it all: the reps
+    this.seek((this.span || this.home())[0]);
+  },
+  seek(t) {
+    if (this.yt.getPlayerState() !== YT.PlayerState.PLAYING) return;    // loading, or paused by you: once it plays (keepIn)
+    if (Math.abs((this.yt.getCurrentTime() || 0) - t) < 0.4) return;
+    this.seekAt = Date.now(); this.seeking = true;
+    this.yt.seekTo(t, true);
+    clearTimeout(this.stallTimer);
+    this.stallTimer = setTimeout(() => {          // stuck on the way there: load it again (watchStall)
+      if (this.active && this.clip && this.yt.getPlayerState() === YT.PlayerState.BUFFERING) { log("video stuck after a jump: reloaded"); this.cue(this.clip); this.watchStall(); }
+    }, 4000);
+  },
+  // It plays: a slow jump goes in the phone's log
+  landed() {
+    const took = (Date.now() - this.seekAt) / 1000;
+    if (this.seeking && took > 1) log(`video took ${took.toFixed(1)} s to jump`);
+    this.seeking = false;
+  },
+  onError(code) {
+    // 5: the player broke off part-way, not a demo that can't be shown: load it again, unless that just failed too
+    if (code === 5 && this.active && this.clip && Date.now() - this.retriedAt > 8000) { this.retriedAt = Date.now(); this.cue(this.clip); return this.watchStall(); }
     const untried = this.list.findIndex((_, i) => !this.tried.has(i));
     if (untried >= 0) return this.show(untried);
     $("video-fallback").innerHTML = `<div>This demo can't play here.</div><a href="https://www.youtube.com/watch?v=${this.current().id}" target="_blank" rel="noopener">Open it on YouTube ↗</a>`;
@@ -456,6 +533,7 @@ const Video = {
   // Every tick: notice the user unmuting with YouTube's own speaker button
   poll() {
     if (!this.ready || !this.active) return;
+    this.keepIn();
     const muted = this.yt.isMuted(), playing = this.yt.getPlayerState() === YT.PlayerState.PLAYING;
     if (!muted && playing && Sound.mode !== "video" && this.talks() && Date.now() - this.lastMuteCall > 1500) Sound.set("video", true);
     if (!muted && this.blocked) { this.blocked = false; this.hint(null); }

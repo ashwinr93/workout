@@ -17,5 +17,6 @@ Scripts run from the repo root with `TMPDIR=/private/tmp/claude-501/pwtmp` (Play
    - `equip`, `type`, `level`, `easier`/`harder` (symmetric), `muscles` (`{ main, help }`, names from `MUSCLES`), so the AI prompt describes it.
    - `easyOn`/`loads`: check each joint claim against a published biomechanics or physio source. Never guess. A joint is never in both.
    - `key`, the description, `stop`: follow the change-coach-wording skill (sources in `docs/sources.md`), record the new clips, then compare and stamp the demo (`tests/e2e/demo-text.mjs`).
+   - `sync` (optional; only some demos have it so far): the seconds that show each line (format above `lineParts` in library.js; why, in `docs/decisions.md`, Picture and coach together). Read the seconds off frames filmed while it plays: a paused jump can show an old frame. Then film it with `node tests/e2e/follow.mjs --out <dir> <key>` and check every row's picture shows its line. Marks are part of the demo's stamp, and a re-trim or a changed line needs them checked again.
 7. **Credits:** `node tools/credits.mjs` rebuilds the README's demo credits.
 8. **Test:** the self-test (CLAUDE.md, Testing) and `real-browsers.mjs --quick`; the walkthrough too if the exercise is in a ready-made plan's workout.
