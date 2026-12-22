@@ -891,9 +891,11 @@
   }
 
   /* ---------- picture and coach together: on a demo with `sync` marks, what's on screen is what's being said */
+  // the marked demos, counted exercises or timed ones
+  const markedDemos = (timed) => Object.keys(EX).filter((key) => !!EX[key].time === timed).flatMap((key) => EX[key].videos.map((v, vi) => ({ key, vi, v, s: v.sync }))).filter((x) => x.s);
   async function followCheck() {
     const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
-    const marked = Object.keys(EX).flatMap((key) => EX[key].videos.map((v, vi) => ({ key, vi, v, s: v.sync }))).filter((x) => x.s);
+    const marked = markedDemos(false);
     const inside = (t, [from, to], slack = 0) => t >= from - slack && t <= to + slack;
     for (const { key, vi, v, s } of marked) {
       const d = describe(key, vi), count = { move: d.move.length, rep: d.rep ? 1 : 0 }, trim = [v.start || 0, (v.end || Infinity) - 0.5];
@@ -988,6 +990,79 @@
     check(most < EX[plain].videos[0].end + 0.6 && FY.seeks.length >= 2, `a trimmed demo played on to ${most.toFixed(1)} s`);
     Workout.exit(); await settle(0.5); store.set("demos", {});
     return { name: `Picture and coach together (${marked.length} demos)`, steps: 0, lines: 0, fails };
+  }
+  // The same on a hold, which runs on a clock: the picture gets in as you do, reaches the hold with "Go." and stays in
+  // it, while the coach says every line of the hold at the very moment it would without marks
+  async function followHoldsCheck() {
+    const fails = [], check = (ok, msg) => { if (!ok && !fails.includes(msg)) fails.push(msg); }, marked = markedDemos(true), W = Workout;
+    const inside = (t, [from, to], slack = 0.6) => t >= from - slack && t <= to + slack;
+    const open = (key, vi, amount, o = {}) => {
+      store.set("demos", { [key]: vi }); FY.reset(o); useSound("coach"); Object.assign(T, { said: [], cuts: [], overlaps: [] });
+      UI.openDay(parsePlan(`v1/t:T/mon:A:${key}.${amount}`).plan.days[0]); W.start({ warm: false, cool: false, label: "holds" });
+    };
+    const apart = (what) => { const j = FY.seeks.find((x, n) => n && x.at - FY.seeks[n - 1].at < 5000); check(!j, `${what}: jumped to ${j?.t} s within 5 s of the last jump`); };
+    // The whole exercise, each count left to run (or I'm ready `tap` seconds into it). What was said once holding: which
+    // part of the exercise, how far into it. watch(t, hold, into): at every tick, the picture's second
+    const play = async (tap, watch = () => {}) => {
+      let timer = null, began = 0;
+      while ($("finished").hidden && W.cur < 2) {
+        await step();
+        if (W.timer !== timer) { timer = W.timer; began = Date.now(); }
+        const into = (Date.now() - began) / 1000;
+        if (tap != null && timer.phase !== "hold" && into >= tap) { W.ready(); continue; }
+        watch(FY.time(), timer.phase === "hold", into);
+      }
+      const said = T.said.filter((x) => x.step === 1).map((x) => `${x.text} (part ${x.pi + 1}, ${x.phase} at ${Math.round(x.into * 4) / 4} s)`);
+      await settle(1); W.exit(); await settle(0.5);
+      return said;
+    };
+    for (const { key, vi, v, s } of marked) {
+      const name = `${key} ${vi + 1}`, d = describe(key, vi), start = (s.setup || s.reps)[0], L = lineOf(key, vi), trim = [v.start || 0, (v.end || Infinity) - 0.5];
+      for (const span of [s.setup, s.reps]) check(!span || (span[1] - span[0] >= 8 && inside(span[0], trim, 0) && inside(span[1], trim, 0)), `${name}: a marked part is too short or outside the demo's trim`);
+      check(!s.at?.move && !s.at?.rep, `${name}: a hold's lines keep to its clock: no moments for them`);
+      check(!s.setup || (s.go != null && s.at.setup.length === d.setup.length && s.at.setup.every((t) => t == null || inside(t, s.setup, 0)) && s.setup[0] < s.reps[0] && s.setup[1] >= s.reps[0]), `${name}: its set-up needs a moment (or null) per line and a \`go\`, and to run on into the hold`);
+      check(s.go == null || (s.go - start >= 1 && s.go - start <= 10 && s.reps[1] - s.go >= 5), `${name}: \`go\` isn't 1 to 10 s after the getting-in starts, or is too near the hold's end`);
+      for (const amount of ["1x15s", "2x30s", "2x60s"]) for (const late of [0, 2500]) {
+        const what = `${name} ${amount}`, heard = {};
+        open(key, vi, amount, { delay: 300 + late });
+        const cameIn = {};                                     // the holds the picture has settled in
+        const said = await play(null, (t, hold, into) => {
+          const now = T.said.at(-1), i = now && Date.now() < T.playingUntil ? d.setup.findIndex((_, n) => now.text === L("setup", n)) : -1;
+          if (i >= 0 && Date.now() - now.t > 600) { heard[i] ??= t - (Date.now() - now.t) / 1000; if (Date.now() - now.t > 1300) check(inside(t, s.setup || s.reps), `${what}: at ${t.toFixed(1)} s during set-up line ${i + 1}`); }
+          if (!hold) return;
+          // "Go.": the picture is coming out of the getting-in (up to 5 s further on, when one jump did for two)
+          if (s.go != null && into < 0.3) check(inside(t, [s.go - 0.5, s.go + 5.5]), `${what}: at ${t.toFixed(1)} s as the hold starts, not coming up to it from ${s.go} s`);
+          if (inside(t, s.reps, 0)) cameIn[W.pi] = true;
+          if (into > 1) check(inside(t, s.reps) || (!cameIn[W.pi] && s.go != null && t >= s.go - 0.5 && t < s.reps[0]), `${what}: at ${t.toFixed(1)} s, ${into.toFixed(0)} s into the hold`);
+        });
+        s.at?.setup?.forEach((t, i) => check(t == null || Math.abs(heard[i] - t) < 0.8, `${what}: set-up line ${i + 1} is said at ${heard[i]?.toFixed(1)} s, not ${t}`));
+        apart(what);
+        check(!T.cuts.length && !T.overlaps.length, `${what}: cut off or talked over: ${[...T.cuts, ...T.overlaps][0]}`);
+        check(EX[key].time < 30 || amount === "1x15s" || said.filter((x) => x.startsWith(SAY.tenLeft())).length === W.steps[1].seq?.filter((p) => p.kind === "hold").length, `${what}: "Ten seconds left." is missing from a hold`);
+        delete v.sync;
+        try { open(key, vi, amount, { delay: 300 + late }); const plain = await play(null); const n = said.findIndex((x, i) => x !== plain[i]); check(n < 0 && said.length === plain.length, `${what}: the hold's lines waited for the picture: "${said[n]}", without marks "${plain[n]}"`); } finally { v.sync = s; }
+      }
+      // I'm ready at any point: the picture is in the hold, or on its way there, within seconds, and never jumps twice in a row
+      for (const tap of [1, 6, 14, 19, 25]) {
+        open(key, vi, "2x30s");
+        await play(tap, (t, hold, into) => { if (hold && into > 8) check(inside(t, [Math.min(s.reps[0], s.go ?? s.reps[0]), s.reps[1]]), `${name}, I'm ready after ${tap} s: at ${t.toFixed(1)} s, ${into.toFixed(0)} s into the hold`); });
+        apart(`${name}, I'm ready after ${tap} s`);
+        check(!T.cuts.length, `${name}, I'm ready after ${tap} s: cut off ${T.cuts[0]}`);
+      }
+      // paused by you, it's left alone; a demo telling its own story plays whole; a preview says it all and ends in the hold
+      open(key, vi, "1x60s"); await until(() => W.timer.phase === "hold", 120); await settle(5);
+      Video.yt.pauseVideo(); FY.seeks = []; await settle(40); check(FY.state === 2 && !FY.seeks.length, `${name}: a demo you paused was moved`); W.exit(); await settle(0.5);
+      open(key, vi, "1x60s");
+      if (Video.talks()) { Sound.set("video"); FY.seeks = []; await settle(90); check(FY.seeks.every((x) => x.t === (v.start || 0)), `${name}: a demo telling its own story was moved`); }
+      W.exit(); await settle(0.5);
+      FY.reset(); useSound("coach"); T.said = []; W.startPreview(key);
+      await until(() => Voice.idle(), 200); await settle(3);
+      check(walkthrough(key, vi).every((m) => T.said.some((x) => x.text === m)), `${name}: its preview left a line out`);
+      check(inside(FY.time(), s.reps), `${name}: its preview ends at ${FY.time().toFixed(1)} s, not in the hold`); apart(`${name}, preview`);
+      W.exit(); await settle(0.5);
+    }
+    store.set("demos", {});
+    return { name: `Picture and coach together, holds (${marked.length} demos)`, steps: 0, lines: 0, fails };
   }
 
   /* ---------- the sound link to a TV: open for the whole session, never after it or behind another app; no Web Audio */
@@ -1199,6 +1274,7 @@
     results.push(await safely("Slow and stalled voice clips", slowClipsCheck));
     results.push(await safely("Sound link to the TV", soundLinkCheck));
     results.push(await safely("Picture and coach together", followCheck));
+    results.push(await safely("Picture and coach together, holds", followHoldsCheck));
     results.push(await safely("Plan links & AI message", async () => planCheck()));
     const sessions = async (plan, which) => {
       for (const i of which) {
