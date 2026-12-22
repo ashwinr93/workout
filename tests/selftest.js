@@ -868,7 +868,7 @@
     // a clip that stalls part-way is in the phone's log; one that only started late isn't (it's how to tell the phone from the TV)
     const el = Voice.el, noted = () => Diag.lines.filter((l) => l.includes("voice hesitated")).length;
     const play = async (stall) => {
-      await until(() => Voice.idle(), 60); Voice.sayNow([SAY.key(k, vi)]);
+      await until(() => Voice.idle(), 60); Voice.sayNow([SAY.line(k, "move", 0, vi)]);   // long enough to stall in
       Object.defineProperty(el, "currentTime", { configurable: true, get: () => at }); let at = 0;
       await settle(0.6); at = 0.1; el.ontimeupdate(); await settle(0.25); at = 0.35; el.ontimeupdate(); await settle(0.25 + stall); at = 0.6; el.ontimeupdate();
       delete el.currentTime; await until(() => Voice.idle(), 60);
