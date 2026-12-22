@@ -81,7 +81,7 @@ Sources:
 | Movement: breathe in, belly drops, chest and tailbone lift | Cleveland Clinic (inhale as you arch); ACE (the movement). |
 | Movement: breathe out, round up, tuck chin and tailbone | Cleveland Clinic (exhale as you round); ACE. |
 | Movement: small at first, further only as it feels good | Cleveland Clinic ("Always start small and slow"). |
-| Movement (main demo): child's pose after every second rep | The demo (checked in session A). |
+| Movement (main demo): child's pose after every third rep | The demo (three, then child's pose, both times; recounted 2026-12-22). |
 | Rep: a dip and a round is one rep | The demos (session A). |
 | Feel: moving freely, not stretching hard: this eases your spine | Kravitz on McGill ("not as a stretch, but as a mobility exercise"); Dewan 2023 (light muscle work). |
 | Feel: wrists comfortable; if they ache, spread the weight or use fists | Cleveland Clinic. |
