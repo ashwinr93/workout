@@ -65,6 +65,11 @@
   speechSynthesis.speak = (u) => { T.deviceSpeech.push(u.text); setTimeout(() => u.onend && u.onend(), 1500); };
   // a countdown beep while the coach is talking sounds like an interruption (checked by coachTimingCheck)
   Beep.play = (freq) => { if (freq === 660 && Date.now() < T.playingUntil - 50) T.beepsOver.push(`step ${Workout.cur + 1}: a 3-2-1 beep over "${T.playingText}"`); };
+  // the hiss that keeps a TV's sound link open (soundLinkCheck), and any use of Web Audio, which makes iPhones stutter
+  Link.el = { src: "", paused: true, play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; } };
+  Beep.el.play = () => Promise.resolve();
+  T.webAudio = 0;
+  for (const name of ["AudioContext", "webkitAudioContext"]) if (window[name]) window[name] = class { constructor() { T.webAudio++; } };
   window.addEventListener("error", (e) => T.errors.push(e.message));
 
   // YouTube stand-in that behaves like an embedded player in a browser:
@@ -860,9 +865,48 @@
     const text = T.playingText, n = T.said.length; T.plays++; T.playingUntil = 0; Voice.el.onpause();
     await settle(1);
     check(T.said.slice(n).some((x) => x.text === text), "a clip the device paused wasn't played on");
+    // a clip that stalls part-way is in the phone's log; one that only started late isn't (it's how to tell the phone from the TV)
+    const el = Voice.el, noted = () => Diag.lines.filter((l) => l.includes("voice hesitated")).length;
+    const play = async (stall) => {
+      await until(() => Voice.idle(), 60); Voice.sayNow([SAY.key(k, vi)]);
+      Object.defineProperty(el, "currentTime", { configurable: true, get: () => at }); let at = 0;
+      await settle(0.6); at = 0.1; el.ontimeupdate(); await settle(0.25); at = 0.35; el.ontimeupdate(); await settle(0.25 + stall); at = 0.6; el.ontimeupdate();
+      delete el.currentTime; await until(() => Voice.idle(), 60);
+    };
+    const before = noted(); await play(0); check(noted() === before, "a clip that only started late was logged as a stutter");
+    await play(0.6); check(noted() === before + 1, "a clip that stalled part-way wasn't logged");
     check(!T.cuts.length && !T.overlaps.length, `cut off or talked over: ${[...T.cuts, ...T.overlaps].join("; ")}`);
     Workout.exit(); await settle(0.5);
     return { name: "Again in a hold, a paused clip", steps: 0, lines: 0, fails };
+  }
+
+  /* ---------- the sound link to a TV: open for the whole session, never after it or behind another app; no Web Audio */
+  async function soundLinkCheck() {
+    const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
+    let hidden = false;
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden });
+    const look = async (h) => { hidden = h; document.dispatchEvent(new Event("visibilitychange")); await settle(0.5); };
+    try {
+      check(Link.el.paused, "the sound link is open before a session starts");
+      useSound("coach"); openDay(0); Workout.start({ warm: true, cool: false, label: "link" }); await settle(1);
+      check(!Link.el.paused && Link.el.loop && Link.el.src.startsWith("data:audio/wav"), "the sound link didn't open with the session");
+      Link.el.paused = true;
+      check(await until(() => !Link.el.paused, 60), "the device stopped the sound link and the coach's next line didn't open it again");
+      await look(true); check(Link.el.paused, "the sound link stayed open behind another app");
+      await settle(30); check(Link.el.paused, "a line said while the app was hidden opened the sound link");
+      await look(false); check(!Link.el.paused, "the sound link didn't open again on coming back");
+      Workout.exit(); check(Link.el.paused, "the sound link stayed open after leaving");
+      await look(true); await look(false); check(Link.el.paused, "coming back to the app opened the sound link with no session");
+      openDay(0); Workout.start({ warm: false, cool: false, label: "link" }); await settle(1); Workout.finish();
+      check(!Link.el.paused, "the sound link closed before the coach's last line"); await settle(12);
+      check(Link.el.paused, "the sound link stayed open after the workout finished");
+      check(!T.webAudio, `Web Audio was used ${T.webAudio} times: it makes iPhones play every sound on the smallest buffer`);
+      // beeps are whole sound files made on the device
+      const bytes = atob(wavUrl(0.14, (t) => 0.18 * Math.sin(2 * Math.PI * 660 * t)).split(",")[1]);
+      check(bytes.startsWith("RIFF") && bytes.length === 44 + 2 * Math.round(0.14 * 24000), "a beep isn't a whole WAV file");
+      Workout.exit(); await settle(0.5);
+    } finally { delete document.hidden; }
+    return { name: "Sound link to the TV", steps: 0, lines: 0, fails };
   }
 
   /* ---------- plan links, the AI message, and a recording for everything a plan can ask for */
@@ -1038,6 +1082,7 @@
     results.push(await safely("Player extras and files", extrasCheck));
     results.push(await safely("Kit, holds and whole sentences", followAlongCheck));
     results.push(await safely("Slow and stalled voice clips", slowClipsCheck));
+    results.push(await safely("Sound link to the TV", soundLinkCheck));
     results.push(await safely("Plan links & AI message", async () => planCheck()));
     const sessions = async (plan, which) => {
       for (const i of which) {
