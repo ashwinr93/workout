@@ -75,9 +75,11 @@ const EX = {
     // the main demo does two cat-cows, then child's pose, and again; the alternate is cat-cow alone
     // (it goes on to bird dog after 48 s)
     videos: [
-      { id: "Kegpy6v-NfA" },
+      { id: "Kegpy6v-NfA",
+        sync: { reps: [0, 18.9], at: { move: [[0, 4.4, 9], [2, 6.6, 11], [0, 4.4, 9], [12.7]], rep: [[0, 4.4, 9]] } } },
       { id: "vuyUwtHl694", name: "Cat-Cow", label: "Cat-cow only", start: 14, end: 48, voice: true, ...CAT_COW,
-        stop: "Stop if you feel sharp back pain." }
+        stop: "Stop if you feel sharp back pain.",
+        sync: { reps: [14, 47.4], at: { move: [[15.6, 34], [25.3, 39.4], [15.6, 34]], rep: [[15.6, 34, 44.4]] } } }
     ]
   },
   armcircles: {
@@ -102,7 +104,8 @@ const EX = {
     stop: "If you feel a pinch at the top or front of the shoulder, make the circles smaller.",
     // the main demo turns the palms up halfway through each direction; the alternate keeps them down
     videos: [
-      { id: "ndmSvkEdNQQ", end: 19.5, voice: true },
+      { id: "ndmSvkEdNQQ", end: 19.5, voice: true,
+        sync: { setup: [0, 8.4], reps: [5, 18.9], at: { setup: [0, null], move: [[5.1, 6.4, 9, 10.5], [8.2], [13.6, 14.8]] } } },
       { id: "UVMEnIaY8aU", label: "Palms down", start: 8, end: 19.8, voice: true,
         key: "Palms down; keep the circles small",
         setup: [
@@ -115,7 +118,8 @@ const EX = {
         ],
         watch: [
           ["Shrugging your shoulders up toward your ears", "draw them back and down"],
-        ] }
+        ],
+        sync: { reps: [8, 18], at: { move: [[8.1, 10.9, 12.4, 15], [10.2, 14.2]] } } }
     ]
   },
   threadneedle: {
@@ -142,7 +146,8 @@ const EX = {
     ],
     stop: "If your lower back twists or your shoulder pinches, make the movement smaller.",
     videos: [
-      { id: "YuAJ1i76Hek", start: 5, voice: true }
+      { id: "YuAJ1i76Hek", start: 5, voice: true,
+        sync: { reps: [5, 22.6], at: { move: [[7.3, 18.5], [5, 13.1], [5, 7.3, 10, 13.1, 16, 18]], rep: [[7.3, 18.5]] } } }
     ]
   },
   hip9090: {
@@ -171,7 +176,8 @@ const EX = {
     ],
     stop: "If the inside or outside of your knee hurts, set your feet wider and don't go as far, and stop if it still hurts.",
     videos: [
-      { id: "YxECcOkUCEY", end: 36.5, voice: true },
+      { id: "YxECcOkUCEY", end: 36.5, voice: true,
+        sync: { setup: [0, 20], reps: [10.6, 36], at: { setup: [0, null, null], move: [[11, 25.1], [11, 13.5, 16.5, 19, 25.1, 28, 31]], rep: [[11, 22, 24.5]] } } },
       { id: "F1XdXdCjERk", label: "Alternate", start: 6.4, end: 15.4 }
     ]
   },
@@ -199,8 +205,10 @@ const EX = {
     ],
     stop: "If your front knee hurts, don't go as low.",
     videos: [
-      { id: "LrIE5onzj68", start: 9, end: 44.4, voice: true },
-      { id: "UuBs5AqO3JY", label: "Alternate" }
+      { id: "LrIE5onzj68", start: 9, end: 44.4, voice: true,
+        sync: { setup: [9, 18.9], reps: [33.9, 43.4], at: { setup: [9], move: [[34.1], [35.2], [36.2]], rep: [[34.1]] } } },
+      { id: "UuBs5AqO3JY", label: "Alternate",
+        sync: { reps: [0.3, 21.4], at: { move: [[0.7, 4.4, 7.8, 11.2, 14.5], [1.8, 5.3, 8.7, 12.1, 15.4], [3, 6.3, 9.7, 12.9, 16.2]], rep: [[0.7, 4.4, 7.8, 11.2, 14.5]] } } }
     ]
   },
 
@@ -408,7 +416,8 @@ const EX = {
     ],
     stop: "If your lower back rounds or hurts, stop higher up the shin.",
     videos: [
-      { id: "xAL7lHwj30E" }
+      { id: "xAL7lHwj30E",
+        sync: { reps: [0.6, 15.2], at: { move: [[1.6, 5.3, 9], [1.9, 5.6, 9.3], [2.2, 5.9, 9.6], [1.6, 5.3, 9], [3.2, 6.9, 10.5]] } } }
     ]
   },
   boxsquat: {
@@ -468,7 +477,8 @@ const EX = {
     ],
     stop: "If your hamstring cramps, move your foot closer to your hips.",
     videos: [
-      { id: "vdmlNaXSjd4", start: 5 },
+      { id: "vdmlNaXSjd4", start: 5,
+        sync: { setup: [5, 23.6], reps: [8.2, 23.6], at: { setup: [5, null, null, null], move: [[8.3, 12.5, 16.3, 20.2], [9, 13.1, 16.9], [10.8, 14.6, 18.4]], rep: [[8.3, 12.5, 16.3, 20.2]] } } },
       { id: "AVAXhy6pl7o", label: "Leg straight", start: 7, voice: true,
         setup: [
           "Lie on your back, knees bent, arms flat on the floor at your sides",
@@ -487,7 +497,8 @@ const EX = {
         watch: [
           ["Arching your lower back to push higher", "stop at the straight line and let your glute lift you"],
           ["Your hips sagging to one side", "keep them level and square"],
-        ] }
+        ],
+        sync: { setup: [11.4, 25.8], reps: [11.6, 22.4], at: { setup: [11.4, null, 12.2, null], move: [[13.9], [14.5], [18.9]] } } }
     ]
   },
   calfraise: {
@@ -515,7 +526,8 @@ const EX = {
     stop: "If your Achilles hurts with your heels below the step, switch to the floor demo.",
     // the main demo is on a step, as the text says; the floor demo (Ironmaster) is the gentler version
     videos: [
-      { id: "ADIDoYt_ko4", end: 9.8 },
+      { id: "ADIDoYt_ko4", end: 9.8,
+        sync: { reps: [0, 9.3], at: { move: [[1.1, 2.8, 4.5, 6.2], [1.8, 3.5]] } } },
       { id: "SRUtMJ0tE2A", name: "Calf Raises on the Floor", label: "On the floor", start: 2, end: 23, voice: true,
         kit: [], kitOptional: ["dumbbells"],
         key: "Rise all the way up, then lower slowly",
@@ -533,7 +545,8 @@ const EX = {
         watch: [
           ["Bouncing from rep to rep", "pause at the bottom so your muscle does the lifting"],
         ],
-        stop: "If your Achilles hurts, rise only part of the way, and stop if it still hurts." }
+        stop: "If your Achilles hurts, rise only part of the way, and stop if it still hurts.",
+        sync: { reps: [3, 22.5], at: { move: [[3.4, 5.3, 7.3, 9.3, 11.3, 13, 15, 17], [4.4, 6.3, 8.1, 9.9, 12, 13.7, 15.9, 17.9]] } } }
     ]
   },
   planktaps: {
@@ -644,8 +657,10 @@ const EX = {
     ],
     stop: "If your shins cramp, shorten the set and shake it out.",
     videos: [
-      { id: "OPEuhclsTUQ", voice: true },
-      { id: "nQKgHwi8W9E", label: "Alternate", end: 21 }
+      { id: "OPEuhclsTUQ", voice: true,
+        sync: { setup: [2.5, 21.4], reps: [17.2, 30.9], at: { setup: [2.5, null, null, null], move: [[17.6, 22.6, 25.2], [17.6, 22.6, 25.2], [18.8, 23.4, 26]] } } },
+      { id: "nQKgHwi8W9E", label: "Alternate", end: 21,
+        sync: { reps: [9.1, 19.2], at: { move: [[9.3, 11.3, 13.2, 15.4], [9.3, 11.3, 13.2, 15.4], [9.9, 12, 14.1]] } } }
     ]
   },
 
@@ -870,7 +885,8 @@ const EX = {
     ],
     stop: "If your front knee hurts, don't go as low, or use lighter weights.",
     videos: [
-      { id: "RZKXLMxPF_I", start: 15, end: 44.8, voice: true }
+      { id: "RZKXLMxPF_I", start: 15, end: 44.8, voice: true,
+        sync: { setup: [17, 35.8], reps: [24.4, 44.2], at: { setup: [17, null], move: [[24.7, 37.6], [27.8, 38.7], [34, 41.8]], rep: [[37.6]] } } }
     ]
   },
   sumodl: {
@@ -925,7 +941,8 @@ const EX = {
         watch: [
           ["Bending your knees into a squat", "push your hips back instead"],
           ["Lifting with your arms", "keep them long and let your hips do it"],
-        ] }
+        ],
+        sync: { reps: [0, 31.6], at: { move: [[0, 3.7, 7.3, 10.8, 16, 19.3, 22.4, 25.6], [0.3, 4, 7.7, 11.2, 16.4, 19.7, 22.8, 26], [0.6, 4.3, 8, 11.5, 16.6, 20, 23.1, 26.3], [1.8, 5.5, 9.1, 12.6, 18, 21.1, 24.3, 27.3]] } } }
     ]
   },
   stepup: {
