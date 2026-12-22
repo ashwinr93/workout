@@ -2019,7 +2019,10 @@ $("vid-next").onclick = () => Video.choose(Video.idx + 1);
 $("vid-restart").onclick = () => Video.restart();
 $("voice-btn").onclick = () => Sound.set(Sound.mode === "coach" ? "off" : "coach");
 $("sound-btn").onclick = () => Sound.set(Sound.mode === "video" ? "coach" : "video");
-$("diag-open").onclick = () => { $("diag").hidden = !$("diag").hidden; Diagnostics.render(); };
+$("diag-open").onclick = () => {
+  $("diag").hidden = !$("diag").hidden; Diagnostics.render();
+  if (!$("diag").hidden) $("diag").scrollIntoView({ block: "start" });   // it opens below the last line of the page, out of sight
+};
 $("diag-clear").onclick = () => { Diag.clear(); Diagnostics.render(); };
 $("diag-copy").onclick = () => Diagnostics.copy();
 $("diag-check").onclick = () => Diagnostics.phoneCheck();
