@@ -74,6 +74,8 @@ Stutter, and the TV's sound link (2026-12-22). The owner still heard the voice c
 
 What is and isn't known: the buffer rule is read from WebKit's source, not measured on his phone, and no published report ties it to AirPlay; that either one is what they heard is a judgement. So the phone's log now also says "voice hesitated 0.6 s in: …" when a clip stalls after it has started (a slow start is logged separately, as before). After a session with stutter, read the log (Home → Diagnostics → Copy log): lines there mean the phone; none there, with stutter heard on the TV, means the casting.
 
+The phone in that session was an Android (learned the same day), so the buffer rule, which is WebKit's, can't explain it. What was copied of its log (about three minutes, old code) shows the phone keeping time: ten lines in a row, 26 s logged against 25.8 s expected from their recorded lengths and gaps, none late, none paused. That points past the app, to the casting; dropouts of a few hundredths of a second wouldn't show in it. The deciding test is the same exercise once on the phone's own speaker and once cast. The log now leaves out a demo's loops, which had been pushing the coach's lines out of it.
+
 ## Following along (owner's decisions, 2026-11-30)
 From the owner's first full follow-along; the thinking is in `design/follow-along.md`. Shown four choices with a recommendation each, the owner answered "Yes, as recommended":
 1. **Rest between sets:** no timer, just "Rest a minute or two between sets" on the screen (for this audience the length matters little). An optional rest timer can follow if it's missed. Weighed: an optional timer from the start.
