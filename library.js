@@ -183,8 +183,7 @@ const EX = {
     stop: "If the inside or outside of your knee hurts, set your feet wider and don't go as far, and stop if it still hurts.",
     videos: [
       { id: "YxECcOkUCEY", end: 36.5, voice: true,
-        sync: { setup: [0, 20], reps: [10.6, 36], at: { setup: [0, null, null], move: [[11, 25.1], [11, 13.5, 16.5, 19, 25.1, 28, 31]], rep: [[11, 22, 24.5]] } } },
-      { id: "F1XdXdCjERk", label: "Alternate", start: 6.4, end: 15.4 }
+        sync: { setup: [0, 20], reps: [10.6, 36], at: { setup: [0, null, null], move: [[11, 25.1], [11, 13.5, 16.5, 19, 25.1, 28, 31]], rep: [[11, 22, 24.5]] } } }
     ]
   },
   revlungetwist: {
@@ -781,7 +780,8 @@ const EX = {
     ],
     stop: "If the front of your shoulder strains at the bottom, raise the bench.",
     videos: [
-      { id: "1Z6XiaBxwHQ", end: 10.3 },
+      { id: "H56GDPznsT4", start: 12.4, end: 25.8,
+        sync: { reps: [12.6, 23.1], at: { move: [[12.8, 15.3, 17.8], [13.9, 16.5, 19.2], [15.3, 20.6]], rep: [[12.8, 17.8]] } } },
       { id: "cbRSu8Ws_hs", label: "Alternate", start: 8, end: 46, voice: true,
         sync: { setup: [8, 17.4], reps: [17, 43.6], at: { setup: [8, null, null], move: [[17.1, 28.5, 38.9], [19.7, 25.8, 30.8, 35.7], [24.5, 33.8]], rep: [[17.1, 28.5, 38.9]] } } }
     ]
@@ -814,7 +814,7 @@ const EX = {
     videos: [
       { id: "Py4I0J6i2kY", name: "Floor Triceps Extensions", label: "Floor", voice: true,
         sync: { setup: [0, 12.9], reps: [2.6, 31.8], at: { setup: [0, null, 0.8], move: [[2.7, 6.3, 9.5, 12.6, 15.6, 18.6, 21.3, 23.8, 26.5], [4.2, 7.3, 10.5, 13.6, 16.5, 19.5, 22.1, 24.7, 27.4], [5, 8.2, 11.1, 14.1, 17.1, 19.8, 22.6, 25.1, 27.8]] } } },
-      { id: "HADoxgsslvw", name: "Overhead Triceps Extensions", kit: ["dumbbell", "chair"], label: "Overhead", end: 8, level: "intermediate",
+      { id: "JJcN8VHAsl0", name: "Overhead Triceps Extensions", kit: ["dumbbell", "chair"], label: "Overhead", start: 7, end: 27.1, level: "intermediate",
         loads: ["elbows", "shoulders"],
         setup: [
           "Sit tall on the end of a bench, feet flat on the floor",
@@ -832,7 +832,8 @@ const EX = {
           ["Your upper arms dropping back as you lower", "stop lowering at that point"],
           ["Your lower back arching", "go lighter so your ribs stay down"],
         ],
-        stop: "If your shoulder pinches, stop right away and switch to the floor version." }
+        stop: "If your shoulder pinches, stop right away and switch to the floor version.",
+        sync: { setup: [7.2, 20.5], reps: [12, 26.6], at: { setup: [7.2, null, null], move: [[12.1, 14.9, 17.8, 20.8], [13.7, 16.3, 18.9, 21.7]] } } }
     ]
   },
   ytw: {
@@ -1010,7 +1011,7 @@ const EX = {
     key: "Use a step low enough that your knee is at 90° or less",
     // sources for every reason and mistake: docs/sources.md
     setup: [
-      "Face a stable step that won't slide, lower than the one in the demo",
+      "Face a stable step that won't slide",
       "Hold the dumbbells at your sides, palms in, shoulders down and back",
     ],
     move: [
@@ -1029,8 +1030,8 @@ const EX = {
     ],
     stop: "If your knee hurts, use a lower step.",
     videos: [
-      { id: "DxUNi119Qzs",
-        sync: { reps: [2.4, 11.9], at: { move: [[2.6, 5.5, 8.6], [3.2, 6.2], [3.7, 6.7], [4.2, 7.2]], rep: [[2.6, 5.5, 8.6]] } } }
+      { id: "T7PT5nVHE6s", start: 13, end: 50.2, voice: true,
+        sync: { setup: [13.3, 28.6], reps: [29, 49.6], at: { setup: [13.3, null], move: [[37.4], [29.3, 32.3, 34.3, 38.3, 41.1, 44], [29.7, 32.7, 34.7, 38.7, 41.5, 44.4], [31, 33.1, 35.5, 40, 42.8, 45.6]], rep: [[29.3, 37.4, 41.1]] } } }
     ]
   },
   suitcase: {
@@ -1061,8 +1062,8 @@ const EX = {
     ],
     stop: "If you can't stay upright, use a lighter weight.",
     videos: [
-      { id: "3RKKnZhhelE", start: 9, end: 17.2, voice: true },
-      { id: "bAnCoDrvXc4", label: "Alternate", start: 4 }
+      { id: "VD6u03iRsD8", voice: true,
+        sync: { setup: [0, 12.3], reps: [0, 15.1], at: { setup: [0, null, null, 2.6], move: [[3.2, 8], [8.6], [11.9]], rep: [[3.2, 8]] } } }
     ]
   },
 
@@ -1156,8 +1157,8 @@ const EX = {
     ],
     stop: "If your shoulder pinches, lower the elbow or ease the pressure.",
     videos: [
-      { id: "_IOHtPSYGbk", start: 4, end: 14.5, voice: true,
-        sync: { setup: [4, 14], reps: [6, 14], go: 9, at: { setup: [4, 5, null] } } }
+      { id: "zzvDO56B0HE", start: 3, end: 19.5, voice: true,
+        sync: { setup: [3, 19], reps: [4.9, 19], go: 4, at: { setup: [3, 10.4, null] } } }
     ]
   },
   hamstring: {
@@ -1842,8 +1843,8 @@ const EX = {
     ],
     stop: "Squat inside a rack with the safety bars set. If your knees or back hurt, lower the weight and the depth.",
     videos: [
-      { id: "ZaSetOZFo-k", start: 15, end: 55, voice: true,
-        sync: { setup: [15, 43], reps: [43.4, 54.5], at: { setup: [15, null, null, 17.5, null, 27.6, null], move: [[46.2], [43.6], [46.9], [48.7]], rep: [[49.4]] } } }
+      { id: "Gi9XXhJ-BOs", end: 33.3,
+        sync: { setup: [0, 16.9], reps: [10.9, 32.7], at: { setup: [0, null, null, 0, null, 4.6, null], move: [[10.9, 14, 17.2, 20.2, 23.5], [10.9, 14, 17.2, 20.2, 23.5], [11, 14.2, 17.4, 20.4, 23.7], [12.2, 15.3, 18.5, 21.6, 24.9]], rep: [[26.7]] } } }
     ]
   },
   deadlift: {
@@ -1913,7 +1914,9 @@ const EX = {
     stop: "Use a spotter or safety arms. If your shoulder hurts at the bottom, stop a little above your chest.",
     videos: [
       { id: "xS3MqdFppiY", start: 5,
-        sync: { reps: [5.8, 28.6], at: { move: [[6.1, 9.7, 13.6, 17.3, 20.8, 25], [7.9, 11.2, 15, 18.7, 22.2]], rep: [[12.6, 16.1]] } } }
+        sync: { reps: [5.8, 28.6], at: { move: [[6.1, 9.7, 13.6, 17.3, 20.8, 25], [7.9, 11.2, 15, 18.7, 22.2]], rep: [[12.6, 16.1]] } } },
+      { id: "_QFCI4hhy70", label: "Safety arms", start: 6.2, end: 27.2, voice: true,
+        sync: { setup: [6.4, 26.6], reps: [14.5, 26.6], at: { setup: [6.4, 19.3, 8.2, null, 13.2], move: [[14.6], [17, 21.7]], rep: [[18]] } } }
     ]
   },
   ohp: {
@@ -2134,7 +2137,7 @@ const EX = {
     ],
     stop: "If you feel pain in the groin or on the inside of the knee, lower down and rest.",
     videos: [
-      { id: "bU8aazv5voo", start: 12, end: 21.5, voice: true }
+      { id: "5Z9W6DgxK50", end: 21.4, voice: true }
     ]
   },
   legcurl: {
