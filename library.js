@@ -365,8 +365,10 @@ const EX = {
     ],
     stop: "If anything pinches, go lighter.",
     videos: [
-      { id: "nzTY7j9ocR8", name: "Face Pulls", label: "Dumbbells", end: 9, voice: true },
+      { id: "nzTY7j9ocR8", name: "Face Pulls", label: "Dumbbells", end: 9, voice: true,
+        sync: { reps: [0, 8.1], at: { move: [[0.8, 3.1, 5.4], [1.8, 4, 6.3]] } } },
       { id: "stwYTTPXubo", name: "Band Pull-Aparts", kit: ["band"], label: "Band", start: 8, end: 44, voice: true,
+        sync: { setup: [8, 16], reps: [14.9, 29.9], at: { setup: [8, null, null], move: [[15.1, 25.8], [15.9, 26.7], [20.4]] } },
         key: "Light band; squeeze your shoulder blades",
         setup: [
           "Stand tall, palms down, holding the band with your hands shoulder-width apart",
@@ -690,7 +692,8 @@ const EX = {
     ],
     stop: "If your shoulder pinches, shorten the range.",
     videos: [
-      { id: "7oH0algsdww", start: 5, voice: true }
+      { id: "7oH0algsdww", start: 5, voice: true,
+        sync: { setup: [5, 18.6], reps: [10.2, 18.6], at: { setup: [5, null, null], move: [[10.8, 14.7], [12.6]] } } }
     ]
   },
   pullover: {
@@ -719,8 +722,10 @@ const EX = {
     ],
     stop: "If your shoulder feels uncomfortable, stop earlier.",
     videos: [
-      { id: "qALakTR1nRI", name: "Floor Pullovers", label: "Floor", start: 1, end: 18.3 },
+      { id: "qALakTR1nRI", name: "Floor Pullovers", label: "Floor", start: 1, end: 18.3,
+        sync: { reps: [2.5, 12.7], at: { move: [[3.2], [4.2, 7], [5.5], [8.3]] } } },
       { id: "FK4rHfWKEac", name: "Bench Pullovers", kit: ["dumbbell", "bench"], label: "Bench", start: 15, end: 46, voice: true,
+        sync: { setup: [15, 29.2], reps: [28.4, 45.3], at: { setup: [15, null, 21, null, null], move: [[29.4], [30.4, 35.3, 39.5], [36.6, 41.7]] } },
         setup: [
           "Sit on the floor, your upper back against the side of a flat bench",
           "Hold one dumbbell at your chest, both hands cupping the top end",
@@ -769,7 +774,8 @@ const EX = {
     stop: "If the front of your shoulder strains at the bottom, raise the bench.",
     videos: [
       { id: "1Z6XiaBxwHQ", end: 10.3 },
-      { id: "cbRSu8Ws_hs", label: "Alternate", start: 8, end: 46, voice: true }
+      { id: "cbRSu8Ws_hs", label: "Alternate", start: 8, end: 46, voice: true,
+        sync: { setup: [8, 17.4], reps: [17, 43.6], at: { setup: [8, null, null], move: [[17.1, 28.5, 38.9], [19.7, 25.8, 30.8, 35.7], [24.5, 33.8]], rep: [[17.1, 28.5, 38.9]] } } }
     ]
   },
   triceps: {
@@ -798,7 +804,8 @@ const EX = {
     ],
     stop: "If your shoulder pinches, stop right away.",
     videos: [
-      { id: "Py4I0J6i2kY", name: "Floor Triceps Extensions", label: "Floor", voice: true },
+      { id: "Py4I0J6i2kY", name: "Floor Triceps Extensions", label: "Floor", voice: true,
+        sync: { setup: [0, 12.9], reps: [2.6, 31.8], at: { setup: [0, null, 0.8], move: [[2.7, 6.3, 9.5, 12.6, 15.6, 18.6, 21.3, 23.8, 26.5], [4.2, 7.3, 10.5, 13.6, 16.5, 19.5, 22.1, 24.7, 27.4], [5, 8.2, 11.1, 14.1, 17.1, 19.8, 22.6, 25.1, 27.8]] } } },
       { id: "HADoxgsslvw", name: "Overhead Triceps Extensions", kit: ["dumbbell", "chair"], label: "Overhead", end: 8, level: "intermediate",
         loads: ["elbows", "shoulders"],
         setup: [
@@ -843,8 +850,10 @@ const EX = {
     watch: YTW.watch,
     stop: "If anything hurts, use lighter dumbbells or none at all.",
     videos: [
-      { id: "OFQduBFpDrY", label: "Incline bench" },
+      { id: "OFQduBFpDrY", label: "Incline bench",
+        sync: { reps: [0.8, 43.4], at: { move: [[1.2, 3.7, 6.4], [15, 17.3, 19.8, 22.4], [28.3, 32.3, 35.9, 39.4], [1.2, 3.7, 6.4, 9.2, 12, 15, 17.3, 19.8, 22.4, 25.2, 28.3, 32.3, 35.9], [1.2, 3.7, 6.4, 9.2, 12, 15, 17.3, 19.8, 22.4, 25.2, 28.3, 32.3, 35.9]], rep: [[1.2, 3.7, 6.4, 9.2]] } } },
       { id: "WAnSCSJbQYw", label: "Incline, with A",
+        sync: { reps: [0, 18.4], at: { move: [[0.1, 9.5], [2.5, 11.8], [4.6, 14.1], [6.9, 16.1], [0.1, 2.5, 4.6, 6.9, 9.5, 11.8], [0.1, 2.5, 4.6, 6.9, 9.5, 11.8, 13.8]], rep: [[0.1, 9.5]] } },
         setup: ["Kneel behind an incline bench and lie your chest on the pad, arms hanging down", ...YTW.setup],
         move: [
           ["First, raise your arms forward and out in a Y, thumbs up", "the Y works your lower trapezius most"],
@@ -972,7 +981,8 @@ const EX = {
     ],
     stop: "If your knee hurts, use a lower step.",
     videos: [
-      { id: "DxUNi119Qzs" }
+      { id: "DxUNi119Qzs",
+        sync: { reps: [2.4, 11.9], at: { move: [[2.6, 5.5, 8.6], [3.2, 6.2], [3.7, 6.7], [4.2, 7.2]], rep: [[2.6, 5.5, 8.6]] } } }
     ]
   },
   suitcase: {
@@ -1189,8 +1199,10 @@ const EX = {
     ],
     stop: "If your knees hurt, only go as low as feels comfortable.",
     videos: [
-      { id: "3fl7uYmiMVw" },
-      { id: "P-yaD24bUE8", label: "Side view", start: 30, end: 39, voice: true }
+      { id: "3fl7uYmiMVw",
+        sync: { reps: [0.3, 18.2], at: { move: [[0.8, 4.1, 7.3, 10.6, 14.2], [1.5, 4.9, 8.1, 11.5, 15], [2.4, 5.6, 8.8, 12.3]] } } },
+      { id: "P-yaD24bUE8", label: "Side view", start: 30, end: 39, voice: true,
+        sync: { reps: [30, 38], at: { move: [[32.8], [33.2], [30.9, 34.1]] } } }
     ]
   },
   gobletsquat: {
@@ -1314,7 +1326,8 @@ const EX = {
     ],
     stop: "If your wrists hurt, hold dumbbell handles. If your shoulders hurt, keep your elbows closer to your sides.",
     videos: [
-      { id: "ZR1QBUtC1GY", start: 12, end: 55, voice: true }
+      { id: "ZR1QBUtC1GY", start: 12, end: 55, voice: true,
+        sync: { setup: [12, 32], reps: [34, 52], at: { setup: [12, null, null, null], move: [[34.7, 44.5], [35.6, 38, 45.4, 47.5], [39.7, 48.8]] } } }
     ]
   },
   bandpulldown: {
