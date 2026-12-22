@@ -348,7 +348,7 @@ sourced; on the turn up sources differ); a reason for the hand and knee placemen
 where you should not feel it; shrugging, or a locked or sagging supporting elbow, as mistakes;
 the cost of the hips moving. Couldn't read: NSCA's thoracic mobility PDF (403), StatPearls (reCAPTCHA).
 
-## `hip9090`: 90/90 Hip Swivels, both demos
+## `hip9090`: 90/90 Hip Swivels
 
 Read 2026-11-30 (session C, second batch).
 
@@ -381,6 +381,9 @@ title and before an orange end card at about 15.7 s. Unanswered for want of a so
 and tempo for the switch; why sit tall or use the hands; feet sliding as a named mistake; how the
 back knee is loaded. Couldn't read: University of Michigan HR "Hip Movements" (403), the Prehab
 Guys library (login), Livestrong (gone).
+
+**Second demo dropped 2026-12-22** ("the alternate" above): it cut to the other side just where the knees swing over.
+The main demo shows the whole swing, several times.
 
 ## `armcircles`: Arm Circles, and the Palms down demo
 
@@ -732,6 +735,9 @@ and down; any measure of the brachialis in a hammer curl. Couldn't read: MasterC
 StatPearls (browser check), Cleveland Clinic's muscle pages (404); no hospital page on this curl
 turned up.
 
+**Demo swapped 2026-12-22** (demo 1 only: `H56GDPznsT4`, Aaron Bilecki). The previous demo 1 curled both arms at once: "both demos
+alternate" above was wrong for it, and is right now. Text unchanged.
+
 ## `triceps`: Floor Triceps Extensions, and the Overhead demo
 
 Read 2026-11-30 (session C, third batch).
@@ -773,6 +779,9 @@ found no more activity overhead; Maeo's result is about length, so the feel line
 Unanswered for want of a source: getting two dumbbells into place on the floor and down again;
 where the head goes on the floor; what flaring the elbows costs; locking out (the two ACE pages
 differ). Couldn't read: Cleveland Clinic page 7051 (404), UCHealth (403), StatPearls (bot check).
+
+**Demo swapped 2026-12-22** (the overhead demo only: `JJcN8VHAsl0`, Jase Stuart): it sits down on the end of a bench, brings the
+dumbbell overhead and does five reps; the previous one had 7.5 s in all. Text unchanged.
 
 ## `floorpress`: Floor Press, both demos
 
@@ -1043,7 +1052,7 @@ Sources:
 
 | Line | Source |
 |---|---|
-| Set-up: a stable step that won't slide, lower than the demo's | NSCA (a nonslip floor and top); Physitrack ("stable and secure"); the Focus (the demo's box is higher than it allows). |
+| Set-up: a stable step that won't slide | NSCA (a nonslip floor and top); Physitrack ("stable and secure"). |
 | Set-up: dumbbells at the sides, palms in, shoulders down and back | ACE #28 ("palms facing inwards. Depress and retract your scapulae (pull shoulders down and back)"). |
 | Movement: the whole foot on the step | NSCA ("must be made by the entire foot"); WWL; Physitrack; the demo. |
 | Movement: breathe out and push through that foot to stand up | General principles; NASM ("push off the mid-foot of the stepping foot"); UMass ("breathe normally"). |
@@ -1065,6 +1074,12 @@ knee height, so the set-up says to use a lower step than the demo's, as before. 
 couldn't show whether it alternates the lead leg; the text keeps one leg at a time (Sussex).
 Unanswered for want of a source: a knee reason for stepping down slowly; heel or mid-foot; how much
 the back leg helps when it pushes. Couldn't read: Human Kinetics' own step-up excerpt (403).
+
+**Demo swapped 2026-12-22** (`T7PT5nVHE6s`, Royal Free London NHS): a low step, one leg leading every rep, the back foot coming up beside
+it and stepping down first. The previous demo seemed to change leg each rep, on a box higher than the Focus allows; "the demo" above
+is that one. One leg at a time stays (Sussex; NASM accepts either way): a beginner has one thing to repeat, and it matches how
+a plan counts "each side". The set-up line loses "lower than the one in the demo", now untrue; the Focus gives the height. The
+demo uses no dumbbells, which are optional here.
 
 ## `slbridge`: Single-Leg Glute Bridge, both demos
 
@@ -1111,7 +1126,7 @@ single-leg bridge page; Tobey & Mike 2018 (not found).
 
 **Decided (owner, 2026-12-01):** Focus "Squeeze your glute at the top": the 2 seconds had no source (sources hold 3–6 s and give no reason to hold).
 
-## `suitcase`: Suitcase Carries, both demos
+## `suitcase`: Suitcase Carries
 
 Read 2026-11-30 (session C, fourth batch).
 
@@ -1144,6 +1159,10 @@ and AAOS (luggage) says the same; McGill 2009 found it less than a farmer's or y
 loads tested. Unanswered for want of a source: where the free arm goes; how to grip beyond "firm";
 breathing beyond "keep breathing". Couldn't read: NSCA's loaded-carry article (refuses automated
 access); MacEwan University's carry pages (gone).
+
+**Demo swapped 2026-12-22** (`VD6u03iRsD8`, Strong Made Simple; the second demo is dropped). "The demos" above are the
+two it replaces, which walked for 3 s and 5 s. The new one squats to pick the dumbbell up, walks about 9 s, squats to
+set it down and turns to take it with the other hand, so every line has its picture. Text unchanged.
 
 ## `bwsquat`: Bodyweight Squat, both demos
 
@@ -1928,6 +1947,10 @@ backwards (REP Fitness); the set-up line describes the first. Unanswered for wan
 the toes turn out; how many steps back beyond NASM's two; whether to wear a belt for fives. Couldn't
 read: Rogue's rack guide (403); Cybex and TDS rack manuals (403); Starting Strength (403).
 
+**Demo swapped 2026-12-22** (`Gi9XXhJ-BOs`, kafetters): grip, duck under, step back, five squats inside a rack with the safety bars in
+view, then the bar back on the hooks. "The demo" above, its trim and its mismatches are the previous one's (a single rep).
+Setting the hooks and safety arms and putting collars on still aren't shown. Text unchanged.
+
 ## `deadlift`: Barbell Deadlift
 
 Read 2026-11-30 (session C, sixth batch).
@@ -2030,6 +2053,10 @@ one shoulder force); rest between sets. Couldn't read: Green & Comfort 2007 (403
 rack guide (403); Starting Strength (refused); the US Army fact sheet (certificate error).
 
 **Decided (owner, 2026-12-01):** now loads the elbows too (Western, The Prehab Guys, NASM); the safety line ends "stop a little above your chest", the physios' first suggestion, instead of "lower the weight".
+
+**Second demo added 2026-12-22** ("Safety arms", `_QFCI4hhy70`, Powertec): lying down, the grip, unracking, and the bar
+coming down to just above the safety arms, close up. It has too few clean reps to be the main demo, and its end (the bar
+left on the safety arms, as when stuck) is trimmed off, so putting the bar back on the hooks still isn't shown. Text unchanged.
 
 ## `ohp`: Barbell Overhead Press
 
@@ -2318,6 +2345,10 @@ along the thigh the knee sits; breathing for this exercise; how to get in and ou
 beyond "Long, strong neck". Couldn't read: Harøy 2019 full text (403); the Oxford NHS adductor leaflet
 (SSL failure); full texts of Serner, Ishøi, Collings, O'Connor, Marušič.
 
+**Demo swapped 2026-12-22** (`5Z9W6DgxK50`, Rehab My Patient): a 19 s hold on a chair instead of 6 s on a bench, after the bottom
+leg lifts to meet the seat. "The demo" above is the previous one. It too starts with the hips already up. It ends at 21.4 s,
+before the leg comes down. Text unchanged.
+
 ## `wallslide`: Wall Slides (towel)
 
 Read 2026-12-01 (session C, seventh batch). Two exercises share the name: a towel slide for range of
@@ -2389,6 +2420,10 @@ shoulders (Singh 2017). Hold 30 s is in range (ACE 15–30 s, Harvard 30 s); lev
 Unanswered for want of a source: what to do if the hand can't reach (only Sussex: a towel); the head;
 how to change sides. Couldn't read: NASM's and Hinge's triceps-stretch pages (404); StatPearls full text
 (reCAPTCHA); the Mass General and UCSF stretching PDFs.
+
+**Demo swapped 2026-12-22** (`zzvDO56B0HE`, sportsinjuryclinic.net): seen from behind, so the hand going down the back shows; the
+two-handed hold runs about 5 s from afar, then 7 s close up. "The demo" above, and its trim, are the previous one's. The
+new one pulls the elbow toward the head too, and has no side bend. Text unchanged.
 
 ## `hamstring`: Hamstring Doorway Stretch, both demos
 
