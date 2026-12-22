@@ -397,7 +397,7 @@ const Video = {
   yt: null, ready: false, active: false, looped: null,   // looped: the demo whose loop is in the log
   key: null, list: [], idx: 0, tried: new Set(), pending: null,
   blocked: false, lastMuteCall: 0, stallTimer: null, soundTimer: null,
-  span: null, seekAt: 0, seeking: false, retriedAt: 0,
+  span: null, led: {}, seekAt: 0, seeking: false, retriedAt: 0,
 
   load() {
     if (TEST_MODE) return;                        // the self-test supplies its own player
@@ -464,7 +464,7 @@ const Video = {
   },
   play(v) {
     if (!this.active) return;
-    this.span = null;
+    this.span = null; this.led = {};
     if (v.model) { clearTimeout(this.stallTimer); this.pending = null; if (this.ready) this.yt.pauseVideo(); return Model.show(v.model); }
     Model.hide();
     if (!this.ready) { this.pending = v; return; }
@@ -488,7 +488,9 @@ const Video = {
      set-up and its reps are, and the moments that show each movement line. The part being talked about loops, and a
      movement line waits for the next moment that shows it. The coach waits for the picture, rather than the picture
      jumping to the coach, because YouTube covers the picture with its title and buttons for about four seconds after
-     every jump. A demo without marks loops whole, and nothing waits for it. */
+     every jump. A demo without marks loops whole, and nothing waits for it.
+     A hold runs on a clock, so there nothing waits: its lines have no moments, the hold itself loops, and leadIn has
+     the picture come out of the getting-in as the hold starts. */
   // What loops when no line has asked for a part: the reps, or the whole trimmed demo when its own voice is on, or in
   // Up next with no coach to go with the set-up
   home() {
@@ -506,15 +508,15 @@ const Video = {
     const s = this.current()?.sync, playing = () => this.yt.getPlayerState() === YT.PlayerState.PLAYING;
     if (!this.active || !this.ready || !s) return true;
     if (part === "setup") {
-      const at = s.at.setup?.[i], t = this.yt.getCurrentTime() || 0;
+      const at = s.at?.setup?.[i], t = this.yt.getCurrentTime() || 0;
       const span = s.setup ? [at ?? (i && this.span ? this.span[0] : s.setup[0]), s.setup[1]] : s.reps;
       const jump = at != null ? Math.abs(t - at) >= 0.4 : t >= span[1] || t <= span[0] - 0.5;
-      if (jump && playing() && Date.now() - this.seekAt < 5000) return false;   // the picture has just looped
+      if (jump && this.yt.getPlayerState() !== YT.PlayerState.PAUSED && Date.now() - this.seekAt < 5000) return false;   // the picture has just looped (it may still be loading)
       this.span = span;
       if (at != null) this.seek(at); else this.keepIn(true);
       return true;
     }
-    const moments = s.at[part]?.[i];
+    const moments = s.at?.[part]?.[i];
     this.span = s.reps;                           // also from a set-up that runs on into the reps
     if (!moments || !playing()) return !moments || this.yt.getPlayerState() === YT.PlayerState.PAUSED || Date.now() - this.seekAt > 4000;
     const t = this.yt.getCurrentTime() || 0, [from, to] = s.reps;
@@ -526,13 +528,34 @@ const Video = {
     this.seek(next);
     return true;
   },
+  // Before a hold starts by itself (at the end of Up next, a change of sides or a rest), once: the picture goes back to
+  // the getting-in, timed to reach the demo's `go` second with "Go." and play on into the hold. When the part that's
+  // playing ends just before that, one jump does for both. True when it has the picture where it should be.
+  leadIn(t) {
+    const s = this.current().sync, timer = Workout.timer, left = Workout.toHold();
+    if (s?.go == null || left == null || this.led.timer === timer || Sound.videoSounds() || this.yt.getPlayerState() !== YT.PlayerState.PLAYING) return false;
+    const start = (s.setup || s.reps)[0], ended = t >= (this.span || this.home())[1], to = Math.max(start, s.go - left);
+    if (left > s.go - start + (ended ? 5 : 0)) return false;
+    if (Math.abs(t - to) >= 1) {
+      if (Date.now() - this.seekAt < 5000) return false;
+      this.seek(to);
+    }
+    this.led = { timer, from: to }; this.span = null;
+    return true;
+  },
   // Every tick: past the end of the part that's playing (or outside it), back to its start. Trimmed demos too:
   // YouTube forgets endSeconds once it has been sent to another second.
   keepIn(now = false) {
     const t = this.yt.getCurrentTime?.(), v = this.current();
     if (t == null || !v || v.model || (!now && Date.now() - this.seekAt < 1000)) return;
-    if (!Sound.coachSpeaks()) this.span = null;
-    const [from, to] = this.span || this.home();
+    if (!Sound.coachSpeaks() || Workout.holding()) this.span = null;
+    if (!now && this.leadIn(t)) return;
+    const part = this.span || this.home(), [from, to] = part, go = part === v.sync?.reps ? v.sync.go : null;
+    // On its way into the hold (I'm ready came early, or leadIn): it plays on. Too far off for that: straight to `go`
+    if (go != null && t < to) {
+      if (t > Math.min(from, go - 4, this.led.from ?? from) - 0.5 || Voice.finishing || Date.now() - this.seekAt < 5000) return;
+      return this.seek(go);
+    }
     // (without marks: only what endSeconds missed)
     if (v.sync ? t < to && t > from - 0.5 : t < to + 0.3) return;
     if (!now && !Voice.playing && !Voice.queue.some((l) => !l.when)) this.span = null;    // the coach has said it all: the reps
@@ -804,6 +827,8 @@ const Workout = {
   // a hold's part right now (hold, swap or rest), or null
   part() { const st = this.step(); return st?.seq && this.pi >= 0 ? st.seq[this.pi] : null; },
   holding() { return !!this.part(); },
+  // seconds until a hold starts by itself, or null when none is coming up
+  toHold() { const { phase, left } = this.timer; return phase === "swap" || phase === "rest" || (phase === "next" && this.step().dose.time) ? left : null; },
   // Which demo (and so which variant's text) applies to an exercise right now
   variantOf(key) { return Video.key === key ? Video.idx : Video.preferred(key); },
   // The user switched to a different variant: redraw the panel and coach that variant from the top
