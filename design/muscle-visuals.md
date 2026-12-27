@@ -2,6 +2,10 @@
 
 Goal (owner): while exercising, see the muscles an exercise works, in an anatomical, moving view, to help the mind-muscle connection. Inspiration: AnatoBase. Status: a prototype is on staging in three stages; the next section says where it stands.
 
+## Independent review and a new route (2026-12-27; awaiting the owner's pick)
+
+The owner asked for a fresh look: "i still feel the body looks weird ... you are free to question existing assumptions". Findings: (1) drawing live on the phone was never questioned, though every loop has a fixed camera and is the same each time; it forces the coarse mesh, simple joints and flat light. (2) The bodies were bent to fit the skeleton and then patched; the untouched Blender man looks right. (3) Skin and shorts cover the muscles being taught, so the muscles became stickers. The trial (`design/figure/README.md`) films an untouched body offline with its muscles as its own surface: goblet squat, deadlift and row, man and woman, a grey figure and a skin look. Until the owner picks, A stays on staging as it is.
+
 ## Where this stands, and the owner's bar (2026-11-30; read this first)
 
 **The bar, in the owner's words (2026-11-30):** "i just don't want a body for a body's sake. it should be realistic and high fidelity while clearly bringing attention to the muscles and bones in question for the exercise and being instructive enough for a new user".

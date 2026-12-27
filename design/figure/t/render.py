@@ -1,0 +1,36 @@
+exec(open(__import__('os').environ['FIG']+'/t/look.py').read())
+exec(open(S+'t/pose.py').read())
+studio(size=(int(os.environ.get('PX',565)),int(os.environ.get('PX',565))*520//565),samples=48,world=.42,floor=FL); SK=os.environ.get('LOOK')=='skin'; M=body_mat(base='#c58f70',relief=.0,skin=.35,rough=.48) if SK else body_mat(); lights(.92)
+iron=mat_principled('iron',hexc('#2b2f34'),.45,.0,.5); chrome=mat_principled('chrome',hexc('#9aa1a8'),.28,1.); pad=mat_principled('pad',hexc('#4a5057'),.6); eye=mat_principled('eye',hexc('#b3b7bc'),.4)
+def run(ex,k,cams,mains,helps,name,**kw):
+    D,P,pr=pose(ex,FR[ex]['f'][k]); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,mains,helps,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad)
+    for i,c in enumerate(cams): camera(*c); shot(f'{S}out/{BODY[0]}-{name}-{i}.png')
+    for q in[o]+ob: bpy.data.objects.remove(q)
+sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'; sc.view_settings.exposure=0
+if SK:      # eyes: white, iris, pupil by how far forward each point lies
+    for o_,v_ in EY:
+        ce=v_.mean(0); r=np.linalg.norm(v_-ce,axis=1); an=np.degrees(np.arccos(np.clip((v_-ce)[:,0]/r,-1,1))); a_=o_.data.attributes.new('an','FLOAT','POINT'); a_.data.foreach_set('value',an.astype('f4'))
+    n_=eye.node_tree; at_=n_.nodes.new('ShaderNodeAttribute'); at_.attribute_name='an'; rp=n_.nodes.new('ShaderNodeValToRGB'); mp=n_.nodes.new('ShaderNodeMath'); mp.operation='DIVIDE'; mp.inputs[1].default_value=90; n_.links.new(at_.outputs['Fac'],mp.inputs[0]); n_.links.new(mp.outputs[0],rp.inputs['Fac']); e_=rp.color_ramp.elements; e_[0].position=.0; e_[0].color=(.01,.01,.01,1); e_[1].position=1; e_[1].color=(.75,.73,.7,1)
+    for p_,c_ in((.13,(.01,.01,.01,1)),(.15,(.10,.05,.025,1)),(.30,(.06,.03,.015,1)),(.34,(.75,.73,.7,1))): q_=e_.new(p_); q_.color=c_
+    n_.links.new(rp.outputs['Color'],n_.nodes['Principled BSDF'].inputs['Base Color'])
+set_base(RESTB); o=build(); bpy.data.objects.remove(o)   # neutral-figure mask read at rest
+G=(['quads','glutes'],['adductors','hams','upperback']); H_=(['hams','glutes'],['adductors','lowerback','forearms']); R_=(['lats','upperback'],['biceps','reardelts','forearms'])
+CAMS={'g':((2,3,0),40,5,530),'gb':((0,-20,0),150,6,430),'r':((8,3,0),118,8,530),'s':((14,-34,0),132,24,440),'sf':((14,-30,0),62,10,440)}
+SET={'g':('gobletsquat',G,{}),'gb':('gobletsquat',G,{}),'r':('rdl',H_,{}),'s':('sarow',R_,dict(side=1,hside=1)),'sf':('sarow',R_,dict(side=1,hside=1))}
+def mixF(ex,k):
+    k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
+    if f<1e-6: return a
+    b=FR[ex]['f'][min(40,k0+1)]; return dict(R={q:slerp(np.array(a['R'][q]),np.array(b['R'][q]),f) for q in a['R']},P={q:((1-f)*np.array(a['P'][q])+f*np.array(b['P'][q])) for q in a['P']})
+def one(key,k,path,cam=None):
+    ex,g,kw=SET[key]; D,P,pr=pose(ex,mixF(ex,k)); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,*g,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad); camera(*(cam or CAMS[key])); shot(path)
+    for q in[o]+ob: bpy.data.meshes.remove(q.data)
+if __name__=='__main__':
+    a=sys.argv[-1].split(',')
+    if a[0]=='film':        # film,<key>,<from>,<to>,<n>,<part>,<parts>
+        import time; k,lo,hi,n,pt,pts=a[1],float(a[2]),float(a[3]),int(a[4]),int(a[5]),int(a[6]); os.makedirs(f'{S}out/film-{BODY[0]}-{k}',exist_ok=True); t=time.time()
+        for i in range(pt,n,pts):
+            p=f'{S}out/film-{BODY[0]}-{k}/{i:03d}.png'
+            if not os.path.exists(p): one(k,lo+(hi-lo)*i/(n-1),p)
+        print('LOG film',k,round(time.time()-t))
+    else:
+        for x in a: k,q=x.split(':'); one(k,float(q),f'{S}out/{BODY[0]}{"s" if SK else ""}-{k}-{q}.png')

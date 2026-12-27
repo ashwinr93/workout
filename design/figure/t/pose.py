@@ -1,0 +1,66 @@
+# whole poses: his own proportions, the app's joint rotations, hands and feet put exactly where they belong
+FL=float(RESTB[:,1].min()); AY=HEADS[IDX['foot.L']][1]-FL; HAND={}
+for s,sg in(('.R',1),('.L',-1)):
+    w=head('wrist'+s); i,l,m=head('finger2-1'+s),head('finger5-1'+s),head('finger3-1'+s); hd=unit(m-w); kn=unit((i-l)-((i-l)@hd)*hd); pn=np.cross(hd,kn)*sg; 
+    th=head('finger1-3'+s)-w; 
+    if pn@(tail('finger3-3'+s)-m-((tail('finger3-3'+s)-m)@hd)*hd)<0: pn=-pn
+    HAND[s]=dict(hd=hd,kn=kn,pn=pn,len=np.linalg.norm(m-w))
+def basis(h,p): h=unit(np.array(h,float)); p=np.array(p,float); p=unit(p-(p@h)*h); return np.stack([h,p,np.cross(h,p)],1)
+def set_hand(D,s,hd,pn):
+    old=D['wrist'+s]; new=basis(hd,pn)@basis(HAND[s]['hd'],HAND[s]['pn']).T; X=new@old.T
+    for b in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING: D[b+s]=X@D[b+s]
+def settle(D,P,s):       # the forearm's twist shared along it, between the elbow and the hand
+    a=unit(head('wrist'+s)-head('lowerarm01'+s)); now=unit(P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]); W_=D['wrist'+s]; tw=aim(W_,W_@a,now); e=aim(D['lowerarm01'+s],D['lowerarm01'+s]@a,now)
+    u=D['upperarm02'+s]; ue=aim(u,u@a,now); D['lowerarm01'+s]=slerp(ue,tw,.3); D['lowerarm02'+s]=slerp(ue,tw,.75)
+def curlset(D,s,mcp,pip,dip,th=0.,splay=0.):
+    H=HAND[s]; W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn'])
+    def rot(d,ax): x,y,z=ax; K_=np.array([[0,-z,y],[z,0,-x],[-y,x,0]]); t=np.radians(d); return np.eye(3)+np.sin(t)*K_+(1-np.cos(t))*K_@K_
+    for i in range(2,6):
+        sp=rot(splay*(i-3.5),H['pn']); a=np.cumsum([mcp,pip,dip])
+        for j in(1,2,3): D[f'finger{i}-{j}{s}']=W_@sp@rot(a[j-1],ax)
+    for j in(1,2,3): D[f'finger1-{j}{s}']=W_@rot(th*j/2,ax)
+def palm(D,P,s,out=3.,along=.92): H=HAND[s]; return P[IDX['wrist'+s]]+D['wrist'+s]@(H['hd']*H['len']*along+H['pn']*out)
+CHEST=None; DB=5.8 if BODY=='man' else 4.9
+def pose(ex,F):
+    D=rotations(F['R'],None); P=fk(D,np.zeros(3)); props=[]
+    if ex=='gobletsquat':
+        P=P+np.array([-np.mean([P[IDX['foot'+s]][0] for s in('.L','.R')]),FL+AY-np.mean([P[IDX['foot'+s]][1] for s in('.L','.R')]),0])
+        global CHEST
+        if CHEST is None:
+            sh=head('upperarm01.R')[1]; m=(np.abs(RESTB[:,1]-(sh-9))<1.5)&(np.abs(RESTB[:,2])<2); CHEST=RESTB[m][np.argmax(RESTB[m][:,0])]
+        b=IDX['spine01']; c=P[b]+D['spine01']@(CHEST-HEADS[b]); T=c+np.array([DB+.7,3.,0]); T[2]=0
+        for s,sg in(('.R',1),('.L',-1)):
+            hd,pn=np.array([.12,1,.30*sg]),np.array([-.05,.32,-sg]); set_hand(D,s,hd,pn); H=HAND[s]; h=unit(hd); 
+            pc=T+np.array([.6,-1.2,sg*(DB-.1)]); wr=pc-(D['wrist'+s]@(H['hd']*H['len']*.80+H['pn']*1.7)); sh=P[IDX['upperarm01'+s]]
+            arm_to(D,P,s,wr,pole=np.array([-.15,-1.,.28*sg])); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,8,22,14,10,3)
+        P=fk(D,P[IDX['root']]); props=[('db',T-np.array([0,10.,0]),(0,1,0))]
+    elif ex=='rdl':
+        P=P+np.array([-np.mean([P[IDX['foot'+s]][0] for s in('.L','.R')]),FL+AY-np.mean([P[IDX['foot'+s]][1] for s in('.L','.R')]),0])
+        for s,sg in(('.R',1),('.L',-1)):      # the weights just clear of the front of the legs, all the way down
+            H=HAND[s]; sh,kn_,an_,hp_=(P[IDX[b+s]] for b in('upperarm01','lowerleg01','foot','upperleg01')); w0=P[IDX['wrist'+s]]; gy=w0[1]-H['len']; f=(gy-an_[1])/(kn_[1]-an_[1]); g2=(gy-kn_[1])/(hp_[1]-kn_[1]); lx=an_[0]+f*(kn_[0]-an_[0]) if f<1 else kn_[0]+np.clip(g2,0,1)*(hp_[0]-kn_[0]); rad=5.2+max(0,min(1,f))*1.6+np.clip(g2,0,1)*1.6
+            gx=lx+rad+DB-.6; z=max((26 if BODY=='man' else 23)/2+1.6,abs(an_[2])+(abs(sh[2])-abs(an_[2]))*.55)*sg; L_=np.linalg.norm(w0-sh)*.998; wx=gx+2.4; dy=np.sqrt(max(0,L_**2-(wx-sh[0])**2-(z-sh[2])**2)); arm_to(D,P,s,np.array([wx,sh[1]-dy,z]),pole=np.array([-1.,0,.3*sg])); P=fk(D,P[IDX['root']])
+            down=unit(P[IDX['wrist'+s]]-P[IDX['upperarm01'+s]]); set_hand(D,s,down,np.array([-1.,0,-.25*sg])); settle(D,P,s); curlset(D,s,62,88,52,30)
+        P=fk(D,P[IDX['root']]); props=[('db',palm(D,P,s),np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn'])) for s in('.R','.L')]
+    elif ex=='sarow':
+        FP={k:np.array(v) for k,v in F['P'].items()}; k=P[IDX['lowerleg01.L']]; P=P+np.array([FP['tibiaL'][0],FL+43+6.0,FP['tibiaL'][2]])-k
+        leg_to(D,P,'.R',np.array([FP['footR'][0],FL+AY,FP['footR'][2]])); 
+        wr=np.array([FP['handL'][0]-2,FL+43+3.3,FP['handL'][2]]); set_hand(D,'.L',(1,-.05,-.1),(0,-1,0)); arm_to(D,P,'.L',wr); P=fk(D,P[IDX['root']]); settle(D,P,'.L'); curlset(D,'.L',2,4,2,0,5)
+        s='.R'; fw=P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]; set_hand(D,s,fw,np.array([0,0,-1.])); settle(D,P,s); curlset(D,s,62,88,52,30)
+        P=fk(D,P[IDX['root']]); props=[('db',palm(D,P,s),np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn'])),('bench',)]
+    return D,P,props
+EY=[]
+for s in('L','R'):
+    e=bpy.data.objects[('GEO-body_male_realistic.eye.' if BODY=='man' else 'GEO-body_female_realistic.eye.')+s]; m=bpy.data.meshes.new_from_object(e); m.transform(e.matrix_world); v=np.empty(len(m.vertices)*3,'f4'); m.vertices.foreach_get('co',v); o=bpy.data.objects.new('eye',m); sc.collection.objects.link(o); m.shade_smooth(); EY.append((o,ours(v.reshape(-1,3).astype('f8'))))
+def eyes(D,P,mat):
+    b=IDX['head']
+    for o,v in EY: x=theirs((v-HEADS[b])@D['head'].T+P[b]); o.data.vertices.foreach_set('co',x.astype('f4').ravel()); o.data.update(); o.data.materials.clear(); o.data.materials.append(mat)
+def box(lo,hi,mat,bev=1.5):
+    a,b=np.array(lo,float),np.array(hi,float); bpy.ops.mesh.primitive_cube_add(size=1,location=vec((a+b)/2)); o=bpy.context.object; o.scale=((b-a)[2]/K,(b-a)[0]/K,(b-a)[1]/K); bpy.ops.object.transform_apply(location=False,scale=True,rotation=False); q=o.modifiers.new('b','BEVEL'); q.width=bev/K; q.segments=5; o.data.materials.append(mat); o.data.shade_smooth(); return [o]
+def make(props,iron,chrome,pad):
+    out=[]
+    for p in props:
+        if p[0]=='db': out+=dumbbell(p[1],p[2],r=DB,L=26 if BODY=='man' else 23,mat=iron,m2=chrome)
+        elif p[0]=='bench':
+            out+=box((-42,FL+36,-22),(76,FL+43,4),pad,2.2)
+            for x in(-30,64): out+=box((x-2.2,FL,-11),(x+2.2,FL+36,-7),iron,.5)+box((x-2.2,FL,-24),(x+2.2,FL+4,6),iron,.8)
+    return out
