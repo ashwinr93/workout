@@ -42,8 +42,8 @@ def rdl_off(D):      # how far forward the weights are carried, by how far he ha
         del _R['try']; Y_=np.pad(Y_,2,'edge'); Y_=np.array([Y_[i:i+3].max() for i in range(len(Y_)-2)]); Y_=np.array([Y_[i:i+3].mean() for i in range(len(Y_)-2)]); o=np.argsort(X_); _R['off']=(np.array(X_)[o],Y_[o]); print('LOG weights carried forward by',Y_.round(1))
     return float(np.interp(b,*_R['off']))
 CHEST=None; DB=5.8 if BODY=='man' else 4.9; L_DB=26 if BODY=='man' else 23
-def db_depth(X,c,ax,up,r):      # how far each point is from a dumbbell's surface, cm: less than 0 is inside it. Its heads are six-sided, a flat side towards up
-    v=X-c; a=np.abs(v@ax); p=v@up; q=v@np.cross(ax,up); six=np.max([np.abs(p),np.abs(p*.5+q*.866),np.abs(p*.5-q*.866)],0)-r*1.06*.866; return np.minimum(np.maximum(six,np.abs(a-(L_DB/2-3.2))-3.2),np.maximum(np.hypot(p,q)-1.5,a-L_DB/2))
+def db_depth(X,c,ax,up,r,L=L_DB,h=6.4):      # how far each point is from a dumbbell's surface, cm: less than 0 is inside it. Its heads are six-sided, a flat side towards up
+    v=X-c; a=np.abs(v@ax); p=v@up; q=v@np.cross(ax,up); six=np.max([np.abs(p),np.abs(p*.5+q*.866),np.abs(p*.5-q*.866)],0)-r*1.06*.866; return np.minimum(np.maximum(six,np.abs(a-(L-h)/2)-h/2),np.maximum(np.hypot(p,q)-1.5,a-L/2))
 def pose(ex,F):
     if ex in MOVES: return MOVES[ex](F)
     D=rotations(F['R'],None); P=fk(D,np.zeros(3)); props=[]
@@ -97,7 +97,7 @@ def box(lo,hi,mat,bev=1.5):
 def make(props,iron,chrome,pad):
     out=[]
     for p in props:
-        if p[0]=='db': out+=dumbbell(p[1],p[2],r=p[4] if len(p)>4 else DB,L=L_DB,mat=iron,m2=chrome,up=p[3] if len(p)>3 else(0,1,0))
+        if p[0]=='db': out+=dumbbell(p[1],p[2],r=p[4] if len(p)>4 else DB,L=p[5] if len(p)>5 else L_DB,h=p[6] if len(p)>6 else 6.4,mat=iron,m2=chrome,up=p[3] if len(p)>3 else(0,1,0))
         elif p[0]=='bench':
             out+=box((-42,FL+36,-22),(76,FL+43,4),pad,2.2)
             for x in(-30,64): out+=box((x-2.2,FL,-11),(x+2.2,FL+36,-7),iron,.5)+box((x-2.2,FL,-24),(x+2.2,FL+4,6),iron,.8)

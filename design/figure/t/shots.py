@@ -1,7 +1,7 @@
 # shots.py: what each film is made of. Read by joints.py (which renders the parts) and reveal.py (which cuts them together and adds the words).
 # a part: name, view, from step, to step, how many, camera at its start, at its end (at, yaw, pitch, distance), which pictures (mask: him in red and the kit in green, for lesson.py's marks to keep clear of). A label must be true of the pose on screen: measure.py says so.
 BR,BZ=((-20,-52,0),76,8,365),((4,-49,0),75,4,250); BF=((-19,-47,0),88,3,350); DF,DB_=((8,1,0),28,10,500),((-4,3,0),106,7,520); DZ=((9,-3,0),98,6,325); DW=((-13,3,0),118,7,475); DS=((2,31,0),100,7,342); CW,CN,CZ=((-8,-3,0),58,10,650),((-7,-28,0),58,11,510),((-12,-6,0),86,3,250); RW=((14,-20,0),86,40,470)
-GR=((-9,-46,0),70,9,396); GS=((17,-34,0),66,9,525); GL=((3,-46,0),70,9,456); GN=((0,-50,0),62,42,412); GF=((-15,-47,0),84,5,392)      # the bridge lesson: his whole body from the side; sat up; lying with his feet still far out; the weight, both hands and his stomach from above; nearly square on for the back
+GR=((-9,-46,0),70,9,396); GS=((17,-34,0),66,9,525); GL=((7,-46,0),70,9,472); GN=((5,-50,0),62,42,432); GF=((-15,-47,0),84,5,392)      # the bridge lesson: his whole body from the side; sat up; lying with his feet still far out; the weight, both hands and his stomach from above; nearly square on for the back
 LM,LB,LF='plain,mask','plain,bone,mask','real,mask'
 PARTS={
  'bridge':[('rep','b',0,40,31,BR,BR,'plain'),('zoom','b',0,0,13,BR,BZ,'plain'),('work','b',0,40,31,BZ,BZ,'plain'),('turn','b',40,40,13,BR,BF,'plain,bone'),('fault','bh',0,40,13,BF,BF,'plain,bone')],

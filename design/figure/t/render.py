@@ -1,7 +1,7 @@
 exec(open(__import__('os').environ['FIG']+'/t/look.py').read())
 exec(open(S+'t/pose.py').read())
 studio(size=(int(os.environ.get('PX',565)),int(os.environ.get('PX',565))*520//565),samples=int(os.environ.get('SPP',48)),world=.42,floor=FL); SK=os.environ.get('LOOK')=='skin'; M=body_mat(base='#c58f70',relief=.0,skin=.35,rough=.48) if SK else body_mat(); lights(.92)
-iron=mat_principled('iron',hexc('#2b2f34'),.45,.0,.5); chrome=mat_principled('chrome',hexc('#9aa1a8'),.28,1.); cloth=mat_principled('cloth',hexc('#c9d3e0'),.9,0,.1); pad=mat_principled('pad',hexc('#4a5057'),.6); eye=mat_principled('eye',hexc('#b3b7bc'),.4)
+iron=mat_principled('iron',hexc('#2b2f34'),.45,.0,.5); chrome=mat_principled('chrome',hexc('#9aa1a8'),.28,1.); cloth=mat_principled('cloth',hexc('#a9b0ba'),.9,0,.1); pad=mat_principled('pad',hexc('#4a5057'),.6); eye=mat_principled('eye',hexc('#b3b7bc'),.4)
 def run(ex,k,cams,mains,helps,name,**kw):
     D,P,pr=pose(ex,FR[ex]['f'][k]); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,mains,helps,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad)
     for i,c in enumerate(cams): camera(*c); shot(f'{S}out/{BODY[0]}-{name}-{i}.png')
