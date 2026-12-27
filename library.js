@@ -1567,7 +1567,7 @@ const EX = {
   },
   dbglutebridge: {
     name: "Dumbbell Glute Bridge", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["dumbbell"],
+    kit: ["dumbbell"], film: true,
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: [], loads: [], easier: ["glutebridge"], harder: ["slbridge"],
     key: "Squeeze your glutes at the top",
