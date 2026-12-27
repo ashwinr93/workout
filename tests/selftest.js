@@ -1087,6 +1087,7 @@
     check(W.timer.left > Film.length(), `${name}: the count starts at ${Math.round(W.timer.left)} s, too short for the lesson`);
     await settle(1);
     check(filmOn() && Film.el.classList.contains("now") && $("vid-count").textContent.includes("Lesson"), `${name}: the film isn't on screen`);
+    await says("works"); check(panel() === "setup" && $("panel").querySelector(".cues:not([hidden]) li").classList.contains("on"), `${name}: the panel is past the first set-up line before the film gets to it`);
     for (const [clip, sec] of [["setup1", "setup"], ["move2", "move"], ["watch0", "watch"], ["feel0", "feel"]].sort((a, b) => f.lines.findIndex((l) => l.clip === a[0]) - f.lines.findIndex((l) => l.clip === b[0]))) {
       check(await says(clip) && W.step().type === "next", `${name}: ${clip} wasn't said in Up next`);
       await settle(0.1); check(panel() === sec, `${name}: the panel shows ${panel()} while the film says ${clip}`);

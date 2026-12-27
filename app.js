@@ -432,6 +432,7 @@ const Film = {
     this.getin.pause();
     Object.assign(this, { run: { from }, getting: false, looping: false, still: false, since: Date.now(), movedAt: Date.now() });
     Narration.afterLesson();
+    UI.stopCues();                                // the panel waits at its line for the film to reach it
     this.paint();
     this.tick();
   },
