@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exercise lessons trial</title>
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="Trial exercise lessons, the dumbbell Romanian deadlift, the dumbbell glute bridge and the one-arm dumbbell row: films of a studio figure that follow a coach's voice through set-up, movement, muscles and the common mistake, each with a quiet loop to train beside. Pick an exercise, press play, tap any of the coach's lines to jump to it, or go straight to the loop. Dark, one screen, like a workout video player.">
+<meta name="claude:search" content="Trial exercise lessons, the dumbbell Romanian deadlift, the dumbbell glute bridge, the one-arm dumbbell row and the couch stretch: films of a studio figure that follow a coach's voice through set-up, movement, muscles and the common mistake, each with a quiet loop to train beside. Pick an exercise, press play, tap any of the coach's lines to jump to it, or go straight to the loop. Dark, one screen, like a workout video player.">
 <style>
 :root{color-scheme:dark;--bg:#0d1015;--panel:#161a21;--line:#2a313c;--ink:#eef1f5;--soft:#98a2b0;--go:#3ddc97}
 *{box-sizing:border-box;min-width:0}
@@ -13,7 +13,7 @@ main{display:grid;grid-template-columns:auto minmax(0,1fr);height:100%;padding:e
 #words{position:absolute;left:max(12px,3%);top:max(10px,4%);max-width:46%;font-size:max(14px,4.3cqh);line-height:1.2;color:#c3cbd6;text-shadow:0 1px 6px rgb(8 12 16/.9);opacity:0;transition:opacity .25s;pointer-events:none}
 #words.on{opacity:1}#words b{display:block;font-size:1.45em;font-weight:750;letter-spacing:-.01em;color:#fff}#words.bad b{color:#ffb054}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-#loop{visibility:hidden}.looping #loop{visibility:visible}.looping #lesson{visibility:hidden}
+#loop,#getin{visibility:hidden}.looping #loop,.getting #getin{visibility:visible}.looping #lesson,.getting #lesson{visibility:hidden}
 #big{position:absolute;inset:0;display:grid;place-items:center;border:0;background:rgb(13 16 21/.25);cursor:pointer;width:100%}
 #big span{display:flex;align-items:center;gap:14px;background:var(--go);color:#052016;font:650 clamp(18px,2.2vw,30px)/1 inherit;font-family:inherit;border-radius:99px;padding:18px 28px}
 #big span::before{content:"";border-left:.85em solid;border-block:.55em solid transparent}
@@ -34,37 +34,38 @@ footer{color:var(--soft);font-size:13px}footer p{margin:0}footer a{color:inherit
 @media(orientation:portrait),(max-width:560px){main{display:block;height:auto}#stage{width:100%;height:auto;max-width:none}aside{height:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 32px}ol{flex:none}}
 </style></head>
 <body><main id="app">
-<div id="stage"><video id="lesson" preload="auto" playsinline></video><video id="loop" preload="auto" muted loop playsinline></video><div id="words"><b></b><span></span></div><button id="big"><span id="bigt">Play the lesson</span></button></div>
-<aside><div class="row" id="pick"><button data-x="rdl">Deadlift</button><button data-x="dbglutebridge">Glute bridge</button><button data-x="sarow">One-arm row</button></div><h1 id="name"></h1><p id="dose"></p><p id="say" aria-live="off"></p>
-<div class="row"><button id="pp">Play</button><button id="again">Start again</button><button id="skip">Go to the loop</button></div>
+<div id="stage"><video id="lesson" preload="auto" playsinline></video><video id="getin" preload="auto" muted playsinline></video><video id="loop" preload="auto" muted loop playsinline></video><div id="words"><b></b><span></span></div><button id="big"><span id="bigt">Play the lesson</span></button></div>
+<aside><div class="row" id="pick"><button data-x="rdl">Deadlift</button><button data-x="dbglutebridge">Glute bridge</button><button data-x="sarow">One-arm row</button><button data-x="couch">Couch stretch</button></div><h1 id="name"></h1><p id="dose"></p><p id="say" aria-live="off"></p>
+<div class="row"><button id="pp">Play</button><button id="again">Start again</button><button id="get" hidden>Getting in</button><button id="skip">Go to the loop</button></div>
 <ol id="lines"></ol>
 <footer><p>A trial, not in the app. Body: Blender Studio (CC0). Muscle and bone shapes: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>, adapted.</p></footer></aside>
 </main>
 <script>
 {
-const $=i=>document.getElementById(i),app=$('app'),A=$('lesson'),B=$('loop');let film={},lines=[],now=-1,at=0,word;
-const looping=()=>app.classList.contains('looping'),cur=()=>looping()?B:A;
-const paint=()=>{const on=!cur().paused;app.classList.toggle('playing',on);$('pp').textContent=on?'Pause':'Play';$('bigt').textContent=looping()?'Play the loop':A.currentTime>.1?'Carry on':'Play the lesson'};
-const say=()=>{const t=A.currentTime,i=looping()?-2:lines.findLastIndex(l=>l.at<=t+.05);if(i===now)return;now=i;
- $('say').textContent=i===-2?'Now you: train along with the loop.':i<0?'Sound on. A lesson in the coach’s voice, then a quiet loop to train beside.':lines[i].text;
+const $=i=>document.getElementById(i),app=$('app'),A=$('lesson'),B=$('loop'),G=$('getin');let film={},lines=[],now=-1,at=0,word;
+const looping=()=>app.classList.contains('looping'),getting=()=>app.classList.contains('getting'),cur=()=>looping()?B:getting()?G:A;   // a hold has a film between the two: getting into position
+const paint=()=>{const on=!cur().paused;app.classList.toggle('playing',on);$('pp').textContent=on?'Pause':'Play';$('bigt').textContent=looping()?'Play the loop':getting()?'Carry on':A.currentTime>.1?'Carry on':'Play the lesson'};
+const say=()=>{const t=A.currentTime,i=looping()?-2:getting()?-3:lines.findLastIndex(l=>l.at<=t+.05);if(i===now)return;now=i;
+ $('say').textContent=i===-3?'Get into position with me.':i===-2?film.getin?'Now you: hold it, and breathe along with the loop.':'Now you: train along with the loop.':i<0?'Sound on. A lesson in the coach’s voice, then a quiet loop to train beside.':lines[i].text;
  [...$('lines').querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',j===i))};
-const words=()=>{const l=looping(),t=cur().currentTime,w=((l?film.loopWords:film.words)||[]).find(w=>w.at<=t&&t<w.until);if(w!==word){word=w;const e=$('words');e.classList.toggle('on',!!w);if(w){e.classList.toggle('bad',!!w.bad);e.children[0].textContent=w.title;e.children[1].textContent=w.sub||''}}requestAnimationFrame(words)};   // the words over the film, from lesson.json as in the app
-const show=l=>{app.classList.toggle('looping',l);(l?A:B).pause();say()};
+const words=()=>{const l=looping(),g=getting(),t=cur().currentTime,w=((l?film.loopWords:g?film.getinWords:film.words)||[]).find(w=>w.at<=t&&t<w.until);if(w!==word){word=w;const e=$('words');e.classList.toggle('on',!!w);if(w){e.classList.toggle('bad',!!w.bad);e.children[0].textContent=w.title;e.children[1].textContent=w.sub||''}}requestAnimationFrame(words)};   // the words over the film, from lesson.json as in the app
+const show=(l,g=false)=>{app.classList.toggle('looping',l);app.classList.toggle('getting',g);for(const v of[A,B,G])if(v!==cur())v.pause();say()};
 const go=v=>v.play().catch(()=>{}).then(paint);
-const prime=()=>{if(B.dataset.ok)return;B.dataset.ok=1;B.play().then(()=>{if(!looping()){B.pause();B.currentTime=0}}).catch(()=>{})};   // a tap lets the loop start by itself later, also in Low Power Mode
+const prime=()=>{if(B.dataset.ok)return;B.dataset.ok=1;B.play().then(()=>{if(!looping()){B.pause();B.currentTime=0}}).catch(()=>{});if(film.getin)G.play().then(()=>{if(!getting()){G.pause();G.currentTime=0}}).catch(()=>{})};   // a tap lets the loop start by itself later, also in Low Power Mode
 const from=t=>{prime();show(false);A.currentTime=t;go(A)};
 const toggle=()=>{const v=cur();if(v.paused){prime();go(v)}else v.pause()};
 $('big').onclick=$('pp').onclick=toggle;$('again').onclick=()=>from(0);$('skip').onclick=()=>{B.dataset.ok=1;show(true);B.currentTime=0;go(B)};
-A.onended=()=>{show(true);B.currentTime=0;go(B)};
-for(const v of[A,B]){v.onplay=v.onpause=paint}
+const loop=()=>{show(true);B.currentTime=0;go(B)},getin=()=>{prime();show(false,true);G.currentTime=0;go(G)};
+A.onended=()=>film.getin?getin():loop();G.onended=loop;$('get').onclick=getin;
+for(const v of[A,B,G]){v.onplay=v.onpause=paint}
 A.ontimeupdate=A.onseeked=say;
 addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
-const open=x=>{const n=++at;A.pause();B.pause();app.classList.remove('looping');delete B.dataset.ok;film={};A.src=x+'/lesson.mp4';B.src=x+'/loop.mp4';lines=[];now=-1.5;
+const open=x=>{const n=++at;A.pause();B.pause();G.pause();app.classList.remove('looping','getting');delete B.dataset.ok;film={};A.src=x+'/lesson.mp4';B.src=x+'/loop.mp4';lines=[];now=-1.5;
  for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.x===x);
- fetch(x+'/lesson.json').then(r=>r.json()).then(d=>{if(n!==at)return;film=d;lines=d.lines;$('name').textContent=d.name;$('dose').textContent=d.dose;$('lines').replaceChildren();
+ fetch(x+'/lesson.json').then(r=>r.json()).then(d=>{if(n!==at)return;film=d;lines=d.lines;$('get').hidden=!d.getin;if(d.getin)G.src=x+'/getin.mp4';else G.removeAttribute('src');$('name').textContent=d.name;$('dose').textContent=d.dose;$('lines').replaceChildren();
   for(const l of lines){const b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('li');s.textContent=Math.floor(l.at/60)+':'+String(Math.floor(l.at%60)).padStart(2,'0');b.append(s,l.text);b.onclick=()=>from(Math.max(0,l.at-.1));i.append(b);$('lines').append(i)}
   now=-1.5;say();paint()})};
 for(const b of $('pick').children)b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.x);open(b.dataset.x)};
-words();open(({'#dbglutebridge':'dbglutebridge','#sarow':'sarow'})[location.hash]??'rdl');
+words();open(({'#dbglutebridge':'dbglutebridge','#sarow':'sarow','#couch':'couch'})[location.hash]??'rdl');
 }
 </script></body></html>

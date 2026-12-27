@@ -1,6 +1,7 @@
 # check/lesson.py: does a cut lesson keep its promises? python3 check/lesson.py <exercise>. Counts what is OFF and stops with an error if anything is.
 # Marks, arrowheads too: whole inside the picture and off its outer edges, which the app fades; clear of his body and the kit unless the lesson says a mark belongs on them (ON).
 # Words: their corner is free of him, the kit and the marks, even at the largest the app draws them; one at a time; never sets or reps.
+# A hold's getin and the loop end on the loop's first picture.
 # Clips: each one heard whole, where lesson.json says it is, in the finished film. Film: full size, the length planned.
 import sys,os,re; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lesson import *
@@ -13,7 +14,7 @@ def alone(p,i,todo,size): P=Pen(Image.new('RGB',size)); k,a,x,q=todo; MARKS[k](M
 def corner(t,ws,size):      # the block the words fill, and a little round it
     P=Pen(Image.new('RGB',size)); tell(P,json.loads(ws),big=1.17); y,x=np.where(solid(P,size)); m=round(.012*size[1]); return max(0,y.min()-m),y.max()+m,max(0,x.min()-m),x.max()+m
 seen={}; full={}
-for w,length,look,ws in(('lesson',END,moment,WORDS),('loop',LEN,loopmoment,LOOPWORDS)):
+for w,length,look,ws in(('lesson',END,moment,WORDS),('loop',LEN,loopmoment,LOOPWORDS),('getin',GLEN,getmoment,GETWORDS_)):
     for a,b in zip(ws,ws[1:]):
         if b['at']<a['until']: off(w,'words overlap:',a['title'],'/',b['title'])
     for t in np.arange(0,length,.2):
@@ -48,9 +49,15 @@ if os.path.exists(D+'lesson.mp4'):
         if f[j]<.95 or abs(late)>.05: off('clip',c,'match',round(float(f[j]),2),'late by',round(late,3),'s')
     print('clips',len(CUES),'worst match',round(worst[0],3),worst[1]); J=json.load(open(D+'lesson.json'))
     if [(l['clip'],l['text']) for l in J['lines']]!=[(c,CLIP[c][0]) for _,c in CUES]: off('lesson.json is not this cut')
-    if (J.get('words'),J.get('loopWords'))!=(WORDS,LOOPWORDS): off('the words in lesson.json are not this cut')
-    for n,s,voice in(('lesson',END,True),('loop',LEN,False)):
+    if (J.get('words'),J.get('loopWords'),J.get('getinWords',[]))!=(WORDS,LOOPWORDS,GETWORDS_): off('the words in lesson.json are not this cut')
+    for n,s,voice in(('lesson',END,True),('loop',LEN,False))+((('getin',GLEN,False),) if GET else ()):
         v,a=probe(f'{D}{n}.mp4'); print(n,v['width'],'x',v['height'],round(int(v['nb_frames'])/F,1),'s',os.path.getsize(f'{D}{n}.mp4')//1024,'KB')
         if v['width']!=904 or abs(int(v['nb_frames'])/F-s)>.05 or a!=voice: off(n,'size, length or sound is not as planned')
+    def still(x,at): im=subprocess.run(['ffmpeg','-v','error',*at,'-i',D+x,'-frames:v','1','-update','1','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout; return np.frombuffer(im,'u1').astype(int)
+    first=still('loop.mp4',()); ends=[('loop.mp4',LEN)]+([('getin.mp4',GLEN)] if GET else [])      # both end on the loop's first picture
+    for x,s in ends:
+        d=np.abs(still(x,('-ss',f'{s-1.5/F:.3f}'))-first); print(x,'its end against the first picture of the loop: mean',d.mean().round(2),'most',np.percentile(d,99.9))
+        if d.mean()>1.2 or np.percentile(d,99.9)>14: off(x,'does not end where the loop starts')
+    if GET and not 15<=GLEN<=30: off('getin is',GLEN,'s')
 else: print('no film yet: only the marks were checked')
 print(bad,'off'); sys.exit(bad>0)

@@ -2,7 +2,7 @@
 # a part: name, view, from step, to step, how many, camera at its start, at its end (at, yaw, pitch, distance), which pictures (mask: him in red and the kit in green, for lesson.py's marks to keep clear of). A label must be true of the pose on screen: measure.py says so.
 BR,BZ=((-20,-52,0),76,8,365),((4,-49,0),75,4,250); BF=((-19,-47,0),88,3,350); DF,DB_=((8,1,0),28,10,500),((-4,3,0),106,7,520); DZ=((9,-3,0),98,6,325); DW=((-13,3,0),118,7,475); DS=((2,31,0),100,7,342); RW=((14,-20,0),86,40,470)
 GR=((-9,-46,0),70,9,396); GS=((17,-34,0),66,9,525); GL=((7,-46,0),70,9,472); GN=((5,-50,0),62,42,432); GF=((-15,-47,0),84,5,392)      # the bridge lesson: his whole body from the side; sat up; lying with his feet still far out; the weight, both hands and his stomach from above; nearly square on for the back
-KW,KN,KZ=((0,-3,0),58,10,650),((0,-24,0),60,10,560),((0,-14,0),84,4,340)      # the couch stretch: stood up; down in the stretch; close, from the side, for the tuck
+KW,KN,KZ=((0,-3,0),58,10,575),((0,-24,0),60,10,500),((0,-15,0),84,4,365)      # the couch stretch: stood up; down in the stretch; close, from the side, for the tuck
 WM,WL,WF,WB_,WO,W0=((12,-20,0),66,14,450),((33,-14,0),80,5,525),((20,-8,9),6,15,460),((10,-22,0),92,27,450),((14,-8,0),66,14,570),((-32,18,0),58,12,690)      # the row lesson: where most of it is seen from; low and side on, for the back, the stomach and the eyes; from in front, for the twist; the muscles, from above; further off, for the other arm (its head must clear the words once mirrored); stood beside the bench
 LM,LB,LF='plain,mask','plain,bone,mask','real,mask'
 PARTS={
