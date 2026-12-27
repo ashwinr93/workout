@@ -10,7 +10,7 @@ BEATS=[
  B([('move0',.2),('move1',3.2)],[('rep','plain',0,0,.9),('rep','plain',0,1,2.3),('rep','plain',1,1,3.9)],[C(.4,3.,'Press','through your feet, breathing out'),('press',.4,3.),C(3.2,6.9,'Stop','in a straight line'),('line',3.2,6.9)]),
  B([('move2',.1)],[('rep','plain',1,0,3.3),('rep','plain',0,0,.4)],[C(.1,3.3,'Lower','slowly, breathing in'),('lower',.1,3.)]),
  B([('feel0',.6)],[('work','real',0,0,.4),('work','real',0,1,1.7),('work','real',1,1,1.6),('work','real',1,0,2.4),('work','real',0,0,.2)],[C(.6,4.,'Glutes','working as they shorten'),('stretch',1.4,4.,'glu','shorter')]),
- B([('watch0',1.3)],[('rep','plain',0,1,1.6),('zoom','bone',0,1,.9),('fault','bone',0,1,1.3),('fault','bone',1,1,1.4),('fault','bone',1,0,1.3),('fault','bone',0,0,1.5),('zoom','bone',1,0,.8)],[('fault',2.3,7.9),C(2.9,5.1,'Not this','Lower back arched',True),C(6.2,7.9,'This','Hips on the line')]),
+ B([('watch0',1.3)],[('rep','plain',0,1,1.6),('zoom','bone',0,1,.9),('fault','bone',0,1,1.3),('fault','bone',1,1,1.4),('fault','bone',1,0,1.3),('fault','bone',0,0,1.5),('zoom','bone',1,0,.8)],[('fault',2.3,7.9),C(2.9,5.8,'Not this','Lower back arched',True),C(6.2,7.9,'This','Hips on the line')]),
  B([('remember',.1),('key',1.)],[('rep','plain',1,1,2.8),('rep','plain',1,0,3.),('rep','plain',0,0,.5)],[C(1.,3.2,'Squeeze','your glutes at the top'),('beside',1.,3.2,'glu')]),
 ]
 REP=[('work','real',0,0,1.4),('work','real',0,1,1.7),('work','real',1,1,.9),('work','real',1,0,3.2),('work','real',0,0,.2)]      # up, a moment to squeeze, slowly down; starts and ends on the floor, so it joins the lesson and itself
