@@ -19,7 +19,7 @@ for w,length,look,ws in(('lesson',END,moment,WORDS),('loop',LEN,loopmoment,LOOPW
     for t in np.arange(0,length,.2):
         t=float(t); im,p,i,todo=look(t); h=im.height; m=np.asarray(mask(p,i))[...,:2]>128; drawn=np.zeros(m.shape[:2],bool)
         for q in todo:
-            if q[1]<.6: continue
+            if q[0] is None or q[1]<.6: continue      # None: words with no mark
             L=alone(p,i,q,im.size); drawn|=L; y,x=np.where(L); r=seen.setdefault((w,q[0]),[0,0,0,1.,1.,t]); r[0]+=1
             if not len(x): continue
             r[3]=min(r[3],x.min()/im.width,1-(x.max()+1)/im.width); r[4]=min(r[4],y.min()/h,1-(y.max()+1)/h)
@@ -34,7 +34,7 @@ for (w,n),(k,b,g,e,v,t) in seen.items():
     if e<SIDE or v<EDGE: off(w,n,'reaches the edge of the picture')
 for (w,a,b),(n,t) in full.items():
     if n>6: off(w,f'the corner for "{a} / {b}" is not free:',n,'px near',round(t,1),'s')
-    if re.search(r'\d|\b(sets?|reps?)\b',a+' '+b): off(w,'words name sets or reps:',a,b)
+    if re.search(r'\d|\b(sets?|reps?)\b(?! flat)',a+' '+b): off(w,'words name sets or reps:',a,b)
 print('words',len(full),'their corner free' if not any(n>6 for n,_ in full.values()) else '')
 D=f'{HERE}/../page/lesson/{EX}/'
 def pcm(x): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',x,'-ac','1','-ar','8000','-f','f32le','-'],capture_output=True,check=True).stdout,'f4')

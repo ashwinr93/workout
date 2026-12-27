@@ -326,7 +326,7 @@ def row_on(u):      # getting on, the dumbbell already in his hand: stood beside
     # the free hand: from his side to the pad, there before the foot leaves the floor
     w=ez((u-.08)/.38); G_={k:D[k].copy() for k in D}; P0=reach_out(G_,P.copy(),'.L',-17.5,17.5,10.,4.); fw=unit(P0[IDX['wrist.L']]-P0[IDX['lowerarm01.L']]); set_hand(G_,'.L',fw,np.array([.25,0,1.])); curlset(G_,'.L',10,16,10,6); W1=P1[IDX['wrist.L']]; W0=P0[IDX['wrist.L']]
     for n in[q+'.L' for q in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING]: D[n]=slerp(G_[n],D1[n],ez(w*1.15))
-    far=.94*(np.linalg.norm(P[IDX['lowerarm01.L']]-P[IDX['upperarm01.L']])+np.linalg.norm(P[IDX['wrist.L']]-P[IDX['lowerarm01.L']])); sh=P[IDX['upperarm01.L']]; to=W0+(W1-W0)*w+np.sin(np.pi*w)*np.array([4.,3.,-2.])-sh; to=sh+to*min(1.,far/np.linalg.norm(to))      # never further than a soft arm reaches
+    far=.912*(np.linalg.norm(P[IDX['lowerarm01.L']]-P[IDX['upperarm01.L']])+np.linalg.norm(P[IDX['wrist.L']]-P[IDX['lowerarm01.L']])); sh=P[IDX['upperarm01.L']]; to=W0+(W1-W0)*w+np.sin(np.pi*w)*np.array([4.,3.,-2.])-sh; to=sh+to*min(1.,far/np.linalg.norm(to))      # never further than a soft arm reaches
     for _ in range(4): arm_to(D,P,'.L',to,pole=np.array([-1.,0,-.3])); P=fk(D,P[rt])
     settle(D,P,'.L'); return D,fk(D,P[rt]),[db,pr[1]]
 SIDE_,KNEE=7.8,36.      # stood: each foot from the middle, cm; and how far the knee comes forward on its way up over the pad, degrees

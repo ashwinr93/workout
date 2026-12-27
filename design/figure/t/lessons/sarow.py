@@ -27,12 +27,12 @@ def ahead(m,n,to,gap,least=.05):      # an arrow along what is left of its way, 
 def under(m,a,b): a,b=m.at(a),m.at(b); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def hang(m): under(m,'shoulder','weight')
 def elbow(m): ahead(m,'elbow',1,.05)
-def tohip(m): ahead(m,'weight',1,.07)
-def lower(m): ahead(m,'weight',0,.07)
+def tohip(m): ahead(m,'weight',1,.12)
+def lower(m): ahead(m,'weight',0,.125)
 def level(m,j=None,col=WHITE,w=Z,a=1.): m.line([m.at('levR',j),m.at('levL',j)],col,w,a)
 def gaze(m): e,g=m.at('eye'),m.at('gaze'); g=e+(g-e)*min(1.,(.905-e[0])/max(1e-3,g[0]-e[0])); m.arrow([e+(g-e)*.12,g],w=.0065,a=.9,size=.022)
 def fault(m):      # the level line stays where it was; the one across his shoulders tips with them
     if m.p!='twist': return level(m) if m.p=='front' and m.i>m.last*.9 else None
     g=min(1,m.i/m.last*1.6); level(m,0,a=1-.35*g)
     if g>.06: level(m,None,tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER)),.0095,min(1,g*2))
-MARKS.update({None:lambda m:None,'under':under,'hang':hang,'elbow':elbow,'tohip':tohip,'lower':lower,'level':level,'gaze':gaze,'fault':fault}); ON.update(fault='b',under='b',hang='bk',elbow='b',tohip='b')
+MARKS.update({None:lambda m:None,'under':under,'hang':hang,'elbow':elbow,'tohip':tohip,'lower':lower,'level':level,'gaze':gaze,'fault':fault}); ON.update(fault='b',under='b',hang='bk',elbow='b',tohip='b',lower='k')      # lower crosses the beam under the bench, never the dumbbell
