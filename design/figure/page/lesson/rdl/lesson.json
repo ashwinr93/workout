@@ -118,5 +118,157 @@
    "clip": "key",
    "text": "Hinge at the hips with soft knees."
   }
+ ],
+ "words": [
+  {
+   "at": 9.3,
+   "until": 11.2,
+   "title": "Hamstrings"
+  },
+  {
+   "at": 11.2,
+   "until": 13.6,
+   "title": "Glutes"
+  },
+  {
+   "at": 14.15,
+   "until": 15.75,
+   "title": "Dumbbells",
+   "sub": "one in each hand"
+  },
+  {
+   "at": 15.9,
+   "until": 17.9,
+   "title": "Feet",
+   "sub": "hip-width apart"
+  },
+  {
+   "at": 18.0,
+   "until": 20.5,
+   "title": "Weights",
+   "sub": "on your thighs"
+  },
+  {
+   "at": 21.2,
+   "until": 22.35,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 22.45,
+   "until": 24.2,
+   "title": "Shoulders",
+   "sub": "back and down"
+  },
+  {
+   "at": 24.3,
+   "until": 26.5,
+   "title": "Back",
+   "sub": "straight"
+  },
+  {
+   "at": 27.1,
+   "until": 30.85,
+   "title": "Hips back",
+   "sub": "to the wall"
+  },
+  {
+   "at": 31.4,
+   "until": 33.45,
+   "title": "Weights close",
+   "sub": "to your legs"
+  },
+  {
+   "at": 33.75,
+   "until": 36.4,
+   "title": "Not this",
+   "sub": "Weights too far forward",
+   "bad": true
+  },
+  {
+   "at": 37.35,
+   "until": 40.95,
+   "title": "Down",
+   "sub": "around mid-shin"
+  },
+  {
+   "at": 43.15,
+   "until": 45.25,
+   "title": "Eyes",
+   "sub": "follow the floor"
+  },
+  {
+   "at": 45.45,
+   "until": 47.65,
+   "title": "Head",
+   "sub": "in line with your back"
+  },
+  {
+   "at": 48.35,
+   "until": 49.95,
+   "title": "Squeeze",
+   "sub": "your glutes"
+  },
+  {
+   "at": 49.95,
+   "until": 52.05,
+   "title": "Hips forward"
+  },
+  {
+   "at": 53.55,
+   "until": 58.9,
+   "title": "Hamstrings",
+   "sub": "working as they lengthen"
+  },
+  {
+   "at": 59.15,
+   "until": 61.65,
+   "title": "Glutes",
+   "sub": "working as they shorten"
+  },
+  {
+   "at": 64.65,
+   "until": 67.05,
+   "title": "Not this",
+   "sub": "Back rounded",
+   "bad": true
+  },
+  {
+   "at": 68.15,
+   "until": 69.85,
+   "title": "This",
+   "sub": "Back flat"
+  },
+  {
+   "at": 71.75,
+   "until": 73.85,
+   "title": "Hinge at the hips",
+   "sub": "with soft knees"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.0,
+   "until": 4.7,
+   "title": "Hips back",
+   "sub": "to the wall"
+  },
+  {
+   "at": 6.1,
+   "until": 11.8,
+   "title": "Weights close",
+   "sub": "to your legs"
+  },
+  {
+   "at": 12.2,
+   "until": 17.9,
+   "title": "Back flat"
+  },
+  {
+   "at": 18.3,
+   "until": 24.3,
+   "title": "Squeeze",
+   "sub": "your glutes to stand"
+  }
  ]
 }
