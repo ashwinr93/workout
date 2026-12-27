@@ -528,6 +528,7 @@ Sources:
 | Line | Source |
 |---|---|
 | Set-up: top of one foot on the couch or wall behind | Demo 1 ("your foot on top of the couch or chair"); Northwestern ("on an elevated structure (ex. chair, couch, or step)"); Acibadem (couch or wall). |
+| Set-up: hold a chair or a wall while getting in: it helps you balance | Hinge (kneeling hip flexor stretch, "Add balance support": "Hold on to a stable surface, like a wall or chair, to help with balance and support"; read again 2026-12-27). Neither demo shows it. |
 | Set-up: knee onto a cushion: padding spares the kneecap | Demo 1 ("an Airex pad or a pillow"); Acibadem ("Direct pressure on an unpadded kneecap can turn a hip stretch into a knee complaint"); Northwestern, Kaiser, Hinge, ACE. |
 | Set-up: front foot forward, knee over the ankle | ACE ("the right knee is directly over the right ankle"); Acibadem ("the knee stacks over the ankle"). |
 | Set-up: hands on the front thigh, a chair or the floor | ACE ("both hands gently on the right thigh"); Acibadem ("Hands can rest on the front thigh, a chair, or the floor"). Demo 2 uses a block. |
