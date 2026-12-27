@@ -18,6 +18,7 @@ BEATS=[
 REP=[('work','real',0,0,1.3),('work','real',0,1,2.6),('work','real',1,1,.4),('work','real',1,0,1.6),('work','real',0,0,.2)]      # starts and ends standing, so it joins the lesson and itself
 # A reminder comes up while he stands, before the rep, because at the bottom you should be looking at the floor; its line stays until that part of the rep is done. Squeezing is for the way up, so that one waits for the bottom.
 REMIND=[('Hips back','as if to tap a wall',0,4.7,'wall',0),('Weights close','to your legs',0,5.7,'drop',0),('Back flat',None,0,5.7,'stick',0),('Squeeze','your glutes to stand',3.5,6.,'push',4.3),None]
+SAME={'Hips back':'move0','Weights close':'move1','Back flat':'watch0','Squeeze':'move4'}
 @functools.lru_cache(None)
 def back_edge():      # in the loop's view: upright, just touching his hips where they are furthest back
     m=body('work',len(files('work'))-1); w,h=m.size; return m.crop((0,round(h*.35),w,round(h*.62))).point(lambda v:255*(v>128)).getbbox()[0]/w-.006

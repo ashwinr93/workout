@@ -79,12 +79,6 @@ def pose(ex,F):
             down=unit(P[IDX['wrist'+s]]-P[IDX['upperarm01'+s]]); set_hand(D,s,down,np.array([-1.,0,-.25*sg]))
             settle(D,P,s); curlset(D,s,62,88,52,30)
         P=fk(D,P[IDX['root']]); props=[('db',palm(D,P,s),np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn'])) for s in('.R','.L')]
-    elif ex=='sarow':
-        FP={k:np.array(v) for k,v in F['P'].items()}; k=P[IDX['lowerleg01.L']]; P=P+np.array([FP['tibiaL'][0],FL+43+6.0,FP['tibiaL'][2]])-k
-        leg_to(D,P,'.R',np.array([FP['footR'][0],FL+AY,FP['footR'][2]])); 
-        wr=np.array([FP['handL'][0]-2,FL+43+3.3,FP['handL'][2]]); set_hand(D,'.L',(1,-.05,-.1),(0,-1,0)); arm_to(D,P,'.L',wr); P=fk(D,P[IDX['root']]); settle(D,P,'.L'); curlset(D,'.L',2,4,2,0,5)
-        s='.R'; fw=P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]; set_hand(D,s,fw,np.array([0,0,-1.])); settle(D,P,s); curlset(D,s,62,88,52,30)
-        P=fk(D,P[IDX['root']]); props=[('db',palm(D,P,s),np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn'])),('bench',)]
     return D,P,props
 EY=[]
 for s in('L','R'):
@@ -99,8 +93,8 @@ def make(props,iron,chrome,pad):
     for p in props:
         if p[0]=='db': out+=dumbbell(p[1],p[2],r=p[4] if len(p)>4 else DB,L=p[5] if len(p)>5 else L_DB,h=p[6] if len(p)>6 else 6.4,mat=iron,m2=chrome,up=p[3] if len(p)>3 else(0,1,0))
         elif p[0]=='bench':
-            out+=box((-42,FL+36,-22),(76,FL+43,4),pad,2.2)
-            for x in(-30,64): out+=box((x-2.2,FL,-11),(x+2.2,FL+36,-7),iron,.5)+box((x-2.2,FL,-24),(x+2.2,FL+4,6),iron,.8)
+            x0,x1,z0,z1=p[1:]; z=(z0+z1)/2; out+=box((x0,FL+35.5,z0),(x1,FL+43,z1),pad,2.4)+box((x0+9,FL+30,z-2.4),(x1-9,FL+35,z+2.4),iron,.6)      # a flat bench: the pad on a steel beam, two posts, a foot across under each
+            for x in(x0+14,x1-14): out+=box((x-2.5,FL+3,z-2.5),(x+2.5,FL+31,z+2.5),iron,.6)+box((x-2.6,FL,z0+.5),(x+2.6,FL+4.6,z1-.5),iron,1.)
         elif p[0]=='mat': out+=box((p[1],FL-1.2,-34),(p[2],FL+.0,34),pad,.5)
         elif p[0]=='couch': out+=box((p[1]-54,FL+3,-34),(p[1],p[2],44),pad,3.5)+box((p[1]-70,FL+3,-34),(p[1]-48,p[2]+30,44),pad,6)
         elif p[0]=='chair':      # beside him, its back towards him, the top rail where a hand can rest
