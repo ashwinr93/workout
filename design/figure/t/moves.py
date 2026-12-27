@@ -215,7 +215,7 @@ def hands_on_thigh(D,P,which=('.L','.R')):
     for s in which:
         G_,wr=_C[s]
         for n,M_ in G_.items(): D[n+s]=T_@M_
-        arm_to(D,P,s,k+T_@wr,pole=ELBOW[s]); P=fk(D,P[IDX['root']]); settle(D,P,s); P=fk(D,P[IDX['root']])
+        for _ in range(4): arm_to(D,P,s,k+T_@wr,pole=ELBOW[s]); P=fk(D,P[IDX['root']]); settle(D,P,s); P=fk(D,P[IDX['root']])      # one go leaves the wrist up to 3 cm short
     return P
 def couch_at(v): D,P=couch_legs(v); return D,hands_on_thigh(D,P),couch_kit()
 def between(a,b,u): return tuple(p+(q-p)*u for p,q in zip(a,b))
