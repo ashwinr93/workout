@@ -399,7 +399,7 @@ const EX = {
     name: "Romanian Deadlift", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["slbridge", "sumodl"], harder: ["deadlift"],
-    kit: ["dumbbells"],
+    kit: ["dumbbells"], film: true,
     key: "Hinge at the hips with soft knees",
     // sources for every reason and mistake: docs/sources.md
     setup: [

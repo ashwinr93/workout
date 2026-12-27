@@ -205,6 +205,15 @@
   <div class="stage" id="stage">
     <div class="video">
       <div id="yt"></div>
+      <!-- our own films (Film): two lessons, so one can finish its sentence while the next starts, and the loop -->
+      <div class="film" id="film" hidden>
+        <video id="film-lesson" playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+        <video id="film-lesson-2" playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+        <video id="film-loop" playsinline muted loop preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+        <div class="film-words" id="film-words"><b></b><span></span></div>
+        <button class="film-tap" id="film-tap" aria-label="Pause"><i aria-hidden="true">▶</i></button>
+        <button class="film-again" id="film-again" hidden><span aria-hidden="true">↺</span><span></span></button>
+      </div>
       <div class="fallback" id="video-fallback" hidden></div>
       <div class="hint" id="video-hint" hidden></div>
     </div>

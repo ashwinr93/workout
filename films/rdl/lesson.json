@@ -1,0 +1,121 @@
+{
+ "dose": "Three sets. 8 to 10 reps. Rest a minute or two between sets.",
+ "seconds": 77.65,
+ "loop": 30.5,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 2.9,
+   "clip": "name",
+   "text": "Romanian deadlift."
+  },
+  {
+   "at": 3.35,
+   "until": 4.38,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.5,
+   "until": 5.79,
+   "clip": "target",
+   "text": "8 to 10 reps."
+  },
+  {
+   "at": 6.2,
+   "until": 8.12,
+   "clip": "rest",
+   "text": "Rest a minute or two between sets."
+  },
+  {
+   "at": 8.65,
+   "until": 10.92,
+   "clip": "works",
+   "text": "This one works your hamstrings and glutes."
+  },
+  {
+   "at": 14.15,
+   "until": 15.42,
+   "clip": "kit",
+   "text": "You need dumbbells."
+  },
+  {
+   "at": 15.9,
+   "until": 20.37,
+   "clip": "setup0",
+   "text": "Feet hip-width apart, a dumbbell in each hand against the front of your thighs."
+  },
+  {
+   "at": 22.3,
+   "until": 27.57,
+   "clip": "setup1",
+   "text": "Brace your stomach and draw your shoulders back and down: that keeps your back straight against the pull."
+  },
+  {
+   "at": 28.3,
+   "until": 32.02,
+   "clip": "move0",
+   "text": "Push your hips back as if to tap a wall behind you, your back long."
+  },
+  {
+   "at": 32.4,
+   "until": 37.58,
+   "clip": "move1",
+   "text": "Slide the weights down your legs, close to them: further away, they load your lower back more."
+  },
+  {
+   "at": 38.45,
+   "until": 41.75,
+   "clip": "move2",
+   "text": "Lower until your hamstrings stop you, around mid-shin."
+  },
+  {
+   "at": 43.75,
+   "until": 48.64,
+   "clip": "move3",
+   "text": "Let your eyes follow the floor as you go down: that keeps your head in line with your spine."
+  },
+  {
+   "at": 49.15,
+   "until": 53.27,
+   "clip": "move4",
+   "text": "Breathe out as you squeeze your glutes and drive your hips forward to stand tall."
+  },
+  {
+   "at": 54.65,
+   "until": 59.84,
+   "clip": "feel0",
+   "text": "A stretch down the back of your thighs as you lower: your hamstrings work hard at full stretch."
+  },
+  {
+   "at": 60.45,
+   "until": 62.35,
+   "clip": "feel1",
+   "text": "Your glutes squeezing as you stand."
+  },
+  {
+   "at": 64.95,
+   "until": 70.34,
+   "clip": "watch0",
+   "text": "A common mistake is rounding your back to reach lower. A flat back matters more than depth."
+  },
+  {
+   "at": 72.05,
+   "until": 72.88,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 72.95,
+   "until": 74.85,
+   "clip": "key",
+   "text": "Hinge at the hips with soft knees."
+  }
+ ]
+}
