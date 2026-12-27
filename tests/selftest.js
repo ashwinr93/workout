@@ -1053,6 +1053,7 @@
       check(said.length === want.length, `${at} says ${said.length} lines, not ${want.length}`);
       f.lines.forEach((l, i) => check(l.until > l.at && l.until <= f.seconds && !(f.lines[i + 1]?.at < l.until - 0.05), `${at}: "${l.text}" runs into the next line or past the end`));
       for (const list of ["words", "getinWords", "loopWords"]) (f[list] || []).forEach((w, i, all) => check(w.title && w.until > w.at && !(all[i + 1]?.at < w.until), `${at}: ${list} ${i + 1} has no title, or runs into the next`));
+      for (const w of f.loopWords || []) check(!w.line || f.lines.some((l) => l.clip === w.line), `${at}: the loop's "${w.title}" names a line the film doesn't have (${w.line})`);
       // the files are there, and as long as the app will take them to be
       for (const [name, sec] of [["lesson.mp4", f.seconds], ["loop.mp4", f.loop], ...(EX[key].time ? [["getin.mp4", f.getin]] : [])]) {
         const long = await new Promise((yes) => { const v = document.createElement("video"); v.preload = "metadata"; v.muted = true; v.onloadedmetadata = () => yes(v.duration); v.onerror = () => yes(0); v.src = `films/${key}/${name}`; });
@@ -1207,6 +1208,23 @@
       await until(() => Film.el.currentTime > 14.1, 20); check($("film-words").textContent === "Three" && $("film-words").classList.contains("bad"), `${name}: the mistake isn't marked`);
       await until(() => Film.el.currentTime > 18.1, 20); check(!$("film-words").classList.contains("on"), `${name}: still there after their time`);
     } finally { if (had) f.words = had; else delete f.words; }
+    // 9. in the loop the panel shows the line its words stand for; between them it turns its own pages; a line you tap stays
+    name = "the loop's words";
+    const hadLoop = f.loopWords; f.loopWords = [{ at: 2, until: 5, title: "One", line: "move1" }, { at: 6, until: 9, title: "Two", line: "watch0" }, { at: 11, until: 14, title: "Three" }];
+    try {
+      for (const mode of ["off", "coach"]) {
+        await open({}, undefined, mode); await until(() => W.step().type === "work" && looping() && !Film.run, 300);
+        const at = (t) => { if (Film.loop.currentTime > t) Film.loop.currentTime = 0; return until(() => Film.loop.currentTime > t, 60); }, line = () => `${panel()}${[...$("panel").querySelectorAll(".cues:not([hidden]) li")].findIndex((li) => li.classList.contains("on"))}`;
+        await at(1); await at(3); check(line() === "move1", `${name}, ${mode}: "One" stands beside ${line()}, not move1`);
+        await at(8); check(line() === "watch0", `${name}, ${mode}: "Two" stands beside ${line()}, not watch0`);
+        await at(12); check(line() === "watch0", `${name}, ${mode}: a word with no line of its own moved the panel to ${line()}`);
+        Film.loop.currentTime = 2.5; await settle(0.3); W.render(); check(line() === "move1", `${name}, ${mode}: the exercise opens beside ${line()}, not the word already showing`);
+        await at(1); $("panel").querySelector('[data-sec="feel"]').click(); await at(3); check(line() === "feel0", `${name}, ${mode}: the panel left the line you tapped for ${line()}`);
+      }
+      // skipping the lesson: the coach goes through it, and the words don't take the panel from it
+      await open(); await settle(2); $("c-done").click(); await until(() => looping() && Voice.playing && Voice.line.show, 60);
+      while (Voice.queue.some((l) => l.show) || Voice.playing) { await step(); const s = Voice.playing && Voice.line.show; if (s && s[0] === "move") check(panel() === "move", `${name}: the panel shows ${panel()} while the coach says a movement line`); }
+    } finally { if (hadLoop) f.loopWords = hadLoop; else delete f.loopWords; }
     T.errors.forEach((e) => fails.push("JS error " + e));
     W.exit(); await settle(1); demoIs(); FM.reset();
     return { name: `Our own lessons (${films.length})`, steps: 0, lines: 0, fails };

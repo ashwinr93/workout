@@ -622,15 +622,14 @@ const Film = {
       const line = d.lines.findLastIndex((l) => l.at <= t + 0.05);
       if (line !== r.line) {
         r.line = line;
-        const [, part, i] = d.lines[line]?.clip.match(/^(setup|move|rep|feel|watch|kit)(\d*)$/) || [];
-        if (part) UI.showPart(part, +i);
-        else if (/^(remember|key)$/.test(d.lines[line]?.clip)) UI.showFocus();
-        UI.stopCues();                             // the panel follows the film
+        this.panel(d.lines[line]?.clip);
       }
       if (r.endAt && t >= r.endAt) return this.over();
     }
     const list = d[{ lesson: "words", getin: "getinWords", loop: "loopWords" }[this.playing]] || [];
-    this.words(list.find((w) => w.at <= t + 0.02 && t < w.until) || null);
+    const word = list.find((w) => w.at <= t + 0.02 && t < w.until) || null;
+    if (word !== this.shown && this.looping) this.remind(word);
+    this.words(word);
     if (el.paused) return;
     const due = [...(r ? [r.open ? r.endAt : r.gate - 0.08, ...d.lines.map((l) => l.at)] : []), ...list.flatMap((w) => [w.at, w.until])].filter((x) => x > t + 0.02);
     const next = Math.min(...due) - t;
@@ -638,6 +637,19 @@ const Film = {
   },
 
   /* ---------- on the screen */
+  // The panel shows the line the film is at (one of lesson.json's `clip` names)
+  panel(clip) {
+    const [, part, i] = clip?.match(/^(setup|move|rep|feel|watch|kit)(\d*)$/) || [];
+    if (part) UI.showPart(part, +i);
+    else if (/^(remember|key)$/.test(clip)) UI.showFocus();
+    UI.stopCues();
+  },
+  // In the loop too: beside "Hips back" stands the line that says it (the word's `line`), and between words the panel
+  // turns its own pages again. Not over the coach, a line you've just tapped, or Up next's set-up
+  remind(word) {
+    if (Workout.step()?.type === "next" || Date.now() - UI.pickedAt < 15000 || (Sound.coachSpeaks() && (Voice.playing || Voice.queue.some((l) => l.show)))) return;
+    if (word?.line) this.panel(word.line); else if (!word && this.shown?.line) UI.restartCues();
+  },
   // The words over the picture (lesson.json: words, loopWords): real text, so it stays readable at any size
   words(w) {
     if (w === this.shown) return;
@@ -1440,7 +1452,7 @@ const Workout = {
       UI.work(st);
       Voice.plan(Narration.start(st));
     }
-    if (lesson) Film.teach();
+    if (lesson) Film.teach(); else if (Film.looping) Film.remind(Film.shown);   // the word already on the picture
     Film.ahead(this.steps, this.cur);
     // this step's clips and the next two steps' (an exercise and the Up next before or after it) go into memory now
     for (let i = this.cur; i <= this.cur + 2 && i < this.steps.length; i++) Voice.prefetch(Narration.all(this.steps[i], i));
@@ -1712,7 +1724,7 @@ addEventListener("appinstalled", () => { store.set("homeSeen", true); HomeScreen
 
 /* ============================================================ UI */
 const UI = {
-  cueIdx: 0, cueTimer: null, rows: [],
+  cueIdx: 0, cueTimer: null, pickedAt: 0, rows: [],
   TABS: ["home", "plans", "exercises"],
 
   show(screen) {
@@ -2391,10 +2403,12 @@ const UI = {
   },
   wireSections() {
     if (!this.lines || !Object.keys(this.lines).length) return;
-    if ($("tabs")) $("tabs").onclick = (e) => { const b = e.target.closest("button[data-sec]"); if (b) this.showLine(b.dataset.sec, 0, true); };
-    for (const ul of $("panel").querySelectorAll(".cues")) ul.onclick = () => this.showLine(ul.dataset.sec, this.cueIdx + 1, true);
+    if ($("tabs")) $("tabs").onclick = (e) => { const b = e.target.closest("button[data-sec]"); if (b) this.pick(b.dataset.sec, 0); };
+    for (const ul of $("panel").querySelectorAll(".cues")) ul.onclick = () => this.pick(ul.dataset.sec, this.cueIdx + 1);
+    this.pickedAt = 0;
     this.showLine(Object.keys(this.lines)[0], 0, true);
   },
+  pick(sec, i) { this.pickedAt = Date.now(); this.showLine(sec, i, true); },
   // The line the coach is saying: a part of the description (a rep line, a preview's set-up), in its section
   showPart(part, i, restart) {
     const [sec, off] = this.alias?.[part] || [part, 0];
