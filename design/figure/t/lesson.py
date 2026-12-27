@@ -77,7 +77,7 @@ MARKS=dict(stick=stick,beside=beside,spot=spot,stretch=stretch,point=point); ON=
 # the beats
 def B(say,shots,over=()): return dict(say=say,shots=shots,over=over)      # say: (clip, at); shots: (part, look, from, to, seconds); over: (mark, from, to, what...), all in seconds from the beat's start
 def C(t0,t1,title,sub=None,bad=False): return('say',t0,t1,title,sub,bad)      # words: a bold line and a quieter one, always in the top corner, one at a time, about 20 letters a line; never the sets or reps, which a plan changes
-exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, until when, mark, from when, what... (None: a clean rep)
+exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, from when, until when, mark, from when, what... (None: a clean rep)
 CUES,SHOTS,OVER=[],[],[]; T=0.
 for b in BEATS:
     for c,a in b['say']: CUES.append((T+a,c))
@@ -86,7 +86,7 @@ for b in BEATS:
 END=T; RL=sum(r[-1] for r in REP); LEN=RL*len(REMIND); _ls=[]; T=0.
 for p,l,u0,u1,d in REP*len(REMIND): _ls.append((T,d,p,l,u0,u1)); T+=d
 def said(at,until,title,sub,bad): return dict(at=round(at,2),until=round(until,2),title=title,**({'sub':sub} if sub else {}),**({'bad':True} if bad else {}))
-WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL,i*RL+r[2],r[0],r[1],False) for i,r in enumerate(REMIND) if r]
+WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL+r[2],i*RL+r[3],r[0],r[1],False) for i,r in enumerate(REMIND) if r]
 def tell(P,w,a=1.,big=1.): P.text((.035,.045),w['title'],w.get('sub'),.062*big,AMBER if w.get('bad') else WHITE,a=a,wide=.46)      # the words as the app draws them (.film-words in styles.css); big: on a small phone they are larger beside the picture
 def marked(im,p,i,todo,words=()):      # todo: (mark, how solid, seconds since it came up, what...); words: (which, how solid)
     P=Pen(im)
@@ -98,8 +98,8 @@ def moment(t):
     im,p,i=picture(SHOTS,min(t,END-1e-3)); return im,p,i,[(o[0],fade(t,o[1],o[2]),t-o[1],o[3:]) for o in OVER if o[0]!='say' and o[1]<=t<o[2]]
 def loopmoment(t):
     im,p,i=picture(_ls,t%LEN); r=REMIND[int(t%LEN/RL+1e-6)]; t%=RL
-    if not r or not r[4]<t<r[2]: return im,p,i,[]
-    _,_,end,k,t0,*q=r; return im,p,i,[(k,fade(t,t0,end),t-t0,q)]
+    if not r or not r[5]<t<r[3]: return im,p,i,[]
+    _,_,_,end,k,t0,*q=r; return im,p,i,[(k,fade(t,t0,end),t-t0,q)]
 def showing(ws,t): return [(w,fade(t,w['at'],w['until'])) for w in ws if w['at']<=t<w['until']]
 def frame(x,words=False): w,t=x; im,p,i,todo=(loopmoment if w=='r' else moment)(t); ws=showing(LOOPWORDS if w=='r' else WORDS,t) if words else []; return marked(im,p,i,todo,ws) if todo or ws else im
 def job(x): return frame(x).tobytes()

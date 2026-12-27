@@ -14,7 +14,8 @@ BEATS=[
  B([('remember',.1),('key',1.)],[('rep','plain',1,1,2.8),('rep','plain',1,0,3.),('rep','plain',0,0,.5)],[C(1.,3.2,'Squeeze','your glutes at the top'),('beside',1.,3.2,'glu')]),
 ]
 REP=[('work','real',0,0,1.4),('work','real',0,1,1.7),('work','real',1,1,.9),('work','real',1,0,3.2),('work','real',0,0,.2)]      # up, a moment to squeeze, slowly down; starts and ends on the floor, so it joins the lesson and itself
-REMIND=[('Press','through your feet',3.1,'press',0),('Stop','in a straight line',4.4,'line',2.8),('Squeeze','your glutes at the top',4.,'beside',2.,'glu'),('Lower','slowly',6.8,'lower',4.),None]
+# He watches the screen or the ceiling throughout, so each reminder comes up as its own movement starts, never while he is still doing the opposite.
+REMIND=[('Press','through your feet',0,3.1,'press',0),('Stop','in a straight line',1.4,4.4,'line',2.8),('Squeeze','your glutes at the top',1.4,4.,'beside',2.,'glu'),('Lower','slowly',3.2,6.8,'lower',4.),None]
 def sole(m,j=None,s=''): return m.at('sole'+s,j)+[0,.035]      # just under his foot
 def slide(m): a=sole(m); v=(m.at('seatF')-m.at('sole'))*m.z; v/=np.linalg.norm(v); m.arrow([a-v*.05/m.z,a+v*(.03+.09*m.grow())/m.z])      # along the floor under his foot, towards his hips, and moving in with it
 def press(m): c=sole(m); m.arrow([c,c+np.array([0,.045+.06*m.grow()])])
