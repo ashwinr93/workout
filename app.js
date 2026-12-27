@@ -613,6 +613,7 @@ const Film = {
     box.classList.toggle("still", this.still);
     $("film-tap").setAttribute("aria-label", this.still ? "Play" : "Pause");
     again.hidden = !(st?.type === "next" || st?.preview);
+    again.classList.toggle("bare", !!this.run);
     again.lastElementChild.textContent = this.run ? "" : "Watch again";
     again.setAttribute("aria-label", this.run ? "Start the lesson again" : "Watch the lesson again");
   },

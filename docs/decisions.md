@@ -111,6 +111,32 @@ First feedback from a beginner's first workout (2026-12-22): the demo loops whil
 - Only in Coach mode: a demo telling its own story (Video mode) plays whole, and one you paused is left alone.
 - Check: the self-test's "Picture and coach together" (for holds it also plays each one with and without marks, and every line of the hold must come at the same moment); for the real picture, `tests/e2e/follow.mjs <key>` films each line as it's said, and a hold a frame a second.
 
+## Our own lessons
+Built 2026-12-27 for the Romanian deadlift. A YouTube demo can't match what the coach says, so an exercise can have two films of its own (`film: true`): **the lesson**, whose sound is the coach's own clips and whose picture follows them, and **the loop**, silent, five steady reps with a short reminder each. How they are made: `design/figure/README.md`. `Film` in `app.js` plays them.
+
+**What a person meets**
+- *Up next:* the coach opens as always (First up, the name, this plan's sets, reps and rest), then the lesson takes over: what it works, the kit, set-up, movement, feel, one mistake, the Focus. The opening stays the app's own because plans change the amounts and the film can't: it runs muted under it, timed to reach the end of its own opening as the coach stops, and waits there if the coach is slower. The panel shows all four sections and follows the film line by line. Afterwards the loop starts.
+- *The count* covers the lesson, whatever the sound: it can't run out before the last line. The previous rest counts if it is longer; +15s adds to it.
+- *I'm ready* starts the exercise at once. The sentence being said is finished, then the loop starts, and the coach says only the lines the lesson didn't get to (`Narration.work`, `Film.said`): nothing after a whole lesson, the usual walkthrough if it was skipped at the start.
+- *Again* replays the lesson from the movement on. *‹* back to Up next starts it afresh. *Watch again* and ⟲ replay it in Up next and in a preview.
+- *A tap on the picture* pauses the film and the count; ▶ goes on from the start of that sentence. ✕ and Easier or harder pause it too. A new amount chosen mid-lesson changes on screen while the lesson plays on.
+- *A preview:* the name, the lesson, then the loop.
+- *‹ ›:* the film is Demo 1, YouTube's follow. Choosing YouTube's is remembered (`noFilm`), and the coach carries on with what the lesson hadn't said.
+
+**Sound.** The film's voice is the coach's: it follows the Coach button, and in Video mode it still speaks, as on any demo without a voice of its own. `Voice` starts nothing while a lesson has the floor. With the sound off the lesson plays whole and silent; its lines don't count as said, so a coach switched on later goes through them. Moving on hides the film at once and lets its sentence end (there are two lesson players for this).
+
+**When a film can't play.** Both films are fetched into memory with their timings two steps ahead, as the voice clips are (about 5 MB for the deadlift). Not there after 8 seconds, missing, broken, or standing still for 5: the YouTube demo takes its place and the coach says what's left. A browser that refuses its sound plays it silently, with "Tap the picture to hear the coach".
+
+**The picture** is 904×832 and always whole. That is almost exactly the TV and Mac panel (723×665 at 1280×720). On phones the height is the limit, so a wider film wouldn't make the body bigger: the space beside it is filled with the film's own edge colours. In portrait the panel is taller for a film (up to 4:3) as far as the text leaves room.
+
+**`lesson.json`**: `seconds`, `loop` (the two lengths); `lines`, each `{ at, until, clip, text }`, with `clip` one of next, name, sets, target, rest, works, kit, setup0…, move0…, rep, feel0…, watch0, remember, key; and, once the films come without words on the picture, `words` (the lesson's) and `loopWords` (the loop's), each `{ at, until, title, sub?, bad? }`. Times are seconds into that film; words don't overlap. `Film.words` draws them top left as real text, amber when `bad`; without the lists it draws nothing, so films with words in the picture don't show them twice. Keep a line to about 20 characters, and never put sets or reps in the words. The self-test fails when a film's lines differ from the library's text: the film is then made again.
+
+**Not covered:** a hold can't have a film yet (its loop would have to follow the hold's clock).
+
+**Credit.** The films show anatomy adapted from BodyParts3D release 3.0. Its two licence statements disagree (`design/muscle-visuals.md`, "BodyParts3D's licence, exactly"), so the stricter one is followed: credited as CC BY-SA 2.1 Japan, and the films shared under it, on My week (Credits) and in the README.
+
+**The body drawn live in the player** (the `MODEL_ON` trial, staging only) was taken out with this: the films replace it. `design/anatomy/` stays.
+
 ## Following along (owner's decisions, 2026-11-30)
 From the owner's first full follow-along; the thinking is in `design/follow-along.md`. Shown four choices with a recommendation each, the owner answered "Yes, as recommended":
 1. **Rest between sets:** no timer, just "Rest a minute or two between sets" on the screen (for this audience the length matters little). An optional rest timer can follow if it's missed. Weighed: an optional timer from the start.

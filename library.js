@@ -26,6 +26,8 @@
               name?/key?/setup?/move?/rep?/feel?/watch?/stop?/muscles?/level?/easyOn?/loads?/kit?/getIn?/swap?: set when the demo is a different
                 variant of the exercise
                 (e.g. figure-4 vs pigeon); the screen and the coach then follow that demo }
+     film?  true when it has our own films in films/<key>/ (lesson.mp4, loop.mp4, lesson.json): its first demo, before
+            the videos, teaching the text above. Counted exercises only (docs/decisions.md, Our own lessons)
    A new demo carries no ads on YouTube, checked by tests/e2e/ad-scan.mjs (docs/decisions.md, Ad-free demos).
 */
 // Y-T-W's lines shared by its two demos (the second adds an A); sources in docs/sources.md

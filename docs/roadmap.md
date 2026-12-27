@@ -10,7 +10,7 @@ One place to look. Kept up to date by the session that runs the project; last up
 |---|---|---|---|
 | 1 | **One version of the app.** Bring the live app and the working copy back together | They drifted apart (each has work the other lacks), and everything later is built on the app | Joined and tested on the branch `merge-all` (self-test and all three browsers pass). Local `main` moves on to it once the old uncommitted edits in the main folder are settled |
 | 2 | **Two finished lessons:** the Romanian deadlift, then the glute bridge with a dumbbell | The deadlift's format is approved. The bridge is in the beginner dumbbell plan, its positions are already filmed, and the plain glute bridge (in five plans) can reuse them | Deadlift: a few flaws to fix. Bridge: to build |
-| 3 | **Lessons in the app, on staging** | Before making many, prove one works on a phone and on the TV: the film's voice against the coach's, one sound at a time, real text over the picture, download size, the credit for the anatomy data | Player work under way, on this Mac only. Staging is replaced only when a lesson can be tried there: it still carries the older body trials (kept on the branch `easier-harder`) |
+| 3 | **Lessons in the app, on staging** | Before making many, prove one works on a phone and on the TV: the film's voice against the coach's, one sound at a time, real text over the picture, download size, the credit for the anatomy data | The player plays them (branch `lessons-in-app`, on this Mac only; `docs/decisions.md`, Our own lessons); not yet tried on a phone or the TV. Staging is replaced only when a lesson can be tried there: it still carries the older body trials (kept on the branch `easier-harder`) |
 | 4 | **The couch stretch and the one-arm row as lessons** | They test what the first two don't: a timed hold, getting in and out, one side at a time, a bench | Older films exist |
 | 5 | **The woman's body** in the same lessons | Same mesh, so it should carry over; not tried on the new poses | Not started |
 | 6 | **The remaining exercises, plan by plan:** the two dumbbell plans first, then the home plans, the warm-up and cool-down, the gym | The plans in use come first | Not started |
@@ -34,7 +34,7 @@ Each step goes to staging. Nothing goes live without the owner's yes.
 ## Finished, replaced or parked
 
 - **Follow-along redesign:** the flow, the coach's walkthrough and every exercise's text are done. Its last part, our own pictures, is this path.
-- **The body drawn live on the phone** (`design/anatomy/`, `design/muscle-visuals.md`): replaced by the films. Its leg model still supplies muscle lengths, and Blender and the body files live there, so the folder stays. Its trial in the player (staging only) goes when step 3 lands.
+- **The body drawn live on the phone** (`design/anatomy/`, `design/muscle-visuals.md`): replaced by the films. Its leg model still supplies muscle lengths, and Blender and the body files live there, so the folder stays. Its trial in the player is out of the code.
 - **Parked:** shorter coaching once an exercise is familiar; an optional rest timer; a supported split squat and a gentler dead bug.
 
 How the films are made: `design/figure/README.md`.
