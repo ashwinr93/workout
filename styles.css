@@ -545,3 +545,13 @@ h1, h2, h3, p { margin: 0; }
   .ctl { padding: 0 8px; }
   .ctl.primary { white-space: nowrap; font-size: 17px; }
 }
+
+/* a short phone held upright, as with a browser's own bars showing: closer together, so the text still fits */
+@media (max-width: 700px) and (max-height: 690px) and (orientation: portrait) {
+  .bar { padding-top: 4px; padding-bottom: 4px; }
+  .panel { padding: 8px 14px 8px; --gap: 4px; }
+  .name { font-size: 21px; }
+  .head .fig.badge { width: 40px; height: 40px; }
+  .target { padding: 4px 11px; font-size: 14px; }
+  .cues li, .focus p { font-size: 15px; line-height: 1.32; }
+}
