@@ -67,7 +67,10 @@ for (const [name, viewport] of [["portrait", { width: 393, height: 852 }], ["lan
   await shot("the app opens");
   await page.tap(".day-card.today, .day-card");          // today's workout (or the first day)
   await shot("tap today's day");
-  if (!(await page.$("#start-btn"))) { log.push(`${name}: today is not a workout day; stopping`); await page.close(); continue; }
+  if (!(await page.$("#start-btn"))) {                  // a walk or a match today: walk through a workout day instead
+    await page.evaluate(() => UI.openDay(Plans.current.days.find((d) => d.kind === "workout")));
+    await shot("a workout day, as today isn't one");
+  }
   await page.tap("#start-btn");
   await page.evaluate(() => { Sound.set("off"); });      // sound off: the screen alone must say where you are
   await shot("Start workout (sound off)");

@@ -797,6 +797,73 @@ const History = {
   count() { return this.all().filter((e) => !e.part && !/ · (warm-up|cool-down)$/.test(e.day || "")).length; },
 };
 
+/* ============================================================ Swaps: an exercise made easier or harder
+   Too hard or too easy? Any exercise of a workout can be switched on the spot for the next step down or
+   up in the library (EX easier/harder), or kept with fewer or more reps. The choice stays for that plan
+   on this phone, under the exercise the plan asked for: { planId: { plannedKey: { key, reps?, time? } } }.
+   The plan's link never changes. apply() puts the choices into a plan's days, so every screen that
+   lists them shows what you'll do; each day keeps what the plan asked for in `planned`. */
+const Swaps = {
+  mem: {},
+  all() { return TEST_MODE || REVIEW_MODE ? this.mem : store.get("swaps", {}); },
+  of(plan) { return this.all()[planId(plan)] || {}; },
+  save(plan, mine) {
+    const all = { ...this.all(), [planId(plan)]: mine };
+    if (!Object.keys(mine).length) delete all[planId(plan)];
+    if (TEST_MODE || REVIEW_MODE) this.mem = all; else store.set("swaps", all);
+  },
+  apply(plan) {
+    const mine = this.of(plan);
+    for (const day of plan.days) if (day.kind === "workout") {
+      day.planned ||= day.items;
+      const taken = new Set(day.planned.map((i) => i.key));
+      day.items = day.planned.map((i) => {
+        const s = mine[i.key];
+        // an exercise the library no longer has, or one the day already does, is left as planned
+        if (!s || !EX[s.key] || (s.key !== i.key && taken.has(s.key))) return i;
+        taken.add(s.key);
+        const d = dose(s.key, { ...s, sets: i.sets });
+        return { key: s.key, sets: d.sets, ...(d.time ? { time: d.time } : { reps: d.reps }), planned: i };
+      });
+    }
+    return plan;
+  },
+  // Every screen's plan takes the choice: the one being played, and your week when it's the same one
+  choose(plan, planned, { key, reps, time }) {
+    const mine = { ...this.of(plan) }, was = dose(planned.key, planned);
+    const asPlanned = key === planned.key && (reps ?? was.reps) === was.reps && (time ?? was.time) === was.time;
+    if (asPlanned) delete mine[planned.key]; else mine[planned.key] = { key, ...(time ? { time } : reps ? { reps } : {}) };
+    this.save(plan, mine);
+    this.apply(plan);
+    if (Plans.current && Plans.current !== plan && Plans.current.link === plan.link) this.apply(Plans.current);
+  },
+  // The next amount down (-1) or up (1) that the coach has a recording for, or null at the end of the range
+  amount(d, dir) {
+    if (d.time) { const { min, max } = DOSE.hold, t = clamp(d.time + dir * 10, { min, max }); return t === d.time ? null : { time: t }; }
+    const list = d.measure === "m" ? DOSE.metres.map(String) : DOSE.reps.ranges, i = list.indexOf(d.reps);
+    if (i >= 0) return list[i + dir] ? { reps: list[i + dir] } : d.measure === "m" || dir > 0 ? null : { reps: String(DOSE.reps.min) };
+    const n = clamp(+d.reps + dir * 2, DOSE.reps);
+    return Number.isNaN(n) || n === +d.reps ? null : { reps: String(n) };
+  },
+  // What an exercise can become now: { easier, harder } (exercises first, then the amount), each { key, dose, reps?, time? };
+  // back: what the plan asked for, once neither list has it; load: "band" or "weight" where a lighter or heavier one does it too
+  options(plan, day, item) {
+    const planned = item.planned || item, now = dose(item.key, item), onDay = new Set([...(day.planned || day.items), ...day.items].map((i) => i.key));
+    onDay.delete(planned.key);
+    const side = (field, dir) => {
+      const amount = this.amount(now, dir);
+      return [...(EX[item.key][field] || []).filter((k) => !onDay.has(k))
+        .map((key) => (key === planned.key ? { key, ...planned, dose: dose(key, planned) } : { key, dose: dose(key, { sets: now.sets }) })),
+      ...(amount ? [{ key: item.key, ...amount, dose: { ...now, ...amount } }] : [])];
+    };
+    const v = variant(item.key, Workout.variantOf(item.key)), gear = [...v.kit, ...v.kitOptional].map((k) => KIT[k].gear).filter(Boolean);
+    const easier = side("easier", -1), harder = side("harder", 1), was = item.planned && { ...planned, dose: dose(planned.key, planned) };
+    const listed = was && [...easier, ...harder].some((c) => c.key === was.key && c.dose.reps === was.dose.reps && c.dose.time === was.dose.time);
+    return { easier, harder, load: gear.includes("bands") ? "band" : gear.length ? "weight" : null,
+      back: was && !listed ? was : null };
+  },
+};
+
 /* ============================================================ Workout: the session
    One step per exercise, each after an "Up next" step that gets you ready for it:
      next  counts down (the previous exercise's rest, or a short set-up time; a hold's at least its
@@ -841,7 +908,7 @@ const Workout = {
     const entry = (key, item, section) => ({ key, section, dose: dose(key, item, section) });
     return {
       warm: warm ? WARMUP.filter((k) => !own.has(k)).map((key) => entry(key, {}, "warm")) : [],
-      main: day.items.map((i) => entry(i.key, i, main)),
+      main: day.items.map((i) => ({ ...entry(i.key, i, main), item: i })),
       cool: cool && day.kind !== "stretch" ? COOLDOWN.filter((k) => !own.has(k)).map((key) => entry(key, {}, "cool")) : [],
     };
   },
@@ -849,9 +916,9 @@ const Workout = {
     const p = this.parts(day, warm, cool), steps = [];
     const all = ["warm", "main", "cool"].flatMap((group) => p[group].map((e, i) => ({ ...e, group, n: i + 1, of: p[group].length })));
     all.forEach((e, i) => {
-      const { key, section, group, n, of, dose: d } = e;
-      steps.push({ type: "next", key, section, group, n, of, dose: d, after: all[i - 1]?.dose.rest || SETUP_SEC });
-      steps.push({ type: "work", key, section, group, n, of, dose: d, sets: d.sets });
+      const { key, section, group, n, of, item, dose: d } = e;
+      steps.push({ type: "next", key, section, group, n, of, item, dose: d, after: all[i - 1]?.dose.rest || SETUP_SEC });
+      steps.push({ type: "work", key, section, group, n, of, item, dose: d, sets: d.sets });
     });
     return steps;
   },
@@ -874,6 +941,29 @@ const Workout = {
     log("skip warm-up");
     if (n < 0) return this.finish();
     this.cur = n; this.render();
+  },
+
+  // Easier or harder, there and then (Swaps). Another exercise starts from its own Up next; a new amount
+  // changes in place, and a hold under way carries on to its new length.
+  canSwap() { const st = this.step(); return !this.preview && this.day?.kind === "workout" && st?.section === "main" && !!st.item; },
+  swap(choice) {
+    const st = this.step(), n = this.steps.findIndex((s) => s.item === st.item), i = this.day.items.indexOf(st.item), was = st.dose;
+    Swaps.choose(this.plan, st.item.planned || st.item, choice);
+    const item = this.day.items[i], d = dose(item.key, item), another = item.key !== st.key;
+    for (const s of [this.steps[n], this.steps[n + 1]]) Object.assign(s, { key: item.key, item, dose: d }, s.type === "work" ? { sets: d.sets } : {});
+    if (this.steps[n + 2]) this.steps[n + 2].after = d.rest || SETUP_SEC;
+    this.changed = true;
+    log("swap:", choice.key, d.time || d.reps);
+    if (another && st.type === "work") { this.steps[n].after = SETUP_SEC; this.cur = n; }
+    if (another || st.type === "next") return this.render();
+    if (this.holding()) {
+      const t = this.timer, by = d.time - was.time;
+      st.seq = this.phases(st).map((p, k) => (k < this.pi ? st.seq[k] : p)); st.plan = null;
+      if (t.phase === "hold") { t.left = Math.max(0.1, t.left + by); t.total += by; }
+      UI.work(st);
+      return Voice.plan(Narration.phase(st, this.pi, true));
+    }
+    UI.work(st);
   },
 
   start({ warm, cool, label }) {
@@ -900,10 +990,13 @@ const Workout = {
   },
   exit() {
     clearInterval(this.tickId); this.tickId = null;
-    $("exit-sheet").hidden = true;
+    $("exit-sheet").hidden = $("swap-sheet").hidden = true;
     Voice.reset(); Link.close(); Video.stop(); UI.stopCues();
     try { this.wakeLock?.release(); } catch {}
     const back = this.returnTo; this.returnTo = null;
+    if (this.changed) UI.viewStale = true;
+    if (this.changed && this.day) UI.day();      // an exercise was made easier or harder: the day lists the new one
+    this.changed = false;
     UI.show(back || (this.day ? "day" : "home"));
   },
   go(delta) {
@@ -1147,7 +1240,7 @@ const Plans = {
     if (!plan || plan.link === EXAMPLE_PLAN.link) plan = examplePlan();
     const program = PROGRAMS.find((p) => p.link === plan.link);   // a ready-made plan keeps its proper name
     if (program?.title) plan.title = program.title;
-    this.current = plan;
+    this.current = Swaps.apply(plan);
     if (!TEST_MODE && !REVIEW_MODE) {
       store.set("plan", plan.link);
       store.set("plans", [{ link: plan.link, title: plan.title }, ...this.recent().filter((p) => p.link !== plan.link)].slice(0, this.MAX_RECENT));
@@ -1302,7 +1395,8 @@ const UI = {
   },
   // One plan's preview: browsing never changes your week; "Start this plan" does, after asking
   planView(id) {
-    const e = this.planEntry(id), plan = e.plan, mine = Plans.current?.link === plan.link;
+    this.viewId = id; this.viewStale = false;
+    const e = this.planEntry(id), plan = Swaps.apply(e.plan), mine = Plans.current?.link === plan.link;
     // each day's next date: your week as it stands, or as it would fall if you started today
     const s = schedule(plan, mine ? History.all() : [], Date.now(), 14);
     const next = (i) => s.upcoming.find((x) => x.i === i)?.date ?? null;
@@ -1425,7 +1519,7 @@ const UI = {
   // far, then the rest of the next seven days. Days follow when you train (schedule in plan.js).
   week() {
     const plan = Plans.current, now = Date.now(), log = History.all();
-    const key = JSON.stringify([plan.link, log.length, log[log.length - 1]?.at, new Date(now).toDateString()]);
+    const key = JSON.stringify([plan.link, Swaps.of(plan), log.length, log[log.length - 1]?.at, new Date(now).toDateString()]);
     if (key === this.weekKey) return;               // unchanged: keep what's drawn
     this.weekKey = key;
     const s = schedule(plan, log, now), [top, ...rest] = s.upcoming, what = (day) => day.goal || this.daySummary(day);
@@ -1568,7 +1662,11 @@ const UI = {
   },
 
   /* ---------- create or change a plan with an AI */
-  create(change, link = Plans.current?.link) {
+  // Your week as you do it, for the AI that changes it: with the exercises you made easier or harder
+  linkAsDone(plan) {
+    return plan.days.some((d) => d.items.some((i) => i.planned)) ? planLink({ title: parsePlan(plan.link).plan.title, days: plan.days }) : plan.link;
+  },
+  create(change, link = Plans.current && this.linkAsDone(Plans.current)) {
     const text = coachPrompt(change ? link : null), from = this.screen;
     $("create-back").onclick = () => this.back(from || "home");
     $("create-title").textContent = change ? "Change your plan" : "Create your own plan";
@@ -1669,9 +1767,11 @@ const UI = {
     this.rows.push(entry);
     return `<button class="ex-row" data-r="${this.rows.length - 1}" aria-label="Preview ${esc(ex.name)}">
       ${thumb(ex.videos[Workout.variantOf(entry.key)] || ex.videos[0])}
-      <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(this.amount(entry.dose))} · ${esc(muscleList(m.main))}</div></div>
+      <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(this.amount(entry.dose))} · ${esc(muscleList(m.main))}</div>${this.insteadOf(entry.item)}</div>
       ${Figure.slot("badge", m, muscleList(m.main))}<span class="chev">›</span></button>`;
   },
+  // An exercise you made easier or harder says what the plan asked for
+  insteadOf(item) { return item?.planned && item.planned.key !== item.key ? `<div class="ex-meta">In place of ${esc(EX[item.planned.key].name)}</div>` : ""; },
   amount(d) {
     const amount = d.time ? `${fmt(d.time)}${d.perSide ? " each side" : ""}` : amountText(d);
     return d.sets > 1 ? `${d.sets} × ${amount}` : amount;
@@ -1904,6 +2004,8 @@ const UI = {
     return `<div class="controls">${list.filter(Boolean).map(([id, label, primary, aria]) =>
       `<button class="ctl${primary ? " primary" : ""}" id="${id}"${aria ? ` aria-label="${aria}" title="${aria}"` : ""}>${label}</button>`).join("")}</div>`;
   },
+  // two short lines, so a hold's five buttons fit an iPhone held sideways
+  swapButton() { return Workout.canSwap() ? ["c-swap", "<small>Easier or<br>harder</small>", false, "Make it easier or harder"] : null; },
   prevButton() { return Workout.cur > 0 ? ["c-prev", "‹", false, "Previous"] : null; },
 
   // Up next: get ready for the next exercise while its demo plays. Its kit, then how to set up.
@@ -1918,7 +2020,7 @@ const UI = {
       ${this.sections(st, ["setup"])}
       <i class="grow"></i>
       </div>
-      ${this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-add", "+15s"], ["c-done", "I'm ready", true]])}`;
+      ${this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-add", "+15s"], this.swapButton(), ["c-done", "I'm ready", true]])}`;
     this.wire();
     this.timer();
   },
@@ -1942,7 +2044,7 @@ const UI = {
       ${f && f.joints ? `<p class="joints">${esc(f.joints)}</p>` : ""}
       </div>
       ${st.preview ? this.buttons([["c-done", "Close", true]])
-        : this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-again", "Again"], hold && ["c-pause", "Pause"],
+        : this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-again", "Again"], hold && ["c-pause", "Pause"], this.swapButton(),
           ["c-done", hold ? "Skip ›" : z.sets > 1 ? "All sets done" : "Done ✓", true]])}`;
     this.wire();
     if (hold) this.part();
@@ -1952,6 +2054,7 @@ const UI = {
     on("c-prev", () => Workout.go(-1));
     on("c-skipwarm", () => Workout.skipWarmup());
     on("c-add", () => Workout.addTime(15));
+    on("c-swap", () => this.swapSheet());
     on("c-again", () => { Voice.plan(Narration.again(st)); this.showPart("move", 0, true); });
     // a hold: while you change sides or rest, +15s and I'm ready; while you hold, Pause and Skip
     on("c-pause", () => (Workout.timer.phase === "hold" ? Workout.togglePause() : Workout.addTime(15)));
@@ -2004,6 +2107,34 @@ const UI = {
     $("done-close").onclick = () => { Workout.day = null; Workout.exit(); };
     if ($("done-create")) $("done-create").onclick = () => { Workout.day = null; Workout.exit(); this.create(false); };
     Figure.paint($("finished"));
+  },
+
+  // Easier or harder: what this exercise can become, with the clock paused while you choose
+  swapSheet() {
+    const W = Workout, st = W.step(), o = Swaps.options(W.plan, W.day, st.item), t = W.timer, wasPaused = t.paused;
+    if (t.phase) { t.paused = true; this.pauseButton(); }
+    const same = (dir) => (st.dose.time ? (dir < 0 ? "Shorter hold" : "Longer hold") : st.dose.measure === "m" ? (dir < 0 ? "Shorter walk" : "Longer walk") : dir < 0 ? "Fewer reps" : "More reps");
+    const choices = [...o.easier, ...o.harder, ...(o.back ? [o.back] : [])];
+    const opt = (c, title, note) => `<button class="menu-opt" data-c="${choices.indexOf(c)}"><span><b>${esc(title)}</b><small>${esc([this.amount(c.dose), note].filter(Boolean).join(" · "))}</small></span></button>`;
+    const kit = (c) => { const k = kitText(c.key, W.variantOf(c.key)); return k === "No equipment" ? "" : k; };
+    const col = (label, list, dir, load) => `<div><div class="label">${label}</div><div class="menu-opts">
+      ${list.map((c) => (c.key === st.key ? opt(c, same(dir)) : opt(c, EX[c.key].name, kit(c)))).join("")}</div>
+      ${o.load ? `<p class="note">${load[o.load]}</p>` : list.length ? "" : `<p class="note">Nothing ${label.toLowerCase()} in the app yet</p>`}</div>`;
+    $("swap-now").textContent = `Now: ${variant(st.key, W.variantOf(st.key)).name}, ${this.amount(st.dose)}. Your choice is kept for next time.`;
+    $("swap-opts").innerHTML = col("Easier", o.easier, -1, { weight: "Or use less weight", band: "Or use a lighter band" })
+      + col("Harder", o.harder, 1, { weight: "Or use more weight", band: "Or use a stronger band" });
+    $("swap-back").innerHTML = o.back ? `<button class="link" data-c="${choices.indexOf(o.back)}">Back to the plan's ${esc(EX[o.back.key].name)}, ${esc(this.amount(o.back.dose))}</button>` : "";
+    const close = (choice) => {
+      $("swap-sheet").hidden = true;
+      if (t.phase) { t.paused = wasPaused; this.pauseButton(); }
+      if (choice) W.swap(choice);
+    };
+    $("swap-keep").onclick = () => close();
+    $("swap-sheet").onclick = (e) => {
+      const b = e.target.closest("[data-c]");
+      if (b) close(choices[+b.dataset.c]); else if (e.target === $("swap-sheet")) close();
+    };
+    $("swap-sheet").hidden = false;
   },
 
   // ✕ closes a preview (or a finished workout) at once; mid-workout it asks first, with the clock paused
@@ -2097,7 +2228,12 @@ function debugBar() {
 }
 
 /* ============================================================ boot */
-$("day-back").onclick = () => { Workout.day = null; UI.show(UI.dayFrom); };
+$("day-back").onclick = () => {
+  Workout.day = null;
+  // a plan you tried a day of, and made an exercise easier or harder in: its preview lists the new one
+  if (UI.dayFrom === "plan-view" && UI.viewStale) return UI.planView(UI.viewId);
+  UI.show(UI.dayFrom);
+};
 $("plans-create").onclick = () => UI.create(false);
 $("plans-goals").onclick = (e) => { const b = e.target.closest("button[data-goal]"); if (b) { UI.goal = b.dataset.goal || null; UI.plans(); } };
 $("plans-list").onclick = (e) => { const b = e.target.closest(".plan-tile[data-id]"); if (b) UI.planView(b.dataset.id); };

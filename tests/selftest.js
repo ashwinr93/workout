@@ -323,10 +323,17 @@
     };
     for (const key of Object.keys(EX)) for (let vi = 0; vi < EX[key].videos.length; vi++) {
       store.set("demos", { [key]: vi }); Video.key = null;
-      const d = dose(key), at = `${key}${vi ? ` (variant ${vi + 1})` : ""}`, st = { type: "work", key, section: "main", group: "main", n: 3, of: 6, sets: d.sets, dose: d, after: 90 };
+      const d = dose(key), at = `${key}${vi ? ` (variant ${vi + 1})` : ""}`, st = { type: "work", key, section: "main", group: "main", n: 3, of: 6, sets: d.sets, dose: d, after: 90, item: { key } };
       screen({ ...st, type: "next" }, `up next ${at}`);
       Workout.steps.unshift({ ...st, type: "next" }); Workout.cur = 1;
       screen(st, at);
+      // the Easier or harder sheet, which every one of these but a stretch day's offers
+      if (!vi && !WARMUP.includes(key) && EX[key].type !== "stretch") {
+        $("c-swap").click();
+        const sheet = $("swap-sheet").firstElementChild;
+        if (sheet.getBoundingClientRect().top < 0 || sheet.scrollHeight > sheet.clientHeight + 1) fails.push(`${at}: the Easier or harder sheet doesn't fit`);
+        $("swap-keep").click();
+      }
       if (d.time && d.perSide) { Workout.nextPart(); fails.push(...panelProblems(`${at} changing sides`)); }
       screen({ ...st, group: "warm", section: "warm", sets: 1, dose: { ...d, sets: 1 } }, `${at} in the warm-up`);
       screen({ ...st, preview: true }, `preview ${at}`);
@@ -724,6 +731,67 @@
     check(!T.playingUntil, "leaving the workout didn't stop the coach at once");
     await settle(0.5);
     return { name: "Kit, holds and whole sentences", steps: 0, lines: 0, fails };
+  }
+
+  /* ---------- easier or harder, on the spot (someone couldn't do their Incline Push-Ups, 2026-12-27) */
+  async function swapCheck() {
+    const fails = [], check = (ok, msg) => { if (!ok) fails.push(msg); };
+    Swaps.mem = {}; store.set("demos", {}); useSound("coach");
+    // everything on offer, for every exercise at every amount, has a recording and keeps to the library
+    const phrases = new Set(allPhrases());
+    for (const key of Object.keys(EX).filter((k) => !WARMUP.includes(k) && EX[k].type !== "stretch")) for (const d of doseOptions(key)) {
+      const item = { key, sets: d.sets, ...(d.time ? { time: d.time } : { reps: d.reps }) }, o = Swaps.options(null, { items: [item] }, item);
+      for (const c of [...o.easier, ...o.harder]) if (!phrases.has(SAY.target(c.dose))) fails.push(`${key} ${d.time || d.reps}: no recording for ${c.key} "${SAY.target(c.dose)}"`);
+      const num = (x) => x.time || parseInt(x.reps, 10);
+      for (const c of o.easier) if (c.key === key && num(c.dose) >= num(d)) fails.push(`${key}: "easier" goes from ${num(d)} to ${num(c.dose)}`);
+      for (const c of o.harder) if (c.key === key && num(c.dose) <= num(d)) fails.push(`${key}: "harder" goes from ${num(d)} to ${num(c.dose)}`);
+      if (!o.easier.length && !o.harder.length) fails.push(`${key} ${num(d)}: nothing easier or harder on offer`);
+    }
+    // the case that started it: Incline Push-Up → Wall Push-Up mid-exercise, then harder again at once
+    const link = PROGRAMS.find((p) => p.id === "lose").link, pick = (text) => [...$("swap-sheet").querySelectorAll("[data-c]")].find((b) => b.textContent.includes(text));
+    Plans.use(parsePlan(link).plan);
+    openDay(0); Workout.start({ warm: true, cool: true, label: "swap" });
+    check(!$("c-swap"), "the warm-up offers easier or harder");
+    const at = Workout.steps.findIndex((s) => s.key === "inclinepushup"), n = Workout.steps.length;
+    Workout.cur = at + 1; Workout.render(); await settle(2);
+    $("c-swap").click();
+    check(!$("swap-sheet").hidden && pick("Wall Push-Up") && pick("Push-Up") && pick("Fewer reps") && pick("More reps"), `the sheet offers "${$("swap-opts").textContent}"`);
+    pick("Wall Push-Up").click();
+    check($("swap-sheet").hidden && Workout.cur === at && Workout.step().type === "next" && Workout.step().key === "wallpushup" && Workout.steps[at + 1].key === "wallpushup" && Workout.steps.length === n,
+      "choosing Wall Push-Up didn't go to its own Up next");
+    check($("panel").textContent.includes("Wall Push-Up") && Video.key === "wallpushup", "the screen or the video still shows the old exercise");
+    // kept for next time on every screen, in this plan only, and the link is as it was
+    const again = Swaps.apply(parsePlan(link).plan), other = Swaps.apply(parsePlan(PROGRAMS.find((p) => p.id === "start").link).plan);
+    check(again.days.filter((d) => d.kind === "workout").every((d) => !d.items.some((i) => i.key === "inclinepushup")), "the plan's other days still have Incline Push-Up");
+    check(!other.days.some((d) => d.items.some((i) => i.key === "wallpushup")), "a choice in one plan changed another");
+    check(Plans.current.link === link && planId(again) === planId(parsePlan(link).plan), "a choice changed the plan's link");
+    const ai = parsePlan(UI.linkAsDone(Plans.current));
+    check(!ai.problems.length && !ai.fixes.length && ai.plan.days[0].items[1].key === "wallpushup", "the AI that changes the plan doesn't get the exercise you do");
+    Workout.exit();
+    check($("day-body").textContent.includes("In place of Incline Push-Up"), "the day doesn't say what Wall Push-Up is in place of");
+    UI.planView("lose"); check($("plan-view-body").textContent.includes("Wall Push-Up"), "the plan's preview doesn't show the exercise you do");
+    // harder, straight away: back to the plan's own exercise leaves nothing stored, and beyond it works too
+    openDay(0); Workout.start({ warm: false, cool: false, label: "swap" }); Workout.go(2);
+    $("c-swap").click(); pick("Incline Push-Up").click();
+    check(Workout.step().key === "inclinepushup" && Workout.step().dose.reps === "10–12" && !Object.keys(Swaps.mem).length, "harder didn't go back to the plan's own exercise and amount");
+    $("c-swap").click(); [...$("swap-sheet").querySelectorAll("[data-c] b")].find((b) => b.textContent === "Push-Up").click();
+    check(Workout.step().key === "pushup", "harder didn't go on past the plan's exercise");
+    // a new amount changes in place, without losing the exercise you're in
+    Workout.go(1); $("c-swap").click(); pick("Fewer reps").click();
+    check(Workout.step().type === "work" && $("panel").textContent.includes("6–8") && Workout.steps[Workout.cur - 1].dose.reps === "6–8", "fewer reps didn't change the amount in place");
+    Workout.exit();
+    // a hold under way: shorter, from where it is
+    Swaps.mem = {}; Plans.use(parsePlan("v1/t:Hold/mon:Core:planktaps.2x45s,deadbug.2x8").plan);
+    openDay(0); Workout.start({ warm: false, cool: false, label: "hold" }); Workout.go(1); await settle(10);
+    const left = Workout.timer.left;
+    $("c-swap").click(); await settle(5);
+    check(Math.abs(Workout.timer.left - left) < 0.6, "the hold's clock ran on while the choices were open");
+    check(!pick("Dead Bug"), "offers an exercise the day already has");
+    pick("Shorter hold").click();
+    check(Workout.timer.phase === "hold" && Math.abs(Workout.timer.left - (left - 10)) < 0.6 && !Workout.timer.paused && Workout.part().dur === 35, "a shorter hold didn't carry on from where it was");
+    Workout.exit();
+    Swaps.mem = {}; Plans.use(null); await settle(0.5);
+    return { name: "Easier or harder", steps: 0, lines: 0, fails };
   }
 
   /* ---------- a slow or stalled connection never costs a sentence (the owner heard the coach cut off, 2026-12-02) */
@@ -1275,6 +1343,7 @@
     results.push(await safely("My week", async () => weekCheck()));
     results.push(await safely("Player extras and files", extrasCheck));
     results.push(await safely("Kit, holds and whole sentences", followAlongCheck));
+    results.push(await safely("Easier or harder", swapCheck));
     results.push(await safely("Slow and stalled voice clips", slowClipsCheck));
     results.push(await safely("Sound link to the TV", soundLinkCheck));
     results.push(await safely("Picture and coach together", followCheck));
@@ -1322,6 +1391,6 @@
     return SELFTEST.report;
   }
 
-  window.SELFTEST = { run, coachTimingCheck, coachTapsCheck, followCheck, layoutCheck, wordingCheck, demoStampCheck, planCheck, detailsCheck, done: false, report: "", timers };
+  window.SELFTEST = { run, coachTimingCheck, coachTapsCheck, followCheck, swapCheck, layoutCheck, wordingCheck, demoStampCheck, planCheck, detailsCheck, done: false, report: "", timers };
   if (QUERY.get("selftest") !== "manual") rawTimeout(() => run(), 300);
 })();

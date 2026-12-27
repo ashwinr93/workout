@@ -47,6 +47,14 @@ Buttons: ‹ (previous step; Up next is a step) appears only when there's a step
 
 Getting into a hold (session A, 2026-11-30): every hold has `getIn` (seconds to get into position from standing or the last stretch) and, with sides, `swap` (to change sides), pictured from each stretch's set-up. Up next lasts at least `getIn`; the second side gets `swap`; a rest between sets lasts at least `getIn` and reads "Get in position" for its last `getIn` seconds. Before, every hold had the same 5 s, too short to lie down for pigeon or set up a couch stretch.
 
+## Easier or harder
+Someone following a plan couldn't do the Incline Push-Ups in Lose Weight at Home, and all the app let her do was skip them (2026-12-27). A quiz about your level was ruled out: beginners can't judge it beforehand, and it differs from one movement to the next. The owner: both directions, at once; harder never waits for a few good sessions first.
+- **Easier or harder** is in the button bar of Up next and of every exercise of a workout (not the warm-up, the cool-down, stretch days or a preview). It opens a sheet with the clock paused: the library's next step down and up (`easier`/`harder`), fewer or more reps (a shorter or longer hold), and a reminder that a lighter or heavier weight does it too. An exercise the day already has isn't offered.
+- **Another exercise** starts from its own Up next, with the plan's sets and its own usual reps. **A new amount** changes in place; a hold under way carries on to its new length.
+- **Kept for next time, in that plan, on that phone** (`Swaps` in app.js). The link never changes, so a shared plan is the plan as written. Per plan, so that a choice can't quietly undo a new plan an AI writes for you; the message for changing a plan does give the AI the exercises you do. Every screen that lists a day shows your exercise, and the day says what it's in place of.
+- **Where the button goes:** a pill under the amount pushed the safety line off a sideways iPhone and broke a hold's clock row, so it's in the bar, on two short lines so that a hold's five buttons fit.
+- **Wall Push-Up** was added below Incline Push-Up, and Box Squat linked below Bodyweight Squat. Next, if it proves useful: a supported split squat and a gentler dead bug.
+
 ## Coach pacing
 Rewritten for session B (2026-11-30; the owner's decision 2 below). The coach walks through an exercise once, spaced out, then is quiet; the demo loops.
 - **Up next:** "First up," / "Next up," and the name; the amount ("Three sets. Ten to twelve reps each side. Rest a minute or two between sets."); what it works; the kit; the set-up lines; for a hold done a side at a time, "First side."; then "Ten seconds. Get ready." when the hold is about to start by itself.

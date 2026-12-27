@@ -1202,6 +1202,38 @@ width or toe angle; whether a beginner should pause at the bottom; a chair heigh
 a chair. Couldn't read: NASM's bodyweight squat page (404); Intermountain Health's squat article
 (403); Glave 2012 and Asayama 2021 beyond their abstracts.
 
+## `wallpushup`: Wall Push-Up
+
+Read 2026-12-27, for the easier step below the incline push-up.
+
+Sources:
+- **NHS**, "Strength exercises", wall press-up (reviewed 28 Feb 2024). Health service.
+- **Robert Jones & Agnes Hunt NHS Foundation Trust**, "Wall Press" (12 Apr 2024). NHS.
+- **South Tees Hospitals NHS Trust**, "Combined press ups", wall press up (updated 30 Nov 2023). NHS physiotherapy.
+- **Hinge Health**, "How to do wall push-ups" (updated 28 Mar 2025). Physio.
+- **ColumbiaDoctors** (Healthwise), "Wall push-ups" (current as of 1 May 2026). Hospital health library.
+- **Physitrack**, "How to perform the wall press exercise". Physio exercise library.
+- Reused from `inclinepushup`: NASM (elbow flare), ACE and Cleveland Clinic (bracing), Harvard Health (strain on hands, wrists and shoulders).
+
+| Line | Source |
+|---|---|
+| Set-up: facing a wall at arm's length, feet hip-width apart | NHS ("Stand at arm's length from the wall"); Robert Jones ("feet hip-width apart"). |
+| Set-up: hands flat at chest height, shoulder-width apart | NHS ("flat against the wall at chest level"); Hinge Health ("about chest height"); South Tees ("shoulder width apart"). Robert Jones and Columbia go slightly wider, without a reason. |
+| Set-up: a small step back: the further back your feet are, the harder it gets | Robert Jones ("Take a couple of tiny steps back"; "To make this exercise more challenging, move your legs further back"); Hinge Health (easier by "bringing your feet closer to the wall"). |
+| Set-up: brace and squeeze the glutes: holds the body rigid | Robert Jones ("engage your tummy muscles"); ACE and Cleveland Clinic (`pushup`). |
+| Movement: breathe in, bend the arms, chest close to the wall | Hinge Health ("Stop when your chest and head get close to the wall"); NHS; General principles (breathing). |
+| Movement: elbows close to your sides: flared out, they strain the shoulder | NHS ("keeping your elbows by your side"); Physitrack ("bend into the side of your body"). The reason is NASM's, for the incline push-up; no wall page gives one. |
+| Movement: breathe out, push away until the arms are straight | South Tees ("push arms straight to get back to the start"); General principles. |
+| Feel: chest, backs of the arms, fronts of the shoulders | Hinge Health (pectoralis major, triceps, anterior deltoid); Physitrack. |
+| Watch: hips dipping toward the wall → squeeze the glutes and brace | Hinge Health ("Don't let your hips dip toward the wall or pop up"); the fix as under `inclinepushup`. |
+| Watch: reaching with your head → lead with your chest | Robert Jones ("Make sure you lead with your chest so your arms are doing the work"). |
+
+The Focus is supported: Physitrack ("a straight line from your heels up to the top of your head").
+The safety line: Columbia ("If you feel any pain when you do this exercise, stand closer to the
+wall"). Easy on wrists and shoulders: Harvard (the easiest versions "place less strain on the hands,
+wrists, and shoulders"); no source measured it at a wall. Unanswered: heels up or flat (the demo:
+flat). Couldn't read: the University of Leeds page (404).
+
 ## `inclinepushup`: Incline Push-Up
 
 Read 2026-11-30 (session C, fifth batch).

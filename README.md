@@ -48,6 +48,7 @@ It then opens full-screen like an app, with no browser bars.
 
 **One screen per exercise.**
 - **Up next** comes before each exercise: what it is, how much, the kit and how to set up, with its demo playing. It counts down; **I'm ready** starts sooner and **+15s** gives you longer.
+- **Easier or harder** switches an exercise that's too hard or too easy for another one, or changes how much of it you do, there and then. The app remembers it for next time.
 - An exercise you count stays on screen for all its sets, with how long to rest between them. Tap **All sets done** when you've finished.
 - A stretch or hold runs by itself: the hold, changing sides, the rest, every set. While you get into position, **I'm ready** starts the hold and **+15s** gives you longer.
 - **Again** repeats how to do the movement. Tap **Movement**, **Watch for** or **Feel** to read those lines.
@@ -159,7 +160,7 @@ This is a player for a plan, not medical advice. The cues and "back off" lines c
 ## Demo videos
 
 <!-- credits:start -->
-Every demo is the creator's own video, played through YouTube's embedded player (start and end points only; nothing is downloaded or edited). Thank you to these 66 channels:
+Every demo is the creator's own video, played through YouTube's embedded player (start and end points only; nothing is downloaded or edited). Thank you to these 67 channels:
 
 - **[Aaron Bilecki](https://www.youtube.com/@aaronbilecki407)**: [Incline Hammer Curls](https://www.youtube.com/watch?v=H56GDPznsT4)
 - **[Advanced Therapy and Performance](https://www.youtube.com/@advancedtherapyperformance)**: [90/90 Hip Swivels](https://www.youtube.com/watch?v=YxECcOkUCEY)
@@ -222,6 +223,7 @@ Every demo is the creator's own video, played through YouTube's embedded player 
 - **[Sworkit](https://www.youtube.com/@SworkitHealth)**: [Arm Circles](https://www.youtube.com/watch?v=UVMEnIaY8aU)
 - **[Tangelo - Seattle Chiropractor + Rehab](https://www.youtube.com/@Tangelohealth)**: [Band Pull-Aparts](https://www.youtube.com/watch?v=stwYTTPXubo), [Couch Stretch](https://www.youtube.com/watch?v=fHKndvWwenc)
 - **[The Hybrid Headquarters](https://www.youtube.com/@TheHybridHeadquarters)**: [Seated Neutral Overhead Press](https://www.youtube.com/watch?v=7oH0algsdww)
+- **[The Physiobot](https://www.youtube.com/@thephysiobot)**: [Wall Push-Up](https://www.youtube.com/watch?v=i3-mD-JHmmA)
 - **[Three Lakes Physical Therapy](https://www.youtube.com/@threelakesphysicaltherapya927)**: [Cat-Cow → Child's Pose](https://www.youtube.com/watch?v=Kegpy6v-NfA)
 - **[UC Davis Health](https://www.youtube.com/@UCDavisHealth)**: [Lat Pulldown](https://www.youtube.com/watch?v=oMJmAHRZXBk)
 - **[Wade Bass](https://www.youtube.com/@Tglcoach)**: [Tibialis Raises](https://www.youtube.com/watch?v=OPEuhclsTUQ)
