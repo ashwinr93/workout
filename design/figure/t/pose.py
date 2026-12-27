@@ -102,13 +102,13 @@ def make(props,iron,chrome,pad):
             out+=box((-42,FL+36,-22),(76,FL+43,4),pad,2.2)
             for x in(-30,64): out+=box((x-2.2,FL,-11),(x+2.2,FL+36,-7),iron,.5)+box((x-2.2,FL,-24),(x+2.2,FL+4,6),iron,.8)
         elif p[0]=='mat': out+=box((p[1],FL-1.2,-34),(p[2],FL+.0,34),pad,.5)
-        elif p[0]=='couch': out+=box((p[1]-54,FL+3,-34),(p[1],p[2],44),pad,3.5)+box((p[1]-70,FL+3,-34),(p[1]-48,p[2]+30,44),pad,6)
+        elif p[0]=='couch': out+=couch_make(p[1],p[2],pad)
         elif p[0]=='chair':      # beside him, its back towards him, the top rail where a hand can rest
             x,z,t=p[1:]
             for a in(-19,19): out+=box((x+a-1.7,FL,z-1.7),(x+a+1.7,t-1,z+1.7),pad,.8)+box((x+a-1.7,FL,z-41.7),(x+a+1.7,FL+44,z-38.3),pad,.8)
             out+=box((x-21,FL+43,z-42),(x+21,FL+47,z+1),pad,1.2)+box((x-21,t-8,z-1.6),(x+21,t,z+1.6),pad,1.2)+box((x-19,t-22,z-1.2),(x+19,t-16,z+1.2),pad,1)
         elif p[0]=='towel':
             for V,F_ in p[1]: m=bpy.data.meshes.new('towel'); m.from_pydata(theirs(V).tolist(),[],F_); m.shade_smooth(); o=bpy.data.objects.new('towel',m); sc.collection.objects.link(o); m.materials.append(cloth); out.append(o)
-        elif p[0]=='cushion': out+=box((p[1]-15,FL,p[2]-15),(p[1]+17,FL+PADH,p[2]+15),iron,2.2)
+        elif p[0]=='cushion': out+=cushion_make(p[1],p[2],iron)
     return out
 exec(open(S+'t/moves.py').read())
