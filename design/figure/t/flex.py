@@ -1,27 +1,28 @@
 # flex.py: the deadlift's working muscles doing their work: longer and thinner on the way down, shorter and thicker on the way up, the fibres sliding with them. Lengths from data/lengths.json (lengths.mjs).
 # A lesson's muscles: b.sh flex.py lesson <exercise> (its 'work' part in shots.py); STEPS and LOOKS as in joints.py.
+# A squat's quads and glutes: step 0 stood, 40 at the bottom (SQUATS: which exercise, seen in which view).
 # EX=bridge: the same for the bridge's glutes (step 0 on the floor, 40 at the top; EX=bridge NAME=bridge PART=work LOOKS=real VIEW=BZ).
 # b.sh flex.py <step,...> -> out/st-flex-<step>-<look>.png; b.sh flex.py film -> out/flex-rep-<look>/NNN.png and out/anchors-flex-rep.json. GAIN: how many times true the thickness change is drawn. NAME=deadlift PART=work LOOKS=real VIEW=DW: the working muscles of the deadlift film itself (after joints.py has made its other pictures).
 exec(open(__import__('os').environ['FIG']+'/t/joints.py').read().split("\nSPP=int(")[0])
 WORK=next(q for q in PARTS[sys.argv[-1]] if q[0]=='work') if sys.argv[-2]=='lesson' else None
-GAIN=float(os.environ.get('GAIN',3)); LEN=json.load(open(S+'data/lengths.json')); HAMS=('bf','st','sm'); EX=os.environ.get('EX','bridge' if WORK and WORK[1]=='b' else 'rdl'); VK,LONG=('b',0) if EX=='bridge' else ('r',1); LEN=LEN['bridge'] if EX=='bridge' else LEN; USED=[n for n in HAMS if n in LEN]      # LONG: the step where the muscles are longest; 40 is where they are shortest
+GAIN=float(os.environ.get('GAIN',3)); LEN=json.load(open(S+'data/lengths.json')); HAMS,QUADS=('bf','st','sm'),('rf','vl','vm'); EX=os.environ.get('EX',{'b':'bridge','r':'rdl'}.get(WORK[1],SET[WORK[1]][0]) if WORK else 'rdl'); SQUAT=EX in SQUATS; VK,LONG,SHORT=('b',0,40) if EX=='bridge' else (WORK[1] if WORK else SQUATS[EX],40,0) if SQUAT else ('r',1,40); LEN=LEN[EX] if EX!='rdl' else LEN; USED=[n for n in HAMS+QUADS if n in LEN]      # LONG: the step where the muscles are longest; SHORT where they are shortest
 set_base(RESTB); _o=build(); _v=np.empty(NV*3,'f4'); _o.data.vertices.foreach_get('co',_v); XR=ours(_v.reshape(-1,3).astype('f8')); bpy.data.meshes.remove(_o.data)
-Lb={q:lab==KEYS.index(q) for q in HAMS+('gmax',)}; ph0,al0=phase.copy(),_f['along'].copy(); ph=phase.copy().astype('f8'); al=_f['along'].copy(); DEPTH=np.zeros(NV)
+Lb={q:lab==KEYS.index(q) for q in HAMS+QUADS+('gmax',)}; ph0,al0=phase.copy(),_f['along'].copy(); ph=phase.copy().astype('f8'); al=_f['along'].copy(); DEPTH=np.zeros(NV)
 # glutes: fibres fan in to the back of the thigh bone, 44 (lowest) to 68 degrees (highest) below level, as Delp's three paths run, laid round the hip
 for s,sg in(('.R',1),('.L',-1)):
     m=Lb['gmax']&(SIDE*sg>0); q=XR[m]-HEADS[IDX['upperleg01'+s]]; r=np.stack([10*np.arctan2(q[:,2]*sg+4,-q[:,0])-17,q[:,1]+17],1); ph[m]=np.arctan2(r[:,1],-r[:,0])*24/1.05; al[m]=np.linalg.norm(r,axis=1)
     kn_=HEADS[IDX['lowerleg01'+s]][1]
-    for n in HAMS: m=Lb[n]&(SIDE*sg>0); al[m]=XR[m][:,1]-kn_
+    for n in HAMS+QUADS*SQUAT: m=Lb[n]&(SIDE*sg>0); al[m]=XR[m][:,1]-kn_
 phase=ph.astype('f4'); H0=6.; H1=30.      # the hamstrings' flesh: from about 6 cm above the knee up to the fold
-hm=np.any([Lb[n] for n in HAMS],0); t_=np.clip((al-H0)/(H1-H0),0,1); prof=np.where(hm,np.sin(np.pi*(.12+.80*t_))**.8,0.)
+hm=np.any([Lb[n] for n in(QUADS if SQUAT else HAMS)],0); t_=np.clip((al-H0)/(H1-H0),0,1); prof=np.where(hm,np.sin(np.pi*(.12+.80*t_))**.8,0.)
 # depth of the flesh at its fullest, cm: about the atlas's own (its three hamstrings together 778 cm3 over 35 cm; gluteus maximus 381 cm3)
 DEPTH=np.where(hm,3.5*prof,np.where(Lb['gmax'],2.8,0.))
 for _ in range(60): DEPTH=.35*DEPTH+.65*nbf(DEPTH)
-def flesh(n,k): L=LEN[n]['flesh' if n!='gmax' else 'whole']; return float(np.interp(k,range(41),L))/L[40]      # 1 standing; the glutes by their whole length, since their tendon's share is uncertain
-def swell(n,k): f=lambda q:flesh(n,q)**-.5; return f(k)/((f(40)+f(LONG))/2)-1      # thickness for the same volume, against the middle of the rep
+def flesh(n,k): L=LEN[n]['flesh' if n!='gmax' else 'whole']; return float(np.interp(k,range(41),L))/L[SHORT]      # 1 standing; the glutes by their whole length, since their tendon's share is uncertain
+def swell(n,k): f=lambda q:flesh(n,q)**-.5; return f(k)/((f(SHORT)+f(LONG))/2)-1      # thickness for the same volume, against the middle of the rep
 _e=E3; _l0=np.linalg.norm(XR[_e[:,0]]-XR[_e[:,1]],axis=1); _al=np.abs(al[_e[:,0]]-al[_e[:,1]])>.85*np.maximum(_l0,1e-6); _E={n:_e[(_l0>.02)&_al&Lb[n][_e[:,0]]&Lb[n][_e[:,1]]] for n in Lb}
 def reach(o): v=np.empty(NV*3,'f4'); o.data.vertices.foreach_get('co',v); v=v.reshape(-1,3); return {n:float(np.linalg.norm(v[e[:,0]]-v[e[:,1]],axis=1).sum()) for n,e in _E.items()}
-D_,P_,_=pose(EX,mixF(EX,40)); set_base(deform(D_,P_)); _o=build(); STAND=reach(_o); bpy.data.meshes.remove(_o.data)
+D_,P_,_=pose(EX,mixF(EX,SHORT)); set_base(deform(D_,P_)); _o=build(); STAND=reach(_o); bpy.data.meshes.remove(_o.data)
 def flexed(o,k):      # the skin itself stretches a little (4 to 12 per cent at the bottom): the fibres slide by what is left
     sk={n:x/STAND[n] for n,x in reach(o).items()}
     a=al.copy(); g=np.zeros(NV)
@@ -39,7 +40,7 @@ def one_(k,path,looks):
     for l in looks:      # today: the film as it was, a fixed muscle, for comparing
         if l=='mask': pq.foreach_set('value',push.astype('f4')); o.data.update(); mask_shot(path(l),o,slot); continue
         aq.foreach_set('value',al0 if l=='today' else now); fq.foreach_set('value',(ph0 if l=='today' else phase).astype('f4')); q.foreach_set('value',main*0 if l=='plain' else main); pq.foreach_set('value',(push if l=='real' else push*0).astype('f4')); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
-    print('LOG FLEX',k,'push cm hams',push[hm][np.argmax(np.abs(push[hm]))].round(2),'glutes',push[Lb['gmax']][np.argmax(np.abs(push[Lb['gmax']]))].round(2))
+    print('LOG FLEX',k,'push cm '+('quads' if SQUAT else 'hams'),push[hm][np.argmax(np.abs(push[hm]))].round(2),'glutes',push[Lb['gmax']][np.argmax(np.abs(push[Lb['gmax']]))].round(2))
     for z in[o]+ob: bpy.data.meshes.remove(z.data)
     return a
 def ends_(o):      # both ends of the near hamstring and the near glute along their fibres, in the picture, for arrows

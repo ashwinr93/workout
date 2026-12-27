@@ -243,8 +243,8 @@ def closed(s):      # his hand shut round a handle, thumb the other way, as the 
     was,keep=(BDB,BL,BH,GRASP),{k:_B.pop(k) for k in('.R','.L','close') if k in _B}; BDB,BL,BH,GRASP=DB,L_DB,6.4,(0.,10.,0.)
     G_,wr=grasp(s); W_=G_['wrist']; BDB,BL,BH,GRASP=was; [_B.pop(k,None) for k in('.R','.L','close')]; _B.update(keep)
     _B['shut',s]=({n:W_.T@m for n,m in G_.items()},-W_.T@wr,W_.T@np.array([0,0,1.])); return _B['shut',s]
-def holding(D,P,s,ax):      # his hand shut on a dumbbell that points along ax, the wrist as straight as that allows
-    G_,c,a=closed(s); a=a*np.sign((D['wrist'+s]@a)@ax or 1.); h=HAND[s]['hd']; fw=unit(P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]); W_=basis(ax,fw)@basis(a,h).T
+def holding(D,P,s,ax,way=None):      # his hand shut on a dumbbell that points along ax, the wrist as straight as that allows; way: -1 has his thumb at the end ax points to, 1 at the other (None: whichever the hand is nearer)
+    G_,c,a=closed(s); a=a*(way or np.sign((D['wrist'+s]@a)@ax or 1.)); h=HAND[s]['hd']; fw=unit(P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]); W_=basis(ax,fw)@basis(a,h).T
     for n,m in G_.items(): D[n+s]=W_@m
     settle(D,P,s); P=fk(D,P[IDX['root']]); return P,('db',P[IDX['wrist'+s]]+W_@c,W_@a,(0,1,0))
 def row_frame(u):
@@ -335,6 +335,168 @@ def twisted(u):      # the top of the row going wrong
     TWIST=u
     try: return row(1.)
     finally: TWIST=0.
+# ---- the squat: the legs and trunk (squat_at) are kept apart from the arms, so a box squat, a goblet squat or a bodyweight squat can share them. 0 stood, 1 at the bottom
+SQ={'box':dict(st=17.5,toes=14.,shin=31.,level=.8,lean=47.,lead=.6,knees=.8,back=7.),'goblet':dict(st=20.5,toes=15.,shin=35.,level=-4.,lean=34.,lead=.5,knees=.6,back=-4.)}      # each ankle from the middle, cm; toes turned out, degrees; at the bottom: how far the shins lean, how far the hip joints are above the knee joints (0: thighs level), how far his chest leans; lead, knees: how much the chest's lean, and the shins', run ahead of the hips coming down; back: how far the shoulders are drawn back, degrees
+CAVE=0.      # how far his knees have fallen in from over his toes, cm: the mistake to show
+LONGBACK={'spine03':1.5,'spine02':5.,'spine01':9.,'neck01':9.,'neck02':8.,'neck03':7.,'head':6.}      # his chest a little open as he leans, so a straight back looks straight, degrees
+def squat_leg(D,P,s,ankle,toes,cave=0.,heel=0.):      # one leg from the hip, where it is, to an ankle: the knee bends out over the toes, and the kneecap faces the way it bends
+    sg=1. if s=='.R' else -1.; H=P[IDX['upperleg01'+s]]; A=np.array(ankle,float); t=np.radians(toes); toe=np.array([np.cos(t),0,sg*np.sin(t)]); n=unit(A-H); l1,l2=SEG[s],SEG2[s]; L=min(np.linalg.norm(A-H),l1+l2-.02); c=(l1*l1+L*L-l2*l2)/(2*l1*L); r=l1*np.sqrt(max(0,1-c*c)); m0=unit(toe-(toe@n)*n); knee=lambda m:H+l1*c*n+r*m; to=lambda a:about(n,a*sg)@m0
+    out=lambda a:sg*(knee(to(a))[2]-A[2])-np.tan(t)*(knee(to(a))[0]-A[0]); bend=np.degrees(np.arcsin(min(1,r/l1)))+np.degrees(np.arcsin(min(1,r/l2))); a=halve(-40,75,16,lambda a:out(a)>=0)*ez_(bend/45); m=to(a)      # nearly straight, there is no telling where a knee points, so there it goes the way the toes do
+    if cave: m=to(halve(a-85,a,16,lambda b:sg*(knee(to(b))-knee(to(a)))[2]>=-cave))
+    k=knee(m); X=lambda y:unit(m-(m@y)*y); y1,y2=unit(H-k),unit(k-A); f1,f2=(np.stack([X(y),y,np.cross(X(y),y)],1) for y in(y1,y2)); fe,ti=f1@A0['fem'+s],f2@A0['tib'+s]; b=unit(head('lowerleg01'+s)-head('upperleg01'+s)); sw=aim(D['root'],D['root']@b,fe@b)
+    D['upperleg01'+s]=slerp(sw,fe,.5); D['upperleg02'+s]=fe; D['lowerleg01'+s]=D['lowerleg02'+s]=ti; foot_flat(D,s,toes-17.); D['foot'+s]=rz(-heel)@D['foot'+s]
+def plant(D,P,s,ankle,toes,cave=0.,heel=0.):      # the same, and the ankle ends exactly there: the top of the thigh shares its turn, which shifts it a little
+    to=ankle.copy()
+    for _ in range(3): squat_leg(D,P,s,to,toes,cave,heel); to=to+ankle-fk(D,P[IDX['root']])[IDX['foot'+s]]
+ez_=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x)))
+def squat_at(kind,u,level=None):      # his ankles stay at x 0; hips over them as the thighs and shins turn
+    global CAVE
+    q=dict(SQ[kind],**({} if level is None else {'level':level})); le=1.5+(q['lean']-1.5)*u*(1+q['lead']*(1-u)); R=stand(); turn(R,['pelvis','lumbar','thorax']+ARM('R')+ARM('L'),rz(-le)); turn(R,['neck'],rz(-.75*le)); turn(R,['head'],rz(-.45*le)); D=rotations(R,None)
+    for b,v in LONGBACK.items(): D[b]=rz(v*le/40)@D[b]
+    D['feet']=np.array([q['toes']])      # for joints.py: where heels and toes are
+    for s in('.L','.R'):
+        for b in('clavicle','shoulder01'): D[b+s]=rz(LONGBACK['spine01']*le/40)@ry((-1. if s=='.R' else 1.)*q['back'])@D[b+s]
+    P0=fk(D,np.zeros(3)); mid=(P0[IDX['upperleg01.R']]+P0[IDX['upperleg01.L']])/2
+    def at_(v,a1):
+        wd=(q['st']-17.5)/2*(1-v)*1.04; l1,l2=np.sqrt(SEG['.R']**2-(3.3+wd+6.7*v)**2),np.sqrt(SEG2['.R']**2-(3.4+wd+.6*v)**2); th,sh=np.radians(.3+(a1-.3)*v),np.radians(4.7+(q['shin']-4.7)*v*(1+q['knees']*(1-v))); P=P0+np.array([l2*np.sin(sh)-l1*np.sin(th),FL+AY+l2*np.cos(sh)+l1*np.cos(th),0])-mid
+        for s,sg in(('.R',1.),('.L',-1.)): plant(D,P,s,np.array([0,FL+AY,sg*q['st']]),q['toes'],CAVE)
+        return fk(D,P[IDX['root']])
+    key=(kind,q['level'])
+    if key not in _B: was,CAVE=CAVE,0.; _B[key]=halve(60,125,12,lambda a:(lambda P:P[IDX['upperleg01.R']][1]-P[IDX['lowerleg01.R']][1])(at_(1.,a))<=q['level']); CAVE=was
+    return D,at_(u,_B[key])
+def arms_down(D,P,out=9.,back=0.,grip=False,elbow=0.):      # both arms hanging by his sides, palms in, empty or each hand shut on a dumbbell; out: how far they are held off his thighs; back: how far behind straight down; elbow: how far it draws back beside his ribs, degrees
+    pr=[]
+    for s,sg in(('.R',1.),('.L',-1.)):
+        P=reach_out(D,P,s,-17.5-back-elbow,17.5-back+.35*elbow,out+3.,max(0.,out-3.))
+        fw=unit(P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]])
+        if grip: set_hand(D,s,fw,np.array([0,0,-sg])); P,db=holding(D,P,s,np.array([1.,0,0])); pr.append(db)      # palms in: which way round the hand goes on the handle
+        else: set_hand(D,s,fw,np.array([.25,0,-sg])); settle(D,P,s); at_rest(D,s); P=fk(D,P[IDX['root']])
+    return P,pr
+AT_REST=dict(shut=1.1,curl={2:(10,18,9),3:(14,23,11),4:(17,27,13),5:(19,30,15)},thumb=(32.,16.,10.))      # an empty hand hanging: how far the fingers' spread is closed; how much each bends at its three joints, more towards the little finger; the thumb brought in beside them, turned over the palm, and bent, degrees
+def spread(s):      # how far each finger points away from the middle one in the hand as modelled, degrees
+    H=HAND[s]; ax=np.cross(H['hd'],H['pn']); f={}
+    for i in range(1,6): d=HEADS[IDX[f'finger{i}-3{s}']]-HEADS[IDX[f'finger{i}-1{s}']]; f[i]=np.degrees(np.arctan2(d@ax,d@H['hd']))
+    return {i:f[i]-f[3] for i in f}
+def at_rest(D,s):
+    H=HAND[s]; W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn']); f=spread(s); R=AT_REST
+    turn=lambda d:min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd']))+d))      # turned back by d in the palm's own plane
+    for i in range(2,6):
+        for k in range(3): D[f'finger{i}-{k+1}{s}']=W_@about(ax,sum(R['curl'][i][:k+1]))@turn(R['shut']*f[i])
+    a,o,b=R['thumb']; sg=np.sign(f[1])
+    for k,m in((1,.45),(2,1.),(3,1.5)): D[f'finger1-{k}{s}']=W_@about(ax,o*min(1,m)+b*max(0,m-1)*2)@turn(sg*a*min(1.,.4+.6*m))
+ARMS_OUT,ARMS_OUT2=9.5,7.      # how far his arms are held off him stood, and how much further at the bottom, so that his hands pass clear of his thighs
+SEATD=(-8.5,30.,52.)      # the bench behind him: its front edge, how deep it is, half its length across him, cm
+def seat_top(D,P): X=deform({k:v for k,v in D.items() if k!='seat'},P); m=(X[:,0]<SEATD[0])&(X[:,0]>SEATD[0]-SEATD[1])&np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('root','pelvis','upperleg','spine05'))]); return float(X[m][:,1].min())+.5      # just touching: his skin gives half a centimetre
+def boxsquat_db(u): return boxsquat(u,True)
+def boxsquat(u,grip=False,level=None):
+    if 'seat' not in _B: _B['seat']=seat_top(*squat_at('box',1.))
+    D,P=squat_at('box',u,level); y=_B['seat'] if level is None else seat_top(D,P); D['seat']=np.array([y,SEATD[0],SEATD[0]-SEATD[1]]); P,pr=arms_down(D,P,11.5+4.5*u+3*np.sin(np.pi*u) if grip else ARMS_OUT+ARMS_OUT2*ez_(u/.5),3.+2.*u,grip,0. if grip else 26.*u); return D,P,pr+[('seat',SEATD[0]-SEATD[1],SEATD[0],-SEATD[2],SEATD[2],y)]
+def boxseat(u):      # sat back on a seat that rises and sinks with him: lower (0), thighs level (.5), higher (1)
+    return boxsquat(1.,level=SQ['box']['level']+9.*(2*u-1))
+STEPB=24.      # how far in front of the bench he starts, cm
+def boxstep(u,grip=False):      # stood a step in front of the bench (0), one foot back and then the other, looking ahead, to just in front of it (1)
+    if 'seat' not in _B: _B['seat']=seat_top(*squat_at('box',1.))
+    D,P=squat_at('box',0.); g={'.R':ez_((u-.03)/.45),'.L':ez_((u-.50)/.45)}; st=SQ['box']['st']; f=lambda s:np.sin(np.pi*min(1,max(0,g[s])))**1.0
+    P=P+np.array([STEPB*(1-.5*(ez_(u/.62)+ez_((u-.38)/.62))),-1.9*(np.sin(np.pi*u)**2)**.6,-3.*f('.R')+3.*f('.L')])
+    for s,sg in(('.R',1.),('.L',-1.)): plant(D,P,s,np.array([STEPB*(1-g[s]),FL+AY+3.2*f(s),sg*st]),SQ['box']['toes'],0.,9.*f(s))
+    P=fk(D,P[IDX['root']]); P,pr=arms_down(D,P,11.5 if grip else ARMS_OUT+5.*np.sin(np.pi*u)**.5,3.+3.*np.sin(np.pi*u),grip); y=_B['seat']; return D,P,pr+[('seat',SEATD[0]-SEATD[1],SEATD[0],-SEATD[2],SEATD[2],y)]
+def boxstep_db(u): return boxstep(u,True)
+def boxcave(u):      # on the way up from the seat, his knees falling in (1) from over his toes (0)
+    global CAVE
+    CAVE=CAVED*u
+    try: return boxsquat(CAVEAT)
+    finally: CAVE=0.
+CAVED,CAVEAT=13.,.75      # how far, cm; and where in the rep
+def seat_parts(p):      # a flat bench across him: the pad on a steel beam, two posts, a foot under each
+    x0,x1,z0,z1,y=p[1:]; x=(x0+x1)/2; out=[((x0,y-7.5,z0),(x1,y,z1),'pad'),((x-2.4,y-13,z0+9),(x+2.4,y-8,z1-9),'iron')]
+    for z in(z0+14,z1-14): out+=[((x-2.5,FL+3,z-2.5),(x+2.5,y-12,z+2.5),'iron'),((x0+.5,FL,z-2.6),(x1-.5,FL+4.6,z+2.6),'iron')]
+    return out
+_dsq=deform
+def deform(D,P):      # where he touches the seat his skin lies flat on it
+    X=_dsq(D,P)
+    if 'seat' not in D: return X
+    y,x1,x0=D['seat']; m=np.where((X[:,0]<x1)&(X[:,0]>x0)&(X[:,1]<y)&(X[:,1]>y-3),y-X[:,1],0.); d=m.copy()
+    for _ in range(3): d=np.maximum(m,.5*d+.5*nbr(d[:,None])[:,0])
+    X=X.copy(); X[:,1]+=d; return X
+# ---- the goblet squat: a dumbbell upright against his chest, both hands cupping its top end
+CUP=(20.,.74,12.,5.)      # how far each hand opens outward from straight up, degrees; how far up the palm, wrist to knuckles, the head's lower edge sits; how far the hands are turned round towards the front of it, and how far the fingers lean forward, as the forearms do, degrees
+def cup(s):      # one hand cupped round the head of an upright dumbbell, in the dumbbell's own frame (its middle at 0, y up, a flat side of its head to each hand), worked out once: the palm opened outward and brought in until the head's lower edge rests in it, then each finger bent until it lies along the head, and the thumb round the side by his chest. Each bone's turn, and where the wrist goes
+    if ('cup',s) in _B: return _B['cup',s]
+    sg=1. if s=='.R' else -1.; t=np.radians(CUP[0]); H=HAND[s]; D=rotations(stand(),None); Y_=ry(-sg*CUP[2]); f_=np.radians(CUP[3]); pn=np.array([0,np.sin(t),-sg*np.cos(t)]); hd,pn=Y_@(np.cos(f_)*np.array([0,np.cos(t),sg*np.sin(t)])+np.sin(f_)*np.array([1.,0,0])),Y_@pn; set_hand(D,s,hd,pn); curlset(D,s,0,0,0)
+    own=WB[:,[i for n,i in IDX.items() if n.endswith(s) and n.startswith(('wrist','meta','finger'))]].sum(1)>.6; big=np.argmax(WB,1); w=IDX['wrist'+s]; W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn']); M={n:own&(big==IDX[n+s]) for n in[f'metacarpal{i}' for i in range(1,5)]+FING}
+    def depth(wr,*b): P=fk(D,np.zeros(3)); m=np.any([M[n] for n in b],0); return db_depth(skin(D,P,RESTB[m],WB[m])-P[w]+wr,np.zeros(3),np.array([0,1.,0]),np.array([0,0,1.]),DB,L_DB).min(initial=9.)
+    to=np.array([0,L_DB/2-6.4,0])+Y_@np.array([0,0,sg*DB*1.06*.866])-W_@H['hd']*H['len']*CUP[1]; wr=to-pn*next(d for d in np.arange(6,-3,-.05) if depth(to-pn*d,*[f'metacarpal{i}' for i in range(1,5)])<-.35)
+    fan={}
+    for i in range(2,6): d=HEADS[IDX[f'finger{i}-3{s}']]-HEADS[IDX[f'finger{i}-1{s}']]; fan[i]=np.degrees(np.arctan2(d@ax,d@H['hd']))
+    def bend(i,a):
+        q=about(H['pn'],.4*(fan[i]-fan[3])); q=q if abs(np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd']))+.4*(fan[i]-fan[3]))<1 else q.T
+        for k in range(3): D[f'finger{i}-{k+1}{s}']=W_@about(ax,sum(a[:k+1]))@q
+    log=[]
+    for fs in((2,),(3,),(4,5)):      # his skin has no little finger of its own: it goes with the one beside it
+        b=None
+        for p in range(10,83,6):
+            for q in range(0,71,7):
+                for r_ in(5,15,30):
+                    a=(p,q,r_)
+                    for i in fs: bend(i,a)
+                    e=np.array([depth(wr,f'finger{fs[0]}-{k}') for k in(1,2,3)]); v=np.abs(e).sum()+15*np.maximum(0,-.3-e).sum()+.01*(abs(p-20)+abs(q-35)+abs(r_-20))
+                    if b is None or v<b[0]: b=(v,a,e.round(1).tolist())
+        for i in fs: bend(i,b[1])
+        log.append(b[1:])
+    best=None
+    for sw in range(-10,85,8):
+        for fl in range(-10,55,8):
+            Q=W_@about(H['hd'],-sg*THUMB*sw)
+            for k,m_ in((1,.35),(2,1.),(3,1.6)): D[f'finger1-{k}{s}']=Q@about(ax,fl*m_)
+            e=[depth(wr,f'finger1-{k}') for k in(1,2,3)]; v=abs(e[1])+abs(e[2])*1.5+20*sum(max(0,-.25-x) for x in e)+.004*(abs(sw-30)+abs(fl))
+            if best is None or v<best[0]: best=(v,sw,fl,{f'finger1-{k}':D[f'finger1-{k}{s}'].copy() for k in(1,2,3)},[round(float(x),1) for x in e])
+    for n,M_ in best[3].items(): D[n+s]=M_
+    print('LOG cup',s,log,'thumb',best[1:3],best[4],'wrist',wr.round(1)); _B['cup',s]=({n:D[n+s] for n in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING},wr); return _B['cup',s]
+GOB=(10.,4.,1.5)      # how far the top of the dumbbell comes above his shoulder joints, cm; and how far its foot is out from the line of straight down as he stands, degrees; and how far it is held off the skin, for the thumbs behind it, cm
+def at_chest(D,P):      # the dumbbell upright against his chest: brought in from in front of him until it touches, stood; after that it moves with his chest. Its middle, and its own frame
+    b=IDX['spine01']
+    if 'gob' not in _B:
+        E_,Q=squat_at('goblet',0.); X=deform(E_,Q); big=np.argmax(WB,1); m=np.isin(big,[i for n,i in IDX.items() if n.startswith(('spine','root','pelvis','clav','shoulder','upperarm01'))])&(np.abs(X[:,2])<9)&(X[:,0]>0); X=X[m]; F_=rz(GOB[1]); sh=(Q[IDX['upperarm01.R']]+Q[IDX['upperarm01.L']])/2; y=sh[1]+GOB[0]-L_DB/2; at=lambda x:np.array([x,y,0.]); x=next(x for x in np.arange(45,0,-.1) if db_depth(X,at(x),F_[:,1],F_[:,2],DB).min()<GOB[2]); T=E_['spine01']; _B['gob']=(T.T@(at(x)-Q[b]),T.T@F_); print('LOG goblet dumbbell',at(x).round(1),'top above the shoulder joints',GOB[0])
+    c,F_=_B['gob']; return P[b]+D['spine01']@c,D['spine01']@F_
+def cupping(D,P,s,c,F_,elbow=(.4,-.2)):      # that hand cupped under the dumbbell's head, the elbow down, as his chest sees it (elbow: how far it points forward, and out)
+    G_,wr=cup(s); sg=1. if s=='.R' else -1.
+    for n,M_ in G_.items(): D[n+s]=F_@M_
+    for _ in range(3): arm_to(D,P,s,c+F_@wr,pole=D['spine01']@np.array([elbow[0],-1.,elbow[1]*sg])); P=fk(D,P[IDX['root']])
+    settle(D,P,s); return fk(D,P[IDX['root']])
+def gobletsq(u):
+    D,P=squat_at('goblet',u); c,F_=at_chest(D,P)
+    for s in('.R','.L'): P=cupping(D,P,s,c,F_)
+    return D,P,[('db',c,F_[:,1],F_[:,2])]
+HAND_=['wrist']+[f'metacarpal{i}' for i in range(1,5)]
+def hand_now(D,s): W_=D['wrist'+s].copy(); return W_,{n:W_.T@D[n+s] for n in HAND_+FING}      # which way a hand points, and its fingers as the wrist sees them
+def hand_to(D,P,s,W_,rel,wr,pole):
+    for n,m in rel.items(): D[n+s]=W_@m
+    for _ in range(3): arm_to(D,P,s,wr,pole=pole); P=fk(D,P[IDX['root']])
+    settle(D,P,s); return fk(D,P[IDX['root']])
+def opened(s,k=.3): D=rotations(stand(),None); curlset(D,s,20*k,30*k,18*k,14*k,3); return hand_now(D,s)[1]      # a hand about to take hold
+def mixed(A,B,x): return {n:slerp(A[n],B[n],x) for n in A}
+def bez(p,x): a,b,c,d=p; y=1-x; return y**3*a+3*y*y*x*b+3*y*x*x*c+x**3*d
+def gobletup(u):      # the dumbbell in one hand by his side (0), curled up on its end against his chest, the other hand cupped under its head, and then the first hand let go of the handle to cup it too, its thumb first, so it slips in under the head (1, where the squat starts)
+    D,P=squat_at('goblet',0.); c1,F1=at_chest(D,P); D0,P0={k:v.copy() for k,v in D.items()},P.copy(); P0,pr=arms_down(D0,P0,11.5,3.,True); c0=pr[0][1]; F0=basis((0,-1.,0),(1.,0,0)); a,b,c=ez_(u/.44),ez_((u-.26)/.36),(u-.64)/.36; low,up=np.array([-1.,-.4,.2]),np.array([.4,-1.,-.2]); fl=lambda v,sg:v*np.array([1,1,sg])
+    # the hand with the dumbbell in it
+    f=c0+(c1-c0)*a+np.array([13.,0,7.])*np.sin(np.pi*a)*(1-.3*a); F_=slerp(F0,F1,a)
+    Q,R={k:v.copy() for k,v in D0.items()},P0.copy(); wr=f+np.array([0,8.,2.]); po=unit(low*(1-a)+up*a)
+    for _ in range(6): arm_to(Q,R,'.R',wr,pole=po); R=fk(Q,R[IDX['root']]); R,db=holding(Q,R,'.R',F_[:,1],-1.); wr=wr+f-db[1]
+    WH,GH=hand_now(Q,'.R'); wH=R[IDX['wrist.R']].copy(); P=P0
+    for k in D: D[k]=D0[k]
+    G_,w_=cup('.R'); W1=F1@G_['wrist']; GC={n:G_['wrist'].T@m for n,m in G_.items()}; out=-W1@HAND['.R']['pn']; w1=c1+F1@w_; o=opened('.R')
+    rel=mixed(GH,o,ez_(c/.28)) if c<.28 else {**mixed(o,GC,ez_((c-.76)/.24)),**mixed({n:o[n] for n in o if n.startswith('finger1')},GC,ez_((c-.32)/.36))}; W_=slerp(WH,W1,ez_((c-.2)/.68)); at=bez([wH,wH+np.array([1.,-1.,12.]),w1+out*11+np.array([0,-3.,0]),w1],ez_((c-.16)/.72)) if c>0 else wH
+    P=hand_to(D,P,'.R',W_,rel,at,po)
+    # the other, up from his side; the same hand at rest as in the box squat, since it holds nothing yet
+    E_,S_={k:v.copy() for k,v in D.items()},P.copy(); S_,_=arms_down(E_,S_,9.,3.); W0,G0_=hand_now(E_,'.L'); w0=S_[IDX['wrist.L']].copy(); G_,w_=cup('.L'); W1=F1@G_['wrist']; GC={n:G_['wrist'].T@m for n,m in G_.items()}; out=-W1@HAND['.L']['pn']; w1=c1+F1@w_; o=opened('.L')
+    rel=mixed(G0_,o,ez_(b/.6)) if b<.7 else mixed(o,GC,ez_((b-.7)/.3)); at=bez([w0,w0+np.array([16.,6.,-3.]),w1+out*11+np.array([0,-6.,0]),w1],min(1.,b/.93)); x=ez_(b/.9); H=HAND['.L']; WM=basis(np.array([.93,.35,.1]),np.array([0,0,1.]))@basis(H['hd'],H['pn']).T      # half way: fingers forward, palm in
+    P=hand_to(D,P,'.L',slerp(slerp(W0,WM,x),slerp(WM,W1,x),x),rel,at,fl(unit(low*(1-b)+up*b),-1))
+    return D,P,[('db',f,F_[:,1],F_[:,2])]
+def gobletcave(u):      # the same fault as the box squat's, holding the dumbbell
+    global CAVE
+    CAVE=CAVED*u
+    try: return gobletsq(CAVEAT)
+    finally: CAVE=0.
 def rounded(u):      # the bottom of the deadlift going wrong
     global ROUND
     ROUND=u
@@ -363,4 +525,5 @@ def toohigh(u):      # the top of the bridge going wrong
     TOOHIGH=u
     try: return bridge(1.)
     finally: TOOHIGH=0.
-MOVES={'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
+MOVES={'gobletsquat':gobletsq,'gobletup':gobletup,'gobletcave':gobletcave,'boxsquat':boxsquat,'boxsquatdb':boxsquat_db,'boxseat':boxseat,'boxstep':boxstep,'boxstepdb':boxstep_db,'boxcave':boxcave,'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
+SQUATS={'boxsquat':'q','gobletsquat':'v'}      # the squats whose muscles flex.py works, and the view each is seen in (render.py's SET)

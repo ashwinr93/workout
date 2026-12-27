@@ -78,7 +78,7 @@ def pose_bones(D,P):
         o.data.vertices.foreach_set('co',theirs(x).astype('f4').ravel()); o.data.update()
 POSED={}; PROPS={}
 _make=make
-def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
+def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); PROPS['edge']=next((np.array([q[1],q[5],q[4]]) for q in pr if q[0]=='seat'),None); return _make(pr,*a)
 _dp=deform
 def deform(D,P): POSED.update(D={k:v.copy() for k,v in D.items()},P=P.copy()); POSED['X']=_dp(D,P); return POSED['X']
 def bones_shot(path,others,key):
@@ -122,6 +122,10 @@ def spots(D,P):      # places worth naming, in the picture
     s_=POSED['X'][np.argmax(WB,1)==IDX['upperleg01.R']]; s_=s_[np.argmin(s_[:,1])]; on=lambda x:np.array([x[0],FL,x[2]]); r.update({'seat':s_,'seatF':on(s_),'sole':on(r['ankle']),'soleL':on(r['ankleL']),'stomach':P[IDX['spine02']]+D['spine02']@np.array([11.5,3.,-4.]),'fistR':P[IDX['finger3-1.R']],'fistL':P[IDX['finger3-1.L']]})      # the lowest of his near buttock, and the floor under it and under each ankle
     if any(q=='bench' for q in PROPS.get('kinds',())):      # the row: his supporting arm and thigh; a line laid across his shoulders, a little above his back; and where his muscles lie on the skin
         s1,s2=P[IDX['upperarm01.R']],P[IDX['upperarm01.L']]; n_=D['spine01']@np.array([-1.,0,0]); m_=(s1+s2)/2*np.array([1,0,1])+np.array([0,s2[1]+2.,0])+n_*21; z_=D['spine01']@np.array([0,0,27.]); r.update({'shoulderL':s2,'palmL':(P[IDX['wrist.L']]+P[IDX['finger3-1.L']])/2,'levR':m_+z_,'levL':m_-z_,'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.])})
+    if 'feet' in D:      # a squat: the floor at the back of each heel and under the toes, along the way they point, and further along it
+        for s,sg,n_ in(('.R',1.,''),('.L',-1.,'L')): t_=np.radians(D['feet'][0]); d_=np.array([np.cos(t_),0,sg*np.sin(t_)]); f_=on(P[IDX['foot'+s]]); r.update({'heel'+n_:f_-d_*4.6,'toe'+n_:f_+d_*20.,'way'+n_:f_+d_*36.})
+        for s,sg,n_ in(('.R',1.,''),('.L',-1.,'L')): h_=P[IDX['upperleg01'+s]]+np.array([0,-14.,sg*9.]); r.update({'side'+n_:h_,'sideF'+n_:np.array([P[IDX['foot'+s]][0]+8.,FL,h_[2]])})      # the outside of his hips, and the floor under it
+        r.update({'elbowL':P[IDX['lowerarm01.L']],'shoulderL':P[IDX['upperarm01.L']],'chest':P[IDX['spine01']]+D['spine01']@np.array([13.,4.,0]),'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.]),'quad':(r['hip']+r['knee'])/2+D['upperleg02.R']@np.array([5.,0,3.]),'edge':PROPS.get('edge'),'lands':None if PROPS.get('edge') is None else np.array([-17.,PROPS['edge'][1],13.])})      # edge: the seat's back corner on the near side; lands: where his near buttock comes down on it
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}

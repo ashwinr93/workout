@@ -50,4 +50,20 @@ def row_check(mv,u):      # the row: knee, shin and flat hand on the pad (they g
     lim=lambda n,v:-1.6<=v<=.8 if n!='hips' else v>-1.6; w+=[n for n,v in k.items() if not lim(n,v)]; bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(float(v),1) for n,v in k.items()},'hand to weight',round(gr,2),'weight to body',round(bo,1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('sarow',9),('rowon',13),('rowfoot',5),('twisted',5)):
     for u in np.linspace(0,1,n): row_check(mv,u)
+def squat_check(mv,u):      # a squat: both feet flat on the floor all the way (one at a time while he steps back), his seat just reaching the bench at the bottom and never in it, and his hands and any weight clear of his legs and the bench
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); own=lambda *b:np.isin(a,[i for n,i in IDX.items() if n.startswith(b)]); f=[float(X[own('foot'+s,'toe')&(X[:,2]*g>0)][:,1].min()-FL) for s,g in(('.R',1),('.L',-1))]; w=[]; step=mv.startswith('boxstep')
+    if min(f)<-1. or max(f)>(5. if step and 0<u<1 else .6) or step and min(f)>.8: w.append('feet')
+    hd=own('wrist','meta','finger'); lg=X[own('upperleg','lowerleg')]; h=min(float(np.linalg.norm(lg-x,axis=1).min()) for x in X[hd][::9]); r={'hand to leg':h}
+    if h<1.2: w.append('hand in his leg')
+    if mv=='gobletsquat': e,k=(P[IDX[b+'.R']][2] for b in('lowerarm01','lowerleg01')); r['elbow inside knee']=float(k-e); w+=['elbow outside his knee']*int(u==1 and k-e<3)
+    for q in pr:
+        if q[0]=='seat':
+            x0,x1,z0,z1,y=q[1:]; m=(X[:,0]>x0)&(X[:,0]<x1)&(np.abs(X[:,2])<z1); g=float(X[m&own('root','pelvis','upperleg','spine')][:,1].min()-y) if (m&own('root','pelvis','upperleg','spine')).any() else 99.; r['seat']=g; low=m&(X[:,1]<y-1)&(X[:,1]>y-7.5)
+            if g<-.8 or u==1 and mv=='boxsquat' and g>.1: w.append('seat')
+            if low.any(): w.append('in the bench: '+' '.join(sorted({n for n,i in IDX.items() if (a[low]==i).any()})))
+        if q[0]=='db':
+            g=db_depth(X,*q[1:4],DB) if len(q)>3 else db_depth(X,q[1],unit(q[2]),unit(np.cross(q[2],[0,0,1.])),DB); b=float(g[~hd].min()); r['weight to him']=min(r.get('weight to him',9),b); w+=['weight in him']*(b<-.35)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'feet',np.round(f,1),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('boxsquat',11),('boxsquatdb',5),('boxstep',13),('boxseat',5),('boxcave',5),('gobletsquat',11),('gobletup',26),('gobletcave',5)):
+    for u in np.linspace(0,1,n): squat_check(mv,u)
 print('LOG',bad,'off')
