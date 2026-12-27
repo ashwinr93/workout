@@ -20,6 +20,7 @@ SET={'g':('gobletsquat',G,{}),'gb':('gobletsquat',G,{}),'r':('rdl',H_,{}),'s':('
 CAMS.update({'b':((-24,-52,0),62,16,400),'c':((2,-32,0),58,12,520),'bx':((-22,-58,0),90,2,400),'cx':((2,-32,0),90,2,480)})
 SET.update({'bx':('bridge',(['gmax'],['hams']),{}),'cx':('couch',(['quads','hipflexors'],[]),dict(side=1)),'b':('bridge',(['gmax'],['hams']),{}),'c':('couch',(['quads','hipflexors'],[]),dict(side=1))})
 CAMS.update({'b':((-22,-50,0),76,8,400),'ci':((-4,-12,0),58,10,640),'rf':((8,3,0),52,10,530)}); SET.update({'ci':('couchin',(['quads','hipflexors'],[]),dict(side=1)),'rf':SET['r'],'rx':('rounded',H_,{}),'ca':('arched',(['quads','hipflexors'],[]),dict(side=1))}); CAMS.update({'rx':CAMS['r'],'ca':CAMS['c']}); CAMS['cu']=CAMS['ci']; SET['cu']=('couchup',(['quads','hipflexors'],[]),dict(side=1))
+SET.update({'rs':('slumped',H_,{}),'rw':('strayed',H_,{})}); CAMS.update({'rs':CAMS['r'],'rw':CAMS['r']})
 SET['bh']=('toohigh',(['gmax'],['hams']),{}); CAMS['bh']=CAMS['b']
 def mixF(ex,k):
     if ex in MOVES: return k/40

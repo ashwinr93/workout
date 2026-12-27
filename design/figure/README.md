@@ -69,6 +69,17 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
 - **The bridge (same day):** its glutes are 26% shorter at the top than on the floor. `t/turns.py` writes how far the film turns his pelvis and thigh, and `lengths.mjs` reads it. Run: `t/b.sh t/turns.py`, `node t/lengths.mjs`, `PX=904 t/b.sh t/joints.py film bridge`, then `EX=bridge NAME=bridge PART=work LOOKS=real VIEW=BZ PX=904 t/b.sh t/flex.py film`.
 - Run (the deadlift trial): `node t/lengths.mjs`; `PX=904 t/b.sh t/flex.py film`; `python3 t/flexcut.py work page/deadlift-work.mp4`; `... compare page/deadlift-compare.mp4` (today's look beside it).
 
+**A lesson, then a loop (trial on the deadlift, 2026-12-27; the owner to judge).** The owner asked how a whole demo should be set up now that the scene is ours: about a minute of teaching before the set, the picture following the coach's voice, then a calm loop to train beside. `page/lesson/` is the page the owner plays it on (`lesson.mp4` with the voice, `loop.mp4` silent, `lesson.json` the words and when each is said).
+
+- `t/lesson.py` holds the cut. Each beat is one or two of the coach's lines and what is shown while they are said. The words and clips come from `library.js`, `speech.js` and `audio/` when it runs, so a changed line changes the lesson; it stops if a clip is missing or two would overlap. No wording was changed for it.
+- It runs 78 s, not 60: the coach's clips alone are 57 s, and he needs time to finish each movement.
+- New poses: shoulders hanging, then drawn back and down (`slumped`), and the weights drifting away from the legs (`strayed`), both in `t/moves.py`. New lines: the wall his hips reach for, where his eyes meet the floor, hips over ankles, and the path of the weights. A line that shows what's right stays put and the body leaves it.
+- "Down past your knees" is on the picture while the coach says "around mid-shin": the weights stop 41% down the shin, and the shorter label is true of it.
+- **Checked:** every clip plays whole and where the plan puts it (matched against the recordings); `contacts.py` and `measure.py` pass; the page plays through to the loop in Chrome and WebKit at phone and TV sizes. **Not checked:** a real phone or TV, or any viewer, real or AI.
+- `t/flex.py` couldn't run for a few hours: `moves.py` had reused the name `SIDE`, which holds left and right for the muscles. It is `SWAY` there now.
+- The second mistake in the text (bending the knees into a squat) isn't spoken by the app, so the lesson doesn't show it.
+- **Run:** `PX=904 t/b.sh t/joints.py film lesson` (or one part, `lesson/brace`), then `NAME=lesson PART=work LOOKS=real VIEW=DW STEPS=100 PX=904 t/b.sh t/flex.py film`: about 25 minutes in all. Then, in `t/`: `python3 lesson.py ../page/lesson/lesson.mp4`, `... loop.mp4`, `python3 lesson.py plan > ../page/lesson/lesson.json`; single moments: `python3 lesson.py <folder> 1,4.5` (`r1` for the loop).
+
 **What the stand-ins chose (2026-12-27).** Nine fresh AI viewers over three rounds, shown each film as a frame every half second, versions unnamed and in shuffled order.
 
 - **Red:** clear red, first choice of all three who voted, on every film. Slightly ahead of the deeper one ("raw meat", "bruise"), clearly ahead of the quieter one ("sunburn", "rash").

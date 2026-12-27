@@ -90,6 +90,7 @@ def bones_shot(path,others,key):
     shot(path)
     for q in hid: q.hide_render=False
     for q in OBJ: q.hide_render=True
+WALL=-20.6      # just behind him: his hips reach it part way down (step 22), when the coach says to tap it
 def spots(D,P):      # places worth naming, in the picture
     from bpy_extras.object_utils import world_to_camera_view as wtc
     sc.view_layers[0].update()
@@ -97,6 +98,8 @@ def spots(D,P):      # places worth naming, in the picture
     r={'ankleL':P[IDX['foot.L']],'kneeL':P[IDX['lowerleg01.L']],'shoulder':P[IDX['upperarm01.R']],'elbow':P[IDX['lowerarm01.R']],'ankle':P[IDX['foot.R']],'blade':mid('right scapula'),'weight':np.array(PROPS['w']) if PROPS.get('w') is not None else P[IDX['wrist.R']],'hip':P[IDX['upperleg01.R']],'knee':P[IDX['lowerleg01.R']],'glute':P[IDX['upperleg01.R']]+D['root']@np.array([-11.,-8.,5.]),'back':mid('third lumbar vertebra'),'tail':mid('sacrum'),'neck':mid('first thoracic vertebra'),'bend':mid('eighth thoracic vertebra'),'handL':P[IDX['wrist.L']],'rail':PROPS.get('rail')}
     T=D['root']@rz(-5.7); c=(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2; r.update({'beltB':c+T@np.array([-19.,8.,0]),'beltF':c+T@np.array([19.,8.,0])})      # the line of his hips, sloping 5.7 degrees down to the front when he stands, as a pelvis does: level once he has tucked
     F_=D['upperleg01.R']; r.update({'thighT':r['hip']+F_@np.array([23.,-2.,0]),'thighB':r['knee']+F_@np.array([23.,8.,0])})      # in front of the back thigh
+    e_=P[IDX['head']]+D['head']@np.array([9.,8.,0]); g_=D['head']@np.array([1.,0,0]); r.update({'hipL':P[IDX['upperleg01.L']],'eye':e_,'gaze':e_+g_*min(400.,(e_[1]-FL)/max(1e-3,-g_[1])),'crown':P[IDX['head']]+D['head']@np.array([0,20.,0]),'belly':P[IDX['spine04']]+D['spine04']@np.array([11.,0,0])})      # gaze: where his eyes meet the floor
+    r.update({'wallT':np.array([WALL,FL+118,0.]),'wallB':np.array([WALL,FL+1,0.])}); w_=r['weight']; r.update({'pathT':np.array([w_[0],FL+98,w_[2]]),'pathB':np.array([w_[0],FL+3,w_[2]])})      # the wall the coach speaks of; the line the weights hang on when they stay close
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go

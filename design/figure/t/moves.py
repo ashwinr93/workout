@@ -74,7 +74,7 @@ def deform(D,P):      # a bent knee keeps its size: plain skinning drags the fro
         w=np.clip((v0[q,0]+1)/4,0,1)*np.clip((15-r0[q])/6,0,1)*min(1,(bend-20)/40); mv[q]=(y-X[q])*w[:,None]
     for _ in range(4): mv=.4*mv+.6*nbr(mv)
     return X+mv
-_I={}; GRIP=[.60,(74,14,8,40,2)]; SIDE=-8.; TIP={'spine05':1.,'spine04':2.,'spine03':4.,'spine02':6.,'spine01':6.,'neck01':4.,'neck02':2.}      # on one leg his weight goes over the standing foot and a little towards the chair: cm, degrees
+_I={}; GRIP=[.60,(74,14,8,40,2)]; SWAY=-8.; TIP={'spine05':1.,'spine04':2.,'spine03':4.,'spine02':6.,'spine01':6.,'neck01':4.,'neck02':2.}      # on one leg his weight goes over the standing foot and a little towards the chair: cm, degrees
 def lean_(k): a=np.radians(TIP.get(k,0)); return np.array([[1,0,0],[0,np.cos(a),np.sin(a)],[0,-np.sin(a),np.cos(a)]])
 def couchin(u):      # getting into the stretch: stood with one foot up behind (0), that knee lowered onto the cushion (.55), the other foot stepped forward (1, where couch(0) starts)
     if not _I: _I['E']=couch(0)
@@ -85,7 +85,7 @@ def couchin(u):      # getting into the stretch: stood with one foot up behind (
     for k in arms: D[k]=D[ 'spine01']@N[k]
     for k in arms:      # the free arm hangs clear of his thigh
         if k.endswith('.R') and k.startswith(('upperarm','lowerarm','wrist','meta','finger')): D[k]=np.array([[1,0,0],[0,.985,.174],[0,-.174,.985]])@D[k]
-    aR,aL=P1[IDX['foot.R']],P1[IDX['foot.L']]; x0=aL[0]-19.; hip=lambda P,s:P[IDX['upperleg01'+s]]; h1=(hip(P1,'.L')+hip(P1,'.R'))/2; h0=np.array([x0-9,aL[1]+np.sqrt((.985*(SEG['.L']+SEG2['.L']))**2-81-9),SIDE])
+    aR,aL=P1[IDX['foot.R']],P1[IDX['foot.L']]; x0=aL[0]-19.; hip=lambda P,s:P[IDX['upperleg01'+s]]; h1=(hip(P1,'.L')+hip(P1,'.R'))/2; h0=np.array([x0-9,aL[1]+np.sqrt((.985*(SEG['.L']+SEG2['.L']))**2-81-9),SWAY])
     h=(1-a)*h0+a*h1; P=fk(D,P1[rt]); P=fk(D,P1[rt]+h-(hip(P,'.L')+hip(P,'.R'))/2); fl=aL.copy(); fl[0]=x0+19*b; fl[1]+=5*np.sin(np.pi*b)
     leg_to(D,P,'.R',aR+np.array([0,1.1*(1-a)+.9*np.sin(np.pi*a),0])); leg_to(D,P,'.L',fl); P=fk(D,P[rt]); w=ez((u-.36)/.28)
     wL=ez((u-.78)/.22); r_=pr[2]; rail=np.array([x0+13.,r_[3]+1.6,r_[2]])      # the left hand holds the chair until the front foot has stepped forward (.8)
@@ -135,6 +135,19 @@ def rounded(u):      # the bottom of the deadlift going wrong
     ROUND=u
     try: return pose('rdl',mixF('rdl',1))
     finally: ROUND=0.
+def slumped(u):      # standing ready: shoulders hanging forward (0), then drawn back and down (1), a touch past how he stands
+    global SLUMP
+    if 'off' not in _R: pose('rdl',mixF('rdl',40))
+    SLUMP=1.-1.1*u
+    try: return pose('rdl',mixF('rdl',40))
+    finally: SLUMP=0.
+STRAY=(12,22.)      # where on the way down (step), and how far (cm)
+def strayed(u):      # half way down, the weights drifting away from his legs
+    global DRIFT
+    if 'off' not in _R: pose('rdl',mixF('rdl',40))
+    DRIFT=STRAY[1]*u
+    try: return pose('rdl',mixF('rdl',STRAY[0]))
+    finally: DRIFT=0.
 def arched(u):      # the top of the stretch going wrong
     global ARCH
     ARCH=u
@@ -145,4 +158,4 @@ def toohigh(u):      # the top of the bridge going wrong
     TOOHIGH=u
     try: return bridge(1.)
     finally: TOOHIGH=0.
-MOVES={'bridge':bridge,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'arched':arched}
+MOVES={'bridge':bridge,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
