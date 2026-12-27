@@ -72,7 +72,7 @@ def pose(ex,F):
         P=fk(D,P[IDX['root']]);
         for s,sg in(('.R',1),('.L',-1)):      # the weights just clear of the front of the legs, all the way down
             H=HAND[s]; sh,kn_,an_,hp_=(P[IDX[b+s]] for b in('upperarm01','lowerleg01','foot','upperleg01')); w0=P[IDX['wrist'+s]]; gy=w0[1]-H['len']; f=(gy-an_[1])/(kn_[1]-an_[1]); g2=(gy-kn_[1])/(hp_[1]-kn_[1]); lx=an_[0]+f*(kn_[0]-an_[0]) if f<1 else kn_[0]+np.clip(g2,0,1)*(hp_[0]-kn_[0]); rad=5.2+max(0,min(1,f))*1.6+np.clip(g2,0,1)*1.6
-            gx=lx+rad+DB-.6; z=max((26 if BODY=='man' else 23)/2+5.,abs(an_[2])+(abs(sh[2])-abs(an_[2]))*.55)*sg; L_=np.linalg.norm(w0-sh)*.998
+            gx=lx+rad+DB-.6; z=max((26 if BODY=='man' else 23)/2+5.,abs(an_[2])+(abs(sh[2])-abs(an_[2]))*.55)*sg; l1,l2=(np.linalg.norm(P[IDX[q+s]]-P[IDX['lowerarm01'+s]]) for q in('upperarm01','wrist')); L_=np.sqrt(l1*l1+l2*l2+2*l1*l2*np.cos(np.radians(35.)))      # his base mesh's arm looks straight when its joints are bent 32 degrees: straighter than that and the elbow looks bent backwards (measure.py)
             wx=gx+2.4+rdl_off(D)+DRIFT; dy=np.sqrt(max(0,L_**2-(wx-sh[0])**2-(z-sh[2])**2)); arm_to(D,P,s,np.array([wx,sh[1]-dy,z]),pole=np.array([-1.,0,.3*sg])); P=fk(D,P[IDX['root']])
             down=unit(P[IDX['wrist'+s]]-P[IDX['upperarm01'+s]]); set_hand(D,s,down,np.array([-1.,0,-.25*sg]))
             settle(D,P,s); curlset(D,s,62,88,52,30)

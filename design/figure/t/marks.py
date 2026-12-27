@@ -4,7 +4,7 @@ def gf(r,b,mode=None): k=np.exp(-.5*(np.arange(-3*b,3*b+1)/b)**2); return np.con
 SF='/System/Library/Fonts/SFNS.ttf'; K=3; WHITE=(255,255,255); GREEN=(61,220,151); AMBER=(255,176,84); DARK=(10,14,20)
 def font(px,wt):
     f=ImageFont.truetype(SF,round(px)); f.set_variation_by_axes([100,min(96,max(17,px/K)),400,wt]); return f
-def outline(alpha,p,q,side,off=.012,lo=0.,hi=1.,n=70,soft=5,bend=None):      # bend 0: a straight stick laid against him, 1: one even curve, None: his very edge. The body's edge beside the line p to q (0..1): from each point walk outwards (side 1: to the left of p->q as seen) to the last bit of him, then stand off a little
+def outline(alpha,p,q,side,off=.012,lo=0.,hi=1.,n=70,soft=5,bend=None,clear=False):      # bend 0: a straight stick laid against him, 1: one even curve, None: his very edge; clear: no part of the curve nearer him than off. The body's edge beside the line p to q (0..1): from each point walk outwards (side 1: to the left of p->q as seen) to the last bit of him, then stand off a little
     A=np.asarray(alpha)>110; h,w=A.shape; p,q=[np.array([a[0]*w,a[1]*h]) for a in(p,q)]; v=q-p; L=np.linalg.norm(v); v/=L; o=np.array([v[1],-v[0]])*side; r=[]
     for t in np.linspace(lo,hi,n):
         c=p+v*L*t; s=0; last=0
@@ -15,7 +15,7 @@ def outline(alpha,p,q,side,off=.012,lo=0.,hi=1.,n=70,soft=5,bend=None):      # b
             s+=1
         r.append(last)
     r=gf(np.array(r,float),soft); t_=np.linspace(0,1,n)
-    if bend is not None: c=np.polyval(np.polyfit(t_,r,bend+1),t_); r=c+(np.percentile(r-c,96) if bend==0 else 0)      # a straight back must look straight: the outline itself is an S
+    if bend is not None: c=np.polyval(np.polyfit(t_,r,bend+1),t_); r=c+(np.percentile(r-c,96) if bend==0 else (r-c).max() if clear else 0)      # a straight back must look straight: the outline itself is an S
     r=r+off*h
     return [tuple((p+v*L*t+o*d)/np.array([w,h])) for t,d in zip(np.linspace(lo,hi,n),r)]
 class Pen:

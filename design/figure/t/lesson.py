@@ -56,10 +56,10 @@ def picture(shots,t):
 @functools.lru_cache(None)
 def alpha(p,i): return Image.open(f'{O}lesson-{p}-{"real" if p=="work" else "plain"}/{files(p)[i]}').convert('RGBA').getchannel('A')
 @functools.lru_cache(None)
-def traced(p,a,b,side,off,lo,hi,bend):      # one line for every step of a part, eased from step to step so it never shivers
-    q=A(p); r=np.array([outline(alpha(p,i),q[a][i],q[b][i],side,off,lo,hi,n=24,bend=bend) for i in range(len(files(p)))]); return np.apply_along_axis(lambda z:gf(z,2),0,r) if len(r)>13 else r
+def traced(p,a,b,side,off,lo,hi,bend,clear=False):      # one line for every step of a part, eased from step to step so it never shivers
+    q=A(p); r=np.array([outline(alpha(p,i),q[a][i],q[b][i],side,off,lo,hi,n=24,bend=bend,clear=clear) for i in range(len(files(p)))]); return np.apply_along_axis(lambda z:gf(z,2),0,r) if len(r)>13 else r
 def stick(p,i,b='neck',bend=0): return traced(p,'tail',b,1,.013,-.04,1.02 if b=='neck' else .98,bend)[i]
-def beside(p,i,n): return traced(p,'gmax','ham0',-1,.028,.10,.98,1)[i] if n=='ham' else traced(p,'tail','knee',-1,.024,-.08,.48,1)[i]
+def beside(p,i,n,off=.020): return traced(p,'gmax','ham0',-1,off,.10,.98,1,True)[i] if n=='ham' else traced(p,'tail','knee',-1,off,-.08,.48,1,True)[i]
 @functools.lru_cache(None)
 def wall():      # in the loop: upright, just touching his hips where they are furthest back
     x=alpha('work',len(files('work'))-1); w,h=x.size; b=x.crop((0,round(h*.35),w,round(h*.62))).point(lambda v:255*(v>128)).getbbox()[0]/w; return [(b-.006,.34),(b-.006,.93)]
@@ -85,7 +85,7 @@ def ink(P,k,p,i,a,q=(),x=0.):      # one mark; a: how solid; x: seconds since it
         o,f,c=at('weight',0),at('pathB',0),at('weight'); d=abs(c[0]-o[0]); P.stroke([[o[0],o[1]-.10],f],WHITE,w,a*(1 if p=='stray' else 0)); y=c[1]
         if p=='stray' and d>.03: P.stroke([[o[0]+.012,y],[c[0]-.034,y]],AMBER,w,a*min(1,d/.06)); P.head([c[0]-.034,y],(1,0),AMBER,.022,a*min(1,d/.06))
     elif k=='stretch':
-        e=np.array(beside(p,i,q[0])); m=len(e)//2; tip=e if q[1]=='longer' else None
+        e=np.array(beside(p,i,q[0],.036)); m=len(e)//2; tip=e if q[1]=='longer' else None
         if tip is not None: P.stroke(e,WHITE,w,a); P.head(e[0],(e[0]-e[2])*z,WHITE,.026,a); P.head(e[-1],(e[-1]-e[-3])*z,WHITE,.026,a)
         else:      # pushed together: two arrows meeting in the middle
             v0,v1=e[0]-e[3],e[-1]-e[-4]; e=np.vstack([e[0]+v0*.9,e[0]+v0*.45,e,e[-1]+v1*.45,e[-1]+v1*.9]); m=len(e)//2

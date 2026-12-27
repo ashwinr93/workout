@@ -12,6 +12,11 @@ for k in(0,40):      # pushed too high: the line really bends, and the back real
 for k in(40,30,20,1):
     D,P,pr,X=at_('rdl',k); w=next(q for q in pr if q[0]=='db')[1]; kn,a=J(P,'lowerleg01'),J(P,'foot'); shin=kn+(a-kn)*((kn[1]-w[1])/(kn[1]-a[1])); xs=X[(np.abs(X[:,1]-w[1])<1.5)&(X[:,2]>0)&np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('upperleg','lowerleg'))])][:,0].max()
     print('LOG rdl',k,'knee bend',round(180-an(J(P,'upperleg01'),kn,a),1),'shin lean',round(float(np.degrees(np.arctan2(kn[0]-a[0],kn[1]-a[1]))),1),'hips behind ankle cm',round(float(a[0]-J(P,'upperleg01')[0]),1),'back lean',pit(D['spine01']),'low back bend',round(pit(D['spine03'])-pit(D['root']),1),'weight down the shin %',round(float((kn[1]-w[1])/(kn[1]-a[1])*100)),'weight to leg cm',round(float(w[0]-DB-xs),1))
+def seen_elbow(P,X,s='.R'):      # the bend of the arm you can see, from the side: the middle of the flesh above the elbow against below it
+    a,c=P[IDX['upperarm01'+s]],P[IDX['wrist'+s]]; line=unit(c-a); L=np.linalg.norm(c-a); fr_=unit(np.array([1.,0,0])-line[0]*line); Y=X[np.isin(np.argmax(WB,1),[IDX[n+s] for n in('upperarm01','upperarm02','lowerarm01','lowerarm02','wrist')])]; r=[]
+    for t in(.3,.36,.42,.62,.75,.88): z=(Y[np.abs((Y-a-line*L*t)@line)<1.2]-a)@fr_; r.append((L*t,(z.max()+z.min())/2))
+    r=np.array(r); g=[np.degrees(np.arctan(np.polyfit(*r[q].T,1)[0])) for q in(slice(0,3),slice(3,6))]; return round(float(g[1]-g[0]),1)
+for k in(40,30,20,10,1): D,P,pr,X=at_('rdl',k); b=seen_elbow(P,X); print('LOG rdl',k,'elbow bend you can see',b,'OFF: bent backwards' if b<-3 else '')
 for ex,k in(('couchin',22),('couchin',40),('couch',0),('couch',40)):
     D,P,pr,X=at_(ex,k); print('LOG',ex,k,'front knee past ankle cm',round(float(P[IDX['lowerleg01.L']][0]-P[IDX['foot.L']][0]),1),'pelvis lean',pit(D['root']),'low back bend',round(pit(D['spine03'])-pit(D['root']),1),'shoulder-hip-knee',an(J(P,'upperarm01'),J(P,'upperleg01'),J(P,'lowerleg01')))
 def bones_at(ex,k): D,P,pr,X=at_(ex,k); pose_bones(D,P); return D,P,{o.name:ours(np.array([v.co[:] for v in o.data.vertices])) for o,b in zip(OBJ,BONES) if b[3] in('scapula','patella','tibia') or b[3].startswith('rib') or b[3]=='spine'}
