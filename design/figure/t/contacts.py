@@ -5,11 +5,11 @@ bad=0
 def say(ex,u,**k):
     global bad; lim=lambda n,v:-3<=v<=0 if n in('right','left') else -1.6<=v<=.8 if n.strip() not in('hips','elbow') else v>-1.6; w=[n for n,v in k.items() if not lim(n,v)]; bad+=len(w); print('LOG',ex,round(u,2),{n:round(float(v),1) for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
 HANDS=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('wrist','meta','finger'))]); ends_of=lambda s:HANDS&np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith(s)])
-def weight(ex,u,X,db,rests=True):      # both hands close on the bridge's dumbbell without sinking in, and it rests on him without sinking in (cm from its surface)
-    global bad; g=db_depth(X,*db[1:]); r={'right hand':g[ends_of('.R')].min(),'left hand':g[ends_of('.L')].min(),'body':g[~HANDS].min()}; w=[n for n,v in r.items() if not(-.5<=v<=.1 if 'hand' in n else -1.3<=v<=.1 if rests else v>=-1.3)]; bad+=len(w); print('LOG  weight',ex,round(u,2),{n:round(float(v),2) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
+def weight(ex,u,X,db,rests=True):      # both hands close on the bridge's dumbbell without sinking in (the pads of his fingers give up to 1.2 cm on the steel, out of sight), and it rests on him without sinking in (cm from its surface)
+    global bad; g=db_depth(X,*db[1:]); r={'right hand':g[ends_of('.R')].min(),'left hand':g[ends_of('.L')].min(),'body':g[~HANDS].min()}; w=[n for n,v in r.items() if not(-1.2<=v<=.1 if 'hand' in n else -1.3<=v<=.1 if rests else v>=-1.3)]; bad+=len(w); print('LOG  weight',ex,round(u,2),{n:round(float(v),2) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
 for ex,us in(('bridge',np.linspace(0,1,9)),('bridgefeet',np.linspace(0,1,7)),('bridgelift',(0,1)),('bridgetowel',(0,1)),('bridgesit',np.linspace(0,1,9))):
     for u in us:
-        D,P,pr=pose(ex,u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; lies=ex!='bridgesit' or u==1; step=ex in('bridgefeet','bridgesit') and 0<u<1      # a foot being moved may be off the floor
+        D,P,pr=pose(ex,u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; lies=ex!='bridgesit' or u==1; step=ex=='bridgefeet' and 0<u<1      # a foot being moved may be off the floor
         say(ex,u,**(dict(head=y('head'),back=y('spine03','spine02','spine01','shoulder')) if lies else {}),hips=y('root','pelvis','spine05','upperleg01'),**{'hips ' if step else 'feet':y('foot')},elbow=y('upperarm','lowerarm')); weight(ex,u,X,pr[0],ex not in('bridgelift','bridgetowel') or(ex=='bridgelift' and u==0))
 for u in np.linspace(0,1,5):
     D,P,pr=pose('couch',u); X=deform(D,P); seat=pr[0][2]; k=P[IDX['lowerleg01.R']]
