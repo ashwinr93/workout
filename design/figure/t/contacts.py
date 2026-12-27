@@ -50,4 +50,16 @@ def row_check(mv,u):      # the row: knee, shin and flat hand on the pad (they g
     lim=lambda n,v:-1.6<=v<=.8 if n!='hips' else v>-1.6; w+=[n for n,v in k.items() if not lim(n,v)]; bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(float(v),1) for n,v in k.items()},'hand to weight',round(gr,2),'weight to body',round(bo,1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('sarow',9),('rowon',13),('rowfoot',5),('twisted',5)):
     for u in np.linspace(0,1,n): row_check(mv,u)
+def bare(ex,u):      # the bridge without a weight: back, head, feet, palms and forearms on the floor; on the way there his hands touch nothing (cm off his skin)
+    global bad; D,P,pr=pose(ex,u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; lies=ex!='gbsit' or u==1; step=ex in('gbfeet','gbwalk') and 0<u<1; k=dict(head=y('head'),back=y('spine03','spine02','spine01','shoulder')) if lies else {}; k['hips']=y('root','pelvis','spine05','upperleg01'); k['hips ' if step else 'feet']=y('foot')
+    if ex not in('gbsit','gbarms') or ex=='gbarms' and u==1:
+        for n,b in(('palm',('wrist','meta')),('fingers',('finger2','finger3','finger4')),('thumb',('finger1',)),('forearm',('lowerarm',))): k[n]=y(*b)
+    else:
+        a=np.argmax(WB,1); own=np.isin(a,[i for n,i in IDX.items() if n.startswith(('root','pelvis','spine','upperleg','lowerleg'))]); T=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own[q].all()]); g=[]
+        for x in X[HANDS][::2]: c,n,_,d=T.find_nearest(Vector(x)); g.append(d if (Vector(x)-c)@n>0 else -d)
+        clear=min(g)
+        if clear<1: bad+=1; print('LOG OFF',ex,round(u,2),'hand touches him',round(clear,1))
+    say(ex,u,**k)
+for ex,n in(('gb',5),('gbsit',7),('gbarms',7),('gbfeet',5),('gbfar',4),('gbwalk',4),('gbhigh',3)):
+    for u in np.linspace(0,1,n): bare(ex,u)
 print('LOG',bad,'off')

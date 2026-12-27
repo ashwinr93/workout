@@ -23,6 +23,7 @@ CAMS.update({'b':((-22,-50,0),76,8,400),'ci':((-4,-12,0),58,10,640),'rf':((8,3,0
 SET.update({'rs':('slumped',H_,{}),'rw':('strayed',H_,{})}); CAMS.update({'rs':CAMS['r'],'rw':CAMS['r']})
 SET['bh']=('toohigh',(['gmax'],['hams']),{}); CAMS['bh']=CAMS['b']; SET.update({k:(q,(['gmax'],['hams']),{}) for k,q in(('bs','bridgesit'),('bf','bridgefeet'),('bl','bridgelift'),('bt','bridgetowel'))}); CAMS.update({k:CAMS['b'] for k in('bs','bf','bl','bt')})
 SET.update({k:(q,(['lats','upperback'],[]),dict(side=1)) for k,q in(('w','sarow'),('wo','rowon'),('wf','rowfoot'),('wt','twisted'))}); CAMS.update({k:CAMS['s'] for k in('w','wo','wf','wt')})      # the one-arm row's lesson
+SET.update({k:(q,([m],[]),{}) for k,q,m in(('p','gb','gmax'),('ph','gbhigh','gmax'),('ps','gbsit','gmax'),('pa','gbarms','gmax'),('pf','gbfeet','gmax'),('pk','gbwalk','gmax'),('pw','gbfar','hams'))}); CAMS.update({k:CAMS['b'] for k in('p','ph','ps','pa','pf','pk','pw')})      # the bridge without a weight
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
