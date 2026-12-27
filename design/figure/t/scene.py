@@ -21,16 +21,18 @@ def hexc(h): h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in(0,2,4)]; return t
 def vec(o): return Vector(theirs(np.array(o,float)[None])[0])
 def area(loc,at,size,e,col=(1,1,1)):
     l=bpy.data.lights.new('a','AREA'); l.size=size/100; l.energy=e; l.color=col; o=bpy.data.objects.new('a',l); o.location=vec(loc); sc.collection.objects.link(o); o.rotation_euler=(vec(at)-o.location).to_track_quat('-Z','Y').to_euler(); return o
-def dumbbell(c,ax,r=5.6,L=27,grip=1.5,mat=None,m2=None):   # centre, axis, ours, cm
+def dumbbell(c,ax,r=5.6,L=27,grip=1.5,mat=None,m2=None,up=(0,1,0)):   # centre, axis, ours, cm. Six-sided heads with a pale handle and end cap, so an end seen square on is still a dumbbell and not a ball
     ax=unit(np.array(ax,float)); c=np.array(c,float); obs=[]
-    def cyl(a,b,rad,m,bev=.0):
-        A,B=vec(a),vec(b); bpy.ops.mesh.primitive_cylinder_add(vertices=72,radius=rad/K,depth=(B-A).length,location=(A+B)/2); o=bpy.context.object; o.rotation_euler=(B-A).to_track_quat('Z','Y').to_euler(); o.data.materials.append(m)
+    def cyl(a,b,rad,m,bev=.0,n=72):
+        A,B=vec(a),vec(b); bpy.ops.mesh.primitive_cylinder_add(vertices=n,radius=rad/K,depth=(B-A).length,location=(A+B)/2); o=bpy.context.object; q_=(B-A).to_track_quat('Z','Y'); o.rotation_mode='QUATERNION'; o.rotation_quaternion=q_
+        if n==6:      # a flat side faces up
+            f=np.array(up,float); f=unit(f-(f@ax)*ax); d=q_.inverted()@(vec(f)-vec((0,0,0))); t=math.atan2(d.y,d.x); o.rotation_quaternion=q_@__import__('mathutils').Quaternion((0,0,1),t+math.pi/6-math.pi/2)
+        o.data.materials.append(m)
         if bev: q=o.modifiers.new('b','BEVEL'); q.width=bev/K; q.segments=4
-        o.data.shade_auto_smooth() if hasattr(o.data,'shade_auto_smooth') else None
-        for p in o.data.polygons: p.use_smooth=len(p.vertices)==4
+        for p in o.data.polygons: p.use_smooth=n>6 and len(p.vertices)==4
         obs.append(o)
-    cyl(c-ax*(L/2-6),c+ax*(L/2-6),grip,m2)
-    for s in(-1,1): cyl(c+s*ax*(L/2-7.5),c+s*ax*(L/2),r,mat,.9)
+    h=6.4; cyl(c-ax*(L/2-h+.5),c+ax*(L/2-h+.5),grip,m2)
+    for s in(-1,1): cyl(c+s*ax*(L/2-h),c+s*ax*(L/2),r*1.06,mat,.8,6); cyl(c+s*ax*(L/2-.1),c+s*ax*(L/2+.12),r*.5,m2); cyl(c+s*ax*(L/2-h-.9),c+s*ax*(L/2-h+.1),r*.5,m2)
     return obs
 def studio(bg='#e9edf0',floor=-81.9,world=.75,size=(1130,1040),samples=48):
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; n=w.node_tree.nodes['Background']; n.inputs[0].default_value=(*hexc(bg),1); n.inputs[1].default_value=world

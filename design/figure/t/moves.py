@@ -32,18 +32,23 @@ def bridge(u):
         print('LOG bridge',{a:round(float(b),1) for a,b in _B.items()})
     D,P=bridge_lie(_B['down']+u*(_B['up']-_B['down']),_B['hddown']+u*(_B['hdup']-_B['hddown']))
     for s,sg in(('.R',1),('.L',-1)): leg_to(D,P,s,np.array([_B['ax'],FL+AY,sg*11.5])); foot_flat(D,s)
-    P=fk(D,P[IDX['root']]); b=IDX['root']; hc=(HEADS[IDX['upperleg01.L']]+HEADS[IDX['upperleg01.R']])/2; m=(np.abs(RESTB[:,1]-(hc[1]+6))<1.5)&(np.abs(np.abs(RESTB[:,2])-9)<2); f=np.array([RESTB[m][:,0].max(),hc[1]+6,0.])
+    P=fk(D,P[IDX['root']]); b=IDX['root']; hc=(HEADS[IDX['upperleg01.L']]+HEADS[IDX['upperleg01.R']])/2; m=(np.abs(RESTB[:,1]-(hc[1]+7.5))<1.5)&(np.abs(np.abs(RESTB[:,2])-9)<2); f=np.array([RESTB[m][:,0].max(),hc[1]+7.5,0.])
     c=P[b]+D['root']@(f-HEADS[b]); up=D['root']@np.array([1.,0,0]); c[2]=0; X=deform(D,P); a_=np.argmax(WB,1); X=X[(np.abs(X[:,2])>4.5)&(np.abs(X[:,2])<15)&np.isin(a_,[i for b_,i in IDX.items() if b_.startswith(('root','spine','pelvis','upperleg'))])][:,:2]
-    for h_ in np.arange(-4,16,.2):      # raised off the hips until the plates just rest on belly and thighs
-        if np.linalg.norm(X-(c+up*h_)[:2],axis=1).min()>=DB-.3 and h_>0: break
+    al_=D['root']@np.array([0,1.,0]); best=None      # as low as it can lie in the crease of the hips, resting on belly and thighs, not sunk in
+    for t_ in np.arange(-3.,6.1,.25):
+        for h_ in np.arange(-4,20,.1):
+            if h_>0 and np.linalg.norm(X-(c+al_*t_+up*h_)[:2],axis=1).min()>=DB-.3: break
+        if best is None or h_+.35*max(0,t_)<best[0]: best=(h_+.35*max(0,t_),t_,h_)
+    c=c+al_*best[1]; h_=best[2]
     c=c+up*h_; L=26 if BODY=='man' else 23
     for s,sg in(('.R',1),('.L',-1)):      # a palm over the top of each plate, from the head side, so the weight itself stays in view
         f_=D['root']@np.array([0,-1.,0]); z_=np.array([0,0,1.*sg]); pn=unit(f_*.62-up*.45-z_*.35); hd=unit(f_*.45+up*.75-z_*.15); H=HAND[s]; set_hand(D,s,hd,pn); pc=c-pn*(DB+.4)+z_*(L/2-3.5); wr=pc-D['wrist'+s]@(H['hd']*H['len']*.9+H['pn']*1.6)
-        P=hand_on(D,P,s,wr,hd,pn,(-.3,-1.,.45*sg),(22,30,18,14,4))
+        P=hand_on(D,P,s,wr,hd,pn,(-.3,-.62-.38*min(1,u/.4),(1.-.55*min(1,u/.4))*sg),(22,30,18,14,4))
     return D,P,[('db',c,(0,0,1)),('mat',-112,66)]
 SEAT,PADH=43.,5.
+ARCH=0.      # 1: the lower back arched, the pelvis tipped forward: the mistake to show
 def couch(u):
-    lean,ext=-(34-31*u),-(1+11*u); R=stand(); turn(R,['pelvis'],rz(.45*lean+7*u)); turn(R,['lumbar'],rz(.75*lean+3*u)); turn(R,['thorax']+ARM('R')+ARM('L'),rz(lean)); turn(R,['neck'],rz(.6*lean)); turn(R,['head'],rz(.35*lean))
+    lean,ext=-(34-31*u),-(1+11*u); R=stand(); turn(R,['pelvis'],rz(.45*lean+7*u-30*ARCH)); turn(R,['lumbar'],rz(.75*lean+3*u-9*ARCH)); turn(R,['thorax']+ARM('R')+ARM('L'),rz(lean+12*ARCH)); turn(R,['neck'],rz(.6*lean)); turn(R,['head'],rz(.35*lean))
     turn(R,['femurR'],rz(ext)); turn(R,['tibiaR'],rz(-152)); turn(R,['footR'],rz(-181)); turn(R,['femurL'],rz(88)); turn(R,['tibiaL'],rz(0)); D=rotations(R,None); P=fk(D,np.zeros(3)); kn=P[IDX['lowerleg01.R']]
     P=P+np.array([0,FL+PADH+5.6,kn[2]])-kn; X=deform(D,P); q=(np.abs(X[:,0]-P[IDX['lowerleg01.R']][0])<14)&(np.linalg.norm(X-P[IDX['lowerleg01.R']],axis=1)<14); P=P+np.array([0,FL+PADH-.8-X[q][:,1].min(),0])
     leg_to(D,P,'.L',np.array([_B.get('front',43.),FL+AY,-11.])); foot_flat(D,'.L',6); P=fk(D,P[IDX['root']])
@@ -62,4 +67,35 @@ def deform(D,P):      # a bent knee keeps its size: plain skinning drags the fro
         w=np.clip((v0[q,0]+1)/4,0,1)*np.clip((15-r0[q])/6,0,1)*min(1,(bend-20)/40); mv[q]=(y-X[q])*w[:,None]
     for _ in range(4): mv=.4*mv+.6*nbr(mv)
     return X+mv
-MOVES={'bridge':bridge,'couch':couch}
+_I={}
+def couchin(u):      # getting into the stretch: stood with one foot up behind (0), that knee lowered onto the cushion (.55), the other foot stepped forward (1, where couch(0) starts)
+    if not _I: _I['E']=couch(0)
+    D1,P1,pr=_I['E']; ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); a,b=ez(u/.55),ez((u-.55)/.45); D={k:v.copy() for k,v in D1.items()}; rt=IDX['root']
+    N=rotations(stand(),None); trunk_=['root','spine05','spine04','spine03','spine02','spine01','neck01','neck02','neck03','head','pelvis.L','pelvis.R']
+    for k in trunk_: D[k]=slerp(rz(-6 if k in trunk_[3:6] else 0)@N[k],D1[k],a)
+    arms=[k for k in D if k.endswith(('.L','.R')) and k.startswith(('clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger'))]
+    for k in arms: D[k]=D[ 'spine01']@N[k]
+    aR,aL=P1[IDX['foot.R']],P1[IDX['foot.L']]; x0=aL[0]-19.; hip=lambda P,s:P[IDX['upperleg01'+s]]; h1=(hip(P1,'.L')+hip(P1,'.R'))/2; h0=np.array([x0-9,aL[1]+np.sqrt((.985*(SEG['.L']+SEG2['.L']))**2-81-9),0.])
+    h=(1-a)*h0+a*h1; P=fk(D,P1[rt]); P=fk(D,P1[rt]+h-(hip(P,'.L')+hip(P,'.R'))/2); fl=aL.copy(); fl[0]=x0+19*b; fl[1]+=5*np.sin(np.pi*b)
+    leg_to(D,P,'.R',aR+np.array([0,1.1*(1-a)+.9*np.sin(np.pi*a),0])); leg_to(D,P,'.L',fl); P=fk(D,P[rt]); w=ez((u-.36)/.28)
+    if w>0:      # the hands come to the front thigh on the way down
+        Q={k:v.copy() for k,v in D.items()}; P2=P; k=P[IDX['lowerleg01.L']]; h_=hip(P,'.L'); t=unit(k-h_); up=unit(np.cross(np.array([0,0,1.]),t)); up=up if up[1]>0 else -up
+        for s,q,z in(('.L',.80,-2.5),('.R',.62,3.5)):
+            c=h_+q*(k-h_)+up*8.2+np.array([0,0,z]); H=HAND[s]; hd=unit(t+np.array([0,0,-.35 if s=='.R' else .25])); set_hand(Q,s,hd,-up); wr=c-Q['wrist'+s]@(H['hd']*H['len']*.9); P2=hand_on(Q,P2,s,wr,hd,-up,(-.5,-.2,1.2 if s=='.R' else -1.2),(6,16,10,4,4))
+        W0,W1=[{s:q[IDX['wrist'+s]].copy() for s in('.L','.R')} for q in(P,P2)]
+        for n in arms: D[n]=slerp(D[n],Q[n],w)
+        P=fk(D,P[rt]); g=np.sin(np.pi*w)      # each hand swings round in front, not across the body
+        if g>.01:
+            for s,z in(('.L',-1),('.R',1)): arm_to(D,P,s,W0[s]+(W1[s]-W0[s])*w+g*np.array([9.,7.,(16 if z>0 else 3)*z]),pole=np.array([-.5,-.2,1.2*z])); P=fk(D,P[rt])
+    return D,P,pr
+def rounded(u):      # the bottom of the deadlift going wrong
+    global ROUND
+    ROUND=u
+    try: return pose('rdl',mixF('rdl',1))
+    finally: ROUND=0.
+def arched(u):      # the top of the stretch going wrong
+    global ARCH
+    ARCH=u
+    try: return couch(1.)
+    finally: ARCH=0.
+MOVES={'bridge':bridge,'couch':couch,'couchin':couchin,'rounded':rounded,'arched':arched}

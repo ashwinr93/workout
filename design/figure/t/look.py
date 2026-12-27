@@ -3,7 +3,7 @@ exec(open(__import__('os').environ['FIG']+'/t/scene.py').read())
 Z=np.load(S+'data/fields.npz'); lab=Z['lab']; KEYS=list(Z['keys']); margin,phase=Z['margin'],Z['phase']; SIDE=np.where(np.load(S+'data/lab2.npz')['H'][:,2]>0,1,-1)
 if BODY=='woman': _i=np.load(S+'data/w2m.npy'); lab,margin,phase,SIDE=lab[_i],margin[_i],phase[_i],SIDE[_i]
 _H=np.load(S+'data/lab2.npz')['H'].astype('f8'); _H=_H[_i] if BODY=='woman' else _H; CLOTH=np.minimum(91.5-_H[:,1]-.0*_H[:,2],_H[:,1]-(66.+.0*_H[:,0])); CLOTH=np.where(np.abs(_H[:,2])>19.5,-9,CLOTH); CLOTH=np.clip(CLOTH,-9,9)
-GRP={'quads':['rf','vl','vm'],'hams':['bf','st','sm'],'glutes':['gmax','gmed'],'adductors':['addl','addm','grac'],'lats':['lat','teresMaj'],'upperback':['trapM','trapL','rhom','infra'],'biceps':['biceps','brachialis'],'reardelts':['deltR'],'forearms':['foreExt','foreFlex','brachiorad'],'lowerback':['erector'],'hipflexors':['tfl','sart'],'calves':['gasM','gasL','soleus']}
+GRP={'gmax':['gmax'],'quads':['rf','vl','vm'],'hams':['bf','st','sm'],'glutes':['gmax','gmed'],'adductors':['addl','addm','grac'],'lats':['lat','teresMaj'],'upperback':['trapM','trapL','rhom','infra'],'biceps':['biceps','brachialis'],'reardelts':['deltR'],'forearms':['foreExt','foreFlex','brachiorad'],'lowerback':['erector'],'hipflexors':['tfl','sart'],'calves':['gasM','gasL','soleus']}
 NV=len(lab); _m={}
 def nbf(x): return (np.bincount(E3[:,0],x[E3[:,1]],NV)+np.bincount(E3[:,1],x[E3[:,0]],NV))/D3
 def mask(groups,side=0):

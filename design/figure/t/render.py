@@ -14,11 +14,12 @@ if SK:      # eyes: white, iris, pupil by how far forward each point lies
     for p_,c_ in((.13,(.01,.01,.01,1)),(.15,(.10,.05,.025,1)),(.30,(.06,.03,.015,1)),(.34,(.75,.73,.7,1))): q_=e_.new(p_); q_.color=c_
     n_.links.new(rp.outputs['Color'],n_.nodes['Principled BSDF'].inputs['Base Color'])
 set_base(RESTB); o=build(); bpy.data.objects.remove(o)   # neutral-figure mask read at rest
-G=(['quads','glutes'],['adductors','hams','upperback']); H_=(['hams','glutes'],['adductors','lowerback','forearms']); R_=(['lats','upperback'],['biceps','reardelts','forearms'])
+G=(['quads','glutes'],['adductors','hams','upperback']); H_=(['hams','gmax'],['adductors','lowerback','forearms']); R_=(['lats','upperback'],['biceps','reardelts','forearms'])
 CAMS={'g':((2,3,0),40,5,530),'gb':((0,-20,0),150,6,430),'r':((8,3,0),118,8,530),'s':((14,-34,0),132,24,440),'sf':((14,-30,0),62,10,440)}
 SET={'g':('gobletsquat',G,{}),'gb':('gobletsquat',G,{}),'r':('rdl',H_,{}),'s':('sarow',R_,dict(side=1,hside=1)),'sf':('sarow',R_,dict(side=1,hside=1))}
 CAMS.update({'b':((-24,-52,0),62,16,400),'c':((2,-32,0),58,12,520),'bx':((-22,-58,0),90,2,400),'cx':((2,-32,0),90,2,480)})
-SET.update({'bx':('bridge',(['glutes'],['hams']),{}),'cx':('couch',(['quads','hipflexors'],[]),dict(side=1)),'b':('bridge',(['glutes'],['hams']),{}),'c':('couch',(['quads','hipflexors'],[]),dict(side=1))})
+SET.update({'bx':('bridge',(['gmax'],['hams']),{}),'cx':('couch',(['quads','hipflexors'],[]),dict(side=1)),'b':('bridge',(['gmax'],['hams']),{}),'c':('couch',(['quads','hipflexors'],[]),dict(side=1))})
+CAMS.update({'b':((-22,-50,0),76,8,400),'ci':((-4,-12,0),58,10,640),'rf':((8,3,0),52,10,530)}); SET.update({'ci':('couchin',(['quads','hipflexors'],[]),dict(side=1)),'rf':SET['r'],'rx':('rounded',H_,{}),'ca':('arched',(['quads','hipflexors'],[]),dict(side=1))}); CAMS.update({'rx':CAMS['r'],'ca':CAMS['c']})
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
