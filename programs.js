@@ -56,7 +56,9 @@ const PROGRAMS = [
       + "/fri:Full-Body:legpress.3x10-12,chestpress.3x10-12,latpulldown.3x10-12,sideplank.2x20s"
       + "/sat:Walk:walk.30m" },
   { id: "muscle-db", photo: { img: "1714646442222-128928b04214", by: "Vitaly Gariev", page: "1P2iWpwuNAs" }, title: "Build Muscle: Dumbbells", goals: ["strong"], level: "intermediate", gear: "Dumbbells and a bench", mins: 55,
-    about: "Build muscle at home: upper and lower body twice a week each, with enough sets for every muscle to grow.",
+    about: "Build muscle at home: upper and lower body twice a week each, with enough sets for every muscle to grow. Start each day's first two lifts with a lighter set.",
+    dayGoals: { mon: "Chest, shoulders, back and arms. Start the first two lifts with a lighter set", tue: "Legs and core. Start the first two lifts with a lighter set",
+      thu: "Chest, arms, back and shoulders. Start the first two lifts with a lighter set", fri: "Legs, core and arms. Start the first two lifts with a lighter set" },
     link: "v1/t:Build-Muscle-Dumbbells"
       + "/mon:Upper-A:inclinepress.3x8-10,sarow.3x10-12,seatedohp.3x10-12,csrow.3x10-12,hammercurl.3x10-12,triceps.3x10-12"
       + "/tue:Lower-A:gobletsquat.3x8-10,rdl.3x8-10,splitsquat.3x8,calfraise.3x12-15,planktaps.3x30s"
