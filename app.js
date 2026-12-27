@@ -624,6 +624,7 @@ const Film = {
         r.line = line;
         const [, part, i] = d.lines[line]?.clip.match(/^(setup|move|rep|feel|watch|kit)(\d*)$/) || [];
         if (part) UI.showPart(part, +i);
+        else if (/^(remember|key)$/.test(d.lines[line]?.clip)) UI.showFocus();
         UI.stopCues();                             // the panel follows the film
       }
       if (r.endAt && t >= r.endAt) return this.over();
@@ -1082,6 +1083,15 @@ const Narration = {
     const st = Workout.step();
     if (st.type === "next" && !Voice.queue.some((l) => l.after)) Voice.add(this.next(st).filter((l) => l.after));
   },
+  // A new amount chosen after the lesson: the coach says that and nothing else, before what's still to come. Close to a
+  // hold there may be no room before "Ten seconds. Get ready.": then it's only on the screen
+  newAmount(st) {
+    if (!Sound.coachSpeaks()) return;
+    const line = { texts: [SAY.target(st.dose)], gap: 0.5, amount: true };
+    Voice.queue = Voice.queue.filter((l) => !l.amount);            // two quick choices: only the last is said
+    if (st.dose.time && Workout.timer.left < Voice.owed() + this.secs([line]) + WARN_AT) return;
+    Voice.queue.unshift(line); Voice.prefetch([line]);
+  },
   // Again: the movement lines and the Focus, now. In a hold, its clock's own lines still to come stay
   // ("Ten seconds left", "Ten seconds. Get ready.")
   again(st) {
@@ -1349,7 +1359,11 @@ const Workout = {
     this.changed = true;
     log("swap:", choice.key, d.time || d.reps);
     if (another && st.type === "work") { this.steps[n].after = SETUP_SEC; this.cur = n; }
-    if (!another && Film.run?.open && st.type === "next") { UI.next(st); Film.run.line = null; return; }   // the lesson plays on
+    if (!another && st.type === "next" && Film.on() && (!Film.run || Film.run.open)) {   // the lesson plays on, or it's been
+      UI.next(st);
+      if (Film.run) Film.run.line = null; else Narration.newAmount(st);
+      return;
+    }
     if (another || st.type === "next") return this.render();
     if (this.holding()) {
       const t = this.timer, by = d.time - was.time;
@@ -2387,8 +2401,11 @@ const UI = {
     const [sec, off] = this.alias?.[part] || [part, 0];
     this.showLine(sec, off + i, restart);
   },
+  // Up next, as a lesson comes to its Focus: that, in place of the sections, until the next line shows
+  showFocus() { $("taught")?.classList.add("focusing"); },
   showLine(sec, i, restart) {
     if (!this.lines?.[sec]) return;
+    $("taught")?.classList.remove("focusing");
     const n = this.lines[sec];
     this.sec = sec; this.cueIdx = (i + n) % n;
     for (const b of $("tabs")?.children || []) if (b.dataset.sec) b.setAttribute("aria-selected", b.dataset.sec === sec);
@@ -2422,7 +2439,8 @@ const UI = {
       ${this.head(st, v, `<div class="target-row">${this.amountPill(st.dose)}<span class="muscles">${esc(muscleList(v.muscles.main))}</span></div>`)}
       <i class="grow"></i>
       ${kit ? `<div class="need"><div class="label">You need</div><p>${kit}</p></div>` : ""}
-      ${this.sections(st, Film.on() ? ["setup", "move", "watch", "feel"] : ["setup"])}
+      ${Film.on() ? `<div class="taught" id="taught">${this.sections(st, ["setup", "move", "watch", "feel"])}<div class="focus"><div class="label">Focus</div><p>${esc(describe(st.key, vi).focus)}</p></div></div>`
+        : this.sections(st, ["setup"])}
       <i class="grow"></i>
       </div>
       ${this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-add", "+15s"], this.swapButton(), ["c-done", "I'm ready", true]])}`;
@@ -2473,7 +2491,7 @@ const UI = {
   part() {
     const st = Workout.step(), p = Workout.part();
     if (!p || !$("hold-sub")) return;
-    $("hold-sub").textContent = [p.side, st.dose.sets > 1 && `Set ${p.set} of ${st.dose.sets}`].filter(Boolean).join(" · ");
+    $("hold-sub").textContent = [p.side, st.dose.sets > 1 && `Set ${p.set} of ${st.dose.sets}`].filter(Boolean).map((s) => s.replaceAll(" ", "\u00a0")).join(" · ");   // too narrow: it breaks between the two
     this.timer();
   },
   timer() {
