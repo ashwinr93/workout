@@ -1,7 +1,7 @@
 exec(open(__import__('os').environ['FIG']+'/t/look.py').read())
 exec(open(S+'t/pose.py').read())
 studio(size=(int(os.environ.get('PX',565)),int(os.environ.get('PX',565))*520//565),samples=int(os.environ.get('SPP',48)),world=.42,floor=FL); SK=os.environ.get('LOOK')=='skin'; M=body_mat(base='#c58f70',relief=.0,skin=.35,rough=.48) if SK else body_mat(); lights(.92)
-iron=mat_principled('iron',hexc('#2b2f34'),.45,.0,.5); chrome=mat_principled('chrome',hexc('#9aa1a8'),.28,1.); pad=mat_principled('pad',hexc('#4a5057'),.6); eye=mat_principled('eye',hexc('#b3b7bc'),.4)
+iron=mat_principled('iron',hexc('#2b2f34'),.45,.0,.5); chrome=mat_principled('chrome',hexc('#9aa1a8'),.28,1.); cloth=mat_principled('cloth',hexc('#c9d3e0'),.9,0,.1); pad=mat_principled('pad',hexc('#4a5057'),.6); eye=mat_principled('eye',hexc('#b3b7bc'),.4)
 def run(ex,k,cams,mains,helps,name,**kw):
     D,P,pr=pose(ex,FR[ex]['f'][k]); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,mains,helps,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad)
     for i,c in enumerate(cams): camera(*c); shot(f'{S}out/{BODY[0]}-{name}-{i}.png')
@@ -21,7 +21,7 @@ CAMS.update({'b':((-24,-52,0),62,16,400),'c':((2,-32,0),58,12,520),'bx':((-22,-5
 SET.update({'bx':('bridge',(['gmax'],['hams']),{}),'cx':('couch',(['quads','hipflexors'],[]),dict(side=1)),'b':('bridge',(['gmax'],['hams']),{}),'c':('couch',(['quads','hipflexors'],[]),dict(side=1))})
 CAMS.update({'b':((-22,-50,0),76,8,400),'ci':((-4,-12,0),58,10,640),'rf':((8,3,0),52,10,530)}); SET.update({'ci':('couchin',(['quads','hipflexors'],[]),dict(side=1)),'rf':SET['r'],'rx':('rounded',H_,{}),'ca':('arched',(['quads','hipflexors'],[]),dict(side=1))}); CAMS.update({'rx':CAMS['r'],'ca':CAMS['c']}); CAMS['cu']=CAMS['ci']; SET['cu']=('couchup',(['quads','hipflexors'],[]),dict(side=1))
 SET.update({'rs':('slumped',H_,{}),'rw':('strayed',H_,{})}); CAMS.update({'rs':CAMS['r'],'rw':CAMS['r']})
-SET['bh']=('toohigh',(['gmax'],['hams']),{}); CAMS['bh']=CAMS['b']
+SET['bh']=('toohigh',(['gmax'],['hams']),{}); CAMS['bh']=CAMS['b']; SET.update({k:(q,(['gmax'],['hams']),{}) for k,q in(('bs','bridgesit'),('bf','bridgefeet'),('bl','bridgelift'),('bt','bridgetowel'))}); CAMS.update({k:CAMS['b'] for k in('bs','bf','bl','bt')})
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

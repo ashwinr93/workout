@@ -10,47 +10,107 @@ def low(D,P,bones):      # the lowest point of the skin that moves with these bo
 def foot_flat(D,s,out=8): D['foot'+s]=ry(-out if s=='.R' else out)@EYE3
 def hand_on(D,P,s,wr,hd,pn,pole,curlv=(8,14,8,0,4)):
     set_hand(D,s,hd,pn); arm_to(D,P,s,np.array(wr,float),pole=np.array(pole,float)); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,*curlv); return fk(D,P[IDX['root']])
+# ---- the bridge: the body (bridge_at), the weight on his hips (laid) and his hands on it (held) are kept apart, so the same body can do it without a weight
 _B={}; TOOHIGH=0.      # TOOHIGH 1: the bridge pushed past the straight line, the lower back arched to get there: the mistake to show
 HIGH=(-13.,5.,14.)      # degrees at its worst: pelvis tipped forward, lower back, chest rolled up steeper
+SHIN=14.     # how far his shins lean at the top: his feet a little beyond his knees, or his thighs crowd the weight up his belly when he lies down
+def trunk_at(pe,lu,tx,ne,he,up):      # the lean of each part, 90 lying flat; up: how much of his upper back has left the floor
+    R=stand(); turn(R,['pelvis'],rz(pe)); turn(R,['lumbar'],rz(lu)); turn(R,['thorax']+ARM('R')+ARM('L'),rz(tx)); turn(R,['neck'],rz(ne)); turn(R,['head'],rz(he)); turn(R,['femurR','femurL'],rz(138)); turn(R,['tibiaR','tibiaL'],rz(2)); D=rotations(R,None); D['spine01']=rz(tx-9*up+7*(1-up)); return D
+def lying(th,hd): up=max(0,min(1,(th+3)/35)); tx=90+.92*th+7*(1-up)+HIGH[2]*TOOHIGH; return 90+th+HIGH[0]*TOOHIGH,90+th+HIGH[1]*TOOHIGH,tx,90+.3*th+.75*hd+4*(1-up),90+hd,up
+BACK=('spine03','spine02','spine01'); SEATED=('pelvis.L','pelvis.R','root','spine05','upperleg01.L','upperleg01.R')
 def bridge_lie(th,hd=0.):
-    R=stand(); turn(R,['pelvis'],rz(90+th+HIGH[0]*TOOHIGH)); turn(R,['lumbar'],rz(90+th+HIGH[1]*TOOHIGH)); up=max(0,min(1,(th+3)/35)); tx=90+.92*th+7*(1-up)+HIGH[2]*TOOHIGH; turn(R,['thorax']+ARM('R')+ARM('L'),rz(tx)); turn(R,['neck'],rz(90+.3*th+.75*hd+4*(1-up))); turn(R,['head'],rz(90+hd))
-    turn(R,['femurR','femurL'],rz(138)); turn(R,['tibiaR','tibiaL'],rz(2)); D=rotations(R,None); D['spine01']=rz(tx-9*up+7*(1-up))
-    P=fk(D,np.zeros(3)); P=P+np.array([-P[IDX['spine01']][0]-42,FL-1.1-low(D,P,('spine03','spine02','spine01')),0]); return D,P
-def bridge(u):
+    D=trunk_at(*lying(th,hd)); P=fk(D,np.zeros(3)); return D,P+np.array([-P[IDX['spine01']][0]-42,FL-1.1-low(D,P,BACK),0])
+def feet_at(D,P,xs,lift=(0,0)):      # both feet flat on the floor, hip-width apart
+    for s,sg,x,y in(('.R',1,xs[0],lift[0]),('.L',-1,xs[1],lift[1])): leg_to(D,P,s,np.array([x,FL+AY+y,sg*11.5])); foot_flat(D,s)
+    return fk(D,P[IDX['root']])
+def halve(lo,hi,n,above):      # the place between lo and hi where above() turns true
+    for _ in range(n): m=(lo+hi)/2; lo,hi=(lo,m) if above(m) else (m,hi)
+    return m
+def bridge_ends():      # how he lies, and how high he goes: worked out once
     global TOOHIGH
-    if 'up' not in _B:
-        want=TOOHIGH; TOOHIGH=0.
-        D,P=bridge_lie(0); T=np.linalg.norm(P[IDX['upperleg01.R']]-P[IDX['spine01']]); 
-        lo,hi=-14,14                                     # down: the hips just touch the floor
-        for _ in range(9):
-            m=(lo+hi)/2; D,P=bridge_lie(m); y=low(D,P,('pelvis.L','pelvis.R','root','spine05','upperleg01.L','upperleg01.R')); lo,hi=(m,hi) if y<FL-.6 else (lo,m)
-        _B['down']=m; lo,hi=10,40                       # up: shoulders, hips and knees in one line, shins upright
-        for _ in range(12):
-            m=(lo+hi)/2; D,P=bridge_lie(m); h=P[IDX['upperleg01.R']]; sh=P[IDX['upperarm01.R']]; d=h-sh; d[2]=0; k=h+unit(d)*SEG['.R']; lo,hi=(m,hi) if k[1]<FL+AY+SEG2['.R'] else (lo,m)
-        _B['up']=m; _B['ax']=k[0]
-        for n in('down','up'):
-            lo,hi=-40,40
-            for _ in range(9): m=(lo+hi)/2; D,P=bridge_lie(_B[n],m); lo,hi=(lo,m) if low(D,P,('head',))<FL-.3 else (m,hi)
-            _B['hd'+n]=m
-        print('LOG bridge',{a:round(float(b),1) for a,b in _B.items()})
-        TOOHIGH=1.; lo,hi=-40,40
-        for _ in range(9): m=(lo+hi)/2; D,P=bridge_lie(_B['up'],m); lo,hi=(lo,m) if low(D,P,('head',))<FL-.3 else (m,hi)
-        _B['hdhigh']=m; TOOHIGH=want
-    D,P=bridge_lie(_B['down']+u*(_B['up']-_B['down']),_B['hddown']+u*(_B['hdup']-_B['hddown'])+TOOHIGH*(_B['hdhigh']-_B['hdup']))
-    for s,sg in(('.R',1),('.L',-1)): leg_to(D,P,s,np.array([_B['ax'],FL+AY,sg*11.5])); foot_flat(D,s)
-    P=fk(D,P[IDX['root']]); b=IDX['root']; hc=(HEADS[IDX['upperleg01.L']]+HEADS[IDX['upperleg01.R']])/2; m=(np.abs(RESTB[:,1]-(hc[1]+7.5))<1.5)&(np.abs(np.abs(RESTB[:,2])-9)<2); f=np.array([RESTB[m][:,0].max(),hc[1]+7.5,0.])
-    c=P[b]+D['root']@(f-HEADS[b]); up=D['root']@np.array([1.,0,0]); c[2]=0; X=deform(D,P); a_=np.argmax(WB,1); X=X[(np.abs(X[:,2])>4.5)&(np.abs(X[:,2])<15)&np.isin(a_,[i for b_,i in IDX.items() if b_.startswith(('root','spine','pelvis','upperleg'))])][:,:2]
-    al_=D['root']@np.array([0,1.,0]); best=None      # as low as it can lie in the crease of the hips, resting on belly and thighs, not sunk in
-    for t_ in np.arange(-6.,6.1,.25) if not TOOHIGH else(-6.,):      # pushed too high, it stays where it lay at the top (-6): it doesn't slide
-        for h_ in np.arange(-4,20,.1):
-            if h_>0 and np.linalg.norm(X-(c+al_*t_+up*h_)[:2],axis=1).min()>=DB-.3: break
-        if best is None or h_+.35*max(0,t_)<best[0]: best=(h_+.35*max(0,t_),t_,h_)
-    c=c+al_*best[1]; h_=best[2]; _B['db']=(round(float(best[1]),2),round(float(h_),1))
-    c=c+up*h_; L=26 if BODY=='man' else 23
-    for s,sg in(('.R',1),('.L',-1)):      # a palm over the top of each plate, from the head side, so the weight itself stays in view
-        f_=D['root']@np.array([0,-1.,0]); z_=np.array([0,0,1.*sg]); pn=unit(f_*.62-up*.45-z_*.35); hd=unit(f_*.45+up*.75-z_*.15); H=HAND[s]; set_hand(D,s,hd,pn); pc=c-pn*(DB+.4)+z_*(L/2-3.5); wr=pc-D['wrist'+s]@(H['hd']*H['len']*.9+H['pn']*1.6)
-        P=hand_on(D,P,s,wr,hd,pn,(-.3,-.62-.38*min(1,u/.4),(1.-.55*min(1,u/.4))*sg),(22,30,18,14,4))
-    return D,P,[('db',c,(0,0,1)),('mat',-112,66)]
+    want,TOOHIGH=TOOHIGH,0.
+    _B['down']=halve(-14,14,9,lambda m:low(*bridge_lie(m),SEATED)>=FL-.6)      # the hips just touch the floor
+    def knee(m): D,P=bridge_lie(m); h=P[IDX['upperleg01.R']]; d=h-P[IDX['upperarm01.R']]; d[2]=0; return h+unit(d)*SEG['.R']
+    _B['up']=halve(10,40,12,lambda m:knee(m)[1]>=FL+AY+SEG2['.R']*np.cos(np.radians(SHIN))); _B['ax']=knee(_B['up'])[0]+SEG2['.R']*np.sin(np.radians(SHIN))      # shoulders, hips and knees in one line
+    nod=lambda th:halve(-40,40,9,lambda m:low(*bridge_lie(th,m),('head',))<FL-.3)
+    _B['hddown'],_B['hdup']=nod(_B['down']),nod(_B['up']); TOOHIGH=1.; _B['hdhigh']=nod(_B['up']); TOOHIGH=want; print('LOG bridge',{a:round(float(b),1) for a,b in _B.items()})
+def bridge_at(u):      # the body alone, 0 lying, 1 up
+    if 'up' not in _B: bridge_ends()
+    D,P=bridge_lie(_B['down']+u*(_B['up']-_B['down']),_B['hddown']+u*(_B['hdup']-_B['hddown'])+TOOHIGH*(_B['hdhigh']-_B['hdup'])); return D,feet_at(D,P,(_B['ax'],)*2)
+BDB=5.2; SINK=1.; LOW=4.     # a lighter dumbbell than the deadlift's; how far it presses into him; and how far above his hip joints it lies when nothing pushes it higher, cm
+def weight_frame(D): return np.stack([D['root']@np.array([0,-1.,0]),D['root']@np.array([1.,0,0]),np.array([0,0,1.])],1)      # towards his feet, out from his hips, across him
+def come_down(near,hi):      # the lowest place a thing can come down to from hi before near() says it has touched (points only know their own distance, so it is walked down, never jumped)
+    for d in(1.,.2,.04):
+        while hi>0 and not near(hi-d): hi-=d
+    return hi
+def laid(D,P,on=0.):      # the weight across the front of his hips, as near the fold as his thighs let it; on: what is under it (a towel), cm
+    F_=weight_frame(D); o=(P[IDX['upperleg01.L']]+P[IDX['upperleg01.R']])/2; o[2]=0; X=(deform(D,P)-o)@F_; z=np.abs(X[:,2]); big=np.argmax(WB,1); r=BDB*1.06
+    def skin_(*b): return X[(z<L_DB/2)&(z>L_DB/2-6.4)&np.isin(big,[i for n,i in IDX.items() if n.startswith(b)])]
+    belly,thighs=skin_('root','spine','pelvis'),skin_('upperleg')
+    def rest(Y,t): d=np.abs(Y[:,0]+t); return float((Y[:,1]+np.minimum(r*.866,(r-d)*1.732))[d<r].max(initial=-99))-SINK      # how far out its two heads come to rest on this skin, a flat side down
+    t=next(t for t in np.arange(LOW,22,.05) if rest(thighs,t)-1.<=rest(belly,t)); _B['t']=t; return('db',o+F_@np.array([-t,rest(belly,t)+on,0]),F_[:,2],F_[:,1],BDB)
+GRASP=(62.,18.)      # where his palm sits round the weight (0 straight over it, 90 on the side towards his head), and how far his fingers turn in, degrees
+def grasp(s):      # one hand closed on its end of the weight, in the weight's own frame, worked out once: the palm brought down on it, then each finger joint bent until it touches
+    if s in _B: return _B[s]
+    sg=1. if s=='.R' else -1.; f,y=np.radians(GRASP); er=np.array([-np.sin(f),np.cos(f),0]); z=np.array([0,0,sg]); H=HAND[s]; D=rotations(stand(),None); set_hand(D,s,np.cos(y)*np.array([np.cos(f),np.sin(f),0])-np.sin(y)*z,-er); curlset(D,s,0,0,0)
+    own=WB[:,[i for n,i in IDX.items() if n.endswith(s) and n.startswith(('wrist','meta','finger'))]].sum(1)>.9; big=np.argmax(WB,1); w=IDX['wrist'+s]; W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn'])
+    def depth(wr,*b): P=fk(D,np.zeros(3)); m=own&np.isin(big,[IDX[n+s] for n in b]); return db_depth(skin(D,P,RESTB[m],WB[m])-P[w]+wr,np.zeros(3),np.array([0,0,1.]),np.array([0,1.,0]),BDB).min()
+    to=z*(L_DB/2-4.2)-W_@H['hd']*H['len']*.86; wr=to+er*come_down(lambda d:depth(to+er*d,'wrist',*[f'metacarpal{i}' for i in range(1,5)])<-.25,18.)
+    A_={}
+    def bend(i,a):
+        for k in range(3): D[f'finger{i}-{k+1}{s}']=W_@about(ax,sum(a[:k+1]))
+    for i,by in((3,None),(4,3),(2,3),(5,4)):      # a finger past the end of the weight closes only a little further than the one beside it
+        a=[0.,0.,0.]
+        for j,most in enumerate((70,95,55)):
+            most=most if by is None else min(most,A_[by][j]+12)
+            while a[j]+3<=most:
+                a[j]+=3; bend(i,a)
+                if depth(wr,*[f'finger{i}-{k}' for k in(1,2,3)])<-.2: a[j]-=3; bend(i,a); break
+        A_[i]=a
+    print('LOG grasp',s,A_)
+    _B[s]=({n:D[n+s] for n in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING},wr); return _B[s]
+def held(D,P,db,down=4.6):      # both hands on the weight, his elbows resting on the floor when they reach it, a little out from his sides
+    F_=weight_frame(D)
+    for s,sg in(('.R',1.),('.L',-1.)):
+        G_,wr=grasp(s); wr=db[1]+F_@wr
+        for n,M_ in G_.items(): D[n+s]=F_@M_
+        for _ in range(3):
+            H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); l1,l2=np.linalg.norm(E_-H),np.linalg.norm(A-E_); L=np.linalg.norm(wr-H); n=(wr-H)/L; c=(l1*l1+L*L-l2*l2)/(2*l1*L); r=l1*np.sqrt(max(0,1-c*c)); e1=unit(np.array([0,-1.,0])+n[1]*n); e2=unit(np.cross(n,e1)); e2=e2*np.sign(e2[2]*sg); q=np.clip((FL+down-(H+n*l1*c)[1])/min(-1e-3,r*e1[1]),.1,.94)
+            arm_to(D,P,s,wr,pole=q*e1+np.sqrt(1-q*q)*e2); P=fk(D,P[IDX['root']])
+        settle(D,P,s); P=fk(D,P[IDX['root']])
+    return P
+MAT=('mat',-112,108)
+def bridge(u): D,P=bridge_at(u); db=laid(D,P); return D,held(D,P,db),[db,MAT]
+SIT=(34.,27.,17.,4.,-14.); LONG,FAR=47.,20.      # sat on the mat: how far each part leans back (pelvis, lower back, chest, neck, head); and how much further off than for the lift his feet are, sat and then lying
+def bridge_sit(u):      # sat with the weight across his hips (0), then rolled down on to his back, lowest part first (1)
+    if 'up' not in _B: bridge_ends()
+    ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); th,hd=_B['down'],_B['hddown']; end=lying(th,hd); a=[p+(q-p)*ez((u-w)/(1-w-v)) for p,q,w,v in zip(SIT,end,(0,.06,.14,.2,.2),(.2,.12,.03,0,0))]
+    D1,P1=bridge_lie(th,hd); D=trunk_at(*a,end[5]); P=fk(D,np.zeros(3)); h='upperleg01.R'; x=P1[IDX[h]][0]+9.5*np.radians(end[0]-a[0])
+    P=P+np.array([x-P[IDX[h]][0],FL-1.1-low(D,P,BACK+SEATED+('spine04','head')),0]); g=[ez((u-w)/.5) for w in(.24,.42)]
+    for _ in range(3): P=feet_at(D,P,[_B['ax']+LONG+(FAR-LONG)*q for q in g],[3*np.sin(np.pi*q) for q in g]); P=P+np.array([0,FL-1.1-low(D,P,BACK+SEATED+('spine04','head')),0])      # his thighs settle on the mat too
+    P=feet_at(D,P,[_B['ax']+LONG+(FAR-LONG)*q for q in g],[3*np.sin(np.pi*q) for q in g]); db=laid(D,P); return D,held(D,P,db),[db,MAT]
+THICK=1.9      # a towel folded in three, cm
+def towel(D,P,db):      # laid over his hips where the weight goes, following his skin
+    X=deform(D,P); F_=weight_frame(D); own=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n in('root','pelvis') or n.startswith(('spine','pelvis','upperleg'))]); T_=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own[q].all()]); c=db[1]; nx,nz=29,41; gx,gz=np.linspace(-8.5,5.,nx),np.linspace(-17.,17.,nz); h=np.full((nx,nz),np.nan)
+    for i,x in enumerate(gx):
+        for j,z in enumerate(gz):
+            hit=T_.ray_cast(Vector(c+F_@np.array([x,12.,z])),Vector(F_@np.array([0,-1.,0])),40)[0]
+            if hit is not None: h[i,j]=(np.array(hit)-c)@F_[:,1]
+    h=np.where(np.isnan(h),np.nanmin(h),h); h=np.maximum(h,h.max()-7.)
+    for _ in range(6): q=np.pad(h,1,mode='edge'); h=np.maximum(h,(q[2:,1:-1]+q[:-2,1:-1]+q[1:-1,2:]+q[1:-1,:-2])/4)      # cloth bridges the hollows
+    under=np.interp(np.abs(gz),(3.8,6.2),(-1.5,-BDB*.918)); near=np.abs(gx)<3; lay=max(0.,(h[near]+THICK-under).max()-.5); h=np.minimum(h,under+lay+.3-THICK)      # how far it lifts the weight, whose ends and bar press into it
+    out=[]; n=nx*nz
+    for k in range(3):
+        a,b=np.minimum(1,(1-np.abs(np.linspace(-1,1,nx)))*8),np.minimum(1,(1-np.abs(np.linspace(-1,1,nz)))*14); e=np.sqrt(1-(1-np.minimum.outer(a,b))**2)*THICK/6; mid=h+THICK*(k+.5)/3; V=np.concatenate([np.stack([np.repeat(gx,nz),(mid+s_*e).ravel(),np.tile(gz,nx)],1) for s_ in(1,-1)])@F_.T+c      # each layer rounds off at its edges
+        q=np.array([[i*nz+j,i*nz+j+1,(i+1)*nz+j+1,(i+1)*nz+j] for i in range(nx-1) for j in range(nz-1)]); out.append((V,np.concatenate([q,q[:,::-1]+n]).tolist()))
+    return('towel',out),lay
+def bridge_lift(u,cloth=False):      # lying, feet still out: the weight held up off his hips (1) and put back (0), with a folded towel under it or without
+    if 'far' not in _B: _B['far']=bridge_sit(1)
+    D,P,pr=_B['far']; D={k:v.copy() for k,v in D.items()}; db=laid(D,P); t,lay=towel(D,P,db) if cloth else(None,0.); up=lay+(9-lay)*u; db=(db[0],db[1]+weight_frame(D)[:,1]*up)+db[2:]; return D,held(D,P,db),[db,MAT]+([t] if cloth else [])
+def bridge_towel(u): return bridge_lift(u,True)
+def bridge_feet(u):      # lying: his feet walked in towards his hips, one after the other
+    D,P=bridge_at(0); ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); g=[ez(u/.52),ez((u-.48)/.52)]
+    P=feet_at(D,P,[_B['ax']+FAR*(1-q) for q in g],[2.5*np.sin(np.pi*q) for q in g]); db=laid(D,P); return D,held(D,P,db),[db,MAT]
 SEAT,PADH=43.,5.
 CHAIR=(-2.,-46.,80.)      # to hold on to while getting in: ahead of the front ankle, out to his left, height of its top rail
 ARCH=0.      # 1: the lower back arched, the pelvis tipped forward: the mistake to show
@@ -158,4 +218,4 @@ def toohigh(u):      # the top of the bridge going wrong
     TOOHIGH=u
     try: return bridge(1.)
     finally: TOOHIGH=0.
-MOVES={'bridge':bridge,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
+MOVES={'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}

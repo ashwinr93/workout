@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Deadlift lesson trial</title>
-<meta name="claude:search" content="A trial exercise lesson for the dumbbell Romanian deadlift: a film of a studio figure that follows a coach's voice through set-up, movement, muscles and the common mistake, then a quiet loop to train beside. Press play, tap any of the coach's lines to jump to it, or go straight to the loop. Dark, one screen, like a workout video player.">
+<title>Exercise lessons trial</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Trial exercise lessons, the dumbbell Romanian deadlift and the dumbbell glute bridge: films of a studio figure that follow a coach's voice through set-up, movement, muscles and the common mistake, each with a quiet loop to train beside. Pick an exercise, press play, tap any of the coach's lines to jump to it, or go straight to the loop. Dark, one screen, like a workout video player.">
 <style>
 :root{color-scheme:dark;--bg:#0d1015;--panel:#161a21;--line:#2a313c;--ink:#eef1f5;--soft:#98a2b0;--go:#3ddc97}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 main{display:grid;grid-template-columns:auto minmax(0,1fr);height:100%;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-#stage{position:relative;height:100%;aspect-ratio:904/832;max-width:62vw;background:#12161c;overflow:hidden}
+#stage{position:relative;height:100%;aspect-ratio:904/832;max-width:62vw;background:#12161c;overflow:hidden;container-type:size}
+#words{position:absolute;left:max(12px,3%);top:max(10px,4%);max-width:46%;font-size:max(14px,4.3cqh);line-height:1.2;color:#c3cbd6;text-shadow:0 1px 6px rgb(8 12 16/.9);opacity:0;transition:opacity .25s;pointer-events:none}
+#words.on{opacity:1}#words b{display:block;font-size:1.45em;font-weight:750;letter-spacing:-.01em;color:#fff}#words.bad b{color:#ffb054}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 #loop{visibility:hidden}.looping #loop{visibility:visible}.looping #lesson{visibility:hidden}
 #big{position:absolute;inset:0;display:grid;place-items:center;border:0;background:rgb(13 16 21/.25);cursor:pointer;width:100%}
@@ -20,6 +23,7 @@ h1{font-size:clamp(20px,2.6vw,44px);line-height:1.1;margin:0;font-weight:700;let
 #dose{color:var(--soft);margin:0;font-size:clamp(15px,1.5vw,24px)}
 #say{margin:0;font-size:clamp(19px,2.5vw,42px);line-height:1.3;min-height:3.9em;text-wrap:pretty}
 .row{display:flex;flex-wrap:wrap;gap:10px}
+#pick button{color:var(--soft)}#pick [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 .row button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
 ol{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1 1 0;border-top:1px solid var(--line)}
 li button{display:grid;grid-template-columns:3.2em minmax(0,1fr);width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;color:var(--soft);font:15px/1.4 inherit;font-family:inherit;padding:12px 0;cursor:pointer}
@@ -30,20 +34,21 @@ footer{color:var(--soft);font-size:13px}footer p{margin:0}footer a{color:inherit
 @media(orientation:portrait),(max-width:560px){main{display:block;height:auto}#stage{width:100%;height:auto;max-width:none}aside{height:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 32px}ol{flex:none}}
 </style></head>
 <body><main id="app">
-<div id="stage"><video id="lesson" src="lesson.mp4" preload="auto" playsinline></video><video id="loop" src="loop.mp4" preload="auto" muted loop playsinline></video><button id="big"><span id="bigt">Play the lesson</span></button></div>
-<aside><h1 id="name">Dumbbell Romanian deadlift</h1><p id="dose"></p><p id="say" aria-live="off"></p>
+<div id="stage"><video id="lesson" preload="auto" playsinline></video><video id="loop" preload="auto" muted loop playsinline></video><div id="words"><b></b><span></span></div><button id="big"><span id="bigt">Play the lesson</span></button></div>
+<aside><div class="row" id="pick"><button data-x="rdl">Deadlift</button><button data-x="dbglutebridge">Glute bridge</button></div><h1 id="name"></h1><p id="dose"></p><p id="say" aria-live="off"></p>
 <div class="row"><button id="pp">Play</button><button id="again">Start again</button><button id="skip">Go to the loop</button></div>
 <ol id="lines"></ol>
 <footer><p>A trial, not in the app. Body: Blender Studio (CC0). Muscle and bone shapes: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>, adapted.</p></footer></aside>
 </main>
 <script>
 {
-const $=i=>document.getElementById(i),app=$('app'),A=$('lesson'),B=$('loop');let lines=[],now=-1;
+const $=i=>document.getElementById(i),app=$('app'),A=$('lesson'),B=$('loop');let film={},lines=[],now=-1,at=0,word;
 const looping=()=>app.classList.contains('looping'),cur=()=>looping()?B:A;
 const paint=()=>{const on=!cur().paused;app.classList.toggle('playing',on);$('pp').textContent=on?'Pause':'Play';$('bigt').textContent=looping()?'Play the loop':A.currentTime>.1?'Carry on':'Play the lesson'};
 const say=()=>{const t=A.currentTime,i=looping()?-2:lines.findLastIndex(l=>l.at<=t+.05);if(i===now)return;now=i;
  $('say').textContent=i===-2?'Now you: train along with the loop.':i<0?'Sound on. A lesson in the coach’s voice, then a quiet loop to train beside.':lines[i].text;
  [...$('lines').querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',j===i))};
+const words=()=>{const l=looping(),t=cur().currentTime,w=((l?film.loopWords:film.words)||[]).find(w=>w.at<=t&&t<w.until);if(w!==word){word=w;const e=$('words');e.classList.toggle('on',!!w);if(w){e.classList.toggle('bad',!!w.bad);e.children[0].textContent=w.title;e.children[1].textContent=w.sub||''}}requestAnimationFrame(words)};   // the words over the film, from lesson.json as in the app
 const show=l=>{app.classList.toggle('looping',l);(l?A:B).pause();say()};
 const go=v=>v.play().catch(()=>{}).then(paint);
 const prime=()=>{if(B.dataset.ok)return;B.dataset.ok=1;B.play().then(()=>{if(!looping()){B.pause();B.currentTime=0}}).catch(()=>{})};   // a tap lets the loop start by itself later, also in Low Power Mode
@@ -54,8 +59,12 @@ A.onended=()=>{show(true);B.currentTime=0;go(B)};
 for(const v of[A,B]){v.onplay=v.onpause=paint}
 A.ontimeupdate=A.onseeked=say;
 addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
-fetch('lesson.json').then(r=>r.json()).then(d=>{lines=d.lines;$('dose').textContent=d.dose;
- for(const l of lines){const b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('li');s.textContent=Math.floor(l.at/60)+':'+String(Math.floor(l.at%60)).padStart(2,'0');b.append(s,l.text);b.onclick=()=>from(Math.max(0,l.at-.1));i.append(b);$('lines').append(i)}
- now=-1.5;say()});
+const open=x=>{const n=++at;A.pause();B.pause();app.classList.remove('looping');delete B.dataset.ok;film={};A.src=x+'/lesson.mp4';B.src=x+'/loop.mp4';lines=[];now=-1.5;
+ for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.x===x);
+ fetch(x+'/lesson.json').then(r=>r.json()).then(d=>{if(n!==at)return;film=d;lines=d.lines;$('name').textContent=d.name;$('dose').textContent=d.dose;$('lines').replaceChildren();
+  for(const l of lines){const b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('li');s.textContent=Math.floor(l.at/60)+':'+String(Math.floor(l.at%60)).padStart(2,'0');b.append(s,l.text);b.onclick=()=>from(Math.max(0,l.at-.1));i.append(b);$('lines').append(i)}
+  now=-1.5;say();paint()})};
+for(const b of $('pick').children)b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.x);open(b.dataset.x)};
+words();open(({'#dbglutebridge':'dbglutebridge'})[location.hash]??'rdl');
 }
 </script></body></html>

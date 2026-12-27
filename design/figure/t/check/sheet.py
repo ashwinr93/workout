@@ -1,6 +1,11 @@
-# sheet.py <folder> <out.jpg> <cols> <w>
-import sys,glob; from PIL import Image,ImageDraw
-f=sorted(glob.glob(sys.argv[1]+'/*.png')); c=int(sys.argv[3]); w=int(sys.argv[4]); i=[Image.open(x).convert('RGB') for x in f]; h=round(w*i[0].height/i[0].width)
-s=Image.new('RGB',(w*c,h*-(-len(i)//c)))
-for n,x in enumerate(i): p=(n%c*w,n//c*h); s.paste(x.resize((w,h),3),p); ImageDraw.Draw(s).text((p[0]+8,p[1]+8),f[n].split('/')[-1][:-4],fill='yellow',font_size=18)
-s.save(sys.argv[2])
+# check/sheet.py: a finished lesson and its loop at a glance, with the words of lesson.json drawn on as the app draws them. python3 check/sheet.py <exercise> -> out/sheet-<exercise>-lesson.jpg (a frame a second) and -loop.jpg (two a second)
+import sys,os; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from lesson import *
+D=f'{HERE}/../page/lesson/{EX}/'; J=json.load(open(D+'lesson.json')); w,h,cols=452,416,9
+for n,fps,ws in(('lesson',1,J['words']),('loop',2,J['loopWords'])):
+    b=subprocess.run(['ffmpeg','-v','error','-i',f'{D}{n}.mp4','-vf',f'select=not(mod(n\\,{F//fps})),scale={w}:{h}','-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout; k=len(b)//(w*h*3); s=Image.new('RGB',(cols*(w+4),-(-k//cols)*(h+4)))
+    for i in range(k):
+        P=Pen(Image.frombytes('RGB',(w,h),b[i*w*h*3:(i+1)*w*h*3]))
+        for v,a in showing(ws,i/fps): tell(P,v,a)
+        s.paste(P.done(),(i%cols*(w+4),i//cols*(h+4)))
+    o=os.path.normpath(f'{O}sheet-{EX}-{n}.jpg'); s.save(o,quality=88); print(o)

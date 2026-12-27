@@ -1,8 +1,10 @@
 # flex.py: the deadlift's working muscles doing their work: longer and thinner on the way down, shorter and thicker on the way up, the fibres sliding with them. Lengths from data/lengths.json (lengths.mjs).
+# A lesson's muscles: b.sh flex.py lesson <exercise> (its 'work' part in shots.py); STEPS and LOOKS as in joints.py.
 # EX=bridge: the same for the bridge's glutes (step 0 on the floor, 40 at the top; EX=bridge NAME=bridge PART=work LOOKS=real VIEW=BZ).
 # b.sh flex.py <step,...> -> out/st-flex-<step>-<look>.png; b.sh flex.py film -> out/flex-rep-<look>/NNN.png and out/anchors-flex-rep.json. GAIN: how many times true the thickness change is drawn. NAME=deadlift PART=work LOOKS=real VIEW=DW: the working muscles of the deadlift film itself (after joints.py has made its other pictures).
 exec(open(__import__('os').environ['FIG']+'/t/joints.py').read().split("\nSPP=int(")[0])
-GAIN=float(os.environ.get('GAIN',3)); LEN=json.load(open(S+'data/lengths.json')); HAMS=('bf','st','sm'); EX=os.environ.get('EX','rdl'); VK,LONG=('b',0) if EX=='bridge' else ('r',1); LEN=LEN['bridge'] if EX=='bridge' else LEN; USED=[n for n in HAMS if n in LEN]      # LONG: the step where the muscles are longest; 40 is where they are shortest
+WORK=next(q for q in PARTS[sys.argv[-1]] if q[0]=='work') if sys.argv[-2]=='lesson' else None
+GAIN=float(os.environ.get('GAIN',3)); LEN=json.load(open(S+'data/lengths.json')); HAMS=('bf','st','sm'); EX=os.environ.get('EX','bridge' if WORK and WORK[1]=='b' else 'rdl'); VK,LONG=('b',0) if EX=='bridge' else ('r',1); LEN=LEN['bridge'] if EX=='bridge' else LEN; USED=[n for n in HAMS if n in LEN]      # LONG: the step where the muscles are longest; 40 is where they are shortest
 set_base(RESTB); _o=build(); _v=np.empty(NV*3,'f4'); _o.data.vertices.foreach_get('co',_v); XR=ours(_v.reshape(-1,3).astype('f8')); bpy.data.meshes.remove(_o.data)
 Lb={q:lab==KEYS.index(q) for q in HAMS+('gmax',)}; ph0,al0=phase.copy(),_f['along'].copy(); ph=phase.copy().astype('f8'); al=_f['along'].copy(); DEPTH=np.zeros(NV)
 # glutes: fibres fan in to the back of the thigh bone, 44 (lowest) to 68 degrees (highest) below level, as Delp's three paths run, laid round the hip
@@ -30,11 +32,12 @@ def flexed(o,k):      # the skin itself stretches a little (4 to 12 per cent at 
     g=num/np.maximum(w,1e-3); b=bulk(SET[VK][1][0]); b=b*b*(3-2*b); push=GAIN*g*DEPTH*np.clip(b,0,1)
     o.data.attributes['along'].data.foreach_set('value',a.astype('f4')); attr(o,'push',push); return push
 SPP=int(os.environ.get('SPP',48)); LOOKS['today']=dict(LOOKS['real']); MT={'today':tmats('today')}; ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the same clear red, its fibres a little plainer, so their slide can be seen
-MT.update({n:tmats(n) for n in('plain','real')}); rims=RIMS(); from shots import *; VIEW=eval(os.environ.get('VIEW','((6,-10,0),118,8,345)')); CAMS[VK]=VIEW
+MT.update({n:tmats(n) for n in('plain','real')}); rims=RIMS(); VIEW=eval(os.environ.get('VIEW','((6,-10,0),118,8,345)')); CAMS[VK]=VIEW
 def one_(k,path,looks):
     o,ob,slot=stage(VK,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(VK,o); a.update(spots(D,P)); a.update(ends_(o)); push=flexed(o,k); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main); pq=o.data.attributes['push'].data
     now=np.empty(NV,'f4'); aq,fq=(o.data.attributes[n].data for n in('along','phase')); aq.foreach_get('value',now)
     for l in looks:      # today: the film as it was, a fixed muscle, for comparing
+        if l=='mask': pq.foreach_set('value',push.astype('f4')); o.data.update(); mask_shot(path(l),o,slot); continue
         aq.foreach_set('value',al0 if l=='today' else now); fq.foreach_set('value',(ph0 if l=='today' else phase).astype('f4')); q.foreach_set('value',main*0 if l=='plain' else main); pq.foreach_set('value',(push if l=='real' else push*0).astype('f4')); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
     print('LOG FLEX',k,'push cm hams',push[hm][np.argmax(np.abs(push[hm]))].round(2),'glutes',push[Lb['gmax']][np.argmax(np.abs(push[Lb['gmax']]))].round(2))
     for z in[o]+ob: bpy.data.meshes.remove(z.data)
@@ -47,6 +50,14 @@ def ends_(o):      # both ends of the near hamstring and the near glute along th
         for e_,(a_,b_) in(('0',(5,15)),('1',(85,95))): lo,hi=np.percentile(al[m],[a_,b_]); x=m&(al>=lo)&(al<=hi); q=wtc(sc,CAM,Vector(v[x].mean(0))); r[n+e_]=[round(q.x,4),round(1-q.y,4)]
     return r
 if __name__=='__main__':
+    if WORK:
+        _,_,lo,hi,n,c0,c1,looks=WORK; looks=os.environ.get('LOOKS',looks).split(','); n=min(n,int(os.environ.get('STEPS',n))); d=f'{S}out/{sys.argv[-1]}-work'; A=[]
+        for l in looks:
+            os.makedirs(f'{d}-{l}',exist_ok=True)
+            for q in os.listdir(f'{d}-{l}'):
+                if int(q[:3])>=n: os.remove(f'{d}-{l}/{q}')
+        for i in range(n): CAMS[VK]=cam(c0,c1,i/(n-1)); A.append(one_(lo+(hi-lo)*i/(n-1),lambda l:f'{d}-{l}/{i:03d}.png',looks))
+        json.dump({q:[x[q] for x in A] for q in A[0]},open(f'{S}out/anchors-{sys.argv[-1]}-work.json','w')); sys.exit()
     if sys.argv[-1]=='film':
         n=int(os.environ.get('STEPS',31)); A=[]; NAME,PART=os.environ.get('NAME','flex'),os.environ.get('PART','rep'); d=f'{S}out/{NAME}-'; looks=os.environ.get('LOOKS','real,today').split(',')
         for l in[PART+'-'+l for l in looks]+(['zoom-plain'] if 'today' in looks else []): os.makedirs(d+l,exist_ok=True)
