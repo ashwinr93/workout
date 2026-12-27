@@ -1,0 +1,130 @@
+# joints.py: the real bones (BodyParts3D, the same person as the muscles) inside his body, moving with it: spine, ribs, pelvis, the near leg and the near arm to the wrist.
+# b.sh joints.py <view:step,...> -> out/bone-<view><step>.png (bones alone, same camera; laid over the body by reveal.py)
+exec(open(__import__('os').environ['FIG']+'/t/tissue.py').read().split("\nif __name__=='__main__'")[0])
+from bp import obj; from shots import *
+def at(v): return np.stack([-v[:,1],v[:,2],-v[:,0]],1)/10
+B_=lambda id: at(obj(id)[0])
+def ends(id,frac=.06): v=B_(id); o=np.argsort(v[:,1]); n=max(8,int(len(v)*frac)); return v[o[-n:]].mean(0),v[o[:n]].mean(0)
+HU,UL,RA,FE,TI,TA='FMA23130','FMA23467','FMA23464','FMA24474','FMA24477','FMA24482'; FEL='FMA24475'
+def ball(id): f=B_(id); top=f[f[:,1]>f[:,1].max()-5]; return top[np.abs(top[:,2])<np.abs(top[:,2]).min()+4.6].mean(0)
+def shoulder(id): h=B_(id); return h[h[:,1]>h[:,1].max()-4.5].mean(0)
+hR,hL=ball(FE),ball(FEL); kE=(ends(FE)[1]+ends(TI)[0])/2; aE=B_(TA).mean(0); hE=(hR+hL)/2; sE=(shoulder(HU)+shoulder('FMA23131'))/2
+hc=(head('upperleg01.L')+head('upperleg01.R'))/2; sc_=(head('upperarm01.L')+head('upperarm01.R'))/2; ky=(sc_[1]-hc[1])/(sE[1]-hE[1]); kz=(head('upperleg01.R')-head('upperleg01.L'))[2]/(hR-hL)[2]; kx=ky
+def trunk(v):      # atlas to his standing body: exact at the hips, easing to the shoulders' own line higher up
+    t=np.clip((v[:,1]-hE[1])/(sE[1]-hE[1]),0,1)[:,None]; k=np.array([kx,ky,kz]); return (1-t)*(hc+(v-hE)*k)+t*(sc_+(v-sE)*k)
+def limb(v,a,b,A,B): R=aim(EYE3,b-a,B-A); return (v-a)@R.T*(np.linalg.norm(B-A)/np.linalg.norm(b-a))+A
+PN={l.split('\t')[0]:l.rstrip('\n').split('\t')[1] for l in open(os.path.dirname(os.path.dirname(__import__('bp').D))+'/parts_list_e.txt') if '\t' in l}
+ID={v:k for k,v in PN.items()}; ORD=['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth']
+BONES=[]      # name, points at rest, faces, part
+def add(n,part,f): v,t=obj(ID[n]); BONES.append((n,f(at(v)),t,part))
+for i in range(5): add(ORD[i]+' lumbar vertebra','spine',trunk)
+for i in range(12): add(ORD[i]+' thoracic vertebra','spine',trunk)
+for i in range(2,7): add(ORD[i]+' cervical vertebra','spine',trunk)
+for r_,(k_,c_) in {'lumbar':(5,0),'thoracic':(12,0),'cervical':(7,2)}.items():
+    for i in range(c_,k_): add(f'intervertebral disk of {ORD[i]} {r_} vertebra','disc',trunk)
+for n in('sacrum','right hip bone','left hip bone'): add(n,'pelvis',trunk)
+hp,kn,an=(head(b+'.R') for b in('upperleg01','lowerleg01','foot'))
+add('right femur','femur',lambda v:limb(v,hR,kE,hp,kn))
+for n in('right tibia','right fibula'): add(n,'tibia',lambda v:limb(v,kE,aE,kn,an))
+add('right patella','patella',lambda v:limb(v,hR,kE,hp,kn))
+# ribs and breastbone with the trunk; the shoulder blade and collarbone moved out to his own shoulder; the arm laid on his arm
+sR=shoulder(HU); eE=ends(HU)[1]+np.array([0,1.1,0]); wE=(ends(UL)[1]+ends(RA)[1])/2; sp,ep,wp=(head(b+'.R') for b in('upperarm01','lowerarm01','wrist')); off=sp-trunk(sR[None])[0]
+for i in range(12):
+    for sd in('right','left'): add(f'{sd} {ORD[i]} rib',f'rib{i}',trunk)
+for n in('manubrium','body of sternum','right costal cartilage','left costal cartilage'): add(n,'front',trunk)
+def girdle(v): return trunk(v)+off*np.clip((v[:,2:]-2)/(sR[2]-4),0,1)
+add('right clavicle','clavicle',girdle); add('right scapula','scapula',lambda v:trunk(v)+off)
+add('right humerus','humerus',lambda v:limb(v,sR,eE,sp,ep)); add('right ulna','ulna',lambda v:limb(v,eE,wE,ep,wp)); add('right radius','radius',lambda v:limb(v,eE,wE,ep,wp))
+RB={n:v for n,v,t,p in BONES}; TV=[RB[ORD[i]+' thoracic vertebra'].mean(0) for i in range(12)]
+_top=lambda v,f=.08:v[v[:,1]>np.percentile(v[:,1],100-100*f)].mean(0); _bot=lambda v,f=.08:v[v[:,1]<np.percentile(v[:,1],100*f)].mean(0)
+RAx=(_top(RB['right radius']),_bot(RB['right radius']),_bot(RB['right ulna']))      # radius head, its wrist end, the ulna's wrist end
+_t=RB['right tibia']; _t=_t[(_t[:,1]<_t[:,1].max()-3)&(_t[:,1]>_t[:,1].max()-7)]; TUB=_t[np.argmax(_t[:,0])]; _p=RB['right patella']; APEX=_p[np.argmin(_p[:,1])]; PC=_p.mean(0); LT=np.linalg.norm(APEX-TUB)      # the tendon below the kneecap keeps this length
+CH=['root','spine05','spine04','spine03','spine02','spine01','neck01','neck02','neck03','head']; CY=[HEADS[IDX[b]][1] for b in CH]
+def bone_mat(col): m=mat_principled('bone',hexc(col),.5,0,.35); return m
+BM={'bone':bone_mat('#d9ccb0'),'disc':bone_mat('#8fa3b8'),'gristle':bone_mat('#a9b4bd'),'dim':bone_mat('#4f5a68')}; OBJ=[]
+for n,v,t,part in BONES:
+    m=bpy.data.meshes.new(n); m.from_pydata(theirs(v).tolist(),[],t.tolist()); m.shade_smooth(); o=bpy.data.objects.new(n,m); sc.collection.objects.link(o); m.materials.append(BM['disc' if part=='disc' else 'gristle' if 'cartilage' in n else 'bone']); o.hide_render=True; OBJ.append(o)
+RC=np.mean([RB[f'right {ORD[i]} rib'].mean(0)*np.array([1,1,.35]) for i in range(1,7)],0)      # about the middle of the ribs under the blade
+def SCAP(D,u):      # the shoulder blade slides round the ribs to wherever the shoulder has gone
+    T=D['spine01']; c=T@(RC-HEADS[IDX['spine01']])+POSED['P'][IDX['spine01']]; return aim(T,T@(sp-RC),u-c)
+def pose_bones(D,P):
+    go=lambda b,v:(v-HEADS[IDX[b]])@D[b].T+P[IDX[b]]; F,T=D['upperleg02.R'],D['lowerleg01.R']
+    def back(v,c):      # moves with the spine at the height of c
+        i=int(np.clip(np.searchsorted(CY,c[1])-1,0,len(CH)-2)); f=np.clip((c[1]-CY[i])/(CY[i+1]-CY[i]),0,1); a,b=CH[i],CH[i+1]
+        lo_,hi_=(CH[max(0,i-1)],a) if f<.5 else (a,b); w=f+.5 if f<.5 else f-.5; R=slerp(D[lo_],D[hi_],w); return (v-c)@R.T+(1-w)*go(lo_,c[None])+w*go(hi_,c[None])
+    u,el,wr=P[IDX['upperarm01.R']],P[IDX['lowerarm01.R']],P[IDX['wrist.R']]; H_=D['upperarm02.R']; U_=aim(H_,H_@(wp-ep),wr-el)
+    for o,(n,v,t,part) in zip(OBJ,BONES):
+        if part in('spine','disc'): x=back(v,v.mean(0))
+        elif part.startswith('rib'): x=back(v,TV[int(part[3:])])
+        elif part=='front': x=back(v,TV[4])
+        elif part=='pelvis': x=go('root',v)
+        elif part=='femur': x=go('upperleg02.R',v)
+        elif part=='tibia': x=go('lowerleg01.R',v)
+        elif part=='clavicle':      # from the breastbone to the shoulder, wherever that has gone
+            m=v[v[:,2]<np.percentile(v[:,2],6)].mean(0); m2=back(m[None],TV[1])[0]; x=(v-m)@aim(D['spine01'],D['spine01']@(sp-m),u-m2).T+m2
+        elif part=='scapula': x=(v-sp)@SCAP(D,u).T+u
+        elif part=='humerus': x=(v-sp)@H_.T+u
+        elif part=='ulna': x=(v-ep)@U_.T+el
+        elif part=='radius':      # rolls round the ulna until its wrist end is on the thumb's side of the hand
+            rh,rw,uw=[(q-ep)@U_.T+el for q in RAx]; ax=unit(uw-rh); th=D['wrist.R']@HAND['.R']['kn']; f1,f2=[unit(q-(q@ax)*ax) for q in(rw-uw,th)]; an_=np.arctan2(np.cross(f1,f2)@ax,f1@f2); x,y,z=ax; K_=np.array([[0,-z,y],[z,0,-x],[-y,x,0]]); R=np.eye(3)+np.sin(an_)*K_+(1-np.cos(an_))*K_@K_; x=((v-ep)@U_.T+el-rh)@R.T+rh
+        else:      # the kneecap turns two thirds as far as the knee bends (published ratio), as far round the joint as the tendon below it allows, and stays under the skin
+            k=IDX['lowerleg01.R']; R=slerp(F,T,2/3); c0=PC-HEADS[k]; ax_=APEX-PC; tub=(TUB-HEADS[k])@T.T+P[k]; bvh=BVHTree.FromPolygons([tuple(q) for q in POSED['X']],quadsB.tolist()); best=None
+            for g in np.linspace(0,1,41):
+                d=slerp(F,T,g)@c0; c=P[k]+d; hit=bvh.ray_cast(Vector(P[k]),Vector(unit(d)),20)[0]
+                if hit is not None: c=c+unit(d)*min(0,np.linalg.norm(np.array(hit)-P[k])-.9-(((v-PC)@R.T)@unit(d)).max()-np.linalg.norm(d))
+                e=abs(np.linalg.norm(c+R@ax_-tub)-LT)
+                if best is None or e<best[0]: best=(e,c,g)
+            x=(v-PC)@R.T+best[1]; POSED['cap']=best
+        o.data.vertices.foreach_set('co',theirs(x).astype('f4').ravel()); o.data.update()
+POSED={}; PROPS={}
+_make=make
+def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
+_dp=deform
+def deform(D,P): POSED.update(D={k:v.copy() for k,v in D.items()},P=P.copy()); POSED['X']=_dp(D,P); return POSED['X']
+def bones_shot(path,others,key):
+    hid=[q for q in others if not q.hide_render]
+    for q in hid: q.hide_render=True
+    for q,b in zip(OBJ,BONES):
+        q.hide_render=not b[3].startswith(BONESET[key])
+        if key=='s': q.data.materials[0]=BM['bone' if b[3] in('clavicle','scapula','humerus','ulna','radius') else 'dim']      # the ribs stay quiet behind the shoulder blade and arm
+    shot(path)
+    for q in hid: q.hide_render=False
+    for q in OBJ: q.hide_render=True
+WALL=-20.6      # just behind him: his hips reach it part way down (step 22), when the coach says to tap it
+def spots(D,P):      # places worth naming, in the picture
+    from bpy_extras.object_utils import world_to_camera_view as wtc
+    sc.view_layers[0].update()
+    def mid(n): o=next(o for o in OBJ if o.name.startswith(n)); v=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',v); return ours(v.reshape(-1,3).astype('f8')).mean(0)
+    r={'ankleL':P[IDX['foot.L']],'kneeL':P[IDX['lowerleg01.L']],'shoulder':P[IDX['upperarm01.R']],'elbow':P[IDX['lowerarm01.R']],'ankle':P[IDX['foot.R']],'blade':mid('right scapula'),'weight':np.array(PROPS['w']) if PROPS.get('w') is not None else P[IDX['wrist.R']],'hip':P[IDX['upperleg01.R']],'knee':P[IDX['lowerleg01.R']],'glute':P[IDX['upperleg01.R']]+D['root']@np.array([-11.,-8.,5.]),'back':mid('third lumbar vertebra'),'tail':mid('sacrum'),'neck':mid('first thoracic vertebra'),'bend':mid('eighth thoracic vertebra'),'handL':P[IDX['wrist.L']],'rail':PROPS.get('rail')}
+    T=D['root']@rz(-5.7); c=(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2; r.update({'beltB':c+T@np.array([-19.,8.,0]),'beltF':c+T@np.array([19.,8.,0])})      # the line of his hips, sloping 5.7 degrees down to the front when he stands, as a pelvis does: level once he has tucked
+    F_=D['upperleg01.R']; r.update({'thighT':r['hip']+F_@np.array([23.,-2.,0]),'thighB':r['knee']+F_@np.array([23.,8.,0])})      # in front of the back thigh
+    e_=P[IDX['head']]+D['head']@np.array([9.,8.,0]); g_=D['head']@np.array([1.,0,0]); r.update({'hipL':P[IDX['upperleg01.L']],'eye':e_,'gaze':e_+g_*min(400.,(e_[1]-FL)/max(1e-3,-g_[1])),'crown':P[IDX['head']]+D['head']@np.array([0,20.,0]),'belly':P[IDX['spine04']]+D['spine04']@np.array([11.,0,0])})      # gaze: where his eyes meet the floor
+    r.update({'wallT':np.array([WALL,FL+118,0.]),'wallB':np.array([WALL,FL+1,0.])}); w_=r['weight']; r.update({'pathT':np.array([w_[0],FL+98,w_[2]]),'pathB':np.array([w_[0],FL+3,w_[2]])})      # the wall the coach speaks of; the line the weights hang on when they stay close
+    r={n:x for n,x in r.items() if x is not None}
+    return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
+def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
+    global PLAIN
+    PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P)); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
+    for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
+        if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue
+        q.foreach_set('value',main*0 if l=='plain' else main); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
+    for q in[o]+ob: bpy.data.meshes.remove(q.data)
+    return a
+SPP=int(os.environ.get('SPP',48)); MT={n:tmats(n) for n in('plain','real','muted','deep')} if __name__=='__main__' else {}; rims=RIMS()
+if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py); LOOKS= (empty) only works out where the names go
+    for x in sys.argv[-1].split(','):
+        film,_,only=x.partition('/')
+        for name,key,lo,hi,n,c0,c1,looks in PARTS[film]:
+            if only and name!=only: continue
+            d=f'{S}out/{film}-{name}-'; A=[]; looks=[l for l in os.environ.get('LOOKS',looks).split(',') if l]
+            n=min(n,int(os.environ.get('STEPS',n)))      # STEPS=5: a quick draft of a few steps a part
+            for l in looks:
+                os.makedirs(d+l,exist_ok=True)
+                for q in os.listdir(d+l):
+                    if int(q[:3])>=n: os.remove(f'{d}{l}/{q}')
+            for i in range(n): CAMS[key]=cam(c0,c1,i/(n-1)); A.append(three(key,lo+(hi-lo)*i/(n-1),lambda l:f'{d}{l}/{i:03d}.png',looks))
+            json.dump({n_:[x_[n_] for x_ in A] for n_ in A[0]},open(f'{S}out/anchors-{film}-{name}.json','w'))
+elif __name__=='__main__':      # joints.py <film/part:step[:look+look],...>: stills with that part's camera
+    for x in sys.argv[-1].split(','):
+        n_,k,*l_=x.split(':'); film,_,part_=n_.partition('/'); _,key,lo,hi,n,c0,c1,looks=next(q for q in PARTS[film] if q[0]==part_); u=(float(k)-lo)/((hi-lo) or 1); CAMS[key]=cam(c0,c1,u)
+        a=three(key,k,lambda l:f'{S}out/st-{film}-{part_}-{k}-{l}.png',l_[0].split('+') if l_ else ('plain','real','bone')); json.dump(a,open(f'{S}out/st-{film}-{part_}-{k}.json','w'))

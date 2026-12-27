@@ -596,6 +596,7 @@ const EX = {
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Rest the top of one foot on the couch or wall behind you",
+      ["Hold a chair or a wall as you get in", "it helps you balance"],
       ["Lower that knee onto a cushion", "padding spares your kneecap"],
       "Step the other foot forward so its knee is over the ankle",
       "Rest your hands on your front thigh, a chair or the floor",
@@ -612,7 +613,7 @@ const EX = {
     stop: "If your kneecap hurts, add more padding, and stop if it still hurts.",
     videos: [
       { id: "fHKndvWwenc", start: 16, end: 51, voice: true,
-        sync: { setup: [16, 46.5], reps: [23.6, 46.5], go: 23, at: { setup: [16, null, null, null] } } },
+        sync: { setup: [16, 46.5], reps: [23.6, 46.5], go: 23, at: { setup: [16, null, null, null, null] } } },
       { id: "Fg-lwNBzVV8", label: "Alternate", start: 12.6, end: 42.5, voice: true }
     ]
   },

@@ -1,0 +1,27 @@
+# measure.py: is every label true of the pose it sits on? b.sh measure.py
+exec(open(__import__('os').environ['FIG']+'/t/joints.py').read().split("\nif __name__=='__main__' and")[0])
+def at_(ex,k): F=mixF(ex,k); D,P,pr=pose(ex,F); X=deform(D,P); return D,P,pr,X
+an=lambda a,b,c:round(float(np.degrees(np.arccos(np.clip(unit(a-b)@unit(c-b),-1,1)))),1)
+J=lambda P,b:P[IDX[b+'.R']]
+pit=lambda R:round(float(np.degrees(np.arctan2(-R[0,1],R[1,1]))),1)      # lean of a part: + back, - forward
+skinof=lambda X,*b:X[np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(b)])]
+for k in(0,20,40):
+    D,P,pr,X=at_('bridge',k); print('LOG bridge',k,'shoulder-hip-knee from the side',an(*[J(P,b)*np.array([1,1,0]) for b in('upperarm01','upperleg01','lowerleg01')]),'knee',an(J(P,'upperleg01'),J(P,'lowerleg01'),J(P,'foot')),'heel to buttock cm',round(float(skinof(X,'foot.R')[:,0].min()-skinof(X,'root','pelvis','upperleg01')[:,0].max()),1),'low back bend',round(pit(D['spine03'])-pit(D['root']),1),'weight above hip joint cm',round(float(np.linalg.norm(pr[0][1][:2]-J(P,'upperleg01')[:2])),1))
+for k in(0,40):      # pushed too high: the line really bends, and the back really arches
+    D,P,pr,X=at_('toohigh',k); a,b,c=[J(P,q)*np.array([1,1,0]) for q in('upperarm01','upperleg01','lowerleg01')]; t=unit(c-a); print('LOG too high',k,'shoulder-hip-knee',an(a,b,c),'hip above the line cm',round(float((b-a-((b-a)@t)*t)[1]),1),'low back bend',round(pit(D['spine03'])-pit(D['root']),1))
+for k in(40,30,20,1):
+    D,P,pr,X=at_('rdl',k); w=next(q for q in pr if q[0]=='db')[1]; kn,a=J(P,'lowerleg01'),J(P,'foot'); shin=kn+(a-kn)*((kn[1]-w[1])/(kn[1]-a[1])); xs=X[(np.abs(X[:,1]-w[1])<1.5)&(X[:,2]>0)&np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('upperleg','lowerleg'))])][:,0].max()
+    print('LOG rdl',k,'knee bend',round(180-an(J(P,'upperleg01'),kn,a),1),'shin lean',round(float(np.degrees(np.arctan2(kn[0]-a[0],kn[1]-a[1]))),1),'hips behind ankle cm',round(float(a[0]-J(P,'upperleg01')[0]),1),'back lean',pit(D['spine01']),'low back bend',round(pit(D['spine03'])-pit(D['root']),1),'weight down the shin %',round(float((kn[1]-w[1])/(kn[1]-a[1])*100)),'weight to leg cm',round(float(w[0]-DB-xs),1))
+def seen_elbow(P,X,s='.R'):      # the bend of the arm you can see, from the side: the middle of the flesh above the elbow against below it
+    a,c=P[IDX['upperarm01'+s]],P[IDX['wrist'+s]]; line=unit(c-a); L=np.linalg.norm(c-a); fr_=unit(np.array([1.,0,0])-line[0]*line); Y=X[np.isin(np.argmax(WB,1),[IDX[n+s] for n in('upperarm01','upperarm02','lowerarm01','lowerarm02','wrist')])]; r=[]
+    for t in(.3,.36,.42,.62,.75,.88): z=(Y[np.abs((Y-a-line*L*t)@line)<1.2]-a)@fr_; r.append((L*t,(z.max()+z.min())/2))
+    r=np.array(r); g=[np.degrees(np.arctan(np.polyfit(*r[q].T,1)[0])) for q in(slice(0,3),slice(3,6))]; return round(float(g[1]-g[0]),1)
+for k in(40,30,20,10,1): D,P,pr,X=at_('rdl',k); b=seen_elbow(P,X); print('LOG rdl',k,'elbow bend you can see',b,'OFF: bent backwards' if b<-3 else '')
+for ex,k in(('couchin',22),('couchin',40),('couch',0),('couch',40)):
+    D,P,pr,X=at_(ex,k); print('LOG',ex,k,'front knee past ankle cm',round(float(P[IDX['lowerleg01.L']][0]-P[IDX['foot.L']][0]),1),'pelvis lean',pit(D['root']),'low back bend',round(pit(D['spine03'])-pit(D['root']),1),'shoulder-hip-knee',an(J(P,'upperarm01'),J(P,'upperleg01'),J(P,'lowerleg01')))
+def bones_at(ex,k): D,P,pr,X=at_(ex,k); pose_bones(D,P); return D,P,{o.name:ours(np.array([v.co[:] for v in o.data.vertices])) for o,b in zip(OBJ,BONES) if b[3] in('scapula','patella','tibia') or b[3].startswith('rib') or b[3]=='spine'}
+for k in(0,20,40):
+    D,P,Q=bones_at('sarow',k); s_=next(v for n,v in Q.items() if 'scapula' in n); sp_=np.concatenate([v for n,v in Q.items() if 'thoracic vertebra' in n]); rb=np.concatenate([v for n,v in Q.items() if n.startswith('right') and 'rib' in n]); T=D['spine01']; loc=(s_-P[IDX['spine01']])@T; sl=(sp_-P[IDX['spine01']])@T
+    d=np.array([np.linalg.norm(rb-q,axis=1).min() for q in s_[::15]]); print('LOG row',k,'blade edge to spine cm',round(float(loc[:,2].min()-sl[:,2].mean()),1),'nearest rib cm',d.min().round(1),'chest twist',round(float(np.degrees(np.arcsin((T@np.array([0,0,1.]))[1]))),1),'elbow',an(J(P,'upperarm01'),J(P,'lowerarm01'),J(P,'wrist')))
+for ex,k in(('couch',0),('couch',40),('bridge',40),('rdl',1)):
+    bones_at(ex,k); print('LOG kneecap',ex,k,'tendon length off by cm',round(float(POSED['cap'][0]),2),'of',round(float(LT),1))
