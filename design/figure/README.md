@@ -78,6 +78,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
 - **Checked:** every clip plays whole and where the plan puts it (matched against the recordings); `contacts.py` and `measure.py` pass; the page plays through to the loop in Chrome and WebKit at phone and TV sizes. **Not checked:** a real phone or TV, or any viewer, real or AI.
 - `t/flex.py` couldn't run for a few hours: `moves.py` had reused the name `SIDE`, which holds left and right for the muscles. It is `SWAY` there now.
 - The second mistake in the text (bending the knees into a squat) isn't spoken by the app, so the lesson doesn't show it.
+- **The loop reminds, silently** (the owner asked what happens if he has a doubt mid-set): five reps, one reminder each, the fifth clean (`REMIND`). Each comes up while he stands, before the rep, since at the bottom you should be looking at the floor, and always in the same corner. A tap to see one point again was offered; he chose the reminders only.
 - **Run:** `PX=904 t/b.sh t/joints.py film lesson` (or one part, `lesson/brace`), then `NAME=lesson PART=work LOOKS=real VIEW=DW STEPS=100 PX=904 t/b.sh t/flex.py film`: about 25 minutes in all. Then, in `t/`: `python3 lesson.py ../page/lesson/lesson.mp4`, `... loop.mp4`, `python3 lesson.py plan > ../page/lesson/lesson.json`; single moments: `python3 lesson.py <folder> 1,4.5` (`r1` for the loop).
 
 **What the stand-ins chose (2026-12-27).** Nine fresh AI viewers over three rounds, shown each film as a frame every half second, versions unnamed and in shuffled order.

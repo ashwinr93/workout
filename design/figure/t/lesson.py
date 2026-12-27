@@ -24,7 +24,10 @@ BEATS=[
  B([('watch0',2.)],[('rep','plain',0,1,1.5),('zoom','bone',0,1,.9),('fault','bone',0,0,.5),('fault','bone',0,1,1.6),('fault','bone',1,1,.7),('fault','bone',1,0,1.3),('fault','bone',0,0,1.7),('zoom','bone',1,0,.7)],[('fixed',2.3,8.1,'fault',0,('tail','neck')),('head',2.9,5.2,'Not this: back rounded'),('head',6.4,8.1,'This: back flat'),L(3.9,5.2,'bend',(.40,.16),'Rounded')]),
  B([('remember',.2),('key',1.1)],[('rep','plain',1,1,3.2),('rep','plain',1,0,1.7),('behind','plain',0,1,.9)],[L(1.1,3.1,'hip',(.15,.62),'Hinge at\nthe hips'),L(2.0,3.1,'knee',(.17,.80),'Soft\nknees')]),
 ]
-LOOP=[('work','real',0,0,.5),('work','real',0,1,2.6),('work','real',1,1,.4),('work','real',1,0,1.6),('work','real',0,0,.5)]      # steady reps, only the main muscles lit, no words; starts and ends standing, so it joins the lesson and itself
+REP=[('work','real',0,0,1.3),('work','real',0,1,2.6),('work','real',1,1,.4),('work','real',1,0,1.6),('work','real',0,0,.2)]; RL=sum(r[-1] for r in REP)      # a steady rep to train beside, only the main muscles lit; starts and ends standing, so it joins the lesson and itself
+# One silent reminder a rep, always in the same corner. It comes up while he stands, before the rep, because at the bottom you should be looking at the floor; its line stays until that part of the rep is done.
+REMIND=[('Hips back\nto the wall',4.7,('wall',)),('Weights close\nto your legs',5.7,('weight',)),('Keep your\nback flat',5.7,('line','tail','neck')),('Squeeze your\nglutes to stand',6.,('glutes',)),None]      # words, until when, what is drawn; the last rep is clean
+LOOP=REP*len(REMIND)
 CUES,SHOTS,OVER=[],[],[]; T=0.
 for b in BEATS:
     for c,a in b['say']: CUES.append((T+a,c))
@@ -66,7 +69,18 @@ def frame(t):
 _ls=[]; _t=0.
 for p,l,u0,u1,d in LOOP: _ls.append((_t,d,p,l,u0,u1)); _t+=d
 LEN=_t
-def loopframe(t): return picture(_ls,t%LEN)[0]
+@functools.lru_cache(None)
+def wall():      # upright, just touching his hips where they are furthest back
+    x=Image.open(f'{O}lesson-work-real/{files("work")[-1]}').convert('RGBA').getchannel('A'); w,h=x.size; b=x.crop((0,round(h*.35),w,round(h*.62))).point(lambda v:255*(v>128)).getbbox()[0]/w; return {'a':[b-.006,.34],'b':[b-.006,.93]}
+def loopframe(t):
+    t%=LEN; im,p,i=picture(_ls,t); r=REMIND[int(t/RL+1e-6)]; t%=RL
+    if not r or t>=r[1]: return im
+    here={n:q[i] for n,q in A(p).items()}; words,end,(kind,*q)=r; al=min(1,t/.25,(end-t)/.25)
+    if kind=='wall': return names(im,wall(),{},al,words,('a','b'),size=.072)
+    if kind=='line': return names(im,here,{},al,words,tuple(q),size=.072)
+    if kind=='weight': return names(im,here,{},al,words,('weight','pathB'),size=.072)
+    im=names(im,here,{},al,words,size=.072); u=min(1,(t-4.3)/.25,(end-t)/.25)      # the arrow only on the way up: they drive his hips forward
+    return names(im,here,{},u,None,None,('glute',(-.21,.0),(-.14,.0),(-.075,.0))) if u>0 else im
 def job(x): w,t=x; return (frame if w=='l' else loopframe)(t).tobytes()
 def write(out,js,voice):
     w,h=frame(0).size; a=[]; fl=[]
@@ -90,4 +104,4 @@ if __name__=='__main__':
     elif len(sys.argv)==3:
         os.makedirs(w,exist_ok=True)
         for t in sys.argv[2].split(','): (loopframe(float(t[1:])) if t[0]=='r' else frame(float(t))).save(f'{w}/{t.zfill(5)}.png')
-    else: write(w,{'loop':RJ,'both':LJ+RJ*10}.get(next((k for k in('loop','both') if k in os.path.basename(w)),''),LJ),'loop' not in os.path.basename(w))
+    else: write(w,{'loop':RJ,'both':LJ+RJ*2}.get(next((k for k in('loop','both') if k in os.path.basename(w)),''),LJ),'loop' not in os.path.basename(w))
