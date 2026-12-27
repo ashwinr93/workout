@@ -10,13 +10,16 @@ def low(D,P,bones):      # the lowest point of the skin that moves with these bo
 def foot_flat(D,s,out=8): D['foot'+s]=ry(-out if s=='.R' else out)@EYE3
 def hand_on(D,P,s,wr,hd,pn,pole,curlv=(8,14,8,0,4)):
     set_hand(D,s,hd,pn); arm_to(D,P,s,np.array(wr,float),pole=np.array(pole,float)); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,*curlv); return fk(D,P[IDX['root']])
-_B={}
+_B={}; TOOHIGH=0.      # TOOHIGH 1: the bridge pushed past the straight line, the lower back arched to get there: the mistake to show
+HIGH=(-13.,5.,14.)      # degrees at its worst: pelvis tipped forward, lower back, chest rolled up steeper
 def bridge_lie(th,hd=0.):
-    R=stand(); a=rz(90+th); turn(R,['pelvis','lumbar'],a); up=max(0,min(1,(th+3)/35)); tx=90+.92*th+7*(1-up); turn(R,['thorax']+ARM('R')+ARM('L'),rz(tx)); turn(R,['neck'],rz(90+.3*th+.75*hd+4*(1-up))); turn(R,['head'],rz(90+hd))
+    R=stand(); turn(R,['pelvis'],rz(90+th+HIGH[0]*TOOHIGH)); turn(R,['lumbar'],rz(90+th+HIGH[1]*TOOHIGH)); up=max(0,min(1,(th+3)/35)); tx=90+.92*th+7*(1-up)+HIGH[2]*TOOHIGH; turn(R,['thorax']+ARM('R')+ARM('L'),rz(tx)); turn(R,['neck'],rz(90+.3*th+.75*hd+4*(1-up))); turn(R,['head'],rz(90+hd))
     turn(R,['femurR','femurL'],rz(138)); turn(R,['tibiaR','tibiaL'],rz(2)); D=rotations(R,None); D['spine01']=rz(tx-9*up+7*(1-up))
     P=fk(D,np.zeros(3)); P=P+np.array([-P[IDX['spine01']][0]-42,FL-1.1-low(D,P,('spine03','spine02','spine01')),0]); return D,P
 def bridge(u):
-    if not _B:
+    global TOOHIGH
+    if 'up' not in _B:
+        want=TOOHIGH; TOOHIGH=0.
         D,P=bridge_lie(0); T=np.linalg.norm(P[IDX['upperleg01.R']]-P[IDX['spine01']]); 
         lo,hi=-14,14                                     # down: the hips just touch the floor
         for _ in range(9):
@@ -30,12 +33,15 @@ def bridge(u):
             for _ in range(9): m=(lo+hi)/2; D,P=bridge_lie(_B[n],m); lo,hi=(lo,m) if low(D,P,('head',))<FL-.3 else (m,hi)
             _B['hd'+n]=m
         print('LOG bridge',{a:round(float(b),1) for a,b in _B.items()})
-    D,P=bridge_lie(_B['down']+u*(_B['up']-_B['down']),_B['hddown']+u*(_B['hdup']-_B['hddown']))
+        TOOHIGH=1.; lo,hi=-40,40
+        for _ in range(9): m=(lo+hi)/2; D,P=bridge_lie(_B['up'],m); lo,hi=(lo,m) if low(D,P,('head',))<FL-.3 else (m,hi)
+        _B['hdhigh']=m; TOOHIGH=want
+    D,P=bridge_lie(_B['down']+u*(_B['up']-_B['down']),_B['hddown']+u*(_B['hdup']-_B['hddown'])+TOOHIGH*(_B['hdhigh']-_B['hdup']))
     for s,sg in(('.R',1),('.L',-1)): leg_to(D,P,s,np.array([_B['ax'],FL+AY,sg*11.5])); foot_flat(D,s)
     P=fk(D,P[IDX['root']]); b=IDX['root']; hc=(HEADS[IDX['upperleg01.L']]+HEADS[IDX['upperleg01.R']])/2; m=(np.abs(RESTB[:,1]-(hc[1]+7.5))<1.5)&(np.abs(np.abs(RESTB[:,2])-9)<2); f=np.array([RESTB[m][:,0].max(),hc[1]+7.5,0.])
     c=P[b]+D['root']@(f-HEADS[b]); up=D['root']@np.array([1.,0,0]); c[2]=0; X=deform(D,P); a_=np.argmax(WB,1); X=X[(np.abs(X[:,2])>4.5)&(np.abs(X[:,2])<15)&np.isin(a_,[i for b_,i in IDX.items() if b_.startswith(('root','spine','pelvis','upperleg'))])][:,:2]
     al_=D['root']@np.array([0,1.,0]); best=None      # as low as it can lie in the crease of the hips, resting on belly and thighs, not sunk in
-    for t_ in np.arange(-6.,6.1,.25):
+    for t_ in np.arange(-6.,6.1,.25) if not TOOHIGH else(-6.,):      # pushed too high, it stays where it lay at the top (-6): it doesn't slide
         for h_ in np.arange(-4,20,.1):
             if h_>0 and np.linalg.norm(X-(c+al_*t_+up*h_)[:2],axis=1).min()>=DB-.3: break
         if best is None or h_+.35*max(0,t_)<best[0]: best=(h_+.35*max(0,t_),t_,h_)
@@ -107,4 +113,9 @@ def arched(u):      # the top of the stretch going wrong
     ARCH=u
     try: return couch(1.)
     finally: ARCH=0.
-MOVES={'bridge':bridge,'couch':couch,'couchin':couchin,'rounded':rounded,'arched':arched}
+def toohigh(u):      # the top of the bridge going wrong
+    global TOOHIGH
+    TOOHIGH=u
+    try: return bridge(1.)
+    finally: TOOHIGH=0.
+MOVES={'bridge':bridge,'toohigh':toohigh,'couch':couch,'couchin':couchin,'rounded':rounded,'arched':arched}

@@ -2,17 +2,19 @@
 from backdrop import *; from PIL import ImageDraw,ImageFont
 import json,os
 O=os.path.dirname(os.path.abspath(__file__))+'/../out/'; FONT='/System/Library/Fonts/Helvetica.ttc'
-def names(im,at,put,alpha=1.,heading=None,line=None,arrow=None):      # at: name -> spot on the body (0..1); put: name -> (where the words stand, the words); line: spots to join with a dashed line (how far to go)
+def names(im,at,put,alpha=1.,heading=None,line=None,arrow=None):      # at: name -> spot on the body (0..1); put: name -> (where the words stand, the words); line: spots to join with a dashed line (how far to go); starting with '=', the line stays straight from first to last and the middle spot shows how far off it is
     w,h=im.size; k=3; L=Image.new('RGBA',(w*k,h*k),(0,0,0,0)); d=ImageDraw.Draw(L); f=ImageFont.truetype(FONT,round(h*k*.054)); a=round(255*alpha)
     if line:
-        p=[(at[q][0]*w*k,at[q][1]*h*k) for q in line]
+        off=line[0]=='='; p=[(at[q][0]*w*k,at[q][1]*h*k) for q in line[off:]]
+        if off: s_,m_,e_=[np.array(q) for q in p]; v=(e_-s_)/np.linalg.norm(e_-s_); foot=s_+v*((m_-s_)@v); p=[p[0],p[2]]; gap=np.linalg.norm(m_-foot)>h*k*.02
         for c_,wd in(((16,24,36,round(a*.75)),.020),((255,255,255,a),.009)):
             for (x0,y0),(x1,y1) in zip(p,p[1:]):
                 L_=((x1-x0)**2+(y1-y0)**2)**.5; n=max(1,round(L_/(h*k*.045)))
                 for i in range(n): u,v=(i+.2)/n,(i+.8)/n; d.line([(x0+(x1-x0)*u,y0+(y1-y0)*u),(x0+(x1-x0)*v,y0+(y1-y0)*v)],fill=c_,width=round(h*k*wd))
-            for x,y in p: r=h*k*wd*1.25; d.ellipse([x-r,y-r,x+r,y+r],fill=c_)
-    if arrow and arrow[0] in('longer','shorter'):      # a muscle between two spots: pulled apart, or pushed together; dx: how far beside it, in heights of the picture
-        way,n0,n1,dx=arrow[:4]; z=1.45*(arrow[4] if len(arrow)>4 else 1); p,q=[np.array([at[n][0]*w*k+dx*h*k,at[n][1]*h*k]) for n in(n0,n1)]; m=(p+q)/2; p,q=m+(p-m)*z,m+(q-m)*z; s=h*k*.044
+            if off and gap: d.line([tuple(m_),tuple(foot)],fill=c_,width=round(h*k*wd))
+            for x,y in p+([tuple(m_)] if off else []): r=h*k*wd*1.25; d.ellipse([x-r,y-r,x+r,y+r],fill=c_)
+    if arrow and arrow[0] in('longer','shorter'):      # a muscle between two spots: pulled apart, or pushed together; dx: how far beside it, or (beside, below), in heights of the picture
+        way,n0,n1,dx=arrow[:4]; dx,dy=dx if isinstance(dx,tuple) else (dx,0.); z=1.45*(arrow[4] if len(arrow)>4 else 1); p,q=[np.array([at[n][0]*w*k+dx*h*k,at[n][1]*h*k+dy*h*k]) for n in(n0,n1)]; m=(p+q)/2; p,q=m+(p-m)*z,m+(q-m)*z; s=h*k*.044
         for col,g in(((16,24,36,round(a*.75)),h*k*.006),((255,255,255,a),0)):
             for e in(p,q):
                 u=(e-m)/np.linalg.norm(e-m); t,b=(e,m+u*h*k*.018) if way=='longer' else (m+u*h*k*.018,e); v=(t-b)/np.linalg.norm(t-b); o=np.array([-v[1],v[0]])
