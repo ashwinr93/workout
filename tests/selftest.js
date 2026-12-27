@@ -582,6 +582,10 @@
     FY.stall = 1; FY.loads = 0; Workout.startPreview("catcow"); await settle(6);
     check(FY.state === 1 && FY.loads === 2 && $("video-hint").hidden, `a demo stuck loading wasn't loaded again (state ${FY.state}, ${FY.loads} loads)`);
     Workout.exit(); await settle(0.5);
+    // stuck a second time, it's loaded once more, and the "Tap the video" goes when it plays
+    FY.stall = 2; FY.loads = 0; Workout.startPreview("catcow"); await settle(11);
+    check(FY.state === 1 && FY.loads === 3 && $("video-hint").hidden, `a demo stuck loading twice was left stuck (state ${FY.state}, ${FY.loads} loads)`);
+    Workout.exit(); await settle(0.5);
     // a demo whose start was held back (autoplay) is nudged to play, not loaded again
     FY.loads = 0; Workout.startPreview("catcow"); clearTimeout(FY.timer); FY.state = -1; await settle(6);
     check(FY.state === 1 && FY.loads === 1, `a demo whose start was held back wasn't nudged to play (state ${FY.state}, ${FY.loads} loads)`);

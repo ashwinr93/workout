@@ -944,19 +944,18 @@ const Video = {
       }
     }, 2500);
   },
-  // A clip that hasn't started: nudge it, then ask for a tap. Stuck loading, it's loaded again: a
-  // stream that stalls (seen in WebKit, a different demo each time) plays at once when reloaded,
-  // while play() on it does nothing. Not started (autoplay held back): play() it.
-  watchStall() {
+  // A clip that hasn't started: nudge it, and again five seconds later while asking for a tap. Stuck loading, it's
+  // loaded again: a stream that stalls (seen in WebKit, a different demo each time) plays at once when reloaded,
+  // while play() on it does nothing. Not started (autoplay held back): play() it, and it may get stuck after that.
+  watchStall(again = false) {
     clearTimeout(this.stallTimer);
     this.stallTimer = setTimeout(() => {
       if (!this.active || this.yt.getPlayerState() === YT.PlayerState.PLAYING) return;
+      if (again) { this.hint("Tap the video to play it"); log("video stalled"); }
       if (this.yt.getPlayerState() === YT.PlayerState.BUFFERING && this.clip) { this.cue(this.clip); log("video reloaded"); }
-      else this.yt.playVideo();
-      this.stallTimer = setTimeout(() => {
-        if (this.active && this.yt.getPlayerState() !== YT.PlayerState.PLAYING) { this.hint("Tap the video to play it"); log("video stalled"); }
-      }, 5000);
-    }, 4000);
+      else if (!again) this.yt.playVideo();
+      if (!again) this.watchStall(true);
+    }, again ? 5000 : 4000);
   },
   // Every tick: notice the user unmuting with YouTube's own speaker button
   poll() {
