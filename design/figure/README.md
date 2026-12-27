@@ -11,6 +11,8 @@ Run one Blender at a time (copies started together clash over the graphics cache
 - a still: `t/b.sh t/render.py g:0,r:6,sf:40` → `out/` (view:step; views in `CAMS`; `PX=1130` for full size, `LOOK=skin`, `BODY=woman`)
 - a rep: `PX=1130 t/b.sh t/render.py film,g,0,40,61,0,1`, then `python3 t/film.py out/film-m-g page/squat.mp4`
 
+**Body against backdrop** (owner, 2026-12-27: likes the grey look, but the body is "almost the same colour as the background"): options in `page/tone-options.jpg`, awaiting their pick; recommended is C, a mid-grey body on near-black: `BASE='#8d939a' GROOVE='#3b4148' IRON='#30363d' PAD='#3a4149' RIM=.35` for `render.py`, `TONE=night` for `film.py`. The backdrop (`t/backdrop.py`) is laid in afterwards, so it changes without a new render.
+
 `page/` is the comparison page shown to the owner.
 
 `t/hard.py` is a stress test: arms overhead and a fully bent knee. The skin holds in both; the kneeling pose itself is rough.

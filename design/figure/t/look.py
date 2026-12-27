@@ -1,3 +1,4 @@
+import os
 exec(open(__import__('os').environ['FIG']+'/t/scene.py').read())
 Z=np.load(S+'data/fields.npz'); lab=Z['lab']; KEYS=list(Z['keys']); margin,phase=Z['margin'],Z['phase']; SIDE=np.where(np.load(S+'data/lab2.npz')['H'][:,2]>0,1,-1)
 if BODY=='woman': _i=np.load(S+'data/w2m.npy'); lab,margin,phase,SIDE=lab[_i],margin[_i],phase[_i],SIDE[_i]
@@ -12,7 +13,7 @@ def mask(groups,side=0):
         for _ in range(5): x=.35*x+.65*nbf(x)
         _m[k]=x
     return _m[k]
-def body_mat(base='#b3b7bc',main='#1fcb7c',main2='#0f9c5c',help_='#7fcfa8',rough=.5,relief=1.,fibre=1.,tint=None,skin=0.):
+def body_mat(base='#b3b7bc',main='#1fcb7c',main2='#0f9c5c',help_='#7fcfa8',rough=.5,relief=1.,fibre=1.,tint=None,skin=0.,groove='#6e747b'):
     m=mat_principled('body',hexc(base),rough,0,.4); t=m.node_tree; N=t.nodes; K_=t.links; b=N['Principled BSDF']
     def at(n): a=N.new('ShaderNodeAttribute'); a.attribute_name=n; return a.outputs['Fac']
     def mth(op,*v):
@@ -34,7 +35,7 @@ def body_mat(base='#b3b7bc',main='#1fcb7c',main2='#0f9c5c',help_='#7fcfa8',rough
     fl,mg,ph=at('flesh'),at('margin'),mth('MULTIPLY',at('phase'),1.3); mk,hk=ramp(at('main'),.4,.6),ramp(at('help'),.4,.6)
     gr=ramp(mg,.0,.45,1.,0.); s1=mth('SINE',mth('MULTIPLY',ph,2*math.pi)); s2=mth('SINE',mth('ADD',mth('MULTIPLY',ph,2*math.pi*2.37),1.3)); fb=mth('ADD',mth('MULTIPLY',s1,.34),mth('MULTIPLY',s2,.16)); fb=mth('MULTIPLY',mth('ADD',fb,.5),mth('SUBTRACT',1.,gr))  # 0..1
     on=mth('MAXIMUM',mk,hk)
-    bc=mix(mth('MULTIPLY',gr,.30*relief),hexc(base),hexc('#6e747b'))
+    bc=mix(mth('MULTIPLY',gr,.30*relief),hexc(base),hexc(groove))
     c=mix(hk,bc,mix(gr,mix(mth('MULTIPLY',fb,.4),hexc(help_),hexc('#5cb489')),hexc('#4b8f6d'))); 
     if skin: c=mix(hk,mix(mth('MULTIPLY',gr,.12),hexc(base),hexc('#8f5f49')),mix(gr,mix(mth('MULTIPLY',fb,.4),hexc(help_),hexc('#5cb489')),hexc('#4b8f6d'))); c=mix(ramp(at('cloth'),-.12,.12),c,hexc('#23282f'))
     c=mix(mk,c,mix(gr,mix(fb,hexc(main2),hexc(main)),hexc('#075a34'))); K_.new(c,b.inputs['Base Color'])
@@ -63,7 +64,9 @@ def build(name='BODY'):      # a neutral figure: the finest skin detail eased aw
     v[u]=x
     m.vertices.foreach_set('co',v.astype('f4').ravel()); m.update(); return o
 SOFT=SUB=None
+RIM=float(os.environ.get('RIM',0)); BASE=os.environ.get('BASE','#b3b7bc'); GROOVE=os.environ.get('GROOVE','#6e747b')     # try-outs of the body's tone
 def lights(k=1.):
+    if RIM: area((-150,120,-190),(0,10,0),60,RIM*60,(.9,.96,1)); area((-150,120,190),(0,10,0),60,RIM*60,(.9,.96,1))      # edge lights from behind
     area((190,190,190),(0,0,0),190,80*k,(1,.985,.96)); area((120,60,-240),(0,0,0),200,22*k,(.93,.97,1)); area((-220,170,-130),(0,20,0),130,70*k); area((-150,130,230),(0,10,0),120,45*k)
 def plant(D,P,x=8):
     an=np.mean([P[IDX['foot'+s]] for s in('.L','.R')],0); rest=HEADS[IDX['foot.L']]; return P+np.array([x-an[0],rest[1]-an[1],0])

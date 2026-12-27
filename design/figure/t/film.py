@@ -1,8 +1,8 @@
 # film.py <frames folder> <out.mp4> [lower hold lift top] : one rep from the rendered steps (first = bottom), in the app's tempo
-import sys,os,subprocess; from PIL import Image
+import sys,os,subprocess; from PIL import Image; from backdrop import lay; TONE=os.environ.get('TONE','pale')      # TONE=slate|night
 d,o=sys.argv[1:3]; lo,ho,li,to=[float(x) for x in sys.argv[3:7]] if len(sys.argv)>6 else(2,.3,1.4,.7); n=len(os.listdir(d)); im=[]
 for i in range(n):
-    a=Image.open(f'{d}/{i:03d}.png').convert('RGBA'); b=Image.new('RGBA',a.size,(233,237,240,255)); b.alpha_composite(a); im.append(b.convert('RGB').tobytes())
+    a=Image.open(f'{d}/{i:03d}.png'); im.append(lay(a,TONE).tobytes())
 e=lambda x:x*x*(3-2*x); T=lo+ho+li+to; F=30; seq=[]
 for f in range(round(T*F)):
     t=f/F; u=1-e(t/lo) if t<lo else 0 if t<lo+ho else e((t-lo-ho)/li) if t<lo+ho+li else 1; seq.append(round(u*(n-1)))
