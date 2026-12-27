@@ -1,0 +1,9 @@
+import {createRequire} from 'module'; const r=createRequire('/Users/ashwinraghavan/Projects/Workout/tests/e2e/x.js'); const {launch}=await import('/Users/ashwinraghavan/Projects/Workout/tests/e2e/quiet.mjs'); const pw=r('playwright');
+const U='http://localhost:8791/index.html',O=process.argv[2];
+await Promise.all([['chromium',402,780,'p'],['chromium',852,340,'l'],['chromium',1920,1080,'tv'],['webkit',402,780,'wp'],['webkit',852,340,'wl']].map(async([b,w,h,n])=>{
+ const B=await launch(pw[b],b==='chromium'?{channel:'chrome'}:{}); const p=await B.newPage({viewport:{width:w,height:h}}); const er=[]; p.on('pageerror',e=>er.push(e.message)); p.on('console',m=>m.type()==='error'&&er.push(m.text()));
+ await p.goto(U); await p.waitForTimeout(1500); if(n!=='wp')await p.screenshot({path:`${O}/${n}-0.png`});
+ const st=()=>p.evaluate(()=>{const a=document.getElementById('lesson'),b=document.getElementById('loop');return{t:+a.currentTime.toFixed(1),ap:a.paused,lt:+b.currentTime.toFixed(1),lp:b.paused,loop:document.getElementById('app').className,say:document.getElementById('say').textContent.slice(0,40),muted:a.muted,over:document.documentElement.scrollWidth-innerWidth,err:a.error&&a.error.message}});
+ await p.click('#big'); await p.waitForTimeout(3000); const s1=await st(); await p.evaluate(()=>{document.getElementById('lesson').currentTime=66.5}); await p.waitForTimeout(700); await p.screenshot({path:`${O}/${n}-1.png`}); const s2=await st();
+ await p.evaluate(()=>{document.getElementById('lesson').currentTime=76.5}); await p.waitForTimeout(3500); const s3=await st(); await p.screenshot({path:`${O}/${n}-2.png`}); await p.click('#pp'); const s4=await st(); await p.click('#again'); await p.waitForTimeout(800); const s5=await st();
+ console.log(n,JSON.stringify([s1,s2,s3,s4,s5]),er); await B.close()}));
