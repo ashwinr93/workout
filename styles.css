@@ -394,6 +394,14 @@ h1, h2, h3, p { margin: 0; }
 .panel-body > .joints { margin-top: calc(-0.5 * var(--gap)); }   /* one group with the safety line */
 .safety::before { content: "⚠︎ "; }
 
+/* easier or harder: the sheet's two columns, and its button in the bar */
+.ctl small { display: block; font-size: 12px; line-height: 1.2; }
+#c-swap { padding: 0 10px; }
+.swap-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.swap-opts .menu-opt { padding: 10px 0; }
+.swap-opts .note { margin: 6px 0 0; text-align: left; }
+#swap-back:empty { display: none; }
+
 .controls { flex-shrink: 0; display: flex; gap: 8px; }
 .ctl { min-height: clamp(40px, 8vh, 52px); padding: 0 16px; border-radius: 12px; background: var(--panel-2); font-weight: 600; font-size: clamp(14px, 3vh, 16px); }
 .ctl.primary { flex: 1; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: clamp(16px, 3.6vh, 20px); }
@@ -445,6 +453,11 @@ h1, h2, h3, p { margin: 0; }
   .ctl { padding: 0 12px; }
   .ctl { min-height: 40px; font-size: 15px; }
   .ctl.primary { font-size: 17px; }
+  #swap-sheet .sheet { gap: 6px; padding-top: 10px; padding-bottom: 10px; max-width: 680px; max-height: 100%; overflow-y: auto; }
+  #swap-sheet h2 { font-size: 17px; }
+  #swap-sheet .ghost-btn { padding: 8px; }
+  .swap-opts .menu-opt { padding: 4px 0; }
+  .swap-opts .note { margin-top: 2px; }
   .head { column-gap: 10px; }
   .head .fig.badge { width: 46px; height: 46px; }
   /* "Workout complete": the figure beside the text, which stacks in the second column */

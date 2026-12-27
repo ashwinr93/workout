@@ -430,7 +430,7 @@ const EX = {
   boxsquat: {
     name: "Box Squat to Bench", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback"] },
-    type: "squat", level: "beginner", easyOn: [], loads: ["knees"],
+    type: "squat", level: "beginner", easyOn: [], loads: ["knees"], harder: ["bwsquat"],
     kit: ["chair"], kitOptional: ["dumbbells"],
     key: "Touch the bench lightly, then stand",
     // sources for every reason and mistake: docs/sources.md
@@ -1274,7 +1274,7 @@ const EX = {
     name: "Bodyweight Squat", sets: 3, reps: "10–12", unit: "reps", rest: 60,
     kit: [],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams"] },
-    type: "squat", level: "beginner", easyOn: [], loads: ["knees"], harder: ["gobletsquat"],
+    type: "squat", level: "beginner", easyOn: [], loads: ["knees"], easier: ["boxsquat"], harder: ["gobletsquat"],
     key: "Sit back and down; knees follow your toes",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1364,11 +1364,42 @@ const EX = {
         sync: { setup: [9.2, 34.5], reps: [41.6, 50.3], at: { move: [[42.7], [46.3], [42, 44, 46]], rep: [[42, 44, 46, 48]] } } }
     ]
   },
+  wallpushup: {
+    name: "Wall Push-Up", sets: 3, reps: "8–10", unit: "reps", rest: 60,
+    kit: ["wall"],
+    muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
+    type: "push", level: "beginner", easyOn: ["wrists", "shoulders"], loads: [], harder: ["inclinepushup"],
+    key: "Body in one straight line from head to heels",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand facing a wall at arm's length, feet hip-width apart",
+      "Hands flat on the wall at chest height, shoulder-width apart",
+      ["Take a small step back", "the further back your feet are, the harder it gets"],
+      ["Brace your stomach and squeeze your glutes", "that holds your body rigid"],
+    ],
+    move: [
+      "Breathe in and bend your arms to bring your chest close to the wall",
+      ["Keep your elbows close to your sides", "flared out, they strain the shoulder"],
+      "Breathe out and push the wall away until your arms are straight",
+    ],
+    feel: [
+      "Feel it in your chest, the backs of your arms and the fronts of your shoulders",
+    ],
+    watch: [
+      ["Your hips dipping toward the wall", "squeeze your glutes and brace your stomach"],
+      ["Reaching for the wall with your head", "lead with your chest, so your arms do the work"],
+    ],
+    stop: "If your wrists or shoulders hurt, stand closer to the wall.",
+    videos: [
+      { id: "i3-mD-JHmmA", start: 6, end: 52.6, voice: true,
+        sync: { setup: [6, 22], reps: [32.2, 52], at: { move: [[32.3, 35.7, 38.9, 42.3], [32.6, 36, 39.2, 42.6], [34.1, 37.2, 40.6, 43.9]] } } }
+    ]
+  },
   inclinepushup: {
     name: "Incline Push-Up", sets: 3, reps: "10–12", unit: "reps", rest: 60,
     kit: ["ledge"],
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
-    type: "push", level: "beginner", easyOn: [], loads: ["wrists"], harder: ["pushup"],
+    type: "push", level: "beginner", easyOn: [], loads: ["wrists"], easier: ["wallpushup"], harder: ["pushup"],
     key: "Body in one straight line from head to heels",
     // sources for every reason and mistake: docs/sources.md
     setup: [
