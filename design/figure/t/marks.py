@@ -4,6 +4,12 @@ def gf(r,b,mode=None): k=np.exp(-.5*(np.arange(-3*b,3*b+1)/b)**2); return np.con
 SF='/System/Library/Fonts/SFNS.ttf'; K=3; WHITE=(255,255,255); GREEN=(61,220,151); AMBER=(255,176,84); DARK=(10,14,20)
 def font(px,wt):
     f=ImageFont.truetype(SF,round(px)); f.set_variation_by_axes([100,min(96,max(17,px/K)),400,wt]); return f
+def wrap(q,f,w,d):      # as a browser breaks a line
+    r=['']
+    for x in q.split():
+        if r[-1] and d.textlength(r[-1]+' '+x,font=f)>w: r.append(x)
+        else: r[-1]=(r[-1]+' '+x).strip()
+    return '\n'.join(r)
 def outline(alpha,p,q,side,off=.012,lo=0.,hi=1.,n=70,soft=5,bend=None,clear=False):      # bend 0: a straight stick laid against him, 1: one even curve, None: his very edge; clear: no part of the line or curve nearer him than off. The body's edge beside the line p to q (0..1): from each point walk outwards (side 1: to the left of p->q as seen) to the last bit of him, then stand off a little
     A=np.asarray(alpha)>110; h,w=A.shape; p,q=[np.array([a[0]*w,a[1]*h]) for a in(p,q)]; v=q-p; L=np.linalg.norm(v); v/=L; o=np.array([v[1],-v[0]])*side; r=[]
     for t in np.linspace(lo,hi,n):
@@ -32,8 +38,10 @@ class Pen:
     def head(s,tip,way,col,size,a=1.):      # an open arrowhead
         X,Y=s.px([tip])[0]; v=np.array(way,float); v/=np.linalg.norm(v); o=np.array([-v[1],v[0]]); g=size*s.h
         s.stroke([((X+(-v+o*z)[0]*g*K)/(s.w*K),(Y+(-v+o*z)[1]*g*K)/(s.h*K)) if z else tip for z in(.85,0,-.85)],col,.0085,a)
-    def text(s,xy,title,sub=None,size=.056,col=WHITE,anchor='l',pill=False,dot=None,a=1.):      # a bold line and a quieter one beneath it
-        d=ImageDraw.Draw(s.L); f=font(s.u*size,640); g=font(s.u*size*.70,440); X,Y=s.px([xy])[0]; lines=[(q,f,col,1.) for q in title.split('\n')]+([(q,g,(196,206,219),1.) for q in sub.split('\n')] if sub else [])
+    def text(s,xy,title,sub=None,size=.056,col=WHITE,anchor='l',pill=False,dot=None,a=1.,wide=None):      # a bold line and a quieter one beneath it; wide: wrapped at this share of the picture's width
+        d=ImageDraw.Draw(s.L); f=font(s.u*size,640); g=font(s.u*size*.70,440); X,Y=s.px([xy])[0]
+        if wide: title,sub=(q and wrap(q,k,wide*s.w*K,d) for q,k in((title,f),(sub,g)))
+        lines=[(q,f,col,1.) for q in title.split('\n')]+([(q,g,(196,206,219),1.) for q in sub.split('\n')] if sub else [])
         ws=[d.textlength(q,font=k) for q,k,_,_ in lines]; hs=[k.size*1.16 for _,k,_,_ in lines]; W,H=max(ws),sum(hs); dx=s.u*size*.62 if dot else 0; x0=X-(W+dx if anchor=='r' else (W+dx)/2 if anchor=='m' else 0); y0=Y
         if pill:
             m,mv=s.u*size*.50,s.u*size*.30; d.rounded_rectangle([x0-m,y0-mv,x0+W+dx+m,y0+H+mv],radius=min(s.u*size*.62,(H+2*mv)/2),fill=(16,21,29,round(215*a)),outline=(255,255,255,round(34*a)),width=round(s.u*.0014))

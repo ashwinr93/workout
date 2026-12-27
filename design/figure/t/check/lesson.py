@@ -1,30 +1,41 @@
 # check/lesson.py: does a cut lesson keep its promises? python3 check/lesson.py <exercise>. Counts what is OFF and stops with an error if anything is.
-# Marks (arrowheads too) and words: whole inside the picture, clear of his body and the kit unless the lesson says a mark belongs on them (ON), on no more than one place at a time.
+# Marks, arrowheads too: whole inside the picture and off its outer edges, which the app fades; clear of his body and the kit unless the lesson says a mark belongs on them (ON).
+# Words: their corner is free of him, the kit and the marks, even at the largest the app draws them; one at a time; never sets or reps.
 # Clips: each one heard whole, where lesson.json says it is, in the finished film. Film: full size, the length planned.
-import sys,os; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys,os,re; sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from lesson import *
-bad=0; EDGE=.012
+bad=0; EDGE=.012; SIDE=.08
 def off(*w):
     global bad; bad+=1; print('OFF',*w)
-def alone(p,i,todo,size):      # one mark by itself on black: its solid pixels
-    P=Pen(Image.new('RGB',size)); k,a,x,q,z=todo
-    if k=='say': P.text(TITLE,q[0],q[1],z)
-    else: MARKS[k](Moment(P,p,i,1.,x),*q)
-    return np.asarray(P.L.resize(size,Image.BOX).getchannel('A'))>90
-seen={}
-for w,length,look in(('l',END,moment),('r',LEN,loopmoment)):
+def solid(P,size): return np.asarray(P.L.resize(size,Image.BOX).getchannel('A'))>90
+def alone(p,i,todo,size): P=Pen(Image.new('RGB',size)); k,a,x,q=todo; MARKS[k](Moment(P,p,i,1.,x),*q); return solid(P,size)      # one mark by itself on black: its solid pixels
+@functools.lru_cache(None)
+def corner(t,ws,size):      # the block the words fill, and a little round it
+    P=Pen(Image.new('RGB',size)); tell(P,json.loads(ws),big=1.17); y,x=np.where(solid(P,size)); m=round(.012*size[1]); return max(0,y.min()-m),y.max()+m,max(0,x.min()-m),x.max()+m
+seen={}; full={}
+for w,length,look,ws in(('lesson',END,moment,WORDS),('loop',LEN,loopmoment,LOOPWORDS)):
+    for a,b in zip(ws,ws[1:]):
+        if b['at']<a['until']: off(w,'words overlap:',a['title'],'/',b['title'])
     for t in np.arange(0,length,.2):
-        im,p,i,todo=look(float(t)); h=im.height
+        t=float(t); im,p,i,todo=look(t); h=im.height; m=np.asarray(mask(p,i))[...,:2]>128; drawn=np.zeros(m.shape[:2],bool)
         for q in todo:
             if q[1]<.6: continue
-            L=alone(p,i,q,im.size); y,x=np.where(L); n=q[0] if q[0]!='say' else 'words "'+q[3][0].replace('\n',' ')+'"'; where=f'{w} {t:.1f}s {n} ({p} {i})'; r=seen.setdefault((w,n),[0,0,0,1.,t]); r[0]+=1
-            if not len(x): r[4]=t; continue
-            r[3]=min(r[3],x.min()/im.width,1-(x.max()+1)/im.width,y.min()/h,1-(y.max()+1)/h); m=np.asarray(mask(p,i)); allow=ON.get(q[0],'')
-            for j,(c,s) in enumerate((('b',m[...,0]),('k',m[...,1]))): r[1+j]=max(r[1+j],0 if c in allow else int((L&(s>128)).sum()))
-for (w,n),(k,b,g,e,t) in seen.items():
-    f='lesson' if w=='l' else 'loop'; print(f'{f:6} {n:34} looks {k:3}  on him {b:4} px  on the kit {g:4} px  nearest the edge {e:.3f}')
-    if b>6 or g>6: off(f,n,'lies over','him' if b>6 else 'the kit','near',round(t,1),'s')
-    if e<EDGE: off(f,n,'reaches the edge of the picture')
+            L=alone(p,i,q,im.size); drawn|=L; y,x=np.where(L); r=seen.setdefault((w,q[0]),[0,0,0,1.,1.,t]); r[0]+=1
+            if not len(x): continue
+            r[3]=min(r[3],x.min()/im.width,1-(x.max()+1)/im.width); r[4]=min(r[4],y.min()/h,1-(y.max()+1)/h)
+            for j,c in enumerate('bk'):
+                n=0 if c in ON.get(q[0],'') else int((L&m[...,j]).sum())
+                if n>r[1+j]: r[1+j]=n; r[5]=t
+        for v,_ in showing(ws,t):
+            y0,y1,x0,x1=corner(v['title'],json.dumps(v),im.size); n=int((m.any(2)|drawn)[y0:y1,x0:x1].sum()); full[w,v['title'],v.get('sub','')]=max(full.get((w,v['title'],v.get('sub','')),(0,0)),(n,t))
+for (w,n),(k,b,g,e,v,t) in seen.items():
+    print(f'{w:6} {n:9} looks {k:3}  on him {b:4} px  on the kit {g:4} px  nearest the side {e:.3f}, top or bottom {v:.3f}')
+    if b>6 or g>6: off(w,n,'lies over','him' if b>6 else 'the kit','near',round(t,1),'s')
+    if e<SIDE or v<EDGE: off(w,n,'reaches the edge of the picture')
+for (w,a,b),(n,t) in full.items():
+    if n>6: off(w,f'the corner for "{a} / {b}" is not free:',n,'px near',round(t,1),'s')
+    if re.search(r'\d|\b(sets?|reps?)\b',a+' '+b): off(w,'words name sets or reps:',a,b)
+print('words',len(full),'their corner free' if not any(n>6 for n,_ in full.values()) else '')
 D=f'{HERE}/../page/lesson/{EX}/'
 def pcm(x): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',x,'-ac','1','-ar','8000','-f','f32le','-'],capture_output=True,check=True).stdout,'f4')
 def probe(x): r=json.loads(subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_type,width,height,nb_frames','-of','json',x],capture_output=True,text=True,check=True).stdout)['streams']; return next(s for s in r if s['codec_type']=='video'),any(s['codec_type']=='audio' for s in r)
@@ -37,6 +48,7 @@ if os.path.exists(D+'lesson.mp4'):
         if f[j]<.95 or abs(late)>.05: off('clip',c,'match',round(float(f[j]),2),'late by',round(late,3),'s')
     print('clips',len(CUES),'worst match',round(worst[0],3),worst[1]); J=json.load(open(D+'lesson.json'))
     if [(l['clip'],l['text']) for l in J['lines']]!=[(c,CLIP[c][0]) for _,c in CUES]: off('lesson.json is not this cut')
+    if (J.get('words'),J.get('loopWords'))!=(WORDS,LOOPWORDS): off('the words in lesson.json are not this cut')
     for n,s,voice in(('lesson',END,True),('loop',LEN,False)):
         v,a=probe(f'{D}{n}.mp4'); print(n,v['width'],'x',v['height'],round(int(v['nb_frames'])/F,1),'s',os.path.getsize(f'{D}{n}.mp4')//1024,'KB')
         if v['width']!=904 or abs(int(v['nb_frames'])/F-s)>.05 or a!=voice: off(n,'size, length or sound is not as planned')

@@ -1,5 +1,5 @@
 # lesson.py: one exercise taught to the coach's own recorded voice, then a quiet loop to train beside. This is the cutting room; what each lesson shows is in lessons/<exercise>.py.
-# python3 lesson.py <exercise> -> page/lesson/<exercise>/ (lesson.mp4, loop.mp4, lesson.json) | <exercise> <folder> 1,4.5,r2 (single moments; r: of the loop). Then check/lesson.py.
+# python3 lesson.py <exercise> -> page/lesson/<exercise>/: lesson.mp4, loop.mp4 and lesson.json, as the app uses them. The films hold the marks but not the words: lesson.json lists those (words, loopWords) and the app draws them. | <exercise> <folder> 1,4.5,r2 (single moments with their words; r: of the loop). Then check/lesson.py.
 # The picture follows the voice: a beat is one or two of the coach's lines, and what is shown while they are said. Frames come from joints.py and flex.py (shots.py, under the exercise's name).
 import sys,os,json,subprocess,functools; from multiprocessing import Pool; from backdrop import *; from marks import *; from shots import PARTS
 HERE=os.path.dirname(os.path.abspath(__file__)); O=HERE+'/../out/'; ROOT=HERE+'/../../../'; F=30; EX=sys.argv[1]; Z=.0085
@@ -76,7 +76,7 @@ MARKS=dict(stick=stick,beside=beside,spot=spot,stretch=stretch,point=point); ON=
 
 # the beats
 def B(say,shots,over=()): return dict(say=say,shots=shots,over=over)      # say: (clip, at); shots: (part, look, from, to, seconds); over: (mark, from, to, what...), all in seconds from the beat's start
-def C(t0,t1,title,sub=None,bad=False): return('say',t0,t1,title,sub,bad)      # words: a bold line and a quieter one, always in the top corner, one at a time
+def C(t0,t1,title,sub=None,bad=False): return('say',t0,t1,title,sub,bad)      # words: a bold line and a quieter one, always in the top corner, one at a time, about 20 letters a line; never the sets or reps, which a plan changes
 exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, until when, mark, from when, what... (None: a clean rep)
 CUES,SHOTS,OVER=[],[],[]; T=0.
 for b in BEATS:
@@ -85,19 +85,23 @@ for b in BEATS:
     for p,l,u0,u1,d in b['shots']: SHOTS.append((T,d,p,l,u0,u1)); T+=d
 END=T; RL=sum(r[-1] for r in REP); LEN=RL*len(REMIND); _ls=[]; T=0.
 for p,l,u0,u1,d in REP*len(REMIND): _ls.append((T,d,p,l,u0,u1)); T+=d
-TITLE=(.05,.055)
-def marked(im,p,i,todo):      # todo: (mark, how solid, seconds since it came up, what..., size of the words)
+def said(at,until,title,sub,bad): return dict(at=round(at,2),until=round(until,2),title=title,**({'sub':sub} if sub else {}),**({'bad':True} if bad else {}))
+WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL,i*RL+r[2],r[0],r[1],False) for i,r in enumerate(REMIND) if r]
+def tell(P,w,a=1.,big=1.): P.text((.035,.045),w['title'],w.get('sub'),.062*big,AMBER if w.get('bad') else WHITE,a=a,wide=.46)      # the words as the app draws them (.film-words in styles.css); big: on a small phone they are larger beside the picture
+def marked(im,p,i,todo,words=()):      # todo: (mark, how solid, seconds since it came up, what...); words: (which, how solid)
     P=Pen(im)
-    for k,a,x,q,z in todo: P.text(TITLE,q[0],q[1],z,AMBER if q[2] else WHITE,a=a) if k=='say' else MARKS[k](Moment(P,p,i,a,x),*q)
+    for k,a,x,q in todo: MARKS[k](Moment(P,p,i,a,x),*q)
+    for w,a in words: tell(P,w,a)
     return P.done()
 def fade(t,a,b): return sm(min(1,(t-a)/.25,(b-t)/.25))
 def moment(t):
-    im,p,i=picture(SHOTS,min(t,END-1e-3)); return im,p,i,[(o[0],fade(t,o[1],o[2]),t-o[1],o[3:],.062) for o in OVER if o[1]<=t<o[2]]
+    im,p,i=picture(SHOTS,min(t,END-1e-3)); return im,p,i,[(o[0],fade(t,o[1],o[2]),t-o[1],o[3:]) for o in OVER if o[0]!='say' and o[1]<=t<o[2]]
 def loopmoment(t):
     im,p,i=picture(_ls,t%LEN); r=REMIND[int(t%LEN/RL+1e-6)]; t%=RL
-    if not r or t>=r[2]: return im,p,i,[]
-    title,sub,end,k,t0,*q=r; return im,p,i,[('say',fade(t,0,end),t,(title,sub,False),.072)]+([(k,fade(t,t0,end),t-t0,q,0)] if t>t0 else [])
-def frame(x): w,t=x; im,p,i,todo=(loopmoment if w=='r' else moment)(t); return marked(im,p,i,todo) if todo else im
+    if not r or not r[4]<t<r[2]: return im,p,i,[]
+    _,_,end,k,t0,*q=r; return im,p,i,[(k,fade(t,t0,end),t-t0,q)]
+def showing(ws,t): return [(w,fade(t,w['at'],w['until'])) for w in ws if w['at']<=t<w['until']]
+def frame(x,words=False): w,t=x; im,p,i,todo=(loopmoment if w=='r' else moment)(t); ws=showing(LOOPWORDS if w=='r' else WORDS,t) if words else []; return marked(im,p,i,todo,ws) if todo or ws else im
 def job(x): return frame(x).tobytes()
 def write(out,js,voice):
     w,h=frame(js[0]).size; a=[]; fl=[]
@@ -116,7 +120,7 @@ assert e<=END,'the last line runs over the end'
 if __name__=='__main__':
     if len(sys.argv)==4:
         os.makedirs(sys.argv[2],exist_ok=True)
-        for t in sys.argv[3].split(','): frame(('r',float(t[1:])) if t[0]=='r' else ('l',float(t))).save(f'{sys.argv[2]}/{t.zfill(5)}.png')
+        for t in sys.argv[3].split(','): frame(('r',float(t[1:])) if t[0]=='r' else ('l',float(t)),True).save(f'{sys.argv[2]}/{t.zfill(5)}.png')
     else:
         d=f'{HERE}/../page/lesson/{EX}/'; os.makedirs(d,exist_ok=True); write(d+'lesson.mp4',[('l',i/F) for i in range(round(END*F))],True); write(d+'loop.mp4',[('r',i/F) for i in range(round(LEN*F))],False)
-        json.dump(dict(name=CLIP['name'][0].rstrip('.'),dose=' '.join(CLIP[k][0] for k in('sets','target','rest')),seconds=round(END,2),loop=round(LEN,2),lines=[dict(at=round(t,2),until=round(t+CLIP[c][2],2),clip=c,text=CLIP[c][0]) for t,c in CUES]),open(d+'lesson.json','w'),indent=1)
+        json.dump(dict(name=CLIP['name'][0].rstrip('.'),dose=' '.join(CLIP[k][0] for k in('sets','target','rest')),seconds=round(END,2),loop=round(LEN,2),lines=[dict(at=round(t,2),until=round(t+CLIP[c][2],2),clip=c,text=CLIP[c][0]) for t,c in CUES],words=WORDS,loopWords=LOOPWORDS),open(d+'lesson.json','w'),indent=1)

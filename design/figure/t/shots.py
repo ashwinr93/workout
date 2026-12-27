@@ -1,13 +1,13 @@
 # shots.py: what each film is made of. Read by joints.py (which renders the parts) and reveal.py (which cuts them together and adds the words).
 # a part: name, view, from step, to step, how many, camera at its start, at its end (at, yaw, pitch, distance), which pictures (mask: him in red and the kit in green, for lesson.py's marks to keep clear of). A label must be true of the pose on screen: measure.py says so.
 BR,BZ=((-20,-52,0),76,8,365),((4,-49,0),75,4,250); BF=((-19,-47,0),88,3,350); DF,DB_=((8,1,0),28,10,500),((-4,3,0),106,7,520); DZ=((9,-3,0),98,6,325); DW=((-13,3,0),118,7,475); DS=((2,31,0),100,7,342); CW,CN,CZ=((-8,-3,0),58,10,650),((-7,-28,0),58,11,510),((-12,-6,0),86,3,250); RW=((14,-20,0),86,40,470)
-GR=((-6,-46,0),70,9,394); GS=((10,-34,0),66,9,470); GN=((-5,-50,0),62,42,370); GF=((-18,-47,0),84,5,366)      # the bridge lesson: his whole body from the side; sat up; the weight, both hands and his stomach from above; nearly square on for the back
+GR=((-9,-46,0),70,9,396); GS=((17,-34,0),66,9,525); GL=((3,-46,0),70,9,456); GN=((0,-50,0),62,42,412); GF=((-15,-47,0),84,5,392)      # the bridge lesson: his whole body from the side; sat up; lying with his feet still far out; the weight, both hands and his stomach from above; nearly square on for the back
 LM,LB,LF='plain,mask','plain,bone,mask','real,mask'
 PARTS={
  'bridge':[('rep','b',0,40,31,BR,BR,'plain'),('zoom','b',0,0,13,BR,BZ,'plain'),('work','b',0,40,31,BZ,BZ,'plain'),('turn','b',40,40,13,BR,BF,'plain,bone'),('fault','bh',0,40,13,BF,BF,'plain,bone')],
  'deadlift':[('turn','rf',40,40,16,DF,DB_,'plain'),('rep','r',40,1,31,DB_,DB_,'plain,bone'),('behind','r',40,40,10,DB_,DW,'plain'),('work','r',40,1,31,DW,DW,'plain'),('zoom','rx',0,0,13,DB_,DZ,'plain,bone'),('fault','rx',0,40,13,DZ,DZ,'plain,bone')],
  'rdl':[('turn','rf',40,40,37,DF,DB_,LM),('rep','r',40,1,118,DB_,DB_,LM),('behind','r',40,40,31,DB_,DW,LM),('brace','rs',0,40,37,DS,DS,LM),('stray','rw',0,40,25,DB_,DB_,LM),('zoom','rx',0,0,25,DB_,DZ,LB),('fault','rx',0,40,41,DZ,DZ,LB),('work','r',40,1,100,DW,DW,LF)],      # the lessons (lesson.py), under the exercise's own name: more steps, since the coach's pace is slower; their 'work' part comes from flex.py
- 'dbglutebridge':[('sit','bs',0,40,79,GS,GR,LM),('hold','bs',40,40,31,GR,GN,LM),('lift','bl',0,40,21,GN,GN,LM),('towel','bt',40,0,25,GN,GN,LM),('feet','bf',0,40,61,GR,GR,LM),('brace','b',0,0,31,GN,GR,LM),('rep','b',0,40,97,GR,GR,LM),('zoom','bh',0,0,25,GR,GF,LB),('fault','bh',0,40,41,GF,GF,LB),('work','b',0,40,97,GR,GR,LF)],
+ 'dbglutebridge':[('sit','bs',0,40,79,GS,GL,LM),('hold','bs',40,40,31,GL,GN,LM),('lift','bl',0,40,21,GN,GN,LM),('towel','bt',40,0,25,GN,GN,LM),('feet','bf',0,40,61,GL,GR,LM),('brace','b',0,0,31,GN,GR,LM),('rep','b',0,40,97,GR,GR,LM),('zoom','bh',0,0,25,GR,GF,LB),('fault','bh',0,40,41,GF,GF,LB),('work','b',0,40,97,GR,GR,LF)],
  'couch':[('up','cu',0,40,25,CW,CW,'plain'),('in','ci',0,40,41,CW,CN,'plain'),('rep','c',0,40,25,CN,CN,'plain'),('hold','c',40,40,2,CN,CN,'plain,real'),('zoom','ca',0,0,13,CN,CZ,'plain,bone'),('fault','ca',0,40,13,CZ,CZ,'plain,bone')],
  'row':[('rep','s',0,40,25,RW,RW,'plain,real,bone')],
 }

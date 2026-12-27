@@ -28,6 +28,7 @@ _R={}; SLUMP=DRIFT=0.      # for the lesson (lesson.py): shoulders hanging forwa
 ROUND=0.      # 0 the back long, 1 rounded with the hips bent less: the mistake to show
 BENT={'root':20.,'pelvis.L':20.,'pelvis.R':20.,'spine05':14.,'spine04':5.,'spine03':-8.,'spine02':-24.,'spine01':-34.,'neck01':-36.,'neck02':-36.,'neck03':-36.,'head':-36.}
 LOOSE={'spine02':-5.,'spine01':-11.,'neck01':-14.,'neck02':-9.,'neck03':-4.}
+DEEP=(5.,-6.5,5.)      # the deadlift's lowest position against the app's old data, degrees: how much further he hinges, and the thigh and shin turned back for softer knees. lengths.mjs has the same three
 def rdl_off(D):      # how far forward the weights are carried, by how far he has bent: worked out once for the whole rep, the same for both arms, smooth, and never sunk into the legs
     b=np.degrees(np.arctan2(-D['root'][0,1],D['root'][1,1]))-20.*ROUND
     if 'try' in _R: return _R['try']
@@ -58,9 +59,8 @@ def pose(ex,F):
             arm_to(D,P,s,wr,pole=np.array([-.15,-1.,.28*sg])); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,8,22,14,10,3)
         P=fk(D,P[IDX['root']]); props=[('db',T-np.array([0,10.,0]),(0,1,0))]
     elif ex=='rdl':
-        g_=min(1.,abs(np.degrees(np.arctan2(-D['root'][0,1],D['root'][1,1])))/84)      # soft knees, not a squat: about 22 degrees at the bottom (the app's old data had 38), the hips as far behind the feet as before
-        for s in('.R','.L'):
-            for b_,v_ in(('upperleg01',-9.5),('upperleg02',-9.5),('lowerleg01',6.),('lowerleg02',6.)): D[b_+s]=rz(v_*g_)@D[b_+s]
+        g_=min(1.,abs(np.degrees(np.arctan2(-D['root'][0,1],D['root'][1,1])))/84)      # soft knees, not a squat, and as deep a hinge as takes the weights to about mid-shin with the back flat
+        for b_ in D: v_=DEEP[1 if b_.startswith('upperleg') else 2] if b_.startswith(('upperleg','lowerleg')) else 0. if b_.startswith(('foot','toe')) else -DEEP[0]; D[b_]=rz(v_*g_)@D[b_]
         for b_,v_ in BENT.items(): D[b_]=rz(v_*ROUND)@D[b_]
         P=fk(D,np.zeros(3))
         P=P+np.array([-np.mean([P[IDX['foot'+s]][0] for s in('.L','.R')]),FL+AY-np.mean([P[IDX['foot'+s]][1] for s in('.L','.R')]),0])

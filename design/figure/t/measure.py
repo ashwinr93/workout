@@ -16,6 +16,10 @@ def seen_elbow(P,X,s='.R'):      # the bend of the arm you can see, from the sid
     a,c=P[IDX['upperarm01'+s]],P[IDX['wrist'+s]]; line=unit(c-a); L=np.linalg.norm(c-a); fr_=unit(np.array([1.,0,0])-line[0]*line); Y=X[np.isin(np.argmax(WB,1),[IDX[n+s] for n in('upperarm01','upperarm02','lowerarm01','lowerarm02','wrist')])]; r=[]
     for t in(.3,.36,.42,.62,.75,.88): z=(Y[np.abs((Y-a-line*L*t)@line)<1.2]-a)@fr_; r.append((L*t,(z.max()+z.min())/2))
     r=np.array(r); g=[np.degrees(np.arctan(np.polyfit(*r[q].T,1)[0])) for q in(slice(0,3),slice(3,6))]; return round(float(g[1]-g[0]),1)
+def balance(D,P,pr,X,kg=75.,db=10.):      # how far his weight and the dumbbells' together sit in front of the middle of his feet, cm. Shares of body weight and centres: Dempster's, from memory of the textbook table, rounded
+    m=lambda b:(P[IDX[b+'.R']]+P[IDX[b+'.L']])/2; hip,kn,an_,sh,el,wr=(m(b) for b in('upperleg01','lowerleg01','foot','upperarm01','lowerarm01','wrist')); hd=P[IDX['head']]+D['head']@np.array([1.,7.,0]); ft=skinof(X,'foot','toe')[:,0]; mid=(ft.min()+ft.max())/2
+    q=[(.497,(hip+sh)/2),(.081,hd),(.056,sh+(el-sh)*.44),(.044,el+(wr-el)*.68),(.2,hip+(kn-hip)*.43),(.093,kn+(an_-kn)*.43)]+[(db/kg,w[1]) for w in pr if w[0]=='db']; return round(float((sum(s*c[0] for s,c in q)+.029*mid)/(sum(s for s,_ in q)+.029)-mid),1)
+for k in(40,30,20,10,1): D,P,pr,X=at_('rdl',k); g=balance(D,P,pr,X); print('LOG rdl',k,'weight in front of mid-foot cm',g,'OFF: tipping' if abs(g)>6 else '')
 for k in(40,30,20,10,1): D,P,pr,X=at_('rdl',k); b=seen_elbow(P,X); print('LOG rdl',k,'elbow bend you can see',b,'OFF: bent backwards' if b<-3 else '')
 for ex,ks in(('bridge',(0,10,20,30,40)),('toohigh',(40,)),('bridgesit',(0,20,40)),('bridgefeet',(40,)),('bridgelift',(40,)),('bridgetowel',(0,))):      # the bridge: the weight across the front of the hips (how far up his trunk from the hip joints), both wrists, the elbows you can see, knees over toes, neck
     for k in ks:
