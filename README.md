@@ -48,7 +48,7 @@ It then opens full-screen like an app, with no browser bars.
 
 **One screen per exercise.**
 - **Up next** comes before each exercise: what it is, how much, the kit and how to set up, with its demo playing. It counts down; **I'm ready** starts sooner and **+15s** gives you longer.
-- A few exercises have a short lesson of the app's own: a film that shows each thing as the coach says it. It plays once in Up next, then a silent loop runs beside you while you train. Tap the picture to pause it; the YouTube demo is still there behind **›**.
+- A few exercises have a short lesson of the app's own: a film that shows each thing as the coach says it. It plays once in Up next, then a silent loop runs beside you while you train. For a stretch or hold the picture gets into position as you do, and turns round for your second side. Tap the picture to pause it; the YouTube demo is still there behind **›**.
 - **Easier or harder** switches an exercise that's too hard or too easy for another one, or changes how much of it you do, there and then. The app remembers it for next time.
 - An exercise you count stays on screen for all its sets, with how long to rest between them. Tap **All sets done** when you've finished.
 - A stretch or hold runs by itself: the hold, changing sides, the rest, every set. While you get into position, **I'm ready** starts the hold and **+15s** gives you longer.
@@ -131,7 +131,7 @@ rdl: {
 },
 ```
 
-An exercise can also have films of its own: put `lesson.mp4`, `loop.mp4` and `lesson.json` (when each line is said) in `films/<key>/` and add `film: true`. [`docs/decisions.md`](docs/decisions.md) has the format, under "Our own lessons".
+An exercise can also have films of its own: put `lesson.mp4`, `loop.mp4` and `lesson.json` (when each line is said) in `films/<key>/`, with `getin.mp4` (getting into position) for a hold, and add `film: true`. [`docs/decisions.md`](docs/decisions.md) has the format, under "Our own lessons".
 
 Exercises are moving to a fuller description, one part per question a newcomer has: `setup`, `move`, `rep`, `feel` and `watch` (each line with its reason, and its source in [`docs/sources.md`](docs/sources.md)) in place of `cues`; see `sarow`, `catcow` and `pigeon` in `library.js`.
 
