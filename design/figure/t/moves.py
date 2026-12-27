@@ -291,7 +291,7 @@ def couchin(u):      # getting into the stretch: stood with one foot up behind (
     for k in arms: D[k]=D['spine01']@N[k]
     hang_arm(D,N,'.R'); aL=P1[IDX['foot.L']]; x0=aL[0]-STEPF; hip=lambda P,s:P[IDX['upperleg01'+s]]; h1=(hip(P1,'.L')+hip(P1,'.R'))/2; h0=np.array([x0-9,aL[1]+np.sqrt((.985*(SEG['.L']+SEG2['.L']))**2-81-9),SWAY])
     h=(1-a)*h0+a*h1; P=fk(D,P1[rt]); P=fk(D,P1[rt]+h-(hip(P,'.L')+hip(P,'.R'))/2); fl=aL.copy(); fl[0]=x0+STEPF*b; fl[1]+=5*np.sin(np.pi*b)
-    leg_to(D,P,'.L',fl); P=fk(D,P[rt]); P=foot_on_seat(D,P,a); w=EZ((u-.20)/.32)      # his free hand is on the front thigh by the time the knee is down, to lower himself with
+    leg_to(D,P,'.L',fl); P=fk(D,P[rt]); P=foot_on_seat(D,P,a); w=EZ((u-.14)/.40)      # his free hand is on the front thigh by the time the knee is down, to lower himself with
     wL=EZ((u-.80)/.18); r_=pr[2]; rail=np.array([x0+13.,r_[3]+1.6,r_[2]])      # the left hand holds the chair until the front foot has stepped forward (.8)
     HL=dict(hd=unit(np.array([.25,-.12,-1.])),pn=np.array([0,-1.,0]))
     def hold(D,P): H=HAND['.L']; set_hand(D,'.L',HL['hd'],HL['pn']); wr=rail-D['wrist.L']@(H['hd']*H['len']*GRIP[0])+np.array([0,1.4,0]); _I['want']=wr; return hand_on(D,P,'.L',wr,HL['hd'],HL['pn'],(-.8,-.5,-.6),GRIP[1])
@@ -305,7 +305,8 @@ def couchin(u):      # getting into the stretch: stood with one foot up behind (
         for n in arms: D[n]=slerp(D[n],Q[n],w if n.endswith('.R') else wL)
         P=fk(D,P[rt]); g=max(np.sin(np.pi*w),np.sin(np.pi*wL))      # each hand swings round in front, not across the body, and comes down on the thigh from above
         if g>.001:
-            for s,z,w_ in[q for q in(('.L',-1,wL),('.R',1,w)) if q[2]>0]: arm_to(D,P,s,W0[s]+(W1[s]-W0[s])*w_+np.sin(np.pi*w_)*np.array([5.,9.,(12 if z>0 else 3)*z]),pole=ELBOW[s] if s=='.R' else unit(ELBOW[s]*w_+np.array([-.8,-.5,-.6])*(1-w_))); P=fk(D,P[rt])
+            for s,w_,o,i,q in(('.L',wL,(7,12,-4),(0,12,-4),(-.8,-.5,-.6)),('.R',w,(20,10,8),(0,17,17),(-.9,-.2,.45))):      # out by o, in to the thigh by i
+                if w_>0: v=1-w_; arm_to(D,P,s,v**3*W0[s]+3*v*v*w_*(W0[s]+o)+3*v*w_*w_*(W1[s]+i)+w_**3*W1[s],pole=unit(np.array(ELBOW[s])*w_+np.array(q)*v)); P=fk(D,P[rt])
     return D,P,pr
 _U={}
 def couchup(u):      # before that: stood on both feet with a hand on the chair (0), the back foot lifted, heel towards the seat of his trousers, and laid on the couch, top of the foot down (1, where couchin(0) starts)
