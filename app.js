@@ -1082,6 +1082,15 @@ const Narration = {
     const st = Workout.step();
     if (st.type === "next" && !Voice.queue.some((l) => l.after)) Voice.add(this.next(st).filter((l) => l.after));
   },
+  // A new amount chosen after the lesson: the coach says that and nothing else, before what's still to come. Close to a
+  // hold there may be no room before "Ten seconds. Get ready.": then it's only on the screen
+  newAmount(st) {
+    if (!Sound.coachSpeaks()) return;
+    const line = { texts: [SAY.target(st.dose)], gap: 0.5, amount: true };
+    Voice.queue = Voice.queue.filter((l) => !l.amount);            // two quick choices: only the last is said
+    if (st.dose.time && Workout.timer.left < Voice.owed() + this.secs([line]) + WARN_AT) return;
+    Voice.queue.unshift(line); Voice.prefetch([line]);
+  },
   // Again: the movement lines and the Focus, now. In a hold, its clock's own lines still to come stay
   // ("Ten seconds left", "Ten seconds. Get ready.")
   again(st) {
@@ -1349,7 +1358,11 @@ const Workout = {
     this.changed = true;
     log("swap:", choice.key, d.time || d.reps);
     if (another && st.type === "work") { this.steps[n].after = SETUP_SEC; this.cur = n; }
-    if (!another && Film.run?.open && st.type === "next") { UI.next(st); Film.run.line = null; return; }   // the lesson plays on
+    if (!another && st.type === "next" && Film.on() && (!Film.run || Film.run.open)) {   // the lesson plays on, or it's been
+      UI.next(st);
+      if (Film.run) Film.run.line = null; else Narration.newAmount(st);
+      return;
+    }
     if (another || st.type === "next") return this.render();
     if (this.holding()) {
       const t = this.timer, by = d.time - was.time;
@@ -2473,7 +2486,7 @@ const UI = {
   part() {
     const st = Workout.step(), p = Workout.part();
     if (!p || !$("hold-sub")) return;
-    $("hold-sub").textContent = [p.side, st.dose.sets > 1 && `Set ${p.set} of ${st.dose.sets}`].filter(Boolean).join(" · ");
+    $("hold-sub").textContent = [p.side, st.dose.sets > 1 && `Set ${p.set} of ${st.dose.sets}`].filter(Boolean).map((s) => s.replaceAll(" ", "\u00a0")).join(" · ");   // too narrow: it breaks between the two
     this.timer();
   },
   timer() {

@@ -510,7 +510,11 @@ h1, h2, h3, p { margin: 0; }
   .video:has(> .film:not([hidden])) { aspect-ratio: auto; height: clamp(56.25vw, 100dvh - 494px, 75vw); }
   .panel { padding: 12px 16px 10px; --gap: 7px; }
   .name { font-size: 26px; }
-  .ctl { padding: 0 12px; }
+  /* a hold's five buttons share the width: "I'm ready" on one line, and ‹ wide enough to hit */
+  .controls { gap: 6px; }
+  .ctl { padding: 0 10px; }
+  #c-prev { min-width: 40px; }
+  .ctl.primary { padding: 0 4px; font-size: 18px; }
   /* the name keeps the full width; the badge sits beside the target or countdown */
   .head { display: grid; grid-template-columns: 1fr auto; align-items: center; }
   .head-text { display: contents; }
@@ -520,6 +524,7 @@ h1, h2, h3, p { margin: 0; }
   .head .fig.badge { grid-column: 2; width: 48px; height: 48px; }
   .hold { gap: 10px; }
   .hold .clock { font-size: clamp(36px, 8vh, 60px); }
+  .hold .sub { font-size: 14px; }                         /* "Second side · Set 1 of 2" on one line */
   .context { white-space: normal; }                       /* a long top line wraps rather than lose its end */
   .context .rest-line { display: block; margin-top: 2px; }   /* its own line: too long to share the top line */
   .context .rest-line .sep { display: none; }

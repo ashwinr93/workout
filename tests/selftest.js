@@ -1136,6 +1136,15 @@
     [...$("swap-sheet").querySelectorAll("[data-c]")].find((b) => b.textContent.includes("More reps")).click(); await settle(1);
     check($("panel").textContent.includes("8–10") && T.said.filter((x) => x.clip === "setup0").length === 1 && !Film.el.paused, `${name}: the lesson started again, or the amount didn't change`);
     Swaps.mem = {};
+    // after the lesson: the loop runs on, and the coach says the new amount and nothing else
+    const more = (label) => { W.plan = { link: `v1/t:T/mon:A:${K}.4x6-8`, days: [W.day] }; $("c-swap").click(); [...$("swap-sheet").querySelectorAll("[data-c]")].find((b) => b.textContent.includes(label)).click(); };
+    for (const mode of ["coach", "off"]) {
+      name = `a new amount after the lesson, ${mode}`; await open({}, undefined, mode); await until(() => !Film.run, 200); await settle(1); $("c-add").click(); T.said = []; T.cuts = [];
+      const at = Film.loop.currentTime; more("More reps"); await settle(0.5); check(looping() && !Film.run && Film.loop.currentTime >= at && $("panel").textContent.includes("8–10"), `${name}: the loop didn't run on, or the amount didn't change`);
+      await settle(8); check(texts().join() === (mode === "coach" ? SAY.target(W.step().dose) : "") && W.step().type === "next", `${name}: said "${texts().join(" ")}"`);
+      if (mode === "coach") { T.said = []; more("More reps"); more("Fewer reps"); await settle(8); check(texts().at(-1) === SAY.target(W.step().dose) && texts().length <= 2 && !T.cuts.length, `${name}, twice: said "${texts().join(" ")}"`); }
+      T.said = []; await until(() => W.step().type === "work", 100); await settle(100); check(!T.said.length && looping(), `${name}: then said "${texts().join(" ")}"`); Swaps.mem = {};
+    }
     name = "leaving"; W.exit(); check(Film.el.paused && Date.now() >= FM.until && Film.loop.paused, "leaving the workout didn't stop the film");
 
     // 5. sound off: it teaches in silence, for as long; the coach, switched on later, says what wasn't heard
@@ -1320,6 +1329,11 @@
       const pick = (label) => { W.plan = { link: `v1/t:T/mon:A:${K}.2x60s`, days: [W.day] }; $("c-swap").click(); [...$("swap-sheet").querySelectorAll("[data-c]")].find((b) => b.textContent.includes(label)).click(); };
       name = "a longer hold mid-lesson"; await open(); await says("move1"); pick("Longer hold"); T.cuts = []; await settle(1); check(!Film.el.paused && T.said.filter((x) => x.clip === "setup0").length === 1, `${name}: the lesson started again`);
       await until(() => W.timer.phase === "hold", 200); check(W.timer.total === 70, `${name}: it's ${W.timer.total} s`); clean(); Swaps.mem = {};
+      for (const [when, wait, said] of [["with time to say it", () => until(() => !Film.run && W.timer.left < 19, 200), 1], ["just before the hold", () => until(() => !Film.run && W.timer.left < 7, 200), 0]]) {
+        name = `a longer hold after the lesson, ${when}`; await open(); await wait(); await settle(1); T.cuts = []; const left = W.timer.left, n = T.said.length; pick("Longer hold"); await settle(0.5);
+        check(!Film.run && shows() === "getin" && moving() && W.timer.left <= left && $("panel").textContent.includes("1:10"), `${name}: the ${shows()}, ${W.timer.left} s left of ${left}`);
+        await until(() => W.timer.phase === "hold", 100); const since = texts().slice(n).filter((t) => t !== SAY.go()); check(W.timer.total === 70 && since.filter((t) => t === SAY.target(W.step().dose)).length === said && since.length === said * 2, `${name}: said "${since.join(" ")}"`); clean(); Swaps.mem = {};
+      }
       name = "a shorter hold in the hold"; await open(); await phase("hold", 1, "Second side"); await inHold(10); pick("Shorter hold"); await settle(2); check(shows() === "loop" && mirrored() && moving() && W.timer.total === 50, `${name}: the picture lost its place`); await until(() => W.step().key === "sarow", 600); Swaps.mem = {};
 
       // 9. leaving
