@@ -578,7 +578,8 @@ const Film = {
   // Every tick while a film is the demo
   tick() {
     if (!this.on()) return;
-    const f = this.film, r = this.run, now = Date.now();
+    const f = this.film, r = this.run, now = Date.now(), showing = r ? r.going : this.looping || this.getting;
+    if (this.still && !showing) return;            // paused before its film came: it waits for you
     if (r && !r.going) {
       if (f.data && f.lesson) { this.begin(); return this.follow(); }
       if (f.failed) return this.fail(f.failed);
@@ -685,7 +686,7 @@ const Film = {
   // From the start of the sentence it stopped in
   resume() {
     this.still = false; this.paint();
-    if (!this.on() || (this.run && !this.run.going)) return;
+    if (!this.on() || !(this.run ? this.run.going : this.looping || this.getting)) return;   // nothing shows yet: the next tick starts it
     const el = this.now, s = this.run?.open && this.sentence(el);
     if (s && el.currentTime > s.at + 0.3) this.seek(el, s.at - 0.1);
     if (!this.run?.holding) this.play(el);

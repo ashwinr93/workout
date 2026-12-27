@@ -1213,15 +1213,15 @@
       const says = (clip, k = K) => until(() => FM.text === FM.data[k].lines.find((l) => l.clip === clip).text && Date.now() < FM.until, 200);
       const phase = (kind, set = 1, side = null) => until(() => { const p = W.part(); return p?.kind === kind && p.set === set && (!side || p.side === side); }, 900);
       const inHold = (sec) => until(() => W.timer.phase === "hold" && W.timer.total - W.timer.left >= sec, 200);
-      const clean = () => check(!T.cuts.length && !T.overlaps.length && !T.overVideo.length && !T.beepsOver.length, `${name}: ${[...T.cuts, ...T.overlaps, ...T.overVideo, ...T.beepsOver].slice(0, 4).join("; ")}`);
+      const clean = () => { const bad = [...T.errors, ...T.cuts, ...T.overlaps, ...T.overVideo, ...T.beepsOver]; check(!bad.length, `${name}: ${bad.slice(0, 4).join("; ")}`); };
       const once = (list, what) => list.filter((t) => t !== SAY.remember()).forEach((t) => check(times(t) === 1, `${name}: ${what} "${t.slice(0, 45)}" said ${times(t)} times`));
 
       // the picture against the clock, a second after anything last changed it
       let last = "", since = 0;
       T.onTick = () => {
-        const t = W.timer, st = W.step(), now = `${W.cur}/${W.pi}/${t.phase}/${t.paused}/${!!Film.run}/${Film.on()}/${Math.round((t.left || 0) + Date.now() / 1000)}`;
+        const t = W.timer, st = W.step(), now = `${W.cur}/${W.pi}/${t.phase}/${t.paused}/${!!Film.run}/${Film.on()}/${!!Film.film?.loop}/${Math.round((t.left || 0) + Date.now() / 1000)}`;
         if (now !== last) { last = now; since = Date.now(); }
-        if (!Film.on() || Film.run || t.paused || Date.now() - since < 1000) return;
+        if (!Film.on() || !Film.film.loop || Film.run || t.paused || Date.now() - since < 1000) return;
         const left = W.toHold(), n = FM.data[st.key].getin, at = `${name}: ${st.key} ${t.phase || st.type} ${W.part()?.side || ""} with ${t.left?.toFixed(1)} s left`;
         const want = left > 1.3 && left <= n - 0.3 ? "getin" : left > n + 0.3 || left == null ? "loop" : null;
         if (want) check(shows() === want, `${at}: the picture is the ${shows()}, not the ${want}`);
@@ -1282,6 +1282,13 @@
         $(go).click(); await settle(3); check(W.timer.left < left - 2 && !onScreen().paused && !Film.still && $("hold-state").textContent !== "Paused", `${name}: it didn't go on`);
       }
       name = "Skip while paused"; await open(); await inHold(20); $("c-pause").click(); await settle(1); $("c-done").click(); await settle(2); check(W.timer.phase === "swap" && !Film.still && moving(), `${name}: the picture stayed paused`);
+
+      // paused before the film has come: it waits too, then shows
+      for (const early of [true, false]) for (const wait of [2, 8]) {
+        name = `Easier or harder ${early ? "in a hold" : "in Up next"}, the film still on its way, ${wait} s`; await open({ delay: 5000 }); if (early) $("c-done").click(); await settle(1);
+        $("c-swap").click(); await settle(wait); check(Film.players.every((v) => v.paused), `${name}: a film started behind the sheet`);
+        $("swap-keep").click(); await settle(7); check(!$("film").hidden && !Film.still && moving(), `${name}: no film afterwards`); await until(() => W.step().key === "sarow", 900); clean();
+      }
 
       // 5. Again in a hold: the coach says it, the picture stays in the hold
       name = "Again in a hold"; await open(); await inHold(5); T.said = []; $("c-again").click(); await settle(1); check(shows() === "loop" && !Film.run, `${name}: the lesson took over`);
