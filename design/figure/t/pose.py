@@ -12,13 +12,13 @@ def set_hand(D,s,hd,pn):
 def settle(D,P,s):       # the forearm's twist shared along it, between the elbow and the hand
     a=unit(head('wrist'+s)-head('lowerarm01'+s)); now=unit(P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]); W_=D['wrist'+s]; tw=aim(W_,W_@a,now); e=aim(D['lowerarm01'+s],D['lowerarm01'+s]@a,now)
     u=D['upperarm02'+s]; ue=aim(u,u@a,now); D['lowerarm01'+s]=slerp(ue,tw,.3); D['lowerarm02'+s]=slerp(ue,tw,.75)
+def about(ax,d): x,y,z=ax; K_=np.array([[0,-z,y],[z,0,-x],[-y,x,0]]); t=np.radians(d); return np.eye(3)+np.sin(t)*K_+(1-np.cos(t))*K_@K_      # a turn of d degrees round an axis
 def curlset(D,s,mcp,pip,dip,th=0.,splay=0.):
     H=HAND[s]; W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn'])
-    def rot(d,ax): x,y,z=ax; K_=np.array([[0,-z,y],[z,0,-x],[-y,x,0]]); t=np.radians(d); return np.eye(3)+np.sin(t)*K_+(1-np.cos(t))*K_@K_
     for i in range(2,6):
-        sp=rot(splay*(i-3.5),H['pn']); a=np.cumsum([mcp,pip,dip])
-        for j in(1,2,3): D[f'finger{i}-{j}{s}']=W_@sp@rot(a[j-1],ax)
-    for j in(1,2,3): D[f'finger1-{j}{s}']=W_@rot(th*j/2,ax)
+        sp=about(H['pn'],splay*(i-3.5)); a=np.cumsum([mcp,pip,dip])
+        for j in(1,2,3): D[f'finger{i}-{j}{s}']=W_@sp@about(ax,a[j-1])
+    for j in(1,2,3): D[f'finger1-{j}{s}']=W_@about(ax,th*j/2)
 def palm(D,P,s,out=3.,along=.92): H=HAND[s]; return P[IDX['wrist'+s]]+D['wrist'+s]@(H['hd']*H['len']*along+H['pn']*out)
 db_axis=lambda D,s:np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn'])
 def leg_skin(D,P): return deform(D,P)[np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('upperleg','lowerleg','root','pelvis','spine05','spine04'))])]
@@ -40,7 +40,9 @@ def rdl_off(D):      # how far forward the weights are carried, by how far he ha
             X_.append(np.degrees(np.arctan2(-D_['root'][0,1],D_['root'][1,1]))); Y_.append(hi)
         del _R['try']; Y_=np.pad(Y_,2,'edge'); Y_=np.array([Y_[i:i+3].max() for i in range(len(Y_)-2)]); Y_=np.array([Y_[i:i+3].mean() for i in range(len(Y_)-2)]); o=np.argsort(X_); _R['off']=(np.array(X_)[o],Y_[o]); print('LOG weights carried forward by',Y_.round(1))
     return float(np.interp(b,*_R['off']))
-CHEST=None; DB=5.8 if BODY=='man' else 4.9
+CHEST=None; DB=5.8 if BODY=='man' else 4.9; L_DB=26 if BODY=='man' else 23
+def db_depth(X,c,ax,up,r):      # how far each point is from a dumbbell's surface, cm: less than 0 is inside it. Its heads are six-sided, a flat side towards up
+    v=X-c; a=np.abs(v@ax); p=v@up; q=v@np.cross(ax,up); six=np.max([np.abs(p),np.abs(p*.5+q*.866),np.abs(p*.5-q*.866)],0)-r*1.06*.866; return np.minimum(np.maximum(six,np.abs(a-(L_DB/2-3.2))-3.2),np.maximum(np.hypot(p,q)-1.5,a-L_DB/2))
 def pose(ex,F):
     if ex in MOVES: return MOVES[ex](F)
     D=rotations(F['R'],None); P=fk(D,np.zeros(3)); props=[]
@@ -95,7 +97,7 @@ def box(lo,hi,mat,bev=1.5):
 def make(props,iron,chrome,pad):
     out=[]
     for p in props:
-        if p[0]=='db': out+=dumbbell(p[1],p[2],r=DB,L=26 if BODY=='man' else 23,mat=iron,m2=chrome)
+        if p[0]=='db': out+=dumbbell(p[1],p[2],r=p[4] if len(p)>4 else DB,L=L_DB,mat=iron,m2=chrome,up=p[3] if len(p)>3 else(0,1,0))
         elif p[0]=='bench':
             out+=box((-42,FL+36,-22),(76,FL+43,4),pad,2.2)
             for x in(-30,64): out+=box((x-2.2,FL,-11),(x+2.2,FL+36,-7),iron,.5)+box((x-2.2,FL,-24),(x+2.2,FL+4,6),iron,.8)
@@ -105,6 +107,8 @@ def make(props,iron,chrome,pad):
             x,z,t=p[1:]
             for a in(-19,19): out+=box((x+a-1.7,FL,z-1.7),(x+a+1.7,t-1,z+1.7),pad,.8)+box((x+a-1.7,FL,z-41.7),(x+a+1.7,FL+44,z-38.3),pad,.8)
             out+=box((x-21,FL+43,z-42),(x+21,FL+47,z+1),pad,1.2)+box((x-21,t-8,z-1.6),(x+21,t,z+1.6),pad,1.2)+box((x-19,t-22,z-1.2),(x+19,t-16,z+1.2),pad,1)
+        elif p[0]=='towel':
+            for V,F_ in p[1]: m=bpy.data.meshes.new('towel'); m.from_pydata(theirs(V).tolist(),[],F_); m.shade_smooth(); o=bpy.data.objects.new('towel',m); sc.collection.objects.link(o); m.materials.append(cloth); out.append(o)
         elif p[0]=='cushion': out+=box((p[1]-15,FL,p[2]-15),(p[1]+17,FL+PADH,p[2]+15),iron,2.2)
     return out
 exec(open(S+'t/moves.py').read())

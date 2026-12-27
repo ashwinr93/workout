@@ -100,13 +100,19 @@ def spots(D,P):      # places worth naming, in the picture
     F_=D['upperleg01.R']; r.update({'thighT':r['hip']+F_@np.array([23.,-2.,0]),'thighB':r['knee']+F_@np.array([23.,8.,0])})      # in front of the back thigh
     e_=P[IDX['head']]+D['head']@np.array([9.,8.,0]); g_=D['head']@np.array([1.,0,0]); r.update({'hipL':P[IDX['upperleg01.L']],'eye':e_,'gaze':e_+g_*min(400.,(e_[1]-FL)/max(1e-3,-g_[1])),'crown':P[IDX['head']]+D['head']@np.array([0,20.,0]),'belly':P[IDX['spine04']]+D['spine04']@np.array([11.,0,0])})      # gaze: where his eyes meet the floor
     r.update({'wallT':np.array([WALL,FL+118,0.]),'wallB':np.array([WALL,FL+1,0.])}); w_=r['weight']; r.update({'pathT':np.array([w_[0],FL+98,w_[2]]),'pathB':np.array([w_[0],FL+3,w_[2]])})      # the wall the coach speaks of; the line the weights hang on when they stay close
+    s_=POSED['X'][np.argmax(WB,1)==IDX['upperleg01.R']]; s_=s_[np.argmin(s_[:,1])]; on=lambda x:np.array([x[0],FL,x[2]]); r.update({'seat':s_,'seatF':on(s_),'sole':on(r['ankle']),'soleL':on(r['ankleL']),'navel':P[IDX['spine03']]+D['spine03']@np.array([11.5,0,0]),'fistR':P[IDX['finger3-1.R']],'fistL':P[IDX['finger3-1.L']]})      # the lowest of his near buttock, and the floor under it and under each ankle
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
+def flat(c): m=bpy.data.materials.new('flat'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
+def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,pad=flat((0,0,0)),rim=0)
+    put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN
     PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P)); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
     for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
         if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue
+        if l=='mask': mask_shot(path(l),o,slot); continue
         q.foreach_set('value',main*0 if l=='plain' else main); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
     for q in[o]+ob: bpy.data.meshes.remove(q.data)
     return a
@@ -115,7 +121,7 @@ if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/p
     for x in sys.argv[-1].split(','):
         film,_,only=x.partition('/')
         for name,key,lo,hi,n,c0,c1,looks in PARTS[film]:
-            if only and name!=only: continue
+            if only and name!=only or film in FLEX and name=='work': continue
             d=f'{S}out/{film}-{name}-'; A=[]; looks=[l for l in os.environ.get('LOOKS',looks).split(',') if l]
             n=min(n,int(os.environ.get('STEPS',n)))      # STEPS=5: a quick draft of a few steps a part
             for l in looks:

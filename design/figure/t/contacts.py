@@ -3,10 +3,14 @@ exec(open(__import__('os').environ['FIG']+'/t/render.py').read().split("if __nam
 def part(X,*b): a=np.argmax(WB,1); return X[np.isin(a,[i for n,i in IDX.items() if n.startswith(b)])]
 bad=0
 def say(ex,u,**k):
-    global bad; lim=lambda n,v:-3<=v<=0 if n in('right','left') else -1.6<=v<=.8 if n not in('hips','elbow') else v>-1.6; w=[n for n,v in k.items() if not lim(n,v)]; bad+=len(w); print('LOG',ex,round(u,2),{n:round(float(v),1) for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
-for u in np.linspace(0,1,9):
-    D,P,pr=pose('bridge',u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL
-    say('bridge',u,head=y('head'),back=y('spine03','spine02','spine01','shoulder'),hips=y('root','pelvis','spine05','upperleg01'),feet=y('foot'),elbow=y('upperarm','lowerarm'))
+    global bad; lim=lambda n,v:-3<=v<=0 if n in('right','left') else -1.6<=v<=.8 if n.strip() not in('hips','elbow') else v>-1.6; w=[n for n,v in k.items() if not lim(n,v)]; bad+=len(w); print('LOG',ex,round(u,2),{n:round(float(v),1) for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
+HANDS=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('wrist','meta','finger'))]); ends_of=lambda s:HANDS&np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith(s)])
+def weight(ex,u,X,db,rests=True):      # both hands close on the bridge's dumbbell without sinking in, and it rests on him without sinking in (cm from its surface)
+    global bad; g=db_depth(X,*db[1:]); r={'right hand':g[ends_of('.R')].min(),'left hand':g[ends_of('.L')].min(),'body':g[~HANDS].min()}; w=[n for n,v in r.items() if not(-.5<=v<=.1 if 'hand' in n else -1.3<=v<=.1 if rests else v>=-1.3)]; bad+=len(w); print('LOG  weight',ex,round(u,2),{n:round(float(v),2) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
+for ex,us in(('bridge',np.linspace(0,1,9)),('bridgefeet',np.linspace(0,1,7)),('bridgelift',(0,1)),('bridgetowel',(0,1)),('bridgesit',np.linspace(0,1,9))):
+    for u in us:
+        D,P,pr=pose(ex,u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; lies=ex!='bridgesit' or u==1; step=ex in('bridgefeet','bridgesit') and 0<u<1      # a foot being moved may be off the floor
+        say(ex,u,**(dict(head=y('head'),back=y('spine03','spine02','spine01','shoulder')) if lies else {}),hips=y('root','pelvis','spine05','upperleg01'),**{'hips ' if step else 'feet':y('foot')},elbow=y('upperarm','lowerarm')); weight(ex,u,X,pr[0],ex not in('bridgelift','bridgetowel') or(ex=='bridgelift' and u==0))
 for u in np.linspace(0,1,5):
     D,P,pr=pose('couch',u); X=deform(D,P); seat=pr[0][2]; k=P[IDX['lowerleg01.R']]
     say('couch',u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-seat,frontfoot=part(X,'foot.L')[:,1].min()-FL,seatdrift=(seat-(globals().setdefault('S0',seat)))+0.)
@@ -30,6 +34,6 @@ for k in(40,37,34,31,28,25,22,19,16,13,10,7,4,1):      # deadlift: both weights 
     D,P,pr=pose('rdl',mixF('rdl',k)); X=deform(D,P); G_=leg_skin(D,P); say('rdl',k/40,right=-db_gap(G_,*pr[0][1:3]),left=-db_gap(G_,*pr[1][1:3]),feet=part(X,'foot')[:,1].min()-FL)
 for u in np.linspace(0,1,5):      # the mistakes shown before the fix
     D,P,pr=pose('rounded',u); X=deform(D,P); G_=leg_skin(D,P); say('rounded',u,right=-db_gap(G_,*pr[0][1:3]),left=-db_gap(G_,*pr[1][1:3]),feet=part(X,'foot')[:,1].min()-FL)
-    D,P,pr=pose('toohigh',u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; say('toohigh',u,head=y('head'),back=y('spine03','spine02','spine01','shoulder'),feet=y('foot'),elbow=y('upperarm','lowerarm'))
+    D,P,pr=pose('toohigh',u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; say('toohigh',u,head=y('head'),back=y('spine03','spine02','spine01','shoulder'),feet=y('foot'),elbow=y('upperarm','lowerarm')); weight('toohigh',u,X,pr[0])
     D,P,pr=pose('arched',u); X=deform(D,P); k=P[IDX['lowerleg01.R']]; say('arched',u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-pr[0][2],frontfoot=part(X,'foot.L')[:,1].min()-FL)
 print('LOG',bad,'off')

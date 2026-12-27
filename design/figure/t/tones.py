@@ -20,9 +20,9 @@ def idmat(kit):
         last=x.outputs[2]
     t.links.new(last,e.inputs[0]); return m
 def mats(n):
-    if n=='id': k=idmat(1); b=idmat(0); return dict(body=b,eye=b,iron=k,pad=k,frame=k,chrome=k,rim=0)
+    if n=='id': k=idmat(1); b=idmat(0); return dict(body=b,eye=b,iron=k,pad=k,frame=k,chrome=k,cloth=k,rim=0)
     b,g,i,p,f,r,m,h=SCH[n]; kw={}; kw.update({'main':m,'main2':'#087040'} if m else {}); kw.update({'help_':h} if h else {})
-    return dict(body=body_mat(base=b,groove=g,**kw),eye=mat_principled('e',hexc(b),.4),iron=mat_principled('i',hexc(i),.45),pad=mat_principled('p',hexc(p),.6),frame=mat_principled('f',hexc(f),.45),chrome=chrome,rim=r)
+    return dict(body=body_mat(base=b,groove=g,**kw),eye=mat_principled('e',hexc(b),.4),iron=mat_principled('i',hexc(i),.45),pad=mat_principled('p',hexc(p),.6),frame=mat_principled('f',hexc(f),.45),chrome=chrome,cloth=cloth,rim=r)
 def put(m,o,slot,rims):
     o.data.materials[0]=m['body']
     for q,s in slot: q.data.materials[0]=m[s]
@@ -30,7 +30,7 @@ def put(m,o,slot,rims):
     for l in rims: l.data.energy=60*m['rim']; l.hide_render=m['rim']==0
 def stage(key,k):
     ex,g,kw=SET[key]; D,P,pr=pose(ex,mixF(ex,float(k))); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,*g,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad); ob+=box((-55,FL-1.2,-48),(62,FL+.6,48),pad,.5) if key[-1]=='m' else []; camera(*CAMS[key])
-    return o,ob,[(q,'pad' if q.data.materials[0]==pad else 'chrome' if q.data.materials[0]==chrome else 'frame' if any(p[0]=='bench' for p in pr) and len(q.data.vertices)<=8 else 'iron') for q in ob]
+    return o,ob,[(q,'pad' if q.data.materials[0]==pad else 'chrome' if q.data.materials[0]==chrome else 'cloth' if q.data.materials[0]==cloth else 'frame' if any(p[0]=='bench' for p in pr) and len(q.data.vertices)<=8 else 'iron') for q in ob]
 def film(key,name,lo,hi,n):      # tones.py film <view,scheme,from,to,steps>
     m=mats(name); rims=RIMS(); d=f'{S}out/film-{BODY[0]}-{key}-{name}'; os.makedirs(d,exist_ok=True)
     for i in range(int(n)):
