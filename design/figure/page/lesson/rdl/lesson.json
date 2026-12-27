@@ -251,24 +251,28 @@
    "at": 0.0,
    "until": 4.7,
    "title": "Hips back",
-   "sub": "as if to tap a wall"
+   "sub": "as if to tap a wall",
+   "line": "move0"
   },
   {
    "at": 6.1,
    "until": 11.8,
    "title": "Weights close",
-   "sub": "to your legs"
+   "sub": "to your legs",
+   "line": "move1"
   },
   {
    "at": 12.2,
    "until": 17.9,
-   "title": "Back flat"
+   "title": "Back flat",
+   "line": "watch0"
   },
   {
    "at": 21.8,
    "until": 24.3,
    "title": "Squeeze",
-   "sub": "your glutes to stand"
+   "sub": "your glutes to stand",
+   "line": "move4"
   }
  ]
 }

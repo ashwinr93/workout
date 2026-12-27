@@ -1,28 +1,35 @@
 # lesson.py: one exercise taught to the coach's own recorded voice, then a quiet loop to train beside. This is the cutting room; what each lesson shows is in lessons/<exercise>.py.
-# python3 lesson.py <exercise> -> page/lesson/<exercise>/: lesson.mp4, loop.mp4 and lesson.json, as the app uses them. The films hold the marks but not the words: lesson.json lists those (words, loopWords) and the app draws them. | <exercise> <folder> 1,4.5,r2 (single moments with their words; r: of the loop). Then check/lesson.py.
+# python3 lesson.py <exercise> -> page/lesson/<exercise>/: lesson.mp4, loop.mp4 and lesson.json, as the app uses them; <exercise> words -> only lesson.json, when only words have changed. The films hold the marks but not the words: lesson.json lists those (words, loopWords) and the app draws them. | <exercise> <folder> 1,4.5,r2 (single moments with their words; r: of the loop). Then check/lesson.py.
 # The picture follows the voice: a beat is one or two of the coach's lines, and what is shown while they are said. Frames come from joints.py and flex.py (shots.py, under the exercise's name).
-import sys,os,json,subprocess,functools; from multiprocessing import Pool; from backdrop import *; from marks import *; from shots import PARTS
+import sys,os,json,subprocess,functools; from multiprocessing import Pool; from backdrop import *; from marks import *; from PIL import ImageOps; from shots import PARTS
 HERE=os.path.dirname(os.path.abspath(__file__)); O=HERE+'/../out/'; ROOT=HERE+'/../../../'; F=30; EX=sys.argv[1]; Z=.0085
 sm=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 CLIP=json.loads(subprocess.run(['node','-e','''const d=require(process.argv[1]+"tools/load.cjs"),m=require(process.argv[1]+"audio/manifest.json"),S=d.SAY,k=process.argv[2],e=d.describe(k,0),z=d.dose(k),t={next:S.nextUp(),name:S.name(k,0),sets:S.sets(z.sets),target:S.target(z),rest:S.restBetween(z.rest),works:S.works(k,0),kit:S.kit(k,0),remember:S.remember(),key:S.key(k,0)};
+if(e.rep)t.rep=S.line(k,"rep",0,0);
 for(const p of["setup","move","feel","watch"])e[p].forEach((_,i)=>t[p+i]=S.line(k,p,i,0));const o={};for(const n in t){const id=d.clipId(t[n]);if(!(id in m))throw"no recording: "+t[n];o[n]=[t[n],id,m[id]]}console.log(JSON.stringify(o))''',ROOT,EX],capture_output=True,text=True,check=True).stdout)      # words, file, seconds: straight from library.js and speech.js, so nothing here can drift from what the app says
 
+# a part named with ~ after it is that part mirrored: the other arm's turn.
 # the pictures: 'real' has the working muscles in red, 'plain' hasn't, 'bone' is the plain one with the bones laid over it
-PART={q[0]:q for q in PARTS[EX]}
+PART={q[0]:q for q in PARTS[EX]}; PART.update({n+'~':q for n,q in PART.items()})
 def base(p): return next(l for l in PART[p][7].split(',') if l in('plain','real'))
 @functools.lru_cache(None)
-def A(p): return json.load(open(f'{O}anchors-{EX}-{p}.json'))
+def A(p):
+    a=json.load(open(f"{O}anchors-{EX}-{p.rstrip('~')}.json")); return {n:[q and [1-q[0],q[1]] for q in v] for n,v in a.items()} if p[-1]=='~' else a
 @functools.lru_cache(None)
-def files(p): return sorted(os.listdir(f'{O}{EX}-{p}-{base(p)}'))
+def files(p):
+    p=p.rstrip('~'); return sorted(os.listdir(f'{O}{EX}-{p}-{base(p)}'))
 @functools.lru_cache(None)
 def bg(size): return backdrop(size,'night')
 @functools.lru_cache(40)
 def pic(p,l,i):
+    if p[-1]=='~': return ImageOps.mirror(pic(p[:-1],l,i))
     x=files(p)[i]; im=Image.open(f'{O}{EX}-{p}-{base(p)}/{x}').convert('RGBA')
     if l=='bone': im=xray(im,Image.open(f'{O}{EX}-{p}-bone/{x}').convert('RGBA'))
     s=bg(im.size).copy(); s.alpha_composite(im); return s.convert('RGB')
 @functools.lru_cache(None)
-def mask(p,i): return Image.open(f'{O}{EX}-{p}-mask/{files(p)[i]}').convert('RGB')
+def mask(p,i):
+    if p[-1]=='~': return ImageOps.mirror(mask(p[:-1],i))
+    return Image.open(f'{O}{EX}-{p}-mask/{files(p)[i]}').convert('RGB')
 def body(p,i): return mask(p,i).getchannel('R')      # him alone: not the kit, nor what he lies on
 @functools.lru_cache(200)
 def taken(p,i,grow=0): m=mask(p,i); m=ImageChops.lighter(m.getchannel('R'),m.getchannel('G')); return np.asarray(m.filter(ImageFilter.MaxFilter(2*grow+1)) if grow else m)>128      # him and the kit
@@ -77,16 +84,16 @@ MARKS=dict(stick=stick,beside=beside,spot=spot,stretch=stretch,point=point); ON=
 # the beats
 def B(say,shots,over=()): return dict(say=say,shots=shots,over=over)      # say: (clip, at); shots: (part, look, from, to, seconds); over: (mark, from, to, what...), all in seconds from the beat's start
 def C(t0,t1,title,sub=None,bad=False): return('say',t0,t1,title,sub,bad)      # words: a bold line and a quieter one, always in the top corner, one at a time, about 20 letters a line; never the sets or reps, which a plan changes
-exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, from when, until when, mark, from when, what... (None: a clean rep)
-CUES,SHOTS,OVER=[],[],[]; T=0.
+exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, from when, until when, mark, from when, what... (None: a clean rep); SAME, for a reminder's title, the coach's line that says the same (its clip's name), which the app lights up; none if no line does
+CUES,SHOTS,OVER=[],[],[]; T=0.; SAME=globals().get('SAME',{})
 for b in BEATS:
     for c,a in b['say']: CUES.append((T+a,c))
     for o in b['over']: OVER.append((o[0],T+o[1],T+o[2])+tuple(o[3:]))
     for p,l,u0,u1,d in b['shots']: SHOTS.append((T,d,p,l,u0,u1)); T+=d
 END=T; RL=sum(r[-1] for r in REP); LEN=RL*len(REMIND); _ls=[]; T=0.
 for p,l,u0,u1,d in REP*len(REMIND): _ls.append((T,d,p,l,u0,u1)); T+=d
-def said(at,until,title,sub,bad): return dict(at=round(at,2),until=round(until,2),title=title,**({'sub':sub} if sub else {}),**({'bad':True} if bad else {}))
-WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL+r[2],i*RL+r[3],r[0],r[1],False) for i,r in enumerate(REMIND) if r]
+def said(at,until,title,sub,bad,line=None): return dict(at=round(at,2),until=round(until,2),title=title,**({'sub':sub} if sub else {}),**({'bad':True} if bad else {}),**({'line':line} if line else {}))
+WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL+r[2],i*RL+r[3],r[0],r[1],False,SAME.get(r[0])) for i,r in enumerate(REMIND) if r]; assert set(SAME)<={r[0] for r in REMIND if r} and set(SAME.values())<={c for _,c in CUES},'SAME names a reminder or a line that is not there'
 def tell(P,w,a=1.,big=1.): P.text((.035,.045),w['title'],w.get('sub'),.062*big,AMBER if w.get('bad') else WHITE,a=a,wide=.46)      # the words as the app draws them (.film-words in styles.css); big: on a small phone they are larger beside the picture
 def marked(im,p,i,todo,words=()):      # todo: (mark, how solid, seconds since it came up, what...); words: (which, how solid)
     P=Pen(im)
@@ -122,5 +129,6 @@ if __name__=='__main__':
         os.makedirs(sys.argv[2],exist_ok=True)
         for t in sys.argv[3].split(','): frame(('r',float(t[1:])) if t[0]=='r' else ('l',float(t)),True).save(f'{sys.argv[2]}/{t.zfill(5)}.png')
     else:
-        d=f'{HERE}/../page/lesson/{EX}/'; os.makedirs(d,exist_ok=True); write(d+'lesson.mp4',[('l',i/F) for i in range(round(END*F))],True); write(d+'loop.mp4',[('r',i/F) for i in range(round(LEN*F))],False)
+        d=f'{HERE}/../page/lesson/{EX}/'; os.makedirs(d,exist_ok=True)
+        if sys.argv[2:]!=['words']: write(d+'lesson.mp4',[('l',i/F) for i in range(round(END*F))],True); write(d+'loop.mp4',[('r',i/F) for i in range(round(LEN*F))],False)
         json.dump(dict(name=CLIP['name'][0].rstrip('.'),dose=' '.join(CLIP[k][0] for k in('sets','target','rest')),seconds=round(END,2),loop=round(LEN,2),lines=[dict(at=round(t,2),until=round(t+CLIP[c][2],2),clip=c,text=CLIP[c][0]) for t,c in CUES],words=WORDS,loopWords=LOOPWORDS),open(d+'lesson.json','w'),indent=1)

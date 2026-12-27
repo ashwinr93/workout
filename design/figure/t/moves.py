@@ -351,6 +351,110 @@ def deform(D,P):      # a bent knee keeps its size: plain skinning drags the fro
     X=X+mv
     if 'breath' in D: X=breathed(D,X)
     X=pressed(D,P,X) if 'press' in D else X; _C['X']=X; return X
+# ---- the one-arm row: one knee and hand on a flat bench (his left), the other foot on the floor, one arm working (his right, the near one). The body (perch), the arm (row_arm) and the hand on the weight (closed) are kept apart
+BENCH=(43.,-43.,75.,-28.5,-.5)      # how high its pad is, and where: along him, across him, cm
+PITCH=7.     # how much his back slopes up to his shoulders beyond the app's old 6 degrees: his arm is longer than thigh and knee pad together, so level would mean a bent elbow
+TWIST=0.     # 1: the chest twisted open to get the weight higher, the mistake to show
+TURNS={'root':4.,'pelvis.L':4.,'pelvis.R':4.,'spine05':10.,'spine04':18.,'spine03':25.,'spine02':32.,'spine01':36.,'neck01':34.,'neck02':28.,'neck03':22.,'head':16.}      # how far each part turns when it goes wrong, degrees
+UPPER=['clavicle','shoulder01','upperarm01','upperarm02','lowerarm01','lowerarm02','wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING
+def closed(s):      # his hand shut round a handle, thumb the other way, as the bridge's (grasp) but with one hand in the middle: each bone's turn from the wrist, and the handle's middle and direction as the hand sees them
+    global BDB,BL,BH,GRASP
+    if ('shut',s) in _B: return _B['shut',s]
+    was,keep=(BDB,BL,BH,GRASP),{k:_B.pop(k) for k in('.R','.L','close') if k in _B}; BDB,BL,BH,GRASP=DB,L_DB,6.4,(0.,10.,0.)
+    G_,wr=grasp(s); W_=G_['wrist']; BDB,BL,BH,GRASP=was; [_B.pop(k,None) for k in('.R','.L','close')]; _B.update(keep)
+    _B['shut',s]=({n:W_.T@m for n,m in G_.items()},-W_.T@wr,W_.T@np.array([0,0,1.])); return _B['shut',s]
+def holding(D,P,s,ax):      # his hand shut on a dumbbell that points along ax, the wrist as straight as that allows
+    G_,c,a=closed(s); a=a*np.sign((D['wrist'+s]@a)@ax or 1.); h=HAND[s]['hd']; fw=unit(P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]); W_=basis(ax,fw)@basis(a,h).T
+    for n,m in G_.items(): D[n+s]=W_@m
+    settle(D,P,s); P=fk(D,P[IDX['root']]); return P,('db',P[IDX['wrist'+s]]+W_@c,W_@a,(0,1,0))
+def row_frame(u):
+    f=FR['sarow']['f']; x=max(0.,min(1.,u))*40; i=min(39,int(x)); return {q:slerp(np.array(f[i]['R'][q]),np.array(f[i+1]['R'][q]),x-i) for q in f[0]['R']}
+def perch(u):      # the body on the bench, his arms still as they come
+    D=rotations(row_frame(u),None)
+    for k in D:
+        if not k.startswith(('upperleg','lowerleg','foot')): D[k]=rz(PITCH*(.2 if k=='head' else .6 if k.startswith('neck') else 1.))@D[k]
+    if TWIST:
+        ax=unit(D['spine03']@np.array([0,1.,0]))
+        for k in D:
+            b=k if k in TURNS else 'spine01' if k[:-2] in UPPER else None
+            if b: D[k]=about(ax,-TURNS[b]*TWIST)@D[k]
+    P=fk(D,np.zeros(3)); k_='lowerleg01.L'; hip=P[IDX['upperleg01.L']]; leg_to(D,P,'.L',hip+np.array([-SEG2['.L'],-SEG['.L']+.6,0])); D['foot.L']=rz(-118)@ry(4)@EYE3; P=fk(D,np.zeros(3)); P=P+np.array([0,FL+BENCH[0]+5.6,0])-P[IDX[k_]]*np.array([1,1,0])-np.array([0,0,(P[IDX['upperleg01.R']][2]+P[IDX['upperleg01.L']][2])/2])
+    for _ in range(2):
+        X=skin(D,P); q=np.isin(np.argmax(WB,1),[IDX[b+'.L'] for b in('lowerleg01','lowerleg02')])&(X[:,0]>BENCH[1]+1); P=P+np.array([0,FL+BENCH[0]-.7-X[q][:,1].min(),0])      # knee and shin settle into the pad
+    return D,P
+ARMS=((-23.,12.),(-101.,-1.))      # the working arm at the bottom and at the top: how far the upper arm and the forearm lean from hanging, degrees, + forward
+LEVEL=.3     # how much the weight tips with the forearm
+STEP=(-10.,22.)      # where the standing foot goes: along him and out to the side, cm
+def reach_out(D,P,s,up,fo,out,fout=0.,T=EYE3):      # an arm by the lean of its upper part and its forearm, degrees from hanging, + forward, and how far each points out to the side
+    sg=1. if s=='.R' else -1.; d=lambda a,o:unit(np.array([np.sin(np.radians(a))*np.cos(np.radians(o)),-np.cos(np.radians(a))*np.cos(np.radians(o)),sg*np.sin(np.radians(o))])); d1,d2=T@d(up,out),d(fo,fout)
+    for _ in range(4):
+        H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); l1,l2=np.linalg.norm(E_-H),np.linalg.norm(A-E_); arm_to(D,P,s,H+l1*d1+l2*d2,pole=d1); P=fk(D,P[IDX['root']])
+    return P
+def row_arm(D,P,u):      # the working arm: the elbow goes up and back past his side, the forearm hanging from it; at the bottom 35 degrees at the joint, which looks straight
+    e=max(0.,min(1.,u)); up,fo=(a+(b-a)*e for a,b in zip(*ARMS)); T=about(unit(D['spine03']@np.array([0,1.,0])),-TURNS['spine01']*TWIST*.8) if TWIST else EYE3
+    return reach_out(D,P,'.R',up,fo,3.+9.*np.sin(np.pi*.6*e),6.*e+13.*TWIST,T),rz(fo*LEVEL)@np.array([1.,0,0])
+def palm_down(s):      # his hand laid flat, worked out once: the palm tipped until its heel and the balls of the fingers both touch, then each finger and the thumb bent until it lies along the surface. Each bone's turn from the wrist, how far the hand points down, and how high the wrist is
+    if ('flat',s) in _B: return _B['flat',s]
+    H=HAND[s]; D=rotations(stand(),None); W0=D['wrist'+s]; w=IDX['wrist'+s]; big=np.argmax(WB,1); own=np.isin(big,[i for n,i in IDX.items() if n.endswith(s) and n.startswith(('wrist','meta','finger'))]); al=(RESTB-HEADS[w])@H['hd']/H['len']; tb=np.isin(big,[IDX[f'finger1-{k}{s}'] for k in(1,2,3)]+[IDX['metacarpal1'+s]])
+    def low_(m): P=fk(D,np.zeros(3)); return float((skin(D,P,RESTB[m],WB[m])[:,1]-P[w][1]).min())
+    def tip(a): set_hand(D,s,(np.cos(np.radians(a)),-np.sin(np.radians(a)),0),(-np.sin(np.radians(a)),-np.cos(np.radians(a)),0)); curlset(D,s,0,0,0); return low_(own&~tb&(al<.55)&(al>-.1))-low_(own&~tb&(al>.8)&(al<1.05))
+    a=halve(-15,40,12,lambda a:tip(a)>=0); tip(a); y=min(low_(own&~tb&(al<.55)&(al>-.1)),low_(own&~tb&(al>.8)&(al<1.05))); W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn']); seg=lambda i:[own&(big==IDX[f'finger{i}-{k}{s}']) for k in(1,2,3)]
+    def lie(m,sets):      # sets: (its bones' turns, how far that is from how a hand rests); the one that lies closest without going in
+        best=None
+        for T_,far in sets:
+            for n,M_ in T_.items(): D[n]=M_
+            e=[low_(q)-y+.1 for q in m if q.any()]; v=sum(map(abs,e))+12*sum(max(0,-.25-x) for x in e)+far
+            if best is None or v<best[0]: best=(v,T_,[round(x,1) for x in e])
+        for n,M_ in best[1].items(): D[n]=M_
+        return best[2]
+    r=[]
+    for i in(2,3,4): r.append(lie(seg(i),(({f'finger{j}-{k+1}{s}':W_@about(ax,(p,p+q,p+q+d)[k]) for j in((4,5) if i==4 else (i,)) for k in range(3)},.006*(abs(p)+abs(q-4)+abs(d-3))) for p in range(-30,31,5) for q in range(-25,26,5) for d in range(-15,21,5))))
+    V=D['wrist'+s]@unit(tail('finger1-3'+s)-head('finger1-1'+s)); kn=W_@H['kn']; kn=unit(kn*[1,0,1]); to=lambda az,dn:unit(np.cos(np.radians(dn))*(np.cos(np.radians(az))*np.array([1.,0,0])+np.sin(np.radians(az))*kn)-np.sin(np.radians(dn))*np.array([0,1.,0]))
+    def thumb(az,dn,f,ro): d=to(az,dn); Q=about(d,ro)@aim(W_,V,d); k_=np.cross(d,np.array([0,-1.,0])); return{f'finger1-{k}{s}':about(unit(k_),f*(k-2))@Q for k in(1,2,3)}      # out to the side of the palm, along the surface
+    r.append(lie(seg(1),((thumb(az,dn,f,ro),.004*(abs(az-45)+abs(ro)+abs(f))) for az in(30,45,60) for dn in range(-10,41,5) for f in range(-20,21,10) for ro in(-40,-20,0,20,40))))
+    print('LOG flat hand tipped',round(a,1),'wrist up',round(-y,1),'gaps',r); _B['flat',s]=({n:W_.T@D[n+s] for n in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING},a,-y); return _B['flat',s]
+def row_hand(D,P,at=None,turn_=5.):      # his other hand flat on the pad under its own shoulder, fingers forward and a little out, the elbow soft and pointing back; at: where the middle of the palm goes
+    s='.L'; H=HAND[s]; G_,a,y=palm_down(s); W0=basis((np.cos(np.radians(a)),-np.sin(np.radians(a)),0),(-np.sin(np.radians(a)),-np.cos(np.radians(a)),0))@basis(H['hd'],H['pn']).T; W_=ry(turn_)@W0
+    for n,m in G_.items(): D[n+s]=W_@m
+    if at is None: at=P[IDX['upperarm01'+s]].copy()
+    wr=np.array([at[0],0,at[2]])-ry(turn_)@np.array([H['len']*.4,0,0]); wr[1]=FL+BENCH[0]+y-.3
+    for _ in range(4): arm_to(D,P,s,wr,pole=np.array([-1.,0,-.3])); P=fk(D,P[IDX['root']])
+    settle(D,P,s); return fk(D,P[IDX['root']])
+def foot_down(D,P,s,x,z,heel=0.,up=0.,out=2):      # a foot on the floor, or up cm above it; heel: how far the heel is off it, degrees
+    foot_flat(D,s,out); D['foot'+s]=rz(-heel)@D['foot'+s]; y=FL+AY
+    for _ in range(3): leg_to(D,P,s,np.array([x,y,z])); P=fk(D,P[IDX['root']]); y+=FL+up-low(D,P,('foot'+s,))
+    leg_to(D,P,s,np.array([x,y,z])); return fk(D,P[IDX['root']])
+def row(u,foot=1.):
+    D,P=perch(u); g=foot*foot*(3-2*foot); x,z=(a+(b-a)*g for a,b in zip(WIDE,STEP)); P=foot_down(D,P,'.R',x,z,HEEL*(1-g),2.5*np.sin(np.pi*foot) if 0<foot<1 else 0.); P,ax=row_arm(D,P,u); P,db=holding(D,P,'.R',ax); return D,row_hand(D,P),[db,('bench',)+BENCH[1:]]
+WIDE,HEEL=(-14.,27.),16.      # the standing foot before it is placed: a little further out, on its toes
+def row_foot(u): return row(0.,u)
+def row_on(u):      # getting on, the dumbbell already in his hand: stood beside the bench (0), bent over with a hand on it, then that side's knee (1, where row_foot(0) starts)
+    if 'on' not in _B: _B['on']=row(0.,0.)
+    D1,P1,pr=_B['on']; ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); a=ez(u/.45); rt=IDX['root']; N=rotations(stand(),None); E_,_=perch(0.); D={k:v.copy() for k,v in D1.items()}
+    for k in D:
+        if not k.startswith(('upperleg','lowerleg','foot')): D[k]=slerp(N[k],E_[k],a)
+    hips=lambda P:(P[IDX['upperleg01.L']]+P[IDX['upperleg01.R']])/2; h1=hips(P1); h0=np.array([WIDE[0]+3.,FL+AY+.992*(SEG['.R']+SEG2['.R']),WIDE[1]-SIDE_]); h=h0+(h1-h0)*np.array([a,a,.42*a+.58*ez((u-.62)/.26)]); P=fk(D,P1[rt]); P=fk(D,P1[rt]+h-hips(P))
+    P=foot_down(D,P,'.R',*WIDE,HEEL*ez((u-.6)/.4))
+    # the other leg: planted until the hand is down, then the knee comes up and folds behind him, over the edge of the pad, and settles on it
+    f0=np.array([WIDE[0]+1.,WIDE[1]-2*SIDE_+1.])
+    Q={k:v.copy() for k,v in D.items()}; foot_flat(Q,'.L',-2); leg_to(Q,P,'.L',np.array([f0[0],FL+AY,f0[1]])); w1=ez((u-.46)/.20); w2=ez((u-.46)/.3); lift=ez((u-.46)/.2)*(1-ez((u-.84)/.16))      # up beside the bench first, then across, then down
+    out_=about(np.array([1.,0,0]),-15.*ez((u-.42)/.1)*(1-ez((u-.62)/.2))); up_=out_@rz(-14*min(1.,2.2*lift))      # his foot held higher than his knee until it is past the end of the pad
+    for n in('upperleg01.L','upperleg02.L'): D[n]=out_@rz(KNEE*lift)@slerp(Q[n],D1[n],w2)
+    for n in('lowerleg01.L','lowerleg02.L'): D[n]=up_@slerp(Q[n],D1[n],w1)
+    D['foot.L']=up_@slerp(Q['foot.L'],D1['foot.L'],w1); P=fk(D,P[rt])
+    P=reach_out(D,P,'.R',-17.5+(ARMS[0][0]+17.5)*a,17.5+(ARMS[0][1]-17.5)*a,13.-10.*a+6*np.sin(np.pi*a),6.-6*a+3*np.sin(np.pi*a)); P,db=holding(D,P,'.R',rz(LEVEL*(17.5+(ARMS[0][1]-17.5)*a))@np.array([1.,0,0]))
+    # the free hand: from his side to the pad, there before the foot leaves the floor
+    w=ez((u-.08)/.38); G_={k:D[k].copy() for k in D}; P0=reach_out(G_,P.copy(),'.L',-17.5,17.5,10.,4.); fw=unit(P0[IDX['wrist.L']]-P0[IDX['lowerarm01.L']]); set_hand(G_,'.L',fw,np.array([.25,0,1.])); curlset(G_,'.L',10,16,10,6); W1=P1[IDX['wrist.L']]; W0=P0[IDX['wrist.L']]
+    for n in[q+'.L' for q in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING]: D[n]=slerp(G_[n],D1[n],ez(w*1.15))
+    far=.94*(np.linalg.norm(P[IDX['lowerarm01.L']]-P[IDX['upperarm01.L']])+np.linalg.norm(P[IDX['wrist.L']]-P[IDX['lowerarm01.L']])); sh=P[IDX['upperarm01.L']]; to=W0+(W1-W0)*w+np.sin(np.pi*w)*np.array([4.,3.,-2.])-sh; to=sh+to*min(1.,far/np.linalg.norm(to))      # never further than a soft arm reaches
+    for _ in range(4): arm_to(D,P,'.L',to,pole=np.array([-1.,0,-.3])); P=fk(D,P[rt])
+    settle(D,P,'.L'); return D,fk(D,P[rt]),[db,pr[1]]
+SIDE_,KNEE=7.8,36.      # stood: each foot from the middle, cm; and how far the knee comes forward on its way up over the pad, degrees
+def twisted(u):      # the top of the row going wrong
+    global TWIST
+    TWIST=u
+    try: return row(1.)
+    finally: TWIST=0.
 def rounded(u):      # the bottom of the deadlift going wrong
     global ROUND
     ROUND=u
@@ -374,4 +478,4 @@ def toohigh(u):      # the top of the bridge going wrong
     TOOHIGH=u
     try: return bridge(1.)
     finally: TOOHIGH=0.
-MOVES={'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchtuck':couch_tuck,'couchhold':couch_hold,'couchin':couchin,'couchup':couchup,'couchstand':couch_stand,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
+MOVES={'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchtuck':couch_tuck,'couchhold':couch_hold,'couchin':couchin,'couchup':couchup,'couchstand':couch_stand,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}

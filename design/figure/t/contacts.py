@@ -36,4 +36,18 @@ for u in np.linspace(0,1,5):      # the mistakes shown before the fix
     D,P,pr=pose('rounded',u); X=deform(D,P); G_=leg_skin(D,P); say('rounded',u,right=-db_gap(G_,*pr[0][1:3]),left=-db_gap(G_,*pr[1][1:3]),feet=part(X,'foot')[:,1].min()-FL)
     D,P,pr=pose('toohigh',u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; say('toohigh',u,head=y('head'),back=y('spine03','spine02','spine01','shoulder'),feet=y('foot'),elbow=y('upperarm','lowerarm')); weight('toohigh',u,X,pr[0])
     D,P,pr=pose('arched',u); X=deform(D,P); k=P[IDX['lowerleg01.R']]; say('arched',u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-pr[0][2],frontfoot=part(X,'foot.L')[:,1].min()-FL)
+def row_check(mv,u):      # the row: knee, shin and flat hand on the pad (they give up to 1.6 cm), all of the hand on it, the standing foot on the floor unless it is stepping, the hand shut on the weight, and the weight clear of him and the bench
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); db,be=pr[0],pr[1]; top=FL+BENCH[0]; own=lambda *b:np.isin(a,[IDX[n] for n in b]); L=[i for n,i in IDX.items() if n.endswith('.L') and n.startswith(('wrist','meta','finger'))]; hl,hr=np.isin(a,L),ends_of('.R')
+    over=(X[:,0]>be[1]+1)&(X[:,0]<be[2]-1)&(X[:,2]>be[3]+1)&(X[:,2]<be[4]-1); gap=lambda m:float(X[m][:,1].min()-top); k=dict(foot=X[own('foot.R')][:,1].min()-FL); w=[]
+    on=mv!='rowon' or u==1; hand=mv!='rowon' or u>=.46
+    if on: k.update(knee=gap(over&own('lowerleg01.L','upperleg02.L')),shin=gap(over&own('lowerleg02.L')))
+    if hand: k['palm']=gap(hl); w+=['hand over the edge']*bool((~over&hl).any())
+    if mv=='rowfoot' and 0<u<1: k['hips']=k.pop('foot')
+    if mv=='rowon' and .46<u<1: b=over&own('lowerleg01.L','lowerleg02.L','upperleg02.L','foot.L')&(X[:,1]>top-12); w+=['leg in the bench']*(b.any() and gap(b)<-1.6)      # on its way over the edge
+    if mv=='rowon' and u<=.46: k['other foot']=X[own('foot.L')][:,1].min()-FL
+    in_=over&(X[:,1]<top-1.8)&(X[:,1]>top-9); w+=['in the pad: '+' '.join(sorted({n for n,i in IDX.items() if (a[in_]==i).any()}))]*bool(in_.any())
+    g=db_depth(X,*db[1:4],DB); gr,bo=float(g[hr].min()),float(g[~hr].min()); w+=['grip']*(not -1.2<=gr<=.1)+['weight in him']*(bo<0); c=db[1]; w+=['weight in the bench']*(c[2]-DB<be[4] and c[1]-DB<top)
+    lim=lambda n,v:-1.6<=v<=.8 if n!='hips' else v>-1.6; w+=[n for n,v in k.items() if not lim(n,v)]; bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(float(v),1) for n,v in k.items()},'hand to weight',round(gr,2),'weight to body',round(bo,1),'OFF: '+', '.join(w) if w else '')
+for mv,n in(('sarow',9),('rowon',13),('rowfoot',5),('twisted',5)):
+    for u in np.linspace(0,1,n): row_check(mv,u)
 print('LOG',bad,'off')

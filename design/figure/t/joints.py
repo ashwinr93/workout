@@ -78,7 +78,7 @@ def pose_bones(D,P):
         o.data.vertices.foreach_set('co',theirs(x).astype('f4').ravel()); o.data.update()
 POSED={}; PROPS={}
 _make=make
-def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
+def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
 _dp=deform
 def deform(D,P): POSED.update(D={k:v.copy() for k,v in D.items()},P=P.copy()); POSED['X']=_dp(D,P); return POSED['X']
 def bones_shot(path,others,key):
@@ -91,6 +91,25 @@ def bones_shot(path,others,key):
     for q in hid: q.hide_render=False
     for q in OBJ: q.hide_render=True
 WALL=-20.6      # just behind him: his hips reach it part way down (step 22), when the coach says to tap it
+_co={}
+def skin_of(o): v=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',v); return v.reshape(-1,3)
+def course(n):      # five places on his skin along a working muscle of the near side: the lats from the low back up to the armpit, the upper back from the shoulder blade in to the spine
+    if 'rest' not in _co: set_base(RESTB); q=build(); _co['rest']=ours(skin_of(q).astype('f8')); bpy.data.meshes.remove(q.data); set_base(POSED['X'])
+    if n not in _co:
+        X=_co['rest']; m=np.where((mask([n],1)>.6)&(SIDE>0)&(X[:,0]<HEADS[IDX['upperarm01.R']][0]))[0]; q=X[m]; t=q@(unit(np.array([0,1.,.55])) if n=='lats' else np.array([0,0,-1.])); lo,hi=np.percentile(t,[8,92]); _co[n]=[]
+        for x in np.linspace(lo,hi,5): b=np.abs(t-x)<(hi-lo)*.09; c=q[b].mean(0); _co[n].append(m[np.argmin(np.linalg.norm(q-c,axis=1))])
+    return _co[n]
+def courses(o):      # and where they are now, in the picture
+    from bpy_extras.object_utils import world_to_camera_view as wtc
+    v=skin_of(o); return {f'{n}{i}':[round(q.x,4),round(1-q.y,4)] for n in('lats','upperback') for i,j in enumerate(course(n)) for q in[wtc(sc,CAM,Vector(v[j]))]}
+def swell_row(o,D,P,key):      # the row's muscles as they shorten: thicker by what keeps their volume the same, drawn 3 times true like the others (flex.py). Lengths: the lats from the middle of their line on the spine to the upper arm bone, the upper back from the spine to the shoulder blade's inner edge
+    def lens(D,P):
+        pose_bones(D,P); mid=lambda n:ours(np.array([v.co[:] for v in next(o for o in OBJ if o.name==n).data.vertices])); sp_=mid('twelfth thoracic vertebra').mean(0); hu=P[IDX['upperarm01.R']]+D['upperarm01.R']@(unit(ep-sp)*5); b=mid('right scapula'); t4=mid('fourth thoracic vertebra').mean(0); e=b[np.argsort(np.linalg.norm(b-t4,axis=1))[:40]].mean(0); return np.array([np.linalg.norm(hu-sp_),np.linalg.norm(e-t4)])
+    if 'swell' not in _co: _co['swell']=(lens(*pose('sarow',0.)[:2])+lens(*pose('sarow',1.)[:2]))/2
+    L=lens(D,P)/_co['swell']; g=np.zeros(NV); w=np.zeros(NV)
+    for n,l,d in(('lats',L[0],1.3),('upperback',L[1],1.6)): x=mask([n],1); g+=x*3*(l**-.5-1)*d; w+=x
+    for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
+    b=np.clip(bulk(SET[key][1][0],1),0,1); push=g/np.maximum(w,1e-3)*b*b*(3-2*b); attr(o,'push',push); print('LOG row muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
 def spots(D,P):      # places worth naming, in the picture
     from bpy_extras.object_utils import world_to_camera_view as wtc
     sc.view_layers[0].update()
@@ -101,6 +120,8 @@ def spots(D,P):      # places worth naming, in the picture
     e_=P[IDX['head']]+D['head']@np.array([9.,8.,0]); g_=D['head']@np.array([1.,0,0]); r.update({'hipL':P[IDX['upperleg01.L']],'eye':e_,'gaze':e_+g_*min(400.,(e_[1]-FL)/max(1e-3,-g_[1])),'crown':P[IDX['head']]+D['head']@np.array([0,20.,0]),'belly':P[IDX['spine04']]+D['spine04']@np.array([11.,0,0])})      # gaze: where his eyes meet the floor
     r.update({'wallT':np.array([WALL,FL+118,0.]),'wallB':np.array([WALL,FL+1,0.])}); w_=r['weight']; r.update({'pathT':np.array([w_[0],FL+98,w_[2]]),'pathB':np.array([w_[0],FL+3,w_[2]])})      # the wall the coach speaks of; the line the weights hang on when they stay close
     s_=POSED['X'][np.argmax(WB,1)==IDX['upperleg01.R']]; s_=s_[np.argmin(s_[:,1])]; on=lambda x:np.array([x[0],FL,x[2]]); r.update({'seat':s_,'seatF':on(s_),'sole':on(r['ankle']),'soleL':on(r['ankleL']),'stomach':P[IDX['spine02']]+D['spine02']@np.array([11.5,3.,-4.]),'fistR':P[IDX['finger3-1.R']],'fistL':P[IDX['finger3-1.L']]})      # the lowest of his near buttock, and the floor under it and under each ankle
+    if any(q=='bench' for q in PROPS.get('kinds',())):      # the row: his supporting arm and thigh; a line laid across his shoulders, a little above his back; and where his muscles lie on the skin
+        s1,s2=P[IDX['upperarm01.R']],P[IDX['upperarm01.L']]; n_=D['spine01']@np.array([-1.,0,0]); m_=(s1+s2)/2*np.array([1,0,1])+np.array([0,s2[1]+2.,0])+n_*21; z_=D['spine01']@np.array([0,0,27.]); r.update({'shoulderL':s2,'palmL':(P[IDX['wrist.L']]+P[IDX['finger3-1.L']])/2,'levR':m_+z_,'levL':m_-z_,'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.])})
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
@@ -110,7 +131,9 @@ def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN
-    PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P)); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
+    PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P))
+    if any(q=='bench' for q in PROPS['kinds']): a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key)
+    main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
     for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
         if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue
         if l=='mask': mask_shot(path(l),o,slot); continue
