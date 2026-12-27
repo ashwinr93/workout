@@ -1,25 +1,32 @@
 # reveal.py <film> <out.mp4>: cuts a film's parts (shots.py) together and adds the words. reveal.py <film> <still folder> <seconds,...>: single moments, for showing to people.
 # First how to do it, on the plain body, with how far to go; then the working muscles, named; then the bones, only where the mistake to avoid is in the back or a joint and can't be seen from outside.
 import sys,os,subprocess; from names import *; from shots import PARTS
-F=30; e=lambda x:x*x*(3-2*x)
+F=30; RED=os.environ.get('RED','real');      # RED=muted or deep: the other shades, if joints.py has rendered them
+e=lambda x:x*x*(3-2*x)
 def S(part,a,b,t,look='plain',head=None,put={},line=None,arrow=None): return dict(part=part,a=a,b=b,t=t,look=look,head=head,put=put,line=line,arrow=arrow)
 def move(part,look,head,t,hold,back,rest,put={},end={},line=None):      # a rep: there, held, back, rest; put: words all through; end: words at the far end only
     return[S(part,0,1,t,look,head,put),S(part,1,1,hold,look,head,{**put,**end},line),S(part,1,0,back,look,head,put),S(part,0,0,rest,look,head,put)]
-def wrong(no,noput,yes,yesput,arrow=None): return[S('fault',0,1,.9,'bone',no),S('fault',1,1,1.6,'bone',no,noput),S('fault',1,0,1.1,'bone',yes),S('fault',0,0,2.4,'bone',yes,yesput,arrow=arrow)]      # the mistake, then the fix, in one place: 'don't' alone meant little to people who couldn't see what it looks like
-GL={'gmax':((.60,.88),'Glutes')}; HG={'gmax':((.17,.40),'Glutes'),'hams':((.17,.62),'Hamstrings')}; QH={'quads':((.80,.90),'Quads'),'hipflexors':((.82,.34),'Hip flexors')}
+def wrong(before,no,noput,fix,yes,yesput,arrow=None,line=None):      # the mistake, then the fix, in one place: 'don't' alone meant little to people who couldn't see what it looks like. 'Not this' warns as the body sets off into the mistake; 'This' waits until it is right
+    return[S('zoom',0,0,.6,'bone',before,line=line),S('zoom',0,1,1.6,'bone',before,line=line),S('fault',0,1,1.5,'bone',no,line=line),S('fault',1,1,2.6,'bone',no,noput,line),S('fault',1,0,1.6,'bone',fix,line=line,arrow=arrow),S('fault',0,0,3.,'bone',yes,yesput,line,arrow)]
+GL={'gmax':((.40,.90),'Glutes')}; DOWN,UP='Down: working\nas they lengthen','Up: working\nas they shorten'; LG,SH=('longer','ham0','ham1',-.13),('shorter','ham0','ham1',-.13); HG={'gmax':((.17,.40),'Glutes'),'hams':((.17,.84),'Hamstrings')}; HT={'handL':((.80,.20),'Hands on\nyour thigh')}; QH={'quads':((.80,.90),'Quads'),'hipflexors':((.82,.17),'Hip flexors')}
 FILMS={
  'bridge':[S('rep',0,0,1.8,head='How to do it',put={'weight':((.40,.24),'Weight across your hips'),'ankle':((.70,.90),'Feet close to your hips')}),S('rep',0,1,1.3,head='How to do it'),S('rep',1,1,2.4,head='How to do it',put={'hip':((.42,.90),'Shoulders, hips, knees in line')},line=('shoulder','hip','knee')),S('rep',1,0,2,head='How to do it'),S('rep',0,0,.4,head='How to do it')]
-   +move('rep','real','Muscles working',1.3,1.2,2,.8,GL),
- 'deadlift':[S('front',0,0,1.7,head='How to do it',put={'weight':((.80,.36),'A dumbbell\nin each hand')}),S('front',0,1,2,head='How to do it'),S('front',1,1,2.4,head='How to do it',put={'weight':((.22,.90),'Down to\nmid-shin'),'knee':((.17,.55),'Knees\nslightly bent')}),S('front',1,0,1.4,head='How to do it'),S('turn',0,1,1.3)]
-   +move('rep','real','Muscles working',2,.8,1.4,.5,HG)+[S('rep',0,1,1.8,'bone','Protect your back'),S('rep',1,1,.5,'bone','Protect your back')]+wrong('Not this: back rounded',{'back':((.27,.22),'Rounded')},'This: back flat',{'hip':((.15,.55),'Bend at\nthe hips')})+[S('rep',1,0,1.4,'bone','This: back flat')]+[S('rep',0,0,.5),S('turn',1,0,1.1)],
- 'couch':[S('in',0,0,1.6,head='1. Foot up behind you'),S('in',0,.55,1.9,head='2. Knee down on a cushion'),S('in',.55,.55,.7,head='2. Knee down on a cushion'),S('in',.55,1,1.1,head='3. Other foot forward'),S('in',1,1,1.4,head='3. Other foot forward',put={'ankleL':((.80,.93),'Knee over ankle')},line=('kneeL','ankleL')),
-   S('rep',0,1,2.2,'plain','4. Rise up and hold'),S('rep',1,1,3.2,'real','Muscles stretching',QH),S('zoom',0,1,1.6,'bone','Protect your back')]+wrong('Not this: back arched',{'back':((.24,.30),'Arched')},'This: tailbone tucked under',{'glute':((.17,.88),'Squeeze\nthis glute')},('tail',(-.13,-.08),(-.15,.05),(-.055,.075)))+[S('zoom',1,0,1.2,'plain')],
+   +[S('zoom',0,1,1.1)]+[S('near',0,0,.5)]+move('near','real','Muscles working',1.5,1.6,2,0,GL)[:3]+[S('near',0,0,1.)]+[S('zoom',1,0,.9)],
+ 'deadlift':[S('turn',0,0,2.4,head='How to do it',put={'weight':((.80,.36),'A dumbbell\nin each hand')}),S('turn',0,1,1.3,head='How to do it'),S('rep',0,1,2.6,head='How to do it',put={'hip':((.17,.42),'Bend at\nthe hips')}),
+   S('rep',1,1,2.8,head='How to do it',put={'weight':((.20,.90),'Down past\nyour knees'),'knee':((.17,.62),'Knees\nslightly bent')}),S('rep',1,0,1.8,head='How to do it'),S('rep',0,0,.5,head='How to do it')]
+   +[S('behind',0,1,.9)]+[S('work',0,0,.7,'real',DOWN,HG,arrow=LG),S('work',0,1,2.4,'real',DOWN,HG,arrow=LG),S('work',1,1,1.4,'real',DOWN,HG,arrow=LG),S('work',1,0,2.2,'real',UP,HG,arrow=SH),S('work',0,0,.8,'real',UP,HG,arrow=SH)]+[S('behind',1,1,.5),S('behind',1,0,.8)]
+   +[S('rep',0,0,.6,'bone','Keep your\nback flat'),S('rep',0,1,1.8,'bone','Keep your\nback flat')]+wrong('Keep your\nback flat','Not this: back rounded',{'bend':((.40,.16),'Rounded')},'Fix: flatten it','This: back flat',{'hip':((.15,.62),'Bend at\nthe hips')},None,('tail','neck'))+[S('zoom',1,1,.5),S('zoom',1,0,1.),S('rep',1,0,1.6),S('turn',1,0,1.1)],
+ 'couch':[S('in',0,0,2.4,head='1. Foot up behind you',put={'rail':((.84,.22),'Hold a chair\nto balance')}),S('in',0,.55,2.8,head='2. Knee down on a cushion'),S('in',.55,.55,.7,head='2. Knee down on a cushion'),S('in',.55,1,1.6,head='3. Other foot forward'),S('in',1,1,2.2,head='3. Other foot forward',put={'ankleL':((.80,.93),'Knee over ankle')},line=('kneeL','ankleL')),
+   S('rep',0,1,2.2,'plain','4. Rise up and hold'),S('rep',1,1,1.8,'plain','4. Rise up and hold',HT),S('hold',1,1,3.2,'real','Muscles stretching',QH,arrow=('longer','thighT','thighB',0))]+wrong('Keep your hips level','Not this: back arched',{'back':((.24,.30),'Arched'),'beltB':((.17,.52),'Hips tip\nforward')},'Fix: tuck under','This: tailbone tucked',{'glute':((.17,.91),'Squeeze\nthis glute'),'beltB':((.17,.52),'Hips level')},('tail',(-.16,-.10),(-.17,.09),(-.045,.10)),('beltB','beltF'))+[S('zoom',1,1,.5),S('zoom',1,0,1.2,'plain')],
  'row':[S('rep',0,0,.8,head='How to do it')]+move('rep','plain','How to do it',1.4,.6,2,.4)+move('rep','real','Muscles working',1.4,.8,2,.5,{'lats':((.13,.27),'Lats'),'upperback':((.66,.10),'Upper back')})+move('rep','bone','What moves',1.4,1.2,2,.5,{'blade':((.20,.25),'Shoulder blade\nslides in')}),
 }
+LEN=json.load(open(O+'../data/lengths.json'))['bf']['flesh']
+def grow(A,i):      # the arrow is as long as the hamstring's own flesh (lengths.mjs), not as its ends happen to look from this side
+    d=lambda j:np.linalg.norm(np.array(A['ham0'][j])-A['ham1'][j]); n=len(A['ham0'])-1; return d(0)/d(i)*float(np.interp(40-39*i/n,range(41),LEN))/LEN[40]
 _C={}
 def pics(f,p,l):
     if (f,p,l) not in _C:
-        d=f'{O}{f}-{p}-'; r=[Image.open(f'{d}{"real" if l=="real" else "plain"}/{x}').convert('RGBA') for x in sorted(os.listdir(d+'plain'))]
+        d=f'{O}{f}-{p}-'; r=[Image.open(f'{d}{RED if l=="real" else "plain"}/{x}').convert('RGBA') for x in sorted(os.listdir(d+'plain'))]
         if l=='bone': r=[xray(x,Image.open(f'{d}bone/{y}').convert('RGBA')) for x,y in zip(r,sorted(os.listdir(d+'bone')))]
         _C[f,p,l]=[lay(x,'night') for x in r]
     return _C[f,p,l]
@@ -35,8 +42,8 @@ def frame(f,t):
     at={n:q[i] for n,q in A[s['part']].items()}; fade=lambda same_p,same_n:min(1 if same_p else max(0,(el-.15)/.35),1 if same_n else max(0,left/.3),1)
     if s['head']: im=names(im,at,{},fade(pv['head']==s['head'],nx['head']==s['head']),s['head'])
     for n,w in s['put'].items(): im=names(im,at,{n:w},fade(pv['put'].get(n)==w,nx['put'].get(n)==w))
-    if s['arrow']: im=names(im,at,{},fade(0,0),None,None,s['arrow'])
-    if s['line']: im=names(im,at,{},fade(0,0),None,s['line'])
+    if s['arrow']: im=names(im,at,{},fade(pv['arrow']==s['arrow'],nx['arrow']==s['arrow']),None,None,s['arrow']+(grow(A['work'],i),) if s['part']=='work' else s['arrow'])
+    if s['line']: im=names(im,at,{},fade(pv['line']==s['line'],nx['line']==s['line']),None,s['line'])
     return im
 if __name__=='__main__' and len(sys.argv)==4:
     f,d=sys.argv[1:3]; os.makedirs(d,exist_ok=True)

@@ -11,7 +11,13 @@ def names(im,at,put,alpha=1.,heading=None,line=None,arrow=None):      # at: name
                 L_=((x1-x0)**2+(y1-y0)**2)**.5; n=max(1,round(L_/(h*k*.045)))
                 for i in range(n): u,v=(i+.2)/n,(i+.8)/n; d.line([(x0+(x1-x0)*u,y0+(y1-y0)*u),(x0+(x1-x0)*v,y0+(y1-y0)*v)],fill=c_,width=round(h*k*wd))
             for x,y in p: r=h*k*wd*1.25; d.ellipse([x-r,y-r,x+r,y+r],fill=c_)
-    if arrow:      # which way it turns: (spot, then three points to bend through, as steps from the spot in heights of the picture)
+    if arrow and arrow[0] in('longer','shorter'):      # a muscle between two spots: pulled apart, or pushed together; dx: how far beside it, in heights of the picture
+        way,n0,n1,dx=arrow[:4]; z=1.45*(arrow[4] if len(arrow)>4 else 1); p,q=[np.array([at[n][0]*w*k+dx*h*k,at[n][1]*h*k]) for n in(n0,n1)]; m=(p+q)/2; p,q=m+(p-m)*z,m+(q-m)*z; s=h*k*.044
+        for col,g in(((16,24,36,round(a*.75)),h*k*.006),((255,255,255,a),0)):
+            for e in(p,q):
+                u=(e-m)/np.linalg.norm(e-m); t,b=(e,m+u*h*k*.018) if way=='longer' else (m+u*h*k*.018,e); v=(t-b)/np.linalg.norm(t-b); o=np.array([-v[1],v[0]])
+                d.line([tuple(b),tuple(t-v*s*.7)],fill=col,width=round(h*k*.016+2*g)); d.polygon([tuple(t+v*g*1.6),tuple(t-v*(s+g)+o*(s*.7+g*1.3)),tuple(t-v*(s+g)-o*(s*.7+g*1.3))],fill=col)
+    elif arrow:      # which way it turns: (spot, then three points to bend through, as steps from the spot in heights of the picture)
         n,*q=arrow; q=[(at[n][0]*w*k+x*h*k,at[n][1]*h*k+y*h*k) for x,y in q]; t=np.linspace(0,1,40)[:,None]; q=np.array(q); c=(1-t)**2*q[0]+2*t*(1-t)*q[1]+t*t*q[2]; e=c[-1]; v=(e-c[-6])/np.linalg.norm(e-c[-6]); s=h*k*.034; o=np.array([-v[1],v[0]])
         for col,wd in(((16,24,36,round(a*.75)),.024),((255,255,255,a),.012)): g=h*k*(wd-.012); d.line([tuple(p) for p in c[:-4]],fill=col,width=round(h*k*wd),joint='curve'); d.polygon([tuple(e+v*g*.9),tuple(e-v*s-v*g*.4+o*(s*.7+g*.8)),tuple(e-v*s-v*g*.4-o*(s*.7+g*.8))],fill=col)
     for n,((x,y),words) in put.items():

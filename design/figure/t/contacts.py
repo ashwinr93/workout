@@ -12,6 +12,7 @@ for u in np.linspace(0,1,5):
     say('couch',u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-seat,frontfoot=part(X,'foot.L')[:,1].min()-FL,seatdrift=(seat-(globals().setdefault('S0',seat)))+0.)
 for u in np.linspace(0,1,9):      # getting in: the back foot stays on the seat, the knee comes down onto the cushion and not into it, the front foot is down except while it steps
     D,P,pr=pose('couchin',u); X=deform(D,P); seat=pr[0][2]; k=P[IDX['lowerleg01.R']]; kn=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH; ff=part(X,'foot.L')[:,1].min()-FL
+    if u<.6: h=part(X,'meta','finger','wrist.L'); c_=pr[2]; h=h[(np.abs(h[:,2]-c_[2])<1.7)&(np.abs(h[:,0]-c_[1])<21)]; say('hand on chair',u,hand=h[:,1].min()-c_[3] if len(h) else 99.)
     say('couchin',u,backfoot=part(X,'foot.R')[:,1].min()-seat,**({'knee':kn} if u>.55 else {'hips':kn}),**({'frontfoot':ff} if u<.5 or u>.98 else {'elbow':ff}))
 for k in(40,37,34,31,28,25,22,19,16,13,10,7,4,1):      # deadlift: both weights slide down within 3 cm of the legs (minus = clear of them), never into them; feet flat
     D,P,pr=pose('rdl',mixF('rdl',k)); X=deform(D,P); G_=leg_skin(D,P); say('rdl',k/40,right=-db_gap(G_,*pr[0][1:3]),left=-db_gap(G_,*pr[1][1:3]),feet=part(X,'foot')[:,1].min()-FL)

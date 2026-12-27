@@ -1,5 +1,5 @@
 # flex.py: the deadlift's working muscles doing their work: longer and thinner on the way down, shorter and thicker on the way up, the fibres sliding with them. Lengths from data/lengths.json (lengths.mjs).
-# b.sh flex.py <step,...> -> out/st-flex-<step>-<look>.png; b.sh flex.py film -> out/flex-rep-<look>/NNN.png and out/anchors-flex-rep.json. GAIN: how many times true the thickness change is drawn.
+# b.sh flex.py <step,...> -> out/st-flex-<step>-<look>.png; b.sh flex.py film -> out/flex-rep-<look>/NNN.png and out/anchors-flex-rep.json. GAIN: how many times true the thickness change is drawn. NAME=deadlift PART=work LOOKS=real VIEW=DW: the working muscles of the deadlift film itself (after joints.py has made its other pictures).
 exec(open(__import__('os').environ['FIG']+'/t/joints.py').read().split("\nSPP=int(")[0])
 GAIN=float(os.environ.get('GAIN',3)); LEN=json.load(open(S+'data/lengths.json')); HAMS=('bf','st','sm')
 set_base(RESTB); _o=build(); _v=np.empty(NV*3,'f4'); _o.data.vertices.foreach_get('co',_v); XR=ours(_v.reshape(-1,3).astype('f8')); bpy.data.meshes.remove(_o.data)
@@ -29,7 +29,7 @@ def flexed(o,k):      # the skin itself stretches a little (4 to 12 per cent at 
     g=num/np.maximum(w,1e-3); b=bulk(SET['r'][1][0]); b=b*b*(3-2*b); push=GAIN*g*DEPTH*np.clip(b,0,1)
     o.data.attributes['along'].data.foreach_set('value',a.astype('f4')); attr(o,'push',push); return push
 SPP=int(os.environ.get('SPP',48)); LOOKS['today']=dict(LOOKS['real']); MT={'today':tmats('today')}; ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the same clear red, its fibres a little plainer, so their slide can be seen
-MT.update({n:tmats(n) for n in('plain','real')}); rims=RIMS(); VIEW=eval(os.environ.get('VIEW','((6,-10,0),118,8,345)')); CAMS['r']=VIEW
+MT.update({n:tmats(n) for n in('plain','real')}); rims=RIMS(); from shots import *; VIEW=eval(os.environ.get('VIEW','((6,-10,0),118,8,345)')); CAMS['r']=VIEW
 def one_(k,path,looks):
     o,ob,slot=stage('r',k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors('r',o); a.update(spots(D,P)); a.update(ends_(o)); push=flexed(o,k); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main); pq=o.data.attributes['push'].data
     now=np.empty(NV,'f4'); aq,fq=(o.data.attributes[n].data for n in('along','phase')); aq.foreach_get('value',now)
@@ -47,12 +47,12 @@ def ends_(o):      # both ends of the near hamstring and the near glute along th
     return r
 if __name__=='__main__':
     if sys.argv[-1]=='film':
-        n=int(os.environ.get('STEPS',31)); A=[]; d=S+'out/flex-'; looks=os.environ.get('LOOKS','real,today').split(',')
-        for l in['rep-'+l for l in looks]+['zoom-plain']: os.makedirs(d+l,exist_ok=True)
+        n=int(os.environ.get('STEPS',31)); A=[]; NAME,PART=os.environ.get('NAME','flex'),os.environ.get('PART','rep'); d=f'{S}out/{NAME}-'; looks=os.environ.get('LOOKS','real,today').split(',')
+        for l in[PART+'-'+l for l in looks]+(['zoom-plain'] if 'today' in looks else []): os.makedirs(d+l,exist_ok=True)
         for i in range(13 if 'today' in looks else 0):      # the camera comes in
             CAMS['r']=cam(DB_,VIEW,i/12); one_(40,lambda l:f'{d}zoom-{l}/{i:03d}.png',('plain',))
         CAMS['r']=VIEW
-        for i in range(n): A.append(one_(40-39*i/(n-1),lambda l:f'{d}rep-{l}/{i:03d}.png',looks))
-        json.dump({q:[x[q] for x in A] for q in A[0]},open(S+'out/anchors-flex-rep.json','w'))
+        for i in range(n): A.append(one_(40-39*i/(n-1),lambda l:f'{d}{PART}-{l}/{i:03d}.png',looks))
+        json.dump({q:[x[q] for x in A] for q in A[0]},open(f'{S}out/anchors-{NAME}-{PART}.json','w'))
     else:
         for k in sys.argv[-1].split(','): one_(float(k),lambda l:f'{S}out/st-flex-{k}-{l}{os.environ.get("TAG","")}.png',('real',))

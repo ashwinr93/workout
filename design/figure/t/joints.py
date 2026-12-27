@@ -78,7 +78,7 @@ def pose_bones(D,P):
         o.data.vertices.foreach_set('co',theirs(x).astype('f4').ravel()); o.data.update()
 POSED={}; PROPS={}
 _make=make
-def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; return _make(pr,*a)
+def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
 _dp=deform
 def deform(D,P): POSED.update(D={k:v.copy() for k,v in D.items()},P=P.copy()); POSED['X']=_dp(D,P); return POSED['X']
 def bones_shot(path,others,key):
@@ -94,17 +94,20 @@ def spots(D,P):      # places worth naming, in the picture
     from bpy_extras.object_utils import world_to_camera_view as wtc
     sc.view_layers[0].update()
     def mid(n): o=next(o for o in OBJ if o.name.startswith(n)); v=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',v); return ours(v.reshape(-1,3).astype('f8')).mean(0)
-    r={'ankleL':P[IDX['foot.L']],'kneeL':P[IDX['lowerleg01.L']],'shoulder':P[IDX['upperarm01.R']],'elbow':P[IDX['lowerarm01.R']],'ankle':P[IDX['foot.R']],'blade':mid('right scapula'),'weight':np.array(PROPS['w']) if PROPS.get('w') is not None else P[IDX['wrist.R']],'hip':P[IDX['upperleg01.R']],'knee':P[IDX['lowerleg01.R']],'glute':P[IDX['upperleg01.R']]+D['root']@np.array([-4.5,-7.,4.]),'back':mid('third lumbar vertebra'),'tail':mid('sacrum')}
+    r={'ankleL':P[IDX['foot.L']],'kneeL':P[IDX['lowerleg01.L']],'shoulder':P[IDX['upperarm01.R']],'elbow':P[IDX['lowerarm01.R']],'ankle':P[IDX['foot.R']],'blade':mid('right scapula'),'weight':np.array(PROPS['w']) if PROPS.get('w') is not None else P[IDX['wrist.R']],'hip':P[IDX['upperleg01.R']],'knee':P[IDX['lowerleg01.R']],'glute':P[IDX['upperleg01.R']]+D['root']@np.array([-11.,-8.,5.]),'back':mid('third lumbar vertebra'),'tail':mid('sacrum'),'neck':mid('first thoracic vertebra'),'bend':mid('eighth thoracic vertebra'),'handL':P[IDX['wrist.L']],'rail':PROPS.get('rail')}
+    T=D['root']@rz(-5.7); c=(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2; r.update({'beltB':c+T@np.array([-19.,8.,0]),'beltF':c+T@np.array([19.,8.,0])})      # the line of his hips, sloping 5.7 degrees down to the front when he stands, as a pelvis does: level once he has tucked
+    F_=D['upperleg01.R']; r.update({'thighT':r['hip']+F_@np.array([23.,-2.,0]),'thighB':r['knee']+F_@np.array([23.,8.,0])})      # in front of the back thigh
+    r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN
     PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P)); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
-    for l in looks:
+    for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
         if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue
-        q.foreach_set('value',main if l=='real' else main*0); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
+        q.foreach_set('value',main*0 if l=='plain' else main); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
     for q in[o]+ob: bpy.data.meshes.remove(q.data)
     return a
-SPP=int(os.environ.get('SPP',48)); MT={n:tmats(n) for n in('plain','real')} if __name__=='__main__' else {}; rims=RIMS()
+SPP=int(os.environ.get('SPP',48)); MT={n:tmats(n) for n in('plain','real','muted','deep')} if __name__=='__main__' else {}; rims=RIMS()
 if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py); LOOKS= (empty) only works out where the names go
     for x in sys.argv[-1].split(','):
         film,_,only=x.partition('/')

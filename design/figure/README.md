@@ -31,22 +31,26 @@ Run one Blender at a time (copies started together clash over the graphics cache
 
 Each film goes: how to do it, with how far to go; the main muscles, named; then, only where the rule below says so, the bones.
 
-- **What the picture shows, and what is left to the coach.** Shown: where the feet and weight go, how many weights, the end point (a dashed line or a named place), how to get into the couch stretch in four numbered steps, the mistake and its fix. Left to the coach's voice: sets, reps, how long to hold, breathing, how heavy, the towel under the dumbbell, pressing through the feet, changing sides, getting out of a stretch, and holding on to something while getting into it. Every viewer asked for some of these.
+- **What the picture shows, and what is left to the coach.** Shown: where the feet and weight go, how many weights, the end point (a dashed line or a named place), how to get into the couch stretch in four numbered steps, the mistake and its fix. Left to the coach's voice: sets, reps, how long to hold, breathing, how heavy, the towel under the dumbbell, pressing through the feet, changing sides, and getting out of a stretch. Every viewer asked for some of these.
 - **Bones only where they help:** use them when the main mistake is in the back or a joint *and* a line on the body can't show it. Then show the mistake first and the fix straight after, in the same pose: "Don't round here" and "Don't arch here" meant little to viewers who couldn't see what rounding or arching looks like.
-  - Deadlift: yes (back rounded, then flat). Couch stretch: yes (back arched, then tailbone tucked under), on trial and from close up: at whole-body size viewers could barely see the pelvis tip (see Still weak). How to tuck is the exercise's own Focus, "Squeeze this glute", with an arrow; "tuck your tailbone" alone left them asking how.
+  - Deadlift: yes (back rounded, then flat). Couch stretch: yes (back arched, then tailbone tucked), close up and side on, **with a dashed line for the hips** that tips and levels. The bones alone looked the same in both to every viewer; with the line all five saw the difference. The line is drawn 5.7 degrees off the pelvis's own level, which is how a pelvis slopes when he stands, so "Hips level" is true of it. How to tuck is the exercise's own Focus, "Squeeze this glute", with an arrow; "tuck your tailbone" alone left them asking how.
   - Bridge: no; the shoulder, hip and knee line says when to stop, which is also the fix for arching.
   - Row: no by the rule (its mistakes, twisting and swinging, show from outside). Its bones film exists to prove the arm, shoulder and rib bones.
 - **A label must be true of the pose on screen**, and says what to do in the exercise's own words where they fit. `t/measure.py` prints the numbers: bridge at the top, shoulder to hip to knee 178 degrees; deadlift at the bottom, knees bent 22 degrees, weights 41% of the way down the shin, the lower back within 2 degrees of its standing shape; couch stretch, front knee within 1 cm of the ankle on stepping forward (7 cm past it once risen), pelvis from 15 degrees forward to 6 back.
-- **A true label can still look false.** The deadlift's spine kept its standing shape exactly, yet viewers saw a rounded back, because the shoulders hung forward. The shoulders are now drawn back and down and the chest a little open, as `library.js` says. The first view is turned to 52 degrees from the front, since seen more head-on even a flat back looks humped. Its knees bent 38 degrees in the old data, too much for "slightly bent"; now 22, with his weight still over mid-foot.
+- **A true label can still look false.** The deadlift's spine kept its standing shape exactly, yet viewers saw a rounded back, because the shoulders hung forward. The shoulders are now drawn back and down and the chest a little open, as `library.js` says. It is taught from the side (106 degrees), since from the front the hips can't be seen going back and even a flat back looks humped; the film opens from the front for a moment, to show two dumbbells. Its knees bent 38 degrees in the old data, too much for "slightly bent"; now 22, with his weight still over mid-foot.
 - `t/contacts.py` checks that everything that should rest on something does, and that the deadlift's weights stay within 3 cm of the legs without sinking in. Run it and `measure.py` after any pose change.
 - A bent knee is wrapped round its joint (`deform` in `t/moves.py`): plain skinning pulled the front of a fully bent knee in behind the joint.
 - **Joints** (`t/joints.py`): BodyParts3D's real spine, ribs, breastbone, pelvis, thigh, shin, kneecap, collarbone, shoulder blade and arm bones to the wrist, on the near side; all were already on disk. In the row the ribs are dimmed so the shoulder blade can be picked out.
   - The kneecap turns two thirds as far as the knee bends, held by a tendon of fixed length. The two-thirds figure is from a published study (PMC3728417) of which only the search extract could be read. Its exact path is still approximate.
   - The shoulder blade slides round the ribs to follow the shoulder; approximate, not from a measured path.
   - Fibre directions are unchanged and approximate: no readable source gave a usable figure.
+- **A heading changes only once the body has got there.** "This: back flat" over a back still unrolling was read as the mistake.
+- The couch stretch is entered holding a chair, which is also in the exercise's own text now (`library.js`, source in `docs/sources.md`); the hand lets go once the knee is down.
 - Pointers have a dark edge, or they vanish on pale bone.
+- The deadlift's muscles come from `t/flex.py`, not `joints.py`: `PX=904 t/b.sh t/joints.py film deadlift`, then `NAME=deadlift PART=work LOOKS=real VIEW=DW PX=904 t/b.sh t/flex.py film`. It is rendered in clear red only.
+- `LOOKS= t/b.sh t/joints.py film couch` works out where the names go again without rendering a picture.
 - **Run:** the parts of each film are listed in `t/shots.py`, the cuts, words and timing in `t/reveal.py` (`FILMS`).
-  - a quick draft: `STEPS=5 SPP=12 PX=565 t/b.sh t/joints.py film bridge`; the real thing: `PX=904 t/b.sh t/joints.py film bridge` (or one part, `couch/in`), a few seconds a picture
+  - a quick draft: `STEPS=5 SPP=12 PX=565 t/b.sh t/joints.py film bridge`; the real thing: `PX=904 t/b.sh t/joints.py film bridge` (or one part, `couch/in`), a few seconds a picture. Without `PX=904` it renders at draft size without saying so; check the finished film is 904 wide
   - then `python3 t/reveal.py bridge page/bridge.mp4`, or single moments: `python3 t/reveal.py bridge <folder> 1,4.5`
   - a still: `t/b.sh t/joints.py deadlift/rep:1:real+bone`; camera angles: `t/angles.py`
 
@@ -54,7 +58,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
 
 **Viewers** are fresh AI agents told nothing about the films and shown stills at 304×280. They are stand-ins, not real people, and they saw stills, not movement.
 
-**Muscles that contract (trial on the deadlift, 2026-12-27; not picked yet).** The owner asked "do you think the muscle fibres are contracting and relaxing properly in our model?" They weren't: a fixed swell stuck to the skin.
+**Muscles that contract (trial on the deadlift, 2026-12-27; now in the deadlift's film, the owner still to confirm).** The owner asked "do you think the muscle fibres are contracting and relaxing properly in our model?" They weren't: a fixed swell stuck to the skin.
 
 - `t/lengths.mjs` takes the lengths from the project's published leg model (Delp's paths, `../anatomy`), turned to this film's softer knees: hamstrings' flesh 20-26% shorter standing than at the bottom, glutes 24%. `t/flex.py` draws them: the fibres slide and stretch by that much (less what the skin already stretches), and the muscle thins and thickens to keep its volume.
 - **The thickness is drawn 3 times true** (`GAIN`): true to life it is about 5 mm on the thigh, invisible on a phone. Even at 3 times it is subtle; the arrow and the words carry the meaning.
@@ -62,15 +66,23 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
 - The arrow's length follows the hamstring's. Headings say "working" both ways: "Down: muscles lengthen" made a cold viewer think they were resting.
 - Run: `node t/lengths.mjs`; `PX=904 t/b.sh t/flex.py film`; `python3 t/flexcut.py work page/deadlift-work.mp4`; `... compare page/deadlift-compare.mp4` (today's look beside it).
 
+**What the stand-ins chose (2026-12-27).** Nine fresh AI viewers over three rounds, shown each film as a frame every half second, versions unnamed and in shuffled order.
+
+- **Red:** clear red, first choice of all three who voted, on every film. Slightly ahead of the deeper one ("raw meat", "bruise"), clearly ahead of the quieter one ("sunburn", "rash").
+- **Bridge and couch stretch:** the new cuts, over the round before, by all three. The old couch stretch looked tidier; the chair and the hips line won on teaching.
+- **Deadlift muscles:** all seven who compared said the contracting close-up shows the work best, and most said the full-body view looks best. So the film joins them: the contracting muscles and growing arrow, his whole body in frame, from slightly behind (`DW`). That exact mix, with the words and arrow length of the last cut, hasn't been shown to a fresh viewer.
+- Words that failed: "Protect your back" (says nothing), "Down: muscles slow you" and "stretch and hold you" (baffling), "Belt level" (he wears none), "Now fix it" (how?), "Down to mid-shin" (the weights stop 41% down the shin; now "Down past your knees").
+
 **Still weak:**
 
-- The couch stretch's arched and tucked backs still look nearly alike to viewers in stills, even close up; the pelvis moves about 30 degrees, and more would be untrue. The bones stay there only until a real person has watched the film move; if they can't see it either, drop them and leave the tuck to the coach.
-- Getting into the couch stretch looks like a balance risk. The exercise's text doesn't mention holding on to anything while the foot goes up.
-- With the camera turned to show a flat back, the deadlift's two dumbbells overlap more; the words "A dumbbell in each hand" carry it.
-- The bridge's glutes: seen from the side they are a small patch low on the hip, and some still call it a sore. The dumbbell is seen end-on, and can look as if it sits on the belly.
+- Getting into the couch stretch is still the frightening part: the film opens with the foot already on the sofa, and he lets go of the chair once the knee is down. Viewers want to see the foot go up, and the way out.
 - The muscle names (glutes, hamstrings, quads, hip flexors, lats) are jargon to a beginner. They stay, by the owner's rule on real muscle names; the coach can say where they are.
-- Red means "working" in one film and "stretching" in another; only the heading says which.
+- "Working as they lengthen" sounds odd to a beginner; every simpler wording tried did worse.
+- Knees "slightly bent" (22 degrees) look almost straight from the side.
+- The bridge doesn't show its mistake (arching at the top), and its close-up cuts off his head.
+- The arched and rounded backs are clear from the dashed line and the bones; the body's outline alone still changes little.
+- Red means "working" in one film and "stretching" in another; only the heading and the arrow say which.
 - In the row, at the top, the dumbbell overlaps the hand on the bench.
-- From behind, the deadlift's red can look like shorts, in any shade.
+- From behind, the deadlift's red can look like shorts, and a few find the unclothed figure or the bones a little creepy.
 
 **Not done:** the other exercises; the left arm, hand, foot and skull bones; playing in the app or on the TV. The woman's body hasn't been tried on the new poses. The lower back is a drawn strip (the real muscle lies under a sheath). BodyParts3D's files are share-alike (CC BY-SA 2.1 JP): credit and label anything made from them, and settle the credit before any release.
