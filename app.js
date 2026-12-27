@@ -624,6 +624,7 @@ const Film = {
         r.line = line;
         const [, part, i] = d.lines[line]?.clip.match(/^(setup|move|rep|feel|watch|kit)(\d*)$/) || [];
         if (part) UI.showPart(part, +i);
+        else if (/^(remember|key)$/.test(d.lines[line]?.clip)) UI.showFocus();
         UI.stopCues();                             // the panel follows the film
       }
       if (r.endAt && t >= r.endAt) return this.over();
@@ -2400,8 +2401,11 @@ const UI = {
     const [sec, off] = this.alias?.[part] || [part, 0];
     this.showLine(sec, off + i, restart);
   },
+  // Up next, as a lesson comes to its Focus: that, in place of the sections, until the next line shows
+  showFocus() { $("taught")?.classList.add("focusing"); },
   showLine(sec, i, restart) {
     if (!this.lines?.[sec]) return;
+    $("taught")?.classList.remove("focusing");
     const n = this.lines[sec];
     this.sec = sec; this.cueIdx = (i + n) % n;
     for (const b of $("tabs")?.children || []) if (b.dataset.sec) b.setAttribute("aria-selected", b.dataset.sec === sec);
@@ -2435,7 +2439,8 @@ const UI = {
       ${this.head(st, v, `<div class="target-row">${this.amountPill(st.dose)}<span class="muscles">${esc(muscleList(v.muscles.main))}</span></div>`)}
       <i class="grow"></i>
       ${kit ? `<div class="need"><div class="label">You need</div><p>${kit}</p></div>` : ""}
-      ${this.sections(st, Film.on() ? ["setup", "move", "watch", "feel"] : ["setup"])}
+      ${Film.on() ? `<div class="taught" id="taught">${this.sections(st, ["setup", "move", "watch", "feel"])}<div class="focus"><div class="label">Focus</div><p>${esc(describe(st.key, vi).focus)}</p></div></div>`
+        : this.sections(st, ["setup"])}
       <i class="grow"></i>
       </div>
       ${this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-add", "+15s"], this.swapButton(), ["c-done", "I'm ready", true]])}`;

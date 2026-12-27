@@ -351,6 +351,7 @@ h1, h2, h3, p { margin: 0; }
 .film-words { position: absolute; left: max(12px, 3cqw); top: max(10px, 4cqh); max-width: 46cqw; display: flex; flex-direction: column; gap: .15em;
   font-size: max(14px, 4.3cqh); line-height: 1.2; color: #c3cbd6; text-shadow: 0 1px 6px rgba(8, 12, 16, .9); opacity: 0; transition: opacity .25s; pointer-events: none; }
 .film-words.on { opacity: 1; }
+.film-words > * { text-wrap: balance; }                 /* two even lines, not one word left over */
 .film-words.mirror { left: auto; right: max(12px, 3cqw); text-align: right; }   /* the empty corner is on the other side too */
 .film-words b { font-size: 1.45em; font-weight: 750; letter-spacing: -0.01em; color: #fff; }
 .film-words.bad b { color: var(--caution); }
@@ -393,6 +394,10 @@ h1, h2, h3, p { margin: 0; }
 .hold.ready .clock { color: var(--muted); }
 
 .focus { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+/* Up next beside a lesson: its sections and its Focus share one place, so nothing moves when they change over */
+.taught { display: grid; }
+.taught > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.taught:not(.focusing) > .focus, .taught.focusing > .form { visibility: hidden; }
 .focus p { font-size: clamp(15px, 3.4vh, 20px); font-weight: 650; line-height: 1.25; }
 .form { display: flex; flex-direction: column; gap: 6px; }
 /* the description's sections (Set up · Movement · Watch for · Feel), the dots for the shown one's lines */

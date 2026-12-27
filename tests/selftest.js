@@ -1086,6 +1086,10 @@
       check(await says(clip) && W.step().type === "next", `${name}: ${clip} wasn't said in Up next`);
       await settle(0.1); check(panel() === sec, `${name}: the panel shows ${panel()} while the film says ${clip}`);
     }
+    const taught = () => [".form", ".focus"].filter((c) => getComputedStyle($("taught").querySelector(c)).visibility === "visible").join();
+    check(taught() === ".form", `${name}: the panel shows ${taught()} before the Focus`);
+    await says("key"); await settle(0.1); check(taught() === ".focus" && $("taught").querySelector(".focus p").textContent === describe(K, 0).focus, `${name}: the panel shows ${taught()} while the film says the Focus`);
+    await until(() => !Film.run, 60); await settle(0.3); check(taught() === ".form" && panel() === "setup", `${name}: after the lesson the panel shows ${taught()}`);
     await until(() => W.step().type === "work", 60); await settle(200);
     whole(name);
     check(times(SAY.sets(4)) === 1 && times(SAY.target({ ...W.step().dose })) === 1 && !T.said.some((x) => x.film && /^(sets|target|rest|name|next)$/.test(x.clip)), `${name}: the amount isn't this plan's, said once by the coach`);
