@@ -525,6 +525,7 @@ h1, h2, h3, p { margin: 0; }
   .head-text { display: contents; }
   .head .name { grid-column: 1 / -1; }
   .head .target-row { grid-column: 1; }
+  .context.next ~ .head .muscles { flex: 0 0 auto; max-width: 100%; }   /* the names whole, under the amount if they don't fit beside it */
   .head .hold { grid-column: 1; justify-self: start; }
   .head .fig.badge { grid-column: 2; width: 48px; height: 48px; }
   .hold { gap: 10px; }
@@ -533,4 +534,14 @@ h1, h2, h3, p { margin: 0; }
   .context { white-space: normal; }                       /* a long top line wraps rather than lose its end */
   .context .rest-line { display: block; margin-top: 2px; }   /* its own line: too long to share the top line */
   .context .rest-line .sep { display: none; }
+}
+
+/* the narrowest phones: the step's heading and the main button each keep to one line */
+@media (max-width: 380px) and (orientation: portrait) {
+  .context.next { letter-spacing: 0; font-size: 12px; gap: 6px; }
+  .video:has(> .film:not([hidden])) { height: clamp(56.25vw, 100dvh - 540px, 75vw); }   /* the text wraps into more lines here */
+  .name { font-size: 24px; }
+  .controls { gap: 5px; }
+  .ctl { padding: 0 8px; }
+  .ctl.primary { white-space: nowrap; font-size: 17px; }
 }
