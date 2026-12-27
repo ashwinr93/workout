@@ -10,6 +10,7 @@ LOOKS={
  'deep':  _red('#74202a','#a93a42'),      # darker, towards wine
 }
 LOOKS['real']=LOOKS[os.environ.get('RED','soft')]; LOOKS['plain']=dict(LOOKS['real'])      # plain: before the muscles show
+ALONG=(.12,.08)      # how often the streaks break along the fibres, per cm
 def tissue(body,rest,dark,light,tendon,amp=.42):      # the muscle rises out of the body and fades into it: no outline, one swell over neighbours that work together, a quiet seam between them
     m=mat_principled('tissue',hexc(body),.55,0,.35); m.displacement_method='BOTH'; t=m.node_tree; N=t.nodes; K_=t.links; b=N['Principled BSDF']; out=N['Material Output']
     def at(n): a=N.new('ShaderNodeAttribute'); a.attribute_name=n; return a.outputs['Fac']
@@ -34,12 +35,12 @@ def tissue(body,rest,dark,light,tendon,amp=.42):      # the muscle rises out of 
     def streak(across,along,seed):      # long thin noise laid along the fibres
         c=N.new('ShaderNodeCombineXYZ'); K_.new(mth('MULTIPLY',at('phase'),across),c.inputs[0]); K_.new(mth('MULTIPLY',at('along'),along),c.inputs[1]); c.inputs[2].default_value=seed
         q=N.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=1.; q.inputs['Detail'].default_value=2.; K_.new(c.outputs[0],q.inputs['Vector']); return ramp(q.outputs['Fac'],.3,.7)
-    d,td,bk=at('dist'),at('tendon'),at('bulk'); fine,coarse=streak(7.,.12,1.),streak(2.6,.08,7.); fib=mth('ADD',mth('MULTIPLY',fine,.5),mth('MULTIPLY',coarse,.5)); on=mth('MULTIPLY',ramp(bk,.36,.62),mth('SUBTRACT',1.,ramp(td,.15,.95))); deep_=ramp(bk,.45,.95)
+    d,td,bk=at('dist'),at('tendon'),at('bulk'); fine,coarse=streak(7.,ALONG[0],1.),streak(2.6,ALONG[1],7.); fib=mth('ADD',mth('MULTIPLY',fine,.5),mth('MULTIPLY',coarse,.5)); on=mth('MULTIPLY',ramp(bk,.36,.62),mth('SUBTRACT',1.,ramp(td,.15,.95))); deep_=ramp(bk,.45,.95)
     flesh=mix(mth('ADD',.25,mth('MULTIPLY',fib,.75)),hexc(dark),hexc(light)); flesh=mix(mth('MULTIPLY',td,.35),flesh,hexc(tendon)); flesh=mix(ramp(d,0.,.55,.38,0.),flesh,hexc(dark)); c=mix(on,hexc(body),flesh)
     K_.new(c,b.inputs['Base Color'])
     dome=mth('SUBTRACT',1.,mth('EXPONENT',mth('MULTIPLY',d,-1.1))); grey=mth('MULTIPLY',mth('MULTIPLY',mth('MULTIPLY',dome,amp*rest),at('flesh')),mth('SUBTRACT',1.,on))
     red=mth('ADD',mth('MULTIPLY',deep_,amp*.62),mth('MULTIPLY',mth('MULTIPLY',dome,amp*.38),on)); red=mth('MULTIPLY',red,mth('SUBTRACT',1.,mth('MULTIPLY',td,.45)))
-    fibh=mth('MULTIPLY',mth('MULTIPLY',mth('SUBTRACT',fib,.5),deep_),.06); h=mth('ADD',mth('ADD',grey,red),fibh)
+    fibh=mth('MULTIPLY',mth('MULTIPLY',mth('SUBTRACT',fib,.5),deep_),.06); h=mth('ADD',mth('ADD',mth('ADD',grey,red),fibh),at('push'))      # push: thicker or thinner than at rest, in cm (flex.py); nothing where it isn't set
     ds=N.new('ShaderNodeDisplacement'); ds.inputs['Midlevel'].default_value=0; ds.inputs['Scale'].default_value=1/K; K_.new(h,ds.inputs['Height']); K_.new(ds.outputs[0],out.inputs['Displacement'])
     K_.new(mix(mth('MULTIPLY',on,mth('SUBTRACT',1.,td)),(.55,)*3,(.5,)*3),b.inputs['Roughness']); return m
 _pt=paint; _bk={}

@@ -54,6 +54,14 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
 
 **Viewers** are fresh AI agents told nothing about the films and shown stills at 304×280. They are stand-ins, not real people, and they saw stills, not movement.
 
+**Muscles that contract (trial on the deadlift, 2026-12-27; not picked yet).** The owner asked "do you think the muscle fibres are contracting and relaxing properly in our model?" They weren't: a fixed swell stuck to the skin.
+
+- `t/lengths.mjs` takes the lengths from the project's published leg model (Delp's paths, `../anatomy`), turned to this film's softer knees: hamstrings' flesh 20-26% shorter standing than at the bottom, glutes 24%. `t/flex.py` draws them: the fibres slide and stretch by that much (less what the skin already stretches), and the muscle thins and thickens to keep its volume.
+- **The thickness is drawn 3 times true** (`GAIN`): true to life it is about 5 mm on the thigh, invisible on a phone. Even at 3 times it is subtle; the arrow and the words carry the meaning.
+- The glutes' fibres now run at Delp's angles (44 to 68 degrees below level); before, too flat.
+- The arrow's length follows the hamstring's. Headings say "working" both ways: "Down: muscles lengthen" made a cold viewer think they were resting.
+- Run: `node t/lengths.mjs`; `PX=904 t/b.sh t/flex.py film`; `python3 t/flexcut.py work page/deadlift-work.mp4`; `... compare page/deadlift-compare.mp4` (today's look beside it).
+
 **Still weak:**
 
 - The couch stretch's arched and tucked backs still look nearly alike to viewers in stills, even close up; the pelvis moves about 30 degrees, and more would be untrue. The bones stay there only until a real person has watched the film move; if they can't see it either, drop them and leave the tuck to the coach.
