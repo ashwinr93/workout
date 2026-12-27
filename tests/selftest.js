@@ -172,8 +172,9 @@
       getinWords: [{ at: 1, until: 4, title: "In" }], loopWords: [{ at: 1, until: 4, title: "Breathe" }] };
   };
   const withFilms = async (keys, f) => {
+    const had = keys.map((k) => [k, EX[k].film, FM.data[k]]);    // one of them may have its own by now
     keys.forEach((k) => { EX[k].film = true; FM.data[k] = standIn(k); });
-    try { return await f(); } finally { T.onTick = null; Workout.exit(); keys.forEach((k) => { delete EX[k].film; delete FM.data[k]; }); FM.reset(); }
+    try { return await f(); } finally { T.onTick = null; Workout.exit(); had.forEach(([k, film, data]) => { delete EX[k].film; delete FM.data[k]; if (film) { EX[k].film = film; FM.data[k] = data; } }); FM.reset(); }
   };
   const realTick = Workout.tick;
   Workout.tick = function () { realTick.call(this); if (this.tickId) T.onTick?.(); };
@@ -308,7 +309,7 @@
     check(!T.playingUntil && T.said.length === n, "coach talked over a video unmuted from its own controls");
 
     // 6. Video mode on a silent demo: the coach speaks, the video stays muted
-    await reset("coach");
+    await reset("coach"); demoIs("sarow", 0);    // its YouTube demo, not its film
     openDay(0); Workout.start({ warm: false, cool: false, label: "t" }); await settle(2);
     $("sound-btn").click(); await settle(2);
     n = T.said.length;
@@ -317,7 +318,7 @@
     check(saidSince(n).includes(SAY.name("sarow")), "coach silent on a demo with no voice in Video mode");
     check(on("voice-btn") && $("sound-btn").classList.contains("idle"), "buttons don't show the coach filling in");
     jumpTo("floorpress"); await settle(4);
-    check(!FY.muted && Sound.mode === "video", "Video mode didn't resume on the next demo with a voice");
+    check(!FY.muted && Sound.mode === "video", "Video mode didn't resume on the next demo with a voice"); demoIs();
 
     // 7. Phone blocks video sound: the app says so, never mutes on its own, coach stays quiet
     await reset("coach", { policy: "block" });
@@ -1073,7 +1074,8 @@
       check(cut || !T.cuts.length, `${name}: cut off ${T.cuts.join("; ")}`);
       check(!T.overlaps.length && !T.overVideo.length && !T.beepsOver.length, `${name}: ${[...T.overlaps, ...T.overVideo, ...T.beepsOver].join("; ")}`);
     };
-    const open = async (o = {}, plan = `${K}.4x6-8,sarow.3x10`, mode = "coach") => {
+    const plain = Object.keys(EX).find((k) => !EX[k].film && EX[k].reps && EX[k].rest && !EX[k].videos[0].voice);    // what comes next: no film, a silent demo
+    const open = async (o = {}, plan = `${K}.4x6-8,${plain}.3x10`, mode = "coach") => {
       W.exit(); await settle(1);
       demoIs(); FY.reset(); FM.reset(o); useSound("coach");
       Object.assign(T, { said: [], cuts: [], overlaps: [], overVideo: [], beepsOver: [], errors: [], delay: 0 });
@@ -1115,9 +1117,17 @@
     // and straight on past the exercise: the sentence ends unseen, then the next exercise is introduced
     name = "two taps mid-lesson";
     await open(); await says("setup1"); await settle(0.5); $("c-done").click(); $("c-done").click();
-    check(W.step().key === "sarow" && $("film").hidden, `${name}: the film is still on screen`);
+    check(W.step().key === plain && $("film").hidden, `${name}: the film is still on screen`);
     await until(() => W.step().type === "work", 200); whole2(name);
     check(expected(W.steps[2]).every((t) => times(t) === 1), `${name}: the next exercise's Up next lost a line`);
+    // and into another exercise with a lesson: its own lesson follows, whole
+    const other = Object.keys(EX).find((k) => EX[k].film && k !== K), g = FM.data[other];
+    name = "two taps into the next lesson";
+    await open({}, `${K}.4x6-8,${other}.3x10`); await says("setup1"); await settle(0.5); $("c-done").click(); $("c-done").click();
+    check(W.step().key === other, `${name}: not on the next exercise`);
+    await until(() => W.step().type === "work", 300); await settle(1); whole2(name);
+    check(filmOn() && looping() && Film.key === other, `${name}: no loop of ${other} (${Film.key})`);
+    for (const l of g.lines.filter((l) => !["next", "sets", "target", "rest", "remember"].includes(l.clip))) check(times(l.text) === 1, `${name}: "${l.text.slice(0, 45)}" said ${times(l.text)} times`);
 
     // 3. Again replays it from the movement; ‹ starts it afresh
     name = "Again";

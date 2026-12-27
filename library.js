@@ -256,7 +256,7 @@ const EX = {
     name: "Single-Arm Row", sets: 3, reps: "10–12", unit: "reps each side", rest: 60,
     muscles: { main: ["lats", "upperback"], help: ["biceps", "reardelts", "forearms"] },
     type: "pull", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: [],
-    kit: ["dumbbell", "bench"], kitNote: "set flat",
+    kit: ["dumbbell", "bench"], kitNote: "set flat", film: true,
     key: "Pull toward your hip, not your chest",
     // sources for every reason and mistake: docs/sources.md
     setup: [

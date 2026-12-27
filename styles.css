@@ -526,6 +526,7 @@ h1, h2, h3, p { margin: 0; }
   .head .name { grid-column: 1 / -1; }
   .head .target-row { grid-column: 1; }
   .context.next ~ .head .muscles { flex: 0 0 auto; max-width: 100%; }   /* the names whole, under the amount if they don't fit beside it */
+  .context:not(.next) ~ .head .muscles { display: none; }   /* no room beside the amount but for "Lat…"; Up next has just named them, and the figure shows them */
   .head .hold { grid-column: 1; justify-self: start; }
   .head .fig.badge { grid-column: 2; width: 48px; height: 48px; }
   .hold { gap: 10px; }
