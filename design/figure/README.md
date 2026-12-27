@@ -11,7 +11,13 @@ Run one Blender at a time (copies started together clash over the graphics cache
 - a still: `t/b.sh t/render.py g:0,r:6,sf:40` → `out/` (view:step; views in `CAMS`; `PX=1130` for full size, `LOOK=skin`, `BODY=woman`)
 - a rep: `PX=1130 t/b.sh t/render.py film,g,0,40,61,0,1`, then `python3 t/film.py out/film-m-g page/squat.mp4`
 
-**Body against backdrop** (owner, 2026-12-27: likes the grey look, but the body is "almost the same colour as the background"): options in `page/tone-options.jpg`, awaiting their pick; recommended is C, a mid-grey body on near-black: `BASE='#8d939a' GROOVE='#3b4148' IRON='#30363d' PAD='#3a4149' RIM=.35` for `render.py`, `TONE=night` for `film.py`. The backdrop (`t/backdrop.py`) is laid in afterwards, so it changes without a new render.
+**Colours (owner, 2026-12-27; awaiting their pick).** First the pale body was "almost the same colour as the background"; then, with a grey body on near-black, "the bench itself is similar to background now ... think of this from scratch". The rule that came out of it: **backdrop, body, kit and working muscles all touch each other, so each needs its own level or colour, and a change to one is checked against all the others.** Greys alone give only three levels.
+
+- Three schemes in `t/tones.py` (`SCH`), shown in `page/scheme-options.jpg` and, at the phone panel's real 450×280, in a bright room and colour-blind, in `page/scheme-conditions.jpg`: `navy` on `night` (recommended), `mid` on `mid`, `pale` on `pale`.
+- Main muscles solid, helpers striped, as on the app's muscle map: two solid greens either blurred together or made the helpers louder than the main muscles.
+- Everything a person holds, sits, lies or stands on is one colour (weights, bench, mat, band, bar); checked so far on dumbbells, a bench and a mat.
+- `t/tonecheck.py` measures the difference along every line where two things meet, also washed out as on a TV in a bright room and for red-green colour blindness. The two pairs the owner called out scored 14 and 18; the new schemes' outlines and kit score 23 or more (median, as is), except the kit against the body in `navy` (19), where the colour differs too.
+- Run: `t/b.sh t/tones.py g:0,r:6,sf:40,s:40 mid,navy,pale`, `python3 t/tonecheck.py g,r,sf,s mid=mid,navy=night,pale=pale`; a rep: `t/b.sh t/tones.py film s,navy,0,40,61`, then `TONE=night python3 t/film.py …`.
 
 `page/` is the comparison page shown to the owner.
 

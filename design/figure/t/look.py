@@ -5,6 +5,7 @@ if BODY=='woman': _i=np.load(S+'data/w2m.npy'); lab,margin,phase,SIDE=lab[_i],ma
 _H=np.load(S+'data/lab2.npz')['H'].astype('f8'); _H=_H[_i] if BODY=='woman' else _H; CLOTH=np.minimum(91.5-_H[:,1]-.0*_H[:,2],_H[:,1]-(66.+.0*_H[:,0])); CLOTH=np.where(np.abs(_H[:,2])>19.5,-9,CLOTH); CLOTH=np.clip(CLOTH,-9,9)
 GRP={'quads':['rf','vl','vm'],'hams':['bf','st','sm'],'glutes':['gmax','gmed'],'adductors':['addl','addm','grac'],'lats':['lat','teresMaj'],'upperback':['trapM','trapL','rhom','infra'],'biceps':['biceps','brachialis'],'reardelts':['deltR'],'forearms':['foreExt','foreFlex','brachiorad'],'lowerback':['erector'],'calves':['gasM','gasL','soleus']}
 NV=len(lab); _m={}
+STRIPE=(_H@np.array([.35,.8,.5]))/2.5      # cm between stripes, slanted
 def nbf(x): return (np.bincount(E3[:,0],x[E3[:,1]],NV)+np.bincount(E3[:,1],x[E3[:,0]],NV))/D3
 def mask(groups,side=0):
     k=(tuple(groups),side)
@@ -13,7 +14,7 @@ def mask(groups,side=0):
         for _ in range(5): x=.35*x+.65*nbf(x)
         _m[k]=x
     return _m[k]
-def body_mat(base='#b3b7bc',main='#1fcb7c',main2='#0f9c5c',help_='#7fcfa8',rough=.5,relief=1.,fibre=1.,tint=None,skin=0.,groove='#6e747b'):
+def body_mat(base='#b3b7bc',main='#1fcb7c',main2='#0f9c5c',help_='#7fcfa8',rough=.5,relief=1.,fibre=1.,tint=None,skin=0.,groove='#6e747b',stripes=False):
     m=mat_principled('body',hexc(base),rough,0,.4); t=m.node_tree; N=t.nodes; K_=t.links; b=N['Principled BSDF']
     def at(n): a=N.new('ShaderNodeAttribute'); a.attribute_name=n; return a.outputs['Fac']
     def mth(op,*v):
@@ -38,13 +39,14 @@ def body_mat(base='#b3b7bc',main='#1fcb7c',main2='#0f9c5c',help_='#7fcfa8',rough
     bc=mix(mth('MULTIPLY',gr,.30*relief),hexc(base),hexc(groove))
     c=mix(hk,bc,mix(gr,mix(mth('MULTIPLY',fb,.4),hexc(help_),hexc('#5cb489')),hexc('#4b8f6d'))); 
     if skin: c=mix(hk,mix(mth('MULTIPLY',gr,.12),hexc(base),hexc('#8f5f49')),mix(gr,mix(mth('MULTIPLY',fb,.4),hexc(help_),hexc('#5cb489')),hexc('#4b8f6d'))); c=mix(ramp(at('cloth'),-.12,.12),c,hexc('#23282f'))
+    if stripes: c=mix(mth('MULTIPLY',hk,ramp(mth('SINE',mth('MULTIPLY',at('stripe'),2*math.pi)),-.25,.25)),bc,mix(gr,hexc(help_),hexc('#0b5c38')))      # helpers striped, main solid: as on the app's muscle map
     c=mix(mk,c,mix(gr,mix(fb,hexc(main2),hexc(main)),hexc('#075a34'))); K_.new(c,b.inputs['Base Color'])
     h=mth('ADD',mth('MULTIPLY',gr,mth('ADD',-.75*relief,mth('MULTIPLY',on,-.7*relief))),mth('MULTIPLY',fb,mth('ADD',mth('MULTIPLY',mk,.38*fibre),mth('MULTIPLY',hk,.22*fibre)))); h=mth('ADD',h,mth('MULTIPLY',mth('MULTIPLY',fb,fl),.12*fibre))
     bp=N.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=.0016; bp.inputs['Strength'].default_value=1.; K_.new(h,bp.inputs['Height']); K_.new(bp.outputs['Normal'],b.inputs['Normal'])
     if skin: b.inputs['Subsurface Weight'].default_value=skin; b.inputs['Subsurface Radius'].default_value=(1.,.35,.2); b.inputs['Subsurface Scale'].default_value=.012
     K_.new(mix(mk,(rough,)*3,(.38,)*3),b.inputs['Roughness']); return m
 def paint(o,mains,helps,side=0,hside=0):
-    attr(o,'main',mask(mains,side)); attr(o,'help',mask(helps,hside) if helps else np.zeros(NV)); attr(o,'margin',np.where(lab>=0,margin,1.)); attr(o,'phase',phase); attr(o,'flesh',lab>=0); attr(o,'cloth',CLOTH)
+    attr(o,'main',mask(mains,side)); attr(o,'help',mask(helps,hside) if helps else np.zeros(NV)); attr(o,'margin',np.where(lab>=0,margin,1.)); attr(o,'phase',phase); attr(o,'flesh',lab>=0); attr(o,'cloth',CLOTH); attr(o,'stripe',STRIPE)
 _bd=build
 def build(name='BODY'):      # a neutral figure: the finest skin detail eased away at the chest and groin
     o=_bd(name); m=o.data; v=np.empty(NV*3,'f4'); m.vertices.foreach_get('co',v); v=v.reshape(-1,3).astype('f8')
@@ -64,9 +66,7 @@ def build(name='BODY'):      # a neutral figure: the finest skin detail eased aw
     v[u]=x
     m.vertices.foreach_set('co',v.astype('f4').ravel()); m.update(); return o
 SOFT=SUB=None
-RIM=float(os.environ.get('RIM',0)); BASE=os.environ.get('BASE','#b3b7bc'); GROOVE=os.environ.get('GROOVE','#6e747b')     # try-outs of the body's tone
 def lights(k=1.):
-    if RIM: area((-150,120,-190),(0,10,0),60,RIM*60,(.9,.96,1)); area((-150,120,190),(0,10,0),60,RIM*60,(.9,.96,1))      # edge lights from behind
     area((190,190,190),(0,0,0),190,80*k,(1,.985,.96)); area((120,60,-240),(0,0,0),200,22*k,(.93,.97,1)); area((-220,170,-130),(0,20,0),130,70*k); area((-150,130,230),(0,10,0),120,45*k)
 def plant(D,P,x=8):
     an=np.mean([P[IDX['foot'+s]] for s in('.L','.R')],0); rest=HEADS[IDX['foot.L']]; return P+np.array([x-an[0],rest[1]-an[1],0])
