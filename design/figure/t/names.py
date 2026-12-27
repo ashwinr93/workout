@@ -2,7 +2,7 @@
 from backdrop import *; from PIL import ImageDraw,ImageFont
 import json,os
 O=os.path.dirname(os.path.abspath(__file__))+'/../out/'; FONT='/System/Library/Fonts/Helvetica.ttc'
-def names(im,at,put,alpha=1.,heading=None,line=None,arrow=None,size=.060):      # at: name -> spot on the body (0..1); put: name -> (where the words stand, the words); line: spots to join with a dashed line (how far to go); starting with '=', the line stays straight from first to last and the middle spot shows how far off it is
+def names(im,at,put,alpha=1.,heading=None,line=None,arrow=None):      # at: name -> spot on the body (0..1); put: name -> (where the words stand, the words); line: spots to join with a dashed line (how far to go); starting with '=', the line stays straight from first to last and the middle spot shows how far off it is
     w,h=im.size; k=3; L=Image.new('RGBA',(w*k,h*k),(0,0,0,0)); d=ImageDraw.Draw(L); f=ImageFont.truetype(FONT,round(h*k*.054)); a=round(255*alpha)
     if line:
         off=line[0]=='='; p=[(at[q][0]*w*k,at[q][1]*h*k) for q in line[off:]]
@@ -29,5 +29,5 @@ def names(im,at,put,alpha=1.,heading=None,line=None,arrow=None,size=.060):      
         else: sx,sy=X+(tw/2+g)*(1 if dx>0 else -1),Y
         r=h*k*.0085; dk=(16,24,36,a); d.line([(sx,sy),(ax*w*k,ay*h*k)],fill=(16,24,36,round(a*.8)),width=round(h*k*.0085)); d.ellipse([ax*w*k-r*1.7,ay*h*k-r*1.7,ax*w*k+r*1.7,ay*h*k+r*1.7],fill=dk)      # a dark edge, so it shows on pale bone
         d.line([(sx,sy),(ax*w*k,ay*h*k)],fill=(255,255,255,round(a*.9)),width=max(2,round(h*k*.0028))); d.ellipse([ax*w*k-r,ay*h*k-r,ax*w*k+r,ay*h*k+r],fill=(255,255,255,a)); d.text((X-tw/2,Y-th/2),words,font=f,fill=(255,255,255,a),align='center')
-    if heading: d.text((h*k*.045,h*k*.045),heading,font=ImageFont.truetype(FONT,round(h*k*size)),fill=(214,224,236,a))
+    if heading: d.text((h*k*.045,h*k*.045),heading,font=ImageFont.truetype(FONT,round(h*k*.060)),fill=(214,224,236,a))
     im=im.convert('RGBA'); im.alpha_composite(L.resize((w,h),Image.LANCZOS)); return im.convert('RGB')
