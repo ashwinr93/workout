@@ -1,6 +1,6 @@
 exec(open(__import__('os').environ['FIG']+'/t/look.py').read())
 exec(open(S+'t/pose.py').read())
-studio(size=(int(os.environ.get('PX',565)),int(os.environ.get('PX',565))*520//565),samples=48,world=.42,floor=FL); SK=os.environ.get('LOOK')=='skin'; M=body_mat(base='#c58f70',relief=.0,skin=.35,rough=.48) if SK else body_mat(); lights(.92)
+studio(size=(int(os.environ.get('PX',565)),int(os.environ.get('PX',565))*520//565),samples=int(os.environ.get('SPP',48)),world=.42,floor=FL); SK=os.environ.get('LOOK')=='skin'; M=body_mat(base='#c58f70',relief=.0,skin=.35,rough=.48) if SK else body_mat(); lights(.92)
 iron=mat_principled('iron',hexc('#2b2f34'),.45,.0,.5); chrome=mat_principled('chrome',hexc('#9aa1a8'),.28,1.); pad=mat_principled('pad',hexc('#4a5057'),.6); eye=mat_principled('eye',hexc('#b3b7bc'),.4)
 def run(ex,k,cams,mains,helps,name,**kw):
     D,P,pr=pose(ex,FR[ex]['f'][k]); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,mains,helps,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad)
@@ -17,7 +17,10 @@ set_base(RESTB); o=build(); bpy.data.objects.remove(o)   # neutral-figure mask r
 G=(['quads','glutes'],['adductors','hams','upperback']); H_=(['hams','glutes'],['adductors','lowerback','forearms']); R_=(['lats','upperback'],['biceps','reardelts','forearms'])
 CAMS={'g':((2,3,0),40,5,530),'gb':((0,-20,0),150,6,430),'r':((8,3,0),118,8,530),'s':((14,-34,0),132,24,440),'sf':((14,-30,0),62,10,440)}
 SET={'g':('gobletsquat',G,{}),'gb':('gobletsquat',G,{}),'r':('rdl',H_,{}),'s':('sarow',R_,dict(side=1,hside=1)),'sf':('sarow',R_,dict(side=1,hside=1))}
+CAMS.update({'b':((-24,-52,0),62,16,400),'c':((2,-32,0),58,12,520),'bx':((-22,-58,0),90,2,400),'cx':((2,-32,0),90,2,480)})
+SET.update({'bx':('bridge',(['glutes'],['hams']),{}),'cx':('couch',(['quads','hipflexors'],[]),dict(side=1)),'b':('bridge',(['glutes'],['hams']),{}),'c':('couch',(['quads','hipflexors'],[]),dict(side=1))})
 def mixF(ex,k):
+    if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
     if f<1e-6: return a
     b=FR[ex]['f'][min(40,k0+1)]; return dict(R={q:slerp(np.array(a['R'][q]),np.array(b['R'][q]),f) for q in a['R']},P={q:((1-f)*np.array(a['P'][q])+f*np.array(b['P'][q])) for q in a['P']})

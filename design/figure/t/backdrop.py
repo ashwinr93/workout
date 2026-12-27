@@ -6,3 +6,7 @@ def backdrop(size,tone):
     if k: g=np.exp(-((x/w-.5)/.42)**2-((y/h-.9)/.13)**2)[...,None]; q=q+(np.array([72,84,97.])-q)*g*k      # so the feet cast a shadow
     q=q+np.random.default_rng(1).uniform(-.5,.5,(h,w,1)); return Image.fromarray(np.clip(q.round(),0,255).astype('u1')).convert('RGBA')
 def lay(im,tone): im=im.convert('RGBA'); s=backdrop(im.size,tone); s.alpha_composite(im); return s.convert('RGB')
+from PIL import ImageFilter
+def xray(body,bones,alpha=1.,joint=None,r=.16):      # the bones seen through the body: the skin around them darkens, strongest at the joint
+    a=bones.getchannel('A'); w,h=a.size; soft=a.filter(ImageFilter.GaussianBlur(h*.018)).point(lambda v:min(255,int(v*1.7))); dark=Image.new('RGBA',body.size,(24,34,48,255)); out=body.copy()
+    m=Image.eval(soft,lambda v:int(v*.80*alpha)); d=Image.composite(dark,body,m); d.putalpha(body.getchannel('A')); b=bones.copy(); b.putalpha(Image.eval(a,lambda v:int(v*alpha))); d.alpha_composite(b); return d

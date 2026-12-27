@@ -22,6 +22,7 @@ def curlset(D,s,mcp,pip,dip,th=0.,splay=0.):
 def palm(D,P,s,out=3.,along=.92): H=HAND[s]; return P[IDX['wrist'+s]]+D['wrist'+s]@(H['hd']*H['len']*along+H['pn']*out)
 CHEST=None; DB=5.8 if BODY=='man' else 4.9
 def pose(ex,F):
+    if ex in MOVES: return MOVES[ex](F)
     D=rotations(F['R'],None); P=fk(D,np.zeros(3)); props=[]
     if ex=='gobletsquat':
         P=P+np.array([-np.mean([P[IDX['foot'+s]][0] for s in('.L','.R')]),FL+AY-np.mean([P[IDX['foot'+s]][1] for s in('.L','.R')]),0])
@@ -63,4 +64,8 @@ def make(props,iron,chrome,pad):
         elif p[0]=='bench':
             out+=box((-42,FL+36,-22),(76,FL+43,4),pad,2.2)
             for x in(-30,64): out+=box((x-2.2,FL,-11),(x+2.2,FL+36,-7),iron,.5)+box((x-2.2,FL,-24),(x+2.2,FL+4,6),iron,.8)
+        elif p[0]=='mat': out+=box((p[1],FL-1.2,-34),(p[2],FL+.0,34),pad,.5)
+        elif p[0]=='couch': out+=box((p[1]-54,FL+3,-34),(p[1],p[2],44),pad,3.5)+box((p[1]-70,FL+3,-34),(p[1]-48,p[2]+30,44),pad,6)
+        elif p[0]=='cushion': out+=box((p[1]-15,FL,p[2]-15),(p[1]+17,FL+PADH,p[2]+15),iron,2.2)
     return out
+exec(open(S+'t/moves.py').read())

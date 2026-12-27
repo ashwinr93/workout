@@ -21,7 +21,7 @@ def idmat(kit):
     t.links.new(last,e.inputs[0]); return m
 def mats(n):
     if n=='id': k=idmat(1); b=idmat(0); return dict(body=b,eye=b,iron=k,pad=k,frame=k,chrome=k,rim=0)
-    b,g,i,p,f,r,m,h=SCH[n]; kw={}; kw.update({'main':m,'main2':'#087040','stripes':True} if m else {}); kw.update({'help_':h} if h else {})
+    b,g,i,p,f,r,m,h=SCH[n]; kw={}; kw.update({'main':m,'main2':'#087040'} if m else {}); kw.update({'help_':h} if h else {})
     return dict(body=body_mat(base=b,groove=g,**kw),eye=mat_principled('e',hexc(b),.4),iron=mat_principled('i',hexc(i),.45),pad=mat_principled('p',hexc(p),.6),frame=mat_principled('f',hexc(f),.45),chrome=chrome,rim=r)
 def put(m,o,slot,rims):
     o.data.materials[0]=m['body']
