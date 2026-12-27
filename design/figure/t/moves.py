@@ -74,25 +74,28 @@ def deform(D,P):      # a bent knee keeps its size: plain skinning drags the fro
         w=np.clip((v0[q,0]+1)/4,0,1)*np.clip((15-r0[q])/6,0,1)*min(1,(bend-20)/40); mv[q]=(y-X[q])*w[:,None]
     for _ in range(4): mv=.4*mv+.6*nbr(mv)
     return X+mv
-_I={}
+_I={}; GRIP=[.60,(74,14,8,40,2)]; SIDE=-8.; TIP={'spine05':1.,'spine04':2.,'spine03':4.,'spine02':6.,'spine01':6.,'neck01':4.,'neck02':2.}      # on one leg his weight goes over the standing foot and a little towards the chair: cm, degrees
+def lean_(k): a=np.radians(TIP.get(k,0)); return np.array([[1,0,0],[0,np.cos(a),np.sin(a)],[0,-np.sin(a),np.cos(a)]])
 def couchin(u):      # getting into the stretch: stood with one foot up behind (0), that knee lowered onto the cushion (.55), the other foot stepped forward (1, where couch(0) starts)
     if not _I: _I['E']=couch(0)
-    D1,P1,pr=_I['E']; ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); a,b=ez(u/.55),ez((u-.55)/.45); D={k:v.copy() for k,v in D1.items()}; rt=IDX['root']
+    D1,P1,pr=_I['E']; ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); a,b=ez(u/.55),ez((u-.55)/.25); D={k:v.copy() for k,v in D1.items()}; rt=IDX['root']
     N=rotations(stand(),None); trunk_=['root','spine05','spine04','spine03','spine02','spine01','neck01','neck02','neck03','head','pelvis.L','pelvis.R']
-    for k in trunk_: D[k]=slerp(rz(-6 if k in trunk_[3:6] else 0)@N[k],D1[k],a)
+    for k in trunk_: D[k]=slerp(lean_(k)@rz(-6 if k in trunk_[3:6] else 0)@N[k],D1[k],a)
     arms=[k for k in D if k.endswith(('.L','.R')) and k.startswith(('clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger'))]
     for k in arms: D[k]=D[ 'spine01']@N[k]
-    aR,aL=P1[IDX['foot.R']],P1[IDX['foot.L']]; x0=aL[0]-19.; hip=lambda P,s:P[IDX['upperleg01'+s]]; h1=(hip(P1,'.L')+hip(P1,'.R'))/2; h0=np.array([x0-9,aL[1]+np.sqrt((.985*(SEG['.L']+SEG2['.L']))**2-81-9),0.])
+    for k in arms:      # the free arm hangs clear of his thigh
+        if k.endswith('.R') and k.startswith(('upperarm','lowerarm','wrist','meta','finger')): D[k]=np.array([[1,0,0],[0,.985,.174],[0,-.174,.985]])@D[k]
+    aR,aL=P1[IDX['foot.R']],P1[IDX['foot.L']]; x0=aL[0]-19.; hip=lambda P,s:P[IDX['upperleg01'+s]]; h1=(hip(P1,'.L')+hip(P1,'.R'))/2; h0=np.array([x0-9,aL[1]+np.sqrt((.985*(SEG['.L']+SEG2['.L']))**2-81-9),SIDE])
     h=(1-a)*h0+a*h1; P=fk(D,P1[rt]); P=fk(D,P1[rt]+h-(hip(P,'.L')+hip(P,'.R'))/2); fl=aL.copy(); fl[0]=x0+19*b; fl[1]+=5*np.sin(np.pi*b)
     leg_to(D,P,'.R',aR+np.array([0,1.1*(1-a)+.9*np.sin(np.pi*a),0])); leg_to(D,P,'.L',fl); P=fk(D,P[rt]); w=ez((u-.36)/.28)
-    wL=ez((u-.62)/.3); r_=pr[2]; rail=np.array([x0+13.,r_[3]+1.6,r_[2]])      # the left hand holds the chair until the knee is down
+    wL=ez((u-.78)/.22); r_=pr[2]; rail=np.array([x0+13.,r_[3]+1.6,r_[2]])      # the left hand holds the chair until the front foot has stepped forward (.8)
     HL=dict(hd=unit(np.array([.25,-.12,-1.])),pn=np.array([0,-1.,0]))
-    def hold(D,P): H=HAND['.L']; set_hand(D,'.L',HL['hd'],HL['pn']); wr=rail-D['wrist.L']@(H['hd']*H['len']*.62)+np.array([0,1.4,0]); return hand_on(D,P,'.L',wr,HL['hd'],HL['pn'],(-.8,-.5,-.6),(26,42,24,4,3))
-    HB=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith('.L') and n.startswith(('meta','finger','wrist'))])
+    def hold(D,P): H=HAND['.L']; set_hand(D,'.L',HL['hd'],HL['pn']); wr=rail-D['wrist.L']@(H['hd']*H['len']*GRIP[0])+np.array([0,1.4,0]); _I['want']=wr; return hand_on(D,P,'.L',wr,HL['hd'],HL['pn'],(-.8,-.5,-.6),GRIP[1])
+    HB=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith('.L') and n.startswith(('meta','wrist'))])      # the palm rests on the rail, the fingers close over the far side
     for _ in range(3):      # settled onto the rail: neither floating nor sunk in
         P=hold(D,P); q=deform(D,P)[HB]; q=q[(np.abs(q[:,2]-r_[2])<1.7)&(np.abs(q[:,0]-r_[1])<21)]
         if len(q): rail[1]-=q[:,1].min()-r_[3]+.3
-    P=hold(D,P)
+    P=hold(D,P); _I['miss']=float(np.linalg.norm(P[IDX['wrist.L']]-_I['want']))      # over 1 cm: the rail is out of his reach
     if max(w,wL)>0:      # the hands come to the front thigh, the right on the way down
         Q={k:v.copy() for k,v in D.items()}; P2=P.copy(); k=P[IDX['lowerleg01.L']]; h_=hip(P,'.L'); t=unit(k-h_); up=unit(np.cross(np.array([0,0,1.]),t)); up=up if up[1]>0 else -up
         for s,q,z in(('.L',.80,-2.5),('.R',.62,3.5)):
@@ -103,6 +106,30 @@ def couchin(u):      # getting into the stretch: stood with one foot up behind (
         if g>.01:
             for s,z,w_ in[q for q in(('.L',-1,wL),('.R',1,w)) if q[2]>0]: arm_to(D,P,s,W0[s]+(W1[s]-W0[s])*w_+np.sin(np.pi*w_)*np.array([9.,7.,(16 if z>0 else 3)*z]),pole=np.array([-.5,-.2,1.2*z])); P=fk(D,P[rt])
     return D,P,pr
+_U={}
+def couchup(u):      # before that: stood on both feet with a hand on the chair (0), the back foot lifted, heel towards the seat of his trousers, and laid on the sofa, top of the foot down (1, where couchin(0) starts)
+    if not _U: _U['E']=couchin(0); couchup(0)
+    D1,P1,pr=_U['E']; ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); rt=IDX['root']; N=rotations(stand(),None); D={k:v.copy() for k,v in D1.items()}; t=ez(u); foot=P1[IDX['foot.L']]
+    for k in('root','spine05','spine04','spine03','spine02','spine01','neck01','neck02','neck03','head','pelvis.L','pelvis.R'): D[k]=slerp(lean_(k)@N[k],D1[k],t)
+    hip=lambda P,s:P[IDX['upperleg01'+s]]; h1=(hip(P1,'.L')+hip(P1,'.R'))/2; h0=np.array([foot[0]-3.,foot[1]+.985*(SEG['.L']+SEG2['.L']),-5.])
+    P=fk(D,P1[rt]); P=fk(D,P1[rt]+(1-t)*h0+t*h1-(hip(P,'.L')+hip(P,'.R'))/2)
+    # the back leg: thigh and shin turn from standing to where they end, by way of a knee lifted forward and folded, so the toes pass over the edge of the seat
+    b,c=np.sin(np.pi*min(1,max(0,u))**.62)**1.5,np.sin(np.pi*min(1,max(0,u)))**1.5; k_=ez((u-.06)/.76); f_=ez((u-.45)/.5)
+    for n in('upperleg01.R','upperleg02.R'): D[n]=rz(LIFT[0]*b)@slerp(N[n],D1[n],k_)
+    for n in('lowerleg01.R','lowerleg02.R'): D[n]=rz(-LIFT[1]*c)@slerp(N[n],D1[n],k_)
+    r0,r1=N['lowerleg02.R'].T@N['foot.R'],D1['lowerleg02.R'].T@D1['foot.R']; D['foot.R']=D['lowerleg02.R']@slerp(r0,r1,f_)
+    leg_to(D,P,'.L',foot); P=fk(D,P[rt])
+    g=1-ez(u/.3); n1=D['foot.R'].copy(); foot_flat(D,'.R'); D['foot.R']=slerp(n1,D['foot.R'],g)
+    if not 'd' in _U: _U['d']=np.array([foot[0]-1,FL+AY,9.])-P[IDX['foot.R']] if u<=0 else np.zeros(3)
+    leg_to(D,P,'.R',P[IDX['foot.R']]+g*_U['d']); P=fk(D,P[rt])
+    X=deform(D,P); q=X[np.argmax(WB,1)==IDX['foot.R']]; e=ez(u/.12)*2+FL; cu=pr[1]; o_=q[(np.abs(q[:,0]-cu[1]-1)<17)]      # never into the floor or the cushion
+    up=max(0,e-q[:,1].min(),FL+PADH+1.5-o_[:,1].min() if len(o_) and u>.1 else 0)
+    if up>0: leg_to(D,P,'.R',P[IDX['foot.R']]+np.array([0,up,0])); P=fk(D,P[rt])
+    w=P1[IDX['wrist.L']]; arm_to(D,P,'.L',w,pole=np.array([-.8,-.5,-.6])); W_=D1['wrist.L']      # the hand stays put on the chair
+    for n in D:
+        if n.endswith('.L') and n.startswith(('wrist','meta','finger')): D[n]=D1[n].copy()
+    P=fk(D,P[rt]); settle(D,P,'.L'); return D,fk(D,P[rt]),pr
+LIFT=(34.,30.)
 def rounded(u):      # the bottom of the deadlift going wrong
     global ROUND
     ROUND=u
@@ -118,4 +145,4 @@ def toohigh(u):      # the top of the bridge going wrong
     TOOHIGH=u
     try: return bridge(1.)
     finally: TOOHIGH=0.
-MOVES={'bridge':bridge,'toohigh':toohigh,'couch':couch,'couchin':couchin,'rounded':rounded,'arched':arched}
+MOVES={'bridge':bridge,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'arched':arched}
