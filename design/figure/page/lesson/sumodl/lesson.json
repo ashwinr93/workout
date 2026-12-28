@@ -1,7 +1,7 @@
 {
  "name": "Sumo Deadlift",
  "dose": "Three sets. 10 to 12 reps. Rest a minute or two between sets.",
- "seconds": 76.25,
+ "seconds": 76.35,
  "loop": 29.5,
  "lines": [
   {
@@ -113,14 +113,14 @@
    "text": "A common mistake is your hips rising before your chest. Lift your chest and hips together."
   },
   {
-   "at": 70.15,
-   "until": 70.98,
+   "at": 70.25,
+   "until": 71.08,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 71.1,
-   "until": 73.46,
+   "at": 71.2,
+   "until": 73.56,
    "clip": "key",
    "text": "Wide stance, knees follow your toes."
   }
@@ -292,13 +292,13 @@
    "sub": "Chest and hips together"
   },
   {
-   "at": 71.1,
-   "until": 72.1,
+   "at": 71.2,
+   "until": 72.2,
    "title": "Wide stance"
   },
   {
-   "at": 72.2,
-   "until": 75.75,
+   "at": 72.3,
+   "until": 75.85,
    "title": "Knees",
    "sub": "follow your toes"
   }
