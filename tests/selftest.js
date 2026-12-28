@@ -1060,7 +1060,7 @@
       check(said.length === want.length, `${at} says ${said.length} lines, not ${want.length}`);
       f.lines.forEach((l, i) => check(l.until > l.at && l.until <= f.seconds && !(f.lines[i + 1]?.at < l.until - 0.05), `${at}: "${l.text}" runs into the next line or past the end`));
       for (const list of ["words", "getinWords", "loopWords"]) (f[list] || []).forEach((w, i, all) => check(w.title && w.until > w.at && !(all[i + 1]?.at < w.until), `${at}: ${list} ${i + 1} has no title, or runs into the next`));
-      for (const w of [...(f.words || []), ...(f.loopWords || [])]) check(!w.sub || /^[^A-Z]/.test(w.sub), `${at}: "${w.title}" is followed by "${w.sub}": the quieter line goes on from the title, so no capital`);
+      for (const w of [...(f.words || []), ...(f.loopWords || [])]) check(/^[^a-z]/.test(w.title) && (!w.sub || /^[^A-Z]/.test(w.sub)), `${at}: "${w.title}" and "${w.sub}": a title starts with a capital, the quieter line that goes on from it doesn't`);
       for (const w of f.loopWords || []) check(!w.line || f.lines.some((l) => l.clip === w.line), `${at}: the loop's "${w.title}" names a line the film doesn't have (${w.line})`);
       // the files are there, and as long as the app will take them to be
       for (const [name, sec] of [["lesson.mp4", f.seconds], ["loop.mp4", f.loop], ...(EX[key].time ? [["getin.mp4", f.getin]] : [])]) {
