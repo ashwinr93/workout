@@ -222,10 +222,11 @@ def between(a,b,u): return tuple(p+(q-p)*u for p,q in zip(a,b))
 def couch(u): return couch_at(between(CTUCK,CHOLD,u))      # rising with the tailbone tucked, to the hold
 def couch_tuck(u): return couch_at(between(CLOW,CTUCK,u))
 def arched(u): return couch_at(between(CHOLD,CARCH,u))      # the mistake: sitting right up by arching the lower back
-BREATH=(2.1,1.5,.7)      # a breath in, drawn a little deeper than life so it can be seen: how far the belly, the chest and the ribs' sides move out, cm
+def lowered(u): return couch_at(between(CARCH,CTUCK,u))      # and out of it: down again, as far as the tailbone stays tucked
+BREATH=(3.4,2.6,1.2)      # a breath in, drawn a little deeper than life so it can be seen: how far the belly, the chest and the ribs' sides move out, cm
 def couch_hold(u):      # the hold: breath out (0) to breath in (1)
-    D,P=couch_legs(between(CHOLD,tuple(np.add(CHOLD,(0,0,1.6,.8,.2,0))),u)); T0=D['spine01']
-    for s,sg in(('.R',1),('.L',-1)): D['clavicle'+s]=rx(-3.2*sg*u)@D['clavicle'+s]
+    D,P=couch_legs(between(CHOLD,tuple(np.add(CHOLD,(0,0,2.4,1.2,.3,0))),u)); T0=D['spine01']
+    for s,sg in(('.R',1),('.L',-1)): D['clavicle'+s]=rx(-4.5*sg*u)@D['clavicle'+s]
     D['breath']=np.array(float(u)); return D,hands_on_thigh(D,P),couch_kit()
 def breathed(D,X):
     if 'v' not in _C:
@@ -257,6 +258,9 @@ def softbox(lo,hi,mat,r=4.,puff=0.,press=False,n=26):
             if hit is not None: d0[i]=max(0,V[i,1]-hit[1]+.12)
         E_=np.array([(f[a],f[(a+1)%4]) for f in Q for a in range(4)]); dg=np.bincount(E_.ravel(),minlength=len(V)); d_=d0.copy()
         for _ in range(26): a_=(np.bincount(E_[:,0],d_[E_[:,1]],len(V))+np.bincount(E_[:,1],d_[E_[:,0]],len(V)))/dg; d_=np.maximum(d0,a_*.985)
+        if press is not True and d0.max()>.05:      # a wide hollow: the filling gives this many cm round what rests on it, and swells a little beyond
+            h_=d0>.02; g=np.linalg.norm(V[:,None,[0,2]]-V[h_][:,[0,2]],axis=2); q=(d0[h_]*np.exp(-(g/press)**2)).max(1); d_=np.maximum(d0,q)
+            for _ in range(8): d_=np.maximum(d0,.4*d_+.6*(np.bincount(E_[:,0],d_[E_[:,1]],len(V))+np.bincount(E_[:,1],d_[E_[:,0]],len(V)))/dg)
         V[:,1]-=np.where(top,np.minimum(d_,V[:,1]-lo[1]-.8),0)
     me_=bpy.data.meshes.new('soft'); me_.from_pydata(theirs(V).tolist(),[],Q); me_.shade_smooth(); o=bpy.data.objects.new('soft',me_); sc.collection.objects.link(o); me_.materials.append(mat); return[o]
 def couch_make(fr,seat,pad):      # a two-seat couch with an arm at the far end; the near end is left open, or it would hide his foot
@@ -266,7 +270,7 @@ def couch_make(fr,seat,pad):      # a two-seat couch with an arm at the far end;
     for x in(fr-66,fr-7):
         for z in(z0-9,z1-7): o+=softbox((x-2.5,FL,z-2.5),(x+2.5,FL+7,z+2.5),pad,1.)
     return o
-def cushion_make(x,z,mat): return softbox((x-15,FL,z-15),(x+14,FL+CUSH-1.5,z+15),mat,3.1,1.5,True,34)
+def cushion_make(x,z,mat): return softbox((x-15,FL,z-15),(x+14,FL+CUSH-1.5,z+15),mat,3.1,1.5,6.5,44)
 _I={}; GRIP=[.60,(74,14,8,40,2)]; SWAY=-8.; TIP={'spine05':1.,'spine04':2.,'spine03':4.,'spine02':6.,'spine01':6.,'neck01':4.,'neck02':2.}      # on one leg his weight goes over the standing foot and a little towards the chair: cm, degrees
 STEPF=19.; POINT=48.      # how far his front foot steps forward; and as far as his back foot points, degrees
 def lean_(k,f=1.): a=np.radians(TIP.get(k,0)*f); return np.array([[1,0,0],[0,np.cos(a),np.sin(a)],[0,-np.sin(a),np.cos(a)]])
@@ -307,6 +311,12 @@ def couchin(u):      # getting into the stretch: stood with one foot up behind (
         if g>.001:
             for s,w_,o,i,q in(('.L',wL,(7,12,-4),(0,12,-4),(-.8,-.5,-.6)),('.R',w,(20,10,8),(0,17,17),(-.9,-.2,.45))):      # out by o, in to the thigh by i
                 if w_>0: v=1-w_; arm_to(D,P,s,v**3*W0[s]+3*v*v*w_*(W0[s]+o)+3*v*w_*w_*(W1[s]+i)+w_**3*W1[s],pole=unit(np.array(ELBOW[s])*w_+np.array(q)*v)); P=fk(D,P[rt])
+        for n in arms: v=(w if n.endswith('.R') else wL)**6; D[n]=slerp(D[n],Q[n],v)
+        P=fk(D,P[rt])
+    if u>.8:      # ends exactly on the pose the next part starts with
+        z=EZ((u-.8)/.2); g=P[rt]+(P1[rt]-P[rt])*z
+        for n in D: D[n]=slerp(D[n],D1[n],z**6 if n in arms else z)
+        P=fk(D,g)
     return D,P,pr
 _U={}
 def couchup(u):      # before that: stood on both feet with a hand on the chair (0), the back foot lifted, heel towards the seat of his trousers, and laid on the couch, top of the foot down (1, where couchin(0) starts)
@@ -342,8 +352,9 @@ def couch_stand(u):      # first of all: stood in front of the couch on both fee
     P=fk(D,P[rt]); W0,W1=P[IDX['wrist.L']].copy(),P1[IDX['wrist.L']]
     for n in arms_of(D):
         if n.endswith('.L'): D[n]=slerp(D[n],D1[n],w)
-    P=fk(D,P[rt]); arm_to(D,P,'.L',W0+(W1-W0)*w+np.sin(np.pi*w)*np.array([5.,9.,2.]),pole=np.array([-.8,-.5,-.6])); P=fk(D,P[rt])
-    return D,P,pr
+    P=fk(D,P[rt]); arm_to(D,P,'.L',W0+(W1-W0)*w+np.sin(np.pi*w)*np.array([5.,9.,2.]),pole=np.array([-.8,-.5,-.6]))
+    for n in D: D[n]=slerp(D[n],D1[n],t**(6 if n in arms_of(D) and n.endswith('.L') else 2))      # ends exactly on the pose the foot goes up from
+    return D,fk(D,P[rt]),pr
 _df=deform
 def deform(D,P):      # a bent knee keeps its size: plain skinning drags the front of it in behind the joint, so that skin is turned round the joint instead
     X=_df(D,P); mv=np.zeros_like(X)
@@ -484,4 +495,4 @@ def toohigh(u):      # the top of the bridge going wrong
     TOOHIGH=u
     try: return bridge(1.)
     finally: TOOHIGH=0.
-MOVES={'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchtuck':couch_tuck,'couchhold':couch_hold,'couchin':couchin,'couchup':couchup,'couchstand':couch_stand,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
+MOVES={'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchtuck':couch_tuck,'lowered':lowered,'couchhold':couch_hold,'couchin':couchin,'couchup':couchup,'couchstand':couch_stand,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}

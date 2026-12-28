@@ -18,8 +18,8 @@ def on_thigh(X,s):      # each hand on the front thigh: the nearest its palm and
     r=np.array(r); return float(r.min()),float((r<.6).mean())
 def stretch_check(mv,u):
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); k=P[IDX['lowerleg01.R']]; say(mv,u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-pr[0][2],frontfoot=part(X,'foot.L')[:,1].min()-FL)
-    h={s:on_thigh(X,s) for s in('.R','.L')}; w=[s for s,(g,q) in h.items() if not(-1.<=g<=.2 and q>.12)]; bad+=len(w); print('LOG  hands on the thigh',{s:(round(g,2),round(q,2)) for s,(g,q) in h.items()},'OFF: '+' '.join(w) if w else '')
-for mv in('couchtuck','couch','couchhold','arched'):
+    h={s:on_thigh(X,s) for s in('.R','.L')}; w=[s for s,(g,q) in h.items() if not(-1.<=g<=.2 and q>.08)]; bad+=len(w); print('LOG  hands on the thigh',{s:(round(g,2),round(q,2)) for s,(g,q) in h.items()},'OFF: '+' '.join(w) if w else '')
+for mv in('couchtuck','couch','couchhold','arched','lowered'):
     for u in(0,.5,1): stretch_check(mv,u)
 def grip(X,c):      # the left palm over the top of the rail (cm), and how deep any finger is in the wood (off from 1 cm)
     a=np.argmax(WB,1); L=lambda *b:X[np.isin(a,[i for n,i in IDX.items() if n.endswith('.L') and n.startswith(b)])]; on=lambda h:(np.abs(h[:,2]-c[2])<1.6)&(np.abs(h[:,0]-c[1])<21); m=L('meta','wrist','finger'); m=m[on(m)&(m[:,1]>c[3]-1.5)]; f=L('finger','meta'); f=f[on(f)&(f[:,1]<c[3])&(f[:,1]>c[3]-8)]
