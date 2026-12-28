@@ -719,3 +719,4 @@ MOVES.update({'gb':gb,'gbhigh':gb_high,'gbsit':gb_sit,'gbarms':gb_arms,'gbfeet':
 MOVES.update({'gobletsquat':gobletsq,'gobletup':gobletup,'gobletcave':gobletcave,'boxsquat':boxsquat,'boxsquatdb':boxsquat_db,'boxseat':boxseat,'boxstep':boxstep,'boxstepdb':boxstep_db,'boxcave':boxcave})
 SQUATS={'boxsquat':'q','gobletsquat':'v'}      # the squats whose muscles flex.py works, and the view each is seen in (render.py's SET)
 exec(open(S+'t/pushup.py').read())
+exec(open(S+'t/sumo.py').read())
