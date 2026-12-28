@@ -1,4 +1,4 @@
-# Thread the needle. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. under: from all fours (0) to his right hand through under the other arm (1); work: from there (0) to opened, that hand behind his head and the elbow up (1); drift: the mistake, opened. work and under are seen from in front and low, well round to the side of the arm that moves; side is the same as work from the side.
+# Thread the needle. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. under: from all fours (0) to his right hand through under the other arm (1); work: from there (0) to opened, that hand behind his head and the elbow up (1); drift: the mistake, opened. work and under are seen from in front and low, well round to the side of the arm that moves; side is the same as work from the side, and hips from between the two.
 # His other arm's turn is the same films mirrored (~). He changes over on all fours, seen from straight in front, where he and his mirror picture are nearly the same, and stays still while one fades into the other.
 BEATS=[
  B([('next',.4),('name',1.4),('target',2.65)],[('work','plain',0,0,.4),('work','plain',0,1,2.3),('work','plain',1,1,.5),('work','plain',1,0,1.8)]),
@@ -10,10 +10,10 @@ BEATS=[
  B([('rep',.3)],[('work','plain',1,0,2.),('under','plain',1,0,1.4),('swap','plain',0,1,.75),('swapb~','plain',0,0,.45),('swapb~','plain',0,1,.75),('underb~','plain',0,1,1.55),('other~','plain',0,1,2.1),('other~','plain',1,1,.4)],[C(.3,2.4,'Under, then up','that counts as one'),C(3.9,9.3,'Then switch','to your other side')]),
  B([('feel0',.4)],[('work','plain',0,0,2.9),('work','plain',0,1,1.9)],[C(.4,3.,'Middle back','most of the turn'),('land',1.,2.8,'mid',-.1,-1.)]),
  B([('watch0',.4)],[('side','plain',1,1,.5),('drift','plain',0,0,.4),('drift','plain',0,1,1.6),('drift','plain',1,1,1.6),('drift','plain',1,0,1.4),('drift','plain',0,0,1.6)],[C(1.2,4.1,'Not this','hips drifting forward',True),('drifted',.9,7.),C(4.3,7.,'This','hips over your knees')]),
- B([('remember',.1),('key',1.)],[('side','plain',1,0,2.6),('side','plain',0,1,2.4),('side','plain',1,1,.4),('work','plain',1,0,2.4)],[C(1.,2.4,'Twist','from your upper back'),C(2.5,5.3,'Hips still'),('over',2.5,5.3)]),
+ B([('remember',.1),('key',1.)],[('round','plain',1,.4,.6),('hips','plain',1,0,2.3),('hips','plain',0,1,2.1),('round','plain',.4,0,.6),('work','plain',1,0,2.2)],[C(1.,2.4,'Twist','from your upper back'),C(2.5,5.3,'Hips still'),('over',2.5,5.3)]),
 ]
 def _rep(p): return[(p,'real',0,0,.4),(p,'real',0,1,2.5),(p,'real',1,1,.8),(p,'real',1,0,2.4),(p,'real',0,0,.3)]      # through, opened, a moment there, slowly back; he starts and ends threaded, so it joins the lesson and itself
-REPS=[_rep(p) for p in('work','work','side','work','work')]      # the third from the side, where hips that stay over the knees show; the view changes only while he is still, in the same pose
+REPS=[_rep('work') for _ in range(5)]; REPS[2]=[('near','real',0,1,.5),('hips','real',0,1,2.4),('hips','real',1,1,.7),('hips','real',1,0,2.3),('near','real',1,0,.5)]      # the third from nearer the side, where hips that stay over the knees show; the camera turns there and back only while he is still
 REMIND=[('Elbow up','look up too',.4,3.6,'elbow',.6),('Reach under','breathing out',3.7,6.2,'reach',4.3),('Hips still','over your knees',.3,6.1,'over',.6),('Stay put','hand and both knees',.3,6.1,'stay',.6),('Then switch','to your other side',3.3,6.2,None,0)]
 SAME={'Elbow up':'move1','Reach under':'move0','Hips still':'key','Stay put':'move2','Then switch':'rep'}
 def ahead(m,n,gap,least=.05,far=9.):      # an arrow along what is left of its way
