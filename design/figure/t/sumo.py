@@ -152,8 +152,15 @@ def su_hips(D,P,X):
     a=_S['crease']*np.clip((max(np.degrees(np.arccos(np.clip((np.trace(D['root'].T@D['upperleg02'+s])-1)/2,-1,1))) for s in('.L','.R'))-30)/40,0,1)
     for _ in range(H['ease']): X=X+.6*a*(nbr(X)-X)      # the outer end of the fold at the front of his hip closes softly, with no pit in it
     return X
+SU_THIN=(7.,12.,(-10.,-7.,6.))      # how much a fully stretched seat thins, cm; how far round its fullest place; that place from the hip joint, in the body at rest
+def su_thin(D,P,X):      # the seat of a deeply bent hip is stretched long, so it lies flatter than stood: without this it hangs behind him like a ball
+    d,r,c=SU_THIN; mv=np.zeros_like(X)
+    for s,sg in(('.L',-1.),('.R',1.)):
+        k=IDX['upperleg01'+s]; b=np.degrees(np.arccos(np.clip((np.trace(D['root'].T@D['upperleg02'+s])-1)/2,-1,1))); g=np.exp(-(np.linalg.norm(RESTB-HEADS[k]-np.array(c)*[1,1,sg],axis=1)/r)**2)*_S['own']; v=X-P[k]; v[:,2]*=.3; mv-=d*float(np.clip((b-35)/65,0,1))*g[:,None]*v/np.maximum(np.linalg.norm(v,axis=1),1e-6)[:,None]
+    for _ in range(4): mv=.4*mv+.6*nbr(mv)
+    return X+mv
 _dsu=deform
-def deform(D,P): X=_dsu(D,P); return su_hips(D,P,X) if 'sumo' in D else X
+def deform(D,P): X=_dsu(D,P); return su_thin(D,P,su_hips(D,P,X)) if 'sumo' in D else X
 def su_spots(D,P):      # places the lesson points at: each toe and the way it points, under each heel, the outside of each shoulder and the floor below it, the front of his chest, the floor under the dumbbell, the back of each thigh
     r={}
     for s,n,sg,t in(('.R','',1.,D['sumo'][0]),('.L','L',-1.,D['sumo'][1])):
