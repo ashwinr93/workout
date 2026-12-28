@@ -336,7 +336,7 @@ def twisted(u):      # the top of the row going wrong
     try: return row(1.)
     finally: TWIST=0.
 # ---- the squat: the legs and trunk (squat_at) are kept apart from the arms, so a box squat, a goblet squat or a bodyweight squat can share them. 0 stood, 1 at the bottom
-SQ={'box':dict(st=17.5,toes=14.,shin=31.,level=.8,lean=47.,lead=.6,knees=.8,back=7.),'goblet':dict(st=20.5,toes=15.,shin=35.,level=-4.,lean=34.,lead=.5,knees=.6,back=-4.)}      # each ankle from the middle, cm; toes turned out, degrees; at the bottom: how far the shins lean, how far the hip joints are above the knee joints (0: thighs level), how far his chest leans; lead, knees: how much the chest's lean, and the shins', run ahead of the hips coming down; back: how far the shoulders are drawn back, degrees
+SQ={'box':dict(st=17.5,toes=14.,shin=31.,level=.8,lean=47.,lead=.6,knees=.8,back=7.),'goblet':dict(st=20.5,toes=15.,shin=35.,level=-4.,lean=34.,lead=.5,knees=.6,back=0.,open=dict(spine03=3.,spine02=9.,spine01=15.,neck01=15.,neck02=13.,neck03=12.,head=8.))}      # each ankle from the middle, cm; toes turned out, degrees; at the bottom: how far the shins lean, how far the hip joints are above the knee joints (0: thighs level), how far his chest leans; lead, knees: how much the chest's lean, and the shins', run ahead of the hips coming down; back: how far the shoulders are drawn back, degrees
 CAVE=0.      # how far his knees have fallen in from over his toes, cm: the mistake to show
 LONGBACK={'spine03':1.5,'spine02':5.,'spine01':9.,'neck01':9.,'neck02':8.,'neck03':7.,'head':6.}      # his chest a little open as he leans, so a straight back looks straight, degrees
 def squat_leg(D,P,s,ankle,toes,cave=0.,heel=0.):      # one leg from the hip, where it is, to an ankle: the knee bends out over the toes, and the kneecap faces the way it bends
@@ -352,10 +352,11 @@ ez_=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x)))
 def squat_at(kind,u,level=None):      # his ankles stay at x 0; hips over them as the thighs and shins turn
     global CAVE
     q=dict(SQ[kind],**({} if level is None else {'level':level})); le=1.5+(q['lean']-1.5)*u*(1+q['lead']*(1-u)); R=stand(); turn(R,['pelvis','lumbar','thorax']+ARM('R')+ARM('L'),rz(-le)); turn(R,['neck'],rz(-.75*le)); turn(R,['head'],rz(-.45*le)); D=rotations(R,None)
-    for b,v in LONGBACK.items(): D[b]=rz(v*le/40)@D[b]
+    lb=q.get('open',LONGBACK)      # the goblet squat's chest is taller
+    for b,v in lb.items(): D[b]=rz(v*le/40)@D[b]
     D['feet']=np.array([q['toes']])      # for joints.py: where heels and toes are
     for s in('.L','.R'):
-        for b in('clavicle','shoulder01'): D[b+s]=rz(LONGBACK['spine01']*le/40)@ry((-1. if s=='.R' else 1.)*q['back'])@D[b+s]
+        for b in('clavicle','shoulder01'): D[b+s]=rz(lb['spine01']*le/40)@ry((-1. if s=='.R' else 1.)*q['back'])@D[b+s]
     P0=fk(D,np.zeros(3)); mid=(P0[IDX['upperleg01.R']]+P0[IDX['upperleg01.L']])/2
     def at_(v,a1):
         wd=(q['st']-17.5)/2*(1-v)*1.04; l1,l2=np.sqrt(SEG['.R']**2-(3.3+wd+6.7*v)**2),np.sqrt(SEG2['.R']**2-(3.4+wd+.6*v)**2); th,sh=np.radians(.3+(a1-.3)*v),np.radians(4.7+(q['shin']-4.7)*v*(1+q['knees']*(1-v))); P=P0+np.array([l2*np.sin(sh)-l1*np.sin(th),FL+AY+l2*np.cos(sh)+l1*np.cos(th),0])-mid
@@ -377,12 +378,12 @@ def spread(s):      # how far each finger points away from the middle one in the
     H=HAND[s]; ax=np.cross(H['hd'],H['pn']); f={}
     for i in range(1,6): d=HEADS[IDX[f'finger{i}-3{s}']]-HEADS[IDX[f'finger{i}-1{s}']]; f[i]=np.degrees(np.arctan2(d@ax,d@H['hd']))
     return {i:f[i]-f[3] for i in f}
-def at_rest(D,s):
+def at_rest(D,s,bent=1.,shut=1.):      # bent, shut: less than 1 for a hand opening to take hold
     H=HAND[s]; W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn']); f=spread(s); R=AT_REST
     turn=lambda d:min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd']))+d))      # turned back by d in the palm's own plane
     for i in range(2,6):
-        for k in range(3): D[f'finger{i}-{k+1}{s}']=W_@about(ax,sum(R['curl'][i][:k+1]))@turn(R['shut']*f[i])
-    a,o,b=R['thumb']; sg=np.sign(f[1])
+        for k in range(3): D[f'finger{i}-{k+1}{s}']=W_@about(ax,bent*sum(R['curl'][i][:k+1]))@turn(shut*R['shut']*f[i])
+    a,o,b=R['thumb']; a,o,b=a*shut*.6 if shut<1 else a,o*bent,b*bent; sg=np.sign(f[1])
     for k,m in((1,.45),(2,1.),(3,1.5)): D[f'finger1-{k}{s}']=W_@about(ax,o*min(1,m)+b*max(0,m-1)*2)@turn(sg*a*min(1.,.4+.6*m))
 ARMS_OUT,ARMS_OUT2=9.5,7.      # how far his arms are held off him stood, and how much further at the bottom, so that his hands pass clear of his thighs
 SEATD=(-8.5,30.,52.)      # the bench behind him: its front edge, how deep it is, half its length across him, cm
@@ -419,7 +420,7 @@ def deform(D,P):      # where he touches the seat his skin lies flat on it
     for _ in range(3): d=np.maximum(m,.5*d+.5*nbr(d[:,None])[:,0])
     X=X.copy(); X[:,1]+=d; return X
 # ---- the goblet squat: a dumbbell upright against his chest, both hands cupping its top end
-CUP=(20.,.74,12.,5.)      # how far each hand opens outward from straight up, degrees; how far up the palm, wrist to knuckles, the head's lower edge sits; how far the hands are turned round towards the front of it, and how far the fingers lean forward, as the forearms do, degrees
+CUP=(15.,.74,12.,8.)      # how far each hand opens outward from straight up, degrees; how far up the palm, wrist to knuckles, the head's lower edge sits; how far the hands are turned round towards the front of it, and how far the fingers lean forward, as the forearms do, degrees
 def cup(s):      # one hand cupped round the head of an upright dumbbell, in the dumbbell's own frame (its middle at 0, y up, a flat side of its head to each hand), worked out once: the palm opened outward and brought in until the head's lower edge rests in it, then each finger bent until it lies along the head, and the thumb round the side by his chest. Each bone's turn, and where the wrist goes
     if ('cup',s) in _B: return _B['cup',s]
     sg=1. if s=='.R' else -1.; t=np.radians(CUP[0]); H=HAND[s]; D=rotations(stand(),None); Y_=ry(-sg*CUP[2]); f_=np.radians(CUP[3]); pn=np.array([0,np.sin(t),-sg*np.cos(t)]); hd,pn=Y_@(np.cos(f_)*np.array([0,np.cos(t),sg*np.sin(t)])+np.sin(f_)*np.array([1.,0,0])),Y_@pn; set_hand(D,s,hd,pn); curlset(D,s,0,0,0)
@@ -452,13 +453,13 @@ def cup(s):      # one hand cupped round the head of an upright dumbbell, in the
             if best is None or v<best[0]: best=(v,sw,fl,{f'finger1-{k}':D[f'finger1-{k}{s}'].copy() for k in(1,2,3)},[round(float(x),1) for x in e])
     for n,M_ in best[3].items(): D[n+s]=M_
     print('LOG cup',s,log,'thumb',best[1:3],best[4],'wrist',wr.round(1)); _B['cup',s]=({n:D[n+s] for n in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING},wr); return _B['cup',s]
-GOB=(10.,4.,1.5)      # how far the top of the dumbbell comes above his shoulder joints, cm; and how far its foot is out from the line of straight down as he stands, degrees; and how far it is held off the skin, for the thumbs behind it, cm
+GOB=(9.,12.,1.2)      # how far the top of the dumbbell comes above his shoulder joints, cm; and how far its foot is out from the line of straight down as he stands, degrees, so that both its ends are against his chest; and how far it is held off the skin, for the thumbs behind it, cm
 def at_chest(D,P):      # the dumbbell upright against his chest: brought in from in front of him until it touches, stood; after that it moves with his chest. Its middle, and its own frame
     b=IDX['spine01']
     if 'gob' not in _B:
         E_,Q=squat_at('goblet',0.); X=deform(E_,Q); big=np.argmax(WB,1); m=np.isin(big,[i for n,i in IDX.items() if n.startswith(('spine','root','pelvis','clav','shoulder','upperarm01'))])&(np.abs(X[:,2])<9)&(X[:,0]>0); X=X[m]; F_=rz(GOB[1]); sh=(Q[IDX['upperarm01.R']]+Q[IDX['upperarm01.L']])/2; y=sh[1]+GOB[0]-L_DB/2; at=lambda x:np.array([x,y,0.]); x=next(x for x in np.arange(45,0,-.1) if db_depth(X,at(x),F_[:,1],F_[:,2],DB).min()<GOB[2]); T=E_['spine01']; _B['gob']=(T.T@(at(x)-Q[b]),T.T@F_); print('LOG goblet dumbbell',at(x).round(1),'top above the shoulder joints',GOB[0])
     c,F_=_B['gob']; return P[b]+D['spine01']@c,D['spine01']@F_
-def cupping(D,P,s,c,F_,elbow=(.4,-.2)):      # that hand cupped under the dumbbell's head, the elbow down, as his chest sees it (elbow: how far it points forward, and out)
+def cupping(D,P,s,c,F_,elbow=(.1,-.2)):      # that hand cupped under the dumbbell's head, the elbow down, as his chest sees it (elbow: how far it points forward, and out)
     G_,wr=cup(s); sg=1. if s=='.R' else -1.
     for n,M_ in G_.items(): D[n+s]=F_@M_
     for _ in range(3): arm_to(D,P,s,c+F_@wr,pole=D['spine01']@np.array([elbow[0],-1.,elbow[1]*sg])); P=fk(D,P[IDX['root']])
@@ -473,7 +474,7 @@ def hand_to(D,P,s,W_,rel,wr,pole):
     for n,m in rel.items(): D[n+s]=W_@m
     for _ in range(3): arm_to(D,P,s,wr,pole=pole); P=fk(D,P[IDX['root']])
     settle(D,P,s); return fk(D,P[IDX['root']])
-def opened(s,k=.3): D=rotations(stand(),None); curlset(D,s,20*k,30*k,18*k,14*k,3); return hand_now(D,s)[1]      # a hand about to take hold
+def opened(s,k=.3): D=rotations(stand(),None); at_rest(D,s,k,.55); return hand_now(D,s)[1]      # a hand about to take hold
 def mixed(A,B,x): return {n:slerp(A[n],B[n],x) for n in A}
 def bez(p,x): a,b,c,d=p; y=1-x; return y**3*a+3*y*y*x*b+3*y*x*x*c+x**3*d
 def gobletup(u):      # the dumbbell in one hand by his side (0), curled up on its end against his chest, the other hand cupped under its head, and then the first hand let go of the handle to cup it too, its thumb first, so it slips in under the head (1, where the squat starts)
