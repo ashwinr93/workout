@@ -115,13 +115,14 @@ MAT=('mat',-112,108)
 def bridge(u): D,P=bridge_at(u); db=laid(D,P); return D,held(D,P,db),[db,MAT]
 SIT=(50.,35.,12.,0.,-18.); FAR=34.      # sat on the mat: how far each part leans back (pelvis, lower back, chest, neck, head); and how much further off than for the lift his feet are planted, sat and then lying
 WHEN=((0,.42),(.06,.30),(.20,.10),(.34,0),(.40,0))      # rolling down: how long each part waits, and how long before the end it is there
-def bridge_sit(u):      # sat with the weight across his hips (0), then rolled down on to his back, lowest part first (1); his feet never move
+def sat_at(u):      # the body alone: sat on the mat, knees bent (0), then rolled down on to his back, lowest part first (1); his feet never move
     if 'up' not in _B: bridge_ends()
     ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); th,hd=_B['down'],_B['hddown']; end=lying(th,hd); a=[p+(q-p)*ez((u-w)/(1-w-v)) for p,q,(w,v) in zip(SIT,end,WHEN)]
     D1,P1=bridge_lie(th,hd); D=trunk_at(*a,end[5]); P=fk(D,np.zeros(3)); h='upperleg01.R'; x=P1[IDX[h]][0]+9.5*np.radians(end[0]-a[0]); ON_=BACK+SEATED+('spine04','head')
     P=P+np.array([x-P[IDX[h]][0],FL-1.1-low(D,P,ON_),0])
     for _ in range(3): P=feet_at(D,P,(_B['ax']+FAR,)*2); P=P+np.array([0,FL-1.1-low(D,P,ON_),0])      # his thighs settle on the mat too
-    P=feet_at(D,P,(_B['ax']+FAR,)*2); db=laid(D,P); return D,held(D,P,db,elb=.94-.34*u),[db,MAT]
+    return D,feet_at(D,P,(_B['ax']+FAR,)*2)
+def bridge_sit(u): D,P=sat_at(u); db=laid(D,P); return D,held(D,P,db,elb=.94-.34*u),[db,MAT]      # with the weight across his hips
 PLY,FOLDS=1.15,4      # a bath towel folded over and over: how thick each layer is, cm, and how many
 def towel(D,P,db):      # laid over his hips where the weight goes: one long strip folded back on itself, following his skin, squashed where the weight rests
     D.pop('press',None); X=deform(D,P); F_=weight_frame(D); own=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n in('root','pelvis') or n.startswith(('spine','pelvis','upperleg'))]); T_=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own[q].all()]); c=db[1]; nx,nz=31,53; x0,x1,zz=-9.,6.,20.; gx,gz=np.linspace(x0,x1,nx),np.linspace(-zz,zz,nz); h=np.full((nx,nz),np.nan)
@@ -152,6 +153,60 @@ def bridge_towel(u): return bridge_lift(u,True)
 def bridge_feet(u):      # lying: his feet walked in towards his hips, one after the other, the far one first
     D,P=bridge_at(0); ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); g=[ez((u-.48)/.52),ez(u/.52)]
     P=feet_at(D,P,[_B['ax']+FAR*(1-q) for q in g],[1.8*np.sin(np.pi*q) for q in g]); db=laid(D,P); return D,held(D,P,db),[db,MAT]
+# ---- the bridge without a weight: the same body, his arms on the floor by his sides, palms down
+PALMZ,ARMBEND=25.5,37.     # how far each wrist is from the middle, cm; and the bend of the elbow joint, which looks straight (measure.py)
+def part_of(s,*b): return np.isin(np.argmax(WB,1),[IDX[n+s] for n in b])
+def quick(D,P,m): return skin(D,P,RESTB[m],WB[m])      # just these points of the skin
+def loose(s,yaw=6.):      # one hand lying palm down on the floor, fingers towards his feet and a little out: each bone's turn, and how high the wrist is
+    H=HAND[s]; G_,a,y=palm_down(s); a=np.radians(a); W_=ry(-yaw if s=='.R' else yaw)@basis((np.cos(a),-np.sin(a),0),(-np.sin(a),-np.cos(a),0))@basis(H['hd'],H['pn']).T; return{n:W_@m for n,m in G_.items()},y
+def arm_place(D,P,s,wr,pole):      # his arm to a place, the upper arm rolled so the elbow bends the way an elbow does
+    arm_to(D,P,s,np.array(wr,float),pole=np.array(pole,float)); P=fk(D,P[IDX['root']]); A_,E_,W_=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); a=unit(E_-A_); flat_=lambda v:unit(v-(v@a)*a); f0=unit(head('wrist'+s)-head('lowerarm01'+s)); x,y=flat_(D['upperarm02'+s]@f0),flat_(W_-E_); g=np.degrees(np.arctan2(np.cross(x,y)@a,x@y))
+    for b,q in(('shoulder01',.25),('upperarm01',.65),('upperarm02',1.)): D[b+s]=about(a,g*q)@D[b+s]
+    P=fk(D,P[IDX['root']]); arm_to(D,P,s,np.array(wr,float),pole=np.array(pole,float)); P=fk(D,P[IDX['root']]); settle(D,P,s); return fk(D,P[IDX['root']])
+def long_arm(P,s): a,b=(np.linalg.norm(HEADS[IDX[x+s]]-HEADS[IDX['lowerarm01'+s]]) for x in('upperarm01','wrist')); return np.sqrt(a*a+b*b+2*a*b*np.cos(np.radians(ARMBEND)))
+def arms_down(D,P):      # both arms on the floor; the hands stay where they were laid when he lay down, whatever his shoulders do
+    if ('palm','.R') not in _B:
+        P0=bridge_lie(_B['down'],_B['hddown'])[1]
+        for s,sg in(('.R',1),('.L',-1)): A=P0[IDX['upperarm01'+s]]; y,z=FL-.3+loose(s)[1],sg*PALMZ; _B['palm',s]=np.array([A[0]+np.sqrt(long_arm(P0,s)**2-(y-A[1])**2-(z-A[2])**2),y,z])
+    for s,sg in(('.R',1),('.L',-1)):
+        for n,M_ in loose(s)[0].items(): D[n+s]=M_
+        m=part_of(s,'lowerarm01','lowerarm02','upperarm02'); keep={n+s:D[n+s].copy() for n in UPPER}; P0=P
+        def at_(g):      # g: how far the elbow is turned from straight out (0) to straight down (90)
+            D.update({n:v.copy() for n,v in keep.items()}); g=np.radians(g); return arm_place(D,P0,s,_B['palm',s],(0,-np.sin(g),sg*np.cos(g)))
+        g=halve(-30,85,8,lambda g:(lambda Q:quick(D,Q,m)[:,1].min()<FL-.5)(at_(g))); P=at_(g); _B['elb',s]=g
+    return P
+def arms_ahead(D,P):      # rolling down: both arms held out in front of him past the outsides of his knees, hands loose, touching nothing
+    for s,sg in(('.R',1),('.L',-1)):
+        A,k=P[IDX['upperarm01'+s]],P[IDX['lowerleg01'+s]]; d=unit(np.array([k[0],k[1]+3.,sg*(PALMZ+4.)])-A); H=HAND[s]; G_=palm_down(s)[0]; e=unit(d*[1,.6,1]); set_hand(D,s,e,(0,-1.,-.25*sg)); curlset(D,s,8,16,10)
+        for j in(1,2,3): D[f'finger1-{j}{s}']=D['wrist'+s]@G_[f'finger1-{j}']      # the thumb beside his palm
+        P=arm_place(D,P,s,A+d*long_arm(P,s),(0,-.7,.7*sg))
+    return P
+def gb(u): D,P=bridge_at(u); return D,arms_down(D,P),[MAT]
+def gb_high(u):      # pushed past the straight line, the lower back arched
+    global TOOHIGH
+    TOOHIGH=u
+    try: return gb(1.)
+    finally: TOOHIGH=0.
+def gb_sit(u): D,P=sat_at(u); return D,arms_ahead(D,P),[MAT]
+def gb_arms(u):      # lying, feet still out: his arms go down to the floor beside him
+    if 'laid' not in _B: D0,P0=sat_at(1); D1={k:v.copy() for k,v in D0.items()}; D2={k:v.copy() for k,v in D0.items()}; P1=arms_ahead(D1,P0); P2=arms_down(D2,P0); _B['laid']=(D1,P1,D2,P2)
+    D1,P1,D2,P2=_B['laid']; t=u*u*(3-2*u); D={k:v.copy() for k,v in D1.items()}; w=lambda P,s:P[IDX['wrist'+s]]
+    if u in(0,1): return ({k:v.copy() for k,v in (D1,D2)[int(u)].items()},(P1,P2)[int(u)],[MAT])
+    P=P1
+    for s,sg in(('.R',1),('.L',-1)):
+        for n in UPPER: D[n+s]=slerp(D1[n+s],D2[n+s],t)
+        P=fk(D,P[IDX['root']]); a,e,b=(P[IDX[x+s]] for x in('upperarm01','lowerarm01','wrist')); go=w(P1,s)+(w(P2,s)-w(P1,s))*t+np.sin(np.pi*t)*np.array([0,0,2.*sg]); arm_to(D,P,s,go,pole=e-(a+b)/2); P=fk(D,P[IDX['root']]); settle(D,P,s); P=fk(D,P[IDX['root']])
+    return D,P,[MAT]
+def gb_feet(u,far=None):      # lying, arms down: his feet walked in towards his hips, one after the other, the far one first
+    D,P=bridge_at(0); far=FAR if far is None else far; ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); g=[ez((u-.48)/.52),ez(u/.52)]
+    P=feet_at(D,P,[_B['ax']+far*(1-q) for q in g],[1.8*np.sin(np.pi*q) for q in g]); return D,arms_down(D,P),[MAT]
+FEETOUT=22.     # the mistake: feet this much too far from his hips, cm
+def gb_far(u):      # the bridge with his feet too far away, up to the same straight line
+    def body(v): D,P=bridge_at(v); return D,feet_at(D,P,(_B['ax']+FEETOUT,)*2)
+    def past(v): D,P=body(v); a,h,k=(P[IDX[n+'.R']] for n in('upperarm01','upperleg01','lowerleg01')); return (h[1]-a[1])/(h[0]-a[0])>(k[1]-h[1])/(k[0]-h[0])
+    if 'farup' not in _B: _B['farup']=halve(.2,1.1,9,past); print('LOG far up',_B['farup'])
+    D,P=body(u*_B['farup']); return D,arms_down(D,P),[MAT]
+def gb_walk(u): return gb_feet(u,FEETOUT)
 SEAT,PADH=43.,5.
 CHAIR=(-2.,-46.,80.)      # to hold on to while getting in: ahead of the front ankle, out to his left, height of its top rail
 ARCH=0.      # 1: the lower back arched, the pelvis tipped forward: the mistake to show
@@ -365,3 +420,4 @@ def toohigh(u):      # the top of the bridge going wrong
     finally: TOOHIGH=0.
 MOVES={'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
 exec(open(S+'t/press.py').read())
+MOVES.update({'gb':gb,'gbhigh':gb_high,'gbsit':gb_sit,'gbarms':gb_arms,'gbfeet':gb_feet,'gbfar':gb_far,'gbwalk':gb_walk})

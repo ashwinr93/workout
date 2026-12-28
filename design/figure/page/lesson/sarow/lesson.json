@@ -240,14 +240,14 @@
    "at": 70.65,
    "until": 73.55,
    "title": "Not this",
-   "sub": "Chest twisted open",
+   "sub": "chest twisted open",
    "bad": true
   },
   {
    "at": 73.6,
    "until": 75.25,
    "title": "This",
-   "sub": "Shoulders square to the floor"
+   "sub": "shoulders square to the floor"
   },
   {
    "at": 78.35,

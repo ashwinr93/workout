@@ -7,18 +7,18 @@ BEATS=[
  B([('kit',.35),('setup0',2.1)],[('turn','plain',0,0,6.9)],[C(.35,1.95,'Dumbbells','one in each hand'),C(2.1,4.1,'Feet','hip-width apart'),('legs',2.1,4.1),C(4.2,6.7,'Weights','on your thighs')]),
  B([('setup1',.4)],[('turn','plain',0,0,1.65),('brace','plain',0,0,.1),('brace','plain',0,1,1.6),('brace','plain',1,1,2.55)],[C(.5,1.65,'Brace','your stomach'),('spot',.5,1.65,'belly'),C(1.75,3.5,'Shoulders','back and down'),('roll',1.75,3.3),C(3.6,5.8,'Back','straight'),('stick',3.6,5.8)]),
  B([('move0',.5)],[('rep','plain',0,0,.4),('rep','plain',0,W,2.8),('rep','plain',W,W,1.2)],[C(.5,4.25,'Hips back','as if to tap a wall'),('wall',.5,4.25)]),
- B([('move1',.2)],[('rep','plain',W,D,2.2),('rep','plain',D,D,.25),('stray','plain',0,1,1.2),('stray','plain',1,1,1.6),('stray','plain',1,0,.8)],[C(.4,2.45,'Weights close','to your legs'),('drop',.4,2.45),C(2.75,5.4,'Not this','Weights too far forward',True),('stray',2.45,5.95)]),
+ B([('move1',.2)],[('rep','plain',W,D,2.2),('rep','plain',D,D,.25),('stray','plain',0,1,1.2),('stray','plain',1,1,1.6),('stray','plain',1,0,.8)],[C(.4,2.45,'Weights close','to your legs'),('drop',.4,2.45),C(2.75,5.4,'Not this','weights too far forward',True),('stray',2.45,5.95)]),
  B([('move2',.2)],[('rep','plain',D,1,1.9),('rep','plain',1,1,1.9),('rep','plain',1,0,1.6)],[C(.3,3.9,'Down','until your hamstrings stop you'),('level',.3,3.9)]),
  B([('move3',.1)],[('rep','plain',0,1,3.),('rep','plain',1,1,2.3)],[C(.7,2.8,'Eyes','follow the floor'),('gaze',.7,2.8),C(3.,5.2,'Head','in line with your back'),('stick',3.,5.2,'tail','crown')]),
  B([('move4',.2)],[('rep','plain',1,1,.6),('rep','plain',1,0,3.1),('rep','plain',0,0,.8),('behind','plain',0,1,.9)],[C(.6,2.2,'Squeeze','your glutes'),('beside',.6,2.2,'glu'),C(2.2,4.3,'Hips forward'),('push',2.2,3.7)]),
  B([('feel0',.3),('feel1',6.1)],[('work','real',0,0,.4),('work','real',0,1,3.),('work','real',1,1,2.6),('work','real',1,0,2.1),('work','real',0,0,.5)],[C(.4,5.75,'Hamstrings','working as they lengthen'),('stretch',.4,5.75,'ham','longer'),C(6.,8.5,'Glutes','working as they shorten'),('stretch',6.,8.5,'glu','shorter')]),
- B([('watch0',2.)],[('rep','plain',0,1,1.5),('zoom','bone',0,1,.9),('fault','bone',0,0,.5),('fault','bone',0,1,1.6),('fault','bone',1,1,.7),('fault','bone',1,0,1.3),('fault','bone',0,0,1.7),('zoom','bone',1,0,.7)],[('fault',2.4,8.1),C(3.4,5.7,'Not this','Back rounded',True),C(6.4,8.1,'This','Back flat')]),
+ B([('watch0',2.)],[('rep','plain',0,1,1.5),('zoom','bone',0,1,.9),('fault','bone',0,0,.5),('fault','bone',0,1,1.6),('fault','bone',1,1,.7),('fault','bone',1,0,1.3),('fault','bone',0,0,1.7),('zoom','bone',1,0,.7)],[('fault',2.4,8.1),C(3.4,5.7,'Not this','back rounded',True),C(6.4,8.1,'This','back flat')]),
  B([('remember',.2),('key',1.1)],[('rep','plain',1,1,3.2),('rep','plain',1,0,1.7),('behind','plain',0,1,.9)],[C(1.1,3.2,'Hinge at the hips','with soft knees'),('spot',1.1,3.2,'hip'),('spot',2.,3.2,'knee')]),
 ]
 REP=[('work','real',0,0,1.3),('work','real',0,1,2.6),('work','real',1,1,.4),('work','real',1,0,1.6),('work','real',0,0,.2)]      # starts and ends standing, so it joins the lesson and itself
 # A reminder comes up while he stands, before the rep, because at the bottom you should be looking at the floor; its line stays until that part of the rep is done. Squeezing is for the way up, so that one waits for the bottom.
-REMIND=[('Hips back','as if to tap a wall',0,4.7,'wall',0),('Weights close','to your legs',0,5.7,'drop',0),('Back flat',None,0,5.7,'stick',0),('Squeeze','your glutes to stand',3.5,6.,'push',4.3),None]
-SAME={'Hips back':'move0','Weights close':'move1','Back flat':'watch0','Squeeze':'move4'}
+REMIND=[('Hips back','as if to tap a wall',0,4.7,'wall',0),('Weights close','to your legs',0,5.7,'drop',0),('back flat',None,0,5.7,'stick',0),('Squeeze','your glutes to stand',3.5,6.,'push',4.3),None]
+SAME={'Hips back':'move0','Weights close':'move1','back flat':'watch0','Squeeze':'move4'}
 @functools.lru_cache(None)
 def back_edge():      # in the loop's view: upright, just touching his hips where they are furthest back
     m=body('work',len(files('work'))-1); w,h=m.size; return m.crop((0,round(h*.35),w,round(h*.62))).point(lambda v:255*(v>128)).getbbox()[0]/w-.006
