@@ -224,7 +224,7 @@ const EX = {
     name: "Neutral-Grip Incline Press", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["chest", "delts"], help: ["triceps"] },
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: ["elbows"], easier: ["floorpress"],
-    kit: ["dumbbells", "adjbench"], kitNote: "set to a low incline",
+    kit: ["dumbbells", "adjbench"], film: true, kitNote: "set to a low incline",
     key: "Bench at 30°–45°, palms facing each other",
     // sources for every reason and mistake: docs/sources.md
     setup: [

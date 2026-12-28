@@ -811,7 +811,8 @@
     Workout.exit(); await settle(0.5);
     // All sets done during "Remember," lets the Focus finish, and Up next's first line waits for it
     Object.assign(T, { said: [], overlaps: [], cuts: [] });
-    openDay(0); Workout.start({ warm: false, cool: true, label: "cut" });
+    openDay(0); demoIs(Workout.build(Workout.day, false, true)[0].key, 0);     // a film's voice would say the lines, not the coach
+    Workout.start({ warm: false, cool: true, label: "cut" });
     await until(() => Workout.step().type === "work", 120);
     const first = Workout.step(), vi = Workout.variantOf(first.key);
     check(await until(() => T.playingUntil && T.said.at(-1)?.text === SAY.remember(), 400), "never got to the Focus on the first exercise");
