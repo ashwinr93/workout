@@ -1536,7 +1536,7 @@ const EX = {
   },
   glutebridge: {
     name: "Glute Bridge", sets: 3, reps: "12", unit: "reps", rest: 45,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["dbglutebridge", "slbridge"],
     key: "Squeeze your glutes at the top; don't arch your back",
