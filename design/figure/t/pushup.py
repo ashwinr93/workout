@@ -60,7 +60,7 @@ def iu_at(u,h=IU_TABLE,ab=None,yaw=None):      # the push-up: long arms (0), his
     g=iu_place(h); th=g['top']+(g['low']-g['top'])*u; D,P=iu_line(th,g['pit'](th)); P=iu_hands(D,P,g,ab,yaw); D['iu']=np.array([g['edge'],h]); return D,P,iu_kit(h)
 def iu_lower(u): return iu_at(u,IU_BENCH)
 def iu_flare(u): return iu_at(1.,ab=IU_ELB[0]+(IU_ELB[1]-IU_ELB[0])*u,yaw=IU_YAW+22.*u)      # at the bottom: elbows angled back (0), flared out (1)
-IU_SAG=(12.,16.)      # hips sagging: how much flatter his legs lie, and how much further his pelvis tips than his legs do, degrees
+IU_SAG=(15.,22.)      # hips sagging: how much flatter his legs lie, and how much further his pelvis tips than his legs do, degrees
 def iu_sag(u):      # at the top of the push-up, his hips sinking towards the floor (1) from the straight line (0); his hands and feet stay
     if u<=0: return iu_at(0.)
     g=iu_place(IU_TABLE); th=g['top']; lg=th-IU_SAG[0]*u; p=g['pit'](th); mid=lambda P,b:(P[IDX[b+'.R']]+P[IDX[b+'.L']])/2
@@ -134,7 +134,7 @@ def make(props,iron,chrome,pad):      # the two surfaces: a table on four thick 
             x,h=p[1:]; z=IU_TOP[0]; y=FL+h; out+=box((x,y-7.,-z),(x+34,y,z),pad,2.4)
             for b in(-z+14,z-14): out+=box((x+3,FL,b-4),(x+31,y-6.5,b+4),iron,1.)
     return out
-IU_TOP=(49.,50.,8.)      # the table: half its length, its depth, how thick its legs are, cm
+IU_TOP=(49.,66.,8.)      # the table: half its length, its depth, how thick its legs are, cm
 def iu_spots(D,P):      # places the marks need: his line from head to heels, his arms, his hands on the edge, his chest against it, and the middles of the muscles
     edge,h=D['iu']; X=POSED['X']; big=np.argmax(WB,1); on=lambda x:np.array([x[0],FL,x[2]]); near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r={}; T=D['spine01']; y=FL+h
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
