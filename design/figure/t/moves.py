@@ -421,3 +421,4 @@ def toohigh(u):      # the top of the bridge going wrong
 MOVES={'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
 exec(open(S+'t/press.py').read())
 MOVES.update({'gb':gb,'gbhigh':gb_high,'gbsit':gb_sit,'gbarms':gb_arms,'gbfeet':gb_feet,'gbfar':gb_far,'gbwalk':gb_walk})
+exec(open(S+'t/pushup.py').read())

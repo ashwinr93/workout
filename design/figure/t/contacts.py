@@ -72,4 +72,14 @@ def bare(ex,u):      # the bridge without a weight: back, head, feet, palms and 
     say(ex,u,**k)
 for ex,n in(('gb',5),('gbsit',7),('gbarms',7),('gbfeet',5),('gbfar',4),('gbwalk',4),('gbhigh',3)):
     for u in np.linspace(0,1,n): bare(ex,u)
+def edge_check(mv,u):      # the incline push-up: both hands flat on the table or the bench (their flesh gives up to 1.3 cm), nothing else in it, the balls of his feet or both soles on the floor except the foot that steps, his chest near the edge at the bottom and clear of it
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); e,h=pr[0][1:]; big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); top=X[:,1]-FL-h; over=(X[:,0]>e)&(np.abs(X[:,2])<IU_TOP[0])&(top>-14); w=[]
+    k={'right hand':top[ends_of('.R')&over].min() if (ends_of('.R')&over).any() else 9.,'left hand':top[ends_of('.L')&over].min() if (ends_of('.L')&over).any() else 9.,'rest of him':top[~HANDS&over].min() if (~HANDS&over).any() else 9.,'right foot':X[own('foot.R')][:,1].min()-FL,'left foot':X[own('foot.L')][:,1].min()-FL}; on=not(mv=='iuon' and u<1 or mv=='iuwide' and u not in(0,.5,1))
+    for n in('right hand','left hand'): w+=[n]*bool(not -1.3<=k[n]<=.1 if on else k[n]<-1.3)
+    w+=['in the table']*bool(k['rest of him']<-.3)+[n for n in('right foot','left foot') if not -.6<=k[n]<=(5.5 if mv=='iuwalk' else .8)]
+    if mv in('iupush','iulow','iuflare'):
+        k['chest to edge']=iu_front(D,P,iu_place(h)); w+=['chest']*bool(k['chest to edge']<2.5 or (u==1 or mv=='iuflare') and k['chest to edge']>5)
+    bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(float(v),1) for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('iuon',11),('iuwide',5),('iuwalk',9),('iurise',4),('iupush',7),('iulow',3),('iuflare',5),('iusag',4)):
+    for u in np.linspace(0,1,n): edge_check(mv,u)
 print('LOG',bad,'off')
