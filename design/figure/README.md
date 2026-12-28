@@ -130,7 +130,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - Its open hands use the sumo deadlift's `su_fingers` too: without it an open hand's middle finger is a thin blade as well. `easy_hand` is that file's hanging hand, opened. Any exercise that shows an open hand close enough to count fingers wants both.
 - **The bird dog** (`t/birddog.py`, not yet seen by the owner): `bd(...)` puts each arm and leg anywhere from on the mat (0) to reached out (1). His weight moves over the hand and knee that stay down; `bd_weight` measures it.
   - Level hips only show from straight behind (yaw 180). From three-quarters behind, a level line slopes on screen and the raised leg hides the other one.
-  - So `REPS` can mix views: two reps from behind, two from the side. The view changes only while he is back on the mat, in the same pose.
+  - So `REPS` can mix views: two reps from behind, two from the side. The view changes only while he is back on the mat, in the same pose. Start and end the loop in the same view, or it jumps where it joins.
   - A flat hand: press the palm a little and the fingers hardly at all. Pressed evenly, the little finger sinks into the mat and only a sliver of nail shows.
   - `easy_hand(s, soft, by)` takes how bent and how close together the fingers are; left out, it is the dead bug's hand.
   - An arm reached out past his head looks straight at about 32 degrees of elbow bone, not 0: go by `seen_elbow` in `measure.py`.

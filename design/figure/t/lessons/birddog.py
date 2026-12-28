@@ -14,12 +14,13 @@ BEATS=[
  B([('remember',.1),('key',1.)],[('repB','plain',0,0,.5),('repB','plain',0,1,2.3),('repB','plain',1,1,.9),('repB','plain',1,0,1.9)],[C(1.,5.4,'Hips level',"don't twist"),('hips',1.,5.4)]),
 ]
 def _rep(p): return[(p,'real',0,0,.3),(p,'real',0,1,2.3),(p,'real',1,1,1.3),(p,'real',1,0,2.),(p,'real',0,0,.2)]      # reach, hold for a moment, slowly back
-REPS=[_rep(p) for p in('repB','repA','sideB','side')]      # two from behind, two from the side: he is back on the mat each time the view changes
-REMIND=[('Hips level',"don't twist",.3,5.7,'hips',.3),('Hips level',"don't twist",.3,5.7,'hips',.3),('Reach','opposite arm and leg',.3,2.9,'reach',.4),('Level','arm, body and leg',1.8,4.4,'level',2.2),('Hips level',"don't twist",.3,5.7,'hips',.3),None,('Switch','to the other arm and leg each time',.3,5.7,'pair',.4),('Lower them','slowly',3.8,6.,None,0)]
+REPS=[_rep(p) for p in('repA','sideB','side','repB')]      # from behind, twice from the side, from behind: he is back on the mat each time the view changes, and the loop joins with no change of view
+H_=('Hips level',"don't twist",.3,5.7,'hips',.3)
+REMIND=[H_,('Reach','opposite arm and leg',.3,2.9,'reach',.4),('Level','arm, body and leg',1.8,4.4,'level',2.2),None,H_,('Switch','to the other arm and leg each time',.3,5.7,'pair',.4),('Lower them','slowly',3.8,6.,None,0),H_]
 SAME={'Hips level':'key','Reach':'move0','Level':'move1','Lower them':'move2','Switch':'rep'}
 def sides(m): return 'RL' if m.p in('repB','sideB','open') else 'LR'      # the arm and the leg that move
 def ahead(m,n,gap,least=.05):      # an arrow along what is left of its way out
-    q=np.array(A(m.p)[n])[m.i:]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q*m.z,axis=0),axis=1))] if len(q)>1 else np.zeros(1)
+    q=np.array(A(m.p)[n])[m.i:]; x_=np.abs(q[:,0]-.5)>.39; q=q[:x_.argmax()] if x_.any() else q; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q*m.z,axis=0),axis=1))] if len(q)>1 else np.zeros(1)
     if l[-1]-gap<least: return
     m.arrow([[np.interp(x,l,q[:,j]) for j in(0,1)] for x in np.linspace(gap,l[-1],24)],a=min(1.,(l[-1]-gap-least)/.03))
 def reach(m): h,f=sides(m); ahead(m,'hand'+h,.07); ahead(m,'heel'+f,.05)
