@@ -587,6 +587,7 @@
     Workout.startPreview("catcow"); await settle(1);
     check(!$("c-skipwarm"), "a preview offers Skip warm-up");
     Workout.exit(); await settle(0.5);
+    demoIs("catcow", 0);      // its YouTube demo, not its lesson
     // a demo stuck loading is loaded again, and plays without asking for a tap
     FY.stall = 1; FY.loads = 0; Workout.startPreview("catcow"); await settle(6);
     check(FY.state === 1 && FY.loads === 2 && $("video-hint").hidden, `a demo stuck loading wasn't loaded again (state ${FY.state}, ${FY.loads} loads)`);
@@ -598,7 +599,7 @@
     // a demo whose start was held back (autoplay) is nudged to play, not loaded again
     FY.loads = 0; Workout.startPreview("catcow"); clearTimeout(FY.timer); FY.state = -1; await settle(6);
     check(FY.state === 1 && FY.loads === 1, `a demo whose start was held back wasn't nudged to play (state ${FY.state}, ${FY.loads} loads)`);
-    Workout.exit(); await settle(0.5);
+    Workout.exit(); await settle(0.5); demoIs();
     // an exercise with a lesson shows the lesson's own picture in every list, and YouTube's once you chose a YouTube demo over it
     const filmed = Object.keys(EX).filter((k) => EX[k].film), pic = (html) => html.match(/<img src="([^"]+)"/)[1];
     for (const k of filmed) {
@@ -907,7 +908,8 @@
       // one clip in five stalls for six seconds: it's said whole when it comes, never cut short by the next
       let n = 0; T.delay = () => (++n % 5 ? 200 : 6000);
       Object.assign(T, { said: [], overlaps: [], cuts: [] }); useSound("coach");
-      openDay(0); Workout.start({ warm: true, cool: false, label: "stalls" });
+      openDay(0); demoIs(Workout.build(Workout.day, true, false)[0].key, 0);      // the coach's own walkthrough, not a lesson's
+      Workout.start({ warm: true, cool: false, label: "stalls" });
       check(await until(() => Workout.step().type === "work", 300), "stalled clips: Up next never ended");
       const up = Workout.steps[0], said = T.said.map((x) => x.text);
       for (const m of expected(up)) check(said.includes(m), `stalled clips: Up next ended without "${m}"`);
@@ -922,7 +924,7 @@
       check(!after.includes(dead) && after.includes(SAY.key(up.key, Workout.variantOf(up.key))), "a clip that never started: the lines after it weren't said");
       check(!T.cuts.length && !T.overlaps.length, `after a clip that never started, a line was cut off or talked over: ${[...T.cuts, ...T.overlaps].slice(0, 3).join("; ")}`);
       Workout.exit(); await settle(0.5);
-    } finally { T.delay = 0; }
+    } finally { T.delay = 0; demoIs(); }
     return { name: "Slow and stalled voice clips", steps: 0, lines: 0, fails };
   }
 

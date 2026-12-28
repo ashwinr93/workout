@@ -73,7 +73,7 @@ const EX = {
   // ---------- Warm-up ----------
   catcow: {
     name: "Cat-Cow → Child's Pose", reps: "8", unit: "slow reps",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["lowerback", "upperback"], help: ["abs", "lats"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: ["wrists", "knees"],
     key: "Move slowly, with your breath",
