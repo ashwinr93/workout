@@ -191,8 +191,8 @@
   {
    "at": 29.6,
    "until": 31.25,
-   "title": "This steadies",
-   "sub": "your lower back"
+   "title": "Held firm",
+   "sub": "it steadies your lower back"
   },
   {
    "at": 31.65,
@@ -282,14 +282,14 @@
    "at": 64.45,
    "until": 66.95,
    "title": "Not this",
-   "sub": "Hips rising first",
+   "sub": "hips rising first",
    "bad": true
   },
   {
    "at": 67.5,
    "until": 69.75,
    "title": "This",
-   "sub": "Chest and hips together"
+   "sub": "chest and hips together"
   },
   {
    "at": 71.2,
@@ -327,7 +327,7 @@
   },
   {
    "at": 21.0,
-   "until": 23.3,
+   "until": 22.85,
    "title": "Chest and hips",
    "sub": "rise together",
    "line": "watch0"
