@@ -4,7 +4,7 @@
 import sys,os,json,subprocess,functools; from multiprocessing import Pool; from backdrop import *; from marks import *; from PIL import ImageOps; from shots import PARTS
 HERE=os.path.dirname(os.path.abspath(__file__)); O=HERE+'/../out/'; ROOT=HERE+'/../../../'; F=30; EX=sys.argv[1]; Z=.0085
 sm=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
-CLIP=json.loads(subprocess.run(['node','-e','''const d=require(process.argv[1]+"tools/load.cjs"),m=require(process.argv[1]+"audio/manifest.json"),S=d.SAY,k=process.argv[2],e=d.describe(k,0),z=d.dose(k),t={next:S.nextUp(),name:S.name(k,0),sets:S.sets(z.sets),target:S.target(z),...(z.time?{}:{rest:S.restBetween(z.rest)}),works:S.works(k,0),kit:S.kit(k,0),remember:S.remember(),key:S.key(k,0)};
+CLIP=json.loads(subprocess.run(['node','-e','''const d=require(process.argv[1]+"tools/load.cjs"),m=require(process.argv[1]+"audio/manifest.json"),S=d.SAY,k=process.argv[2],e=d.describe(k,0),z=d.dose(k),t={next:S.nextUp(),name:S.name(k,0),...(z.sets>1?{sets:S.sets(z.sets)}:{}),target:S.target(z),...(z.time||!(z.sets>1)?{}:{rest:S.restBetween(z.rest)}),works:S.works(k,0),kit:S.kit(k,0),remember:S.remember(),key:S.key(k,0)};
 if(e.rep)t.rep=S.line(k,"rep",0,0);
 for(const p of["setup","move","feel","watch"])e[p].forEach((_,i)=>t[p+i]=S.line(k,p,i,0));const o={};for(const n in t){if(!t[n])continue;const id=d.clipId(t[n]);if(!(id in m))throw"no recording: "+t[n];o[n]=[t[n],id,m[id]]}console.log(JSON.stringify(o))''',ROOT,EX],capture_output=True,text=True,check=True).stdout)      # words, file, seconds: straight from library.js and speech.js, so nothing here can drift from what the app says
 

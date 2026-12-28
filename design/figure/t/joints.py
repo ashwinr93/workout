@@ -110,6 +110,12 @@ def swell_row(o,D,P,key):      # the row's muscles as they shorten: thicker by w
     for n,l,d in(('lats',L[0],1.3),('upperback',L[1],1.6)): x=mask([n],1); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],1),0,1); push=g/np.maximum(w,1e-3)*b*b*(3-2*b); attr(o,'push',push); print('LOG row muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
+_ptj=paint
+def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
+    _ptj(o,mains,*a,**k)
+    if mains==['lowerback','upperback']:
+        keep=np.clip((_H[:,1]-92.)/2,0,1)
+        for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
     def lens(D,P):
         T=D['spine01']; a,e,w=(P[IDX[b+'.R']] for b in('upperarm01','lowerarm01','wrist')); f=unit(w-e); u=unit(e-a); back=unit(-(f-(f@u)*u)); hu=a+u*6; br=P[IDX['spine01']]+T@(np.array([HEADS[IDX['spine01']][0]+13.,HEADS[IDX['upperarm01.R']][1]-9.,1.5])-HEADS[IDX['spine01']]); return np.array([np.linalg.norm(hu-br),np.linalg.norm(e-a-u*4)+2.3*np.arccos(np.clip(u@f,-1,1))])
