@@ -154,8 +154,8 @@ def su_hips(D,P,X):
     return X
 _dsu=deform
 def deform(D,P): X=_dsu(D,P); return su_hips(D,P,X) if 'sumo' in D else X
-def su_spots(D,P):      # places the lesson points at: each toe and the way it points, under each heel, the outside of each shoulder and the floor below it, the front of his chest, the floor under the dumbbell, the inside and the back of each thigh
+def su_spots(D,P):      # places the lesson points at: each toe and the way it points, under each heel, the outside of each shoulder and the floor below it, the front of his chest, the floor under the dumbbell, the back of each thigh
     r={}
     for s,n,sg,t in(('.R','',1.,D['sumo'][0]),('.L','L',-1.,D['sumo'][1])):
-        A,S_=P[IDX['foot'+s]],P[IDX['upperarm01'+s]]; w=np.array([np.cos(np.radians(t)),0,sg*np.sin(np.radians(t))]); g=np.array([A[0],A[1]-AY,A[2]]); r.update({'toe'+n:g+w*17+np.array([0,2.5,0]),'way'+n:g+w*28,'heel'+n:g-w*5,'side'+n:S_+np.array([0,0,sg*4.]),'sideF'+n:np.array([A[0]+8,FL,S_[2]+sg*4.]),'sho'+n:S_,'inner'+n:P[IDX['upperleg01'+s]]+D['upperleg02'+s]@np.array([1.,-25.,-sg*7.]),'ham'+n:P[IDX['upperleg01'+s]]+D['upperleg02'+s]@np.array([-7.,-26.,sg*2.])})
+        A,S_=P[IDX['foot'+s]],P[IDX['upperarm01'+s]]; w=np.array([np.cos(np.radians(t)),0,sg*np.sin(np.radians(t))]); g=np.array([A[0],A[1]-AY,A[2]]); r.update({'toe'+n:g+w*17+np.array([0,2.5,0]),'way'+n:g+w*28,'heel'+n:g-w*5,'side'+n:S_+np.array([0,0,sg*4.]),'sideF'+n:np.array([A[0]+8,FL,S_[2]+sg*4.]),'sho'+n:S_,'ham'+n:P[IDX['upperleg01'+s]]+D['upperleg02'+s]@np.array([-7.,-26.,sg*2.])})
     r['chest']=P[IDX['spine01']]+D['spine01']@np.array([12.,-6.,0]); w=PROPS.get('w'); w is not None and r.update({'under':np.array([w[0],w[1]-SU_SR*1.06*.866,SU_SL/2]),'floor':np.array([w[0],FL,SU_SL/2]),'floorL':np.array([w[0],FL,-SU_SL/2])}); return r
