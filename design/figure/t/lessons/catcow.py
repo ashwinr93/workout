@@ -1,4 +1,4 @@
-# Cat-cow, then child's pose. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. rep and work: his back from the whole dip (0) through flat (.5) to the whole round (1); sit and worksit: from flat on all fours (0) back to child's pose (1). rep and sit are seen from the side; work and worksit from a little behind it and above, where the muscles along his spine show.
+# Cat-cow, then child's pose. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. rep and work: his back from the whole dip (0) through flat (.5) to the whole round (1); sit and worksit: from flat on all fours (0) back to child's pose (1). rep is seen from the side; work and worksit from a little behind it and above, where the muscles along his spine show and, in child's pose, his head between his arms. (Child's pose from the side: the near arm hides his head.)
 BEATS=[
  B([('next',.4),('name',1.4),('target',3.45)],[('work','plain',.5,0,1.2),('work','plain',0,1,1.9),('work','plain',1,.5,1.),('worksit','plain',0,1,1.7),('worksit','plain',1,1,.4)]),
  B([('works',.35)],[('work','real',.5,.5,.4),('work','real',.5,1,1.6),('work','real',1,0,2.2)],[C(.45,1.55,'Lower back'),('onto',.6,1.55,'bdwaist'),C(1.65,3.7,'Upper back'),('onto',1.75,3.4,'bdtop')]),
@@ -8,7 +8,7 @@ BEATS=[
  B([('move0',.4)],[('rep','plain',.5,.5,.5),('rep','plain',.5,0,3.2),('rep','plain',0,0,1.1)],[C(.4,2.6,'Breathe in','belly drops'),('belly',.7,2.5),C(2.7,4.7,'Tailbone up','chest lifts too'),('tail',2.8,4.6,1)]),
  B([('move1',.2)],[('rep','plain',0,1,3.3),('rep','plain',1,1,1.)],[C(.2,2.2,'Breathe out','round your back up'),('round',.5,2.1),C(2.3,4.2,'Tuck','chin and tailbone'),('tail',2.4,4.1,-1)]),
  B([('move2',.9)],[('rep','plain',1,.5,1.),('rep','plain',.5,.28,1.3),('rep','plain',.28,.72,1.7),('rep','plain',.72,0,2.1),('rep','plain',0,1,2.4)],[C(1.,4.,'Start small','small dip, small round'),C(4.1,8.3,'Then go further','if it feels good')]),
- B([('move3',.3)],[('rep','plain',1,.5,1.),('sit','plain',0,1,2.5),('sit','plain',1,1,1.),('sit','plain',1,0,2.2),('sit','plain',0,0,.3)],[C(.9,2.9,'Sit back','hips toward your heels'),('back',1.,2.9),C(3.,4.5,'Arms long'),('long',3.1,4.4),C(4.6,6.8,'Come back up')]),
+ B([('move3',.3)],[('work','plain',1,.5,1.),('worksit','plain',0,1,2.5),('worksit','plain',1,1,1.),('worksit','plain',1,0,2.2),('worksit','plain',0,0,.3)],[C(.9,2.9,'Sit back','hips toward your heels'),('back',1.,2.9),C(3.,4.5,'Arms long'),('long',3.1,4.4),C(4.6,6.8,'Come back up')]),
  B([('rep',.3)],[('rep','plain',.5,0,1.8),('rep','plain',0,1,2.3),('rep','plain',1,.5,1.2)],[C(.3,4.9,'Dip, then round','always as a pair'),('belly',.4,1.6),('round',2.2,3.7)]),
  B([('feel0',.4)],[('work','plain',.5,0,2.2),('work','plain',0,1,2.8)],[C(.4,4.7,'Easy movement','not a hard stretch')]),
  B([('feel1',.3)],[('hands','plain',0,0,2.7),('fist','plain',0,0,2.7)],[C(.3,2.6,'Wrists comfortable','spread your weight'),('wrist',.5,2.5),C(2.8,5.2,'Wrists ache?','use your fists')]),
@@ -35,10 +35,21 @@ def tail(m,way):      # round behind his seat: his tailbone tipping up (1) or tu
 def back(m):      # along what is left of the way his seat goes back
     q=np.array(A(m.p)['bdtail'])[m.i:]+[-.035,.0]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q*m.z,axis=0),axis=1))] if len(q)>1 else np.zeros(1)
     if l[-1]>.05: m.arrow([[np.interp(x,l,q[:,j]) for j in(0,1)] for x in np.linspace(0,l[-1],24)],a=min(1.,(l[-1]-.05)/.03))
-def long(m): p,q=m.at('shoR'),m.at('wriR'); g=max(.03,m.grow(.35)); m.line([p,p+(q-p)*g],w=.0095); m.dot(p,.012); g>.97 and m.dot(q,.012)
+def long(m): p,q=m.at('shoR'),m.at('wriR'); v=(q-p)*m.z; n=np.array([-v[1],v[0]])/np.linalg.norm(v)/m.z; a,b=p+(q-p)*.2+n*.078,q+n*.044; m.line([a,a+(b-a)*max(.03,m.grow(.5))],w=.0095)      # along the underside of his near arm, which is thicker at the shoulder
 def wrist(m): c=m.at('wriL'); r=.075*(1.3-.3*m.grow(.4)); m.line([c+np.array([np.cos(g),np.sin(g)])*r/m.z for g in np.linspace(0,2*np.pi,50)])
-def thrown(m):      # his back's line on through his head stays where it was; his head leaves it
-    q={n:np.array(A('throw')[n]) for n in('bdtop','bdhead')}; a,b=q['bdtop'][0],q['bdhead'][0]; e=a+(b-a)*1.28; m.line([a,a+(e-a)*max(.03,m.grow(.5))],w=.0095); m.dot(a,.012)
-    c=q['bdhead'][m.i]; an=lambda v:np.arctan2(*(v*m.z)[::-1]); t0,t1=an(b-a),an(c-a); r=np.linalg.norm((e-a)*m.z)
+@functools.lru_cache(None)
+def neckline(p):      # the straight line resting on his upper back and the back of his head, as they are in the part's first picture; and how far his head ever reaches from where the line starts
+    b=np.asarray(body(p,0))>128; h,w=b.shape; q=A(p); x0,x1=(int(q[n][0][0]*w) for n in('bdtop','bdhead')); H=[]
+    for x in range(max(0,x0-w//8),w):
+        if b[:,x].any():
+            c=(x,int(b[:,x].argmax()))
+            while len(H)>1 and (H[-1][0]-H[-2][0])*(c[1]-H[-2][1])-(H[-1][1]-H[-2][1])*(c[0]-H[-2][0])<=0: H.pop()
+            H.append(c)
+    a,e=(np.array(v,float) for v in max(zip(H,H[1:]),key=lambda v:v[1][0]-v[0][0])); v=(e-a)/np.linalg.norm(e-a); up=np.array([v[1],-v[0]])*.014*h; a,e=a-v*.05*h+up,e+up; r=0
+    for i in range(len(files(p))): y,x=np.nonzero(np.asarray(body(p,i))[:int(a[1]+.12*h),x1-w//10:]>128); r=max(r,np.hypot(x+x1-w//10-a[0],y-a[1]).max())
+    return a/[w,h],e/[w,h],r/h
+def thrown(m):      # the line stays where it was: with his neck long he lies along it, thrown back his head breaks through it
+    a,e,r=neckline(m.p); m.behind(a,a+(e-a)*max(.03,m.grow(.5)),w=.0095,off=.004)
+    q=np.array(A(m.p)['bdhead']); an=lambda v:np.arctan2(*(v*m.z)[::-1]); t0=an(e-a); t1=t0+an(q[m.i]-a)-an(q[0]-a); r+=.035
     if abs(t1-t0)>.12: m.arrow([a+np.array([np.cos(t),np.sin(t)])*r/m.z for t in np.linspace(t0,t1,24)],AMBER,.0095,min(1.,(abs(t1-t0)-.12)/.1))
 MARKS.update({None:lambda m:None,'round':round_}); MARKS.update(onto=onto,above=above,under=under,flat=flat,cushion=cushion,belly=belly,tail=tail,back=back,long=long,wrist=wrist,thrown=thrown); ON.update(onto='b',above='b',under='b',long='b',wrist='b',thrown='b',cushion='k')

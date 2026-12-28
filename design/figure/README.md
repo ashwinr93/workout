@@ -139,7 +139,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - Even a flat back slopes up about 12 degrees to the shoulders, since his arms are longer than his thighs. Say flat or in line, never level.
   - `cc_fold` lays a deeply bent thigh and calf against each other instead of through each other: use it for any deep kneel. It leaves alone the stomach on the thighs, which pass into each other out of sight.
   - Child's pose needs his hands to glide forward (`CC_SLIDE`); with them fixed his chest and head stay high. Much further, and arms and back make one straight line: the solver has nothing left to give, and the last steps judder.
-  - The muscles along the spine only show from a little above and behind the side (`CCW`): from straight beside him the red is one stray patch on the shoulder.
+  - The muscles along the spine only show from a little above and behind the side (`CCW`): from straight beside him the red is one stray patch on the shoulder. Child's pose wants that view too: from the side the near arm hides his head.
   - `REPS` need not be whole reps: here each turn is one breath in or out, all equally long, so each can have its own words.
   - A one-set exercise has no "sets" or "rest" line; `lesson.py` leaves them out as the app does.
 - **The split squat** (not yet seen by the owner). Its poses are in `t/split.py` (every name starts with `ss`). His hips stay over one spot and only their height changes, so the way down is a lift; the step length (`SS_F`, `SS_B`) was chosen so that at the bottom the front shin leans 6 degrees and the back thigh hangs almost straight. The back foot is the incline push-up's toe-bending one.
