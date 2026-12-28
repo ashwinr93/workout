@@ -70,14 +70,14 @@ def hn_go(u,a=1.,b=1.):      # both knees from one side to the other (u 0 to 1),
     d=HN_LEAD*u*(1-u)**2; w0,w1=u+d,u-d; F_,B_=HN_F,HN_B; return F_*a+(-B_*b-F_*a)*w1,B_*a+(-F_*b-B_*a)*w0      # the front leg's (out, then in), the back leg's (in, then out)
 def hn_over(u): r,l=hn_go(u); return hn_at(r,l)      # knees on his right, over to his left
 def hn_back(u): l,r=hn_go(u); return hn_at(-r,-l)      # and back
-HN_SWING=(.4,.7,1.)      # the first swing, the next, the whole one: how far of the way down
-def hn_grow(i):      # swings that grow: 0 over and 1 back, small; 2 over and 3 back, wider; 4 back from the whole swing to where the small one starts
+HN_SWING=(.28,.62,1.)      # the first swing, the next, the whole one: how far of the way down
+def hn_grow(i):      # swings that grow: 0 back and 1 over, small; 2 back and 3 over, wider; 4 over from the whole swing to where the small one starts
     s,m,w=HN_SWING; a,b=((s,s),(s,m),(m,m),(m,w),(w,s))[i]
     def f(u):
-        if i%2==0 and i<4: return hn_at(*hn_go(u,a,b))
+        if i%2 or i==4: return hn_at(*hn_go(u,a,b))
         l,r=hn_go(u,a,b); return hn_at(-r,-l)
     return f
-def hn_fall(u): e=hn_e(u); return hn_at(HN_F*e,HN_B*e)      # from knees up to knees down on his right
+def hn_fall(u): e=hn_e(u); return hn_at(-HN_B*e,-HN_F*e)      # from knees up to knees down on his left
 HN_NEAR=((13.,17.),(1.5,3.))      # sat down, before he sets his feet wide: how much nearer the middle each foot is and how much further from him, cm; how high each is lifted on its way, and how far his knees lean while the other foot stands
 def hn_sit(u):      # sat down with his feet close, he sets one foot wide, then the other
     D,P=hn_body(0.); D['hn']=np.ones(1)
@@ -85,13 +85,13 @@ def hn_sit(u):      # sat down with his feet close, he sets one foot wide, then 
     return D,hn_arms(D,P,drop=HN_DROP[0]),[HN_MAT]
 def hn_slump(u):      # the mistake: his chest slumped, and hanging over the side his knees are on
     e=hn_e(u); return hn_at(HN_F,HN_B,over=HN_OVER[0]*e,round_=HN_OVER[1]*e,drop=6*e)
-def hn_tall(u): return hn_at(HN_F,HN_B,round_=HN_LOW*(1-hn_e(u)))      # knees down, he sits up from a little slumped to tall
+def hn_tall(u): return hn_at(-HN_B,-HN_F,round_=HN_LOW*(1-hn_e(u)))      # knees down, he sits up from a little slumped to tall
 HN_LOW=36.
-HN_OVER=(22.,38.)      # leaning over, and slumped, degrees
+HN_OVER=(28.,38.)      # leaning over, and slumped, degrees
 HN_PUSH=(5.,20.,86.,65.)      # the other mistake: how far he leans over the knee he pushes, how hunched he is as he does, how far each knee is pushed down, degrees
 def hn_palm(s,fe):      # his hand on top of his knee, fingers over it: how it is turned as his thigh is, and its wrist from the knee joint, so that the palm just rests on the skin
     if ('palm',s) not in _HN:
-        sg=1. if s=='.R' else -1.; H=HAND[s]; W0=basis(unit(np.array([.55,-.25,.8*sg])),np.array([.05,-1.,.12*sg]))@basis(H['hd'],H['pn']).T; _HN['palm',s]=(fe.T@W0,None)
+        sg=1. if s=='.R' else -1.; H=HAND[s]; W0=basis(unit(np.array([.5,-.5,.8*sg])),np.array([-.2,-1.,-.35*sg]))@basis(H['hd'],H['pn']).T; _HN['palm',s]=(fe.T@W0,None)
         D,P,_=hn_force(1.); X=deform(D,P); n=RESTB; b=np.argmax(WB,1); own=lambda *q:np.isin(b,[i for m,i in IDX.items() if m.startswith(q) and m.endswith(s)]); h,l=X[own('wrist','meta','finger')],X[own('upperleg','lowerleg')]; gap=60.
         for v in h: q=l[np.hypot(l[:,0]-v[0],l[:,2]-v[2])<1.3]; gap=min(gap,v[1]-q[:,1].max()) if len(q) else gap
         K=P[IDX['lowerleg01'+s]]; fe1=D['upperleg02'+s]; _HN['palm',s]=(fe1.T@W0,fe1.T@(P[IDX['wrist'+s]]-np.array([0,gap+.3,0])-K)); print('LOG hip: palm down on his knee by',round(float(gap),1))
@@ -99,9 +99,9 @@ def hn_palm(s,fe):      # his hand on top of his knee, fingers over it: how it i
 def hn_force(u):      # his hand comes off the floor on to the knee that is turned out (to .5) and pushes it down
     e,f=hn_e(u/.5),hn_e(u/.5-1); g=e*.6+f*.4; over,hunch,r,l=HN_PUSH; s='.R'
     D,P=hn_body(1.,over=over*g,round_=hunch*g,look=38.*g); D['hn']=np.ones(1); P=hn_leg(D,P,'.R',HN_F+(r-HN_F)*f); P=hn_leg(D,P,'.L',HN_B+(l-HN_B)*f); P=hn_arms(D,P,('.L',),sum(HN_DROP)+6*g)
-    fe=D['upperleg02'+s]; Q,o=hn_palm(s,fe); K=P[IDX['lowerleg01'+s]]; top=K+(np.array([-7.,17.,-4.]) if o is None else fe@o); F,W0,_=bd_flat(s); W0=ry(-HN_HAND[0])@W0; W1=fe@Q; w0=hn_wrists()[s]; w=w0+(top-w0)*e+np.array([-2.,9.,9.])*np.sin(np.pi*e); W_=slerp(W0,W1,e); E1=easy_hand(s,.8)
+    fe=D['upperleg02'+s]; Q,o=hn_palm(s,fe); K=P[IDX['lowerleg01'+s]]; top=K+(np.array([-11.,17.,-11.]) if o is None else fe@o); F,W0,_=bd_flat(s); W0=ry(-HN_HAND[0])@W0; W1=fe@Q; w0=hn_wrists()[s]; w=w0+(top-w0)*e+np.array([-2.,9.,9.])*np.sin(np.pi*e); W_=slerp(W0,W1,e); E1=easy_hand(s,.5)
     P=hn_reach(D,P,s,w,np.array([-1.,.1-.6*e,.55-.2*e]),HN_DROP[0]+HN_DROP[1]*(1-e))
-    for n,m in F.items(): D[n+s]=W_@slerp(m,E1.get(n,E1.get(n+s,m)),e)
+    for n,m in F.items(): D[n+s]=W_@slerp(m,E1.get(n,E1.get(n+s,m)),.3*e)
     settle(D,P,s); return D,fk(D,P[IDX['root']]),[HN_MAT]
 MOVES.update(hnover=hn_over,hnback=hn_back,hnfall=hn_fall,hnsit=hn_sit,hnslump=hn_slump,hnforce=hn_force,hntall=hn_tall,**{f'hng{i}':hn_grow(i) for i in range(5)})
 HN_ALL=('hnover','hnback','hnfall','hnsit','hnslump','hnforce','hntall','hng0','hng1','hng2','hng3','hng4')
@@ -111,11 +111,10 @@ def deform(D,P):      # whole fingers, the seat round its hip joints, and flesh 
     if 'hn' not in D: return X
     if 'h' not in os.environ.get('HNX',''): su_hips.__defaults__; X=su_hips(D,P,X)
     X=su_fingers(D,P,X); return np.stack([X[:,0],np.maximum(X[:,1],FL+.12),X[:,2]],1)
-def hn_spots(D,P):      # places the marks need: each hip, knee, shoulder and hand; a ring on the mat round each foot, which stays where it is; a band over each thigh, from its inner side over the top to its outer, for the way it turns; his seat, back and head; the muscles on the skin
+def hn_spots(D,P):      # places the marks need: each hip, knee, shoulder and hand; a ring on the mat round the spot each foot keeps to; his seat, back and head; the muscles on the skin
     X=POSED['X']; big=np.argmax(WB,1); near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r={}
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
         H,K,h=P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]],HEADS[IDX['upperleg01'+s]]; c=hn_places()[s]; f=X[big==IDX['foot'+s]]; m=np.array([(f[:,0].min()+f[:,0].max())/2,FL,(f[:,2].min()+f[:,2].max())/2]); r.update({'hip'+n:H,'knee'+n:K,'top'+n:K+np.array([0,7.,0]),'sho'+n:P[IDX['upperarm01'+s]],'wri'+n:P[IDX['wrist'+s]],'hand'+n:P[IDX['finger3-1'+s]],'heel'+n:c*[1,0,1]+np.array([0,FL,0]),'foot'+n:m,'glu'+n:near(h+np.array([-11.,-4.,sg*4.])),'add'+n:near(h+np.array([3.,-18.,-sg*5.])),'thigh'+n:near(h+(HEADS[IDX['lowerleg01'+s]]-h)*.5+np.array([8.,0,0]))})
-        for i in range(16): g=2*np.pi*i/16; r[f'pin{n}{i}']=np.array([c[0]+7*np.cos(g),FL,c[2]+7*np.sin(g)])
-        a=unit(K-H); u=np.array([0,1.,0]); u=unit(u-(u@a)*a); o=np.array([0,0,1.]); o=unit(o-(o@a)*a-(o@u)*u); q=H+(K-H)*.62; t=near(h+(HEADS[IDX['lowerleg01'+s]]-h)*.62); rad=float(np.linalg.norm(t-q-((t-q)@a)*a))+4.5
-        for i in range(13): g=np.radians(-75+150*i/12); r[f'turn{n}{i}']=q+rad*(np.cos(g)*u+np.sin(g)*o)      # towards his right
+        o_=hn_y(sg*_HN['out']); x_=hn_y(sg*_HN['out']+90)
+        for i in range(16): g=2*np.pi*i/16; r[f'pin{n}{i}']=c*[1,0,1]+np.array([0,FL,0])+o_*(8.5+17*np.cos(g))+x_*12.5*np.sin(g)      # room for the whole foot, whichever way its toes point
     r.update({'seat':near(HEADS[IDX['root']]+np.array([-14.,-4.,0])),'loin':near(HEADS[IDX['spine04']]+np.array([-12.,2.,0])),'nape':near(HEADS[IDX['neck01']]+np.array([-10.,0.,0])),'crown':near(HEADS[IDX['head']]+np.array([0,30.,0])),'neck':P[IDX['neck01']],'mid':(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2}); return r
