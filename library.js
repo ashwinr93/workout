@@ -1338,7 +1338,7 @@ const EX = {
   },
   splitsquat: {
     name: "Split Squat", sets: 3, reps: "8", unit: "reps each side", rest: 60,
-    kit: [], kitOptional: ["dumbbells"],
+    kit: [], film: true, kitOptional: ["dumbbells"],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "calves"] },
     type: "lunge", level: "beginner", easyOn: [], loads: ["knees"], easier: ["stepup"], harder: ["dbrevlunge"],
     key: "Go straight down, not forward",
