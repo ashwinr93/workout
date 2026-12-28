@@ -464,7 +464,11 @@ const Film = {
       this.hushed = true; el.muted = true; Video.hint("Tap the picture to hear the coach"); this.play(el);
     });
   },
-  startLoop() { this.getting = false; this.looping = true; this.silent(this.loop, 0); },
+  startLoop() {
+    this.getting = false; this.looping = true;
+    if (Workout.step()?.type === "work" && UI.sec === "setup") UI.showPart("move", 0, true);   // you're in
+    this.silent(this.loop, 0);
+  },
   // Getting in or the loop, from second t, on the side you're on
   silent(el, t) {
     this.source(el, this.film[this.playing]);
@@ -629,7 +633,7 @@ const Film = {
     }
     const list = d[{ lesson: "words", getin: "getinWords", loop: "loopWords" }[this.playing]] || [];
     const word = list.find((w) => w.at <= t + 0.02 && t < w.until) || null;
-    if (word !== this.shown && this.looping) this.remind(word);
+    if (word !== this.shown && !r) this.remind(word);
     this.words(word);
     if (el.paused) return;
     const due = [...(r ? [r.open ? r.endAt : r.gate - 0.08, ...d.lines.map((l) => l.at)] : []), ...list.flatMap((w) => [w.at, w.until])].filter((x) => x > t + 0.02);
@@ -645,10 +649,12 @@ const Film = {
     else if (/^(remember|key)$/.test(clip)) UI.showFocus();
     UI.stopCues();
   },
-  // In the loop too: beside "Hips back" stands the line that says it (the word's `line`), and between words the panel
-  // turns its own pages again. Not over the coach, a line you've just tapped, or Up next's set-up
+  // In the loop and while getting in too: beside "Hips back" stands the line that says it (the word's `line`), and
+  // between words the panel turns its own pages again. Not over the coach, a line you've just tapped, or, in the loop,
+  // Up next's set-up. While getting in, "Switch sides." has no line of its own to show, so it doesn't count
   remind(word) {
-    if (Workout.step()?.type === "next" || Date.now() - UI.pickedAt < 15000 || (Sound.coachSpeaks() && (Voice.playing || Voice.queue.some((l) => l.show)))) return;
+    const coach = Sound.coachSpeaks() && (Voice.queue.some((l) => l.show) || (Voice.playing && (this.looping || !!Voice.line?.show)));
+    if ((this.looping && Workout.step()?.type === "next") || Date.now() - UI.pickedAt < 15000 || coach) return;
     if (word?.line) this.panel(word.line); else if (!word && this.shown?.line) UI.restartCues();
   },
   // The words over the picture (lesson.json: words, loopWords): real text, so it stays readable at any size
@@ -2389,16 +2395,18 @@ const UI = {
   // line for the next one); the line being spoken is shown as it's said. A preview's Movement opens
   // with what Up next would say: the kit, then the set-up (the coach says them in that order). A lone
   // section on the exercise screen needs no label row (named: false); Up next keeps "Set up" as its heading.
-  sections(st, parts, { named = true, merge = false } = {}) {
+  // passing: the set-up too, but only while a film shows it (changing sides); its tab is there no longer than that.
+  sections(st, parts, { named = true, merge = false, passing = false } = {}) {
     const vi = Workout.variantOf(st.key), d = describe(st.key, vi), kit = merge && SAY.kit(st.key, vi);
     const pre = merge ? [...(kit ? [kit.replace(/\.$/, "")] : []), ...d.setup] : [], nKit = kit ? 1 : 0;
     const lists = { setup: d.setup, move: [...pre, ...d.move, ...(d.rep ? [d.rep] : [])], watch: d.watch, feel: d.feel };
     const kind = (p, i) => (p !== "move" ? p : i < pre.length ? "setup" : i >= pre.length + d.move.length ? "rep" : "move");
     const shown = parts.filter((p) => lists[p].length), label = named || shown.length > 1;
     this.lines = Object.fromEntries(shown.map((p) => [p, lists[p].length]));
+    if (passing) { this.lines.setup = d.setup.length; shown.unshift("setup"); }
     this.alias = { rep: ["move", pre.length + d.move.length], move: ["move", pre.length], ...(merge ? { kit: ["move", 0], setup: ["move", nKit] } : {}) };
     return `<div class="form">
-      ${label ? `<div class="tabs" id="tabs" role="tablist">${shown.map((p) => `<button role="tab" data-sec="${p}">${this.SECTIONS[p]}</button>`).join("")}<span class="dots" id="dots"></span></div>` : ""}
+      ${label ? `<div class="tabs" id="tabs" role="tablist">${shown.map((p) => `<button role="tab" data-sec="${p}"${passing && p === "setup" ? ' data-passing="1" hidden' : ""}>${this.SECTIONS[p]}</button>`).join("")}<span class="dots" id="dots"></span></div>` : ""}
       ${shown.map((p) => `<ul class="cues" data-sec="${p}">${lists[p].map((l, i) => `<li>${this.lineHtml(kind(p, i), l)}</li>`).join("")}</ul>`).join("")}
     </div>`;
   },
@@ -2422,7 +2430,7 @@ const UI = {
     $("taught")?.classList.remove("focusing");
     const n = this.lines[sec];
     this.sec = sec; this.cueIdx = (i + n) % n;
-    for (const b of $("tabs")?.children || []) if (b.dataset.sec) b.setAttribute("aria-selected", b.dataset.sec === sec);
+    for (const b of $("tabs")?.children || []) if (b.dataset.sec) { b.setAttribute("aria-selected", b.dataset.sec === sec); if (b.dataset.passing) b.hidden = b.dataset.sec !== sec; }
     for (const ul of $("panel").querySelectorAll(".cues")) {
       ul.hidden = ul.dataset.sec !== sec;
       [...ul.children].forEach((li, j) => li.classList.toggle("on", ul.dataset.sec === sec && j === this.cueIdx));
@@ -2475,7 +2483,7 @@ const UI = {
       ${this.head(st, v, amount)}
       <i class="grow"></i>
       <div class="focus"><div class="label">Focus</div><p>${esc(d.focus)}</p></div>
-      ${this.sections(st, ["move", "watch", "feel"], { named: false, merge: !!st.preview })}
+      ${this.sections(st, ["move", "watch", "feel"], { named: false, merge: !!st.preview, passing: hold && Film.on() })}
       <i class="grow"></i>
       <p class="safety">${esc(d.stop)}</p>
       ${f && f.joints ? `<p class="joints">${esc(f.joints)}</p>` : ""}

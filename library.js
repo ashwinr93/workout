@@ -593,7 +593,7 @@ const EX = {
     name: "Couch Stretch", sets: 2, time: 120, perSide: true, rest: 20, getIn: 30, swap: 20,
     muscles: { main: ["quads", "hipflexors"], help: [] },
     type: "stretch", level: "beginner", easyOn: [], loads: ["knees"],
-    kit: ["couch", "cushion"],
+    kit: ["couch", "cushion"], film: true,
     key: "Squeeze the glute of your back leg",
     // sources for every reason and mistake: docs/sources.md
     setup: [
