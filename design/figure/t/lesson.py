@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); O=HERE+'/../out/'; ROOT=HERE+'/
 sm=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 CLIP=json.loads(subprocess.run(['node','-e','''const d=require(process.argv[1]+"tools/load.cjs"),m=require(process.argv[1]+"audio/manifest.json"),S=d.SAY,k=process.argv[2],e=d.describe(k,0),z=d.dose(k),t={next:S.nextUp(),name:S.name(k,0),sets:S.sets(z.sets),target:S.target(z),rest:S.restBetween(z.rest),works:S.works(k,0),kit:S.kit(k,0),remember:S.remember(),key:S.key(k,0)};
 if(e.rep)t.rep=S.line(k,"rep",0,0);
-for(const p of["setup","move","feel","watch"])e[p].forEach((_,i)=>t[p+i]=S.line(k,p,i,0));const o={};for(const n in t){const id=d.clipId(t[n]);if(!(id in m))throw"no recording: "+t[n];o[n]=[t[n],id,m[id]]}console.log(JSON.stringify(o))''',ROOT,EX],capture_output=True,text=True,check=True).stdout)      # words, file, seconds: straight from library.js and speech.js, so nothing here can drift from what the app says
+for(const p of["setup","move","feel","watch"])e[p].forEach((_,i)=>t[p+i]=S.line(k,p,i,0));const o={};for(const n in t){if(t[n]==null)continue;const id=d.clipId(t[n]);if(!(id in m))throw"no recording: "+t[n];o[n]=[t[n],id,m[id]]}console.log(JSON.stringify(o))''',ROOT,EX],capture_output=True,text=True,check=True).stdout)      # words, file, seconds: straight from library.js and speech.js, so nothing here can drift from what the app says
 
 # a part named with ~ after it is that part mirrored: the other arm's turn.
 # the pictures: 'real' has the working muscles in red, 'plain' hasn't, 'bone' is the plain one with the bones laid over it
@@ -23,7 +23,7 @@ def bg(size): return backdrop(size,'night')
 @functools.lru_cache(40)
 def pic(p,l,i):
     if p[-1]=='~': return ImageOps.mirror(pic(p[:-1],l,i))
-    x=files(p)[i]; im=Image.open(f'{O}{EX}-{p}-{base(p)}/{x}').convert('RGBA')
+    x=files(p)[i]; im=Image.open(f"{O}{EX}-{p}-{'real' if l=='real' and 'real' in PART[p][7].split(',') else base(p)}/{x}").convert('RGBA')      # a part can have both looks, plain and red
     if l=='bone': im=xray(im,Image.open(f'{O}{EX}-{p}-bone/{x}').convert('RGBA'))
     s=bg(im.size).copy(); s.alpha_composite(im); return s.convert('RGB')
 @functools.lru_cache(None)
@@ -84,14 +84,14 @@ MARKS=dict(stick=stick,beside=beside,spot=spot,stretch=stretch,point=point); ON=
 # the beats
 def B(say,shots,over=()): return dict(say=say,shots=shots,over=over)      # say: (clip, at); shots: (part, look, from, to, seconds); over: (mark, from, to, what...), all in seconds from the beat's start
 def C(t0,t1,title,sub=None,bad=False): return('say',t0,t1,title,sub,bad)      # words: a bold line and a quieter one, always in the top corner, one at a time, about 20 letters a line; never the sets or reps, which a plan changes
-exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, from when, until when, mark, from when, what... (None: a clean rep); SAME, for a reminder's title, the coach's line that says the same (its clip's name), which the app lights up; none if no line does
+exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside (or REPS, when they take turns); REMIND, for each rep of the loop its one silent reminder: words, from when, until when, mark, from when, what... (None: a clean rep); SAME, for a reminder's title, the coach's line that says the same (its clip's name), which the app lights up; none if no line does
 CUES,SHOTS,OVER=[],[],[]; T=0.; SAME=globals().get('SAME',{})
 for b in BEATS:
     for c,a in b['say']: CUES.append((T+a,c))
     for o in b['over']: OVER.append((o[0],T+o[1],T+o[2])+tuple(o[3:]))
     for p,l,u0,u1,d in b['shots']: SHOTS.append((T,d,p,l,u0,u1)); T+=d
-END=T; RL=sum(r[-1] for r in REP); LEN=RL*len(REMIND); _ls=[]; T=0.
-for p,l,u0,u1,d in REP*len(REMIND): _ls.append((T,d,p,l,u0,u1)); T+=d
+END=T; REPS=globals().get('REPS') or [REP]; RL=sum(r[-1] for r in REPS[0]); assert all(abs(sum(r[-1] for r in q)-RL)<1e-6 for q in REPS) and len(REMIND)%len(REPS)==0,'every rep as long as the next, and the loop a whole number of turns'; LEN=RL*len(REMIND); _ls=[]; T=0.      # REPS: reps that take turns (the dead bug's sides), instead of one REP
+for p,l,u0,u1,d in [r for i in range(len(REMIND)) for r in REPS[i%len(REPS)]]: _ls.append((T,d,p,l,u0,u1)); T+=d
 def said(at,until,title,sub,bad,line=None): return dict(at=round(at,2),until=round(until,2),title=title,**({'sub':sub} if sub else {}),**({'bad':True} if bad else {}),**({'line':line} if line else {}))
 WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL+r[2],i*RL+r[3],r[0],r[1],False,SAME.get(r[0])) for i,r in enumerate(REMIND) if r]; assert set(SAME)<={r[0] for r in REMIND if r} and set(SAME.values())<={c for _,c in CUES},'SAME names a reminder or a line that is not there'
 def tell(P,w,a=1.,big=1.): P.text((.035,.045),w['title'],w.get('sub'),.062*big,AMBER if w.get('bad') else WHITE,a=a,wide=.46)      # the words as the app draws them (.film-words in styles.css); big: on a small phone they are larger beside the picture

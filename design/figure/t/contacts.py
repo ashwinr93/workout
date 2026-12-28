@@ -60,4 +60,16 @@ def press_check(mv,u):      # the floor press: head, back, hips and feet down; t
     w+=['dumbbells meet']*bool(abs(pr[0][1][2]-pr[1][1][2])<2.2*DB); bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,1) for n,v in k.items()},'arms',np.round(a_,1),'hand to dumbbell, him to dumbbell, dumbbell to floor',np.round(r,1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('press',7),('presslift',7),('presstake',5),('presssit',11),('flared',5)):
     for u in np.linspace(0,1,n): press_check(mv,u)
+def bug_check(mv,u):      # the dead bug: head, back, lower back and hips on the mat all through; the hand and heel that reach end a few inches above it and never touch it; the other arm and leg stay where they were; no arm through his head
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; lies=mv!='bugsit' or u==1
+    k=dict(hips=y(own('','root','pelvis','spine05','upperleg01')),**(dict(head=y(own('','head')),back=y(own('','spine03','spine02','spine01'))) if lies else {})); w+=[n for n,v in k.items() if not -1.7<=v<=.8]
+    if lies: g=[float(X[(np.abs(X[:,0]-x)<1.2)&(np.abs(X[:,2])<13)&own('','root','pelvis','spine')][:,1].min()-FL) for x in np.linspace(P[IDX['spine05']][0],P[IDX['spine03']][0],6)]; k['lower back']=max(g); w+=['lower back off the mat']*bool(max(g)>.8)
+    lim={s:(y(own(s,'wrist','meta','finger','lowerarm')),y(own(s,'foot','lowerleg'))) for s in('.R','.L')}
+    if mv in('buga','bugb'):
+        h,f=('.R','.L') if mv=='buga' else('.L','.R'); q=(lim[h][0],lim[f][1]); w+=['touches the floor']*bool(min(q)<4)+['not hovering']*bool(u==1 and max(abs(v-HOVER) for v in(q[0],y(own(f,'foot'))))>1.5)
+        hd=X[own('','head')]; arm=X[own(h,'upperarm','lowerarm','wrist','meta','finger')]; k['arm to head']=float(min(np.linalg.norm(hd-a,axis=1).min() for a in arm)); w+=['arm in his head']*bool(k['arm to head']<.4)
+    else: w+=['foot in the floor']*bool(min(lim[s][1] for s in lim)<-1)
+    bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,1) for n,v in k.items()},'hands and feet above the floor',{s:np.round(v,1).tolist() for s,v in lim.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('buga',7),('bugb',4),('bugfeet',7),('bugsit',9)):
+    for u in np.linspace(0,1,n): bug_check(mv,u)
 print('LOG',bad,'off')

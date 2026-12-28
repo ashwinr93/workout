@@ -365,3 +365,4 @@ def toohigh(u):      # the top of the bridge going wrong
     finally: TOOHIGH=0.
 MOVES={'sarow':row,'rowon':row_on,'rowfoot':row_foot,'twisted':twisted,'bridge':bridge,'bridgesit':bridge_sit,'bridgefeet':bridge_feet,'bridgelift':bridge_lift,'bridgetowel':bridge_towel,'toohigh':toohigh,'couch':couch,'couchin':couchin,'couchup':couchup,'rounded':rounded,'slumped':slumped,'strayed':strayed,'arched':arched}
 exec(open(S+'t/press.py').read())
+exec(open(S+'t/deadbug.py').read())
