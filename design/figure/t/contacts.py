@@ -56,4 +56,14 @@ def row_check(mv,u):      # the row: knee, shin and flat hand on the pad (they g
     lim=lambda n,v:-1.6<=v<=.8 if n!='hips' else v>-1.6; w+=[n for n,v in k.items() if not lim(n,v)]; bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(float(v),1) for n,v in k.items()},'hand to weight',round(gr,2),'weight to body',round(bo,1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('sarow',9),('rowon',13),('rowfoot',5),('twisted',5)):
     for u in np.linspace(0,1,n): row_check(mv,u)
+def press_check(mv,u):      # the floor press: head, back, hips and feet down; the upper arms on the floor when they should be and never through it (their flesh gives up to 1 cm); hands shut on the dumbbells, which touch nothing else, and stand on the floor until they are lifted
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); y=lambda *b:float(X[np.isin(big,[i for n,i in IDX.items() if n.startswith(b)])][:,1].min()-FL); arm=lambda s:float(X[np.isin(big,[IDX[b+s] for b in ARMB])][:,1].min()-FL); w=[]
+    lies=mv!='presssit' or u==1; k=dict(hips=y('root','pelvis','spine05','upperleg01'),feet=y('foot'),**(dict(head=y('head'),back=y('spine03','spine02','spine01')) if lies else {})); w+=[n for n,v in k.items() if not -1.7<=v<=.8]
+    a_=[arm(s) for s in('.R','.L')]; down=mv in('presslift','presstake','flared') or mv=='press' and u==0 or mv=='presssit' and u==1; w+=['arm in the floor']*bool(min(a_)<-1)+['arm off the floor']*bool(down and max(a_)>.3); r=[]
+    for s,db in zip(('.R','.L'),pr):
+        g=db_depth(X,db[1],db[2],np.array(db[3],float),DB); h=ends_of(s); r+=[float(g[h].min()),float(g[~h].min())]; ax=np.array(db[2]); lo=db[1][1]-abs(ax[1])*L_DB/2-np.sqrt(1-ax[1]**2)*DB*1.06-FL; r.append(float(lo)); shut=mv in('press','presslift','flared','bounced') or mv=='presstake' and u==1
+        w+=['grip']*bool(shut and not -1.2<=r[-3]<=.1)+['hand in the dumbbell']*bool(not shut and r[-3]<-1.2)+['dumbbell in him']*bool(r[-2]<0)+['dumbbell in the floor']*bool(lo<-.02)
+    w+=['dumbbells meet']*bool(abs(pr[0][1][2]-pr[1][1][2])<2.2*DB); bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,1) for n,v in k.items()},'arms',np.round(a_,1),'hand to dumbbell, him to dumbbell, dumbbell to floor',np.round(r,1),'OFF: '+', '.join(w) if w else '')
+for mv,n in(('press',7),('presslift',7),('presstake',5),('presssit',11),('flared',5)):
+    for u in np.linspace(0,1,n): press_check(mv,u)
 print('LOG',bad,'off')
