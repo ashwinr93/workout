@@ -1307,7 +1307,7 @@ const EX = {
   },
   gobletsquat: {
     name: "Goblet Squat", sets: 3, reps: "8–10", unit: "reps", rest: 90,
-    kit: ["dumbbell"],
+    kit: ["dumbbell"], film: true,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "upperback"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], easier: ["bwsquat"], harder: ["bbsquat"],
     key: "Chest tall; elbows inside your knees",

@@ -27,6 +27,8 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
+const LIMIT = (QUICK ? 8 : 25) * 60000;   // for each browser
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const player = (page) => page.evaluate(() => ({
   muted: Video.yt.isMuted(), state: Video.yt.getPlayerState(), id: Video.yt.getVideoData().video_id,
@@ -48,6 +50,8 @@ async function runBrowser(name, launcher, opts) {
     return `✗ ${name}\n  ✗ browser didn't launch: ${e.message.split("\n")[0]}\n${why ? "    " + why.trim() + "\n" : ""}` +
       `    Playwright ${PW_VERSION} may be too old for this macOS: npm install playwright@latest && npx playwright install (see the note at the top)`;
   }
+  // a page that stops answering would hold the run for ever: after LIMIT the browser is closed, which ends the wait
+  const limit = setTimeout(() => { fail(`gave up after ${LIMIT / 60000} minutes`); browser.close().catch(() => {}); }, LIMIT);
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
   page.on("pageerror", (e) => { if (!/doubleclick|googleads|pagead|youtube/i.test(e.message)) errors.push(e.message); });
@@ -66,7 +70,8 @@ async function runBrowser(name, launcher, opts) {
     for (const key of sample) {
       const t = Date.now();
       await page.evaluate((k) => { Workout.exit(); Workout.startPreview(k); }, key);
-      const ok = await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
+      // an exercise with our own film plays that, not YouTube
+      const ok = await waitFor(page, () => Film.on() ? !Film.now.paused && Film.now.currentTime > 0 && Film.now.videoWidth > 0 : Video.yt.getPlayerState() === 1, 15000);
       const ms = Date.now() - t;
       if (!ok) dead.push(key); else if (ms > 6000) slow.push(`${key} ${(ms / 1000).toFixed(1)}s`);
     }
@@ -117,7 +122,7 @@ async function runBrowser(name, launcher, opts) {
 
     // the hiss that keeps a TV's sound link open plays beside the coach, a beep plays over both, and the clips weren't held up
     const link = await page.evaluate(async () => {
-      const t = Link.el.currentTime, beep = await Beep.play(660).then(() => "ok", (e) => e.name);
+      const t = Link.el.currentTime, beep = await Promise.race([Beep.play(660).then(() => "ok", (e) => e.name), new Promise((r) => setTimeout(() => r("never started"), 5000))]);
       await new Promise((r) => setTimeout(r, 700));
       return { open: !Link.el.paused && Link.el.currentTime !== t, beep, held: Diag.lines.filter((l) => l.includes("hesitated")) };
     });
@@ -191,7 +196,8 @@ async function runBrowser(name, launcher, opts) {
     bad.length ? fail("voice problems: " + bad.slice(0, 3).join(" | ")) : pass("no voice clip errors");
     errors.length ? fail("page errors: " + errors.slice(0, 3).join(" | ")) : pass("no page errors");
   } catch (e) { fail("crashed: " + e.message.split("\n")[0]); }
-  await browser.close();
+  clearTimeout(limit);
+  await browser.close().catch(() => {});
   return `${lines.some((l) => l.includes("✗")) ? "✗" : "✓"} ${name}\n${lines.join("\n")}`;
 }
 
