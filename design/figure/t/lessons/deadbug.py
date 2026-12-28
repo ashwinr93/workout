@@ -27,8 +27,8 @@ def reach(m): h,f=sides(m); ahead(m,'hand'+h,.10); ahead(m,'ank'+f,.09)
 def hover(m):      # the floor under his hand and his heel, and the gap
     h,f=sides(m)
     if m.p.startswith('rep') and m.i<m.last*.93: return
-    for a,b in(('low'+h,'lowF'+h),('heel'+f,'heelF'+f)): p,c=m.at(a),m.at(b); m.line([c-[.04,0],c+[.04,0]],w=.0095); m.line([p+[0,.006],c],w=.006)
-def loin(m): a,b=m.at('loinA')+[0,.012],m.at('loinB')+[0,.012]; c=(a+b)/2; g=m.grow(.5); m.line([c+(a-c)*g*1.25,c+(b-c)*g*1.25],w=.0115)      # the floor under his lower back
+    for a,b in(('low'+h,'lowF'+h),('heel'+f,'heelF'+f)): p,c=m.at(a),m.at(b); m.line([c-[.03,0],c+[.03,0]],w=.0095); m.line([p+[0,.006],c],w=.006)
+def loin(m): a,b=m.at('loinA')+[0,.012],m.at('loinB')+[0,.012]; c=(a+b)/2; g=m.grow(.5); m.line([c+(a-c)*g*1.8,c+(b-c)*g*1.8],w=.0115)      # the floor under his lower back
 def over(m):      # each hand above its shoulder
     for s in'RL': a,b=m.at('sho'+s),m.at('wr'+s); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def square(m):      # hip, knee, ankle, and the right angle between them
