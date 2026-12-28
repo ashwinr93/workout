@@ -291,7 +291,7 @@ const EX = {
     name: "Floor Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: [], harder: ["inclinepress"],
-    kit: ["dumbbells"],
+    kit: ["dumbbells"], film: true,
     key: "Palms in; the floor limits the range",
     // sources for every reason and mistake: docs/sources.md
     setup: [

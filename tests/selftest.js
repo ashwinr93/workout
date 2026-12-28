@@ -176,6 +176,12 @@
     keys.forEach((k) => { EX[k].film = true; FM.data[k] = standIn(k); });
     try { return await f(); } finally { T.onTick = null; Workout.exit(); had.forEach(([k, film, data]) => { delete EX[k].film; delete FM.data[k]; if (film) { EX[k].film = film; FM.data[k] = data; } }); FM.reset(); }
   };
+  // The other way round: f runs on the YouTube demos alone, whichever exercises have films by now
+  const withoutFilms = async (f) => {
+    const had = Object.keys(EX).filter((k) => EX[k].film).map((k) => [k, EX[k].film]);
+    had.forEach(([k]) => { delete EX[k].film; }); Workout.exit(); Video.key = null;
+    try { return await f(); } finally { Workout.exit(); had.forEach(([k, film]) => { EX[k].film = film; }); Video.key = null; }
+  };
   const realTick = Workout.tick;
   Workout.tick = function () { realTick.call(this); if (this.tickId) T.onTick?.(); };
   // Which demo an exercise opens with: YouTube's number vi, or its film (null), as if chosen before
@@ -309,7 +315,7 @@
     check(!T.playingUntil && T.said.length === n, "coach talked over a video unmuted from its own controls");
 
     // 6. Video mode on a silent demo: the coach speaks, the video stays muted
-    await reset("coach"); demoIs("sarow", 0);    // its YouTube demo, not its film
+    await reset("coach");
     openDay(0); Workout.start({ warm: false, cool: false, label: "t" }); await settle(2);
     $("sound-btn").click(); await settle(2);
     n = T.said.length;
@@ -318,7 +324,7 @@
     check(saidSince(n).includes(SAY.name("sarow")), "coach silent on a demo with no voice in Video mode");
     check(on("voice-btn") && $("sound-btn").classList.contains("idle"), "buttons don't show the coach filling in");
     jumpTo("floorpress"); await settle(4);
-    check(!FY.muted && Sound.mode === "video", "Video mode didn't resume on the next demo with a voice"); demoIs();
+    check(!FY.muted && Sound.mode === "video", "Video mode didn't resume on the next demo with a voice");
 
     // 7. Phone blocks video sound: the app says so, never mutes on its own, coach stays quiet
     await reset("coach", { policy: "block" });
@@ -1495,7 +1501,7 @@
     const plain = Object.keys(EX).find((k) => { const v = EX[k].videos[0]; return v.end && !EX[k].time && v.end - (v.start || 0) < 16; }), clip = EX[plain].videos[0], marks = clip.sync;
     delete clip.sync;
     try {
-      demoIs(); FY.reset(); useSound("coach"); Workout.startPreview(plain); await settle(4); Video.restart(); FY.seeks = [];
+      demoIs(plain, 0); FY.reset(); useSound("coach"); Workout.startPreview(plain); await settle(4); Video.restart(); FY.seeks = [];
       let most = 0; for (let i = 0; i < 160; i++) { await step(); most = Math.max(most, FY.time()); }
       check(most < clip.end + 0.6 && FY.seeks.length >= 2, `a trimmed demo played on to ${most.toFixed(1)} s`);
     } finally { if (marks) clip.sync = marks; }
@@ -1814,7 +1820,7 @@
       results.push(await safely("Coach timing, every plan (video mode)", () => coachTimingCheck({ mode: "video", people: [false, true] })));
       results.push(await safely("Again in a hold, a paused clip", coachTapsCheck));
       results.push(await safely("Previews", runPreviews));
-      results.push(await safely("Sound buttons & video sound", runSoundScenarios));
+      results.push(await safely("Sound buttons & video sound", () => withoutFilms(runSoundScenarios)));
     }
     if (layout) results.push(await safely("Layout", () => withFilms(["couch", "sarow", "doorway"], async () => layoutCheck())));
     const bad = results.filter((r) => r.fails.length);
