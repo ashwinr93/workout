@@ -182,7 +182,7 @@
    "at": 33.75,
    "until": 36.4,
    "title": "Not this",
-   "sub": "Weights too far forward",
+   "sub": "weights too far forward",
    "bad": true
   },
   {
@@ -230,14 +230,14 @@
    "at": 65.15,
    "until": 67.45,
    "title": "Not this",
-   "sub": "Back rounded",
+   "sub": "back rounded",
    "bad": true
   },
   {
    "at": 68.15,
    "until": 69.85,
    "title": "This",
-   "sub": "Back flat"
+   "sub": "back flat"
   },
   {
    "at": 71.75,

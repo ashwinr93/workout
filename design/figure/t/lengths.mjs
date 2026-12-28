@@ -21,5 +21,17 @@ const T=JSON.parse(readFileSync(new URL("../data/bridge-turns.json",import.meta.
 const br=T.map(t=>{ const F=solve({pelvis:{x:0,y:90}}), o=J(S0,"pelvis","femurR"), k=J(S0,"femurR","tibiaR"); F.R.pelvis=mul(t.root,S0.R.pelvis); F.R.femurR=mul(t["upperleg01.R"],S0.R.femurR); F.R.tibiaR=mul(t["lowerleg01.R"],S0.R.tibiaR); F.P.femurR=ap(t.root,o).map((x,i)=>x+F.P.pelvis[i]); F.P.tibiaR=ap(t["upperleg01.R"],k).map((x,i)=>x+F.P.femurR[i]); return muscleLength(F,"glutmax","R"); });
 out.bridge={gmax:{name:"Gluteus maximus",whole:Array.from({length:41},(_,k)=>{const i=Math.min(9,Math.floor(k/4)),f=k/4-i;return +(br[i]*(1-f)+br[i+1]*f).toFixed(2)})}};
 console.log("bridge glutes, floor to top",br.map(x=>x.toFixed(1)).join(" "),`${(100*(br[10]/br[0]-1)).toFixed(0)}%`,"thicker by",`${(100*(Math.sqrt(br[0]/br[10])-1)).toFixed(0)}%`,"| standing",muscleLength(S0,"glutmax","R").toFixed(1));
+// the squats: his hip and knee angles read off the film's own turns, given to the same model; step 0 stood to 40 at the bottom
+const SQ=JSON.parse(readFileSync(new URL("../data/squat-turns.json",import.meta.url))), tr=(a)=>[0,1,2].map(i=>a.map(r=>r[i])), deg=(x)=>x*180/Math.PI;
+for(const[ex,T]of Object.entries(SQ)){
+  const F=T.map(t=>{ const r=mul(tr(t.root),t["upperleg01.R"]), kn=mul(tr(t["upperleg01.R"]),t["lowerleg01.R"]), fl=deg(Math.atan2(r[1][0],r[0][0])), x=mul(rz(-fl),r); /* r = rz(fl) rx(-ab) ry(-ro), near enough: what is left after the bend is small */ const ab=-deg(Math.atan2(x[2][1],x[1][1])), ro=-deg(Math.atan2(x[0][2],x[0][0])); return solve({pelvis:{x:0,y:90},R:{hip:[fl,ab,ro],knee:Math.max(0,-deg(Math.atan2(kn[1][0],kn[0][0])))}}); });
+  out[ex]={};
+  for(const[n,key]of Object.entries({gmax:"glutmax",rf:"rectfem",vl:"vaslat",vm:"vasmed"})){
+    const m=MUSCLES[key], L=F.map(f=>muscleLength(f,key,"R")), share=m.tendonFibres?0:m.tendon[0]+m.tendon[1], T0=share*Math.min(...L), all=Array.from({length:41},(_,k)=>{const i=Math.min(9,Math.floor(k/4)),g=k/4-i;return L[i]*(1-g)+L[i+1]*g});
+    out[ex][n]={name:m.name,whole:all.map(x=>+x.toFixed(2)),flesh:all.map(x=>+(x-T0).toFixed(2)),tendon:+T0.toFixed(1)};
+    console.log(ex,m.name,"| whole, stood to bottom",L.map(x=>x.toFixed(1)).join(" "),`${(100*(L[10]/L[0]-1)).toFixed(0)}%`,"| flesh",`${(100*((L[10]-T0)/(L[0]-T0)-1)).toFixed(0)}%`);
+  }
+  console.log(ex,"knee",F.map(f=>f.knee.R.toFixed(0)).join(" "));
+}
 out.knee=rows.map(F=>+F.knee.R.toFixed(1)); console.log("knee",out.knee[0],out.knee[20],out.knee[40]);
 writeFileSync(new URL("../data/lengths.json",import.meta.url),JSON.stringify(out));

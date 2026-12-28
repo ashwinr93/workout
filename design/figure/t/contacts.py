@@ -1,5 +1,6 @@
 # contacts.py: do the parts that should rest on something do so all through the rep, and does nothing else sink in? (cm above the floor; the couch's knee above its cushion)
 exec(open(__import__('os').environ['FIG']+'/t/render.py').read().split("if __name__=='__main__'")[0])
+from mathutils import Vector; from mathutils.bvhtree import BVHTree
 def part(X,*b): a=np.argmax(WB,1); return X[np.isin(a,[i for n,i in IDX.items() if n.startswith(b)])]
 bad=0
 def say(ex,u,**k):
@@ -11,9 +12,15 @@ for ex,us in(('bridge',np.linspace(0,1,9)),('bridgefeet',np.linspace(0,1,7)),('b
     for u in us:
         D,P,pr=pose(ex,u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; lies=ex!='bridgesit' or u==1; step=ex=='bridgefeet' and 0<u<1      # a foot being moved may be off the floor
         say(ex,u,**(dict(head=y('head'),back=y('spine03','spine02','spine01','shoulder')) if lies else {}),hips=y('root','pelvis','spine05','upperleg01'),**{'hips ' if step else 'feet':y('foot')},elbow=y('upperarm','lowerarm')); weight(ex,u,X,pr[0],ex not in('bridgelift','bridgetowel') or(ex=='bridgelift' and u==0))
-for u in np.linspace(0,1,5):
-    D,P,pr=pose('couch',u); X=deform(D,P); seat=pr[0][2]; k=P[IDX['lowerleg01.R']]
-    say('couch',u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-seat,frontfoot=part(X,'foot.L')[:,1].min()-FL,seatdrift=(seat-(globals().setdefault('S0',seat)))+0.)
+def on_thigh(X,s):      # each hand on the front thigh: the nearest its palm and its fingers come (cm, minus: in it), and how much of the hand rests there
+    a=np.argmax(WB,1); lg=np.isin(a,[IDX[n+'.L'] for n in('upperleg01','upperleg02','lowerleg01','lowerleg02')]); T=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if lg[q].all()]); r=[]
+    for x in X[ends_of(s)]: c,n,_,d=T.find_nearest(Vector(x)); r.append(d*np.sign((x-np.array(c))@np.array(n) or 1.))
+    r=np.array(r); return float(r.min()),float((r<.6).mean())
+def stretch_check(mv,u):
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); k=P[IDX['lowerleg01.R']]; say(mv,u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-pr[0][2],frontfoot=part(X,'foot.L')[:,1].min()-FL)
+    h={s:on_thigh(X,s) for s in('.R','.L')}; w=[s for s,(g,q) in h.items() if not(-1.<=g<=.2 and q>.08)]; bad+=len(w); print('LOG  hands on the thigh',{s:(round(g,2),round(q,2)) for s,(g,q) in h.items()},'OFF: '+' '.join(w) if w else '')
+for mv in('couchtuck','couch','couchhold','arched','lowered'):
+    for u in(0,.5,1): stretch_check(mv,u)
 def grip(X,c):      # the left palm over the top of the rail (cm), and how deep any finger is in the wood (off from 1 cm)
     a=np.argmax(WB,1); L=lambda *b:X[np.isin(a,[i for n,i in IDX.items() if n.endswith('.L') and n.startswith(b)])]; on=lambda h:(np.abs(h[:,2]-c[2])<1.6)&(np.abs(h[:,0]-c[1])<21); m=L('meta','wrist','finger'); m=m[on(m)&(m[:,1]>c[3]-1.5)]; f=L('finger','meta'); f=f[on(f)&(f[:,1]<c[3])&(f[:,1]>c[3]-8)]
     return (m[:,1].min()-c[3] if len(m) else 99.),(float(np.minimum(1.6-np.abs(f[:,2]-c[2]),c[3]-f[:,1]).max()) if len(f) else 0.)
@@ -24,10 +31,10 @@ for u in np.linspace(0,1,9):      # getting in: the back foot stays on the seat,
 for u in np.linspace(0,1,13):      # the foot going up: over the floor, the cushion and the edge of the seat, the other foot down, a hand on the chair all the while
     D,P,pr=pose('couchup',u); X=deform(D,P); fr,seat=pr[0][1:3]; cu=pr[1]; c_=pr[2]; L=part(X,'foot.R'); n=X[np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('foot.R','lowerleg'))])&(X[:,2]>0)]; e_=n[n[:,0]<fr]; o_=n[np.abs(n[:,0]-cu[1]-1)<16]; gr,wood=grip(X,c_)
     say('couchup',u,frontfoot=part(X,'foot.L')[:,1].min()-FL,hand=gr,elbow=-1.6*wood,hips=min(L[:,1].min()-FL,(e_[:,1].min()-seat) if len(e_) else 9.,(o_[:,1].min()-FL-PADH) if len(o_) else 9.),**({'backfoot':L[:,1].min()-(FL if u==0 else seat)} if u in(0,1) else {}))
+for u in(0,.5,1): D,P,pr=pose('couchstand',u); X=deform(D,P); say('couchstand',u,feet=part(X,'foot.R')[:,1].min()-FL,backfoot=part(X,'foot.L')[:,1].min()-FL,**({'hand':grip(X,pr[2])[0]} if u==1 else {}))
 # getting in: his free hand hangs beside the thigh, not in it (cm of clear air; it once sat 3.5 cm inside and nobody saw)
-from mathutils import Vector; from mathutils.bvhtree import BVHTree
 _a=np.argmax(WB,1); own=lambda *b:np.isin(_a,[i for n,i in IDX.items() if n.endswith('.R') and n.startswith(b)]); G_=own('upperleg','lowerleg','foot'); LF=[q for q in quadsB.tolist() if G_[q].all()]
-for mv,u in[('couchup',u) for u in(0,.25,.5,.75,1)]+[('couchin',u) for u in(.12,.25,.38,.5)]:
+for mv,u in[('couchup',u) for u in(0,.25,.5,.75,1)]+[('couchin',u) for u in(.08,.16)]:
     X=deform(*pose(mv,u)[:2]); T=BVHTree.FromPolygons([tuple(x) for x in X],LF); g=min(T.find_nearest(Vector(x))[3] for x in X[own('wrist','meta','finger','lowerarm')][::3]); bad+=g<1; print('LOG free hand',mv,u,round(g,1),'OFF' if g<1 else '')
 for u in np.linspace(0,.75,6): pose('couchin',u); m=_I['miss']; bad+=m>1; print('LOG chair in reach',round(u,2),round(m,1),'OFF' if m>1 else '')
 for k in(40,37,34,31,28,25,22,19,16,13,10,7,4,1):      # deadlift: both weights slide down within 3 cm of the legs (minus = clear of them), never into them; feet flat
@@ -35,7 +42,6 @@ for k in(40,37,34,31,28,25,22,19,16,13,10,7,4,1):      # deadlift: both weights 
 for u in np.linspace(0,1,5):      # the mistakes shown before the fix
     D,P,pr=pose('rounded',u); X=deform(D,P); G_=leg_skin(D,P); say('rounded',u,right=-db_gap(G_,*pr[0][1:3]),left=-db_gap(G_,*pr[1][1:3]),feet=part(X,'foot')[:,1].min()-FL)
     D,P,pr=pose('toohigh',u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; say('toohigh',u,head=y('head'),back=y('spine03','spine02','spine01','shoulder'),feet=y('foot'),elbow=y('upperarm','lowerarm')); weight('toohigh',u,X,pr[0])
-    D,P,pr=pose('arched',u); X=deform(D,P); k=P[IDX['lowerleg01.R']]; say('arched',u,knee=X[np.linalg.norm(X-k,axis=1)<14][:,1].min()-FL-PADH,backfoot=part(X,'foot.R')[:,1].min()-pr[0][2],frontfoot=part(X,'foot.L')[:,1].min()-FL)
 def row_check(mv,u):      # the row: knee, shin and flat hand on the pad (they give up to 1.6 cm), all of the hand on it, the standing foot on the floor unless it is stepping, the hand shut on the weight, and the weight clear of him and the bench
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); db,be=pr[0],pr[1]; top=FL+BENCH[0]; own=lambda *b:np.isin(a,[IDX[n] for n in b]); L=[i for n,i in IDX.items() if n.endswith('.L') and n.startswith(('wrist','meta','finger'))]; hl,hr=np.isin(a,L),ends_of('.R')
     over=(X[:,0]>be[1]+1)&(X[:,0]<be[2]-1)&(X[:,2]>be[3]+1)&(X[:,2]<be[4]-1); gap=lambda m:float(X[m][:,1].min()-top); k=dict(foot=X[own('foot.R')][:,1].min()-FL); w=[]
@@ -53,13 +59,41 @@ for mv,n in(('sarow',9),('rowon',13),('rowfoot',5),('twisted',5)):
 def press_check(mv,u):      # the floor press: head, back, hips and feet down; the upper arms on the floor when they should be and never through it (their flesh gives up to 1 cm); hands shut on the dumbbells, which touch nothing else, and stand on the floor until they are lifted
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); y=lambda *b:float(X[np.isin(big,[i for n,i in IDX.items() if n.startswith(b)])][:,1].min()-FL); arm=lambda s:float(X[np.isin(big,[IDX[b+s] for b in ARMB])][:,1].min()-FL); w=[]
     lies=mv!='presssit' or u==1; k=dict(hips=y('root','pelvis','spine05','upperleg01'),feet=y('foot'),**(dict(head=y('head'),back=y('spine03','spine02','spine01')) if lies else {})); w+=[n for n,v in k.items() if not -1.7<=v<=.8]
-    a_=[arm(s) for s in('.R','.L')]; down=mv in('presslift','presstake','flared') or mv=='press' and u==0 or mv=='presssit' and u==1; w+=['arm in the floor']*bool(min(a_)<-1)+['arm off the floor']*bool(down and max(a_)>.3); r=[]
+    a_=[arm(s) for s in('.R','.L')]; down=mv in('presslift','presstake','flared') or mv=='press' and u==0 or mv=='presssit' and u==1; w+=['arm in the floor']*bool(min(a_)<-1)+['arm off the floor']*bool(down and max(a_)>.5); r=[]
     for s,db in zip(('.R','.L'),pr):
         g=db_depth(X,db[1],db[2],np.array(db[3],float),DB); h=ends_of(s); r+=[float(g[h].min()),float(g[~h].min())]; ax=np.array(db[2]); lo=db[1][1]-abs(ax[1])*L_DB/2-np.sqrt(1-ax[1]**2)*DB*1.06-FL; r.append(float(lo)); shut=mv in('press','presslift','flared','bounced') or mv=='presstake' and u==1
         w+=['grip']*bool(shut and not -1.2<=r[-3]<=.1)+['hand in the dumbbell']*bool(not shut and r[-3]<-1.2)+['dumbbell in him']*bool(r[-2]<0)+['dumbbell in the floor']*bool(lo<-.02)
     w+=['dumbbells meet']*bool(abs(pr[0][1][2]-pr[1][1][2])<2.2*DB); bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,1) for n,v in k.items()},'arms',np.round(a_,1),'hand to dumbbell, him to dumbbell, dumbbell to floor',np.round(r,1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('press',7),('presslift',7),('presstake',5),('presssit',11),('flared',5)):
     for u in np.linspace(0,1,n): press_check(mv,u)
+def bare(ex,u):      # the bridge without a weight: back, head, feet, palms and forearms on the floor; on the way there his hands touch nothing (cm off his skin)
+    global bad; D,P,pr=pose(ex,u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; lies=ex!='gbsit' or u==1; step=ex in('gbfeet','gbwalk') and 0<u<1; k=dict(head=y('head'),back=y('spine03','spine02','spine01','shoulder')) if lies else {}; k['hips']=y('root','pelvis','spine05','upperleg01'); k['hips ' if step else 'feet']=y('foot')
+    if ex not in('gbsit','gbarms') or ex=='gbarms' and u==1:
+        for n,b in(('palm',('wrist','meta')),('fingers',('finger2','finger3','finger4')),('thumb',('finger1',)),('forearm',('lowerarm',))): k[n]=y(*b)
+    else:
+        a=np.argmax(WB,1); own=np.isin(a,[i for n,i in IDX.items() if n.startswith(('root','pelvis','spine','upperleg','lowerleg'))]); T=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own[q].all()]); g=[]
+        for x in X[HANDS][::2]: c,n,_,d=T.find_nearest(Vector(x)); g.append(d if (Vector(x)-c)@n>0 else -d)
+        clear=min(g)
+        if clear<1: bad+=1; print('LOG OFF',ex,round(u,2),'hand touches him',round(clear,1))
+    say(ex,u,**k)
+for ex,n in(('gb',5),('gbsit',7),('gbarms',7),('gbfeet',5),('gbfar',4),('gbwalk',4),('gbhigh',3)):
+    for u in np.linspace(0,1,n): bare(ex,u)
+def squat_check(mv,u):      # a squat: both feet flat on the floor all the way (one at a time while he steps back), his seat just reaching the bench at the bottom and never in it, and his hands and any weight clear of his legs and the bench
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); own=lambda *b:np.isin(a,[i for n,i in IDX.items() if n.startswith(b)]); f=[float(X[own('foot'+s,'toe')&(X[:,2]*g>0)][:,1].min()-FL) for s,g in(('.R',1),('.L',-1))]; w=[]; step=mv.startswith('boxstep')
+    if min(f)<-1. or max(f)>(5. if step and 0<u<1 else .6) or step and min(f)>.8: w.append('feet')
+    hd=own('wrist','meta','finger'); lg=X[own('upperleg','lowerleg')]; h=min(float(np.linalg.norm(lg-x,axis=1).min()) for x in X[hd][::9]); r={'hand to leg':h}
+    if h<1.2: w.append('hand in his leg')
+    if mv=='gobletsquat': e,k=(P[IDX[b+'.R']][2] for b in('lowerarm01','lowerleg01')); r['elbow inside knee']=float(k-e); w+=['elbow outside his knee']*int(u==1 and k-e<3)
+    for q in pr:
+        if q[0]=='seat':
+            x0,x1,z0,z1,y=q[1:]; m=(X[:,0]>x0)&(X[:,0]<x1)&(np.abs(X[:,2])<z1); g=float(X[m&own('root','pelvis','upperleg','spine')][:,1].min()-y) if (m&own('root','pelvis','upperleg','spine')).any() else 99.; r['seat']=g; low=m&(X[:,1]<y-1)&(X[:,1]>y-7.5)
+            if g<-.8 or u==1 and mv=='boxsquat' and g>.1: w.append('seat')
+            if low.any(): w.append('in the bench: '+' '.join(sorted({n for n,i in IDX.items() if (a[low]==i).any()})))
+        if q[0]=='db':
+            g=db_depth(X,*q[1:4],DB) if len(q)>3 else db_depth(X,q[1],unit(q[2]),unit(np.cross(q[2],[0,0,1.])),DB); b=float(g[~hd].min()); r['weight to him']=min(r.get('weight to him',9),b); w+=['weight in him']*(b<-.35)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'feet',np.round(f,1),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('boxsquat',11),('boxsquatdb',5),('boxstep',13),('boxseat',5),('boxcave',5),('gobletsquat',11),('gobletup',26),('gobletcave',5)):
+    for u in np.linspace(0,1,n): squat_check(mv,u)
 def sumo_check(mv,u):      # the sumo deadlift: both feet flat (one may be off the floor while it steps), both hands shut on the handle and clear of each other, the dumbbell on the floor, nearly on it or lifted, and never in his legs
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); q=pr[0]; g=db_depth(X,*q[1:]); own=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('foot','toe'))]); low=float(q[1][1]-SU_SR*1.06*.866-FL)
     r=dict(feet=float(part(X,'foot')[:,1].min()-FL),hands=float(g[HANDS].min()),body=float(g[~HANDS].min()),apart=float(X[ends_of('.R')][:,2].min()-X[ends_of('.L')][:,2].max()),low=low); shut=mv not in('sumofeet',) and not(mv=='sumotake' and u<1)

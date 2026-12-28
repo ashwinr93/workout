@@ -78,7 +78,7 @@ def pose_bones(D,P):
         o.data.vertices.foreach_set('co',theirs(x).astype('f4').ravel()); o.data.update()
 POSED={}; PROPS={}
 _make=make
-def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['w2']=w[1] if len(w)>1 else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
+def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['w2']=w[1] if len(w)>1 else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['cushion']=next((q for q in pr if q[0]=='cushion'),None); PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); PROPS['edge']=next((np.array([q[1],q[5],q[4]]) for q in pr if q[0]=='seat'),None); return _make(pr,*a)
 _dp=deform
 def deform(D,P): POSED.update(D={k:v.copy() for k,v in D.items()},P=P.copy()); POSED['X']=_dp(D,P); return POSED['X']
 def bones_shot(path,others,key):
@@ -138,16 +138,22 @@ def spots(D,P):      # places worth naming, in the picture
     s_=POSED['X'][np.argmax(WB,1)==IDX['upperleg01.R']]; s_=s_[np.argmin(s_[:,1])]; on=lambda x:np.array([x[0],FL,x[2]]); r.update({'seat':s_,'seatF':on(s_),'sole':on(r['ankle']),'soleL':on(r['ankleL']),'stomach':P[IDX['spine02']]+D['spine02']@np.array([11.5,3.,-4.]),'fistR':P[IDX['finger3-1.R']],'fistL':P[IDX['finger3-1.L']]})      # the lowest of his near buttock, and the floor under it and under each ankle
     if any(q=='bench' for q in PROPS.get('kinds',())):      # the row: his supporting arm and thigh; a line laid across his shoulders, a little above his back; and where his muscles lie on the skin
         s1,s2=P[IDX['upperarm01.R']],P[IDX['upperarm01.L']]; n_=D['spine01']@np.array([-1.,0,0]); m_=(s1+s2)/2*np.array([1,0,1])+np.array([0,s2[1]+2.,0])+n_*21; z_=D['spine01']@np.array([0,0,27.]); r.update({'shoulderL':s2,'palmL':(P[IDX['wrist.L']]+P[IDX['finger3-1.L']])/2,'levR':m_+z_,'levL':m_-z_,'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.])})
+    if 'couch' in PROPS['kinds']:      # the couch stretch: the cushion's near front corner, the middle of the foot on the couch, his hands on his thigh
+        cu=PROPS['cushion']; f_=POSED['X'][WB[:,IDX['foot.R']]>.6]; r.update({'pad':np.array([cu[1]+11.,FL+7.,cu[2]+11.]),'footTop':f_.mean(0),'palms':(P[IDX['finger3-1.R']]+P[IDX['finger3-1.L']])/2})
     if 'fp' in D:      # the floor press: his other arm, the floor under each elbow, the line down each side of him, the front of the near shoulder
         T=D['spine01']; on=lambda x:np.array([x[0],FL,x[2]])
         for s,n,sg in(('.R','R',1.),('.L','L',-1.)): S_,E_=P[IDX['upperarm01'+s]],P[IDX['lowerarm01'+s]]; r.update({'sho'+n:S_,'elb'+n:E_,'elbF'+n:on(E_),'side'+n:np.array([P[IDX['upperleg01'+s]][0],E_[1],S_[2]]),'hand'+n:P[IDX['finger3-1'+s]],'w'+n:np.array(PROPS['w' if n=='R' else 'w2'])})
         a_,e_=(HEADS[IDX[b+'.R']] for b in('upperarm01','lowerarm01')); near=lambda q:POSED['X'][np.argmin(((RESTB-q)**2).sum(1))]; r.update({'chest':near(np.array([a_[0]+13.,a_[1]-8.,2.])),'deltR':near(a_+np.array([8.,0.,3.])),'triR':near(a_+(e_-a_)*.5+np.array([-9.,0,0]))})
+    if 'feet' in D:      # a squat: the floor at the back of each heel and under the toes, along the way they point, and further along it
+        for s,sg,n_ in(('.R',1.,''),('.L',-1.,'L')): t_=np.radians(D['feet'][0]); d_=np.array([np.cos(t_),0,sg*np.sin(t_)]); f_=on(P[IDX['foot'+s]]); r.update({'heel'+n_:f_-d_*4.6,'toe'+n_:f_+d_*20.,'way'+n_:f_+d_*36.})
+        for s,sg,n_ in(('.R',1.,''),('.L',-1.,'L')): h_=P[IDX['upperleg01'+s]]+np.array([0,-14.,sg*9.]); r.update({'side'+n_:h_,'sideF'+n_:np.array([P[IDX['foot'+s]][0]+8.,FL,h_[2]])})      # the outside of his hips, and the floor under it
+        r.update({'elbowL':P[IDX['lowerarm01.L']],'shoulderL':P[IDX['upperarm01.L']],'chest':P[IDX['spine01']]+D['spine01']@np.array([13.,4.,0]),'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.]),'quad':(r['hip']+r['knee'])/2+D['upperleg02.R']@np.array([5.,0,3.]),'edge':PROPS.get('edge'),'lands':None if PROPS.get('edge') is None else np.array([-17.,PROPS['edge'][1],13.])})      # edge: the seat's back corner on the near side; lands: where his near buttock comes down on it
     if 'sumo' in D: r.update(su_spots(D,P))
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
-def flat(c): m=bpy.data.materials.new('flat'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
-def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black
+def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
+def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
     if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,pad=flat((0,0,0)),rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
@@ -163,8 +169,10 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
         q.foreach_set('value',main*0 if l=='plain' else main); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
     for q in[o]+ob: bpy.data.meshes.remove(q.data)
     return a
+if __name__=='__main__' and sys.argv[-1].startswith('couch'): ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the deadlift lesson's red (flex.py)
 SPP=int(os.environ.get('SPP',48)); MT={n:tmats(n) for n in('plain','real','muted','deep')} if __name__=='__main__' else {}; rims=RIMS()
-if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py); LOOKS= (empty) only works out where the names go
+if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py), carrying on where it stopped (resume.py); LOOKS= (empty) only works out where the names go
+    from resume import Resume
     for x in sys.argv[-1].split(','):
         film,_,only=x.partition('/')
         for name,key,lo,hi,n,c0,c1,looks in PARTS[film]:
@@ -175,7 +183,9 @@ if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/p
                 os.makedirs(d+l,exist_ok=True)
                 for q in os.listdir(d+l):
                     if int(q[:3])>=n: os.remove(f'{d}{l}/{q}')
-            for i in range(n): CAMS[key]=cam(c0,c1,i/(n-1)); A.append(three(key,lo+(hi-lo)*i/(n-1),lambda l:f'{d}{l}/{i:03d}.png',looks))
+            had=Resume(S,f'{film}-{name}',n,looks,key,lo,hi,c0,c1)
+            for i in range(n): CAMS[key]=cam(c0,c1,i/(n-1)); at=lambda l:f'{d}{l}/{i:03d}.png'; A.append(had(i,[at(l) for l in looks],lambda:three(key,lo+(hi-lo)*i/(n-1),at,looks)))
+            had.say()
             json.dump({n_:[x_[n_] for x_ in A] for n_ in A[0]},open(f'{S}out/anchors-{film}-{name}.json','w'))
 elif __name__=='__main__':      # joints.py <film/part:step[:look+look],...>: stills with that part's camera
     for x in sys.argv[-1].split(','):
