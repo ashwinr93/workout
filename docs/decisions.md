@@ -144,6 +144,8 @@ Built 2026-12-27 for the Romanian deadlift; the dumbbell glute bridge, the singl
 
 **Counted, one side at a time** (the one-arm row). It is one step, and the app can't know when you change arms without a tap for every set, which was ruled out. So the lesson and the loop keep to one side, the coach's "Do all your reps on one arm, then switch" is shown in the lesson by the picture itself changing sides, and the loop's words say to do the other arm too. Weighed: mirroring every other pass of the loop. The picture would then be wrong half the time and change sides in the middle of your set, looking like a signal to switch; the hold demos that swapped at each loop were taken out for that (Picture and coach together). Nothing in the app is special to these: they're counted exercises.
 
+**In the lists** (owner, 2026-12-28): an exercise with a lesson shows the lesson's own picture in every list (a day, a plan's preview, Exercises), because the picture should be the demo that will play; someone who chose a YouTube demo over the lesson sees YouTube's. The picture is one moment of the loop, the pose people know the exercise by, close around the person, with no line or arrow in it, made by `tools/film_thumbs.py`; the self-test fails on a lesson without one.
+
 **What the film maker delivers.** All 904×832, 30 frames a second, H.264, in the same dark studio as the others (the words are white and the space beside the picture is its colours), no lettering, numbers or logos in the picture (they'd read backwards when mirrored), and the top left corner empty for the words.
 
 | | A hold (`couch`) | Counted, one side at a time (`sarow`) |

@@ -24,6 +24,7 @@ Live: https://workout.ashwinraghavan.com/ (branch `main`). Staging: https://work
 | `films/<key>/` | Our own films of an exercise with `film: true`: `lesson.mp4` (the coach's voice is its sound), `loop.mp4` (silent), for a hold `getin.mp4` (getting into position, silent), `lesson.json` (when each line is said, the lengths, the words on the picture). Made by `design/figure/`; credited in the README and on My week |
 | `photos/` | The plan photos (Unsplash, 1000 px), saved by `tools/photos.mjs` from `photo` in `programs.js`; served by the site itself |
 | `icons/`, `manifest.webmanifest` | App icon (`icon.svg`, rendered to PNGs by `tests/e2e/icons.mjs`) and the web app manifest |
+| `tools/film_thumbs.py` | The small picture of each of our own lessons for the exercise rows (`films/<key>/thumb.jpg`): the moment of the loop named in its `AT` |
 | `tools/thumbs.mjs` | Flags demos whose YouTube thumbnail is a black frame and picks a brighter still (`thumb` on the video); `--write` applies it |
 | `tools/photos.mjs` | Downloads any missing plan photo into `photos/` (run after adding/swapping one, then `credits.mjs`) |
 | `tools/credits.mjs` | Rebuilds the README's "Demo videos" credits from `library.js` and the plan photos from `programs.js` (run after adding/swapping a video or photo) |

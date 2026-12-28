@@ -1543,9 +1543,13 @@ document.addEventListener("visibilitychange", () => {
   setTimeout(() => Video.resume(), 300);        // iOS pauses video in the background
 });
 
-// A demo's still for exercise rows: YouTube's thumbnail (or the still in `thumb`, for a black
-// first frame; tools/thumbs.mjs), on a calm placeholder while it loads
-const thumb = (v) => `<img src="https://i.ytimg.com/vi/${v.id}/${v.thumb || "mqdefault"}.jpg" alt="" loading="lazy" width="320" height="180">`;
+// An exercise's still for its row, from the demo that will play: our own lesson's (tools/film_thumbs.py), else YouTube's
+// thumbnail (or the still in `thumb`, for a black first frame; tools/thumbs.mjs), on a calm placeholder while it loads
+const thumb = (key, vi = 0) => {
+  const v = EX[key].videos[vi] || EX[key].videos[0];
+  const src = Video.filmFirst(key) ? `films/${key}/thumb.jpg?v=${BUILD}` : `https://i.ytimg.com/vi/${v.id}/${v.thumb || "mqdefault"}.jpg`;
+  return `<img src="${src}" alt="" loading="lazy" width="320" height="180">`;
+};
 const SWAP_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>`;
 // Icons for the plan menu (outline, like the swap icon)
 const MENU_ICON = (d) => `<span class="menu-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
@@ -1925,7 +1929,7 @@ const UI = {
   libraryRow(key) {
     const ex = EX[key], m = ex.muscles;
     return `<button class="ex-row" data-ex="${key}" aria-label="Preview ${esc(ex.name)}">
-      ${thumb(ex.videos[0])}
+      ${thumb(key)}
       <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(muscleList(m.main))} · ${ex.level === "beginner" ? "Beginner" : "Intermediate"}</div></div>
       ${Figure.slot("badge", m, muscleList(m.main))}<span class="chev">›</span></button>`;
   },
@@ -2203,7 +2207,7 @@ const UI = {
     const ex = EX[entry.key], m = variant(entry.key, Workout.variantOf(entry.key)).muscles;
     this.rows.push(entry);
     return `<button class="ex-row" data-r="${this.rows.length - 1}" aria-label="Preview ${esc(ex.name)}">
-      ${thumb(ex.videos[Workout.variantOf(entry.key)] || ex.videos[0])}
+      ${thumb(entry.key, Workout.variantOf(entry.key))}
       <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(this.amount(entry.dose))} · ${esc(muscleList(m.main))}</div>${this.insteadOf(entry.item)}</div>
       ${Figure.slot("badge", m, muscleList(m.main))}<span class="chev">›</span></button>`;
   },

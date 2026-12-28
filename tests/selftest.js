@@ -599,6 +599,17 @@
     FY.loads = 0; Workout.startPreview("catcow"); clearTimeout(FY.timer); FY.state = -1; await settle(6);
     check(FY.state === 1 && FY.loads === 1, `a demo whose start was held back wasn't nudged to play (state ${FY.state}, ${FY.loads} loads)`);
     Workout.exit(); await settle(0.5);
+    // an exercise with a lesson shows the lesson's own picture in every list, and YouTube's once you chose a YouTube demo over it
+    const filmed = Object.keys(EX).filter((k) => EX[k].film), pic = (html) => html.match(/<img src="([^"]+)"/)[1];
+    for (const k of filmed) {
+      const rows = [UI.libraryRow(k), UI.exRow({ key: k, dose: dose(k, {}) })].map(pic); UI.rows.pop();
+      check(rows.every((src) => src.startsWith(`films/${k}/thumb.jpg`)), `${k}: a list shows ${rows.join(" and ")}, not its lesson's picture`);
+      const im = new Image(); im.src = rows[0]; await im.decode().catch(() => {});
+      check(im.naturalWidth === 384 && im.naturalHeight === 216, `films/${k}/thumb.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
+    }
+    const noFilm = store.get("noFilm", {}); store.set("noFilm", { [filmed[0]]: true });
+    check(/ytimg/.test(pic(UI.libraryRow(filmed[0]))), "a list shows the lesson's picture for someone who chose a YouTube demo over it");
+    store.set("noFilm", noFilm);
     // switches and the figure swap change the day screen in place: its rows (and their thumbnails) stay loaded
     openDay(0);
     const row = $("day-body").querySelector(".ex-row img");
