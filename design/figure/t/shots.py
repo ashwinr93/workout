@@ -3,7 +3,7 @@
 BR,BZ=((-20,-52,0),76,8,365),((4,-49,0),75,4,250); BF=((-19,-47,0),88,3,350); DF,DB_=((8,1,0),28,10,500),((-4,3,0),106,7,520); DZ=((9,-3,0),98,6,325); DW=((-13,3,0),118,7,475); DS=((2,31,0),100,7,342); CW,CN,CZ=((-8,-3,0),58,10,650),((-7,-28,0),58,11,510),((-12,-6,0),86,3,250); RW=((14,-20,0),86,40,470)
 GR=((-9,-46,0),70,9,396); GS=((17,-34,0),66,9,525); GL=((7,-46,0),70,9,472); GN=((5,-50,0),62,42,432); GF=((-15,-47,0),84,5,392)      # the bridge lesson: his whole body from the side; sat up; lying with his feet still far out; the weight, both hands and his stomach from above; nearly square on for the back
 WM,WL,WF,WB_,WO,W0=((12,-20,0),66,14,450),((33,-14,0),80,5,525),((20,-8,9),6,15,460),((10,-22,0),92,27,450),((14,-8,0),66,14,570),((-32,18,0),58,12,690)      # the row lesson: where most of it is seen from; low and side on, for the back, the stomach and the eyes; from in front, for the twist; the muscles, from above; further off, for the other arm (its head must clear the words once mirrored); stood beside the bench
-GM=((0,-46,0),70,9,436); GW=((2,-52,0),40,48,470); GA=((-10,-52,0),48,66,440)      # the plain bridge: with his feet too far away; from above his feet, to see how far apart they are; from higher, to see both hands
+GM=((0,-46,0),70,9,436); GW=((2,-52,0),40,48,470); GA=((-24,-52,-6),56,64,490)      # the plain bridge: with his feet too far away; from above his feet, to see how far apart they are; from higher, to see both hands
 LM,LB,LF='plain,mask','plain,bone,mask','real,mask'
 PARTS={
  'bridge':[('rep','b',0,40,31,BR,BR,'plain'),('zoom','b',0,0,13,BR,BZ,'plain'),('work','b',0,40,31,BZ,BZ,'plain'),('turn','b',40,40,13,BR,BF,'plain,bone'),('fault','bh',0,40,13,BF,BF,'plain,bone')],
