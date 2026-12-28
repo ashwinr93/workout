@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exercise lessons trial</title>
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="Trial exercise lessons, the dumbbell Romanian deadlift, the dumbbell glute bridge and the one-arm dumbbell row: films of a studio figure that follow a coach's voice through set-up, movement, muscles and the common mistake, each with a quiet loop to train beside. Pick an exercise, press play, tap any of the coach's lines to jump to it, or go straight to the loop. Dark, one screen, like a workout video player.">
+<meta name="claude:search" content="Trial exercise lessons: the dumbbell Romanian deadlift, the dumbbell glute bridge, the one-arm dumbbell row and the dumbbell floor press: films of a studio figure that follow a coach's voice through set-up, movement, muscles and the common mistake, each with a quiet loop to train beside. Pick an exercise, press play, tap any of the coach's lines to jump to it, or go straight to the loop. Dark, one screen, like a workout video player.">
 <style>
 :root{color-scheme:dark;--bg:#0d1015;--panel:#161a21;--line:#2a313c;--ink:#eef1f5;--soft:#98a2b0;--go:#3ddc97}
 *{box-sizing:border-box;min-width:0}
@@ -35,7 +35,7 @@ footer{color:var(--soft);font-size:13px}footer p{margin:0}footer a{color:inherit
 </style></head>
 <body><main id="app">
 <div id="stage"><video id="lesson" preload="auto" playsinline></video><video id="loop" preload="auto" muted loop playsinline></video><div id="words"><b></b><span></span></div><button id="big"><span id="bigt">Play the lesson</span></button></div>
-<aside><div class="row" id="pick"><button data-x="rdl">Deadlift</button><button data-x="dbglutebridge">Glute bridge</button><button data-x="sarow">One-arm row</button></div><h1 id="name"></h1><p id="dose"></p><p id="say" aria-live="off"></p>
+<aside><div class="row" id="pick"><button data-x="rdl">Deadlift</button><button data-x="dbglutebridge">Glute bridge</button><button data-x="sarow">One-arm row</button><button data-x="floorpress">Floor press</button></div><h1 id="name"></h1><p id="dose"></p><p id="say" aria-live="off"></p>
 <div class="row"><button id="pp">Play</button><button id="again">Start again</button><button id="skip">Go to the loop</button></div>
 <ol id="lines"></ol>
 <footer><p>A trial, not in the app. Body: Blender Studio (CC0). Muscle and bone shapes: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>, adapted.</p></footer></aside>
@@ -65,6 +65,6 @@ const open=x=>{const n=++at;A.pause();B.pause();app.classList.remove('looping');
   for(const l of lines){const b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('li');s.textContent=Math.floor(l.at/60)+':'+String(Math.floor(l.at%60)).padStart(2,'0');b.append(s,l.text);b.onclick=()=>from(Math.max(0,l.at-.1));i.append(b);$('lines').append(i)}
   now=-1.5;say();paint()})};
 for(const b of $('pick').children)b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.x);open(b.dataset.x)};
-words();open(({'#dbglutebridge':'dbglutebridge','#sarow':'sarow'})[location.hash]??'rdl');
+words();open(({'#dbglutebridge':'dbglutebridge','#sarow':'sarow','#floorpress':'floorpress'})[location.hash]??'rdl');
 }
 </script></body></html>

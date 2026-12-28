@@ -1,0 +1,255 @@
+{
+ "name": "Dumbbell floor press",
+ "dose": "Three sets. 10 to 12 reps. Rest a minute or two between sets.",
+ "seconds": 63.0,
+ "loop": 31.0,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 2.83,
+   "clip": "name",
+   "text": "Dumbbell floor press."
+  },
+  {
+   "at": 3.2,
+   "until": 4.23,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.4,
+   "until": 5.8,
+   "clip": "target",
+   "text": "10 to 12 reps."
+  },
+  {
+   "at": 6.0,
+   "until": 7.92,
+   "clip": "rest",
+   "text": "Rest a minute or two between sets."
+  },
+  {
+   "at": 8.55,
+   "until": 10.84,
+   "clip": "works",
+   "text": "This one works your chest and triceps."
+  },
+  {
+   "at": 13.35,
+   "until": 14.62,
+   "clip": "kit",
+   "text": "You need dumbbells."
+  },
+  {
+   "at": 15.0,
+   "until": 19.35,
+   "clip": "setup0",
+   "text": "Lie on your back, knees bent and feet flat, a dumbbell beside each hip."
+  },
+  {
+   "at": 20.0,
+   "until": 23.84,
+   "clip": "setup1",
+   "text": "Lift the dumbbells to your chest, then press them up over your shoulders."
+  },
+  {
+   "at": 25.4,
+   "until": 29.68,
+   "clip": "move0",
+   "text": "Breathe in and lower the dumbbells until your upper arms rest on the floor."
+  },
+  {
+   "at": 30.4,
+   "until": 35.52,
+   "clip": "move1",
+   "text": "Elbows tucked in, not flared out to the sides: flared wide, they stress the shoulder."
+  },
+  {
+   "at": 36.9,
+   "until": 39.51,
+   "clip": "move2",
+   "text": "Breathe out and press back up over your shoulders."
+  },
+  {
+   "at": 40.5,
+   "until": 44.38,
+   "clip": "feel0",
+   "text": "Feel it in your chest, the fronts of your shoulders and the backs of your arms."
+  },
+  {
+   "at": 46.2,
+   "until": 52.17,
+   "clip": "watch0",
+   "text": "A common mistake is bouncing your arms off the floor. Touch down lightly, then press with control."
+  },
+  {
+   "at": 55.2,
+   "until": 56.03,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 56.1,
+   "until": 58.49,
+   "clip": "key",
+   "text": "Palms in, the floor limits the range."
+  }
+ ],
+ "words": [
+  {
+   "at": 8.7,
+   "until": 10.5,
+   "title": "Chest"
+  },
+  {
+   "at": 10.55,
+   "until": 12.9,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 13.35,
+   "until": 14.9,
+   "title": "Two dumbbells"
+  },
+  {
+   "at": 15.0,
+   "until": 17.9,
+   "title": "Lie back",
+   "sub": "knees bent, feet flat"
+  },
+  {
+   "at": 18.0,
+   "until": 19.5,
+   "title": "One dumbbell",
+   "sub": "beside each hip"
+  },
+  {
+   "at": 19.9,
+   "until": 22.25,
+   "title": "Lift them",
+   "sub": "to your chest"
+  },
+  {
+   "at": 22.3,
+   "until": 25.0,
+   "title": "Press up",
+   "sub": "over your shoulders"
+  },
+  {
+   "at": 25.4,
+   "until": 27.8,
+   "title": "Lower",
+   "sub": "breathing in"
+  },
+  {
+   "at": 27.9,
+   "until": 30.0,
+   "title": "Stop",
+   "sub": "when your upper arms rest on the floor"
+  },
+  {
+   "at": 30.4,
+   "until": 32.05,
+   "title": "Elbows",
+   "sub": "tucked in"
+  },
+  {
+   "at": 32.1,
+   "until": 34.7,
+   "title": "Not this",
+   "sub": "flared wide",
+   "bad": true
+  },
+  {
+   "at": 35.2,
+   "until": 36.5,
+   "title": "This",
+   "sub": "tucked in"
+  },
+  {
+   "at": 36.9,
+   "until": 39.8,
+   "title": "Press",
+   "sub": "breathing out, back over your shoulders"
+  },
+  {
+   "at": 40.8,
+   "until": 42.0,
+   "title": "Chest"
+  },
+  {
+   "at": 42.05,
+   "until": 43.3,
+   "title": "Shoulders",
+   "sub": "the fronts"
+  },
+  {
+   "at": 43.35,
+   "until": 45.1,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 46.4,
+   "until": 49.1,
+   "title": "Not this",
+   "sub": "bouncing off the floor",
+   "bad": true
+  },
+  {
+   "at": 49.4,
+   "until": 53.5,
+   "title": "This",
+   "sub": "touch down lightly"
+  },
+  {
+   "at": 56.1,
+   "until": 57.4,
+   "title": "Palms in",
+   "sub": "facing each other"
+  },
+  {
+   "at": 57.5,
+   "until": 60.3,
+   "title": "The floor",
+   "sub": "stops you there"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.2,
+   "until": 2.7,
+   "title": "Palms in",
+   "sub": "facing each other",
+   "line": "key"
+  },
+  {
+   "at": 7.1,
+   "until": 10.5,
+   "title": "Elbows",
+   "sub": "tucked in",
+   "line": "move1"
+  },
+  {
+   "at": 14.6,
+   "until": 17.1,
+   "title": "Touch down",
+   "sub": "lightly",
+   "line": "watch0"
+  },
+  {
+   "at": 22.7,
+   "until": 24.7,
+   "title": "Press",
+   "sub": "back over your shoulders",
+   "line": "move2"
+  }
+ ]
+}
