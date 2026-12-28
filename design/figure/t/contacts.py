@@ -171,4 +171,14 @@ def ip_check(mv,u):      # the incline press: head, back and seat on the pads an
     bad+=len(w); print('LOG',mv,round(float(u),2),{m:np.round(v,1).tolist() for m,v in k.items()},'hand to dumbbell, him to dumbbell',np.round(r,1).tolist(),'between them',round(float(gap),1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('ipsit',17),('ipturn',5),('ipstep',7),('ipsqueeze',3),('ippress',9),('ipflare',5),('ipbounce',9)):
     for u in np.linspace(0,1,n): ip_check(mv,u)
+def hip_check(mv,u):      # the hip swivels: he sits on the mat, each heel stays on its spot and each hand on its own, no foot, knee or thigh goes into the mat or into the other leg, and only a pushed knee nears it
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; k={}; free=mv=='hnsit'
+    for s in('.R','.L'):
+        F=D['foot'+s]; V,h=hn_sole(s); heel=P[IDX['foot'+s]]+F@h; off=float(np.linalg.norm((heel-hn_places()[s])[[0,2]])); f,kn,t,h_=y(own(s,'foot')),y(own(s,'upperleg02','lowerleg01')),y(own(s,'upperleg01','pelvis')),y(own(s,'wrist','meta','finger')); hand=float(np.linalg.norm((P[IDX['wrist'+s]]-hn_wrists()[s])[[0,2]])); push=mv=='hnforce' and s=='.R'
+        m=big==IDX['foot'+s]; l=(RESTB[m]-HEADS[IDX['foot'+s]])@hn_y(17.5 if s=='.R' else -17.5); flat_=[float(X[m][q][:,1].min()-FL) for q in(l<0,(l>8)&(l<16))]; k[s]=[round(v,1) for v in(off,f,kn,t,h_,hand)]; w+=['heel moved']*bool(not free and off>.3)+['foot']*bool(not -.2<=f<=(3.5 if free else .3))+['knee in the mat']*bool(kn<1.)+['knee on the mat']*bool(mv!='hnforce' and kn<4.)+['off his seat']*bool(t>.4)+['hand']*bool(not push and not -.2<=h_<=.3)+['hand moved']*bool(not push and hand>(22. if mv in('hnslump','hnforce') else .3))+['foot not on the mat']*bool(not free and max(flat_)>.4)      # its heel and its ball
+    a,b=X[own('.R','upperleg02','lowerleg','foot')],X[own('.L','upperleg02','lowerleg','foot')]; gap=min(float(np.linalg.norm(b-q,axis=1).min()) for q in a[::4]); w+=['leg in leg']*bool(gap<1.5); r=dict(legs_apart=round(gap,1))
+    if mv=='hnforce' and u>=.5: q=X[own('.R','upperleg','lowerleg')]; g=min(float(v[1]-c[:,1].max()) for v in X[own('.R','wrist','meta','finger')] for c in[q[np.hypot(q[:,0]-v[0],q[:,2]-v[2])<1.3]] if len(c)); r['palm on his knee']=round(g,1); w+=['palm']*bool(not -1.2<=g<=.4)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'heel moved; foot, knee, thigh, hand above the mat; hand moved',k,r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('hnover',9),('hnback',5),('hnfall',5),('hnsit',9),('hnslump',3),('hnforce',7),*((f'hng{i}',3) for i in range(5))):
+    for u in np.linspace(0,1,n): hip_check(mv,u)
 print('LOG',bad,'off')
