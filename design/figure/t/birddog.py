@@ -67,6 +67,13 @@ def bd_reach_ik(D,P,s,wr,pole,gird,coll):      # his arm to a wrist, the shoulde
     for _ in range(5): H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); k=ik2(H,wr,np.linalg.norm(E_-H),np.linalg.norm(A-E_),pole); P=arm_set(D,P,s,unit(k-H),unit(wr-k),gird); D['clavicle'+s]=slerp(T,aim(T,T@a,unit(k-H)),coll); P=fk(D,P[IDX['root']])
     return P
 BD_ELB=28.; BD_GIRD=.3
+BD_LONG=(.12,1.7); BD_THUMB=((38,20),(12,28),(6,22))      # the hand that reaches: its fingers' bend and closeness; each thumb bone, degrees out from the first finger's side and towards the palm (a little flatter and the thumb goes into the finger)
+def bd_long(s):      # the hand that reaches: fingers long and together, the thumb lying along them, so that it is a hand from behind and above as well as from the side
+    if ('bdlong',s) not in _D:
+        Q=dict(easy_hand(s,*BD_LONG)); hd,pn=HAND[s]['hd'],HAND[s]['pn']; b=[HEADS[IDX[f'finger1-{k}'+s]] for k in(1,2,3)]; o=HEADS[IDX['finger2-1'+s]]-HEADS[IDX['finger5-1'+s]]; o=unit(o-hd*(o@hd)-pn*(o@pn))
+        for k,(a,p) in enumerate(np.radians(BD_THUMB)): n=f'finger1-{k+1}'; v=unit(b[min(k+1,2)]-b[min(k,1)]); Q[n]=aim(Q[n],Q[n]@v,(hd*np.cos(a)+o*np.sin(a))*np.cos(p)+pn*np.sin(p))
+        _D['bdlong',s]=Q
+    return _D['bdlong',s]
 def bd_arm(D,P,s,u,wr=None,soft=0.):      # one arm at u: the hand flat on the mat (0), picked up, and reached out ahead beside his ear (1)
     g=bd_places(); sg=1. if s=='.R' else -1.; F,W0,_=bd_flat(s); W0=ry(BD_YAW*sg)@W0; w0=g['wrist'][s] if wr is None else wr; p0=bd_pole(D,s,BD_ELB)
     if u<=0:
@@ -78,7 +85,7 @@ def bd_arm(D,P,s,u,wr=None,soft=0.):      # one arm at u: the hand flat on the m
     for _ in range(2): P1=arm_set(E1,P1,s,to(th-(BD_SOFTR+soft)*f),to(th+(BD_SOFTR+soft)*(1-f)),gi); T=E1['spine01']; a=unit(HEADS[IDX['lowerarm01'+s]]-HEADS[IDX['upperarm01'+s]]); E1['clavicle'+s]=slerp(T,aim(T,T@a,to(th-(BD_SOFTR+soft)*f)),co); P1=fk(E1,P1[IDX['root']])
     S1,w1,e1=(P1[IDX[b+s]] for b in('upperarm01','wrist','lowerarm01')); d1=to(th+(BD_SOFTR+soft)*(1-f)*.75); W1=basis(d1,np.array(BD_PALM)*[1,1,-sg])@basis(HAND[s]['hd'],HAND[s]['pn']).T
     S0=P[IDX['upperarm01'+s]]; r0,r1=w0-S0,w1-S1; an=lambda v:np.degrees(np.arctan2(v[0],-v[1])); a0,a1=an(r0),an(r1); l0,l1=(np.hypot(v[0],v[1]) for v in(r0,r1)); w=bd_e(u); q=a0+(a1-a0)*w; l=(l0+(l1-l0)*w)*(1-BD_BEND*np.sin(np.pi*min(1.,u*1.15)**.75)); S_=S0+(S1-S0)*w; wr=S_+np.array([l*np.sin(np.radians(q)),-l*np.cos(np.radians(q)),r0[2]+(r1[2]-r0[2])*w]); p1=e1-(S1+w1)/2; turned=rz(q-a0)@unit(p0); pole=unit(turned)*(1-w)+unit(p1)*w
-    P=bd_reach_ik(D,P,s,wr,pole,BD_GIRD+(gi-BD_GIRD)*w,co*w); x=bd_e(u/.85); W_=slerp(W0,W1,x); E_=easy_hand(s,*BD_OPEN); y=bd_e(u/.5)
+    P=bd_reach_ik(D,P,s,wr,pole,BD_GIRD+(gi-BD_GIRD)*w,co*w); x=bd_e(u/.85); W_=slerp(W0,W1,x); E_=bd_long(s); y=bd_e(u/.5)
     for n in F: D[n+s]=W_@slerp(F[n],E_[n],y)
     settle(D,P,s); return fk(D,P[IDX['root']])
 BD_SOFTR=32.      # the reached arm's elbow, degrees: what looks straight, from the side and from behind (measure.py); soft: more, where the sagging chest tips up under it

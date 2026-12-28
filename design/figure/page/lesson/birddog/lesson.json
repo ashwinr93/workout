@@ -2,7 +2,7 @@
  "name": "Bird dog",
  "dose": "Three sets. 8 reps each side. Rest 45 seconds between sets.",
  "seconds": 65.6,
- "loop": 48.8,
+ "loop": 36.6,
  "lines": [
   {
    "at": 0.4,
@@ -163,7 +163,7 @@
   {
    "at": 31.8,
    "until": 36.5,
-   "title": "Level",
+   "title": "In line",
    "sub": "arm, body and leg"
   },
   {
@@ -210,7 +210,7 @@
    "at": 56.7,
    "until": 59.9,
    "title": "This",
-   "sub": "back still, leg level"
+   "sub": "back still, leg in line"
   },
   {
    "at": 61.0,
@@ -222,52 +222,45 @@
  "loopWords": [
   {
    "at": 0.3,
-   "until": 5.7,
-   "title": "Hips level",
-   "sub": "don't twist",
-   "line": "key"
-  },
-  {
-   "at": 6.4,
-   "until": 9.0,
+   "until": 2.9,
    "title": "Reach",
    "sub": "opposite arm and leg",
    "line": "move0"
   },
   {
-   "at": 14.0,
-   "until": 16.6,
-   "title": "Level",
-   "sub": "arm, body and leg",
-   "line": "move1"
-  },
-  {
-   "at": 24.7,
-   "until": 30.1,
-   "title": "Hips level",
-   "sub": "don't twist",
-   "line": "key"
-  },
-  {
-   "at": 30.8,
-   "until": 36.2,
+   "at": 6.4,
+   "until": 11.8,
    "title": "Switch",
    "sub": "to the other arm and leg each time",
    "line": "rep"
   },
   {
-   "at": 40.4,
-   "until": 42.6,
-   "title": "Lower them",
-   "sub": "slowly",
-   "line": "move2"
-  },
-  {
-   "at": 43.0,
-   "until": 48.4,
+   "at": 12.5,
+   "until": 17.9,
    "title": "Hips level",
    "sub": "don't twist",
    "line": "key"
+  },
+  {
+   "at": 18.6,
+   "until": 24.0,
+   "title": "Hips level",
+   "sub": "don't twist",
+   "line": "key"
+  },
+  {
+   "at": 26.2,
+   "until": 28.8,
+   "title": "In line",
+   "sub": "arm, body and leg",
+   "line": "move1"
+  },
+  {
+   "at": 34.3,
+   "until": 36.5,
+   "title": "Lower them",
+   "sub": "slowly",
+   "line": "move2"
   }
  ]
 }
