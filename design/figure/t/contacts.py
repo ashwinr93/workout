@@ -158,4 +158,17 @@ def cat_check(mv,u):      # cat-cow: hands, knees, shins and feet lie on the mat
     bad+=len(w); print('LOG',mv,round(float(u),2),'hand, knee, foot above the mat',k,r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('cccurl',9),('ccsit',7),('ccset',2),('ccthrow',3),('ccpad',1),('ccfist',1)):
     for u in np.linspace(0,1,n): cat_check(mv,u)
+def ip_check(mv,u):      # the incline press: head, back and seat on the pads and nothing of him in them, arms least of all; feet flat; hands shut on the dumbbells all the way, which touch nothing else but his thighs while they stand there
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); A=pr[-1][1]; b,n=ip_dir(A); q=X-ip_crease(); s,d=q@b,q@n; own=lambda *k:np.isin(big,[i for m,i in IDX.items() if m.startswith(k)]); w=[]; on=(np.abs(X[:,2])<IP_W)&(s>IP_BACK[0])&(s<IP_BACK[1])
+    sunk=lambda p:float(np.minimum(np.minimum(-(p-ip_crease())@n,(p-ip_crease())@n+IP_T),np.minimum(IP_W-np.abs(p[:,2]),np.minimum((p-ip_crease())@b-IP_BACK[0],IP_BACK[1]-(p-ip_crease())@b))).max()); low_=lambda m:float(X[m][:,1].min()-FL)
+    k=dict(seat=float(q[own('root','pelvis','upperleg01')&(np.abs(X[:,2])<IP_W)&(q[:,0]>3)&(q[:,0]<IP_SEAT[1])][:,1].min()),feet=[low_(own('foot'+z,'toes'+z)) for z in('.R','.L')]); lies=mv!='ipsit' or u==1
+    if lies: k['back']=float(d[on&own('spine','root')].min()); k['head']=float(d[on&own('head')].min()); k['arms in the pad']=sunk(X[own('upperarm','lowerarm')])
+    w+=[m for m in('seat','back','head') if m in k and not -1.7<=k[m]<=1.]+['arm in the pad']*bool(k.get('arms in the pad',0)>1.)+['foot in the floor']*bool(min(k['feet'])<-1.7)+['foot off the floor']*bool(mv not in('ipsit','ipstep') and max(k['feet'])>.8 or u in(0,1) and max(k['feet'])>.8); r=[]
+    for z,db in zip(('.R','.L'),pr):
+        g=db_depth(X,db[1],db[2],np.array(db[3],float),DB); h=ends_of(z); t=np.linspace(-13,13,14)[:,None]*np.array(db[2])+db[1]; r+=[float(g[h].min()),float(g[~h].min())]; stands=mv=='ipsit' and u<=.5
+        w+=['grip']*bool(not -1.3<=r[-2]<=.1)+['dumbbell in him']*bool(r[-1]<(-1. if stands else 0))+['dumbbell off his thigh']*bool(stands and r[-1]>.3)+['dumbbell in the pad']*bool(sunk(t)>-DB)
+    v=np.array(pr[0][1])-pr[1][1]; gap=min(np.linalg.norm(pr[0][1]+x*np.array(pr[0][2])-pr[1][1]-y*np.array(pr[1][2])) for x in np.linspace(-13,13,9) for y in np.linspace(-13,13,9)); w+=['dumbbells meet']*bool(gap<2.2*DB)
+    bad+=len(w); print('LOG',mv,round(float(u),2),{m:np.round(v,1).tolist() for m,v in k.items()},'hand to dumbbell, him to dumbbell',np.round(r,1).tolist(),'between them',round(float(gap),1),'OFF: '+', '.join(w) if w else '')
+for mv,n in(('ipsit',17),('ipturn',5),('ipstep',7),('ipsqueeze',3),('ippress',9),('ipflare',5),('ipbounce',9)):
+    for u in np.linspace(0,1,n): ip_check(mv,u)
 print('LOG',bad,'off')

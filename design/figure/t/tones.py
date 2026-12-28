@@ -30,7 +30,7 @@ def put(m,o,slot,rims):
     for l in rims: l.data.energy=60*m['rim']; l.hide_render=m['rim']==0
 def stage(key,k):
     ex,g,kw=SET[key]; D,P,pr=pose(ex,mixF(ex,float(k))); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,*g,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad); ob+=box((-55,FL-1.2,-48),(62,FL+.6,48),pad,.5) if key[-1]=='m' else []; camera(*CAMS[key])
-    return o,ob,[(q,'pad' if q.data.materials[0]==pad else 'chrome' if q.data.materials[0]==chrome else 'cloth' if q.data.materials[0]==cloth else 'frame' if any(p[0] in('bench','seat') for p in pr) and len(q.data.vertices)<=8 else 'iron') for q in ob]
+    return o,ob,[(q,'pad' if q.data.materials[0]==pad else 'chrome' if q.data.materials[0]==chrome else 'cloth' if q.data.materials[0]==cloth else 'frame' if any(p[0] in('bench','seat','ipbench') for p in pr) and len(q.data.vertices)<=8 else 'iron') for q in ob]
 def film(key,name,lo,hi,n):      # tones.py film <view,scheme,from,to,steps>
     m=mats(name); rims=RIMS(); d=f'{S}out/film-{BODY[0]}-{key}-{name}'; os.makedirs(d,exist_ok=True)
     for i in range(int(n)):

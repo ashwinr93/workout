@@ -1,0 +1,267 @@
+{
+ "name": "Neutral grip incline press",
+ "dose": "Three sets. 8 to 10 reps. Rest a minute or two between sets.",
+ "seconds": 81.2,
+ "loop": 31.0,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 3.32,
+   "clip": "name",
+   "text": "Neutral grip incline press."
+  },
+  {
+   "at": 3.5,
+   "until": 4.53,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.7,
+   "until": 5.99,
+   "clip": "target",
+   "text": "8 to 10 reps."
+  },
+  {
+   "at": 6.2,
+   "until": 8.12,
+   "clip": "rest",
+   "text": "Rest a minute or two between sets."
+  },
+  {
+   "at": 8.65,
+   "until": 10.71,
+   "clip": "works",
+   "text": "This one works your chest and delts."
+  },
+  {
+   "at": 13.65,
+   "until": 17.65,
+   "clip": "kit",
+   "text": "You need dumbbells and an adjustable bench, set to a low incline."
+  },
+  {
+   "at": 18.0,
+   "until": 22.72,
+   "clip": "setup0",
+   "text": "Sit with a dumbbell upright on each knee, then lie back and kick them up to your chest."
+  },
+  {
+   "at": 24.6,
+   "until": 29.9,
+   "clip": "setup1",
+   "text": "Turn your palms to face each other: physio guidance suggests this grip for sore shoulders."
+  },
+  {
+   "at": 30.3,
+   "until": 34.64,
+   "clip": "setup2",
+   "text": "Feet flat, a little wider than your shoulders: that gives you a stable base."
+  },
+  {
+   "at": 35.2,
+   "until": 39.75,
+   "clip": "setup3",
+   "text": "Squeeze your shoulder blades together and into the bench: that steadies your shoulders."
+  },
+  {
+   "at": 42.8,
+   "until": 46.04,
+   "clip": "move0",
+   "text": "Breathe in and lower the dumbbells to the sides of your chest."
+  },
+  {
+   "at": 47.3,
+   "until": 52.66,
+   "clip": "move1",
+   "text": "Elbows about 45 degrees out from your body: flared wide, they stress the shoulder."
+  },
+  {
+   "at": 54.9,
+   "until": 58.65,
+   "clip": "move2",
+   "text": "Breathe out and press up in a slight arc, to finish over your shoulders."
+  },
+  {
+   "at": 59.5,
+   "until": 63.6,
+   "clip": "feel0",
+   "text": "Feel it in your upper chest: on a steeper bench, your shoulders take over."
+  },
+  {
+   "at": 65.1,
+   "until": 70.62,
+   "clip": "watch0",
+   "text": "A common mistake is bouncing at the bottom. Lower with control: bouncing risks injury."
+  },
+  {
+   "at": 74.9,
+   "until": 75.73,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 75.8,
+   "until": 80.02,
+   "clip": "key",
+   "text": "Bench at 30 degrees to 45 degrees, palms facing each other."
+  }
+ ],
+ "words": [
+  {
+   "at": 8.8,
+   "until": 10.7,
+   "title": "Chest"
+  },
+  {
+   "at": 10.75,
+   "until": 12.9,
+   "title": "Shoulders",
+   "sub": "the fronts"
+  },
+  {
+   "at": 13.65,
+   "until": 15.0,
+   "title": "Two dumbbells"
+  },
+  {
+   "at": 15.1,
+   "until": 17.9,
+   "title": "Low incline",
+   "sub": "the back raised a little"
+  },
+  {
+   "at": 18.1,
+   "until": 20.0,
+   "title": "One dumbbell",
+   "sub": "upright on each knee"
+  },
+  {
+   "at": 20.05,
+   "until": 23.6,
+   "title": "Lie back",
+   "sub": "your knees help them up"
+  },
+  {
+   "at": 24.6,
+   "until": 29.9,
+   "title": "Turn palms in",
+   "sub": "to face each other"
+  },
+  {
+   "at": 30.3,
+   "until": 34.7,
+   "title": "Feet flat",
+   "sub": "a little wider than your shoulders"
+  },
+  {
+   "at": 35.2,
+   "until": 39.8,
+   "title": "Shoulder blades",
+   "sub": "back and together"
+  },
+  {
+   "at": 40.0,
+   "until": 42.5,
+   "title": "Press up",
+   "sub": "over your shoulders"
+  },
+  {
+   "at": 42.8,
+   "until": 46.6,
+   "title": "Lower",
+   "sub": "breathing in, to the sides of your chest"
+  },
+  {
+   "at": 47.3,
+   "until": 49.8,
+   "title": "Elbows",
+   "sub": "part-way out from your sides"
+  },
+  {
+   "at": 49.85,
+   "until": 52.05,
+   "title": "Not this",
+   "sub": "flared wide",
+   "bad": true
+  },
+  {
+   "at": 52.5,
+   "until": 53.7,
+   "title": "This",
+   "sub": "part-way out"
+  },
+  {
+   "at": 54.9,
+   "until": 58.8,
+   "title": "Press",
+   "sub": "breathing out, back over your shoulders"
+  },
+  {
+   "at": 60.0,
+   "until": 64.3,
+   "title": "Upper chest"
+  },
+  {
+   "at": 65.5,
+   "until": 69.2,
+   "title": "Not this",
+   "sub": "bouncing at the bottom",
+   "bad": true
+  },
+  {
+   "at": 69.5,
+   "until": 72.8,
+   "title": "This",
+   "sub": "lower with control"
+  },
+  {
+   "at": 75.8,
+   "until": 77.7,
+   "title": "Low incline",
+   "sub": "the back raised a little"
+  },
+  {
+   "at": 78.0,
+   "until": 80.2,
+   "title": "Palms in",
+   "sub": "facing each other"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.2,
+   "until": 2.9,
+   "title": "Low incline",
+   "sub": "the back raised a little",
+   "line": "key"
+  },
+  {
+   "at": 6.4,
+   "until": 9.1,
+   "title": "Palms in",
+   "sub": "facing each other",
+   "line": "key"
+  },
+  {
+   "at": 13.1,
+   "until": 16.3,
+   "title": "Lower",
+   "sub": "with control, no bounce",
+   "line": "watch0"
+  },
+  {
+   "at": 22.5,
+   "until": 24.7,
+   "title": "Press",
+   "sub": "back over your shoulders",
+   "line": "move2"
+  }
+ ]
+}
