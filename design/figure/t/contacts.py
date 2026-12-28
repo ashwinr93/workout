@@ -123,4 +123,15 @@ def sumo_check(mv,u):      # the sumo deadlift: both feet flat (one may be off t
     bad+=len(w); print('LOG ',mv,round(float(u),2),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
 for mv,n in(('sumofeet',7),('sumotake',9),('sumoset',3),('sumolift',5),('sumodl',7),('sumofault',3)):
     for u in np.linspace(0,1,n): sumo_check(mv,u)
+def split_check(mv,u):      # the split squat: the front foot flat and the back toes on the floor (a foot that is stepping may be off it), the back knee just clear of the floor at the bottom, both hands lying on his hips and not in them
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); y=lambda *b:float(part(X,*b)[:,1].min()-FL); r={'front foot':y('foot.R'),'back foot':y('foot.L'),'back knee':min(y('lowerleg01.L'),y('upperleg02.L'))}; steps=(mv=='ssstep' and 0<u<.55,mv=='ssnarrow' and(0<u<SS_IN or SS_OFF<u<1)); low=mv=='splitsquat' and u==1
+    w=[n for n,q in(('front foot',not -.6<=r['front foot']<=(12 if steps[0] else .6)),('back foot',not -.6<=r['back foot']<=(6 if steps[1] else .6)),('back knee',r['back knee']<2 or low and r['back knee']>5)) if q]
+    tr=np.isin(big,[i for n,i in IDX.items() if n.startswith(('root','pelvis','spine','upperleg','breast'))]); T=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if tr[q].all()])
+    for s,n in(('.R','right hand'),('.L','left hand')):
+        g=[]
+        for x in X[ends_of(s)]: c,m,_,d=T.find_nearest(Vector(x)); g.append(d*np.sign((x-np.array(c))@np.array(m) or 1.))
+        g=np.array(g); r[n]=float(g.min()); on=mv in('splitsquat','ssknee') or mv=='sshands' and u==1; r[n+' resting']=float((g<.6).mean()); w+=[n]*bool(g.min()<-1. or on and not(g.min()<=.2 and r[n+' resting']>.1))
+    bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,2) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('splitsquat',9),('ssstep',15),('ssnarrow',9),('sshands',9),('ssknee',7)):
+    for u in np.linspace(0,1,n): split_check(mv,u)
 print('LOG',bad,'off')

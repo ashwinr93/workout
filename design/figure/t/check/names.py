@@ -1,7 +1,7 @@
-# check/names.py: is any name at the top of moves.py, press.py or deadbug.py given twice? These files share one space, so the second quietly replaces the first and another exercise's film changes. python3 check/names.py, after adding poses or merging.
-import ast,collections,os
-T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; SHARED=('scene','look','rig','render','pose','moves','press','deadbug','tones','tissue','joints'); OURS=('moves','press','deadbug')
-MEANT={'deform','plant'}      # deform: each wraps the one before; plant: look.py's is only its own
+# check/names.py: is any name at the top of moves.py, or of any pose file it reads (press.py, sumo.py, ...), given twice? These files share one space, so the second quietly replaces the first and another exercise's film changes. python3 check/names.py, after adding poses or merging.
+import ast,collections,os,re
+T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; OURS=('moves',*re.findall(r"exec\(open\(S\+'t/(\w+)\.py'",open(T+'moves.py').read())); SHARED=('scene','look','rig','render','pose',*OURS,'tones','tissue','joints')
+MEANT={'deform','make','plant'}      # deform, make: each wraps the one before; plant: look.py's is only its own
 seen=collections.defaultdict(list)
 for f in SHARED:
     if not os.path.exists(T+f+'.py'): continue
