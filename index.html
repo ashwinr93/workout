@@ -70,6 +70,10 @@
       <div class="empty-actions"><button class="big-btn" id="week-browse">Browse plans</button><button class="ghost-btn" id="week-create">Create your own with AI</button></div>
     </div>
     <p class="note">Want to make changes to the app? <a class="link" href="https://github.com/ashwinr93/workout" target="_blank" rel="noopener">The code is on GitHub</a> · <button class="link" id="diag-open">Diagnostics</button></p>
+    <details class="note credits"><summary>Credits</summary>
+      <p>The demo videos belong to their makers and play from YouTube. <a class="link" href="https://github.com/ashwinr93/workout#demo-videos" target="_blank" rel="noopener">See who made them</a></p>
+      <p>The app's own exercise films: the body is adapted from Blender Studio's Human Base Meshes (CC0). The muscles and bones are adapted from BodyParts3D, © The Database Center for Life Science, licensed under <a class="link" href="https://creativecommons.org/licenses/by-sa/2.1/jp/" target="_blank" rel="noopener">CC Attribution-Share Alike 2.1 Japan</a>. The films are shared under that licence too.</p>
+    </details>
     <div class="card" id="diag" hidden>
       <div class="label">Diagnostics</div>
       <p class="note" style="margin-top:6px">If something misbehaves, run the phone check, then copy the log and paste it to Claude.</p>
@@ -205,12 +209,30 @@
   <div class="stage" id="stage">
     <div class="video">
       <div id="yt"></div>
+      <!-- our own films (Film): two lessons, so one can finish its sentence while the next starts, getting into a hold, and the loop -->
+      <div class="film" id="film" hidden>
+        <video id="film-lesson" playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+        <video id="film-lesson-2" playsinline preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+        <video id="film-getin" playsinline muted preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+        <video id="film-loop" playsinline muted loop preload="auto" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny"></video>
+        <div class="film-words" id="film-words"><b></b><span></span></div>
+        <button class="film-tap" id="film-tap" aria-label="Pause"><i aria-hidden="true">▶</i></button>
+        <button class="film-again" id="film-again" hidden><span aria-hidden="true">↺</span><span></span></button>
+      </div>
       <div class="fallback" id="video-fallback" hidden></div>
       <div class="hint" id="video-hint" hidden></div>
     </div>
     <div class="panel" id="panel"></div>
   </div>
   <div class="finished" id="finished" hidden></div>
+  <div class="sheet-wrap" id="swap-sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="swap-title">
+      <div><h2 id="swap-title">Make it easier or harder</h2><p class="muted" id="swap-now"></p></div>
+      <div class="swap-opts" id="swap-opts"></div>
+      <div id="swap-back"></div>
+      <button class="ghost-btn" id="swap-keep">Keep it as it is</button>
+    </div>
+  </div>
   <div class="sheet-wrap" id="exit-sheet" hidden>
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="exit-title">
       <h2 id="exit-title">Leave this workout?</h2>

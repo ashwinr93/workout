@@ -26,6 +26,8 @@
               name?/key?/setup?/move?/rep?/feel?/watch?/stop?/muscles?/level?/easyOn?/loads?/kit?/getIn?/swap?: set when the demo is a different
                 variant of the exercise
                 (e.g. figure-4 vs pigeon); the screen and the coach then follow that demo }
+     film?  true when it has our own films in films/<key>/ (lesson.mp4, loop.mp4, lesson.json, and getin.mp4 for a
+            timed one): its first demo, before the videos, teaching the text above (docs/decisions.md, Our own lessons)
    A new demo carries no ads on YouTube, checked by tests/e2e/ad-scan.mjs (docs/decisions.md, Ad-free demos).
 */
 // Y-T-W's lines shared by its two demos (the second adds an A); sources in docs/sources.md
@@ -36,6 +38,12 @@ const YTW = {
   feel: ["Feel it in the muscles around your shoulder blades"],
   watch: [["Shrugging toward your ears", "start each lift by drawing your shoulder blades back and down"],
     ["Arching your lower back to lift higher", "stop where your back starts to arch"]],
+};
+// External rotation's lines shared by its side-lying and band demos; sources in docs/sources.md
+const EXTROT = {
+  towel: ["Tuck a folded towel between your elbow and your side", "it helps your arm turn, not lift away"],
+  feel: ["Feel it in the back of your shoulder and upper back"],
+  shrug: ["Shrugging your shoulder toward your ear", "keep it down and relaxed"],
 };
 // Cat-cow's description, shared by its two demos (the main one adds child's pose); sources in docs/sources.md
 const CAT_COW = {
@@ -248,7 +256,7 @@ const EX = {
     name: "Single-Arm Row", sets: 3, reps: "10–12", unit: "reps each side", rest: 60,
     muscles: { main: ["lats", "upperback"], help: ["biceps", "reardelts", "forearms"] },
     type: "pull", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: [],
-    kit: ["dumbbell", "bench"], kitNote: "set flat",
+    kit: ["dumbbell", "bench"], kitNote: "set flat", film: true,
     key: "Pull toward your hip, not your chest",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -283,7 +291,7 @@ const EX = {
     name: "Floor Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: [], harder: ["inclinepress"],
-    kit: ["dumbbells"],
+    kit: ["dumbbells"], film: true,
     key: "Palms in; the floor limits the range",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -393,7 +401,7 @@ const EX = {
     name: "Romanian Deadlift", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["hams", "glutes"], help: ["lowerback", "forearms", "adductors"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["slbridge", "sumodl"], harder: ["deadlift"],
-    kit: ["dumbbells"],
+    kit: ["dumbbells"], film: true,
     key: "Hinge at the hips with soft knees",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -424,8 +432,8 @@ const EX = {
   boxsquat: {
     name: "Box Squat to Bench", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback"] },
-    type: "squat", level: "beginner", easyOn: [], loads: ["knees"],
-    kit: ["chair"], kitOptional: ["dumbbells"],
+    type: "squat", level: "beginner", easyOn: [], loads: ["knees"], harder: ["bwsquat"],
+    kit: ["chair"], kitOptional: ["dumbbells"], film: true,
     key: "Touch the bench lightly, then stand",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -585,7 +593,7 @@ const EX = {
     name: "Couch Stretch", sets: 2, time: 120, perSide: true, rest: 20, getIn: 30, swap: 20,
     muscles: { main: ["quads", "hipflexors"], help: [] },
     type: "stretch", level: "beginner", easyOn: [], loads: ["knees"],
-    kit: ["couch", "cushion"],
+    kit: ["couch", "cushion"], film: true,
     key: "Squeeze the glute of your back leg",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -870,6 +878,48 @@ const EX = {
         feel: YTW.feel, watch: YTW.watch }
     ]
   },
+  extrot: {
+    name: "Side-Lying External Rotation", sets: 2, reps: "12–15", unit: "reps each side", rest: 60,
+    muscles: { main: ["reardelts"], help: ["upperback"] },
+    type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
+    kit: ["dumbbell", "towel", "cushion"],
+    key: "Keep your elbow pressed to the towel at your side",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Lie on your side, working arm on top, head on a cushion, knees bent",
+      EXTROT.towel,
+      "Bend your elbow to a right angle, the dumbbell in front of your stomach",
+    ],
+    move: [
+      "Breathe out and slowly turn your forearm up, keeping your wrist straight",
+      "Stop where it still feels comfortable and secure",
+      "Breathe in and lower it slowly back down",
+    ],
+    feel: EXTROT.feel,
+    watch: [EXTROT.shrug, ["Rolling back to lift higher", "keep your chest still"]],
+    stop: "If your shoulder feels loose or it hurts, make the turn smaller.",
+    videos: [
+      { id: "UZfJa_jpKxY", label: "Side-lying", start: 3, end: 31.8, voice: true,
+        sync: { setup: [3, 24], reps: [4.2, 31.3], at: { setup: [3.2, null, null], move: [[6.8, 15.2, 24.3], [8.6, 17.5, 26.6], [10.8, 19.7, 28.3]] } } },
+      { id: "y8WKcz0vqzg", name: "Band External Rotation", label: "Band, standing", start: 5, end: 43.5, voice: true,
+        kit: ["band", "door", "towel"], muscles: { main: ["reardelts"], help: [] },
+        setup: [
+          ["Check the band for nicks or tears", "a damaged band can snap"],
+          "Anchor the band at elbow height, in a closed door or round a sturdy post",
+          "Stand side-on to it, holding the band in the hand farther away",
+          EXTROT.towel,
+          "Bend your elbow to a right angle",
+          "Step away until the band is slightly tight, your hand in front of you",
+        ],
+        move: [
+          "Breathe out and turn your forearm out, away from your body, wrist straight",
+          "Stop where it still feels comfortable and secure",
+          ["Breathe in and let it back slowly", "so the band can't snap back"],
+        ],
+        feel: EXTROT.feel, watch: [EXTROT.shrug, ["Twisting your body to turn further", "keep your chest still"]],
+        sync: { setup: [5, 21.6], reps: [20.5, 39.8], at: { setup: [5, null, null, null, null, null], move: [[21.4, 27.1, 34.2], [22.7, 28.5, 35.5], [24.3, 30, 37.3]] } } }
+    ]
+  },
 
   // ---------- Lower body: single-leg and carries ----------
   dbrevlunge: {
@@ -906,7 +956,7 @@ const EX = {
     name: "Sumo / Goblet Deadlift", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["glutes", "adductors", "hams"], help: ["quads", "lowerback", "forearms", "traps"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], harder: ["rdl"],
-    kit: ["dumbbell"],
+    kit: ["dumbbell"], film: true,
     key: "Wide stance; knees follow your toes",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1184,12 +1234,50 @@ const EX = {
         ] }
     ]
   },
+  calfstretch: {
+    name: "Wall Calf Stretch", sets: 2, time: 30, perSide: true, rest: 10, getIn: 10, swap: 6,
+    muscles: { main: ["calves"], help: [] },
+    type: "stretch", level: "beginner", easyOn: [], loads: [],
+    kit: ["wall"],
+    key: "Keep your back heel on the floor",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand facing a wall, hands on it at shoulder height",
+      "Step one foot back, both feet pointing straight ahead",
+      ["Keep your back knee straight", "it stretches the gastrocnemius, which crosses the knee"],
+    ],
+    move: [
+      "Bend your front knee and slowly lean in until you feel a stretch in your back calf",
+      "Hold it there and breathe normally",
+    ],
+    feel: ["Feel a gentle stretch in the calf of your back leg"],
+    watch: [["Bouncing to stretch further", "hold a slow, steady stretch"],
+      ["Bending at the hips, bottom pushed out", "keep your body in a straight line"]],
+    stop: "If the back of your heel hurts, ease off; if it still hurts, leave this stretch out.",
+    videos: [
+      { id: "3_ZrG8PHKrk", label: "Knee straight", start: 3, end: 24, voice: true,
+        sync: { setup: [5.3, 23.5], reps: [12.8, 23.5], go: 8.2, at: { setup: [5.9, null, null] } } },
+      { id: "kTnS4Sxnt0E", name: "Bent-Knee Calf Stretch", label: "Knee bent", start: 3, end: 22.6, voice: true,
+        key: "Bend your back knee and keep the heel down",
+        setup: [
+          "Stand facing a wall, hands on it at shoulder height",
+          "Step one foot back a little, both feet pointing straight ahead",
+        ],
+        move: [
+          "Bend both knees and slowly lean in until you feel a stretch low in your back calf",
+          "Hold it there and breathe normally",
+        ],
+        feel: [["Feel it lower down your calf", "the bent knee moves the stretch to the deeper soleus"]],
+        watch: [["Bouncing to stretch further", "hold a slow, steady stretch"]],
+        sync: { setup: [3, 22], reps: [9.6, 22], go: 5.8, at: { setup: [3.3, null] } } }
+    ]
+  },
   // ---------- Bodyweight and bands (batch 1) ----------
   bwsquat: {
     name: "Bodyweight Squat", sets: 3, reps: "10–12", unit: "reps", rest: 60,
     kit: [],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams"] },
-    type: "squat", level: "beginner", easyOn: [], loads: ["knees"], harder: ["gobletsquat"],
+    type: "squat", level: "beginner", easyOn: [], loads: ["knees"], easier: ["boxsquat"], harder: ["gobletsquat"],
     key: "Sit back and down; knees follow your toes",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1219,7 +1307,7 @@ const EX = {
   },
   gobletsquat: {
     name: "Goblet Squat", sets: 3, reps: "8–10", unit: "reps", rest: 90,
-    kit: ["dumbbell"],
+    kit: ["dumbbell"], film: true,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "upperback"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], easier: ["bwsquat"], harder: ["bbsquat"],
     key: "Chest tall; elbows inside your knees",
@@ -1250,7 +1338,7 @@ const EX = {
   },
   splitsquat: {
     name: "Split Squat", sets: 3, reps: "8", unit: "reps each side", rest: 60,
-    kit: [], kitOptional: ["dumbbells"],
+    kit: [], film: true, kitOptional: ["dumbbells"],
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "calves"] },
     type: "lunge", level: "beginner", easyOn: [], loads: ["knees"], easier: ["stepup"], harder: ["dbrevlunge"],
     key: "Go straight down, not forward",
@@ -1279,11 +1367,42 @@ const EX = {
         sync: { setup: [9.2, 34.5], reps: [41.6, 50.3], at: { move: [[42.7], [46.3], [42, 44, 46]], rep: [[42, 44, 46, 48]] } } }
     ]
   },
+  wallpushup: {
+    name: "Wall Push-Up", sets: 3, reps: "8–10", unit: "reps", rest: 60,
+    kit: ["wall"],
+    muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
+    type: "push", level: "beginner", easyOn: ["wrists", "shoulders"], loads: [], harder: ["inclinepushup"],
+    key: "Body in one straight line from head to heels",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand facing a wall at arm's length, feet hip-width apart",
+      "Hands flat on the wall at chest height, shoulder-width apart",
+      ["Take a small step back", "the further back your feet are, the harder it gets"],
+      ["Brace your stomach and squeeze your glutes", "that holds your body rigid"],
+    ],
+    move: [
+      "Breathe in and bend your arms to bring your chest close to the wall",
+      ["Keep your elbows close to your sides", "flared out, they strain the shoulder"],
+      "Breathe out and push the wall away until your arms are straight",
+    ],
+    feel: [
+      "Feel it in your chest, the backs of your arms and the fronts of your shoulders",
+    ],
+    watch: [
+      ["Your hips dipping toward the wall", "squeeze your glutes and brace your stomach"],
+      ["Reaching for the wall with your head", "lead with your chest, so your arms do the work"],
+    ],
+    stop: "If your wrists or shoulders hurt, stand closer to the wall.",
+    videos: [
+      { id: "i3-mD-JHmmA", start: 6, end: 52.6, voice: true,
+        sync: { setup: [6, 22], reps: [32.2, 52], at: { move: [[32.3, 35.7, 38.9, 42.3], [32.6, 36, 39.2, 42.6], [34.1, 37.2, 40.6, 43.9]] } } }
+    ]
+  },
   inclinepushup: {
     name: "Incline Push-Up", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["ledge"],
+    kit: ["ledge"], film: true,
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
-    type: "push", level: "beginner", easyOn: [], loads: ["wrists"], harder: ["pushup"],
+    type: "push", level: "beginner", easyOn: [], loads: ["wrists"], easier: ["wallpushup"], harder: ["pushup"],
     key: "Body in one straight line from head to heels",
     // sources for every reason and mistake: docs/sources.md
     setup: [
@@ -1417,7 +1536,7 @@ const EX = {
   },
   glutebridge: {
     name: "Glute Bridge", sets: 3, reps: "12", unit: "reps", rest: 45,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["dbglutebridge", "slbridge"],
     key: "Squeeze your glutes at the top; don't arch your back",
@@ -1448,7 +1567,7 @@ const EX = {
   },
   dbglutebridge: {
     name: "Dumbbell Glute Bridge", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["dumbbell"],
+    kit: ["dumbbell"], film: true,
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: [], loads: [], easier: ["glutebridge"], harder: ["slbridge"],
     key: "Squeeze your glutes at the top",
@@ -1480,7 +1599,7 @@ const EX = {
   },
   deadbug: {
     name: "Dead Bug", sets: 3, reps: "8", unit: "reps each side", rest: 45,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["abs"], help: ["obliques", "hipflexors"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["planktaps"],
     key: "Lower back stays on the floor",
@@ -1511,7 +1630,7 @@ const EX = {
   },
   birddog: {
     name: "Bird Dog", sets: 3, reps: "8", unit: "reps each side", rest: 45,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["lowerback", "glutes"], help: ["abs", "delts"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: ["wrists", "knees"],
     key: "Keep your hips level; don't twist",
@@ -2133,7 +2252,7 @@ const EX = {
 // standing, gentle to dynamic; the cool-down from standing to lying down. Nothing in them is awkward to
 // set up at home or in a gym (the reason, and what was weighed: docs/decisions.md, Day screen).
 const WARMUP = ["catcow", "threadneedle", "hip9090", "armcircles", "revlungetwist"];
-const COOLDOWN = ["crossbody", "doorway", "couch", "pigeon", "lyinghamstring"];
+const COOLDOWN = ["crossbody", "calfstretch", "couch", "pigeon", "lyinghamstring"];
 
 // Activity days: cardio or sport done on your own, with the warm-up before and the stretches after.
 // No demo video; the day screen shows the activity and a tip.

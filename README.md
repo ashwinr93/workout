@@ -48,6 +48,8 @@ It then opens full-screen like an app, with no browser bars.
 
 **One screen per exercise.**
 - **Up next** comes before each exercise: what it is, how much, the kit and how to set up, with its demo playing. It counts down; **I'm ready** starts sooner and **+15s** gives you longer.
+- A few exercises have a short lesson of the app's own: a film that shows each thing as the coach says it. It plays once in Up next, then a silent loop runs beside you while you train. For a stretch or hold the picture gets into position as you do, and turns round for your second side. Tap the picture to pause it; the YouTube demo is still there behind **›**.
+- **Easier or harder** switches an exercise that's too hard or too easy for another one, or changes how much of it you do, there and then. The app remembers it for next time.
 - An exercise you count stays on screen for all its sets, with how long to rest between them. Tap **All sets done** when you've finished.
 - A stretch or hold runs by itself: the hold, changing sides, the rest, every set. While you get into position, **I'm ready** starts the hold and **+15s** gives you longer.
 - **Again** repeats how to do the movement. Tap **Movement**, **Watch for** or **Feel** to read those lines.
@@ -129,6 +131,8 @@ rdl: {
 },
 ```
 
+An exercise can also have films of its own: put `lesson.mp4`, `loop.mp4` and `lesson.json` (when each line is said) in `films/<key>/`, with `getin.mp4` (getting into position) for a hold, and add `film: true`. [`docs/decisions.md`](docs/decisions.md) has the format, under "Our own lessons".
+
 Exercises are moving to a fuller description, one part per question a newcomer has: `setup`, `move`, `rep`, `feel` and `watch` (each line with its reason, and its source in [`docs/sources.md`](docs/sources.md)) in place of `cues`; see `sarow`, `catcow` and `pigeon` in `library.js`.
 
 Holds use `time: 30` (seconds) instead of `reps`, plus `getIn` (seconds to get into position) and, with `perSide: true` for one side at a time, `swap` (seconds to change sides). Add `type: "stretch"` for stretches, and `voice: true` to a video when someone talks in it.
@@ -159,7 +163,7 @@ This is a player for a plan, not medical advice. The cues and "back off" lines c
 ## Demo videos
 
 <!-- credits:start -->
-Every demo is the creator's own video, played through YouTube's embedded player (start and end points only; nothing is downloaded or edited). Thank you to these 64 channels:
+Every demo is the creator's own video, played through YouTube's embedded player (start and end points only; nothing is downloaded or edited). Thank you to these 67 channels:
 
 - **[Aaron Bilecki](https://www.youtube.com/@aaronbilecki407)**: [Incline Hammer Curls](https://www.youtube.com/watch?v=H56GDPznsT4)
 - **[Advanced Therapy and Performance](https://www.youtube.com/@advancedtherapyperformance)**: [90/90 Hip Swivels](https://www.youtube.com/watch?v=YxECcOkUCEY)
@@ -194,6 +198,7 @@ Every demo is the creator's own video, played through YouTube's embedded player 
 - **[Luke Briggs](https://www.youtube.com/@lukebriggs3231)**: [Floor Press](https://www.youtube.com/watch?v=IaY4EncHDHU)
 - **[MedStar Health](https://www.youtube.com/@medstarhealth)**: [Single-Leg Glute Bridge](https://www.youtube.com/watch?v=AVAXhy6pl7o)
 - **[Men's Health](https://www.youtube.com/@menshealthmag)**: [Couch Stretch](https://www.youtube.com/watch?v=Fg-lwNBzVV8), [Bench Pullovers](https://www.youtube.com/watch?v=FK4rHfWKEac)
+- **[MGHOrthopaedics](https://www.youtube.com/@MGHOrthopaedics)**: [Band External Rotation](https://www.youtube.com/watch?v=y8WKcz0vqzg)
 - **[Michigan Medicine](https://www.youtube.com/@MichiganMedicine)**: [Lying Hamstring Stretch](https://www.youtube.com/watch?v=rRh5NT4N6Zg)
 - **[Middlebury College](https://www.youtube.com/@middlebury_college)**: [Single-Leg Glute Bridge](https://www.youtube.com/watch?v=vdmlNaXSjd4)
 - **[MidwestOrtho](https://www.youtube.com/@MidwestOrtho)**: [Doorway Chest Stretch](https://www.youtube.com/watch?v=CEQMx4zFwYs)
@@ -203,6 +208,7 @@ Every demo is the creator's own video, played through YouTube's embedded player 
 - **[Online Strength Training for Cyclists](https://www.youtube.com/@fastfitstrong)**: [Reverse Lunge + Twist](https://www.youtube.com/watch?v=UuBs5AqO3JY)
 - **[Onnit Academy](https://www.youtube.com/@OnnitAcademy)**: [Romanian Deadlift](https://www.youtube.com/watch?v=xAL7lHwj30E), [Floor Pullovers](https://www.youtube.com/watch?v=qALakTR1nRI)
 - **[OPEX Fitness](https://www.youtube.com/@OPEXFitness)**: [Neutral-Grip Incline Press](https://www.youtube.com/watch?v=g4tj2lnUgpM), [Floor Press](https://www.youtube.com/watch?v=oqnNivBhveM), [Standing Calf Raises](https://www.youtube.com/watch?v=ADIDoYt_ko4), [Incline Push-Up](https://www.youtube.com/watch?v=E--Ls5QtFqI)
+- **[OrthoIndy](https://www.youtube.com/@OrthoIndyIOH)**: [Side-Lying External Rotation](https://www.youtube.com/watch?v=UZfJa_jpKxY), [Wall Calf Stretch](https://www.youtube.com/watch?v=3_ZrG8PHKrk), [Bent-Knee Calf Stretch](https://www.youtube.com/watch?v=kTnS4Sxnt0E)
 - **[PowertecFitness](https://www.youtube.com/@PowertecFitness)**: [Barbell Bench Press](https://www.youtube.com/watch?v=_QFCI4hhy70)
 - **[PrimeMVMNT](https://www.youtube.com/@PrimeMVMNT)**: [Tibialis Raises](https://www.youtube.com/watch?v=nQKgHwi8W9E)
 - **[PureGym](https://www.youtube.com/@PureGymVideo)**: [Single-Arm Row](https://www.youtube.com/watch?v=ZRSGpBUVcNw), [Lying Hamstring Stretch](https://www.youtube.com/watch?v=5P3E8Pec_L8), [Glute Bridge](https://www.youtube.com/watch?v=tqp5XQPpTxY), [Leg Press](https://www.youtube.com/watch?v=p5dCqF7wWUw), [Machine Chest Press](https://www.youtube.com/watch?v=sqNwDkUU_Ps)
@@ -220,6 +226,7 @@ Every demo is the creator's own video, played through YouTube's embedded player 
 - **[Sworkit](https://www.youtube.com/@SworkitHealth)**: [Arm Circles](https://www.youtube.com/watch?v=UVMEnIaY8aU)
 - **[Tangelo - Seattle Chiropractor + Rehab](https://www.youtube.com/@Tangelohealth)**: [Band Pull-Aparts](https://www.youtube.com/watch?v=stwYTTPXubo), [Couch Stretch](https://www.youtube.com/watch?v=fHKndvWwenc)
 - **[The Hybrid Headquarters](https://www.youtube.com/@TheHybridHeadquarters)**: [Seated Neutral Overhead Press](https://www.youtube.com/watch?v=7oH0algsdww)
+- **[The Physiobot](https://www.youtube.com/@thephysiobot)**: [Wall Push-Up](https://www.youtube.com/watch?v=i3-mD-JHmmA)
 - **[Three Lakes Physical Therapy](https://www.youtube.com/@threelakesphysicaltherapya927)**: [Cat-Cow → Child's Pose](https://www.youtube.com/watch?v=Kegpy6v-NfA)
 - **[UC Davis Health](https://www.youtube.com/@UCDavisHealth)**: [Lat Pulldown](https://www.youtube.com/watch?v=oMJmAHRZXBk)
 - **[Wade Bass](https://www.youtube.com/@Tglcoach)**: [Tibialis Raises](https://www.youtube.com/watch?v=OPEuhclsTUQ)
@@ -247,9 +254,18 @@ The plan photos come from [Unsplash](https://unsplash.com) (free to use under th
 
 Changed the videos? `node tools/credits.mjs` rebuilds this list.
 
+## The app's own films
+
+The lessons in `films/` were made for this app in [Blender](https://www.blender.org).
+
+- **Body:** adapted from Blender Studio's Human Base Meshes (CC0).
+- **Muscles and bones:** adapted from BodyParts3D release 3.0, © The Database Center for Life Science, licensed under [CC Attribution-Share Alike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/).
+
+The films are shared under that same licence.
+
 ## License
 
-The code is [MIT](LICENSE): use it, change it, share it. The demo videos are not part of this repo; they belong to their creators.
+The code is [MIT](LICENSE): use it, change it, share it. The demo videos are not part of this repo; they belong to their creators. The films in `films/` have [their own licence](#the-apps-own-films).
 
 ---
 

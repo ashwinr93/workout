@@ -5,7 +5,8 @@
  *   Beep       countdown beeps
  *   Link       the sound link to a TV, kept open between the coach's lines
  *   Voice      the coach: pre-recorded clips (audio/*.m4a), played in order on a schedule
- *   Video      the YouTube demo player
+ *   Film       our own films of an exercise: the lesson before it, the loop beside it
+ *   Video      which demo is on, and the YouTube player
  *   Sound      which one talks — the coach, the demo video, or neither
  *   Narration  what the coach says on each step, and when
  *   Workout    the session: steps, timer, moving between steps
@@ -203,6 +204,7 @@ const Voice = {
 
   // Silence now: leaving the workout, the coach switched off, a different demo variant
   reset() {
+    Film.endTail();
     this.gen++; this.queue = []; this.playing = this.finishing = false; clearTimeout(this.safety);
     try { this.el.pause(); } catch {}
     try { speechSynthesis.cancel(); } catch {}
@@ -218,7 +220,7 @@ const Voice = {
   // Seconds until the sentence being spoken ends (0 when quiet): a new step's timing makes room for it.
   // whole: until the line ends, unless it's finishing (it then stops at the end of its sentence)
   busyFor(whole = false) {
-    if (!this.playing) return 0;
+    if (!this.playing) return Film.busyFor();
     const line = this.line, left = (t) => this.manifest[clipId(t)] || 2, rest = whole && !this.finishing;
     let sec = Math.max(0, (this.el.duration || left(line.texts[line.at - 1])) - (this.el.currentTime || 0));
     for (let i = line.at; i < line.texts.length && (rest || !/[.!?]$/.test(line.texts[i - 1].trim())); i++) sec += 0.25 + left(line.texts[i]);
@@ -226,15 +228,27 @@ const Voice = {
   },
   // Seconds of talking still owed that isn't tied to the clock: the line being spoken, then every queued
   // line without a moment of its own. Up next's count waits for it (Workout.tick).
-  owed() { return this.busyFor(true) + Narration.secs(this.queue.filter((l) => !l.when)); },
+  owed(which = () => true) { return this.busyFor(true) + Narration.secs(this.queue.filter((l) => !l.when && which(l))); },
+  // More to say, after what's queued
+  add(lines) { this.queue.push(...lines); this.prefetch(lines); },
   sayNow(texts) { this.plan([{ texts, gap: 0 }]); this.tick(); },
   idle() { return !this.playing && !this.queue.length; },
+  // the coach is heard right now, from its clips or in one of our films
+  talking() { return this.playing || Film.speaking(); },
+  // It has finished a line: a demo with its own voice that waited for it (Video mode) speaks now, and the next line
+  // starts on time even when nothing else is ticking (the finish screen)
+  fellSilent() {
+    this.lastEnd = Date.now();
+    if (Sound.videoSounds() && Video.active) { Video.applySound(); Video.watchSound(); }
+    if (this.queue.length) setTimeout(() => this.tick(), ((this.queue[0].gap ?? 0.6) * 1000) + 10);
+  },
 
   // Called every tick: start the next line when it's due
   tick() {
-    if (!Sound.coachSpeaks() || !this.queue.length) return;
+    if (!Sound.coachSpeaks() || !this.queue.length || Film.hasFloor() || (Film.still && Film.teaching())) return;
     const line = this.queue[0], now = Date.now();
     const due = line.when ? line.when() : (now - this.stepT0) / 1000 >= (line.at || 0);
+    if (line.after && Film.teaching()) return;      // said once the lesson is over
     if (due && !line.dueAt) line.dueAt = now;
     if (!due || this.playing || now - this.lastEnd < (line.gap ?? 0.6) * 1000) return;
     if (line.show && !Video.shows(...line.show) && now - line.dueAt < 15000) return;   // the picture is about to show it
@@ -251,12 +265,8 @@ const Voice = {
       if (gen !== this.gen) return;
       const i = line.at, sentenceEnded = i > 0 && /[.!?]$/.test(line.texts[i - 1].trim());
       if (i >= line.texts.length || (this.finishing && sentenceEnded)) {
-        this.playing = this.finishing = false; this.lastEnd = Date.now();
-        // a demo with its own voice waited for the coach's sentence (Video mode): it speaks now
-        if (Sound.videoSounds() && Video.active) { Video.applySound(); Video.watchSound(); }
-        // the next line starts on time even when nothing else is ticking (the finish screen)
-        if (this.queue.length) setTimeout(() => this.tick(), ((this.queue[0].gap ?? 0.6) * 1000) + 10);
-        return;
+        this.playing = this.finishing = false;
+        return this.fellSilent();
       }
       line.at++;
       this.playClip(line.texts[i], () => setTimeout(next, line.at < line.texts.length ? 250 : 0), gen);
@@ -335,49 +345,399 @@ const Voice = {
 // If the phone ever revokes playback (e.g. after leaving the app), the next tap re-enables it
 document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); }, true);
 
-/* ============================================================ Model: the drawn model as a demo (a proof, 2026-12-02)
-   On two exercises the model of the body (design/anatomy/, Now's row and squat) is one more demo behind ‹ ›, after
-   YouTube's: never the default, never chosen by itself, never remembered. Staging and this Mac only (MODEL_ON): on the
-   live site the list of demos is YouTube's alone and nothing of the model loads. It has no sound: the coach speaks,
-   as on any silent demo. Its files load when it is first chosen (design/muscle-visuals.md, the player first). */
-const MODEL_ON = (!!STORE_PREFIX || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !TEST_MODE;
-const Model = {
-  keys: ["sarow", "gobletsquat", "boxsquat", "rdl", "couch", "floorpress"],
-  box: null, ctl: null, want: null, mapped: null,
-  demos(key) { return MODEL_ON && this.keys.includes(key) ? [{ model: key, label: "Model" }] : []; },
-  async show(key) {
-    this.want = key;
-    if (!this.box) { this.box = Object.assign(document.createElement("div"), { id: "model" }); this.box.style.cssText = "position:absolute;inset:0;display:flex;overflow:hidden"; $("yt").after(this.box); }
-    this.box.hidden = false;
-    if (this.ctl?.key === key) return;
-    this.ctl?.stop(); this.ctl = null;
-    const t0 = performance.now(); let ctl;
-    try {
-      await this.stamp();
-      const { mount } = await import(`./design/anatomy/player.mjs?v=${BUILD}`);
-      if (this.want !== key) return;
-      ctl = await mount(this.box, key, { names: MUSCLES, onFail: (why) => this.failed(key, why) });
-    } catch (e) { return this.failed(key, e.message); }
-    if (this.want !== key) return ctl.stop();
-    this.ctl = Object.assign(ctl, { key, t0 }); log("model shown", key, Math.round(performance.now() - t0), "ms");
+/* ============================================================ Film: our own lessons
+   An exercise with `film` in the library has two films of its own in films/<key>/: lesson.mp4, with the coach's own
+   clips as its sound and the picture following them, and loop.mp4, silent, to train beside. lesson.json says when each
+   line is said. They are the first demo of that exercise; YouTube's stay behind ‹ ›.
+   A hold has a third, getin.mp4, silent: getting into position, ending as the loop (the hold itself) begins.
+     Up next, a preview   the lesson, once, then the loop. The coach opens as always (the name, this plan's amount),
+                          since only the app knows those; the film runs muted under it, timed to reach the end of its own
+                          opening as the coach stops, and speaks from there.
+     the exercise         the loop. The coach says only what the lesson didn't get to (Film.said).
+     a hold               the picture keeps to the workout's clock (keepTime): before every hold (the end of Up next, a
+                          change of sides, a rest) it gets into position, to be there with "Go.", and the loop runs for
+                          as long as the hold does. On the second side both are mirrored; the words aren't.
+   The film's sound IS the coach: Sound.coachSpeaks() switches it, only one of Film and Voice ever has the floor, and
+   moving on lets its sentence finish. Both films are in memory before they're needed, so nothing waits on a download.
+   One that can't be had, or won't play, gives way to the YouTube demo, and the coach carries on from the same line.
+   docs/decisions.md, Our own lessons. */
+const Film = {
+  WAIT: 8,                                        // seconds a lesson may take to arrive before the YouTube demo takes over
+  STUCK: 5,                                       // seconds it may stand still
+  OPENING: ["next", "name", "sets", "target", "rest"],   // the clips the app's coach says itself
+  // two for lessons, so one you've moved on from can finish its sentence while the next one starts
+  lessons: [$("film-lesson"), $("film-lesson-2")], getin: $("film-getin"), loop: $("film-loop"),
+  held: new Map(),                                // key → { data, lesson, getin, loop, failed }: what's in memory
+  key: null, film: null,                          // the one in the demo panel
+  run: null,                                      // its lesson under way: { from, going, gate, open, holding, line, heardFrom, endAt }
+  getting: false, looping: false,                 // or getting into a hold, or the loop
+  tail: null,                                     // the last sentence of a lesson you've moved on from: { el, key, until }
+  heard: {},                                      // key → the lines its lesson has said aloud this session
+  still: false, hushed: false, refused: false,    // paused by you; the browser refused its sound; or playing at all
+  timer: null, since: 0, lastT: 0, movedAt: 0,    // since: when what's next was wanted
+
+  get el() { return this.lessons[0]; },
+  get players() { return [...this.lessons, this.getin, this.loop]; },
+  // the one that should be on screen, and the film it plays
+  get now() { return this.run ? this.el : this.getting ? this.getin : this.loop; },
+  get playing() { return this.run ? "lesson" : this.getting ? "getin" : "loop"; },
+  // the demo in view is a film
+  on() { return Video.active && !!Video.current()?.film; },
+  // a step that opens with the lesson
+  lessonFor: (st) => st.type === "next" || !!st.preview,
+  // its lesson is playing, or about to
+  teaching() { return this.on() && !!this.run; },
+  // the workout's clock and the picture are one: a pause of either is a pause of both
+  onClock() { return this.teaching() || (this.on() && (this.getting || Workout.holding())); },
+
+  /* ---------- in memory, a step ahead */
+  get(key, name) {
+    return fetch(`films/${key}/${name}?v=${BUILD}`).then((r) => (r.ok ? r : Promise.reject(new Error(`${name}: ${r.status}`))))
+      .then((r) => (name.endsWith(".json") ? r.json() : r.arrayBuffer().then((data) => URL.createObjectURL(new Blob([data], { type: "video/mp4" })))));
   },
-  // the model failed to load or took too long (player.mjs): never an empty panel; back to the exercise's video demo
-  failed(key, why) {
-    log("model failed", key, why);
-    if (this.ctl?.key === key) this.ctl = null;
-    if (this.want === key && Video.current()?.model === key) Video.choose(Video.list.findIndex((v) => !v.model));
+  need(key) {
+    let film = this.held.get(key);
+    if (film && !film.failed) return film;
+    this.held.set(key, film = { data: null, lesson: null, getin: null, loop: null, failed: null });
+    const put = (field, name) => this.get(key, name).then((x) => { film[field] = x; });
+    Promise.all([put("data", "lesson.json"), put("lesson", "lesson.mp4"), put("loop", "loop.mp4"), ...(EX[key].time ? [put("getin", "getin.mp4")] : [])])
+      .catch((e) => { film.failed = e.message || "not loaded"; });
+    return film;
   },
-  hide() { this.want = null; this.ctl?.stop(); this.ctl = null; if (this.box) this.box.hidden = true; },
-  // every module the model may load, mapped to its release-stamped URL (Releases), before the first one is imported
-  stamp() {
-    return this.mapped ||= fetch(`design/anatomy/player-files.json?v=${BUILD}`).then((r) => r.json()).then((files) => {
-      const imports = Object.fromEntries(files.map((f) => [`./design/anatomy/${f}`, `./design/anatomy/${f}?v=${BUILD}`]));
-      document.head.append(Object.assign(document.createElement("script"), { type: "importmap", textContent: JSON.stringify({ imports }) }));
+  // steps: this one, the next two and the last two. What's coming up is fetched, what's well past is let go
+  ahead(steps, cur) {
+    for (const st of steps.slice(cur, cur + 3)) if (EX[st.key].film) this.need(st.key);
+    const near = steps.slice(Math.max(0, cur - 2), cur + 3).map((st) => st.key);
+    for (const [key, film] of this.held) if (!near.includes(key) && key !== this.key && key !== this.tail?.key) {
+      for (const url of [film.lesson, film.getin, film.loop]) if (url) URL.revokeObjectURL(url);
+      this.held.delete(key);
+    }
+  },
+  // Must run inside a tap, like Voice.unlock: afterwards a film can start by itself, with sound
+  unlock(steps) {
+    if (!steps.some((st) => EX[st.key].film)) return;
+    for (const el of this.players) if (!el.getAttribute("src")) { el.src = SILENCE; el.play()?.catch?.(() => {}); }
+  },
+
+  /* ---------- what's on */
+  show(key) {
+    this.leave();
+    this.key = key; this.film = this.need(key); this.since = Date.now();
+    $("film").hidden = false;
+  },
+  // Play the lesson: from the first thing after its opening, or (Again) from the movement. Until its first line is
+  // due it runs muted, and it waits there for the coach to finish.
+  teach(from = null) {
+    this.letFinish();
+    this.getin.pause();
+    Object.assign(this, { run: { from }, getting: false, looping: false, still: false, since: Date.now(), movedAt: Date.now() });
+    Narration.afterLesson();
+    UI.stopCues();                                // the panel waits at its line for the film to reach it
+    this.paint();
+    this.tick();
+  },
+  first(from) { return this.film.data.lines.find((l) => (from ? l.clip.startsWith(from) : !this.OPENING.includes(l.clip))); },
+  begin() {
+    const r = this.run, el = this.el, lead = this.opening();
+    r.gate = r.heardFrom = this.first(r.from).at; r.going = true; this.hushed = false; this.movedAt = Date.now();
+    const at = Math.max(0, r.gate - lead - 0.4);
+    log("film: lesson", this.key, "from", at.toFixed(1), "s,", ((Date.now() - this.since) / 1000).toFixed(1), "s after it was wanted");
+    Video.hint(null); Link.keep();
+    this.source(el, this.film.lesson); el.muted = true;
+    this.seek(el, at); this.play(el);
+    for (const name of ["getin", "loop"]) if (this.film[name]) this.source(this[name], this.film[name]);
+  },
+  // seconds of its opening the coach has still to say
+  opening() { return Sound.coachSpeaks() ? Voice.owed((l) => l.opening) : 0; },
+  source(el, url) { if (el.dataset.film !== url) { el.dataset.film = url; el.src = url; } },
+  seek(el, t) {
+    const film = el.dataset.film, go = () => { if (el.dataset.film === film) el.currentTime = t; };
+    if (el.readyState) go(); else el.addEventListener("loadedmetadata", go, { once: true });
+  },
+  // A browser may refuse sound, or playing at all, until the picture itself is tapped
+  play(el) {
+    this.refused = false;
+    el.play()?.catch?.((e) => {
+      if (e.name !== "NotAllowedError") return;   // a load or a pause came in between; one that can't play has its error event
+      log("film held back by the browser", el.muted ? "" : "(its sound)");
+      if (el.muted) { this.refused = true; return Video.hint("Tap the picture to play it"); }
+      this.hushed = true; el.muted = true; Video.hint("Tap the picture to hear the coach"); this.play(el);
     });
   },
-};
+  startLoop() {
+    this.getting = false; this.looping = true;
+    if (Workout.step()?.type === "work" && UI.sec === "setup") UI.showPart("move", 0, true);   // you're in
+    this.silent(this.loop, 0);
+  },
+  // Getting in or the loop, from second t, on the side you're on
+  silent(el, t) {
+    this.source(el, this.film[this.playing]);
+    el.classList.toggle("mirror", !!Workout.part()?.second);
+    this.movedAt = Date.now(); el.muted = true;
+    this.seek(el, t); this.play(el);
+  },
+  // Before a hold the picture gets into position, wherever the clock says it should be: at its end with "Go.". Until
+  // that's due, and through the hold, the loop. With +15s it goes back; with I'm ready the loop starts at once, unless
+  // the getting-in is as good as over
+  keepTime() {
+    if (this.still) return;
+    const left = Workout.toHold(), length = this.film.data?.getin, at = length - left;
+    if (left > 1 && at >= 0 && this.film.getin) {
+      if (this.getting && Math.abs(this.getin.currentTime - at) < 1) return;
+      this.getting = true; this.looping = false;
+      this.silent(this.getin, at);
+    } else if (this.getting ? left > 1 || length - this.getin.currentTime > 1.5 : this.loop.classList.contains("mirror") !== !!Workout.part()?.second) this.startLoop();
+  },
+  // A hold's next part has begun
+  part() {
+    if (!this.on() || this.run) return;
+    if (this.still) this.resume();
+    this.tick();
+  },
+  // the exercise begins: a lesson still talking finishes its sentence first, then the loop
+  finish() {
+    this.paint();                                 // Watch again was Up next's
+    if (!this.run) { if (this.still) this.resume(); return this.tick(); }
+    const s = this.speaking() && this.sentence(this.el);
+    if (!s) return this.over();
+    this.run.endAt = s.until; this.note(s.texts);
+  },
+  over() {
+    clearTimeout(this.timer); this.el.pause();
+    Object.assign(this, { run: null, still: false, since: Date.now() });
+    if (Workout.step()?.type === "next") UI.showPart("setup", 0, true); else UI.restartCues();   // you're about to set up
+    this.paint();
+    Voice.fellSilent();
+    this.tick();
+  },
+  // The lesson stops, but a sentence is said to its end, out of sight, while the other player takes over
+  letFinish() {
+    clearTimeout(this.timer);
+    const el = this.el, s = this.speaking() && !this.tail && this.sentence(el);
+    if (s) {
+      this.note(s.texts);
+      this.tail = { el, key: this.key, until: s.until };
+      this.tailTimer = setTimeout(() => { this.endTail(); Voice.fellSilent(); }, (s.until - el.currentTime) * 1000 + 30);
+      this.lessons.reverse();
+    } else el.pause();
+  },
+  // On to another demo or exercise: out of sight at once
+  leave() {
+    this.letFinish();
+    this.getin.pause(); this.loop.pause();
+    Object.assign(this, { run: null, key: null, film: null, getting: false, looping: false, still: false, refused: false });
+    for (const v of this.players) v.classList.remove("now");
+    this.paint();
+    $("film").hidden = true;
+  },
+  endTail() { clearTimeout(this.tailTimer); this.tail?.el.pause(); this.tail = null; },
+  // Silence now: leaving the workout, or a film that won't play
+  stop() { this.endTail(); this.run = null; this.leave(); },
+  // The YouTube demo takes over, and the coach says what the lesson hadn't
+  fail(why) {
+    log("film failed:", this.key, why);
+    const was = Video.current();
+    Video.hint(null);
+    this.stop();
+    Video.show(Video.list.findIndex((v) => !v.film), was);
+    Workout.filmChanged();
+  },
 
-/* ============================================================ Video (YouTube demos)
+  /* ---------- who's talking */
+  sounds() { return !!this.run?.open && Sound.coachSpeaks() && !this.hushed; },
+  // The sentence being said at this moment of a lesson: { at, until, texts } ("Remember," runs on into the Focus)
+  sentence(el, film = this.film) {
+    const lines = film.data.lines, t = el.currentTime, ends = (l) => /[.!?]$/.test(l.text.trim());
+    let from = lines.findLastIndex((l) => l.at - 0.15 <= t);
+    if (from < 0) return null;
+    while (from && !ends(lines[from - 1])) from--;
+    let to = from; while (to < lines.length - 1 && !ends(lines[to])) to++;
+    return t < lines[to].until ? { at: lines[from].at, until: lines[to].until, texts: lines.slice(from, to + 1).map((l) => l.text) } : null;
+  },
+  speaking() { return !!this.tail || (this.sounds() && !this.el.paused && !!this.sentence(this.el)); },
+  // the lesson has the floor: the coach's own clips wait for it
+  hasFloor() { return !!this.tail || !!this.run?.open; },
+  busyFor() {
+    if (this.tail) return Math.max(0, this.tail.until - this.tail.el.currentTime);
+    return this.speaking() ? this.sentence(this.el).until - this.el.currentTime : 0;
+  },
+  // How long the lesson has to teach for, from its first line; how much of that is still to come (Up next's count waits
+  // for it whatever the sound is on: with the sound off its words teach)
+  length() { const d = this.film?.data; return d ? d.lines.at(-1).until - this.first(null).at : 60; },   // about a minute, until its file says
+  owed() {
+    if (!this.teaching()) return 0;
+    const r = this.run, coach = this.opening();
+    if (!r.going) return coach + this.length();
+    const end = this.film.data.lines.at(-1).until, t = this.el.currentTime;
+    return r.open ? Math.max(0, end - t) : Math.max(coach, r.gate - t) + end - r.gate;
+  },
+  note(texts) { if (this.sounds()) for (const t of texts) (this.heard[this.key] ||= new Set()).add(t); },
+  said: (key, line) => !!Film.heard[key]?.has(line.texts.at(-1)),
+  // what's played silently hasn't been said
+  applySound() {
+    if (this.run?.open && this.el.muted && this.sounds()) this.run.heardFrom = this.el.currentTime;
+    this.el.muted = !this.sounds();
+  },
+
+  /* ---------- keeping time */
+  // Every tick while a film is the demo
+  tick() {
+    if (!this.on()) return;
+    const f = this.film, r = this.run, now = Date.now(), showing = r ? r.going : this.looping || this.getting;
+    if (this.still && !showing) return;            // paused before its film came: it waits for you
+    if (r && !r.going) {
+      if (f.data && f.lesson) { this.begin(); return this.follow(); }
+      if (f.failed) return this.fail(f.failed);
+      if (now - this.since > this.WAIT * 1000 && !(Sound.coachSpeaks() && this.coachBusy())) return this.fail("slow to arrive");
+      if (now - this.since > 1500) Video.hint("Loading the lesson…");
+      return;
+    }
+    if (!r && Workout.step().dose.time) {
+      if (f.failed) return this.fail(f.failed);
+      if (f.loop) this.keepTime();
+    }
+    if (!r && !this.looping && !this.getting) return f.loop ? this.startLoop() : f.failed || now - this.since > this.WAIT * 1000 ? this.fail(f.failed || "slow to arrive") : undefined;
+    this.watch(this.now);
+    if (this.run === r) this.follow();
+  },
+  // Paused by the device (or by a browser that won't let it speak), or standing still: it's asked to play again, and in the end the YouTube demo takes over
+  watch(el) {
+    const now = Date.now();
+    if (this.still || this.refused || this.run?.holding || document.hidden || el.currentTime !== this.lastT) { this.lastT = el.currentTime; this.movedAt = now; return; }
+    if (now - this.movedAt > this.STUCK * 1000) return this.run ? this.fail("stood still") : Video.hint("Tap the picture to play it");
+    if (el.paused && now - this.movedAt > 700) this.play(el);
+  },
+  coachBusy() { return Voice.playing || !!this.tail || Voice.queue.some((l) => l.opening); },
+  // Where the film is: who may speak, the line on the panel, the words on the picture. Runs at every tick and at the
+  // exact moment something is due
+  follow() {
+    clearTimeout(this.timer);
+    const r = this.run, el = this.now, d = this.film.data, t = el.currentTime;
+    if (this.still || (r && !r.going)) return;
+    if (r && !r.open && t >= r.gate - 0.1) {
+      if (Sound.coachSpeaks() && this.coachBusy()) { if (!r.holding) { r.holding = true; el.pause(); } return; }
+      r.open = true;
+      Voice.queue = Voice.queue.filter((l) => !l.opening);     // unsaid with the sound off: not to be said later
+      if (t > r.gate - 0.02) this.seek(el, r.gate - 0.05);
+      this.applySound();
+      if (r.holding) { r.holding = false; this.play(el); }
+    }
+    if (r?.open) {
+      this.note(d.lines.filter((l) => l.at >= r.heardFrom - 0.2 && l.until <= t + 0.05).map((l) => l.text));
+      const line = d.lines.findLastIndex((l) => l.at <= t + 0.05);
+      if (line !== r.line) {
+        r.line = line;
+        this.panel(d.lines[line]?.clip);
+      }
+      if (r.endAt && t >= r.endAt) return this.over();
+    }
+    const list = d[{ lesson: "words", getin: "getinWords", loop: "loopWords" }[this.playing]] || [];
+    const word = list.find((w) => w.at <= t + 0.02 && t < w.until) || null;
+    if (word !== this.shown && !r) this.remind(word);
+    this.words(word);
+    if (el.paused) return;
+    const due = [...(r ? [r.open ? r.endAt : r.gate - 0.08, ...d.lines.map((l) => l.at)] : []), ...list.flatMap((w) => [w.at, w.until])].filter((x) => x > t + 0.02);
+    const next = Math.min(...due) - t;
+    if (next < 0.3) this.timer = setTimeout(() => this.follow(), next * 1000 + 10);   // sooner than the next tick
+  },
+
+  /* ---------- on the screen */
+  // The panel shows the line the film is at (one of lesson.json's `clip` names)
+  panel(clip) {
+    const [, part, i] = clip?.match(/^(setup|move|rep|feel|watch|kit)(\d*)$/) || [];
+    if (part) UI.showPart(part, +i);
+    else if (/^(remember|key)$/.test(clip)) UI.showFocus();
+    UI.stopCues();
+  },
+  // In the loop and while getting in too: beside "Hips back" stands the line that says it (the word's `line`), and
+  // between words the panel turns its own pages again. Not over the coach, a line you've just tapped, or, in the loop,
+  // Up next's set-up. While getting in, "Switch sides." has no line of its own to show, so it doesn't count
+  remind(word) {
+    const coach = Sound.coachSpeaks() && (Voice.queue.some((l) => l.show) || (Voice.playing && (this.looping || !!Voice.line?.show)));
+    if ((this.looping && Workout.step()?.type === "next") || Date.now() - UI.pickedAt < 15000 || coach) return;
+    if (word?.line) this.panel(word.line); else if (!word && this.shown?.line) UI.restartCues();
+  },
+  // The words over the picture (lesson.json: words, loopWords): real text, so it stays readable at any size
+  words(w) {
+    if (w === this.shown) return;
+    this.shown = w;
+    const box = $("film-words");
+    box.classList.toggle("on", !!w);
+    if (!w) return;                               // the old words fade out as they are
+    box.classList.toggle("bad", !!w.bad);
+    box.classList.toggle("mirror", this.now.classList.contains("mirror"));   // where the picture is empty
+    box.firstElementChild.textContent = w.title; box.lastElementChild.textContent = w.sub || "";
+  },
+  // Which film shows, and the two controls on it. A film appears with its first frame (onplaying)
+  paint() {
+    const box = $("film"), st = Workout.step(), again = $("film-again");
+    if (!this.run && !this.getting && !this.looping) this.words(null);
+    box.classList.toggle("still", this.still);
+    $("film-tap").setAttribute("aria-label", this.still ? "Play" : "Pause");
+    again.hidden = !(st?.type === "next" || st?.preview);
+    again.classList.toggle("bare", !!this.run);
+    again.lastElementChild.textContent = this.run ? "" : "Watch again";
+    again.setAttribute("aria-label", this.run ? "Start the lesson again" : "Watch the lesson again");
+  },
+  // a film's first frame is there: it takes the place of the one before
+  appear(el) {
+    if (!this.on() || el !== this.now || el.dataset.film !== this.film[this.playing]) return;
+    for (const v of this.players) v.classList.toggle("now", v === el);
+    for (const v of [this.getin, this.loop]) if (v !== el) v.pause();
+  },
+
+  /* ---------- your taps */
+  // The picture: pause and play, as on any video. Up next's clock stops with the lesson
+  tap() {
+    const el = this.now, t = Workout.timer;
+    if (this.hushed) { this.hushed = false; Video.hint(null); return this.applySound(); }
+    if (this.run && !this.run.going) return;
+    if (this.refused) { Video.hint(null); return this.play(el); }   // held back until now
+    if (this.still) this.resume(); else this.pause();
+    if (t.phase) { t.paused = this.still; UI.pauseButton(); }
+  },
+  pause() {
+    if (this.still || !this.on()) return false;
+    this.still = true; clearTimeout(this.timer);
+    this.now.pause();
+    this.paint();
+    return true;
+  },
+  // From the start of the sentence it stopped in
+  resume() {
+    this.still = false; this.paint();
+    if (!this.on() || !(this.run ? this.run.going : this.looping || this.getting)) return;   // nothing shows yet: the next tick starts it
+    const el = this.now, s = this.run?.open && this.sentence(el);
+    if (s && el.currentTime > s.at + 0.3) this.seek(el, s.at - 0.1);
+    if (!this.run?.holding) this.play(el);
+    this.follow();
+  },
+  // Back from another app, which may have paused it
+  back() { if (this.on() && !this.still && !this.run?.holding && this.now.paused) this.resume(); },
+  restart() {
+    if (this.still) this.tap();
+    if (this.getting && Workout.holding()) return;   // it's on its way in, by the clock
+    if (Workout.step().type === "work" && !Workout.preview && !this.run) return this.startLoop();
+    Voice.queue = Voice.queue.filter((l) => l.opening || l.after);
+    this.teach(this.run?.from);
+  },
+  // Again, on the exercise: from the movement to the Focus
+  again() { Voice.plan([]); this.teach("move"); },
+};
+for (const el of Film.players) {
+  el.onplaying = () => Film.appear(el);
+  el.onended = () => {
+    if (el === Film.el && Film.run?.open) { Film.follow(); if (Film.run) Film.over(); }
+    if (el === Film.getin && Film.getting) Film.startLoop();      // you're in it: hold
+  };
+  el.onerror = () => {
+    if (!Film.on() || !el.dataset.film || el !== (Film.run && !Film.run.going ? Film.loop : Film.now)) return;
+    log("film error", el.error?.code, el.error?.message || ""); Film.fail("can't play here");
+  };
+}
+
+/* ============================================================ Video: which demo is on, and YouTube's
+   An exercise's demos are its film, if it has one (Film plays it), then its YouTube videos.
    Browsers (iPhones especially) may refuse sound until the video itself is tapped. When that
    happens the demo keeps playing muted and we ask for a tap; the app never mutes on a guess. */
 const Video = {
@@ -410,7 +770,7 @@ const Video = {
     // a demo's loops aren't logged after the first: a few lines every ten seconds would push the coach's out of the log
     const id = this.current()?.id;
     if (this.looped !== id || ![S.ENDED, S.PLAYING, S.BUFFERING].includes(state)) log("video", id, ["unstarted", "ended", "playing", "paused", "buffering", "", "cued"][state + 1] ?? state, "muted:", this.yt.isMuted());
-    if (!this.active || this.current()?.model) { if (state === S.PLAYING || state === S.BUFFERING) this.yt.pauseVideo(); return; }
+    if (!this.active || this.current()?.film) { if (state === S.PLAYING || state === S.BUFFERING) this.yt.pauseVideo(); return; }
     if (state === S.ENDED) { this.looped = id; this.restart(); }  // demos loop
     if (state === S.CUED) this.yt.playVideo();
     if (state === S.PLAYING) { clearTimeout(this.stallTimer); if (!this.blocked) this.hint(null); this.watchSound(); this.hideCaptions(); this.landed(); }
@@ -425,35 +785,48 @@ const Video = {
   current() { return this.list[this.idx]; },
   talks() { return !!this.current()?.voice; },
 
-  // The demo you last chose for this exercise (remembered across sessions)
-  preferred(key) { const i = store.get("demos", {})[key] || 0; return i < EX[key].videos.length ? i : 0; },
+  // The YouTube demo you last chose for this exercise (remembered across sessions), and whether its film comes first:
+  // it does until you choose a YouTube demo over it
+  preferred(key) { const i = store.get("demos", {})[key] || 0; return i < EX[key].videos.length && !this.filmFirst(key) ? i : 0; },
+  filmFirst(key) { return !!EX[key].film && !store.get("noFilm", {})[key]; },
+  // Which of the exercise's `videos` is on (its variant): a film shows the exercise as the library writes it, like the first
+  get vi() { return this.current()?.film ? 0 : this.idx - (this.list[0]?.film ? 1 : 0); },
   // The exercise's demo: loaded when its Up next opens, kept running through all its sets
   showExercise(key) {
     if (this.key === key) return;
-    this.key = key; this.list = [...EX[key].videos, ...Model.demos(key)]; this.tried = new Set();
-    this.show(this.preferred(key));
+    this.key = key; this.tried = new Set();
+    this.list = [...(EX[key].film ? [{ film: key, label: "Lesson" }] : []), ...EX[key].videos];
+    this.show(this.filmFirst(key) ? 0 : this.preferred(key) + (EX[key].film ? 1 : 0));
   },
   // ‹ › : another demo; if it's a different variant, the screen and coach switch to it
   choose(i) {
     if (this.list.length < 2) return;
-    const before = this.idx;
-    this.show(i);
-    if (!this.current().model) store.set("demos", { ...store.get("demos", {}), [this.key]: this.idx });
-    if (isVariant(this.list[before]) || isVariant(this.current())) Workout.variantChanged();
+    const was = this.current();
+    this.show(i, was);
+    const v = this.current(), keep = (name, value) => store.set(name, { ...store.get(name, {}), [this.key]: value });
+    if (EX[this.key].film) keep("noFilm", !v.film);
+    if (!v.film) keep("demos", this.vi);
+    if (isVariant(was) || isVariant(v)) Workout.variantChanged();
+    else if (was.film || v.film) Workout.filmChanged();
   },
-  show(i) {
+  // was: the demo before it, when it's another of the same exercise
+  show(i, was) {
     this.idx = (i + this.list.length) % this.list.length;
     this.tried.add(this.idx);
     UI.demoNav(); UI.soundButtons();
     this.play(this.current());
     // Switched to a silent demo in Video mode with nothing left to say: the coach picks up
-    if (Sound.mode === "video" && !this.talks() && Voice.idle()) Narration.resume();
+    if (Sound.mode === "video" && !this.talks() && Voice.idle() && !was?.film) Narration.resume();
   },
   play(v) {
     if (!this.active) return;
     this.span = null; this.led = {};
-    if (v.model) { clearTimeout(this.stallTimer); this.pending = null; if (this.ready) this.yt.pauseVideo(); return Model.show(v.model); }
-    Model.hide();
+    if (v.film) {
+      clearTimeout(this.stallTimer); this.pending = null; this.hint(null); $("video-fallback").hidden = true;
+      if (this.ready) this.yt.pauseVideo();
+      return Film.show(v.film);
+    }
+    Film.leave();
     if (!this.ready) { this.pending = v; return; }
     $("video-fallback").hidden = true;
     this.cue(v);
@@ -467,7 +840,7 @@ const Video = {
   },
   restart() {
     const v = this.current();
-    if (v?.model) return Model.ctl?.restart();
+    if (v?.film) return Film.restart();
     if (this.ready && v) { this.seekAt = Date.now(); this.yt.seekTo((this.span || this.home())[0], true); this.yt.playVideo(); }
   },
 
@@ -534,7 +907,7 @@ const Video = {
   // YouTube forgets endSeconds once it has been sent to another second.
   keepIn(now = false) {
     const t = this.yt.getCurrentTime?.(), v = this.current();
-    if (t == null || !v || v.model || (!now && Date.now() - this.seekAt < 1000)) return;
+    if (t == null || !v || v.film || (!now && Date.now() - this.seekAt < 1000)) return;
     if (!Sound.coachSpeaks() || Workout.holding()) this.span = null;
     if (!now && this.leadIn(t)) return;
     const part = this.span || this.home(), [from, to] = part, go = part === v.sync?.reps ? v.sync.go : null;
@@ -565,10 +938,11 @@ const Video = {
     this.seeking = false;
   },
   onError(code) {
+    if (this.current()?.film) return;             // not on screen
     // 5: the player broke off part-way, not a demo that can't be shown: load it again, unless that just failed too
     if (code === 5 && this.active && this.clip && Date.now() - this.retriedAt > 8000) { this.retriedAt = Date.now(); this.cue(this.clip); return this.watchStall(); }
     const untried = this.list.findIndex((_, i) => !this.tried.has(i));
-    if (untried >= 0) return this.show(untried);
+    if (untried >= 0) { this.show(untried); return this.current().film && Workout.filmChanged(); }
     $("video-fallback").innerHTML = `<div>This demo can't play here.</div><a href="https://www.youtube.com/watch?v=${this.current().id}" target="_blank" rel="noopener">Open it on YouTube ↗</a>`;
     $("video-fallback").hidden = false;
   },
@@ -577,34 +951,34 @@ const Video = {
     if (!this.ready) return;
     this.lastMuteCall = Date.now();
     // one voice at a time: a demo's own voice waits for the coach to finish its sentence (Voice.speak unmutes it)
-    if (Sound.videoSounds() && !Voice.playing) { this.yt.unMute(); this.yt.setVolume(100); } else this.yt.mute();
+    if (Sound.videoSounds() && !Voice.talking()) { this.yt.unMute(); this.yt.setVolume(100); } else this.yt.mute();
   },
   // After a clip starts, check whether the browser actually let it make sound
   watchSound() {
     clearTimeout(this.soundTimer);
-    if (!Sound.videoSounds() || Voice.playing) return;
+    if (!Sound.videoSounds() || Voice.talking()) return;
     this.soundTimer = setTimeout(() => {
-      if (this.active && Sound.videoSounds() && !Voice.playing && this.yt.getPlayerState() === YT.PlayerState.PLAYING && this.yt.isMuted()) {
+      if (this.active && Sound.videoSounds() && !Voice.talking() && this.yt.getPlayerState() === YT.PlayerState.PLAYING && this.yt.isMuted()) {
         this.blocked = true; this.hint("Tap the video's 🔇 icon to hear it"); log("video sound blocked by browser");
       }
     }, 2500);
   },
-  // A clip that hasn't started: nudge it, then ask for a tap. Stuck loading, it's loaded again: a
-  // stream that stalls (seen in WebKit, a different demo each time) plays at once when reloaded,
-  // while play() on it does nothing. Not started (autoplay held back): play() it.
-  watchStall() {
+  // A clip that hasn't started: nudge it, and again five seconds later while asking for a tap. Stuck loading, it's
+  // loaded again: a stream that stalls (seen in WebKit, a different demo each time) plays at once when reloaded,
+  // while play() on it does nothing. Not started (autoplay held back): play() it, and it may get stuck after that.
+  watchStall(again = false) {
     clearTimeout(this.stallTimer);
     this.stallTimer = setTimeout(() => {
       if (!this.active || this.yt.getPlayerState() === YT.PlayerState.PLAYING) return;
+      if (again) { this.hint("Tap the video to play it"); log("video stalled"); }
       if (this.yt.getPlayerState() === YT.PlayerState.BUFFERING && this.clip) { this.cue(this.clip); log("video reloaded"); }
-      else this.yt.playVideo();
-      this.stallTimer = setTimeout(() => {
-        if (this.active && this.yt.getPlayerState() !== YT.PlayerState.PLAYING) { this.hint("Tap the video to play it"); log("video stalled"); }
-      }, 5000);
-    }, 4000);
+      else if (!again) this.yt.playVideo();
+      if (!again) this.watchStall(true);
+    }, again ? 5000 : 4000);
   },
   // Every tick: notice the user unmuting with YouTube's own speaker button
   poll() {
+    if (this.active && this.current()?.film) return Film.tick();
     if (!this.ready || !this.active) return;
     this.keepIn();
     const muted = this.yt.isMuted(), playing = this.yt.getPlayerState() === YT.PlayerState.PLAYING;
@@ -615,16 +989,17 @@ const Video = {
   start() { this.active = true; this.key = null; },
   stop() {
     clearTimeout(this.stallTimer); clearTimeout(this.soundTimer); this.hint(null);
-    this.active = false; this.pending = null; this.key = null; Model.hide();
+    Film.leave(); this.active = false; this.pending = null; this.key = null;
     try { if (this.ready) { this.yt.pauseVideo(); this.yt.stopVideo(); this.yt.mute(); } } catch {}
   },
-  resume() { if (this.active && this.ready && !this.current()?.model) { this.yt.playVideo(); this.watchStall(); } },
+  resume() { if (this.current()?.film) return Film.back(); if (this.active && this.ready) { this.yt.playVideo(); this.watchStall(); } },
 };
 
 /* ============================================================ Sound: one thing talks
    coach  — the coach speaks, demos are muted
    video  — the demo's own voice (on demos with no voice, the coach speaks instead)
    off    — silence (beeps only)
+   The voice in our own films is the coach's: it goes on and off with it.
    Every workout and preview starts with the coach; Video lasts for that session. */
 const Sound = {
   mode: (() => { const m = store.get("audioMode", "coach"); return ["coach", "video", "off"].includes(m) ? m : "coach"; })(),
@@ -639,6 +1014,7 @@ const Sound = {
     this.mode = mode; store.set("audioMode", mode);
     Video.blocked = false; Video.hint(null);
     if (!this.coachSpeaks()) Voice.reset();       // first, so the demo isn't held back for the coach's sentence
+    Film.applySound();
     if (!fromVideo) Video.applySound();          // inside the tap, which browsers need for sound
     UI.soundButtons();
     if (this.coachSpeaks()) Narration.resume();
@@ -653,7 +1029,9 @@ const Sound = {
    then with gaps where to feel it and one thing to watch for, then "Remember," and the Focus, all
    within about two and a half minutes; then quiet (Again replays the movement and the Focus).
    On a hold the walkthrough runs on the time spent holding, clear of each hold's first and last
-   seconds; what doesn't fit one hold carries on in the next. docs/decisions.md, Coach pacing. */
+   seconds; what doesn't fit one hold carries on in the next.
+   With one of our films on, the coach opens (the lines marked `opening`) and the film's lesson says the rest (Film).
+   docs/decisions.md, Coach pacing. */
 const Narration = {
   // seconds a list of lines takes to say (recorded lengths, the gaps between them)
   secs(lines) {
@@ -677,36 +1055,60 @@ const Narration = {
     const first = !Workout.steps.slice(0, at).some((x) => x.type === "work");
     const amount = [...(z.sets > 1 ? [SAY.sets(z.sets)] : []), SAY.target(z), ...(z.sets > 1 && !z.time && z.rest ? [SAY.restBetween(z.rest)] : [])];
     const lines = [
-      { texts: [first ? SAY.firstUp() : SAY.nextUp(), SAY.name(st.key, vi)], intro: true },
-      { texts: amount, gap: 0.5 },
+      { texts: [first ? SAY.firstUp() : SAY.nextUp(), SAY.name(st.key, vi)], opening: true },
+      { texts: amount, gap: 0.5, opening: true },
       { texts: [SAY.works(st.key, vi)], gap: 0.5 },
       kit && { texts: [kit], gap: 0.5 },
       ...d.setup.map((_, i) => ({ ...this.line(st, "setup", i), gap: 1 })),
-      z.time && z.perSide ? { texts: [SAY.side("First side")], gap: 0.8 } : null,
+      z.time && z.perSide ? { texts: [SAY.side("First side")], gap: 0.8, after: true } : null,
     ].filter(Boolean);
     // the hold starts on its own when this ends: a warning first, when there's room
-    if (z.time) lines.push({ texts: [SAY.tenToGo()], when: () => Workout.timer.phase === "next" && Workout.timer.left <= WARN_AT, late: 2, warn: true });
+    if (z.time) lines.push({ texts: [SAY.tenToGo()], when: () => Workout.timer.phase === "next" && Workout.timer.left <= WARN_AT, late: 2, warn: true, after: true });
     return lines;
   },
   // How long Up next runs on after the coach's last line: before a hold, until "Ten seconds. Get ready." is due
-  // (said at ten seconds, so the talking must be over by then); otherwise room for the 3-2-1 beeps after the voice
-  tail(lines) { return lines.some((l) => l.warn) ? WARN_AT + 1.5 : 3.5; },
+  // (said at ten seconds, so the talking must be over by then); otherwise room for the 3-2-1 beeps after the voice.
+  // lesson: of the hold still being taught, which leaves time to get into it afterwards
+  tail(lines, lesson = null) {
+    if (lesson?.dose.time) return Math.max(variant(lesson.key, Workout.variantOf(lesson.key)).getIn, WARN_AT + 3.5);
+    return lines.some((l) => l.warn) ? WARN_AT + 1.5 : 3.5;
+  },
 
   // a counted exercise (or a preview): the walkthrough, once
   work(st) {
-    const name = { texts: [SAY.name(st.key, Workout.variantOf(st.key))] };
+    const name = { texts: [SAY.name(st.key, Workout.variantOf(st.key))], opening: true };
     if (st.preview) {
       const d = describe(st.key, Workout.variantOf(st.key));
       const kit = SAY.kit(st.key, Workout.variantOf(st.key));
       return [name, ...(kit ? [{ texts: [kit], show: ["kit", 0] }] : []), ...d.setup.map((_, i) => this.line(st, "setup", i)), ...this.movement(st), ...this.later(st)]
         .map((l, i) => (i ? { ...l, gap: 1.2 } : l));
     }
-    const move = this.movement(st), later = this.later(st);
+    const left = (l) => !Film.said(st.key, l), move = this.movement(st).filter(left), later = this.later(st).filter(left);
     // one set (a warm-up move) is over in well under a minute; several sets take minutes
-    const several = st.dose.sets > 1, moveSpan = several ? 40 : 15, step = several ? (150 - moveSpan) / later.length : 8;
+    const several = st.dose.sets > 1, moveSpan = !move.length ? 0 : several ? 40 : 15, step = several ? Math.min(37, (150 - moveSpan) / later.length) : 8;
     move.forEach((l, i) => { l.at = (i * moveSpan) / move.length; l.gap = 1.5; });
-    later.forEach((l, i) => { l.at = moveSpan + (i + (several ? 1 : 0)) * step; l.gap = 1.5; });
+    later.forEach((l, i) => { l.at = moveSpan + (i + (several && move.length ? 1 : 0)) * step; l.gap = 1.5; });
     return [...move, ...later];
+  },
+  // What the coach itself says as Up next or an exercise starts: all of it, or with a lesson, its opening and (before a
+  // hold) what follows it: which side is first, and that it's about to start
+  start(st) {
+    const lines = st.type === "next" ? this.next(st) : this.work(st);
+    return Film.on() && Film.lessonFor(st) ? lines.filter((l) => l.opening || l.after) : lines;
+  },
+  // Those last lines again, if they're gone: the coach was off, or the lesson is starting over
+  afterLesson() {
+    const st = Workout.step();
+    if (st.type === "next" && !Voice.queue.some((l) => l.after)) Voice.add(this.next(st).filter((l) => l.after));
+  },
+  // A new amount chosen after the lesson: the coach says that and nothing else, before what's still to come. Close to a
+  // hold there may be no room before "Ten seconds. Get ready.": then it's only on the screen
+  newAmount(st) {
+    if (!Sound.coachSpeaks()) return;
+    const line = { texts: [SAY.target(st.dose)], gap: 0.5, amount: true };
+    Voice.queue = Voice.queue.filter((l) => !l.amount);            // two quick choices: only the last is said
+    if (st.dose.time && Workout.timer.left < Voice.owed() + this.secs([line]) + WARN_AT) return;
+    Voice.queue.unshift(line); Voice.prefetch([line]);
   },
   // Again: the movement lines and the Focus, now. In a hold, its clock's own lines still to come stay
   // ("Ten seconds left", "Ten seconds. Get ready.")
@@ -716,9 +1118,10 @@ const Narration = {
   },
 
   // A hold's walkthrough, placed on the hold clock: { phase index: [lines with `sec` into that hold] }
+  // (what a lesson hasn't said)
   holdPlan(st) {
-    const move = this.movement(st), holds = st.seq.map((p, i) => (p.kind === "hold" ? i : -1)).filter((i) => i >= 0);
-    const h = st.dose.time, end = h >= 30 ? h - 11 : h - 2, span = Math.min(150, holds.length * h - 11), moveSpan = Math.min(40, span * 0.4);
+    const left = (l) => !Film.said(st.key, l), move = this.movement(st).filter(left), holds = st.seq.map((p, i) => (p.kind === "hold" ? i : -1)).filter((i) => i >= 0);
+    const h = st.dose.time, end = h >= 30 ? h - 11 : h - 2, span = Math.min(150, holds.length * h - 11), moveSpan = move.length ? Math.min(40, span * 0.4) : 0;
     const place = (lines, nMove) => {
       const out = {};
       let k = 0, clock0 = 0, t = 3, placed = 0;                       // which hold, the hold clock at its start, the next free second in it
@@ -735,9 +1138,9 @@ const Narration = {
       return placed === lines.length ? out : null;
     };
     // everything if it fits; if not, the Focus still does: the feel and watch lines go first, then later movement lines
-    const later = this.later(st), focus = later.pop();
-    for (let m = move.length; m >= 1; m--) for (let n = m === move.length ? later.length : 0; n >= 0; n--) {
-      const fits = place([...move.slice(0, m), ...later.slice(0, n), focus], m);
+    const later = this.later(st).filter(left), focus = later.splice(-1);
+    for (let m = move.length; m >= Math.min(1, move.length); m--) for (let n = m === move.length ? later.length : 0; n >= 0; n--) {
+      const fits = place([...move.slice(0, m), ...later.slice(0, n), ...focus], m);
       if (fits) return fits;
     }
     return place(move, move.length) || {};
@@ -769,6 +1172,8 @@ const Narration = {
   resume() {
     const st = Workout.step();
     if (!st || !Video.active) return;
+    if (Film.on() && Film.lessonFor(st)) return Workout.timer.left > WARN_AT && this.afterLesson();   // what the lesson says silently, the exercise says
+    if (Film.teaching() && !Workout.holding()) return;
     if (st.type === "next") return Voice.plan(Workout.timer.left > 8 ? this.next(st) : []);
     if (Workout.holding()) return Voice.plan(this.phase(st, Workout.pi, true));
     Voice.plan(this.work(st));
@@ -797,6 +1202,73 @@ const History = {
   count() { return this.all().filter((e) => !e.part && !/ · (warm-up|cool-down)$/.test(e.day || "")).length; },
 };
 
+/* ============================================================ Swaps: an exercise made easier or harder
+   Too hard or too easy? Any exercise of a workout can be switched on the spot for the next step down or
+   up in the library (EX easier/harder), or kept with fewer or more reps. The choice stays for that plan
+   on this phone, under the exercise the plan asked for: { planId: { plannedKey: { key, reps?, time? } } }.
+   The plan's link never changes. apply() puts the choices into a plan's days, so every screen that
+   lists them shows what you'll do; each day keeps what the plan asked for in `planned`. */
+const Swaps = {
+  mem: {},
+  all() { return TEST_MODE || REVIEW_MODE ? this.mem : store.get("swaps", {}); },
+  of(plan) { return this.all()[planId(plan)] || {}; },
+  save(plan, mine) {
+    const all = { ...this.all(), [planId(plan)]: mine };
+    if (!Object.keys(mine).length) delete all[planId(plan)];
+    if (TEST_MODE || REVIEW_MODE) this.mem = all; else store.set("swaps", all);
+  },
+  apply(plan) {
+    const mine = this.of(plan);
+    for (const day of plan.days) if (day.kind === "workout") {
+      day.planned ||= day.items;
+      const taken = new Set(day.planned.map((i) => i.key));
+      day.items = day.planned.map((i) => {
+        const s = mine[i.key];
+        // an exercise the library no longer has, or one the day already does, is left as planned
+        if (!s || !EX[s.key] || (s.key !== i.key && taken.has(s.key))) return i;
+        taken.add(s.key);
+        const d = dose(s.key, { ...s, sets: i.sets });
+        return { key: s.key, sets: d.sets, ...(d.time ? { time: d.time } : { reps: d.reps }), planned: i };
+      });
+    }
+    return plan;
+  },
+  // Every screen's plan takes the choice: the one being played, and your week when it's the same one
+  choose(plan, planned, { key, reps, time }) {
+    const mine = { ...this.of(plan) }, was = dose(planned.key, planned);
+    const asPlanned = key === planned.key && (reps ?? was.reps) === was.reps && (time ?? was.time) === was.time;
+    if (asPlanned) delete mine[planned.key]; else mine[planned.key] = { key, ...(time ? { time } : reps ? { reps } : {}) };
+    this.save(plan, mine);
+    this.apply(plan);
+    if (Plans.current && Plans.current !== plan && Plans.current.link === plan.link) this.apply(Plans.current);
+  },
+  // The next amount down (-1) or up (1) that the coach has a recording for, or null at the end of the range
+  amount(d, dir) {
+    if (d.time) { const { min, max } = DOSE.hold, t = clamp(d.time + dir * 10, { min, max }); return t === d.time ? null : { time: t }; }
+    const list = d.measure === "m" ? DOSE.metres.map(String) : DOSE.reps.ranges, i = list.indexOf(d.reps);
+    if (i >= 0) return list[i + dir] ? { reps: list[i + dir] } : d.measure === "m" || dir > 0 ? null : { reps: String(DOSE.reps.min) };
+    const n = clamp(+d.reps + dir * 2, DOSE.reps);
+    return Number.isNaN(n) || n === +d.reps ? null : { reps: String(n) };
+  },
+  // What an exercise can become now: { easier, harder } (exercises first, then the amount), each { key, dose, reps?, time? };
+  // back: what the plan asked for, once neither list has it; load: "band" or "weight" where a lighter or heavier one does it too
+  options(plan, day, item) {
+    const planned = item.planned || item, now = dose(item.key, item), onDay = new Set([...(day.planned || day.items), ...day.items].map((i) => i.key));
+    onDay.delete(planned.key);
+    const side = (field, dir) => {
+      const amount = this.amount(now, dir);
+      return [...(EX[item.key][field] || []).filter((k) => !onDay.has(k))
+        .map((key) => (key === planned.key ? { key, ...planned, dose: dose(key, planned) } : { key, dose: dose(key, { sets: now.sets }) })),
+      ...(amount ? [{ key: item.key, ...amount, dose: { ...now, ...amount } }] : [])];
+    };
+    const v = variant(item.key, Workout.variantOf(item.key)), gear = [...v.kit, ...v.kitOptional].map((k) => KIT[k].gear).filter(Boolean);
+    const easier = side("easier", -1), harder = side("harder", 1), was = item.planned && { ...planned, dose: dose(planned.key, planned) };
+    const listed = was && [...easier, ...harder].some((c) => c.key === was.key && c.dose.reps === was.dose.reps && c.dose.time === was.dose.time);
+    return { easier, harder, load: gear.includes("bands") ? "band" : gear.length ? "weight" : null,
+      back: was && !listed ? was : null };
+  },
+};
+
 /* ============================================================ Workout: the session
    One step per exercise, each after an "Up next" step that gets you ready for it:
      next  counts down (the previous exercise's rest, or a short set-up time; a hold's at least its
@@ -817,19 +1289,35 @@ const Workout = {
   // seconds until a hold starts by itself, or null when none is coming up
   toHold() { const { phase, left } = this.timer; return phase === "swap" || phase === "rest" || (phase === "next" && this.step().dose.time) ? left : null; },
   // Which demo (and so which variant's text) applies to an exercise right now
-  variantOf(key) { return Video.key === key ? Video.idx : Video.preferred(key); },
+  variantOf(key) { return Video.key === key ? Video.vi : Video.preferred(key); },
   // The user switched to a different variant: redraw the panel and coach that variant from the top
   variantChanged() {
     const st = this.step();
     if (!st) return;
     Voice.reset();
-    if (st.type === "next") { UI.next(st); return Voice.plan(Narration.next(st)); }
+    if (st.type === "next") UI.next(st);
+    if (Film.on() && Film.lessonFor(st)) { Voice.plan(Narration.start(st)); return Film.teach(); }
+    if (st.type === "next") return Voice.plan(Narration.next(st));
     if (this.holding()) {
       const kinds = st.seq.map((p) => p.dur);
       st.seq = this.phases(st).map((p, i) => (i <= this.pi ? { ...p, dur: kinds[i] } : p)); st.plan = null;
       UI.work(st); return Voice.plan(Narration.phase(st, this.pi, true));
     }
     UI.work(st); Voice.plan(Narration.work(st));
+  },
+  // The demo changed between our film and YouTube's of the same movement, by your choice or because the film couldn't
+  // play: a lesson starts, or the coach carries on with what the lesson hadn't said
+  filmChanged() {
+    const st = this.step();
+    if (!st || !Film.lessonFor(st)) return;
+    if (st.type === "next") UI.next(st);
+    if (Film.on()) { Voice.plan(Voice.queue.filter((l) => l.opening || l.after)); return Film.teach(); }
+    Voice.queue = Voice.queue.filter((l) => !l.after);     // they come after the rest
+    Voice.add((st.type === "next" ? Narration.next(st) : Narration.work(st)).filter((l) => !l.opening && !Film.said(st.key, l)));
+    if (st.type !== "next") return;
+    const t = this.timer, rest = st.after - (Date.now() - this.stepAt) / 1000;
+    t.left = t.total = Math.ceil(Math.max(rest, st.dose.time ? variant(st.key, this.variantOf(st.key)).getIn : 5, Sound.coachSpeaks() ? Voice.owed() + Narration.tail(Voice.queue) : 0));
+    UI.timer();
   },
   nextWork() { return this.steps.slice(this.cur + 1).find((s) => s.type === "work") || null; },
 
@@ -841,7 +1329,7 @@ const Workout = {
     const entry = (key, item, section) => ({ key, section, dose: dose(key, item, section) });
     return {
       warm: warm ? WARMUP.filter((k) => !own.has(k)).map((key) => entry(key, {}, "warm")) : [],
-      main: day.items.map((i) => entry(i.key, i, main)),
+      main: day.items.map((i) => ({ ...entry(i.key, i, main), item: i })),
       cool: cool && day.kind !== "stretch" ? COOLDOWN.filter((k) => !own.has(k)).map((key) => entry(key, {}, "cool")) : [],
     };
   },
@@ -849,9 +1337,9 @@ const Workout = {
     const p = this.parts(day, warm, cool), steps = [];
     const all = ["warm", "main", "cool"].flatMap((group) => p[group].map((e, i) => ({ ...e, group, n: i + 1, of: p[group].length })));
     all.forEach((e, i) => {
-      const { key, section, group, n, of, dose: d } = e;
-      steps.push({ type: "next", key, section, group, n, of, dose: d, after: all[i - 1]?.dose.rest || SETUP_SEC });
-      steps.push({ type: "work", key, section, group, n, of, dose: d, sets: d.sets });
+      const { key, section, group, n, of, item, dose: d } = e;
+      steps.push({ type: "next", key, section, group, n, of, item, dose: d, after: all[i - 1]?.dose.rest || SETUP_SEC });
+      steps.push({ type: "work", key, section, group, n, of, item, dose: d, sets: d.sets });
     });
     return steps;
   },
@@ -860,9 +1348,10 @@ const Workout = {
   phases(st) {
     const d = st.dose, v = variant(st.key, this.variantOf(st.key)), out = [];
     for (let set = 1; set <= d.sets; set++) (d.perSide ? ["First side", "Second side"] : [null]).forEach((side, i) => {
-      if (i) out.push({ kind: "swap", set, side, dur: v.swap });
-      else if (set > 1) out.push({ kind: "rest", set, side, dur: Math.max(d.rest || 0, v.getIn) });
-      out.push({ kind: "hold", set, side, dur: d.time });
+      const second = i > 0;
+      if (second) out.push({ kind: "swap", set, side, second, dur: v.swap });
+      else if (set > 1) out.push({ kind: "rest", set, side, second, dur: Math.max(d.rest || 0, v.getIn) });
+      out.push({ kind: "hold", set, side, second, dur: d.time });
     });
     return out;
   },
@@ -876,6 +1365,34 @@ const Workout = {
     this.cur = n; this.render();
   },
 
+  // Easier or harder, there and then (Swaps). Another exercise starts from its own Up next; a new amount
+  // changes in place, and a hold under way carries on to its new length.
+  canSwap() { const st = this.step(); return !this.preview && this.day?.kind === "workout" && st?.section === "main" && !!st.item; },
+  swap(choice) {
+    const st = this.step(), n = this.steps.findIndex((s) => s.item === st.item), i = this.day.items.indexOf(st.item), was = st.dose;
+    Swaps.choose(this.plan, st.item.planned || st.item, choice);
+    const item = this.day.items[i], d = dose(item.key, item), another = item.key !== st.key;
+    for (const s of [this.steps[n], this.steps[n + 1]]) Object.assign(s, { key: item.key, item, dose: d }, s.type === "work" ? { sets: d.sets } : {});
+    if (this.steps[n + 2]) this.steps[n + 2].after = d.rest || SETUP_SEC;
+    this.changed = true;
+    log("swap:", choice.key, d.time || d.reps);
+    if (another && st.type === "work") { this.steps[n].after = SETUP_SEC; this.cur = n; }
+    if (!another && st.type === "next" && Film.on() && (!Film.run || Film.run.open)) {   // the lesson plays on, or it's been
+      UI.next(st);
+      if (Film.run) Film.run.line = null; else Narration.newAmount(st);
+      return;
+    }
+    if (another || st.type === "next") return this.render();
+    if (this.holding()) {
+      const t = this.timer, by = d.time - was.time;
+      st.seq = this.phases(st).map((p, k) => (k < this.pi ? st.seq[k] : p)); st.plan = null;
+      if (t.phase === "hold") { t.left = Math.max(0.1, t.left + by); t.total += by; }
+      UI.work(st);
+      return Voice.plan(Narration.phase(st, this.pi, true));
+    }
+    UI.work(st);
+  },
+
   start({ warm, cool, label }) {
     this.begin(this.build(this.day, warm, cool), label, false);
     log("start workout:", label, "sound:", Sound.mode);
@@ -886,7 +1403,8 @@ const Workout = {
   },
   begin(steps, label, preview) {
     Sound.sessionDefault();
-    Voice.unlock();                              // inside the tap that started the session
+    Voice.unlock(); Film.unlock(steps);          // inside the tap that started the session
+    Film.heard = {};
     Link.open();
     Voice.forget(); Voice.prefetch([{ texts: [SAY.done()] }]);
     Object.assign(this, { steps, cur: 0, preview, label, startedAt: Date.now(), recorded: false });
@@ -900,10 +1418,13 @@ const Workout = {
   },
   exit() {
     clearInterval(this.tickId); this.tickId = null;
-    $("exit-sheet").hidden = true;
-    Voice.reset(); Link.close(); Video.stop(); UI.stopCues();
+    $("exit-sheet").hidden = $("swap-sheet").hidden = true;
+    Voice.reset(); Film.stop(); Link.close(); Video.stop(); UI.stopCues();
     try { this.wakeLock?.release(); } catch {}
     const back = this.returnTo; this.returnTo = null;
+    if (this.changed) UI.viewStale = true;
+    if (this.changed && this.day) UI.day();      // an exercise was made easier or harder: the day lists the new one
+    this.changed = false;
     UI.show(back || (this.day ? "day" : "home"));
   },
   go(delta) {
@@ -918,10 +1439,13 @@ const Workout = {
     if (st.section === "cool" && this.day?.kind === "workout") this.record();
     UI.progress();
     Video.showExercise(st.key);                  // Up next shows its demo, which plays on into the exercise
-    this.pi = -1; st.seq = st.plan = null;
+    this.pi = -1; st.seq = st.plan = null; this.stepAt = Date.now();
+    const lesson = Film.on() && Film.lessonFor(st);
+    if (Film.on() && !lesson) Film.finish();      // before the coach's lines are planned: it says what the lesson didn't
     if (st.type === "next") {
-      const lines = Narration.next(st), v = variant(st.key, this.variantOf(st.key));
-      const talk = Sound.coachSpeaks() ? Voice.busyFor() + Narration.secs(lines.filter((l) => !l.when)) + Narration.tail(lines) : 0;
+      const lines = Narration.start(st), v = variant(st.key, this.variantOf(st.key));
+      const coach = Sound.coachSpeaks() ? Voice.busyFor() + Narration.secs(lines.filter((l) => !l.when)) : 0;
+      const talk = coach || lesson ? coach + (lesson ? Film.length() : 0) + Narration.tail(lines, lesson ? st : null) : 0;
       const sec = Math.ceil(Math.max(st.after, st.dose.time ? v.getIn : 0, talk));
       this.timer = { phase: "next", left: sec, total: sec, paused: false, t0: Date.now() };
       UI.next(st);
@@ -933,8 +1457,10 @@ const Workout = {
     } else {
       this.timer = { phase: null };
       UI.work(st);
-      Voice.plan(Narration.work(st));
+      Voice.plan(Narration.start(st));
     }
+    if (lesson) Film.teach(); else if (Film.looping) Film.remind(Film.shown);   // the word already on the picture
+    Film.ahead(this.steps, this.cur);
     // this step's clips and the next two steps' (an exercise and the Up next before or after it) go into memory now
     for (let i = this.cur; i <= this.cur + 2 && i < this.steps.length; i++) Voice.prefetch(Narration.all(this.steps[i], i));
   },
@@ -947,6 +1473,7 @@ const Workout = {
     Beep[p.kind === "hold" ? "go" : "done"]();
     UI.part();
     Voice.plan(Narration.phase(st, this.pi));
+    Film.part();
   },
   finish() {
     clearInterval(this.tickId); this.tickId = null; this.timer.phase = null;
@@ -977,11 +1504,11 @@ const Workout = {
     t.left -= (now - t.t0) / 1000; t.t0 = now;
     // Up next never ends on the coach: while it talks, its count holds above what's still to be said and the tail
     // after it (a line that started late, lines planned after the count was set)
-    const owed = t.phase === "next" && Sound.coachSpeaks() ? Voice.owed() : 0;
-    if (owed) { t.left = Math.max(t.left, owed + Narration.tail(Voice.queue)); t.total = Math.max(t.total, t.left); }
+    const lesson = t.phase === "next" && Film.owed(), owed = lesson || (t.phase === "next" && Sound.coachSpeaks() ? Voice.owed() : 0);
+    if (owed) { t.left = Math.max(t.left, owed + Narration.tail(Voice.queue, lesson ? this.step() : null)); t.total = Math.max(t.total, t.left); }
     const whole = Math.ceil(t.left);
     // 3, 2, 1: a beep, unless the coach is talking (its voice marks the moment; a beep over it cuts in)
-    if (whole !== before && whole >= 1 && whole <= 3 && !Voice.playing) Beep.tick();
+    if (whole !== before && whole >= 1 && whole <= 3 && !Voice.talking()) Beep.tick();
     UI.timer();
     if (t.left > 0) return;
     this.ready();
@@ -994,7 +1521,10 @@ const Workout = {
   },
   // Skip › during a hold: on to its next part
   skipPart() { if (this.timer.phase === "hold") this.nextPart(); },
-  togglePause() { this.timer.paused = !this.timer.paused; UI.pauseButton(); },
+  togglePause() {
+    this.timer.paused = !this.timer.paused; UI.pauseButton();
+    if (Film.onClock()) Film[this.timer.paused ? "pause" : "resume"]();
+  },
   // +15 s: more time to get ready, to change sides or to rest (a hold itself stays as long)
   addTime(sec) { const t = this.timer; if (t.phase && t.phase !== "hold") { t.left += sec; t.total += sec; UI.timer(); } },
 
@@ -1147,7 +1677,7 @@ const Plans = {
     if (!plan || plan.link === EXAMPLE_PLAN.link) plan = examplePlan();
     const program = PROGRAMS.find((p) => p.link === plan.link);   // a ready-made plan keeps its proper name
     if (program?.title) plan.title = program.title;
-    this.current = plan;
+    this.current = Swaps.apply(plan);
     if (!TEST_MODE && !REVIEW_MODE) {
       store.set("plan", plan.link);
       store.set("plans", [{ link: plan.link, title: plan.title }, ...this.recent().filter((p) => p.link !== plan.link)].slice(0, this.MAX_RECENT));
@@ -1201,7 +1731,7 @@ addEventListener("appinstalled", () => { store.set("homeSeen", true); HomeScreen
 
 /* ============================================================ UI */
 const UI = {
-  cueIdx: 0, cueTimer: null, rows: [],
+  cueIdx: 0, cueTimer: null, pickedAt: 0, rows: [],
   TABS: ["home", "plans", "exercises"],
 
   show(screen) {
@@ -1302,7 +1832,8 @@ const UI = {
   },
   // One plan's preview: browsing never changes your week; "Start this plan" does, after asking
   planView(id) {
-    const e = this.planEntry(id), plan = e.plan, mine = Plans.current?.link === plan.link;
+    this.viewId = id; this.viewStale = false;
+    const e = this.planEntry(id), plan = Swaps.apply(e.plan), mine = Plans.current?.link === plan.link;
     // each day's next date: your week as it stands, or as it would fall if you started today
     const s = schedule(plan, mine ? History.all() : [], Date.now(), 14);
     const next = (i) => s.upcoming.find((x) => x.i === i)?.date ?? null;
@@ -1425,7 +1956,7 @@ const UI = {
   // far, then the rest of the next seven days. Days follow when you train (schedule in plan.js).
   week() {
     const plan = Plans.current, now = Date.now(), log = History.all();
-    const key = JSON.stringify([plan.link, log.length, log[log.length - 1]?.at, new Date(now).toDateString()]);
+    const key = JSON.stringify([plan.link, Swaps.of(plan), log.length, log[log.length - 1]?.at, new Date(now).toDateString()]);
     if (key === this.weekKey) return;               // unchanged: keep what's drawn
     this.weekKey = key;
     const s = schedule(plan, log, now), [top, ...rest] = s.upcoming, what = (day) => day.goal || this.daySummary(day);
@@ -1568,7 +2099,11 @@ const UI = {
   },
 
   /* ---------- create or change a plan with an AI */
-  create(change, link = Plans.current?.link) {
+  // Your week as you do it, for the AI that changes it: with the exercises you made easier or harder
+  linkAsDone(plan) {
+    return plan.days.some((d) => d.items.some((i) => i.planned)) ? planLink({ title: parsePlan(plan.link).plan.title, days: plan.days }) : plan.link;
+  },
+  create(change, link = Plans.current && this.linkAsDone(Plans.current)) {
     const text = coachPrompt(change ? link : null), from = this.screen;
     $("create-back").onclick = () => this.back(from || "home");
     $("create-title").textContent = change ? "Change your plan" : "Create your own plan";
@@ -1669,9 +2204,11 @@ const UI = {
     this.rows.push(entry);
     return `<button class="ex-row" data-r="${this.rows.length - 1}" aria-label="Preview ${esc(ex.name)}">
       ${thumb(ex.videos[Workout.variantOf(entry.key)] || ex.videos[0])}
-      <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(this.amount(entry.dose))} · ${esc(muscleList(m.main))}</div></div>
+      <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(this.amount(entry.dose))} · ${esc(muscleList(m.main))}</div>${this.insteadOf(entry.item)}</div>
       ${Figure.slot("badge", m, muscleList(m.main))}<span class="chev">›</span></button>`;
   },
+  // An exercise you made easier or harder says what the plan asked for
+  insteadOf(item) { return item?.planned && item.planned.key !== item.key ? `<div class="ex-meta">In place of ${esc(EX[item.planned.key].name)}</div>` : ""; },
   amount(d) {
     const amount = d.time ? `${fmt(d.time)}${d.perSide ? " each side" : ""}` : amountText(d);
     return d.sets > 1 ? `${d.sets} × ${amount}` : amount;
@@ -1776,7 +2313,7 @@ const UI = {
   },
   // What the day needs, from its own exercises (with the demos chosen for them): "You'll need dumbbells
   // and an adjustable bench" under the title; the warm-up and cool-down headers add what they need on top
-  // (the cool-down: "a doorway, a couch or wall and a cushion"). Redone in place when the day shows
+  // (the cool-down: "a wall and a cushion"). Redone in place when the day shows
   // again, since a preview may have switched an exercise to a demo with other kit.
   dayKit() {
     const W = Workout, day = W.day, all = W.parts(day), names = (ks) => listText(ks.map((k) => KIT[k].name));
@@ -1858,35 +2395,42 @@ const UI = {
   // line for the next one); the line being spoken is shown as it's said. A preview's Movement opens
   // with what Up next would say: the kit, then the set-up (the coach says them in that order). A lone
   // section on the exercise screen needs no label row (named: false); Up next keeps "Set up" as its heading.
-  sections(st, parts, { named = true, merge = false } = {}) {
+  // passing: the set-up too, but only while a film shows it (changing sides); its tab is there no longer than that.
+  sections(st, parts, { named = true, merge = false, passing = false } = {}) {
     const vi = Workout.variantOf(st.key), d = describe(st.key, vi), kit = merge && SAY.kit(st.key, vi);
     const pre = merge ? [...(kit ? [kit.replace(/\.$/, "")] : []), ...d.setup] : [], nKit = kit ? 1 : 0;
     const lists = { setup: d.setup, move: [...pre, ...d.move, ...(d.rep ? [d.rep] : [])], watch: d.watch, feel: d.feel };
     const kind = (p, i) => (p !== "move" ? p : i < pre.length ? "setup" : i >= pre.length + d.move.length ? "rep" : "move");
     const shown = parts.filter((p) => lists[p].length), label = named || shown.length > 1;
     this.lines = Object.fromEntries(shown.map((p) => [p, lists[p].length]));
+    if (passing) { this.lines.setup = d.setup.length; shown.unshift("setup"); }
     this.alias = { rep: ["move", pre.length + d.move.length], move: ["move", pre.length], ...(merge ? { kit: ["move", 0], setup: ["move", nKit] } : {}) };
     return `<div class="form">
-      ${label ? `<div class="tabs" id="tabs" role="tablist">${shown.map((p) => `<button role="tab" data-sec="${p}">${this.SECTIONS[p]}</button>`).join("")}<span class="dots" id="dots"></span></div>` : ""}
+      ${label ? `<div class="tabs" id="tabs" role="tablist">${shown.map((p) => `<button role="tab" data-sec="${p}"${passing && p === "setup" ? ' data-passing="1" hidden' : ""}>${this.SECTIONS[p]}</button>`).join("")}<span class="dots" id="dots"></span></div>` : ""}
       ${shown.map((p) => `<ul class="cues" data-sec="${p}">${lists[p].map((l, i) => `<li>${this.lineHtml(kind(p, i), l)}</li>`).join("")}</ul>`).join("")}
     </div>`;
   },
   wireSections() {
     if (!this.lines || !Object.keys(this.lines).length) return;
-    if ($("tabs")) $("tabs").onclick = (e) => { const b = e.target.closest("button[data-sec]"); if (b) this.showLine(b.dataset.sec, 0, true); };
-    for (const ul of $("panel").querySelectorAll(".cues")) ul.onclick = () => this.showLine(ul.dataset.sec, this.cueIdx + 1, true);
+    if ($("tabs")) $("tabs").onclick = (e) => { const b = e.target.closest("button[data-sec]"); if (b) this.pick(b.dataset.sec, 0); };
+    for (const ul of $("panel").querySelectorAll(".cues")) ul.onclick = () => this.pick(ul.dataset.sec, this.cueIdx + 1);
+    this.pickedAt = 0;
     this.showLine(Object.keys(this.lines)[0], 0, true);
   },
+  pick(sec, i) { this.pickedAt = Date.now(); this.showLine(sec, i, true); },
   // The line the coach is saying: a part of the description (a rep line, a preview's set-up), in its section
   showPart(part, i, restart) {
     const [sec, off] = this.alias?.[part] || [part, 0];
     this.showLine(sec, off + i, restart);
   },
+  // Up next, as a lesson comes to its Focus: that, in place of the sections, until the next line shows
+  showFocus() { $("taught")?.classList.add("focusing"); },
   showLine(sec, i, restart) {
     if (!this.lines?.[sec]) return;
+    $("taught")?.classList.remove("focusing");
     const n = this.lines[sec];
     this.sec = sec; this.cueIdx = (i + n) % n;
-    for (const b of $("tabs")?.children || []) if (b.dataset.sec) b.setAttribute("aria-selected", b.dataset.sec === sec);
+    for (const b of $("tabs")?.children || []) if (b.dataset.sec) { b.setAttribute("aria-selected", b.dataset.sec === sec); if (b.dataset.passing) b.hidden = b.dataset.sec !== sec; }
     for (const ul of $("panel").querySelectorAll(".cues")) {
       ul.hidden = ul.dataset.sec !== sec;
       [...ul.children].forEach((li, j) => li.classList.toggle("on", ul.dataset.sec === sec && j === this.cueIdx));
@@ -1904,6 +2448,8 @@ const UI = {
     return `<div class="controls">${list.filter(Boolean).map(([id, label, primary, aria]) =>
       `<button class="ctl${primary ? " primary" : ""}" id="${id}"${aria ? ` aria-label="${aria}" title="${aria}"` : ""}>${label}</button>`).join("")}</div>`;
   },
+  // two short lines, so a hold's five buttons fit an iPhone held sideways
+  swapButton() { return Workout.canSwap() ? ["c-swap", "<small>Easier or<br>harder</small>", false, "Make it easier or harder"] : null; },
   prevButton() { return Workout.cur > 0 ? ["c-prev", "‹", false, "Previous"] : null; },
 
   // Up next: get ready for the next exercise while its demo plays. Its kit, then how to set up.
@@ -1915,10 +2461,11 @@ const UI = {
       ${this.head(st, v, `<div class="target-row">${this.amountPill(st.dose)}<span class="muscles">${esc(muscleList(v.muscles.main))}</span></div>`)}
       <i class="grow"></i>
       ${kit ? `<div class="need"><div class="label">You need</div><p>${kit}</p></div>` : ""}
-      ${this.sections(st, ["setup"])}
+      ${Film.on() ? `<div class="taught" id="taught">${this.sections(st, ["setup", "move", "watch", "feel"])}<div class="focus"><div class="label">Focus</div><p>${esc(describe(st.key, vi).focus)}</p></div></div>`
+        : this.sections(st, ["setup"])}
       <i class="grow"></i>
       </div>
-      ${this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-add", "+15s"], ["c-done", "I'm ready", true]])}`;
+      ${this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-add", "+15s"], this.swapButton(), ["c-done", "I'm ready", true]])}`;
     this.wire();
     this.timer();
   },
@@ -1936,13 +2483,13 @@ const UI = {
       ${this.head(st, v, amount)}
       <i class="grow"></i>
       <div class="focus"><div class="label">Focus</div><p>${esc(d.focus)}</p></div>
-      ${this.sections(st, ["move", "watch", "feel"], { named: false, merge: !!st.preview })}
+      ${this.sections(st, ["move", "watch", "feel"], { named: false, merge: !!st.preview, passing: hold && Film.on() })}
       <i class="grow"></i>
       <p class="safety">${esc(d.stop)}</p>
       ${f && f.joints ? `<p class="joints">${esc(f.joints)}</p>` : ""}
       </div>
       ${st.preview ? this.buttons([["c-done", "Close", true]])
-        : this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-again", "Again"], hold && ["c-pause", "Pause"],
+        : this.buttons([this.prevButton(), warm ? ["c-skipwarm", "Skip warm-up"] : ["c-again", "Again"], hold && ["c-pause", "Pause"], this.swapButton(),
           ["c-done", hold ? "Skip ›" : z.sets > 1 ? "All sets done" : "Done ✓", true]])}`;
     this.wire();
     if (hold) this.part();
@@ -1952,7 +2499,9 @@ const UI = {
     on("c-prev", () => Workout.go(-1));
     on("c-skipwarm", () => Workout.skipWarmup());
     on("c-add", () => Workout.addTime(15));
-    on("c-again", () => { Voice.plan(Narration.again(st)); this.showPart("move", 0, true); });
+    on("c-swap", () => this.swapSheet());
+    // (in a hold the lesson would talk over its clock: the coach says it, as beside any demo)
+    on("c-again", () => { if (Film.on() && !Workout.holding()) return Film.again(); Voice.plan(Narration.again(st)); this.showPart("move", 0, true); });
     // a hold: while you change sides or rest, +15s and I'm ready; while you hold, Pause and Skip
     on("c-pause", () => (Workout.timer.phase === "hold" ? Workout.togglePause() : Workout.addTime(15)));
     on("c-done", st.preview ? () => Workout.exit() : st.type === "next" || st.seq ? () => (Workout.timer.phase === "hold" ? Workout.skipPart() : Workout.ready())
@@ -1964,7 +2513,7 @@ const UI = {
   part() {
     const st = Workout.step(), p = Workout.part();
     if (!p || !$("hold-sub")) return;
-    $("hold-sub").textContent = [p.side, st.dose.sets > 1 && `Set ${p.set} of ${st.dose.sets}`].filter(Boolean).join(" · ");
+    $("hold-sub").textContent = [p.side, st.dose.sets > 1 && `Set ${p.set} of ${st.dose.sets}`].filter(Boolean).map((s) => s.replaceAll(" ", "\u00a0")).join(" · ");   // too narrow: it breaks between the two
     this.timer();
   },
   timer() {
@@ -2006,15 +2555,45 @@ const UI = {
     Figure.paint($("finished"));
   },
 
+  // Easier or harder: what this exercise can become, with the clock paused while you choose
+  swapSheet() {
+    const W = Workout, st = W.step(), o = Swaps.options(W.plan, W.day, st.item), t = W.timer, wasPaused = t.paused, held = Film.onClock() && Film.pause();
+    if (t.phase) { t.paused = true; this.pauseButton(); }
+    const same = (dir) => (st.dose.time ? (dir < 0 ? "Shorter hold" : "Longer hold") : st.dose.measure === "m" ? (dir < 0 ? "Shorter walk" : "Longer walk") : dir < 0 ? "Fewer reps" : "More reps");
+    const choices = [...o.easier, ...o.harder, ...(o.back ? [o.back] : [])];
+    const opt = (c, title, note) => `<button class="menu-opt" data-c="${choices.indexOf(c)}"><span><b>${esc(title)}</b><small>${esc([this.amount(c.dose), note].filter(Boolean).join(" · "))}</small></span></button>`;
+    const kit = (c) => { const k = kitText(c.key, W.variantOf(c.key)); return k === "No equipment" ? "" : k; };
+    const col = (label, list, dir, load) => `<div><div class="label">${label}</div><div class="menu-opts">
+      ${list.map((c) => (c.key === st.key ? opt(c, same(dir)) : opt(c, EX[c.key].name, kit(c)))).join("")}</div>
+      ${o.load ? `<p class="note">${load[o.load]}</p>` : list.length ? "" : `<p class="note">Nothing ${label.toLowerCase()} in the app yet</p>`}</div>`;
+    $("swap-now").textContent = `Now: ${variant(st.key, W.variantOf(st.key)).name}, ${this.amount(st.dose)}. Your choice is kept for next time.`;
+    $("swap-opts").innerHTML = col("Easier", o.easier, -1, { weight: "Or use less weight", band: "Or use a lighter band" })
+      + col("Harder", o.harder, 1, { weight: "Or use more weight", band: "Or use a stronger band" });
+    $("swap-back").innerHTML = o.back ? `<button class="link" data-c="${choices.indexOf(o.back)}">Back to the plan's ${esc(EX[o.back.key].name)}, ${esc(this.amount(o.back.dose))}</button>` : "";
+    const close = (choice) => {
+      $("swap-sheet").hidden = true;
+      if (t.phase) { t.paused = wasPaused; this.pauseButton(); }
+      if (choice) W.swap(choice);
+      if (held && Film.still) Film.resume();
+    };
+    $("swap-keep").onclick = () => close();
+    $("swap-sheet").onclick = (e) => {
+      const b = e.target.closest("[data-c]");
+      if (b) close(choices[+b.dataset.c]); else if (e.target === $("swap-sheet")) close();
+    };
+    $("swap-sheet").hidden = false;
+  },
+
   // ✕ closes a preview (or a finished workout) at once; mid-workout it asks first, with the clock paused
   exitButton() {
     if (Workout.preview || !$("finished").hidden) return Workout.exit();
-    const t = Workout.timer, wasPaused = t.paused;
+    const t = Workout.timer, wasPaused = t.paused, held = Film.onClock() && Film.pause();
     if (t.phase) { t.paused = true; this.pauseButton(); }
     const close = (leave) => {
       $("exit-sheet").hidden = true;
       if (leave) return Workout.exit();
       if (t.phase) { t.paused = wasPaused; this.pauseButton(); }
+      if (held) Film.resume();
     };
     $("exit-keep").onclick = () => close(false);
     $("exit-leave").onclick = () => close(true);
@@ -2097,7 +2676,12 @@ function debugBar() {
 }
 
 /* ============================================================ boot */
-$("day-back").onclick = () => { Workout.day = null; UI.show(UI.dayFrom); };
+$("day-back").onclick = () => {
+  Workout.day = null;
+  // a plan you tried a day of, and made an exercise easier or harder in: its preview lists the new one
+  if (UI.dayFrom === "plan-view" && UI.viewStale) return UI.planView(UI.viewId);
+  UI.show(UI.dayFrom);
+};
 $("plans-create").onclick = () => UI.create(false);
 $("plans-goals").onclick = (e) => { const b = e.target.closest("button[data-goal]"); if (b) { UI.goal = b.dataset.goal || null; UI.plans(); } };
 $("plans-list").onclick = (e) => { const b = e.target.closest(".plan-tile[data-id]"); if (b) UI.planView(b.dataset.id); };
@@ -2115,6 +2699,8 @@ $("exit-btn").onclick = () => UI.exitButton();
 $("vid-prev").onclick = () => Video.choose(Video.idx - 1);
 $("vid-next").onclick = () => Video.choose(Video.idx + 1);
 $("vid-restart").onclick = () => Video.restart();
+$("film-tap").onclick = () => Film.tap();
+$("film-again").onclick = () => Film.restart();
 $("voice-btn").onclick = () => Sound.set(Sound.mode === "coach" ? "off" : "coach");
 $("sound-btn").onclick = () => Sound.set(Sound.mode === "video" ? "coach" : "video");
 $("diag-open").onclick = () => {

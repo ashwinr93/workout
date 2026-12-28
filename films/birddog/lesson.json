@@ -1,0 +1,266 @@
+{
+ "name": "Bird dog",
+ "dose": "Three sets. 8 reps each side. Rest 45 seconds between sets.",
+ "seconds": 65.6,
+ "loop": 36.6,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.5,
+   "until": 2.47,
+   "clip": "name",
+   "text": "Bird dog."
+  },
+  {
+   "at": 2.85,
+   "until": 3.88,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.2,
+   "until": 5.56,
+   "clip": "target",
+   "text": "8 reps each side."
+  },
+  {
+   "at": 5.85,
+   "until": 8.12,
+   "clip": "rest",
+   "text": "Rest 45 seconds between sets."
+  },
+  {
+   "at": 8.65,
+   "until": 10.85,
+   "clip": "works",
+   "text": "This one works your lower back and glutes."
+  },
+  {
+   "at": 13.6,
+   "until": 17.68,
+   "clip": "setup0",
+   "text": "On all fours on a mat, hands under your shoulders, knees under your hips."
+  },
+  {
+   "at": 19.0,
+   "until": 22.99,
+   "clip": "setup1",
+   "text": "Brace your stomach: that holds your back still as your arm and leg move."
+  },
+  {
+   "at": 23.7,
+   "until": 27.16,
+   "clip": "setup2",
+   "text": "Look down at the floor: that keeps your neck in line with your back."
+  },
+  {
+   "at": 27.8,
+   "until": 31.46,
+   "clip": "move0",
+   "text": "Breathe out and reach one arm forward and the opposite leg back."
+  },
+  {
+   "at": 31.8,
+   "until": 36.36,
+   "clip": "move1",
+   "text": "Stop when both are level with your body: going higher arches your lower back."
+  },
+  {
+   "at": 36.7,
+   "until": 39.22,
+   "clip": "move2",
+   "text": "Hold for a moment, then lower them slowly."
+  },
+  {
+   "at": 40.7,
+   "until": 43.15,
+   "clip": "rep",
+   "text": "Switch to the other arm and leg each rep."
+  },
+  {
+   "at": 46.9,
+   "until": 49.57,
+   "clip": "feel0",
+   "text": "Feel it in your glute, your shoulder and your stomach."
+  },
+  {
+   "at": 51.9,
+   "until": 59.09,
+   "clip": "watch0",
+   "text": "A common mistake is your lower back sagging as the leg lifts. Lift the leg only as high as your back stays still."
+  },
+  {
+   "at": 60.1,
+   "until": 60.93,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 61.0,
+   "until": 62.95,
+   "clip": "key",
+   "text": "Keep your hips level, don't twist."
+  }
+ ],
+ "words": [
+  {
+   "at": 8.8,
+   "until": 9.95,
+   "title": "Lower back"
+  },
+  {
+   "at": 10.0,
+   "until": 11.5,
+   "title": "Glutes"
+  },
+  {
+   "at": 13.4,
+   "until": 15.3,
+   "title": "On all fours",
+   "sub": "on a mat"
+  },
+  {
+   "at": 15.35,
+   "until": 16.65,
+   "title": "Hands",
+   "sub": "under your shoulders"
+  },
+  {
+   "at": 16.7,
+   "until": 18.4,
+   "title": "Knees",
+   "sub": "under your hips"
+  },
+  {
+   "at": 19.0,
+   "until": 23.1,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 23.7,
+   "until": 25.5,
+   "title": "Look down",
+   "sub": "at the floor"
+  },
+  {
+   "at": 25.6,
+   "until": 27.4,
+   "title": "Neck",
+   "sub": "in line with your back"
+  },
+  {
+   "at": 27.8,
+   "until": 31.6,
+   "title": "Reach",
+   "sub": "opposite arm and leg"
+  },
+  {
+   "at": 31.8,
+   "until": 36.5,
+   "title": "In line",
+   "sub": "arm, body and leg"
+  },
+  {
+   "at": 36.7,
+   "until": 37.9,
+   "title": "Hold",
+   "sub": "for a moment"
+  },
+  {
+   "at": 38.0,
+   "until": 40.3,
+   "title": "Lower them",
+   "sub": "slowly"
+  },
+  {
+   "at": 40.7,
+   "until": 46.3,
+   "title": "Switch",
+   "sub": "to the other arm and leg each time"
+  },
+  {
+   "at": 46.9,
+   "until": 48.2,
+   "title": "Glute"
+  },
+  {
+   "at": 48.3,
+   "until": 49.5,
+   "title": "Shoulder"
+  },
+  {
+   "at": 49.6,
+   "until": 51.2,
+   "title": "Stomach"
+  },
+  {
+   "at": 53.4,
+   "until": 56.2,
+   "title": "Not this",
+   "sub": "lower back sagging",
+   "bad": true
+  },
+  {
+   "at": 56.7,
+   "until": 59.9,
+   "title": "This",
+   "sub": "back still, leg in line"
+  },
+  {
+   "at": 61.0,
+   "until": 65.4,
+   "title": "Hips level",
+   "sub": "don't twist"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 2.9,
+   "title": "Reach",
+   "sub": "opposite arm and leg",
+   "line": "move0"
+  },
+  {
+   "at": 6.4,
+   "until": 11.8,
+   "title": "Switch",
+   "sub": "to the other arm and leg each time",
+   "line": "rep"
+  },
+  {
+   "at": 12.5,
+   "until": 17.9,
+   "title": "Hips level",
+   "sub": "don't twist",
+   "line": "key"
+  },
+  {
+   "at": 18.6,
+   "until": 24.0,
+   "title": "Hips level",
+   "sub": "don't twist",
+   "line": "key"
+  },
+  {
+   "at": 26.2,
+   "until": 28.8,
+   "title": "In line",
+   "sub": "arm, body and leg",
+   "line": "move1"
+  },
+  {
+   "at": 34.3,
+   "until": 36.5,
+   "title": "Lower them",
+   "sub": "slowly",
+   "line": "move2"
+  }
+ ]
+}

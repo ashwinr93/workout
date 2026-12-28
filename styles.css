@@ -85,6 +85,9 @@ h1, h2, h3, p { margin: 0; }
 .note { color: var(--muted); font-size: 13px; margin-top: 16px; }
 .link { color: var(--muted); text-decoration: underline; font-size: 13px; }
 .source-note { margin-top: 20px; }
+.credits { margin-top: 10px; }
+.credits summary { cursor: pointer; }
+.credits p { margin-top: 8px; max-width: 62ch; }
 .brand { color: var(--accent); margin-bottom: 6px; }
 /* after the days, on the example plan: one plain call to action */
 .cta { margin: 28px 0 8px; }
@@ -336,6 +339,31 @@ h1, h2, h3, p { margin: 0; }
 .video .fallback { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
   color: var(--muted); background: #000; text-align: center; padding: 20px; }
 .video .fallback a { color: var(--accent); }
+/* our own film: whole, never cropped, as big as the height allows. Its studio carries on into the space beside it (the
+   films' own edge colours, top to bottom, and an edge that melts into them) */
+.film { position: absolute; inset: 0; container-type: size; background: linear-gradient(#0f1319, #10141a 25%, #13181d 54%, #14181d 68%, #171c21 82%, #191e24 93%, #161b21); }
+.film video { --w: min(100cqw, 100cqh * 904 / 832); position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 832 / 904);
+  transform: translate(-50%, -50%); opacity: 0; transition: opacity .3s;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.film video.now { opacity: 1; }
+.film video.mirror { transform: translate(-50%, -50%) scaleX(-1); }     /* the second side */
+/* the words over it, top left where the picture is empty: real text, sized with the picture */
+.film-words { position: absolute; left: max(12px, 3cqw); top: max(10px, 4cqh); max-width: 46cqw; display: flex; flex-direction: column; gap: .15em;
+  font-size: max(14px, 4.3cqh); line-height: 1.2; color: #c3cbd6; text-shadow: 0 1px 6px rgba(8, 12, 16, .9); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.film-words.on { opacity: 1; }
+.film-words > * { text-wrap: balance; }                 /* two even lines, not one word left over */
+.film-words.mirror { left: auto; right: max(12px, 3cqw); text-align: right; }   /* the empty corner is on the other side too */
+.film-words b { font-size: 1.45em; font-weight: 750; letter-spacing: -0.01em; color: #fff; }
+.film-words.bad b { color: var(--caution); }
+/* tap the picture: pause, then ▶ to go on */
+.film-tap { position: absolute; inset: 0; display: grid; place-items: center; }
+.film-tap:active { transform: none; }
+.film-tap i { display: none; width: 64px; height: 64px; padding-left: 5px; border-radius: 50%; background: rgba(8, 12, 16, .72); color: #fff; font-style: normal; font-size: 26px; line-height: 64px; text-align: center; }
+.film.still .film-tap i { display: block; }
+.film-again { position: absolute; left: 8px; bottom: 8px; min-width: 44px; min-height: 44px; padding: 0 13px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--text); font-size: 14px; font-weight: 600; background: rgba(8, 12, 16, .55); }
+.film-again span:first-child { font-size: 20px; line-height: 1; }
+.film-again.bare, .film-again span:empty { display: none; }   /* mid-lesson the top bar's ⟲ does it, where there's room for one */
 
 /* coaching panel: content that never squeezes (scrolls if it must) + buttons pinned to the bottom */
 .panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden;
@@ -366,6 +394,10 @@ h1, h2, h3, p { margin: 0; }
 .hold.ready .clock { color: var(--muted); }
 
 .focus { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
+/* Up next beside a lesson: its sections and its Focus share one place, so nothing moves when they change over */
+.taught { display: grid; }
+.taught > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
+.taught:not(.focusing) > .focus, .taught.focusing > .form { visibility: hidden; }
 .focus p { font-size: clamp(15px, 3.4vh, 20px); font-weight: 650; line-height: 1.25; }
 .form { display: flex; flex-direction: column; gap: 6px; }
 /* the description's sections (Set up · Movement · Watch for · Feel), the dots for the shown one's lines */
@@ -393,6 +425,14 @@ h1, h2, h3, p { margin: 0; }
 .equip, .joints { font-size: clamp(12px, 2.5vh, 14px); color: var(--muted); line-height: 1.3; }
 .panel-body > .joints { margin-top: calc(-0.5 * var(--gap)); }   /* one group with the safety line */
 .safety::before { content: "⚠︎ "; }
+
+/* easier or harder: the sheet's two columns, and its button in the bar */
+.ctl small { display: block; font-size: 12px; line-height: 1.2; }
+#c-swap { padding: 0 10px; }
+.swap-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.swap-opts .menu-opt { padding: 10px 0; }
+.swap-opts .note { margin: 6px 0 0; text-align: left; }
+#swap-back:empty { display: none; }
 
 .controls { flex-shrink: 0; display: flex; gap: 8px; }
 .ctl { min-height: clamp(40px, 8vh, 52px); padding: 0 16px; border-radius: 12px; background: var(--panel-2); font-weight: 600; font-size: clamp(14px, 3vh, 16px); }
@@ -445,6 +485,11 @@ h1, h2, h3, p { margin: 0; }
   .ctl { padding: 0 12px; }
   .ctl { min-height: 40px; font-size: 15px; }
   .ctl.primary { font-size: 17px; }
+  #swap-sheet .sheet { gap: 6px; padding-top: 10px; padding-bottom: 10px; max-width: 680px; max-height: 100%; overflow-y: auto; }
+  #swap-sheet h2 { font-size: 17px; }
+  #swap-sheet .ghost-btn { padding: 8px; }
+  .swap-opts .menu-opt { padding: 4px 0; }
+  .swap-opts .note { margin-top: 2px; }
   .head { column-gap: 10px; }
   .head .fig.badge { width: 46px; height: 46px; }
   /* "Workout complete": the figure beside the text, which stacks in the second column */
@@ -465,19 +510,49 @@ h1, h2, h3, p { margin: 0; }
   .tool { min-height: 44px; min-width: 44px; }
   .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .video { aspect-ratio: 16/9; }
+  .film-again.bare { display: flex; }
+  /* our films are nearly square: a taller picture, as far as the text below leaves room, or it's a stamp */
+  .video:has(> .film:not([hidden])) { aspect-ratio: auto; height: clamp(56.25vw, 100dvh - 494px, 75vw); }
   .panel { padding: 12px 16px 10px; --gap: 7px; }
   .name { font-size: 26px; }
-  .ctl { padding: 0 12px; }
+  /* a hold's five buttons share the width: "I'm ready" on one line, and ‹ wide enough to hit */
+  .controls { gap: 6px; }
+  .ctl { padding: 0 10px; }
+  #c-prev { min-width: 40px; }
+  .ctl.primary { padding: 0 4px; font-size: 18px; }
   /* the name keeps the full width; the badge sits beside the target or countdown */
   .head { display: grid; grid-template-columns: 1fr auto; align-items: center; }
   .head-text { display: contents; }
   .head .name { grid-column: 1 / -1; }
   .head .target-row { grid-column: 1; }
+  .context.next ~ .head .muscles { flex: 0 0 auto; max-width: 100%; }   /* the names whole, under the amount if they don't fit beside it */
+  .context:not(.next) ~ .head .muscles { display: none; }   /* no room beside the amount but for "Lat…"; Up next has just named them, and the figure shows them */
   .head .hold { grid-column: 1; justify-self: start; }
   .head .fig.badge { grid-column: 2; width: 48px; height: 48px; }
   .hold { gap: 10px; }
   .hold .clock { font-size: clamp(36px, 8vh, 60px); }
+  .hold .sub { font-size: 14px; }                         /* "Second side · Set 1 of 2" on one line */
   .context { white-space: normal; }                       /* a long top line wraps rather than lose its end */
   .context .rest-line { display: block; margin-top: 2px; }   /* its own line: too long to share the top line */
   .context .rest-line .sep { display: none; }
+}
+
+/* the narrowest phones: the step's heading and the main button each keep to one line */
+@media (max-width: 380px) and (orientation: portrait) {
+  .context.next { letter-spacing: 0; font-size: 12px; gap: 6px; }
+  .video:has(> .film:not([hidden])) { height: clamp(56.25vw, 100dvh - 540px, 75vw); }   /* the text wraps into more lines here */
+  .name { font-size: 24px; }
+  .controls { gap: 5px; }
+  .ctl { padding: 0 8px; }
+  .ctl.primary { white-space: nowrap; font-size: 17px; }
+}
+
+/* a short phone held upright, as with a browser's own bars showing: closer together, so the text still fits */
+@media (max-width: 700px) and (max-height: 690px) and (orientation: portrait) {
+  .bar { padding-top: 4px; padding-bottom: 4px; }
+  .panel { padding: 8px 14px 8px; --gap: 4px; }
+  .name { font-size: 21px; }
+  .head .fig.badge { width: 40px; height: 40px; }
+  .target { padding: 4px 11px; font-size: 14px; }
+  .cues li, .focus p { font-size: 15px; line-height: 1.32; }
 }

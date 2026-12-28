@@ -27,6 +27,8 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}/index.html`;
 
+const LIMIT = (QUICK ? 8 : 25) * 60000;   // for each browser
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const player = (page) => page.evaluate(() => ({
   muted: Video.yt.isMuted(), state: Video.yt.getPlayerState(), id: Video.yt.getVideoData().video_id,
@@ -48,6 +50,8 @@ async function runBrowser(name, launcher, opts) {
     return `✗ ${name}\n  ✗ browser didn't launch: ${e.message.split("\n")[0]}\n${why ? "    " + why.trim() + "\n" : ""}` +
       `    Playwright ${PW_VERSION} may be too old for this macOS: npm install playwright@latest && npx playwright install (see the note at the top)`;
   }
+  // a page that stops answering would hold the run for ever: after LIMIT the browser is closed, which ends the wait
+  const limit = setTimeout(() => { fail(`gave up after ${LIMIT / 60000} minutes`); browser.close().catch(() => {}); }, LIMIT);
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errors = [];
   page.on("pageerror", (e) => { if (!/doubleclick|googleads|pagead|youtube/i.test(e.message)) errors.push(e.message); });
@@ -66,7 +70,8 @@ async function runBrowser(name, launcher, opts) {
     for (const key of sample) {
       const t = Date.now();
       await page.evaluate((k) => { Workout.exit(); Workout.startPreview(k); }, key);
-      const ok = await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
+      // an exercise with our own film plays that, not YouTube
+      const ok = await waitFor(page, () => Film.on() ? !Film.now.paused && Film.now.currentTime > 0 && Film.now.videoWidth > 0 : Video.yt.getPlayerState() === 1, 15000);
       const ms = Date.now() - t;
       if (!ok) dead.push(key); else if (ms > 6000) slow.push(`${key} ${(ms / 1000).toFixed(1)}s`);
     }
@@ -94,10 +99,15 @@ async function runBrowser(name, launcher, opts) {
     await page.evaluate(() => { Video.hideCaptions = Video._hide; Video.hideCaptions(); });
     await page.evaluate(() => Workout.exit());
 
-    // 2. A real workout with real clicks (Monday: its first demo has a voice)
+    // 2. A real workout with real clicks: a talking demo, one of our own films, a silent demo, a talking demo again,
+    // whichever exercises those are by now
     await page.evaluate(() => { Sound.mode = "video"; });                 // left in Video last time…
-    await page.click('text="Upper Body A"');                              // by name: My week says "Tomorrow" or a weekday, not "Monday"
-    await page.click("#wu-toggle");                                         // skip the warm-up: start on the incline press
+    await page.evaluate(() => {
+      const of = (want) => Object.keys(EX).filter((k) => !EX[k].time && !WARMUP.includes(k) && want(EX[k])), talks = of((e) => !e.film && e.videos[0].voice);
+      const day = [talks[0], of((e) => e.film)[0], of((e) => !e.film && !e.videos[0].voice)[0], talks[1]];
+      UI.openDay(parsePlan(`v1/t:T/mon:A:${day.map((k) => `${k}.3x10`).join(",")}`).plan.days[0]);
+    });
+    await page.click("#wu-toggle");                                         // skip the warm-up
     await page.click("#start-btn");
     await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
     await sleep(4000);
@@ -112,7 +122,7 @@ async function runBrowser(name, launcher, opts) {
 
     // the hiss that keeps a TV's sound link open plays beside the coach, a beep plays over both, and the clips weren't held up
     const link = await page.evaluate(async () => {
-      const t = Link.el.currentTime, beep = await Beep.play(660).then(() => "ok", (e) => e.name);
+      const t = Link.el.currentTime, beep = await Promise.race([Beep.play(660).then(() => "ok", (e) => e.name), new Promise((r) => setTimeout(() => r("never started"), 5000))]);
       await new Promise((r) => setTimeout(r, 700));
       return { open: !Link.el.paused && Link.el.currentTime !== t, beep, held: Diag.lines.filter((l) => l.includes("hesitated")) };
     });
@@ -131,11 +141,17 @@ async function runBrowser(name, launcher, opts) {
 
     // advance with I'm ready / All sets done until another exercise whose demo has a voice
     const firstKey = await page.evaluate(() => Workout.step().key);
-    let passedSilent = false;
+    let passedSilent = false, passedFilm = false;
     for (let i = 0; i < 30; i++) {
       const k = await page.evaluate(() => Workout.step().type === "work" && Workout.step().key);
-      const talks = await page.evaluate(() => !!EX[Workout.step().key || Workout.nextWork().key].videos[0].voice);
-      if (k && k !== firstKey && !talks && !passedSilent) {
+      const [film, talks] = await page.evaluate(() => { const key = Workout.step().key || Workout.nextWork().key, film = !!EX[key].film; return [film, !film && !!EX[key].videos[0].voice]; });
+      if (k && k !== firstKey && film && !passedFilm) {    // our own film: YouTube, whose sound was on, is quiet behind it
+        passedFilm = true;
+        await sleep(3000);
+        const yt = await page.evaluate(() => ({ shown: Film.on(), playing: Video.yt.getPlayerState() === 1 }));
+        yt.shown && !yt.playing ? pass("our own film in Video mode: YouTube's demo is quiet behind it") : fail(`our own film in Video mode: film shown=${yt.shown}, YouTube playing=${yt.playing}`);
+      }
+      if (k && k !== firstKey && !film && !talks && !passedSilent) {
         passedSilent = true;
         await sleep(3000);
         p = await player(page);
@@ -147,6 +163,7 @@ async function runBrowser(name, launcher, opts) {
       await page.click("#c-done");
       await sleep(400);
     }
+    if (!passedFilm || !passedSilent) fail(`not tried in Video mode:${passedFilm ? "" : " our own film"}${passedSilent ? "" : " a silent demo"}`);
     await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
     await sleep(3500);
     p = await player(page);
@@ -179,7 +196,8 @@ async function runBrowser(name, launcher, opts) {
     bad.length ? fail("voice problems: " + bad.slice(0, 3).join(" | ")) : pass("no voice clip errors");
     errors.length ? fail("page errors: " + errors.slice(0, 3).join(" | ")) : pass("no page errors");
   } catch (e) { fail("crashed: " + e.message.split("\n")[0]); }
-  await browser.close();
+  clearTimeout(limit);
+  await browser.close().catch(() => {});
   return `${lines.some((l) => l.includes("✗")) ? "✗" : "✓"} ${name}\n${lines.join("\n")}`;
 }
 

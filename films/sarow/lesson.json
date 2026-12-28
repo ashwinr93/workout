@@ -1,0 +1,296 @@
+{
+ "name": "Single arm dumbbell row",
+ "dose": "Three sets. 10 to 12 reps each side. Rest a minute or two between sets.",
+ "seconds": 85.35,
+ "loop": 31.5,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 3.06,
+   "clip": "name",
+   "text": "Single arm dumbbell row."
+  },
+  {
+   "at": 3.25,
+   "until": 4.28,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.45,
+   "until": 6.41,
+   "clip": "target",
+   "text": "10 to 12 reps each side."
+  },
+  {
+   "at": 6.55,
+   "until": 8.47,
+   "clip": "rest",
+   "text": "Rest a minute or two between sets."
+  },
+  {
+   "at": 9.15,
+   "until": 11.28,
+   "clip": "works",
+   "text": "This one works your lats and upper back."
+  },
+  {
+   "at": 14.35,
+   "until": 16.81,
+   "clip": "kit",
+   "text": "You need a dumbbell and a bench, set flat."
+  },
+  {
+   "at": 17.0,
+   "until": 21.94,
+   "clip": "setup0",
+   "text": "Hand and knee of one side on the bench, the hand under your shoulder, the knee under your hip."
+  },
+  {
+   "at": 22.6,
+   "until": 24.72,
+   "clip": "setup1",
+   "text": "Stand your other foot flat on the floor."
+  },
+  {
+   "at": 25.4,
+   "until": 29.88,
+   "clip": "setup2",
+   "text": "Brace your stomach before you lift: it stiffens your trunk and steadies your spine."
+  },
+  {
+   "at": 30.2,
+   "until": 33.91,
+   "clip": "setup3",
+   "text": "Back flat, eyes on the floor a little ahead: that spares your neck."
+  },
+  {
+   "at": 34.4,
+   "until": 37.64,
+   "clip": "move0",
+   "text": "Start with the dumbbell hanging below your shoulder, arm long."
+  },
+  {
+   "at": 37.9,
+   "until": 42.95,
+   "clip": "move1",
+   "text": "Breathe out and pull your elbow up, arm close to your side: that keeps the work in your back."
+  },
+  {
+   "at": 43.4,
+   "until": 47.84,
+   "clip": "move2",
+   "text": "Lift until going higher would twist your body: that's the top of the range."
+  },
+  {
+   "at": 48.3,
+   "until": 53.01,
+   "clip": "move3",
+   "text": "Breathe in and lower it slowly, with control, until your arm hangs long again."
+  },
+  {
+   "at": 53.5,
+   "until": 55.9,
+   "clip": "rep",
+   "text": "Do all your reps on one arm, then switch."
+  },
+  {
+   "at": 61.15,
+   "until": 66.07,
+   "clip": "feel0",
+   "text": "Feel it across your upper back and down the side of your back: those muscles do the pulling."
+  },
+  {
+   "at": 69.15,
+   "until": 74.75,
+   "clip": "watch0",
+   "text": "A common mistake is twisting your chest open as you lift. Keep your shoulders square to the floor."
+  },
+  {
+   "at": 77.45,
+   "until": 78.28,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 78.35,
+   "until": 80.36,
+   "clip": "key",
+   "text": "Pull toward your hip, not your chest."
+  }
+ ],
+ "words": [
+  {
+   "at": 9.3,
+   "until": 11.4,
+   "title": "Lats"
+  },
+  {
+   "at": 11.4,
+   "until": 13.6,
+   "title": "Upper back"
+  },
+  {
+   "at": 14.35,
+   "until": 15.55,
+   "title": "One dumbbell"
+  },
+  {
+   "at": 15.6,
+   "until": 16.85,
+   "title": "One bench",
+   "sub": "set flat"
+  },
+  {
+   "at": 17.0,
+   "until": 18.95,
+   "title": "One side",
+   "sub": "hand and knee on the bench"
+  },
+  {
+   "at": 19.0,
+   "until": 20.5,
+   "title": "Hand",
+   "sub": "under your shoulder"
+  },
+  {
+   "at": 20.55,
+   "until": 22.1,
+   "title": "Knee",
+   "sub": "under your hip"
+  },
+  {
+   "at": 22.6,
+   "until": 25.0,
+   "title": "Other foot",
+   "sub": "flat on the floor"
+  },
+  {
+   "at": 25.5,
+   "until": 29.8,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 30.2,
+   "until": 31.35,
+   "title": "Back",
+   "sub": "flat"
+  },
+  {
+   "at": 31.4,
+   "until": 33.4,
+   "title": "Eyes",
+   "sub": "on the floor a little ahead"
+  },
+  {
+   "at": 34.5,
+   "until": 37.7,
+   "title": "Arm long",
+   "sub": "below your shoulder"
+  },
+  {
+   "at": 37.9,
+   "until": 42.9,
+   "title": "Elbow up",
+   "sub": "close to your side, breathing out"
+  },
+  {
+   "at": 44.0,
+   "until": 47.9,
+   "title": "Stop",
+   "sub": "before your body twists"
+  },
+  {
+   "at": 48.8,
+   "until": 52.9,
+   "title": "Lower",
+   "sub": "slowly, breathing in, until your arm is long"
+  },
+  {
+   "at": 53.5,
+   "until": 55.1,
+   "title": "One arm",
+   "sub": "finish it first"
+  },
+  {
+   "at": 55.2,
+   "until": 59.3,
+   "title": "Then switch",
+   "sub": "to your other arm"
+  },
+  {
+   "at": 61.55,
+   "until": 63.05,
+   "title": "Upper back"
+  },
+  {
+   "at": 63.1,
+   "until": 66.35,
+   "title": "Lats",
+   "sub": "down the side of your back"
+  },
+  {
+   "at": 70.65,
+   "until": 73.55,
+   "title": "Not this",
+   "sub": "chest twisted open",
+   "bad": true
+  },
+  {
+   "at": 73.6,
+   "until": 75.25,
+   "title": "This",
+   "sub": "shoulders square to the floor"
+  },
+  {
+   "at": 78.35,
+   "until": 81.25,
+   "title": "Pull",
+   "sub": "toward your hip, not your chest"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 3.2,
+   "title": "Elbow up",
+   "sub": "close to your side",
+   "line": "move1"
+  },
+  {
+   "at": 6.6,
+   "until": 9.5,
+   "title": "Pull",
+   "sub": "toward your hip",
+   "line": "key"
+  },
+  {
+   "at": 14.1,
+   "until": 16.2,
+   "title": "Stop",
+   "sub": "before your body twists",
+   "line": "move2"
+  },
+  {
+   "at": 21.8,
+   "until": 25.0,
+   "title": "Lower",
+   "sub": "slowly",
+   "line": "move3"
+  },
+  {
+   "at": 25.5,
+   "until": 31.1,
+   "title": "Then switch",
+   "sub": "same on your other arm",
+   "line": "rep"
+  }
+ ]
+}
