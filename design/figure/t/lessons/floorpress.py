@@ -24,10 +24,12 @@ def over(m):      # each dumbbell above its shoulder
     for s in'RL': a,b=m.at('sho'+s),m.at('w'+s); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def ground(m,col=WHITE,a=1.,s='R'): c=m.at('elbF'+s)+[0,.016]; m.line([c-[.055,0],c+[.055,0]],col,.0095,a)
 def floor(m): ground(m)      # the floor, just under his elbow
-def jolt(m):      # the floor, and the knock each time his arms hit it
-    h=np.array(A(m.p)['elbR'])[:,1]; g=np.exp(-((h.max()-h[m.i])/.018)**2); ground(m,AMBER,.7+.3*g); c=m.at('elbFR')+[0,.016]
+KNOCKS=(.39,1.79)      # when his arms hit the floor, seconds after the mark comes up: press.py's bounced(), FALL of the way into each of its two reps
+def jolt(m):      # the floor, which stays where his elbow hits it, and a knock that springs out of both its ends each time
+    h=np.array(A(m.p)['elbR'])[:,1]; c=m.at('elbFR',int(h.argmax()))+[0,.016]; t=min((m.x-k for k in KNOCKS if m.x>=k-.04),default=9.); g=sm((t+.04)/.08)*(1-sm((t-.25)/.35)); o=.030*sm(t/.3)
+    m.line([c-[.055,0],c+[.055,0]],AMBER,.0095+.004*g)
     for x in(-1,1):
-        if g>.15: v=np.array([x*.8,.6]); m.line([c+v*[.075,.05],c+v*[.075+.04*g,.05+.04*g]],AMBER,Z,g)
+        for d in(-24,0,24): v=np.array([x*np.cos(np.radians(d)),np.sin(np.radians(d))])/m.z; m.line([c+[x*.055,0]+v*(.022+o),c+[x*.055,0]+v*(.050+o*1.5)],AMBER,Z,g)
 def angle(m):      # the line of his side, which stays, and the line of his upper arm, which leaves it
     g=sm((m.i/m.last-.3)*2.); col=tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER))
     for s in'RL': a,b,e=m.at('sho'+s),m.at('side'+s),m.at('elb'+s); m.line([a,a+(b-a)*.62],a=.75); m.line([a,e],col,.0095); m.dot(a,.010); m.dot(e,.012,col)
