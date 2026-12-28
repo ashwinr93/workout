@@ -5,7 +5,7 @@ BEATS=[
  B([('setup0',.9)],[('sit','plain',0,0,.4),('sit','plain',0,1,2.4),('wide','plain',0,1,.9),('wide','plain',1,1,1.6)],[C(.9,2.65,'Lie back','knees bent'),C(2.8,5.2,'Feet flat','hip-width apart'),('width',3.5,5.2)]),
  B([('setup1',.2)],[('arms','plain',0,1,2.),('arms','plain',1,1,2.1)],[C(.3,3.9,'Arms','by your sides, palms down'),('hands',1.9,3.9)]),
  B([('setup2',.3)],[('feet','plain',0,0,.5),('feet','plain',0,1,2.),('feet','plain',1,1,2.6)],[C(.4,4.9,'Feet','close to your hips'),('slide',.5,4.9)]),
- B([('setup3',.3)],[('brace','plain',0,0,3.),('brace','plain',0,1,1.2)],[C(.4,2.9,'Brace','your stomach'),('spot',.4,2.9,'stomach')]),
+ B([('setup3',.3)],[('brace','plain',0,0,3.),('brace','plain',0,1,1.2)],[C(.4,2.9,'Brace','your stomach'),('brace',.4,2.9)]),
  B([('move0',.2),('move1',3.2)],[('rep','plain',0,0,.9),('rep','plain',0,1,2.3),('rep','plain',1,1,3.7),('high','bone',0,0,.7),('high','bone',0,1,1.1),('high','bone',1,1,1.1),('high','bone',1,0,1.1),('high','bone',0,0,1.2),('rep','plain',1,1,.5)],[C(.4,3.,'Press','through your feet, breathing out'),('press',.4,3.),C(3.2,6.9,'Stop','in a straight line'),('line',3.2,6.9),('fault',6.9,12.),C(7.9,10.,'Not this','Lower back arched',True),C(10.5,12.,'This','Hips on the line')]),
  B([('move2',.1)],[('rep','plain',1,0,3.3),('rep','plain',0,0,.4)],[C(.1,3.3,'Lower','slowly, breathing in'),('lower',.1,3.)]),
  B([('feel0',.6)],[('work','real',0,0,.4),('work','real',0,1,1.7),('work','real',1,1,1.6),('work','real',1,0,2.4),('work','real',0,0,.2)],[C(.6,4.,'Glutes','working as they shorten'),('squeeze',1.7,3.7)]),
@@ -21,6 +21,7 @@ def press(m): c=sole(m); m.arrow([c,c+np.array([0,.045+.06*m.grow()])])
 def line(m):      # shoulder, hip and knee
     p=[m.at(n) for n in('shoulder','hip','knee')]; m.line(p)
     for q in p: m.dot(q,.012)
+def brace(m): m.dot((m.at('stomach')+m.at('belly'))/2)      # just above his navel
 def hands(m):      # an arrow to each hand from outside: a ring on it would hide how it lies
     for n,w in(('fistR',(-.5,.87)),('fistL',(.5,-.87))): c=m.reach(m.at(n),w,.016); m.arrow([c+np.array(w)*[.085,.092],c])
 def lower(m): c=m.reach(m.at('hip'),(0,-1),.02); m.arrow([c-[0,.10],c])      # down on to his hips from above, going down with them: under him his own arm is in the way
@@ -36,4 +37,4 @@ def fault(m):      # the straight line stays where it was; his hips leave it
 def under(m): m.line(traced(m.p,'hip','knee',-1,.024,.36,.86,1,True)[m.i],AMBER,.0095)      # along the backs of his thighs, where he feels it
 def width(m):      # each foot straight down from its hip
     for s in('','L'): a,b=m.at('hip'+s),m.at('ankle'+s); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
-MARKS.update(hands=hands,slide=slide,press=press,line=line,lower=lower,fault=fault,glutes=glutes,squeeze=squeeze,under=under,width=width); ON.update(line='b',fault='b',width='b')
+MARKS.update(brace=brace,hands=hands,slide=slide,press=press,line=line,lower=lower,fault=fault,glutes=glutes,squeeze=squeeze,under=under,width=width); ON.update(brace='b',line='b',fault='b',width='b')
