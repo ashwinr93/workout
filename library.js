@@ -132,7 +132,7 @@ const EX = {
   },
   threadneedle: {
     name: "Thread the Needle", reps: "10", unit: "each side",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["upperback"], help: ["reardelts", "lats", "obliques"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders", "lowerback"], loads: ["wrists", "knees"],
     key: "Twist from the upper back; keep your hips still",

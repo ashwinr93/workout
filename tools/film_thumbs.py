@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 AT = {"rdl": 22, "dbglutebridge": 3.5, "sarow": 3.5, "boxsquat": 3.5, "gobletsquat": 3.5, "floorpress": 4, "glutebridge": 3.5,
-      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8}
+      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8, "threadneedle": 9.6}
 SIZE, AIR = (384, 216), .09      # a row's picture is 96 px wide (three times that on a phone); the space around the person
 LIFT = .72      # the dark room a little lighter: as dark as the film, a picture this small fades into its row
 FILMS = pathlib.Path(__file__).resolve().parent.parent / "films"
@@ -27,6 +27,12 @@ def person(im):      # the box around the person: pale skin and red muscles, not
     ys, xs = np.where(m.sum(1) > 4)[0], np.where(m.sum(0) > 4)[0]
     return xs[0], ys[0], xs[-1], ys[-1]
 
+def fade(im, by=.16):      # kit that runs out of the film on one side (a mat's far end) would go on as a flat strip: there it fades into the room, as it does in the app
+    a = np.asarray(im).astype(float); left, right = a[:, :6].mean(1), a[:, -6:].mean(1)
+    if np.abs(left - right).max() < 30: return im      # nothing runs out of it
+    room = np.where((left.sum(1) < right.sum(1))[:, None], left, right)[:, None]; u = np.clip(np.arange(im.width) / (by * im.width), 0, 1); u = (u * u * (3 - 2 * u))[None, :, None]
+    return Image.fromarray((room + (a - room) * u * u[:, ::-1]).round().astype(np.uint8))
+
 def cut(im):
     x0, y0, x1, y1 = person(im); h = max((y1 - y0) * (1 + 2 * AIR), (x1 - x0) * (1 + 2 * AIR) * 9 / 16); w = h * 16 / 9
     if im.width < w < im.width * 1.1: w = im.width; h = w * 9 / 16      # nearly fits: a little less air, no edges to fill
@@ -34,6 +40,7 @@ def cut(im):
     if h <= im.height: top = min(max(top, 0), im.height - h)
     if w <= im.width: left = min(max(left, 0), im.width - w)
     pad = int(max(0, -left, left + w - im.width, -top, top + h - im.height)) + 1      # wider than the film: the room goes on
+    if pad > 1: im = fade(im)
     a = np.pad(np.asarray(im), ((pad, pad), (pad, pad), (0, 0)), mode="edge")
     a = (255 * (a / 255) ** LIFT).round().astype(np.uint8)
     return Image.fromarray(a).resize(SIZE, Image.LANCZOS, box=(left + pad, top + pad, left + pad + w, top + pad + h))
