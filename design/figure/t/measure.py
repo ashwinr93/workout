@@ -47,3 +47,8 @@ for k in(0,20,40):
     d=np.array([np.linalg.norm(rb-q,axis=1).min() for q in s_[::15]]); print('LOG row',k,'blade edge to spine cm',round(float(loc[:,2].min()-sl[:,2].mean()),1),'nearest rib cm',d.min().round(1),'chest twist',round(float(np.degrees(np.arcsin((T@np.array([0,0,1.]))[1]))),1),'elbow',an(J(P,'upperarm01'),J(P,'lowerarm01'),J(P,'wrist')))
 for ex,k in(('couch',0),('couch',40),('bridge',40),('rdl',1)):
     bones_at(ex,k); print('LOG kneecap',ex,k,'tendon length off by cm',round(float(POSED['cap'][0]),2),'of',round(float(LT),1))
+for ex,ks in(('sumodl',(0,20,30,40)),('sumofault',(40,))):      # the sumo deadlift: knees over the toes at every depth that bends them, back flat, more upright than a deadlift, the dumbbell close, his weight over his feet
+    for k in ks:
+        D,P,pr,X=at_(ex,k); w=pr[0][1]; kw=[round(float(np.degrees(np.arctan2(sg*(P[IDX['lowerleg01'+s]]-P[IDX['foot'+s]])[2],(P[IDX['lowerleg01'+s]]-P[IDX['foot'+s]])[0]))),1) for s,sg in(('.R',1),('.L',-1))]; bend=round(180-an(J(P,'upperleg01'),J(P,'lowerleg01'),J(P,'foot')),1); low=round(pit(D['spine03'])-pit(D['root']),1)
+        o=[n for n,q in(('knees off the toes',ex=='sumodl' and bend>30 and max(abs(a-TO) for a in kw)>5),('back not flat',abs(low)>12),('dumbbell far',abs(w[0]-P[IDX['foot.R']][0])>17)) if q]
+        print('LOG',ex,k,'knee bend',bend,'knees point',kw,'toes',TO,'back lean',pit(D['spine01']),'low back bend',low,'hips above floor',round(float(P[IDX['upperleg01.R']][1]-FL),1),'knee above floor',round(float(P[IDX['lowerleg01.R']][1]-FL),1),'dumbbell ahead of ankle',round(float(w[0]-P[IDX['foot.R']][0]),1),'OFF: '+', '.join(o) if o else '')

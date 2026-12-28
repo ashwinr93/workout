@@ -118,6 +118,14 @@ def swell_press(o,D,P,key):      # the press's muscles as they shorten, by the s
     for n,l,d in(('chest',L[0],1.8),('triceps',L[1],2.2)): x=mask([n],0); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],0),0,1); push=g/np.maximum(w,1e-3)*b*b*(3-2*b); attr(o,'push',push); print('LOG press muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
+def swell_sumo(o,D,P,key):      # the sumo deadlift's muscles as they shorten, by the same rule, on straight lines on this figure: the glutes from the back of the pelvis to the top of the thigh bone, the hamstrings from the seat bone to below the knee, the adductors from the pubic bone to the middle of the thigh bone
+    def lens(D,P):
+        R=D['root']; H,K=P[IDX['upperleg01.R']],P[IDX['lowerleg01.R']]; F,T=D['upperleg02.R'],D['lowerleg01.R']; p=lambda *v:H+R@np.array(v,float); return np.array([np.linalg.norm(p(-10,6,-7)-(H+F@np.array([-2,-10,3.]))),np.linalg.norm(p(-4,-8,-5)-(K+T@np.array([-3,-4,0.]))),np.linalg.norm(p(4,-5,-9)-(H+F@np.array([0,-24,0.])))])
+    if 'swells' not in _co: _co['swells']=(lens(*pose('sumodl',0.)[:2])+lens(*pose('sumodl',1.)[:2]))/2
+    L=lens(D,P)/_co['swells']; g=np.zeros(NV); w=np.zeros(NV)
+    for n,l,d in(('gmax',L[0],2.2),('hams',L[1],1.8),('adductors',L[2],1.6)): x=mask([n],0); g+=x*3*(l**-.5-1)*d; w+=x
+    for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
+    b=np.clip(bulk(SET[key][1][0],0),0,1); push=np.clip(g/np.maximum(w,1e-3),-.8,.8)*b*b*(3-2*b); attr(o,'push',push); print('LOG sumo muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
 def spots(D,P):      # places worth naming, in the picture
     from bpy_extras.object_utils import world_to_camera_view as wtc
     sc.view_layers[0].update()
@@ -134,6 +142,7 @@ def spots(D,P):      # places worth naming, in the picture
         T=D['spine01']; on=lambda x:np.array([x[0],FL,x[2]])
         for s,n,sg in(('.R','R',1.),('.L','L',-1.)): S_,E_=P[IDX['upperarm01'+s]],P[IDX['lowerarm01'+s]]; r.update({'sho'+n:S_,'elb'+n:E_,'elbF'+n:on(E_),'side'+n:np.array([P[IDX['upperleg01'+s]][0],E_[1],S_[2]]),'hand'+n:P[IDX['finger3-1'+s]],'w'+n:np.array(PROPS['w' if n=='R' else 'w2'])})
         a_,e_=(HEADS[IDX[b+'.R']] for b in('upperarm01','lowerarm01')); near=lambda q:POSED['X'][np.argmin(((RESTB-q)**2).sum(1))]; r.update({'chest':near(np.array([a_[0]+13.,a_[1]-8.,2.])),'deltR':near(a_+np.array([8.,0.,3.])),'triR':near(a_+(e_-a_)*.5+np.array([-9.,0,0]))})
+    if 'sumo' in D: r.update(su_spots(D,P))
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
@@ -146,6 +155,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P))
     if any(q=='bench' for q in PROPS['kinds']): a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key)
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
+    if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
     for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
         if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue

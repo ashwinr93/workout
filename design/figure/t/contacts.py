@@ -60,4 +60,11 @@ def press_check(mv,u):      # the floor press: head, back, hips and feet down; t
     w+=['dumbbells meet']*bool(abs(pr[0][1][2]-pr[1][1][2])<2.2*DB); bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,1) for n,v in k.items()},'arms',np.round(a_,1),'hand to dumbbell, him to dumbbell, dumbbell to floor',np.round(r,1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('press',7),('presslift',7),('presstake',5),('presssit',11),('flared',5)):
     for u in np.linspace(0,1,n): press_check(mv,u)
+def sumo_check(mv,u):      # the sumo deadlift: both feet flat (one may be off the floor while it steps), both hands shut on the handle and clear of each other, the dumbbell on the floor, nearly on it or lifted, and never in his legs
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); q=pr[0]; g=db_depth(X,*q[1:]); own=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('foot','toe'))]); low=float(q[1][1]-SR*1.06*.866-FL)
+    r=dict(feet=float(part(X,'foot')[:,1].min()-FL),hands=float(g[HANDS].min()),body=float(g[~HANDS].min()),apart=float(X[ends_of('.R')][:,2].min()-X[ends_of('.L')][:,2].max()),low=low); shut=mv not in('sumofeet',) and not(mv=='sumotake' and u<1)
+    w=[n for n,q_ in(('feet',not -1.6<=r['feet']<=.8),('hands',shut and not -1.2<=r['hands']<=.1 or r['hands']<-1.2),('body',r['body']<-1.3),('hands in each other',shut and r['apart']<-1),('dumbbell',low<-.1 or mv in('sumofeet','sumotake','sumoset') and low>.5 or mv=='sumodl' and u==1 and not 2<low<7)) if q_]
+    bad+=len(w); print('LOG ',mv,round(float(u),2),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('sumofeet',7),('sumotake',9),('sumoset',3),('sumolift',5),('sumodl',7),('sumofault',3)):
+    for u in np.linspace(0,1,n): sumo_check(mv,u)
 print('LOG',bad,'off')
