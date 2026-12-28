@@ -3,12 +3,12 @@
 SU_ST,SU_TO=31.,26.      # each ankle from the middle, cm (his hip joints are 10.8, his shoulder joints 18); toes turned out, degrees
 SU_SR,SU_SL,SU_SH=5.8,33.4,6.2      # the dumbbell: half its height, its length, how thick each head is: its handle is long enough for two hands side by side
 SU_LEAN=58.      # how far his chest leans at the floor, degrees
-SU_AHEAD=16.5      # how far in front of his ankles the dumbbell goes straight up and down: just clear of his thighs when he stands, su_over the balls of his feet
+SU_AHEAD=16.5      # how far in front of his ankles the dumbbell goes straight up and down: just clear of his thighs when he stands, over the balls of his feet
 SU_LOW=.93      # where a rep turns round: the dumbbell about 5 cm off the floor
 SU_OPEN={'spine03':1.5,'spine02':5.,'spine01':9.,'neck01':9.,'neck02':8.,'neck03':7.,'head':6.}      # the chest a little open as he leans, so a straight back looks straight, degrees
 _S={}
 su_sez=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
-def su_leg(D,P,s,ankle,toes,cave=0.,heel=0.):      # one leg from the hip, where it is, to an ankle: the knee su_over the line the toes point along, the kneecap facing the way the knee bends (the box squat's)
+def su_leg(D,P,s,ankle,toes,cave=0.,heel=0.):      # one leg from the hip, where it is, to an ankle: the knee over the line the toes point along, the kneecap facing the way the knee bends (the box squat's)
     sg=1. if s=='.R' else -1.; H=P[IDX['upperleg01'+s]]; A=np.array(ankle,float); t=np.radians(toes); toe=np.array([np.cos(t),0,sg*np.sin(t)]); n=unit(A-H); l1,l2=SEG[s],SEG2[s]; L=min(np.linalg.norm(A-H),l1+l2-.02); c=(l1*l1+L*L-l2*l2)/(2*l1*L); r=l1*np.sqrt(max(0,1-c*c)); m0=unit(toe-(toe@n)*n); knee=lambda m:H+l1*c*n+r*m; to=lambda a:about(n,a*sg)@m0
     out=lambda a:sg*(knee(to(a))[2]-A[2])-np.tan(t)*(knee(to(a))[0]-A[0]); bend=np.degrees(np.arcsin(min(1,r/l1)))+np.degrees(np.arcsin(min(1,r/l2))); a=halve(-60,80,16,lambda a:out(a)>=0)*su_sez(bend/45); m=to(a)      # nearly straight, there is no telling where a knee points, so there it goes the way the toes do
     k=knee(m); X=lambda y:unit(m-(m@y)*y); y1,y2=unit(H-k),unit(k-A); f1,f2=(np.stack([X(y),y,np.cross(X(y),y)],1) for y in(y1,y2)); fe,ti=f1@A0['fem'+s],f2@A0['tib'+s]; b=unit(head('lowerleg01'+s)-head('upperleg01'+s)); sw=aim(D['root'],D['root']@b,fe@b)
@@ -27,12 +27,16 @@ def su_stand(D,hip,st=None,ax=0.):      # hips put there (the middle of the two 
     P=fk(D,np.zeros(3)); P=fk(D,np.array([hip[0],hip[1],0.])-(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2*[1,1,0]+P[IDX['root']]*0)
     for s,sg in(('.R',1.),('.L',-1.)): su_plant(D,P,s,(ax,FL+AY,sg*(SU_ST if st is None else st)))
     return fk(D,P[IDX['root']])
-SU_GRIPS=(0.,14.,5.4)      # as GRASP: his palm straight su_over the handle; his forearms come in towards the middle; each hand from the middle
+SU_GRIPS=(0.,14.,5.4)      # as GRASP: his palm straight over the handle; his forearms come in towards the middle; each hand from the middle
+SU_TUCK={2:60.,3:60.,4:45.,5:45.}      # how much further his fingertips curl in, degrees: the grasp alone leaves them standing up behind the handle
 def su_grip(s):      # both hands closed on the handle (the bridge's grasp), found once: each bone's turn and the wrist's place in the handle's own frame (down his palm, out from it, across him)
     global BDB,BL,BH,GRASP
     if ('su',s) not in _B:
         was,keep=(BDB,BL,BH,GRASP),{k:_B.pop(k) for k in('.R','.L','close') if k in _B}; BDB,BL,BH,GRASP=SU_SR,SU_SL,SU_SH,SU_GRIPS
-        for q in('.R','.L'): G_,wr=grasp(q); _B['su',q]=({n:m.copy() for n,m in G_.items()},wr.copy())
+        for q in('.R','.L'):
+            G_,wr=grasp(q); G_={n:m.copy() for n,m in G_.items()}; W_=G_['wrist']; ax=np.cross(HAND[q]['hd'],HAND[q]['pn'])
+            for i in range(2,6): G_[f'finger{i}-3']=W_@about(ax,SU_TUCK[i])@W_.T@G_[f'finger{i}-3']
+            _B['su',q]=(G_,wr.copy())
         BDB,BL,BH,GRASP=was; [_B.pop(k,None) for k in('.R','.L','close')]; _B.update(keep)
     return _B['su',s]
 def su_open(s,g):      # his hand part-way open (0) to closed (1): each joint opens by its own share; the bones as the wrist sees them
@@ -59,7 +63,7 @@ def su_hold(D,P,c,a,g=1.):      # both hands round the handle whose middle is at
 def su_db(c): return('db',c,np.array([0,0,1.]),(0,1.,0),SU_SR,SU_SL,SU_SH)
 def su_tip(D,P,c=None,kg=75.,db=16.):      # how far his weight and the dumbbell's together are in front of his ankles, cm (measure.py's shares)
     m=lambda b:(P[IDX[b+'.R']]+P[IDX[b+'.L']])/2; hip,kn,an_,sh=(m(b) for b in('upperleg01','lowerleg01','foot','upperarm01')); hd=P[IDX['head']]+D['head']@np.array([1.,7.,0]); w=np.array([SU_AHEAD,0,0]) if c is None else c; q=[(.497,(hip+sh)/2),(.081,hd),(.1,(sh+w)/2),(.2,hip+(kn-hip)*.43),(.093,kn+(an_-kn)*.43),(.029,np.array([7.,0,0]))]+([(db/kg,w)] if db else []); return float(sum(s*v[0] for s,v in q)/sum(s for s,_ in q))
-SU_OVER=6.5      # where that should be: su_over the middle of his feet; stood tall his hips stay a little further back, so the dumbbell hangs in front of his thighs
+SU_OVER=6.5      # where that should be: over the middle of his feet; stood tall his hips stay a little further back, so the dumbbell hangs in front of his thighs
 su_over=lambda le:SU_OVER-2.4*(1-su_sez((le-1.5)/20.))
 def su_lean_at(u): return 1.5+(SU_LEAN-1.5)*(1-(1-min(1.,u))**1.7)      # he leans first and most of the way, so that from the floor hips and chest rise together
 SU_FULL=.996      # stood: how nearly straight his legs are
@@ -104,7 +108,7 @@ def su_hang(D,P,out=17.):      # both arms hanging by his sides, palms in, whate
     return P
 SU_FLOORC=np.array([SU_AHEAD,SU_HANG,0.])      # the dumbbell lying on the floor
 SU_OVERIT=.89      # how far down he is when his open hands are just above the handle
-def sumotake(u):      # stood wide su_over it with empty hands (0), squatting down as his arms come to it (.62), open hands down onto the handle (.76), and shut (1); shoulders still hanging
+def sumotake(u):      # stood wide over it with empty hands (0), squatting down as his arms come to it (.62), open hands down onto the handle (.76), and shut (1); shoulders still hanging
     d=SU_OVERIT*su_sez(u/.6)+(1-SU_OVERIT)*su_sez((u-.58)/.2); sag=su_sez(u/.5); r=su_sez((u-.12)/.46); g=su_sez((u-.78)/.2); D,P,c,a=su_at(d,sag,.01+15.99*su_sez(u/.62)); E={k:v.copy() for k,v in D.items()}; Q=su_hang(E,P) if r<1 else P; D0={k:v.copy() for k,v in D.items()}; Q1=su_hold(D,P,c+np.array([.7*max(0.,c[1]-SU_HANG-3.5),0,0]),a,g)
     if r<1:      # each hand on its way from his side to the handle: the wrist along a line between the two places, the hand turning and opening as it goes
         for s,sg in(('.R',1.),('.L',-1.)):
@@ -117,7 +121,7 @@ def sumotake(u):      # stood wide su_over it with empty hands (0), squatting do
     else: P=Q1
     return D,P,[su_db(SU_FLOORC)]
 SU_ARMB=['clavicle','shoulder01','upperarm01','upperarm02','lowerarm01','lowerarm02']
-SU_BACK,SU_NARROW,SU_NTOE=-25.,12.,8.      # where he stands before he steps in su_over it: behind the dumbbell, feet under his hips
+SU_BACK,SU_NARROW,SU_NTOE=-25.,12.,8.      # where he stands before he steps in over it: behind the dumbbell, feet under his hips
 def sumofeet(u):      # from behind the dumbbell he steps out and forward, one foot either side of it: feet wide, toes out
     a,b=su_sez((u-.06)/.36),su_sez((u-.54)/.36); st=dict(R=a,L=b); up=dict(R=np.sin(np.pi*a)*6.,L=np.sin(np.pi*b)*6.); D=su_trunk(1.5+3*np.sin(np.pi*su_sez(u))); F_={}
     for q,sg in(('R',1.),('L',-1.)): t=st[q]; F_['.'+q]=(np.array([SU_BACK*(1-t),FL+AY+up[q],sg*(SU_NARROW+(SU_ST-SU_NARROW)*t)]),SU_NTOE+(SU_TO-SU_NTOE)*t,18.*np.sin(np.pi*t)*(1-t))
