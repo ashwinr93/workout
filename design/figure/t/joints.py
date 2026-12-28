@@ -78,7 +78,7 @@ def pose_bones(D,P):
         o.data.vertices.foreach_set('co',theirs(x).astype('f4').ravel()); o.data.update()
 POSED={}; PROPS={}
 _make=make
-def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['w2']=w[1] if len(w)>1 else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
+def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['w2']=w[1] if len(w)>1 else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['cushion']=next((q for q in pr if q[0]=='cushion'),None); PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); return _make(pr,*a)
 _dp=deform
 def deform(D,P): POSED.update(D={k:v.copy() for k,v in D.items()},P=P.copy()); POSED['X']=_dp(D,P); return POSED['X']
 def bones_shot(path,others,key):
@@ -130,6 +130,8 @@ def spots(D,P):      # places worth naming, in the picture
     s_=POSED['X'][np.argmax(WB,1)==IDX['upperleg01.R']]; s_=s_[np.argmin(s_[:,1])]; on=lambda x:np.array([x[0],FL,x[2]]); r.update({'seat':s_,'seatF':on(s_),'sole':on(r['ankle']),'soleL':on(r['ankleL']),'stomach':P[IDX['spine02']]+D['spine02']@np.array([11.5,3.,-4.]),'fistR':P[IDX['finger3-1.R']],'fistL':P[IDX['finger3-1.L']]})      # the lowest of his near buttock, and the floor under it and under each ankle
     if any(q=='bench' for q in PROPS.get('kinds',())):      # the row: his supporting arm and thigh; a line laid across his shoulders, a little above his back; and where his muscles lie on the skin
         s1,s2=P[IDX['upperarm01.R']],P[IDX['upperarm01.L']]; n_=D['spine01']@np.array([-1.,0,0]); m_=(s1+s2)/2*np.array([1,0,1])+np.array([0,s2[1]+2.,0])+n_*21; z_=D['spine01']@np.array([0,0,27.]); r.update({'shoulderL':s2,'palmL':(P[IDX['wrist.L']]+P[IDX['finger3-1.L']])/2,'levR':m_+z_,'levL':m_-z_,'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.])})
+    if 'couch' in PROPS['kinds']:      # the couch stretch: the cushion's near front corner, the middle of the foot on the couch, his hands on his thigh
+        cu=PROPS['cushion']; f_=POSED['X'][WB[:,IDX['foot.R']]>.6]; r.update({'pad':np.array([cu[1]+11.,FL+7.,cu[2]+11.]),'footTop':f_.mean(0),'palms':(P[IDX['finger3-1.R']]+P[IDX['finger3-1.L']])/2})
     if 'fp' in D:      # the floor press: his other arm, the floor under each elbow, the line down each side of him, the front of the near shoulder
         T=D['spine01']; on=lambda x:np.array([x[0],FL,x[2]])
         for s,n,sg in(('.R','R',1.),('.L','L',-1.)): S_,E_=P[IDX['upperarm01'+s]],P[IDX['lowerarm01'+s]]; r.update({'sho'+n:S_,'elb'+n:E_,'elbF'+n:on(E_),'side'+n:np.array([P[IDX['upperleg01'+s]][0],E_[1],S_[2]]),'hand'+n:P[IDX['finger3-1'+s]],'w'+n:np.array(PROPS['w' if n=='R' else 'w2'])})
@@ -153,6 +155,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
         q.foreach_set('value',main*0 if l=='plain' else main); o.data.update(); put(MT[l],o,slot,rims); shot(path(l))
     for q in[o]+ob: bpy.data.meshes.remove(q.data)
     return a
+if __name__=='__main__' and sys.argv[-1].startswith('couch'): ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the deadlift lesson's red (flex.py)
 SPP=int(os.environ.get('SPP',48)); MT={n:tmats(n) for n in('plain','real','muted','deep')} if __name__=='__main__' else {}; rims=RIMS()
 if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py); LOOKS= (empty) only works out where the names go
     for x in sys.argv[-1].split(','):

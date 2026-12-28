@@ -16,7 +16,9 @@ try{ for(const[b,w,h,n]of[['chromium',402,780,'phone'],['chromium',852,340,'land
   const seek=t=>p.evaluate(t=>{document.getElementById('lesson').currentTime=t},t),want=(ok,what,s)=>{if(!ok){bad++;console.log('OFF',n,x,what,JSON.stringify(s))}};
   let s=await st(); want(s.name===plan.name&&s.over<=0&&!s.err,'opens',s); await p.click('#big'); await p.waitForTimeout(2500); s=await st(); want(!s.paused&&s.t>1,'plays',s);
   await seek(mid.at+1); await p.waitForTimeout(700); s=await st(); want(s.say===mid.text,'shows the line being said',s); const w=plan.words.find(w=>w.at<=s.t&&s.t<w.until); want(!w||s.words===[w.title,w.sub].filter(Boolean).join(' '),'shows the words for it',s); await p.screenshot({path:`${out}/${n}-${x}-1.png`});
-  await seek(plan.seconds-1); await p.waitForTimeout(3500); s=await st(); want(s.looping&&!s.lpaused&&s.lt>.5,'goes on to the loop',s); await p.screenshot({path:`${out}/${n}-${x}-2.png`});
+  await seek(plan.seconds-1); await p.waitForTimeout(3500);
+  if(plan.getin){const g=()=>p.evaluate(()=>{const v=document.getElementById('getin');return{getting:document.getElementById('app').classList.contains('getting'),paused:v.paused,t:v.currentTime}}); s=await g(); want(s.getting&&!s.paused&&s.t>.5,'goes on to getting in',s); await p.screenshot({path:`${out}/${n}-${x}-getin.png`}); await p.evaluate(t=>{document.getElementById('getin').currentTime=t},plan.getin-1); await p.waitForTimeout(3500)}
+  s=await st(); want(s.looping&&!s.lpaused&&s.lt>.5,'goes on to the loop',s); await p.screenshot({path:`${out}/${n}-${x}-2.png`});
   await p.click('#pp'); s=await st(); want(s.lpaused,'pauses',s); await p.click('#again'); await p.waitForTimeout(900); s=await st(); want(!s.looping&&!s.paused&&s.t<3,'starts again',s)}
  want2(er,n)}finally{await B.close()} console.log(n,'done')}}finally{srv.close()}
 function want2(er,n){if(er.length){bad++;console.log('OFF',n,er)}}

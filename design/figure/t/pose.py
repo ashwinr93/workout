@@ -96,13 +96,13 @@ def make(props,iron,chrome,pad):
             x0,x1,z0,z1=p[1:]; z=(z0+z1)/2; out+=box((x0,FL+35.5,z0),(x1,FL+43,z1),pad,2.4)+box((x0+9,FL+30,z-2.4),(x1-9,FL+35,z+2.4),iron,.6)      # a flat bench: the pad on a steel beam, two posts, a foot across under each
             for x in(x0+14,x1-14): out+=box((x-2.5,FL+3,z-2.5),(x+2.5,FL+31,z+2.5),iron,.6)+box((x-2.6,FL,z0+.5),(x+2.6,FL+4.6,z1-.5),iron,1.)
         elif p[0]=='mat': w,h=(p[3],.12) if len(p)>3 else (34,0); out+=box((p[1],FL-1.2,-w),(p[2],FL+h,w),pad,.5)      # a mat given its own half width also stands clear of the shadow floor (scene.py), which is .6 mm above FL and otherwise shows on it as a patch
-        elif p[0]=='couch': out+=box((p[1]-54,FL+3,-34),(p[1],p[2],44),pad,3.5)+box((p[1]-70,FL+3,-34),(p[1]-48,p[2]+30,44),pad,6)
+        elif p[0]=='couch': out+=couch_make(p[1],p[2],pad)
         elif p[0]=='chair':      # beside him, its back towards him, the top rail where a hand can rest
             x,z,t=p[1:]
             for a in(-19,19): out+=box((x+a-1.7,FL,z-1.7),(x+a+1.7,t-1,z+1.7),pad,.8)+box((x+a-1.7,FL,z-41.7),(x+a+1.7,FL+44,z-38.3),pad,.8)
             out+=box((x-21,FL+43,z-42),(x+21,FL+47,z+1),pad,1.2)+box((x-21,t-8,z-1.6),(x+21,t,z+1.6),pad,1.2)+box((x-19,t-22,z-1.2),(x+19,t-16,z+1.2),pad,1)
         elif p[0]=='towel':
             for V,F_ in p[1]: m=bpy.data.meshes.new('towel'); m.from_pydata(theirs(V).tolist(),[],F_); m.shade_smooth(); o=bpy.data.objects.new('towel',m); sc.collection.objects.link(o); m.materials.append(cloth); out.append(o)
-        elif p[0]=='cushion': out+=box((p[1]-15,FL,p[2]-15),(p[1]+17,FL+PADH,p[2]+15),iron,2.2)
+        elif p[0]=='cushion': out+=cushion_make(p[1],p[2],iron)
     return out
 exec(open(S+'t/moves.py').read())
