@@ -49,7 +49,8 @@ def bulk(mains,side=0):      # how deep inside the working muscles a point lies,
     k=(tuple(mains),side)
     if k not in _bk:
         x=mask(mains,side)
-        for _ in range(45): x=.35*x+.65*nbf(x)
+        for _ in range(14 if 'frontdelts' in mains else 45): x=.35*x+.65*nbf(x)
+        if 'upperchest' in mains: x=np.minimum(1.25*bulk(['chest'],side),.66+np.minimum(0,UPPER_CM)*.032)      # the upper chest in full red, fading over the 9 cm below it: the rest of the chest works too, but less, and a red that stops at the line looks like a strap
         _bk[k]=x
     return _bk[k]
 def paint(o,mains,helps,side=0,hside=0):

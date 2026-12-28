@@ -90,6 +90,12 @@ def bones_shot(path,others,key):
     shot(path)
     for q in hid: q.hide_render=False
     for q in OBJ: q.hide_render=True
+_pb=pose_bones; _bs=bones_shot; _q=next(o for o in OBJ if o.name=='right scapula'); BL2=_q.copy(); BL2.data=_q.data.copy(); BL2.data.flip_normals(); BL2.hide_render=True; sc.collection.objects.link(BL2)
+def pose_bones(D,P):      # the incline press shows both shoulder blades: the left one is the right one's mirror image, since both sides of him do the same there
+    _pb(D,P)
+    if 'ip' in D:
+        o=next(o for o in OBJ if o.name=='right scapula'); v=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',v); BL2.data.vertices.foreach_set('co',theirs(ours(v.reshape(-1,3).astype('f8'))*[1,1,-1.]).astype('f4').ravel()); BL2.data.update()
+def bones_shot(path,others,key): BL2.hide_render=not key.startswith('ip'); _bs(path,others,key); BL2.hide_render=True
 WALL=-20.6      # just behind him: his hips reach it part way down (step 22), when the coach says to tap it
 _co={}
 def skin_of(o): v=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',v); return v.reshape(-1,3)
@@ -165,6 +171,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'ss' in D: r.update(ss_spots(D,P))
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     if 'iu' in D: r.update(iu_spots(D,P))
+    if 'ip' in D: r.update(ip_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -177,6 +184,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if any(q=='bench' for q in PROPS['kinds']): a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key)
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
+    if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
     main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)

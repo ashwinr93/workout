@@ -1,7 +1,7 @@
 # lesson.py: one exercise taught to the coach's own recorded voice, then a quiet loop to train beside. This is the cutting room; what each lesson shows is in lessons/<exercise>.py.
 # python3 lesson.py <exercise> -> page/lesson/<exercise>/: lesson.mp4, loop.mp4, a hold's getin.mp4 and lesson.json, as the app uses them; <exercise> words -> only lesson.json, when only words have changed. The films hold the marks but not the words: lesson.json lists those (words, loopWords) and the app draws them. | <exercise> <folder> 1,4.5,r2 (single moments with their words; r: of the loop, g: of getting in). Then check/lesson.py.
 # The picture follows the voice: a beat is one or two of the coach's lines, and what is shown while they are said. Frames come from joints.py and flex.py (shots.py, under the exercise's name).
-import sys,os,json,subprocess,functools; from multiprocessing import Pool; from backdrop import *; from marks import *; from PIL import ImageOps; from shots import PARTS
+import sys,os,json,subprocess,functools,traceback; from multiprocessing import active_children; from concurrent.futures import ProcessPoolExecutor; from backdrop import *; from marks import *; from PIL import ImageOps; from shots import PARTS
 HERE=os.path.dirname(os.path.abspath(__file__)); O=HERE+'/../out/'; ROOT=HERE+'/../../../'; F=30; EX=sys.argv[1]; Z=.0085
 sm=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 CLIP=json.loads(subprocess.run(['node','-e','''const d=require(process.argv[1]+"tools/load.cjs"),m=require(process.argv[1]+"audio/manifest.json"),S=d.SAY,k=process.argv[2],e=d.describe(k,0),z=d.dose(k),t={next:S.nextUp(),name:S.name(k,0),sets:S.sets(z.sets),target:S.target(z),...(z.time?{}:{rest:S.restBetween(z.rest)}),works:S.works(k,0),kit:S.kit(k,0),remember:S.remember(),key:S.key(k,0)};
@@ -122,11 +122,15 @@ def write(out,js,voice):
     if voice:
         for i,(t,c) in enumerate(CUES): a+=['-i',f'{ROOT}audio/{CLIP[c][1]}.m4a']; fl.append(f'[{i+1}:a]aresample=48000,adelay={round(t*1000)}:all=1[a{i}]')
         fl.append(''.join(f'[a{i}]' for i in range(len(CUES)))+f'amix=inputs={len(CUES)}:normalize=0:duration=longest,apad[a]')
-    c=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(F),'-i','-']+a+(['-filter_complex',';'.join(fl),'-map','0:v','-map','[a]','-c:a','aac','-b:a','128k','-t',str(len(js)/F)] if voice else [])+['-vf','scale=out_color_matrix=bt709','-c:v','libx264','-preset','slow','-crf','21','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out]
+    c=['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(F),'-i','-']+a+(['-filter_complex',';'.join(fl),'-map','0:v','-map','[a]','-c:a','aac','-b:a','128k','-t',str(len(js)/F)] if voice else [])+['-vf','crop=trunc(iw/2)*2:trunc(ih/2)*2,scale=out_color_matrix=bt709','-c:v','libx264','-preset','slow','-crf','21','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',out]
     p=subprocess.Popen(c,stdin=subprocess.PIPE)
-    with Pool(6) as P:
-        for b in P.imap(job,js,chunksize=15): p.stdin.write(b)
-    p.stdin.close(); assert p.wait()==0; print(out,os.path.getsize(out)//1024,'KB',round(len(js)/F,1),'s')
+    P=ProcessPoolExecutor(6)
+    try:
+        for b in P.map(job,js,chunksize=15): p.stdin.write(b)
+        P.shutdown(); p.stdin.close(); assert p.wait()==0,'ffmpeg failed: its own message is above'
+    except BaseException:      # a picture that can't be drawn, a worker that dies or ffmpeg giving up: say so and stop at once, for a pool left to close by itself can wait for ever
+        traceback.print_exc(); p.kill(); [q.kill() for q in active_children()]; sys.stdout.flush(); os._exit(1)
+    print(out,os.path.getsize(out)//1024,'KB',round(len(js)/F,1),'s')
 e=0.
 for t,c in CUES:      # no line starts before the last one is over
     assert t>=e+.05,f'{c} starts {e-t:.2f}s too soon'; e=t+CLIP[c][2]
