@@ -720,3 +720,4 @@ MOVES.update({'gobletsquat':gobletsq,'gobletup':gobletup,'gobletcave':gobletcave
 SQUATS={'boxsquat':'q','gobletsquat':'v'}      # the squats whose muscles flex.py works, and the view each is seen in (render.py's SET)
 exec(open(S+'t/pushup.py').read())
 exec(open(S+'t/sumo.py').read())
+exec(open(S+'t/split.py').read())

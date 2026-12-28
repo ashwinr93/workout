@@ -126,6 +126,14 @@ def swell_sumo(o,D,P,key):      # the sumo deadlift's muscles as they shorten, b
     for n,l,d in(('gmax',L[0],2.2),('hams',L[1],1.8),('adductors',L[2],1.6)): x=mask([n],0); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],0),0,1); push=np.clip(g/np.maximum(w,1e-3),-.8,.8)*b*b*(3-2*b); attr(o,'push',push); print('LOG sumo muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
+def swell_split(o,D,P,key):      # the split squat's, on the front leg, by the same rule and lines: the glutes as above, the quads down the front of the thigh and round the knee
+    def lens(D,P):
+        R=D['root']; H,K,A=(P[IDX[b+'.R']] for b in('upperleg01','lowerleg01','foot')); return np.array([np.linalg.norm(H+R@np.array([-10.,6,-7])-(H+D['upperleg02.R']@np.array([-2,-10,3.]))),34+4.5*np.arccos(np.clip(unit(K-H)@unit(A-K),-1,1))])
+    if 'swellp' not in _co: _co['swellp']=(lens(*pose('splitsquat',0.)[:2])+lens(*pose('splitsquat',1.)[:2]))/2
+    L=lens(D,P)/_co['swellp']; g=np.zeros(NV); w=np.zeros(NV)
+    for n,l,d in(('gmax',L[0],2.2),('quads',L[1],2.4)): x=mask([n],1); g+=x*3*(l**-.5-1)*d; w+=x
+    for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
+    b=np.clip(bulk(SET[key][1][0],1),0,1); push=np.clip(g/np.maximum(w,1e-3),-.8,.8)*b*b*(3-2*b); attr(o,'push',push); print('LOG split squat muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
 def spots(D,P):      # places worth naming, in the picture
     from bpy_extras.object_utils import world_to_camera_view as wtc
     sc.view_layers[0].update()
@@ -149,6 +157,7 @@ def spots(D,P):      # places worth naming, in the picture
         for s,sg,n_ in(('.R',1.,''),('.L',-1.,'L')): h_=P[IDX['upperleg01'+s]]+np.array([0,-14.,sg*9.]); r.update({'side'+n_:h_,'sideF'+n_:np.array([P[IDX['foot'+s]][0]+8.,FL,h_[2]])})      # the outside of his hips, and the floor under it
         r.update({'elbowL':P[IDX['lowerarm01.L']],'shoulderL':P[IDX['upperarm01.L']],'chest':P[IDX['spine01']]+D['spine01']@np.array([13.,4.,0]),'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.]),'quad':(r['hip']+r['knee'])/2+D['upperleg02.R']@np.array([5.,0,3.]),'edge':PROPS.get('edge'),'lands':None if PROPS.get('edge') is None else np.array([-17.,PROPS['edge'][1],13.])})      # edge: the seat's back corner on the near side; lands: where his near buttock comes down on it
     if 'sumo' in D: r.update(su_spots(D,P))
+    if 'ss' in D: r.update(ss_spots(D,P))
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     if 'iu' in D: r.update(iu_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
@@ -164,6 +173,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
+    if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
     main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
     for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
         if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue
