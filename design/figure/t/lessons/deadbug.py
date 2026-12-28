@@ -5,19 +5,19 @@ BEATS=[
  B([('works',.35)],[('repB~','real',0,0,.5),('repB~','real',0,1,1.8),('repB~','real',1,1,.8),('repB~','real',1,0,1.6)],[C(.5,4.2,'Abs','the front of your stomach'),('land',.9,4.2,'abs',.12,-1.)]),
  B([('setup0',.35)],[('sit~','plain',0,0,.6),('sit~','plain',0,1,2.8),('sit~','plain',1,1,1.5)],[C(.35,2.4,'Lie back','on a mat'),C(2.5,4.8,'Arms up','straight above your shoulders'),('over',3.5,4.8)]),
  B([('setup1',.3)],[('feet~','plain',0,0,.4),('feet~','plain',0,1,2.8),('feet~','plain',1,1,2.4)],[C(.3,2.9,'Feet up','one at a time'),C(3.,5.5,'Knees','over your hips, at a right angle'),('square',3.4,5.5)]),
- B([('setup2',.3)],[('brace~','plain',0,1,1.),('brace~','plain',1,1,3.),('brace~','plain',1,0,1.)],[C(.4,4.8,'Brace','your stomach'),('spot',1.1,3.9,'abs')]),
+ B([('setup2',.3)],[('brace~','plain',0,1,1.),('brace~','real',1,1,3.),('brace~','plain',1,0,1.)],[C(.4,4.8,'Brace','your stomach'),('land',1.3,3.9,'abs',.12,-1.)]),
  B([('move0',.3),('move1',5.2)],[('repA~','plain',0,0,.4),('repA~','plain',0,1,4.4),('dip~','plain',0,1,1.),('dip~','plain',1,1,2.7)],[C(.3,5.,'Slowly','one arm back, the opposite leg straight'),('reach',.5,4.6),C(5.2,8.4,'Stop','just above the floor'),('hover',5.9,8.4)]),
  B([('move2',.2)],[('dip~','plain',1,1,1.4),('low~','plain',1,0,2.1),('rise~','plain',0,1,1.)],[C(.2,1.4,'Pause','for a breath'),C(1.5,3.9,'Bring them back')]),
  B([('move3',.3)],[('repB~','plain',0,1,2.3),('repB~','plain',1,1,.6),('repB~','plain',1,0,2.),('repB~','plain',0,0,.2)],[C(.3,4.8,'Keep breathing','all the way through')]),
- B([('rep',.3)],[('repA~','plain',0,1,1.7),('repA~','plain',1,1,.4),('repA~','plain',1,0,1.4),('repB~','plain',0,1,1.9),('repB~','plain',1,1,1.)],[C(.3,3.4,'One arm','and the opposite leg'),C(3.5,6.2,'Then switch','to the other arm and leg'),('pair',.4,6.2)]),
+ B([('rep',.3)],[('repA~','plain',0,1,1.7),('repA~','plain',1,1,.4),('repA~','plain',1,0,1.4),('repB~','plain',0,1,1.9),('repB~','plain',1,1,1.)],[C(.3,6.2,'Switch','to the other arm and leg each rep'),('pair',.4,6.2)]),
  B([('feel0',.6)],[('repB~','real',1,1,2.6),('repB~','real',1,0,1.8)],[C(.4,4.1,'Stomach muscles','holding your trunk still'),('land',.7,4.1,'abs',.12,-1.)]),
  B([('watch0',1.)],[('repA~','plain',0,0,1.)]+[(p,'plain',a,b,.36) for p in('repA~','repB~')*2 for a,b in((0,1),(1,0))]+[('repA~','plain',0,0,.5),('repA~','plain',0,1,2.8),('repA~','plain',1,1,.5),('repA~','plain',1,0,2.)],[C(1.1,4.3,'Not this','rushing',True),('rush',1.,4.3),C(4.4,9.5,'This','slowly, in control'),('reach',4.6,7.1)]),
  B([('remember',.1),('key',1.)],[('rise~','plain',1,0,1.),('low~','plain',0,1,2.2),('low~','plain',1,1,1.3),('low~','plain',1,0,1.9),('rise~','plain',0,1,1.)],[C(1.,6.3,'Lower back','stays on the floor'),('loin',1.,6.3)]),
 ]
 def _rep(p): return[(p,'real',0,0,.3),(p,'real',0,1,2.3),(p,'real',1,1,1.4),(p,'real',1,0,1.8),(p,'real',0,0,.2)]      # slowly out, a pause for a breath, back
 REPS=[_rep('repB~'),_rep('repA~')]      # an even number of them, so the loop joins itself and the sides still take turns
-REMIND=[('Slowly','one arm back, the opposite leg straight',.2,3.,'reach',.4),('Stop','just above the floor',1.6,4.2,'hover',2.5),('Lower back','stays on the floor',.4,5.6,'loin',.4),('Keep breathing','all the way through',.4,5.6,None,0),('Then switch','to the other arm and leg',.4,5.6,'pair',.4),None]
-SAME={'Slowly':'move0','Stop':'move1','Lower back':'key','Keep breathing':'move3','Then switch':'rep'}
+REMIND=[('Slowly','one arm back, the opposite leg straight',.2,3.,'reach',.4),('Hover','just above the floor',1.6,4.2,'hover',2.5),('Lower back','stays on the floor',.4,5.6,'loin',.4),('Keep breathing','all the way through',.4,5.6,None,0),('Switch','to the other arm and leg each rep',.4,5.6,'pair',.4),None]
+SAME={'Slowly':'move0','Hover':'move1','Lower back':'key','Keep breathing':'move3','Switch':'rep'}
 def sides(m): return 'LR' if m.p.startswith('repB') else 'RL'      # the arm and the leg that move
 def ahead(m,n,gap,least=.05):      # an arrow along what is left of its way out
     q=np.array(A(m.p)[n])[m.i:]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q*m.z,axis=0),axis=1))] if len(q)>1 else np.zeros(1)
@@ -28,7 +28,10 @@ def hover(m):      # the floor under his hand and his heel, and the gap
     h,f=sides(m)
     if m.p.startswith('rep') and m.i<m.last*.93: return
     for a,b in(('low'+h,'lowF'+h),('heel'+f,'heelF'+f)): p,c=m.at(a),m.at(b); m.line([c-[.03,0],c+[.03,0]],w=.0095); m.line([p+[0,.006],c],w=.006)
-def loin(m): a,b=m.at('loinA')+[0,.012],m.at('loinB')+[0,.012]; c=(a+b)/2; g=max(.03,m.grow(.5)); m.line([c+(a-c)*g*1.8,c+(b-c)*g*1.8],w=.0115)      # the floor under his lower back
+def loin(m):      # where his lower back meets the mat: a line that follows the under edge of him there
+    a,b=m.at('loinA'),m.at('loinB'); him=np.asarray(body(m.p,m.i))>127; H,W=him.shape; c,g=(a+b)/2,max(.05,m.grow(.5)); xs=np.linspace(c[0]-abs(a-b)[0]*.9*g,c[0]+abs(a-b)[0]*.9*g,24); top=int((min(a[1],b[1])-.10)*H); ys=[]
+    for x in xs: q=np.where(him[top:int((max(a[1],b[1])+.06)*H),int(x*W)])[0]; ys.append((top+q.max())/H if len(q) else np.nan)
+    ys=np.array(ys); ok=~np.isnan(ys); f=np.polyfit(xs[ok]-c[0],ys[ok],2 if g>.5 else 1); m.line([[x,np.polyval(f,x-c[0])+.013] for x in xs],w=.0115)
 def over(m):      # each hand above its shoulder
     for s in'RL': a,b=m.at('sho'+s),m.at('wr'+s); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def square(m):      # hip, knee, ankle, and the right angle between them

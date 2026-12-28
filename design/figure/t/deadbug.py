@@ -7,13 +7,14 @@ OVER_G=(.22,.42); OVER_C=(0.,.20)      # how much of the arm's movement the shou
 KNEE_=3.      # the straight leg's knee stays this soft, degrees
 TOES=(66.,70.)      # how the foot points, degrees from standing, knee over hip and leg out: an easy foot, toes towards the ceiling
 _D={}
-def easy_hand(s):      # an open hand, fingers long and nearly side by side: each bone's turn from the wrist
+SOFTH,SIDEBY,THUMBIN=.5,1.2,.55      # an open hand: how much of a hanging hand's bend its fingers keep, how far their spread is closed, how far the thumb comes in
+def easy_hand(s):      # fingers long and side by side, softly bent (the sumo deadlift's empty hand, opened): each bone's turn from the wrist
     if ('hand',s) not in _D:
-        H=HAND[s]; Q={'wrist'+s:EYE3,**{f'metacarpal{i}{s}':EYE3 for i in range(1,5)}}; curlset(Q,s,8,12,8,10); ax=np.cross(H['hd'],H['pn'])
-        fan={i:np.degrees(np.arctan2((HEADS[IDX[f'finger{i}-3{s}']]-HEADS[IDX[f'finger{i}-1{s}']])@ax,(HEADS[IDX[f'finger{i}-3{s}']]-HEADS[IDX[f'finger{i}-1{s}']])@H['hd'])) for i in range(2,6)}
+        H=HAND[s]; Q={'wrist'+s:EYE3,**{f'metacarpal{i}{s}':EYE3 for i in range(1,5)}}; ax=np.cross(H['hd'],H['pn']); f=su_spread(s); lean=su_skin(s)['sg']*su_skin(s)['f'][3]['fan']*.6; R=SU_REST; t=lambda q:np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd'])); turn=lambda d:min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(t(q)+d))
         for i in range(2,6):
-            a=.7*(fan[i]-fan[3]); q=about(H['pn'],a); t=lambda q:np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd'])); q=q if abs(t(q)+a)<1 else q.T
-            for j in(1,2,3): Q[f'finger{i}-{j}{s}']=q@Q[f'finger{i}-{j}{s}']
+            for k in(1,2,3): Q[f'finger{i}-{k}{s}']=about(ax,SOFTH*sum(R['curl'][i][:k]))@turn(SIDEBY*f[i]+lean)
+        a,o,b=R['thumb']; sg=np.sign(f[1])
+        for k,m in((1,.45),(2,1.),(3,1.5)): Q[f'finger1-{k}{s}']=about(ax,SOFTH*(o*min(1,m)+b*max(0,m-1)*2))@turn(sg*a*THUMBIN*min(1.,.4+.6*m))
         _D['hand',s]={n[:-2]:m for n,m in Q.items()}
     return _D['hand',s]
 def bug_arm(D,P,s,u,th=None):      # one arm at u; th: how far it has swung back past straight up, degrees, instead
@@ -73,7 +74,7 @@ MATGIVE=.5      # how far he sinks into the mat, cm
 def deform(D,P):      # lying still, his back rests on the mat all along, lower back too: his skin there settles on to it, and what would sink in is pressed flat, as flesh is
     X=_df2(D,P)
     if 'bug' not in D or D['bug'][0]<=0: return X
-    X=armpit(D,P,X); w=float(D['bug'][0]); m=_D.setdefault('trunk',WB[:,[i for n,i in IDX.items() if n in('root','spine05','spine04','spine03','spine02','spine01') or n.startswith(('pelvis','shoulder','clavicle'))]].sum(1)); a,b=P[IDX['spine01']][0]-14,P[IDX['root']][0]+3; g=np.linspace(a,b,28); q=(m>.55)&(np.abs(X[:,2])<13); Y=X[q]
+    X=armpit(D,P,su_fingers(D,P,X)); w=float(D['bug'][0]); m=_D.setdefault('trunk',WB[:,[i for n,i in IDX.items() if n in('root','spine05','spine04','spine03','spine02','spine01') or n.startswith(('pelvis','shoulder','clavicle'))]].sum(1)); a,b=P[IDX['spine01']][0]-14,P[IDX['root']][0]+3; g=np.linspace(a,b,28); q=(m>.55)&(np.abs(X[:,2])<13); Y=X[q]
     e=np.array([Y[np.abs(Y[:,0]-x)<2.2][:,1].min(initial=FL+9)-FL+MATGIVE for x in g]); e=running(np.clip(e,0,4.5),2)*np.clip(np.minimum(g-a,b-g)/6,0,1); d=np.interp(X[:,0],g,e,0,0)*np.clip(1-(X[:,1]-FL-2.)/11,0,1)*np.clip(m*1.6-.3,0,1); X=X.copy(); X[:,1]-=w*d
     all_=np.clip(1-sum(WB[:,IDX[n]] for n in KEEP if n.startswith(('foot','wrist','meta','finger')))*2,0,1); under=np.maximum(0,FL-MATGIVE-X[:,1]); X[:,1]+=w*all_*under; return X
 def running(r,b): k=np.exp(-.5*(np.arange(-3*b,3*b+1)/b)**2); return np.convolve(np.pad(r,3*b,mode='edge'),k/k.sum(),'valid')

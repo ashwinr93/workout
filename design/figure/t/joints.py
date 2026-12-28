@@ -110,14 +110,22 @@ def swell_row(o,D,P,key):      # the row's muscles as they shorten: thicker by w
     for n,l,d in(('lats',L[0],1.3),('upperback',L[1],1.6)): x=mask([n],1); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],1),0,1); push=g/np.maximum(w,1e-3)*b*b*(3-2*b); attr(o,'push',push); print('LOG row muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
-def swell_press(o,D,P,key):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
+def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
     def lens(D,P):
         T=D['spine01']; a,e,w=(P[IDX[b+'.R']] for b in('upperarm01','lowerarm01','wrist')); f=unit(w-e); u=unit(e-a); back=unit(-(f-(f@u)*u)); hu=a+u*6; br=P[IDX['spine01']]+T@(np.array([HEADS[IDX['spine01']][0]+13.,HEADS[IDX['upperarm01.R']][1]-9.,1.5])-HEADS[IDX['spine01']]); return np.array([np.linalg.norm(hu-br),np.linalg.norm(e-a-u*4)+2.3*np.arccos(np.clip(u@f,-1,1))])
-    if 'swellp' not in _co: _co['swellp']=(lens(*pose('press',0.)[:2])+lens(*pose('press',1.)[:2]))/2
-    L=lens(D,P)/_co['swellp']; g=np.zeros(NV); w=np.zeros(NV)
+    if ex not in _co: _co[ex]=(lens(*pose(ex,0.)[:2])+lens(*pose(ex,1.)[:2]))/2
+    L=lens(D,P)/_co[ex]; g=np.zeros(NV); w=np.zeros(NV)
     for n,l,d in(('chest',L[0],1.8),('triceps',L[1],2.2)): x=mask([n],0); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],0),0,1); push=g/np.maximum(w,1e-3)*b*b*(3-2*b); attr(o,'push',push); print('LOG press muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
+def swell_sumo(o,D,P,key):      # the sumo deadlift's muscles as they shorten, by the same rule, on straight lines on this figure: the glutes from the back of the pelvis to the top of the thigh bone, the hamstrings from the seat bone to below the knee, the adductors from the pubic bone to the middle of the thigh bone
+    def lens(D,P):
+        R=D['root']; H,K=P[IDX['upperleg01.R']],P[IDX['lowerleg01.R']]; F,T=D['upperleg02.R'],D['lowerleg01.R']; p=lambda *v:H+R@np.array(v,float); return np.array([np.linalg.norm(p(-10,6,-7)-(H+F@np.array([-2,-10,3.]))),np.linalg.norm(p(-4,-8,-5)-(K+T@np.array([-3,-4,0.]))),np.linalg.norm(p(4,-5,-9)-(H+F@np.array([0,-24,0.])))])
+    if 'swells' not in _co: _co['swells']=(lens(*pose('sumodl',0.)[:2])+lens(*pose('sumodl',1.)[:2]))/2
+    L=lens(D,P)/_co['swells']; g=np.zeros(NV); w=np.zeros(NV)
+    for n,l,d in(('gmax',L[0],2.2),('hams',L[1],1.8),('adductors',L[2],1.6)): x=mask([n],0); g+=x*3*(l**-.5-1)*d; w+=x
+    for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
+    b=np.clip(bulk(SET[key][1][0],0),0,1); push=np.clip(g/np.maximum(w,1e-3),-.8,.8)*b*b*(3-2*b); attr(o,'push',push); print('LOG sumo muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
 def spots(D,P):      # places worth naming, in the picture
     from bpy_extras.object_utils import world_to_camera_view as wtc
     sc.view_layers[0].update()
@@ -145,7 +153,9 @@ def spots(D,P):      # places worth naming, in the picture
         for s,sg,n_ in(('.R',1.,''),('.L',-1.,'L')): t_=np.radians(D['feet'][0]); d_=np.array([np.cos(t_),0,sg*np.sin(t_)]); f_=on(P[IDX['foot'+s]]); r.update({'heel'+n_:f_-d_*4.6,'toe'+n_:f_+d_*20.,'way'+n_:f_+d_*36.})
         for s,sg,n_ in(('.R',1.,''),('.L',-1.,'L')): h_=P[IDX['upperleg01'+s]]+np.array([0,-14.,sg*9.]); r.update({'side'+n_:h_,'sideF'+n_:np.array([P[IDX['foot'+s]][0]+8.,FL,h_[2]])})      # the outside of his hips, and the floor under it
         r.update({'elbowL':P[IDX['lowerarm01.L']],'shoulderL':P[IDX['upperarm01.L']],'chest':P[IDX['spine01']]+D['spine01']@np.array([13.,4.,0]),'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.]),'quad':(r['hip']+r['knee'])/2+D['upperleg02.R']@np.array([5.,0,3.]),'edge':PROPS.get('edge'),'lands':None if PROPS.get('edge') is None else np.array([-17.,PROPS['edge'][1],13.])})      # edge: the seat's back corner on the near side; lands: where his near buttock comes down on it
+    if 'sumo' in D: r.update(su_spots(D,P))
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
+    if 'iu' in D: r.update(iu_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -157,6 +167,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P))
     if any(q=='bench' for q in PROPS['kinds']): a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key)
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
+    if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
+    if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
     for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
         if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue

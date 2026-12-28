@@ -21,6 +21,7 @@ CAMS.update({'b':((-24,-52,0),62,16,400),'c':((2,-32,0),58,12,520),'bx':((-22,-5
 SET.update({'bx':('bridge',(['gmax'],['hams']),{}),'cx':('couch',(['quads','hipflexors'],[]),dict(side=1)),'b':('bridge',(['gmax'],['hams']),{}),'c':('couch',(['quads','hipflexors'],[]),dict(side=1))})
 CAMS.update({'b':((-22,-50,0),76,8,400),'ci':((-4,-12,0),58,10,640),'rf':((8,3,0),52,10,530)}); SET.update({'ci':('couchin',(['quads','hipflexors'],[]),dict(side=1)),'rf':SET['r'],'rx':('rounded',H_,{}),'ca':('arched',(['quads','hipflexors'],[]),dict(side=1))}); SET['cl']=('lowered',(['quads','hipflexors'],[]),dict(side=1)); CAMS.update({'rx':CAMS['r'],'ca':CAMS['c'],'cl':CAMS['c']}); CAMS['cu']=CAMS['ci']; SET['cu']=('couchup',(['quads','hipflexors'],[]),dict(side=1))
 SET.update({'rs':('slumped',H_,{}),'rw':('strayed',H_,{})}); CAMS.update({'rs':CAMS['r'],'rw':CAMS['r']})
+SET.update({k:(q,(['gmax','hams','adductors'],[]),{}) for k,q in(('u','sumodl'),('uf','sumofeet'),('ut','sumotake'),('us','sumoset'),('ul','sumolift'),('ux','sumofault'))}); CAMS.update({k:((0,-6,0),40,8,560) for k in('u','uf','ut','us','ul','ux')})
 SET['bh']=('toohigh',(['gmax'],['hams']),{}); CAMS['bh']=CAMS['b']; SET.update({k:(q,(['gmax'],['hams']),{}) for k,q in(('bs','bridgesit'),('bf','bridgefeet'),('bl','bridgelift'),('bt','bridgetowel'))}); CAMS.update({k:CAMS['b'] for k in('bs','bf','bl','bt')})
 SET.update({k:(q,(['quads','hipflexors'],[]),dict(side=1)) for k,q in(('ct','couchtuck'),('ch','couchhold'),('cs','couchstand'))}); CAMS.update({k:CAMS['c'] for k in('ct','ch','cs')})
 SET.update({k:(q,(['lats','upperback'],[]),dict(side=1)) for k,q in(('w','sarow'),('wo','rowon'),('wf','rowfoot'),('wt','twisted'))}); CAMS.update({k:CAMS['s'] for k in('w','wo','wf','wt')})      # the one-arm row's lesson
@@ -28,6 +29,7 @@ SET.update({k:(q,(['chest','triceps'],[]),{}) for k,q in(('p','press'),('pl','pr
 SET.update({k:(q,(['abs'],[]),{}) for k,q in(('da','buga'),('db','bugb'),('df','bugfeet'),('ds','bugsit'))}); CAMS.update({k:((-20,-45,0),65,24,560) for k in('da','db','df','ds')})      # the dead bug
 SET.update({k:(q,([m],[]),{}) for k,q,m in(('gb','gb','gmax'),('gbh','gbhigh','gmax'),('gbs','gbsit','gmax'),('gba','gbarms','gmax'),('gbf','gbfeet','gmax'),('gbk','gbwalk','gmax'),('gbw','gbfar','hams'))}); CAMS.update({k:CAMS['b'] for k in('gb','gbh','gbs','gba','gbf','gbk','gbw')})      # the bridge without a weight
 SET.update({k:(q,(['quads','gmax'],[]),{}) for k,q in(('q','boxsquat'),('qd','boxsquatdb'),('qp','boxstep'),('qe','boxstepdb'),('qh','boxseat'),('qc','boxcave'),('v','gobletsquat'),('vu','gobletup'),('vc','gobletcave'))}); CAMS.update({k:((-22,3,0),90,3,510) for k in('q','qd','qp','qe','qh','qc','v','vu','vc')})      # the box squat's and the goblet squat's
+SET.update({k:(k,(['chest','triceps'],[]),{}) for k in('iupush','iulow','iuflare','iusag','iurise','iuwalk','iuwide','iuon')}); CAMS.update({k:((64,-10,0),84,5,480) for k in('iupush','iulow','iuflare','iusag','iurise','iuwalk','iuwide','iuon')})      # the incline push-up (pushup.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
