@@ -21,7 +21,7 @@ GETIN=[('stand','plain',0,0,.7),('stand','plain',0,1,1.5),('up','plain',0,1,3.3)
 GETWORDS=[('Hold on','to a chair or a wall',.7,2.2),('Foot up','top of it on the couch',2.4,5.6),('Knee down','onto the cushion',6.,9.8),('Foot forward','knee over the ankle',10.1,12.2),('Hands','on your front thigh',12.5,14.4),('Tuck, then rise','only while it stays tucked',14.6,18.4)]
 REP=[('work','real',0,1,2.6),('work','real',1,0,3.2),('work','real',0,0,.2)]      # one breath, a little longer out than in; starts and ends breathed out
 REMIND=[('Squeeze','the glute of your back leg',.6,5.4,'glute',.6),None,('Breathe slowly','ease on each breath out',.6,5.4,None,0),None]
-SAME={'Squeeze':'key','Breathe slowly':'move2'}
+SAME={'Squeeze':'key','Breathe slowly':'move2','Hold on':'setup1','Foot up':'setup0','Knee down':'setup2','Foot forward':'setup3','Hands':'setup4','Tuck, then rise':'move0'}
 def downto(m): k,c=m.at('knee'),m.at('pad')-[.03,.06]; m.arrow([k+[.0,.055],c]) if c[1]-k[1]>.12 else None      # from under his knee to the cushion
 def over(m): a,b=m.at('kneeL'),m.at('ankleL'); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def tilt(m):      # the line of his hips: level while the tailbone is tucked. As he tucks, the tipped line it started from stays behind, faint (an arrow beside his buttock read as one for his foot). In the mistake the level line stays where it was and an amber one tips with his hips; coming out of it that one levels and turns white

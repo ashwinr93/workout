@@ -84,7 +84,7 @@ MARKS=dict(stick=stick,beside=beside,spot=spot,stretch=stretch,point=point); ON=
 # the beats
 def B(say,shots,over=()): return dict(say=say,shots=shots,over=over)      # say: (clip, at); shots: (part, look, from, to, seconds); over: (mark, from, to, what...), all in seconds from the beat's start
 def C(t0,t1,title,sub=None,bad=False): return('say',t0,t1,title,sub,bad)      # words: a bold line and a quieter one, always in the top corner, one at a time, about 20 letters a line; never the sets or reps, which a plan changes
-exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, from when, until when, mark, from when, what... (None: a clean rep); SAME, for a reminder's title, the coach's line that says the same (its clip's name), which the app lights up; none if no line does
+exec(open(f'{HERE}/lessons/{EX}.py').read())      # BEATS; REP, one steady rep to train beside; REMIND, for each rep of the loop its one silent reminder: words, from when, until when, mark, from when, what... (None: a clean rep); SAME, for a reminder's title (or one of GETWORDS'), the coach's line that says the same (its clip's name), which the app lights up; none if no line does
 CUES,SHOTS,OVER=[],[],[]; T=0.; SAME=globals().get('SAME',{})
 for b in BEATS:
     for c,a in b['say']: CUES.append((T+a,c))
@@ -98,7 +98,7 @@ def laid_out(q):      # (start, length, part, look, from, to), one after another
     return r,t
 GET,GLEN=laid_out(globals().get('GETIN',[]))      # a hold's third film: getting into position, silent, ending on the loop's first picture
 def said(at,until,title,sub,bad,line=None): return dict(at=round(at,2),until=round(until,2),title=title,**({'sub':sub} if sub else {}),**({'bad':True} if bad else {}),**({'line':line} if line else {}))
-WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL+r[2],i*RL+r[3],r[0],r[1],False,SAME.get(r[0])) for i,r in enumerate(REMIND) if r]; GETWORDS_=[said(a,b,t,s,False) for t,s,a,b in globals().get('GETWORDS',[])]; assert set(SAME)<={r[0] for r in REMIND if r} and set(SAME.values())<={c for _,c in CUES},'SAME names a reminder or a line that is not there'
+WORDS=[said(*o[1:]) for o in OVER if o[0]=='say']; LOOPWORDS=[said(i*RL+r[2],i*RL+r[3],r[0],r[1],False,SAME.get(r[0])) for i,r in enumerate(REMIND) if r]; GETWORDS_=[said(a,b,t,s,False,SAME.get(t)) for t,s,a,b in globals().get('GETWORDS',[])]; assert set(SAME)<={r[0] for r in REMIND if r}|{w['title'] for w in GETWORDS_} and set(SAME.values())<={c for _,c in CUES},'SAME names a reminder or a line that is not there'
 def tell(P,w,a=1.,big=1.): P.text((.035,.045),w['title'],w.get('sub'),.062*big,AMBER if w.get('bad') else WHITE,a=a,wide=.46)      # the words as the app draws them (.film-words in styles.css); big: on a small phone they are larger beside the picture
 def marked(im,p,i,todo,words=()):      # todo: (mark, how solid, seconds since it came up, what...); words: (which, how solid)
     P=Pen(im)

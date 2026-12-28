@@ -215,37 +215,43 @@
    "at": 0.7,
    "until": 2.2,
    "title": "Hold on",
-   "sub": "to a chair or a wall"
+   "sub": "to a chair or a wall",
+   "line": "setup1"
   },
   {
    "at": 2.4,
    "until": 5.6,
    "title": "Foot up",
-   "sub": "top of it on the couch"
+   "sub": "top of it on the couch",
+   "line": "setup0"
   },
   {
    "at": 6.0,
    "until": 9.8,
    "title": "Knee down",
-   "sub": "onto the cushion"
+   "sub": "onto the cushion",
+   "line": "setup2"
   },
   {
    "at": 10.1,
    "until": 12.2,
    "title": "Foot forward",
-   "sub": "knee over the ankle"
+   "sub": "knee over the ankle",
+   "line": "setup3"
   },
   {
    "at": 12.5,
    "until": 14.4,
    "title": "Hands",
-   "sub": "on your front thigh"
+   "sub": "on your front thigh",
+   "line": "setup4"
   },
   {
    "at": 14.6,
    "until": 18.4,
    "title": "Tuck, then rise",
-   "sub": "only while it stays tucked"
+   "sub": "only while it stays tucked",
+   "line": "move0"
   }
  ],
  "loopWords": [
