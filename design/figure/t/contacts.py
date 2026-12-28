@@ -123,4 +123,17 @@ def sumo_check(mv,u):      # the sumo deadlift: both feet flat (one may be off t
     bad+=len(w); print('LOG ',mv,round(float(u),2),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
 for mv,n in(('sumofeet',7),('sumotake',9),('sumoset',3),('sumolift',5),('sumodl',7),('sumofault',3)):
     for u in np.linspace(0,1,n): sumo_check(mv,u)
+def bird_check(mv,u):      # the bird dog: the hand, knee, shin and foot that stay lie on the mat, not in it and not over it; while the others move they touch nothing; no arm through his head
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; k={}
+    up={'birda':('.L','.R'),'birdb':('.R','.L'),'birdsag':('.L','.R')}.get(mv,('','')); went=mv=='birdsag' or u>.12; X0=_bd_df(D,P); press=float((FL-X0[:,1]).max()); w+=['pressed too far into the mat']*bool(press>1.3)
+    for s in('.R','.L'):
+        h,n,f=y(own(s,'wrist','meta','finger')),y(own(s,'upperleg02','lowerleg')),y(own(s,'foot')); k[s]=[round(v,1) for v in(h,n,f)]
+        if mv=='birdon' and u<.8: w+=['hand in the mat']*bool(h<-.3)
+        elif s==up[0] and (mv=='birdsag' or u>.09): w+=['the hand that reaches is on the mat']*bool(h<.5)
+        else: w+=['hand']*bool(not -1.<=h<=.3)
+        if s==up[1] and went: w+=['the leg that reaches is in the mat']*bool(min(n,f)<-.8)+['the leg that reaches is on the mat']*bool(u>=.5 and min(n,f)<2)
+        else: w+=['knee or shin']*bool(not -1.<=n<=.3)+['foot']*bool(not -1.<=f<=.3)
+    hd=X[own('','head')]; g=min(float(np.linalg.norm(hd-a,axis=1).min()) for s in('.R','.L') for a in X[own(s,'upperarm','lowerarm','wrist','meta','finger')][::3]); w+=['arm in his head']*bool(g<.4); bad+=len(w); print('LOG',mv,round(float(u),2),'hand, knee and shin, foot above the mat',k,'arm to head',round(g,1),'pressed in',round(press,1),'OFF: '+', '.join(w) if w else '')
+for mv,n in(('birda',11),('birdb',5),('birdsag',4),('birdon',11)):
+    for u in np.linspace(0,1,n): bird_check(mv,u)
 print('LOG',bad,'off')

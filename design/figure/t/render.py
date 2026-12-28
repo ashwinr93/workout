@@ -30,6 +30,7 @@ SET.update({k:(q,(['abs'],[]),{}) for k,q in(('da','buga'),('db','bugb'),('df','
 SET.update({k:(q,([m],[]),{}) for k,q,m in(('gb','gb','gmax'),('gbh','gbhigh','gmax'),('gbs','gbsit','gmax'),('gba','gbarms','gmax'),('gbf','gbfeet','gmax'),('gbk','gbwalk','gmax'),('gbw','gbfar','hams'))}); CAMS.update({k:CAMS['b'] for k in('gb','gbh','gbs','gba','gbf','gbk','gbw')})      # the bridge without a weight
 SET.update({k:(q,(['quads','gmax'],[]),{}) for k,q in(('q','boxsquat'),('qd','boxsquatdb'),('qp','boxstep'),('qe','boxstepdb'),('qh','boxseat'),('qc','boxcave'),('v','gobletsquat'),('vu','gobletup'),('vc','gobletcave'))}); CAMS.update({k:((-22,3,0),90,3,510) for k in('q','qd','qp','qe','qh','qc','v','vu','vc')})      # the box squat's and the goblet squat's
 SET.update({k:(k,(['chest','triceps'],[]),{}) for k in('iupush','iulow','iuflare','iusag','iurise','iuwalk','iuwide','iuon')}); CAMS.update({k:((64,-10,0),84,5,480) for k in('iupush','iulow','iuflare','iusag','iurise','iuwalk','iuwide','iuon')})      # the incline push-up (pushup.py)
+SET.update({k:(q,(m,[]),{}) for k,q,m in(('ya','birda',['lowerback','gmax']),('yb','birdb',['lowerback','gmax']),('yo','birdon',['lowerback','gmax']),('ys','birdsag',['lowerback','gmax']),('yc','birdbrace',['abs']),('yf','birdb',['gmax','shoulders','abs']))}); CAMS.update({k:((8,-50,0),90,4,620) for k in('ya','yb','yo','ys','yc','yf')})      # the bird dog
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

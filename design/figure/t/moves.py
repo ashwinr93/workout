@@ -721,3 +721,4 @@ SQUATS={'boxsquat':'q','gobletsquat':'v'}      # the squats whose muscles flex.p
 exec(open(S+'t/pushup.py').read())
 exec(open(S+'t/sumo.py').read())
 exec(open(S+'t/deadbug.py').read())
+exec(open(S+'t/birddog.py').read())

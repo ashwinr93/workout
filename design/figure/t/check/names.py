@@ -1,6 +1,6 @@
 # check/names.py: is any name at the top of moves.py, press.py or deadbug.py given twice? These files share one space, so the second quietly replaces the first and another exercise's film changes. python3 check/names.py, after adding poses or merging.
 import ast,collections,os
-T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; SHARED=('scene','look','rig','render','pose','moves','press','deadbug','tones','tissue','joints'); OURS=('moves','press','deadbug')
+T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'; SHARED=('scene','look','rig','render','pose','moves','press','deadbug','birddog','tones','tissue','joints'); OURS=('moves','press','deadbug','birddog')
 MEANT={'deform','plant'}      # deform: each wraps the one before; plant: look.py's is only its own
 seen=collections.defaultdict(list)
 for f in SHARED:

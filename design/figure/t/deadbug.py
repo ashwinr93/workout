@@ -8,15 +8,16 @@ KNEE_=3.      # the straight leg's knee stays this soft, degrees
 TOES=(66.,70.)      # how the foot points, degrees from standing, knee over hip and leg out: an easy foot, toes towards the ceiling
 _D={}
 SOFTH,SIDEBY,THUMBIN=.5,1.2,.55      # an open hand: how much of a hanging hand's bend its fingers keep, how far their spread is closed, how far the thumb comes in
-def easy_hand(s):      # fingers long and side by side, softly bent (the sumo deadlift's empty hand, opened): each bone's turn from the wrist
-    if ('hand',s) not in _D:
+def easy_hand(s,soft=None,by=None):      # fingers long and side by side, softly bent (the sumo deadlift's empty hand, opened): each bone's turn from the wrist
+    k_=('hand',s,soft,by); soft=SOFTH if soft is None else soft; by=SIDEBY if by is None else by
+    if k_ not in _D:
         H=HAND[s]; Q={'wrist'+s:EYE3,**{f'metacarpal{i}{s}':EYE3 for i in range(1,5)}}; ax=np.cross(H['hd'],H['pn']); f=su_spread(s); lean=su_skin(s)['sg']*su_skin(s)['f'][3]['fan']*.6; R=SU_REST; t=lambda q:np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd'])); turn=lambda d:min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(t(q)+d))
         for i in range(2,6):
-            for k in(1,2,3): Q[f'finger{i}-{k}{s}']=about(ax,SOFTH*sum(R['curl'][i][:k]))@turn(SIDEBY*f[i]+lean)
+            for k in(1,2,3): Q[f'finger{i}-{k}{s}']=about(ax,soft*sum(R['curl'][i][:k]))@turn(by*f[i]+lean)
         a,o,b=R['thumb']; sg=np.sign(f[1])
-        for k,m in((1,.45),(2,1.),(3,1.5)): Q[f'finger1-{k}{s}']=about(ax,SOFTH*(o*min(1,m)+b*max(0,m-1)*2))@turn(sg*a*THUMBIN*min(1.,.4+.6*m))
-        _D['hand',s]={n[:-2]:m for n,m in Q.items()}
-    return _D['hand',s]
+        for k,m in((1,.45),(2,1.),(3,1.5)): Q[f'finger1-{k}{s}']=about(ax,soft*(o*min(1,m)+b*max(0,m-1)*2))@turn(sg*a*THUMBIN*min(1.,.4+.6*m))
+        _D[k_]={n[:-2]:m for n,m in Q.items()}
+    return _D[k_]
 def bug_arm(D,P,s,u,th=None):      # one arm at u; th: how far it has swung back past straight up, degrees, instead
     sg=1. if s=='.R' else -1.; th=(_D['arm'] if 'arm' in _D else 88.)*u if th is None else th; k=min(1.,max(0.,th/88.)); o=np.radians(ARM_OUT[0]+(ARM_OUT[1]-ARM_OUT[0])*k)
     to=lambda a:np.array([-np.sin(np.radians(a))*np.cos(o),np.cos(np.radians(a))*np.cos(o),sg*np.sin(o)]); f=.47; d1,d2=to(th-SOFT_*f),to(th+SOFT_*(1-f)); P=arm_set(D,P,s,d1,d2,OVER_G[0]+(OVER_G[1]-OVER_G[0])*k)
