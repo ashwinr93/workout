@@ -57,7 +57,9 @@ if __name__=='__main__':
             os.makedirs(f'{d}-{l}',exist_ok=True)
             for q in os.listdir(f'{d}-{l}'):
                 if int(q[:3])>=n: os.remove(f'{d}-{l}/{q}')
-        for i in range(n): CAMS[VK]=cam(c0,c1,i/(n-1)); A.append(one_(lo+(hi-lo)*i/(n-1),lambda l:f'{d}-{l}/{i:03d}.png',looks))
+        from resume import Resume; had=Resume(S,f'{sys.argv[-1]}-work',n,looks,VK,lo,hi,c0,c1)      # carries on where it stopped
+        for i in range(n): CAMS[VK]=cam(c0,c1,i/(n-1)); at=lambda l:f'{d}-{l}/{i:03d}.png'; A.append(had(i,[at(l) for l in looks],lambda:one_(lo+(hi-lo)*i/(n-1),at,looks)))
+        had.say()
         json.dump({q:[x[q] for x in A] for q in A[0]},open(f'{S}out/anchors-{sys.argv[-1]}-work.json','w')); sys.exit()
     if sys.argv[-1]=='film':
         n=int(os.environ.get('STEPS',31)); A=[]; NAME,PART=os.environ.get('NAME','flex'),os.environ.get('PART','rep'); d=f'{S}out/{NAME}-'; looks=os.environ.get('LOOKS','real,today').split(',')

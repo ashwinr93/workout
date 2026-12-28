@@ -143,8 +143,8 @@ def spots(D,P):      # places worth naming, in the picture
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
-def flat(c): m=bpy.data.materials.new('flat'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
-def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black
+def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
+def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
     if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,pad=flat((0,0,0)),rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
@@ -161,7 +161,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     return a
 if __name__=='__main__' and sys.argv[-1].startswith('couch'): ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the deadlift lesson's red (flex.py)
 SPP=int(os.environ.get('SPP',48)); MT={n:tmats(n) for n in('plain','real','muted','deep')} if __name__=='__main__' else {}; rims=RIMS()
-if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py); LOOKS= (empty) only works out where the names go
+if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py), carrying on where it stopped (resume.py); LOOKS= (empty) only works out where the names go
+    from resume import Resume
     for x in sys.argv[-1].split(','):
         film,_,only=x.partition('/')
         for name,key,lo,hi,n,c0,c1,looks in PARTS[film]:
@@ -172,7 +173,9 @@ if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/p
                 os.makedirs(d+l,exist_ok=True)
                 for q in os.listdir(d+l):
                     if int(q[:3])>=n: os.remove(f'{d}{l}/{q}')
-            for i in range(n): CAMS[key]=cam(c0,c1,i/(n-1)); A.append(three(key,lo+(hi-lo)*i/(n-1),lambda l:f'{d}{l}/{i:03d}.png',looks))
+            had=Resume(S,f'{film}-{name}',n,looks,key,lo,hi,c0,c1)
+            for i in range(n): CAMS[key]=cam(c0,c1,i/(n-1)); at=lambda l:f'{d}{l}/{i:03d}.png'; A.append(had(i,[at(l) for l in looks],lambda:three(key,lo+(hi-lo)*i/(n-1),at,looks)))
+            had.say()
             json.dump({n_:[x_[n_] for x_ in A] for n_ in A[0]},open(f'{S}out/anchors-{film}-{name}.json','w'))
 elif __name__=='__main__':      # joints.py <film/part:step[:look+look],...>: stills with that part's camera
     for x in sys.argv[-1].split(','):
