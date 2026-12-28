@@ -3,7 +3,8 @@ exec(open(__import__('os').environ['FIG']+'/t/tones.py').read().split("if __name
 FO=np.load(S+'data/form.npz'); _f={k:(FO[k][_i] if BODY=='woman' else FO[k]) for k in FO}
 CAMS['s']=((16,-34,0),112,38,440); CAMS['rc']=((0,-22,0),122,10,300); SET['rc']=SET['r']
 # body, form elsewhere (0..1), muscle dark and light, tendon. The owner's pick, 2026-12-27: red, main muscles only
-def _red(dark,light,tendon='#b9a79c',**k): return dict(body='#8f949a',rest=.4,dark=dark,light=light,tendon=tendon,**k)
+# rest: how strongly the lines between resting muscles show; .4 read as cracks (the owner's pick, 2026-12-28)
+def _red(dark,light,tendon='#b9a79c',**k): return dict(body='#8f949a',rest=.18,dark=dark,light=light,tendon=tendon,**k)
 LOOKS={
  'soft':  _red('#8f2a26','#c04a40'),      # clear red
  'muted': _red('#84403d','#b0635c'),      # quieter, a little grey in it
