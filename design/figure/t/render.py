@@ -33,6 +33,7 @@ SET.update({k:(q,(['quads','gmax'],[]),{}) for k,q in(('q','boxsquat'),('qd','bo
 SET.update({k:(k,(['chest','triceps'],[]),{}) for k in('iupush','iulow','iuflare','iusag','iurise','iuwalk','iuwide','iuon')}); CAMS.update({k:((64,-10,0),84,5,480) for k in('iupush','iulow','iuflare','iusag','iurise','iuwalk','iuwide','iuon')})      # the incline push-up (pushup.py)
 SET.update({k:(q,(m,[]),{}) for k,q,m in(('ya','birda',['lowerback','gmax']),('yb','birdb',['lowerback','gmax']),('yo','birdon',['lowerback','gmax']),('ys','birdsag',['lowerback','gmax']),('yc','birdbrace',['abs']),('yf','birdb',['gmax','shoulders','abs']))}); CAMS.update({k:((8,-50,0),90,4,620) for k in('ya','yb','yo','ys','yc','yf')})      # the bird dog
 SET.update({k:(k,(['lowerback','upperback'],[]),{}) for k in('cccurl','ccsit','ccthrow','ccpad','ccfist')}); SET['ccset']=('ccset',(['abs'],[]),{}); CAMS.update({k:((2,-50,0),90,4,430) for k in('cccurl','ccsit','ccthrow','ccpad','ccfist','ccset')})      # cat-cow (catcow.py)
+SET.update({k:(k,(['upperback'],[]),{}) for k in('tnthread','tnturn','tndrift','tndriftu')}); CAMS.update({k:((14,-45,0),40,18,500) for k in('tnthread','tnturn','tndrift','tndriftu')})      # thread the needle (needle.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

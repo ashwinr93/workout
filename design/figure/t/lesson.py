@@ -35,11 +35,13 @@ def body(p,i): return mask(p,i).getchannel('R')      # him alone: not the kit, n
 def taken(p,i,grow=0): m=mask(p,i); m=ImageChops.lighter(m.getchannel('R'),m.getchannel('G')); return np.asarray(m.filter(ImageFilter.MaxFilter(2*grow+1)) if grow else m)>128      # him and the kit
 def at(p,u): return round(u*(len(files(p))-1))
 def view(p,u): a,b=PART[p][5:7]; return np.array([x+(y-x)*u for c,d in zip(a,b) for x,y in zip(np.ravel(c),np.ravel(d))])      # where the camera is
+@functools.lru_cache(None)
+def carries_on(p0,i0,p,i): return float((np.abs(np.asarray(mask(p0,i0),int)-np.asarray(mask(p,i),int)).max(2)>128).mean())<.0005      # does a part start on the very picture the last one ended on?
 def picture(shots,t):
     j=max(i for i,s in enumerate(shots) if s[0]<=t+1e-6); T,d,p,l,u0,u1=shots[j]; x=min(1.,(t-T)/d); i=at(p,u0+(u1-u0)*sm(x)); im=pic(p,l,i)
-    if j and t-T<FADE:      # what changes while the camera stands still (muscles, bones, a towel) fades in; a change of place is a straight cut
+    if j and t-T<FADE:      # what changes while the camera stands still (muscles, bones, a towel) fades in; a change of place is a straight cut, and so is a part that carries on from the last one's picture: a fade would leave that picture standing behind him as he moves
         _,_,p0,l0,_,v0=shots[j-1]
-        if (p0,l0)!=(p,l) and np.abs(view(p0,v0)-view(p,u0)).max()<.01: im=Image.blend(pic(p0,l0,at(p0,v0)),im,sm((t-T)/FADE))
+        if (p0,l0)!=(p,l) and np.abs(view(p0,v0)-view(p,u0)).max()<.01 and not(l0==l and carries_on(p0,at(p0,v0),p,at(p,u0))): im=Image.blend(pic(p0,l0,at(p0,v0)),im,sm((t-T)/FADE))
     return im,p,i
 FADE=.45
 
