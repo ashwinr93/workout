@@ -28,7 +28,7 @@ def hover(m):      # the floor under his hand and his heel, and the gap
     h,f=sides(m)
     if m.p.startswith('rep') and m.i<m.last*.93: return
     for a,b in(('low'+h,'lowF'+h),('heel'+f,'heelF'+f)): p,c=m.at(a),m.at(b); m.line([c-[.03,0],c+[.03,0]],w=.0095); m.line([p+[0,.006],c],w=.006)
-def loin(m): a,b=m.at('loinA')+[0,.012],m.at('loinB')+[0,.012]; c=(a+b)/2; g=m.grow(.5); m.line([c+(a-c)*g*1.8,c+(b-c)*g*1.8],w=.0115)      # the floor under his lower back
+def loin(m): a,b=m.at('loinA')+[0,.012],m.at('loinB')+[0,.012]; c=(a+b)/2; g=max(.03,m.grow(.5)); m.line([c+(a-c)*g*1.8,c+(b-c)*g*1.8],w=.0115)      # the floor under his lower back
 def over(m):      # each hand above its shoulder
     for s in'RL': a,b=m.at('sho'+s),m.at('wr'+s); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def square(m):      # hip, knee, ankle, and the right angle between them
@@ -36,7 +36,8 @@ def square(m):      # hip, knee, ankle, and the right angle between them
     for q in(a,b,c): m.dot(q,.012)
 def pair(m):      # a ring round the hand and the foot that go
     h,f=sides(m)
-    for c in(m.at('hand'+h),m.at('ank'+f)): r=.052*(1.3-.3*m.grow(.4)); m.line([c+np.array([np.cos(g),np.sin(g)])*r/m.z for g in np.linspace(0,2*np.pi,50)])
+    a,o=m.at('ank'+f),m.at('ank'+f)-m.at('knee'+f)
+    for c in(m.at('hand'+h),a+(a-m.at('heel'+f))*.6+o/np.hypot(*o)*.022): r=.06*(1.3-.3*m.grow(.4)); c=np.clip(c,.085+r/m.z,.915-r/m.z); m.line([c+np.array([np.cos(g),np.sin(g)])*r/m.z for g in np.linspace(0,2*np.pi,50)])
 def land(m,n,x,y): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); m.arrow([c+v*(.15)/m.z,c+v*(.045-.03*m.grow(.4))/m.z])      # an arrow whose head is on the muscle itself
 TRAIL=.5      # how long the trail of a rushed arm and leg stays, seconds: long enough to see
 def step_at(t):      # which part and step the film shows at a time
