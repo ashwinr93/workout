@@ -9,14 +9,14 @@ BEATS=[
  B([('move0',.3),('move1',5.2)],[('repA~','plain',0,0,.4),('repA~','plain',0,1,4.4),('dip~','plain',0,1,1.),('dip~','plain',1,1,2.7)],[C(.3,5.,'Slowly','one arm back, the opposite leg straight'),('reach',.5,4.6),C(5.2,8.4,'Stop','just above the floor'),('hover',5.9,8.4)]),
  B([('move2',.2)],[('dip~','plain',1,1,1.4),('low~','plain',1,0,2.1),('rise~','plain',0,1,1.)],[C(.2,1.4,'Pause','for a breath'),C(1.5,3.9,'Bring them back')]),
  B([('move3',.3)],[('repB~','plain',0,1,2.3),('repB~','plain',1,1,.6),('repB~','plain',1,0,2.),('repB~','plain',0,0,.2)],[C(.3,4.8,'Keep breathing','all the way through')]),
- B([('rep',.3)],[('repA~','plain',0,1,1.7),('repA~','plain',1,1,.4),('repA~','plain',1,0,1.4),('repB~','plain',0,1,1.9),('repB~','plain',1,1,1.)],[C(.3,6.2,'Switch','to the other arm and leg each rep'),('pair',.4,6.2)]),
+ B([('rep',.3)],[('repA~','plain',0,1,1.7),('repA~','plain',1,1,.4),('repA~','plain',1,0,1.4),('repB~','plain',0,1,1.9),('repB~','plain',1,1,1.)],[C(.3,6.2,'Switch','to the other arm and leg each time'),('pair',.4,6.2)]),
  B([('feel0',.6)],[('repB~','real',1,1,2.6),('repB~','real',1,0,1.8)],[C(.4,4.1,'Stomach muscles','holding your trunk still'),('land',.7,4.1,'abs',.12,-1.)]),
  B([('watch0',1.)],[('repA~','plain',0,0,1.)]+[(p,'plain',a,b,.36) for p in('repA~','repB~')*2 for a,b in((0,1),(1,0))]+[('repA~','plain',0,0,.5),('repA~','plain',0,1,2.8),('repA~','plain',1,1,.5),('repA~','plain',1,0,2.)],[C(1.1,4.3,'Not this','rushing',True),('rush',1.,4.3),C(4.4,9.5,'This','slowly, in control'),('reach',4.6,7.1)]),
  B([('remember',.1),('key',1.)],[('rise~','plain',1,0,1.),('low~','plain',0,1,2.2),('low~','plain',1,1,1.3),('low~','plain',1,0,1.9),('rise~','plain',0,1,1.)],[C(1.,6.3,'Lower back','stays on the floor'),('loin',1.,6.3)]),
 ]
 def _rep(p): return[(p,'real',0,0,.3),(p,'real',0,1,2.3),(p,'real',1,1,1.4),(p,'real',1,0,1.8),(p,'real',0,0,.2)]      # slowly out, a pause for a breath, back
 REPS=[_rep('repB~'),_rep('repA~')]      # an even number of them, so the loop joins itself and the sides still take turns
-REMIND=[('Slowly','one arm back, the opposite leg straight',.2,3.,'reach',.4),('Hover','just above the floor',1.6,4.2,'hover',2.5),('Lower back','stays on the floor',.4,5.6,'loin',.4),('Keep breathing','all the way through',.4,5.6,None,0),('Switch','to the other arm and leg each rep',.4,5.6,'pair',.4),None]
+REMIND=[('Slowly','one arm back, the opposite leg straight',.2,3.,'reach',.4),('Hover','just above the floor',1.6,4.2,'hover',2.5),('Lower back','stays on the floor',.4,5.6,'loin',.4),('Keep breathing','all the way through',.4,5.6,None,0),('Switch','to the other arm and leg each time',.4,5.6,'pair',.4),None]
 SAME={'Slowly':'move0','Hover':'move1','Lower back':'key','Keep breathing':'move3','Switch':'rep'}
 def sides(m): return 'LR' if m.p.startswith('repB') else 'RL'      # the arm and the leg that move
 def ahead(m,n,gap,least=.05):      # an arrow along what is left of its way out

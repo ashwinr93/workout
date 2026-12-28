@@ -181,15 +181,9 @@
   },
   {
    "at": 47.5,
-   "until": 50.6,
-   "title": "One arm",
-   "sub": "and the opposite leg"
-  },
-  {
-   "at": 50.7,
    "until": 53.4,
-   "title": "Then switch",
-   "sub": "to the other arm and leg"
+   "title": "Switch",
+   "sub": "to the other arm and leg each time"
   },
   {
    "at": 54.0,
@@ -228,7 +222,7 @@
   {
    "at": 7.6,
    "until": 10.2,
-   "title": "Stop",
+   "title": "Hover",
    "sub": "just above the floor",
    "line": "move1"
   },
@@ -249,8 +243,8 @@
   {
    "at": 24.4,
    "until": 29.6,
-   "title": "Then switch",
-   "sub": "to the other arm and leg",
+   "title": "Switch",
+   "sub": "to the other arm and leg each time",
    "line": "rep"
   }
  ]
