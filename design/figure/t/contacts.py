@@ -147,4 +147,15 @@ def split_check(mv,u):      # the split squat: the front foot flat and the back 
     bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,2) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
 for mv,n in(('splitsquat',9),('ssstep',15),('ssnarrow',9),('sshands',9),('ssknee',7)):
     for u in np.linspace(0,1,n): split_check(mv,u)
+def cat_check(mv,u):      # cat-cow: hands, knees, shins and feet lie on the mat and never move, but for his hands, which glide forward as he sits back; in child's pose his seat is at his heels, his head just off the mat, his calf not in his thigh
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; k={}; g=bd_places(); pad,fist=mv=='ccpad',mv=='ccfist'
+    for s in('.R','.L'):
+        h,n,f=y(own(s,'wrist','meta','finger')),y(own(s,'upperleg02','lowerleg01')),y(own(s,'foot')); k[s]=[round(v,1) for v in(h,n,f)]; w+=['hand']*bool(not -1.<=h<=.3)+['knee']*bool(not -1.<=n-(CC_PAD[0]-CC_PAD[1] if pad else 0)<=.3)+['foot']*bool(not -1.<=f<=.3)
+        w+=['knee moved']*bool(not pad and np.abs(P[IDX['lowerleg01'+s]]-g['knee'][s]).max()>.2)+['foot moved']*bool(np.abs(P[IDX['foot'+s]]-g['ankle'][s]).max()>.2); d=P[IDX['wrist'+s]]-g['wrist'][s]; w+=['hand moved']*bool(not fist and (np.abs(d[1:]).max()>.35 or not -.2<=d[0]<=(CC_SLIDE*bd_e(u) if mv=='ccsit' else 0)+.35))
+    hd=y(own('','head')); w+=['head in the mat']*bool(hd<0); arm=min(float(np.linalg.norm(X[own('','head')]-a,axis=1).min()) for s in('.R','.L') for a in X[own(s,'upperarm','lowerarm','wrist')][::3]); w+=['arm in his head']*bool(arm<.4); r=dict(head=round(hd,1),arm_to_head=round(arm,1))
+    if mv=='ccsit' and u==1:
+        t,c,f=X[own('.R','upperleg')],X[own('.R','lowerleg')],X[own('.R','foot')]; K_=P[IDX['lowerleg01.R']]; q=[(float(t[(np.abs(t[:,0]-x)<2)&(np.abs(t[:,2]-K_[2])<5)][:,1].min()),float(c[(np.abs(c[:,0]-x)<2)&(np.abs(c[:,2]-K_[2])<5)][:,1].max())) for x in K_[0]-np.array([14.,20.,26.])]; r['calf into thigh']=round(max(b-a for a,b in q),1); seat=X[own('','root','pelvis.R','upperleg01.R')]; r['seat to heel']=round(min(float(np.linalg.norm(seat-a,axis=1).min()) for a in f),1); w+=['calf in his thigh']*bool(r['calf into thigh']>1.5)+['seat off his heels']*bool(r['seat to heel']>5)+['head high']*bool(hd>8)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'hand, knee, foot above the mat',k,r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('cccurl',9),('ccsit',7),('ccset',2),('ccthrow',3),('ccpad',1),('ccfist',1)):
+    for u in np.linspace(0,1,n): cat_check(mv,u)
 print('LOG',bad,'off')
