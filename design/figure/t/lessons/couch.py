@@ -32,5 +32,5 @@ def under(m):      # his tailbone going down and under, close round his buttock:
     c=m.at('hip'); r=m.at('beltB')-c; R=np.hypot(*(r*m.z)); f=m.grow(1.6); m.arrow([c+np.array([np.cos(a),np.sin(a)])*.9*R/m.z for a in np.radians(np.linspace(203,203-46*max(.12,f),24))])
 def stretched(m):      # in front of the back thigh: pulled long
     a,b=m.at('thighT'),m.at('thighB'); m.arrow([a,b]); m.P.head(a,(a-b)*m.z,WHITE,.026,m.a)
-def glute(m): m.dot(m.at('glute')+np.array([.02,-.055] if m.p=='work' else [.032,-.02]))      # on the buttock he squeezes, a little in from its edge
+def glute(m): m.dot(m.at('glute')+np.array([.038,-.038] if m.p=='work' else [.032,-.02]))      # on the buttock he squeezes, a little in from its edge; clear of the red in the loop
 MARKS.update({None:lambda m:None,'glute':glute,'downto':downto,'over':over,'tilt':tilt,'under':under,'stretched':stretched}); ON.update(over='b',tilt='b',glute='b',under='b')

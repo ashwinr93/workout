@@ -1,0 +1,267 @@
+{
+ "name": "Couch stretch",
+ "dose": "Two sets. Hold for two minutes each side.",
+ "seconds": 64.9,
+ "loop": 24.0,
+ "getin": 19.5,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 2.49,
+   "clip": "name",
+   "text": "Couch stretch."
+  },
+  {
+   "at": 3.2,
+   "until": 4.14,
+   "clip": "sets",
+   "text": "Two sets."
+  },
+  {
+   "at": 4.4,
+   "until": 6.25,
+   "clip": "target",
+   "text": "Hold for two minutes each side."
+  },
+  {
+   "at": 7.15,
+   "until": 9.92,
+   "clip": "works",
+   "text": "This one stretches your quads and hip flexors."
+  },
+  {
+   "at": 11.55,
+   "until": 13.64,
+   "clip": "kit",
+   "text": "You need a couch or wall and a cushion."
+  },
+  {
+   "at": 14.3,
+   "until": 17.66,
+   "clip": "setup0",
+   "text": "Rest the top of one foot on the couch or wall behind you."
+  },
+  {
+   "at": 18.7,
+   "until": 22.28,
+   "clip": "setup1",
+   "text": "Hold a chair or a wall as you get in: it helps you balance."
+  },
+  {
+   "at": 22.8,
+   "until": 26.15,
+   "clip": "setup2",
+   "text": "Lower that knee onto a cushion: padding spares your kneecap."
+  },
+  {
+   "at": 26.8,
+   "until": 30.18,
+   "clip": "setup3",
+   "text": "Step the other foot forward so its knee is over the ankle."
+  },
+  {
+   "at": 30.7,
+   "until": 33.98,
+   "clip": "setup4",
+   "text": "Rest your hands on your front thigh, a chair or the floor."
+  },
+  {
+   "at": 34.6,
+   "until": 39.59,
+   "clip": "move0",
+   "text": "Tuck your tailbone slightly under: it keeps the stretch in your hip, not your lower back."
+  },
+  {
+   "at": 40.0,
+   "until": 42.48,
+   "clip": "move1",
+   "text": "Rise only as far as you can keep it tucked."
+  },
+  {
+   "at": 44.0,
+   "until": 47.57,
+   "clip": "move2",
+   "text": "Breathe slowly, and let the stretch ease a little on each breath out."
+  },
+  {
+   "at": 48.2,
+   "until": 51.25,
+   "clip": "feel0",
+   "text": "Feel it at the front of the hip and thigh of your back leg."
+  },
+  {
+   "at": 52.7,
+   "until": 59.25,
+   "clip": "watch0",
+   "text": "A common mistake is arching your lower back to sit upright. Stay lower, with your hands on your thigh or a chair."
+  },
+  {
+   "at": 59.8,
+   "until": 60.63,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 60.7,
+   "until": 62.59,
+   "clip": "key",
+   "text": "Squeeze the glute of your back leg."
+  }
+ ],
+ "words": [
+  {
+   "at": 7.7,
+   "until": 9.15,
+   "title": "Quads"
+  },
+  {
+   "at": 9.2,
+   "until": 11.0,
+   "title": "Hip flexors"
+  },
+  {
+   "at": 11.55,
+   "until": 12.75,
+   "title": "A couch or wall"
+  },
+  {
+   "at": 12.8,
+   "until": 14.1,
+   "title": "A cushion",
+   "sub": "in front of the couch"
+  },
+  {
+   "at": 14.3,
+   "until": 18.2,
+   "title": "Foot up",
+   "sub": "top of it on the couch"
+  },
+  {
+   "at": 18.7,
+   "until": 22.3,
+   "title": "Hold on",
+   "sub": "to a chair or a wall"
+  },
+  {
+   "at": 22.8,
+   "until": 26.4,
+   "title": "Knee down",
+   "sub": "onto the cushion"
+  },
+  {
+   "at": 26.8,
+   "until": 30.3,
+   "title": "Other foot forward",
+   "sub": "knee over the ankle"
+  },
+  {
+   "at": 30.7,
+   "until": 33.9,
+   "title": "Hands",
+   "sub": "on your thigh, a chair or the floor"
+  },
+  {
+   "at": 34.7,
+   "until": 39.6,
+   "title": "Tuck",
+   "sub": "your tailbone slightly under"
+  },
+  {
+   "at": 40.0,
+   "until": 42.9,
+   "title": "Rise",
+   "sub": "only while it stays tucked"
+  },
+  {
+   "at": 44.1,
+   "until": 47.8,
+   "title": "Breathe slowly",
+   "sub": "ease on each breath out"
+  },
+  {
+   "at": 48.3,
+   "until": 51.6,
+   "title": "Feel it here",
+   "sub": "front of the hip and thigh"
+  },
+  {
+   "at": 53.9,
+   "until": 56.2,
+   "title": "Not this",
+   "sub": "Lower back arched",
+   "bad": true
+  },
+  {
+   "at": 57.1,
+   "until": 59.6,
+   "title": "This",
+   "sub": "Stay lower, hips level"
+  },
+  {
+   "at": 60.7,
+   "until": 62.8,
+   "title": "Squeeze",
+   "sub": "the glute of your back leg"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.7,
+   "until": 2.2,
+   "title": "Hold on",
+   "sub": "to a chair or a wall"
+  },
+  {
+   "at": 2.4,
+   "until": 5.6,
+   "title": "Foot up",
+   "sub": "top of it on the couch"
+  },
+  {
+   "at": 6.0,
+   "until": 9.8,
+   "title": "Knee down",
+   "sub": "onto the cushion"
+  },
+  {
+   "at": 10.1,
+   "until": 12.2,
+   "title": "Foot forward",
+   "sub": "knee over the ankle"
+  },
+  {
+   "at": 12.5,
+   "until": 14.4,
+   "title": "Hands",
+   "sub": "on your front thigh"
+  },
+  {
+   "at": 14.6,
+   "until": 18.4,
+   "title": "Tuck, then rise",
+   "sub": "only while it stays tucked"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Squeeze",
+   "sub": "the glute of your back leg",
+   "line": "key"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Breathe slowly",
+   "sub": "ease on each breath out",
+   "line": "move2"
+  }
+ ]
+}
