@@ -26,7 +26,7 @@ def tn_body(tw,soft=0.,dx=None):      # trunk, legs and the supporting arm; dx: 
             if abs(e1)<.01 or abs(e1-e0)<1e-6: break
             f0,f1,e0=f1,float(np.clip(f1-e1*(f1-f0)/(e1-e0),-60,60)),e1; e1=off(f1)[2]
         _TN[k]=f1
-    D,P,_=off(_TN[k]); D['bd']=np.ones(1); D['cc']=np.ones(1); D['tn']=np.ones(1)
+    D,P,_=off(_TN[k]); D['bd']=np.ones(1); D['cc']=np.ones(1); D['tn']=np.array([bd_e((-t/50-.25)/.6)])
     for s in('.R','.L'): P=bd_leg_at(D,P,s,g['knee'][s],g['ankle'][s],g['ft'])
     return D,P
 # ---- the working arm
@@ -106,3 +106,12 @@ def tn_drift0(u): D,P=tn_body(np.array(TN_UNDER),TN_SOFT[0],TN_DRIFT*u); return 
 def tn_spots(D,P):      # places the marks need beside the bird dog's: his right elbow and fingertips; the middle of his back, where most of the turn is; and his upper back on both sides of the spine, on the skin
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; h=lambda b:HEADS[IDX[b]]; return {'tnelb':P[IDX['lowerarm01.R']],'tntip':P[IDX['finger3-3.R']],'tnmid':near(h('spine02')+np.array([-14.,-2.,1.])),**{'tnup'+n:near(h('spine01')+np.array([-14.,1.,sg*7.])) for n,sg in(('R',1),('L',-1))}}
 MOVES.update(tnthread=tn_thread,tnturn=tn_turn,tndrift=tn_drift,tndriftu=tn_drift0)
+TN_CHEST=(9.,-7.,5.,15.,60)      # opened, the chest on the side of his supporting arm bunches up under that shoulder and hangs like a breast from the side: from that shoulder joint, where it is (forward, up, in, cm), how far round it the skin is eased, and how many times
+_tn_df=deform
+def deform(D,P):
+    X=_tn_df(D,P); w=_TN['open']=float(D['tn'][0]) if 'tn' in D else 0.      # how far opened, for the paint too (joints.py)
+    if w<=0 or not TN_CHEST[4]: return X
+    if TN_CHEST not in _TN: f,u,i,r,_=TN_CHEST; q=np.clip(1.5-1.5*np.linalg.norm(RESTB-HEADS[IDX['upperarm01.L']]-[f,u,i],axis=1)/r,0,1); _TN[TN_CHEST]=(q*q*(3-2*q))[:,None]
+    q=_TN[TN_CHEST]*w
+    for _ in range(TN_CHEST[4]): X=X+.6*q*(nbr(X)-X)
+    return X
