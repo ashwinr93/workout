@@ -45,7 +45,7 @@ def rise(m):      # hips and chest, up together
     for n,d,o in(('glute',-1,.035),('chest',1,.065)): c=m.reach(m.at(n),(d,0),o); m.arrow([c+[0,k],c-[0,k]])
 def together(m):      # from in front: his hips on one side of him, his shoulders on the other
     k=.05+.02*m.grow()
-    for n,v,y in(('hip',-1,-.08),('shoL',1,-.02)): c=m.reach(m.at(n)+[0,y],(v,0),.045); m.arrow([c+[0,k],c-[0,k]])
+    for n,v,y in(('hip',-1,-.095),('shoL',1,-.03)): c=m.reach(m.at(n)+[0,y],(v,0),.045); m.arrow([c+[0,k],c-[0,k]])
 def knees(m):      # each knee over its toes
     for s in('','L'): k,t=m.at('knee'+s),m.at('toe'+s); m.line([k,t]); m.dot(k,.014)
 MARKS.update(from_=from_,inner=inner,wide=wide,toes=toes,roll=roll,arms=arms,hips=hips,drop=drop,floor=floor,close=close,heel=heel,push=push,fault=fault,rise=rise,together=together,knees=knees)
