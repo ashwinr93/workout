@@ -119,8 +119,8 @@ def swell_row(o,D,P,key):      # the row's muscles as they shorten: thicker by w
 _ptj=paint
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
-    if mains==['lowerback','upperback']:
-        keep=np.clip((_H[:,1]-92.)/2,0,1)
+    keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades
+    if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
     def lens(D,P):
@@ -179,6 +179,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'iu' in D: r.update(iu_spots(D,P))
     if 'bd' in D: r.update(bd_spots(D,P))
     if 'ip' in D: r.update(ip_spots(D,P))
+    if 'tn' in D: r.update(tn_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m

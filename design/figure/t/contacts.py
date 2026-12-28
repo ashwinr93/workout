@@ -171,4 +171,19 @@ def ip_check(mv,u):      # the incline press: head, back and seat on the pads an
     bad+=len(w); print('LOG',mv,round(float(u),2),{m:np.round(v,1).tolist() for m,v in k.items()},'hand to dumbbell, him to dumbbell',np.round(r,1).tolist(),'between them',round(float(gap),1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('ipsit',17),('ipturn',5),('ipstep',7),('ipsqueeze',3),('ippress',9),('ipflare',5),('ipbounce',9)):
     for u in np.linspace(0,1,n): ip_check(mv,u)
+def needle_check(mv,u):      # thread the needle: the supporting hand, both knees and both feet lie on the mat and never move; the working hand meets the mat only where it starts, and passes clear of the other arm, his thighs and his face; behind his head it rests on it and is not in it
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; r={}; g=bd_places(); on_mat=mv=='tnthread' and u<.05; far=lambda a,b:min(float(np.linalg.norm(X[b]-p,axis=1).min()) for p in X[a][::2]); drift=mv.startswith('tndrift')
+    for s in('.R','.L'):
+        n,f=y(own(s,'upperleg02','lowerleg01')),y(own(s,'foot')); r['knee, foot'+s]=[round(n,1),round(f,1)]; w+=['knee']*bool(not -1.<=n<=.3)+['foot']*bool(not -1.<=f<=.3)+['knee moved']*bool(np.abs(P[IDX['lowerleg01'+s]]-g['knee'][s]).max()>.2)+['foot moved']*bool(np.abs(P[IDX['foot'+s]]-g['ankle'][s]).max()>.2)
+    h=y(own('.L','wrist','meta','finger')); r['supporting hand']=round(h,1); w+=['supporting hand']*bool(not -1.<=h<=.3)+['supporting hand moved']*bool(np.abs(P[IDX['wrist.L']]-g['wrist']['.L']).max()>.35)
+    R_=own('.R','wrist','meta','finger'); A_=own('.R','lowerarm','upperarm02'); h=y(R_); a=y(A_); r['working hand, forearm']=[round(h,1),round(a,1)]; w+=['working hand']*bool(not -1.<=h<=(.3 if on_mat else 99))+['forearm in the mat']*bool(a<-.3)+['working hand not low']*bool(mv=='tnturn' and u==0 and h>1.5)
+    r['to the other arm']=round(far(R_|A_,own('.L','lowerarm','wrist','meta','finger')),1); r['to his legs']=round(far(R_|A_,own('','upperleg02.R','upperleg02.L','upperleg01.R','upperleg01.L')),1); hd=own('','head'); r['head up']=round(y(hd),1); r['hand to head']=round(far(R_,hd),1); r['forearm to head']=round(far(A_,hd),1); w+=['arm in arm']*bool(r['to the other arm']<.6)+['arm in his leg']*bool(r['to his legs']<.6)+['head low']*bool(r['head up']<1)+['arm in his head']*bool(r['forearm to head']<.5)
+    if mv=='tnturn' and u==1 or mv=='tndrift':
+        T_=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if (hd|own('','neck01','neck02','neck03'))[q].all()]); c=X[hd].mean(0); d=[]
+        for x in X[R_]: p,_,_,e=T_.find_nearest(Vector(x)); d.append(e if np.linalg.norm(x-c)>np.linalg.norm(np.array(p)-c) else -e)
+        r['hand on head, deepest and nearest share']=[round(min(d),2),round(float(np.mean(np.array(d)<.6)),2)]; w+=['hand in his head']*bool(min(d)<-.6)+['hand off his head']*bool(np.mean(np.array(d)<.6)<.08)
+    elif r['hand to head']<.5: w+=['hand in his face']*bool(mv=='tnthread' or u<.85)
+    bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('tnthread',11),('tnturn',17),('tndrift',3)):
+    for u in np.linspace(0,1,n): needle_check(mv,u)
 print('LOG',bad,'off')
