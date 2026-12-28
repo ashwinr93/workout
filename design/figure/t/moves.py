@@ -557,7 +557,7 @@ def squat_at(kind,u,level=None):      # his ankles stay at x 0; hips over them a
     key=(kind,q['level'])
     if key not in _B: was,CAVE=CAVE,0.; _B[key]=halve(60,125,12,lambda a:(lambda P:P[IDX['upperleg01.R']][1]-P[IDX['lowerleg01.R']][1])(at_(1.,a))<=q['level']); CAVE=was
     return D,at_(u,_B[key])
-def arms_down(D,P,out=9.,back=0.,grip=False,elbow=0.):      # both arms hanging by his sides, palms in, empty or each hand shut on a dumbbell; out: how far they are held off his thighs; back: how far behind straight down; elbow: how far it draws back beside his ribs, degrees
+def arms_hung(D,P,out=9.,back=0.,grip=False,elbow=0.):      # both arms hanging by his sides, palms in, empty or each hand shut on a dumbbell; out: how far they are held off his thighs; back: how far behind straight down; elbow: how far it draws back beside his ribs, degrees
     pr=[]
     for s,sg in(('.R',1.),('.L',-1.)):
         P=reach_out(D,P,s,-17.5-back-elbow,17.5-back+.35*elbow,out+3.,max(0.,out-3.))
@@ -583,7 +583,7 @@ def seat_top(D,P): X=deform({k:v for k,v in D.items() if k!='seat'},P); m=(X[:,0
 def boxsquat_db(u): return boxsquat(u,True)
 def boxsquat(u,grip=False,level=None):
     if 'seat' not in _B: _B['seat']=seat_top(*squat_at('box',1.))
-    D,P=squat_at('box',u,level); y=_B['seat'] if level is None else seat_top(D,P); D['seat']=np.array([y,SEATD[0],SEATD[0]-SEATD[1]]); P,pr=arms_down(D,P,11.5+4.5*u+3*np.sin(np.pi*u) if grip else ARMS_OUT+ARMS_OUT2*ez_(u/.5),3.+2.*u,grip,0. if grip else 26.*u); return D,P,pr+[('seat',SEATD[0]-SEATD[1],SEATD[0],-SEATD[2],SEATD[2],y)]
+    D,P=squat_at('box',u,level); y=_B['seat'] if level is None else seat_top(D,P); D['seat']=np.array([y,SEATD[0],SEATD[0]-SEATD[1]]); P,pr=arms_hung(D,P,11.5+4.5*u+3*np.sin(np.pi*u) if grip else ARMS_OUT+ARMS_OUT2*ez_(u/.5),3.+2.*u,grip,0. if grip else 26.*u); return D,P,pr+[('seat',SEATD[0]-SEATD[1],SEATD[0],-SEATD[2],SEATD[2],y)]
 def boxseat(u):      # sat back on a seat that rises and sinks with him: lower (0), thighs level (.5), higher (1)
     return boxsquat(1.,level=SQ['box']['level']+9.*(2*u-1))
 STEPB=24.      # how far in front of the bench he starts, cm
@@ -592,7 +592,7 @@ def boxstep(u,grip=False):      # stood a step in front of the bench (0), one fo
     D,P=squat_at('box',0.); g={'.R':ez_((u-.03)/.45),'.L':ez_((u-.50)/.45)}; st=SQ['box']['st']; f=lambda s:np.sin(np.pi*min(1,max(0,g[s])))**1.0
     P=P+np.array([STEPB*(1-.5*(ez_(u/.62)+ez_((u-.38)/.62))),-1.9*(np.sin(np.pi*u)**2)**.6,-3.*f('.R')+3.*f('.L')])
     for s,sg in(('.R',1.),('.L',-1.)): plant(D,P,s,np.array([STEPB*(1-g[s]),FL+AY+3.2*f(s),sg*st]),SQ['box']['toes'],0.,9.*f(s))
-    P=fk(D,P[IDX['root']]); P,pr=arms_down(D,P,11.5 if grip else ARMS_OUT+5.*np.sin(np.pi*u)**.5,3.+3.*np.sin(np.pi*u),grip); y=_B['seat']; return D,P,pr+[('seat',SEATD[0]-SEATD[1],SEATD[0],-SEATD[2],SEATD[2],y)]
+    P=fk(D,P[IDX['root']]); P,pr=arms_hung(D,P,11.5 if grip else ARMS_OUT+5.*np.sin(np.pi*u)**.5,3.+3.*np.sin(np.pi*u),grip); y=_B['seat']; return D,P,pr+[('seat',SEATD[0]-SEATD[1],SEATD[0],-SEATD[2],SEATD[2],y)]
 def boxstep_db(u): return boxstep(u,True)
 def boxcave(u):      # on the way up from the seat, his knees falling in (1) from over his toes (0)
     global CAVE
@@ -670,7 +670,7 @@ def opened(s,k=.3): D=rotations(stand(),None); at_rest(D,s,k,.55); return hand_n
 def mixed(A,B,x): return {n:slerp(A[n],B[n],x) for n in A}
 def bez(p,x): a,b,c,d=p; y=1-x; return y**3*a+3*y*y*x*b+3*y*x*x*c+x**3*d
 def gobletup(u):      # the dumbbell in one hand by his side (0), curled up on its end against his chest, the other hand cupped under its head, and then the first hand let go of the handle to cup it too, its thumb first, so it slips in under the head (1, where the squat starts)
-    D,P=squat_at('goblet',0.); c1,F1=at_chest(D,P); D0,P0={k:v.copy() for k,v in D.items()},P.copy(); P0,pr=arms_down(D0,P0,11.5,3.,True); c0=pr[0][1]; F0=basis((0,-1.,0),(1.,0,0)); a,b,c=ez_(u/.44),ez_((u-.26)/.36),(u-.64)/.36; low,up=np.array([-1.,-.4,.2]),np.array([.4,-1.,-.2]); fl=lambda v,sg:v*np.array([1,1,sg])
+    D,P=squat_at('goblet',0.); c1,F1=at_chest(D,P); D0,P0={k:v.copy() for k,v in D.items()},P.copy(); P0,pr=arms_hung(D0,P0,11.5,3.,True); c0=pr[0][1]; F0=basis((0,-1.,0),(1.,0,0)); a,b,c=ez_(u/.44),ez_((u-.26)/.36),(u-.64)/.36; low,up=np.array([-1.,-.4,.2]),np.array([.4,-1.,-.2]); fl=lambda v,sg:v*np.array([1,1,sg])
     # the hand with the dumbbell in it
     f=c0+(c1-c0)*a+np.array([13.,0,7.])*np.sin(np.pi*a)*(1-.3*a); F_=slerp(F0,F1,a)
     Q,R={k:v.copy() for k,v in D0.items()},P0.copy(); wr=f+np.array([0,8.,2.]); po=unit(low*(1-a)+up*a)
@@ -681,7 +681,7 @@ def gobletup(u):      # the dumbbell in one hand by his side (0), curled up on i
     rel=mixed(GH,o,ez_(c/.28)) if c<.28 else {**mixed(o,GC,ez_((c-.76)/.24)),**mixed({n:o[n] for n in o if n.startswith('finger1')},GC,ez_((c-.32)/.36))}; W_=slerp(WH,W1,ez_((c-.2)/.68)); at=bez([wH,wH+np.array([1.,-1.,12.]),w1+out*11+np.array([0,-3.,0]),w1],ez_((c-.16)/.72)) if c>0 else wH
     P=hand_to(D,P,'.R',W_,rel,at,po)
     # the other, up from his side; the same hand at rest as in the box squat, since it holds nothing yet
-    E_,S_={k:v.copy() for k,v in D.items()},P.copy(); S_,_=arms_down(E_,S_,9.,3.); W0,G0_=hand_now(E_,'.L'); w0=S_[IDX['wrist.L']].copy(); G_,w_=cup('.L'); W1=F1@G_['wrist']; GC={n:G_['wrist'].T@m for n,m in G_.items()}; out=-W1@HAND['.L']['pn']; w1=c1+F1@w_; o=opened('.L')
+    E_,S_={k:v.copy() for k,v in D.items()},P.copy(); S_,_=arms_hung(E_,S_,9.,3.); W0,G0_=hand_now(E_,'.L'); w0=S_[IDX['wrist.L']].copy(); G_,w_=cup('.L'); W1=F1@G_['wrist']; GC={n:G_['wrist'].T@m for n,m in G_.items()}; out=-W1@HAND['.L']['pn']; w1=c1+F1@w_; o=opened('.L')
     rel=mixed(G0_,o,ez_(b/.6)) if b<.7 else mixed(o,GC,ez_((b-.7)/.3)); at=bez([w0,w0+np.array([16.,6.,-3.]),w1+out*11+np.array([0,-6.,0]),w1],min(1.,b/.93)); x=ez_(b/.9); H=HAND['.L']; WM=basis(np.array([.93,.35,.1]),np.array([0,0,1.]))@basis(H['hd'],H['pn']).T      # half way: fingers forward, palm in
     P=hand_to(D,P,'.L',slerp(slerp(W0,WM,x),slerp(WM,W1,x),x),rel,at,fl(unit(low*(1-b)+up*b),-1))
     return D,P,[('db',f,F_[:,1],F_[:,2])]
