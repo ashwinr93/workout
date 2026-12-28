@@ -16,7 +16,7 @@ BEATS=[
  B([('remember',.1),('key',1.)],[('rep','plain',0,0,.6),('rep','plain',0,1,2.2),('rep','plain',1,1,.4),('rep','plain',1,0,1.6),('rep','plain',0,0,.8)],[C(1.,5.4,'One straight line','from head to heels'),('straight',1.,5.4)]),
 ]
 REP=[('work','real',0,0,.9),('work','real',0,1,2.9),('work','real',1,1,.3),('work','real',1,0,1.6),('work','real',0,0,.4)]      # long arms, slowly down, up again; starts and ends at the top, so it joins the lesson and itself
-REMIND=[('One straight line','from head to heels',.2,4.2,'straight',.3),('Lower','chest near the edge',.8,4.,'down',1.4),('Elbows','angled back',.9,4.6,'elbow',2.),('Push','to straight arms',4.,5.9,'up',4.),None]
+REMIND=[('One straight line','from head to heels',.2,4.2,'straight',.3),('Lower','chest near the edge',.8,4.,'down',1.9),('Elbows','angled back',.9,4.6,'elbow',2.),('Push','to straight arms',4.,5.9,'up',4.),None]
 SAME={'One straight line':'key','Lower':'move0','Elbows':'move1','Push':'move2'}
 UPBACK=(-.62,-.78)      # square to his back, away from him: right and down, so up and to the left
 def land(m,n,x,y): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); m.arrow([c+v*.15/m.z,c+v*(.045-.03*m.grow(.4))/m.z])      # an arrow whose head is on the muscle itself
