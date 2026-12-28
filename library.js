@@ -956,7 +956,7 @@ const EX = {
     name: "Sumo / Goblet Deadlift", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["glutes", "adductors", "hams"], help: ["quads", "lowerback", "forearms", "traps"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], harder: ["rdl"],
-    kit: ["dumbbell"],
+    kit: ["dumbbell"], film: true,
     key: "Wide stance; knees follow your toes",
     // sources for every reason and mistake: docs/sources.md
     setup: [
