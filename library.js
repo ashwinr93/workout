@@ -1599,7 +1599,7 @@ const EX = {
   },
   deadbug: {
     name: "Dead Bug", sets: 3, reps: "8", unit: "reps each side", rest: 45,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["abs"], help: ["obliques", "hipflexors"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["planktaps"],
     key: "Lower back stays on the floor",
