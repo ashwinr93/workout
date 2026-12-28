@@ -1630,7 +1630,7 @@ const EX = {
   },
   birddog: {
     name: "Bird Dog", sets: 3, reps: "8", unit: "reps each side", rest: 45,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["lowerback", "glutes"], help: ["abs", "delts"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: ["wrists", "knees"],
     key: "Keep your hips level; don't twist",
