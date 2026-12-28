@@ -1,0 +1,323 @@
+{
+ "name": "Incline push ups",
+ "dose": "Three sets. 10 to 12 reps. Rest a minute or two between sets.",
+ "seconds": 80.6,
+ "loop": 30.5,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 2.72,
+   "clip": "name",
+   "text": "Incline push ups."
+  },
+  {
+   "at": 2.9,
+   "until": 3.93,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.1,
+   "until": 5.5,
+   "clip": "target",
+   "text": "10 to 12 reps."
+  },
+  {
+   "at": 5.65,
+   "until": 7.57,
+   "clip": "rest",
+   "text": "Rest a minute or two between sets."
+  },
+  {
+   "at": 8.25,
+   "until": 10.54,
+   "clip": "works",
+   "text": "This one works your chest and triceps."
+  },
+  {
+   "at": 14.95,
+   "until": 16.9,
+   "clip": "kit",
+   "text": "You need a bench or sturdy table."
+  },
+  {
+   "at": 17.2,
+   "until": 20.46,
+   "clip": "setup0",
+   "text": "Use a sturdy bench, table or counter that won't slide."
+  },
+  {
+   "at": 21.0,
+   "until": 25.51,
+   "clip": "setup1",
+   "text": "Choose a higher one to start: the higher it is, the less of your weight you push."
+  },
+  {
+   "at": 27.3,
+   "until": 31.23,
+   "clip": "setup2",
+   "text": "Hands on its edge, under your shoulders: wider strains the shoulder."
+  },
+  {
+   "at": 35.9,
+   "until": 39.14,
+   "clip": "setup3",
+   "text": "Walk your feet back a few steps and come up onto your toes."
+  },
+  {
+   "at": 41.5,
+   "until": 45.39,
+   "clip": "setup4",
+   "text": "Brace your stomach and squeeze your glutes: that holds your body rigid."
+  },
+  {
+   "at": 46.2,
+   "until": 49.84,
+   "clip": "move0",
+   "text": "Breathe in and lower your chest until it nearly touches the edge."
+  },
+  {
+   "at": 52.4,
+   "until": 55.68,
+   "clip": "move1",
+   "text": "Elbows angled back: flared out, they strain the shoulder."
+  },
+  {
+   "at": 59.0,
+   "until": 62.59,
+   "clip": "move2",
+   "text": "Breathe out and push yourself back up until your arms are straight."
+  },
+  {
+   "at": 63.2,
+   "until": 67.06,
+   "clip": "feel0",
+   "text": "Feel it in your chest, the backs of your arms and the fronts of your shoulders."
+  },
+  {
+   "at": 68.9,
+   "until": 74.28,
+   "clip": "watch0",
+   "text": "A common mistake is your hips sagging toward the floor. Squeeze your glutes and brace your stomach."
+  },
+  {
+   "at": 75.1,
+   "until": 75.93,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 76.0,
+   "until": 78.58,
+   "clip": "key",
+   "text": "Body in one straight line from head to heels."
+  }
+ ],
+ "words": [
+  {
+   "at": 8.4,
+   "until": 9.65,
+   "title": "Chest"
+  },
+  {
+   "at": 9.75,
+   "until": 11.8,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 15.0,
+   "until": 17.0,
+   "title": "A sturdy table",
+   "sub": "or a bench, or a counter"
+  },
+  {
+   "at": 17.2,
+   "until": 20.4,
+   "title": "Sturdy",
+   "sub": "it won't slide"
+  },
+  {
+   "at": 21.0,
+   "until": 22.55,
+   "title": "A higher one",
+   "sub": "to start"
+  },
+  {
+   "at": 22.9,
+   "until": 24.75,
+   "title": "A lower one",
+   "sub": "more of your weight"
+  },
+  {
+   "at": 25.1,
+   "until": 26.7,
+   "title": "A higher one",
+   "sub": "less of your weight"
+  },
+  {
+   "at": 27.3,
+   "until": 28.9,
+   "title": "Hands",
+   "sub": "on its edge"
+  },
+  {
+   "at": 29.0,
+   "until": 30.0,
+   "title": "Under",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 30.2,
+   "until": 32.1,
+   "title": "Not wider",
+   "sub": "it strains the shoulder",
+   "bad": true
+  },
+  {
+   "at": 32.6,
+   "until": 34.0,
+   "title": "Under",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 35.3,
+   "until": 38.0,
+   "title": "Walk back",
+   "sub": "a few steps"
+  },
+  {
+   "at": 38.2,
+   "until": 40.6,
+   "title": "Up",
+   "sub": "on to your toes"
+  },
+  {
+   "at": 41.5,
+   "until": 42.8,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 42.9,
+   "until": 44.7,
+   "title": "Squeeze",
+   "sub": "your glutes"
+  },
+  {
+   "at": 46.2,
+   "until": 48.9,
+   "title": "Lower",
+   "sub": "breathing in"
+  },
+  {
+   "at": 49.2,
+   "until": 51.3,
+   "title": "Nearly touching",
+   "sub": "chest to the edge"
+  },
+  {
+   "at": 52.4,
+   "until": 53.8,
+   "title": "Elbows",
+   "sub": "angled back"
+  },
+  {
+   "at": 54.3,
+   "until": 56.1,
+   "title": "Not this",
+   "sub": "flared out",
+   "bad": true
+  },
+  {
+   "at": 57.0,
+   "until": 58.1,
+   "title": "This",
+   "sub": "angled back"
+  },
+  {
+   "at": 59.0,
+   "until": 61.2,
+   "title": "Push",
+   "sub": "breathing out"
+  },
+  {
+   "at": 61.3,
+   "until": 62.7,
+   "title": "Arms straight",
+   "sub": "at the top"
+  },
+  {
+   "at": 63.5,
+   "until": 64.7,
+   "title": "Chest"
+  },
+  {
+   "at": 64.75,
+   "until": 66.1,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 66.15,
+   "until": 67.8,
+   "title": "Shoulders",
+   "sub": "the fronts"
+  },
+  {
+   "at": 70.1,
+   "until": 72.3,
+   "title": "Not this",
+   "sub": "hips sagging",
+   "bad": true
+  },
+  {
+   "at": 73.4,
+   "until": 74.9,
+   "title": "This",
+   "sub": "squeeze and brace"
+  },
+  {
+   "at": 76.0,
+   "until": 80.4,
+   "title": "One straight line",
+   "sub": "from head to heels"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.2,
+   "until": 4.2,
+   "title": "One straight line",
+   "sub": "from head to heels",
+   "line": "key"
+  },
+  {
+   "at": 6.9,
+   "until": 10.1,
+   "title": "Lower",
+   "sub": "chest near the edge",
+   "line": "move0"
+  },
+  {
+   "at": 13.1,
+   "until": 16.8,
+   "title": "Elbows",
+   "sub": "angled back",
+   "line": "move1"
+  },
+  {
+   "at": 22.3,
+   "until": 24.2,
+   "title": "Push",
+   "sub": "to straight arms",
+   "line": "move2"
+  }
+ ]
+}

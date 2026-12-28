@@ -1400,7 +1400,7 @@ const EX = {
   },
   inclinepushup: {
     name: "Incline Push-Up", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["ledge"],
+    kit: ["ledge"], film: true,
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
     type: "push", level: "beginner", easyOn: [], loads: ["wrists"], easier: ["wallpushup"], harder: ["pushup"],
     key: "Body in one straight line from head to heels",
