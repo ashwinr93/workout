@@ -433,7 +433,7 @@ const EX = {
     name: "Box Squat to Bench", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], harder: ["bwsquat"],
-    kit: ["chair"], kitOptional: ["dumbbells"],
+    kit: ["chair"], kitOptional: ["dumbbells"], film: true,
     key: "Touch the bench lightly, then stand",
     // sources for every reason and mistake: docs/sources.md
     setup: [
