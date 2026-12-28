@@ -42,7 +42,7 @@ def fault(m):      # the white line stays where his back was; his hips shoot up 
     if a[1]-b[1]>.05: x=m.reach(b,(-1,0),.03)[0]; m.arrow([[x,a[1]],[x,b[1]]],AMBER,.0095,min(1,u*2.5))
 def rise(m):      # hips and chest, up together
     k=.05+.03*m.grow()
-    for n,d in(('glute',-1),('chest',1)): c=m.reach(m.at(n),(d,0),.035); m.arrow([c+[0,k],c-[0,k]])
+    for n,d,o in(('glute',-1,.035),('chest',1,.065)): c=m.reach(m.at(n),(d,0),o); m.arrow([c+[0,k],c-[0,k]])
 def together(m):      # from in front: his hips on one side of him, his shoulders on the other
     k=.05+.02*m.grow()
     for n,v,y in(('hip',-1,-.05),('shoL',1,.02)): c=m.reach(m.at(n)+[0,y],(v,0),.045,.25); m.arrow([c+[0,k],c-[0,k]])
