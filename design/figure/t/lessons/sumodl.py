@@ -42,10 +42,10 @@ def fault(m):      # the white line stays where his back was; his hips shoot up 
 def rise(m):      # hips and chest, up together
     k=.05+.03*m.grow()
     for n,d,o in(('glute',-1,.035),('chest',1,.065)): c=m.reach(m.at(n),(d,0),o); m.arrow([c+[0,k],c-[0,k]])
-def together(m):      # from in front: one arrow up from under his hips, one up his chest, moving as one
-    k=(.05+.03*m.grow()); h=m.at('chest'); y=m.at('hip')[1]+.055
-    m.arrow([[h[0],y+k],[h[0],y]]); m.arrow([[h[0],h[1]+k/2],[h[0],h[1]-k/2]])
+def together(m):      # from in front: one arrow beside his shoulder and one beside his hip, the same side and the same length, clear of him (the hip's stands outside his knee, which is wider), going up as one
+    k=.055+.02*m.grow(); s=m.at('sideL'); h=[m.at('kneeL')[0]+.05,m.at('hipL')[1]]
+    for x,y in((s[0]+.04,s[1]+.005),(h[0],h[1]+.02)): m.arrow([[x,y],[x,y-k]])
 def knees(m):      # each knee over its toes
     for s in('','L'): k,t=m.at('knee'+s),m.at('toe'+s); m.line([k,t]); m.dot(k,.014)
 MARKS.update(from_=from_,wide=wide,toes=toes,roll=roll,arms=arms,hips=hips,drop=drop,floor=floor,close=close,heel=heel,push=push,fault=fault,rise=rise,together=together,knees=knees)
-ON.update(roll='b',arms='bk',knees='bk',toes='b',together='bk',wide='bk',floor='b',fault='b')
+ON.update(roll='b',arms='bk',knees='bk',toes='b',wide='bk',floor='b',fault='b')

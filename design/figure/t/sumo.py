@@ -28,19 +28,27 @@ def su_stand(D,hip,st=None,ax=0.):      # hips put there (the middle of the two 
     for s,sg in(('.R',1.),('.L',-1.)): su_plant(D,P,s,(ax,FL+AY,sg*(SU_ST if st is None else st)))
     return fk(D,P[IDX['root']])
 SU_GRIPS=(0.,14.,5.4)      # as GRASP: his palm straight over the handle; his forearms come in towards the middle; each hand from the middle
-SU_TUCK={2:60.,3:60.,4:45.,5:45.}      # how much further his fingertips curl in, degrees: the grasp alone leaves them standing up behind the handle
-def su_grip(s):      # both hands closed on the handle (the bridge's grasp), found once: each bone's turn and the wrist's place in the handle's own frame (down his palm, out from it, across him)
+SU_SHUT={2:(43.,56.,50.),3:(68.,56.,62.),4:(68.,56.,44.),5:(63.,56.,50.)}      # how far each finger bends at its three joints to lie round the handle, its pads against it, degrees
+SU_LIE={2:-5.,3:-1.,4:3.,5:9.}      # which way each points once shut, from straight across the handle, degrees: a little towards the others, so they press together
+SU_THUMB=(40.,38.,72.,0.,5.)      # the thumb over the top of the handle and down on his fingertips: how far each of its joints is past pointing straight out from his palm, then sideways, and rolled, degrees
+def su_shut(s,G_):      # his fingers and thumb round the handle, given how the hand lies on it
+    H=HAND[s]; W_=G_['wrist']; ax=np.cross(H['hd'],H['pn']); sg=1. if s=='.R' else -1.; h=W_.T@np.array([0,0,1.]); h=h*np.sign(h@ax); al=unit(np.cross(H['pn'],h)); al=al*np.sign(al@H['hd']); at=lambda v:np.degrees(np.arctan2(v@ax,v@H['hd'])); F=su_skin(s)['f']
+    for i in range(2,6):
+        d=sg*(F[i]['fan']-SU_LIE[i])-at(al); q=min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(at(q@H['hd'])+d))
+        for k,c in enumerate(np.cumsum(SU_SHUT[i])): G_[f'finger{i}-{k+1}']=W_@about(h,c)@q
+    t=unit(HEADS[IDX['finger1-3'+s]]-HEADS[IDX['finger1-2'+s]]); *th,la,roll=SU_THUMB; l=np.radians(la); M=[]
+    for a in np.radians(th): u=unit(np.cos(l)*(np.cos(a)*H['pn']+np.sin(a)*al)+np.sin(l)*h*sg); v=np.cross(t,u); n=np.linalg.norm(v); M.append(about(u,sg*roll)@about(v/n,np.degrees(np.arctan2(n,t@u))))
+    M[0]=slerp(EYE3,M[0],.5)
+    for k,m in enumerate(M): G_[f'finger1-{k+1}']=W_@m
+def su_grip(s):      # both hands on the handle (the bridge's grasp puts the palm on it), found once: each bone's turn and the wrist's place in the handle's own frame (down his palm, out from it, across him)
     global BDB,BL,BH,GRASP
     if ('su',s) not in _B:
         was,keep=(BDB,BL,BH,GRASP),{k:_B.pop(k) for k in('.R','.L','close') if k in _B}; BDB,BL,BH,GRASP=SU_SR,SU_SL,SU_SH,SU_GRIPS
-        for q in('.R','.L'):
-            G_,wr=grasp(q); G_={n:m.copy() for n,m in G_.items()}; W_=G_['wrist']; ax=np.cross(HAND[q]['hd'],HAND[q]['pn'])
-            for i in range(2,6): G_[f'finger{i}-3']=W_@about(ax,SU_TUCK[i])@W_.T@G_[f'finger{i}-3']
-            _B['su',q]=(G_,wr.copy())
+        for q in('.R','.L'): G_,wr=grasp(q); G_={n:m.copy() for n,m in G_.items()}; su_shut(q,G_); _B['su',q]=(G_,wr.copy())
         BDB,BL,BH,GRASP=was; [_B.pop(k,None) for k in('.R','.L','close')]; _B.update(keep)
     return _B['su',s]
-def su_open(s,g):      # his hand part-way open (0) to closed (1): each joint opens by its own share; the bones as the wrist sees them
-    if ('suop',s) not in _B: Q={'wrist'+s:EYE3}; keep=dict(SU_REST); SU_REST.update(curl={i:(-20,30,15) for i in range(2,6)},shut=1.7); su_rest(Q,s); SU_REST.update(keep); Q.update({f'metacarpal{i}{s}':EYE3 for i in range(1,5)}); _B['suop',s]={n[:-2]:m for n,m in Q.items()}
+def su_open(s,g):      # his hand part-way open (0; curled enough to pass under the handle without going into the floor) to closed (1): each joint opens by its own share; the bones as the wrist sees them
+    if ('suop',s) not in _B: Q={'wrist'+s:EYE3}; keep=dict(SU_REST); SU_REST.update(curl={i:(22,52,34) for i in range(2,6)},shut=1.7); su_rest(Q,s); SU_REST.update(keep); Q.update({f'metacarpal{i}{s}':EYE3 for i in range(1,5)}); _B['suop',s]={n[:-2]:m for n,m in Q.items()}
     G_,O_=su_grip(s)[0],_B['suop',s]; W_=G_['wrist'].T; r={f'metacarpal{i}':EYE3 for i in range(1,5)}
     for i in range(1,6):
         a=b=c=EYE3
@@ -55,7 +63,7 @@ def su_reach(D,P,x,le=0.):      # how high the middle of the handle hangs from h
 def su_hold(D,P,c,a,g=1.):      # both hands round the handle whose middle is at c
     F_=su_frame(a)
     for s,sg in(('.R',1.),('.L',-1.)):
-        G_,wr=su_grip(s); w=c+F_@wr; W_=F_@G_['wrist']; h=su_open(s,g) if g<1 else None
+        G_,wr=su_grip(s); w=c+F_@wr+np.array([0,0,sg*.7*(1-g)]); W_=F_@G_['wrist']; h=su_open(s,g) if g<1 else None
         for n in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING: D[n+s]=F_@G_[n] if h is None else W_@h[n] if n in h else W_
         for _ in range(4): arm_to(D,P,s,w,pole=np.array([-1.,0,.45*sg])); P=fk(D,P[IDX['root']])
         settle(D,P,s); P=fk(D,P[IDX['root']])
@@ -91,10 +99,8 @@ def sumofault(u):      # from the bottom of a rep his legs straighten first: hip
     le=halve(50,100,11,lambda l:su_reach(*su_body(l,hy),SU_AHEAD,l)[0]<=want); D,P=su_body(le,hy); y,a=su_reach(D,P,SU_AHEAD,le); c=np.array([SU_AHEAD,y,0]); return D,su_hold(D,P,c,a),[su_db(c)]
 # ---- empty hands (the box squat's, film-squat: how a hand hangs when it holds nothing)
 SU_REST=dict(shut=1.1,curl={2:(10,18,9),3:(14,23,11),4:(17,27,13),5:(19,30,15)},thumb=(32.,16.,10.))
-def su_spread(s):      # how far each finger points away from the middle one in the hand as modelled, degrees
-    H=HAND[s]; ax=np.cross(H['hd'],H['pn']); f={}
-    for i in range(1,6): d=HEADS[IDX[f'finger{i}-3{s}']]-HEADS[IDX[f'finger{i}-1{s}']]; f[i]=np.degrees(np.arctan2(d@ax,d@H['hd']))
-    return {i:f[i]-f[3] for i in f}
+def su_spread(s):      # how far each finger points away from the middle one, by its skin (su_skin), and the thumb by its bones, degrees
+    H=HAND[s]; ax=np.cross(H['hd'],H['pn']); F=su_skin(s); d=[HEADS[IDX[f'finger{i}-3{s}']]-HEADS[IDX[f'finger{i}-1{s}']] for i in(1,3)]; t,m=(np.degrees(np.arctan2(v@ax,v@H['hd'])) for v in d); return {1:t-m,**{i:F['sg']*(F['f'][i]['fan']-F['f'][3]['fan']) for i in range(2,6)}}
 def su_rest(D,s):
     H=HAND[s]; W_=D['wrist'+s]; ax=np.cross(H['hd'],H['pn']); f=su_spread(s); R=SU_REST
     turn=lambda d:min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd']))+d))
@@ -109,7 +115,7 @@ def su_hang(D,P,out=17.):      # both arms hanging by his sides, palms in, whate
 SU_FLOORC=np.array([SU_AHEAD,SU_HANG,0.])      # the dumbbell lying on the floor
 SU_OVERIT=.89      # how far down he is when his open hands are just above the handle
 def sumotake(u):      # stood wide over it with empty hands (0), squatting down as his arms come to it (.62), open hands down onto the handle (.76), and shut (1); shoulders still hanging
-    d=SU_OVERIT*su_sez(u/.6)+(1-SU_OVERIT)*su_sez((u-.58)/.2); sag=su_sez(u/.5); r=su_sez((u-.12)/.46); g=su_sez((u-.78)/.2); D,P,c,a=su_at(d,sag,.01+15.99*su_sez(u/.62)); E={k:v.copy() for k,v in D.items()}; Q=su_hang(E,P) if r<1 else P; D0={k:v.copy() for k,v in D.items()}; Q1=su_hold(D,P,c+np.array([.7*max(0.,c[1]-SU_HANG-3.5),0,0]),a,g)
+    d=SU_OVERIT*su_sez(u/.6)+(1-SU_OVERIT)*su_sez((u-.58)/.2); sag=su_sez(u/.5); r=su_sez((u-.12)/.46); g=su_sez((u-.78)/.2); D,P,c,a=su_at(d,sag,.01+15.99*su_sez(u/.62)); E={k:v.copy() for k,v in D.items()}; Q=su_hang(E,P) if r<1 else P; D0={k:v.copy() for k,v in D.items()}; Q1=su_hold(D,P,c+np.array([7.*(1-np.exp(-max(0.,c[1]-SU_HANG)/3.9)),0,0]),a,g)
     if r<1:      # each hand on its way from his side to the handle: the wrist along a line between the two places, the hand turning and opening as it goes
         for s,sg in(('.R',1.),('.L',-1.)):
             w0,w1=Q[IDX['wrist'+s]],Q1[IDX['wrist'+s]]; W_=slerp(E['wrist'+s],D['wrist'+s],r); h={n:slerp(E['wrist'+s].T@E[n+s],D['wrist'+s].T@D[n+s],r) for n in SUHA}
@@ -159,8 +165,41 @@ def su_thin(D,P,X):      # the seat of a deeply bent hip is stretched long, so i
         k=IDX['upperleg01'+s]; b=np.degrees(np.arccos(np.clip((np.trace(D['root'].T@D['upperleg02'+s])-1)/2,-1,1))); g=np.exp(-(np.linalg.norm(RESTB-HEADS[k]-np.array(c)*[1,1,sg],axis=1)/r)**2)*_S['own']; v=X-P[k]; v[:,2]*=.3; mv-=d*float(np.clip((b-35)/65,0,1))*g[:,None]*v/np.maximum(np.linalg.norm(v,axis=1),1e-6)[:,None]
     for _ in range(4): mv=.4*mv+.6*nbr(mv)
     return X+mv
+# ---- the skin of his fingers. The model's finger bones don't lie inside its fingers (the middle one's skin hangs half on the first finger's bone, half on the middle's, so a fist tears it into a thin blade). For this exercise each finger's skin is swept along its own middle line, bent at its own joints by the turns the pose gives finger2..5
+SU_KN={2:(11.2,3.9,.1),3:(11.3,1.5,-.2),4:(10.8,-.9,-.3),5:(10.,-3.2,-.2)}      # each knuckle: along his hand from the wrist, across it (towards the thumb), out from the palm, cm
+SU_BONES=(.46,.74)      # where a finger's other two joints are, of the way from its knuckle to its tip
+SU_FAT={2:(.3,.14),3:(.3,.14),4:(.36,.14),5:(.55,.2)}      # how much a shut finger spreads, across and thick: his are slim, and shut on a handle they press together with no gaps
+def su_skin(s):      # which skin belongs to which finger, and each finger's middle line, found once in the body at rest
+    if ('fing',s) in _S: return _S['fing',s]
+    H=HAND[s]; w=IDX['wrist'+s]; ax=np.cross(H['hd'],H['pn']); sg=1. if s=='.R' else -1.; B=np.stack([H['hd'],ax*sg,H['pn']],1); L=(RESTB-HEADS[w])@B; near=(np.linalg.norm(RESTB-HEADS[w],axis=1)<24)&(np.abs(L[:,2])<7)&(np.abs(L[:,1])<9.5)
+    E=np.concatenate([quadsB[:,[0,1]],quadsB[:,[1,2]],quadsB[:,[2,3]],quadsB[:,[3,0]]]); E=E[E[:,0]!=E[:,1]]
+    def parts(cut):
+        q=near&(L[:,0]>cut); lab=np.where(q,np.arange(len(L)),-1); e=E[q[E].all(1)]
+        while True:
+            a=np.minimum(lab[e[:,0]],lab[e[:,1]]); n=lab.copy(); np.minimum.at(n,e[:,0],a); np.minimum.at(n,e[:,1],a)
+            if (n==lab).all(): return sorted([lab==k for k in np.unique(lab[q])],key=lambda m:-m.sum())
+            lab=n
+    main=parts(9.)[0]; fs=sorted(parts(13.9)[:4],key=lambda m:-L[m][:,1].mean()); fg={}
+    for i,m in zip(range(2,6),fs):
+        r=L[m]; tip=r[:,0].max(); k=np.array(SU_KN[i]); hs=np.arange(14.6,tip-.4,.5); c=[]
+        for h in hs: q=r[np.abs(r[:,0]-h)<.8]; c.append((q.min(0)+q.max(0))/2)
+        c=np.array(c); t=np.concatenate([[k[0]]*3,hs]); y=np.concatenate([[k[1:]]*3,c[:,1:]]); cf=np.polyfit(t,y,3); h=np.linspace(k[0]-2,tip,60); l=np.stack([h]+[np.polyval(cf[:,j],np.maximum(h,k[0]))for j in(0,1)],1); fg[i]=dict(m=m,k=k,tip=tip,h=h,l=l,fan=float(np.degrees(np.arctan2(l[-1,1]-k[1],tip-k[0]))))
+    v=np.where(main&(L[:,0]>9.4))[0]; W_=np.stack([np.where(L[v,0]>13.9,fg[i]['m'][v]*1.,np.exp(-((L[v,1]-np.interp(L[v,0],fg[i]['h'],fg[i]['l'][:,1]))/.85)**2)+1e-9) for i in range(2,6)],1); W_/=W_.sum(1,keepdims=True); _S['fing',s]=dict(B=B,L=L[v],v=v,W=W_,f=fg,sg=sg); return _S['fing',s]
+def su_fingers(D,P,X):
+    X=X.copy(); st=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1))
+    for s in('.R','.L'):
+        F=su_skin(s); W0=D['wrist'+s]; L,B=F['L'],F['B']; new=np.zeros_like(L); shut=float(st((np.degrees(np.arccos(np.clip((np.trace(W0.T@D['finger3-2'+s])-1)/2,-1,1)))-45)/65))
+        for j,i in enumerate(range(2,6)):
+            f=F['f'][i]; k,t=f['k'][0],f['tip']; R=[W0.T@D[f'finger{i}-{q}{s}'] for q in(1,2,3)]; j2,j3=(k+(t-k)*q for q in SU_BONES); h=f['h']; Rs=[]
+            for x in h:
+                a=slerp(EYE3,R[0],float(st((x-k+.9)/2.6))) if x<k+1.8 else slerp(R[0],R[1],float(st((x-j2+1.)/2.))) if x<(j2+j3)/2 else slerp(R[1],R[2],float(st((x-j3+.9)/1.8))); Rs.append(B.T@a@B)      # as the hand sees it, in its own directions
+            Rs=np.array(Rs); d=np.diff(f['l'],axis=0); mid=np.einsum('nij,nj->ni',(Rs[1:]+Rs[:-1])/2,d); C=np.concatenate([[f['l'][0]],f['l'][0]+np.cumsum(mid,0)])
+            x=np.clip((L[:,0]-h[0])/(h[-1]-h[0])*(len(h)-1),0,len(h)-1.001); n=x.astype(int); u=(x-n)[:,None]; c0=(1-u)*f['l'][n]+u*f['l'][n+1]; c1=(1-u)*C[n]+u*C[n+1]; g=shut*st((L[:,0]-11.8)/2.2)[:,None]; o=(L-c0)*(1+g*np.array([0,*SU_FAT[i]]))
+            new+=F['W'][:,j:j+1]*(c1+(1-u)*np.einsum('nij,nj->ni',Rs[n],o)+u*np.einsum('nij,nj->ni',Rs[n+1],o))
+        b=st((L[:,0]-9.4)/1.)[:,None]; X[F['v']]=X[F['v']]*(1-b)+b*(P[IDX['wrist'+s]]+new@(W0@B).T)
+    return X
 _dsu=deform
-def deform(D,P): X=_dsu(D,P); return su_thin(D,P,su_hips(D,P,X)) if 'sumo' in D else X
+def deform(D,P): X=_dsu(D,P); return su_fingers(D,P,su_thin(D,P,su_hips(D,P,X))) if 'sumo' in D else X
 def su_spots(D,P):      # places the lesson points at: each toe and the way it points, under each heel, the outside of each shoulder and the floor below it, the front of his chest, the floor under the dumbbell, the back of each thigh
     r={}
     for s,n,sg,t in(('.R','',1.,D['sumo'][0]),('.L','L',-1.,D['sumo'][1])):
