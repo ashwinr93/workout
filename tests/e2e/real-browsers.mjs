@@ -94,10 +94,15 @@ async function runBrowser(name, launcher, opts) {
     await page.evaluate(() => { Video.hideCaptions = Video._hide; Video.hideCaptions(); });
     await page.evaluate(() => Workout.exit());
 
-    // 2. A real workout with real clicks (Monday: its first demo has a voice)
+    // 2. A real workout with real clicks: a talking demo, one of our own films, a silent demo, a talking demo again,
+    // whichever exercises those are by now
     await page.evaluate(() => { Sound.mode = "video"; });                 // left in Video last time…
-    await page.click('text="Upper Body A"');                              // by name: My week says "Tomorrow" or a weekday, not "Monday"
-    await page.click("#wu-toggle");                                         // skip the warm-up: start on the incline press
+    await page.evaluate(() => {
+      const of = (want) => Object.keys(EX).filter((k) => !EX[k].time && !WARMUP.includes(k) && want(EX[k])), talks = of((e) => !e.film && e.videos[0].voice);
+      const day = [talks[0], of((e) => e.film)[0], of((e) => !e.film && !e.videos[0].voice)[0], talks[1]];
+      UI.openDay(parsePlan(`v1/t:T/mon:A:${day.map((k) => `${k}.3x10`).join(",")}`).plan.days[0]);
+    });
+    await page.click("#wu-toggle");                                         // skip the warm-up
     await page.click("#start-btn");
     await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
     await sleep(4000);
@@ -131,11 +136,17 @@ async function runBrowser(name, launcher, opts) {
 
     // advance with I'm ready / All sets done until another exercise whose demo has a voice
     const firstKey = await page.evaluate(() => Workout.step().key);
-    let passedSilent = false;
+    let passedSilent = false, passedFilm = false;
     for (let i = 0; i < 30; i++) {
       const k = await page.evaluate(() => Workout.step().type === "work" && Workout.step().key);
-      const talks = await page.evaluate(() => !!EX[Workout.step().key || Workout.nextWork().key].videos[0].voice);
-      if (k && k !== firstKey && !talks && !passedSilent) {
+      const [film, talks] = await page.evaluate(() => { const key = Workout.step().key || Workout.nextWork().key, film = !!EX[key].film; return [film, !film && !!EX[key].videos[0].voice]; });
+      if (k && k !== firstKey && film && !passedFilm) {    // our own film: YouTube, whose sound was on, is quiet behind it
+        passedFilm = true;
+        await sleep(3000);
+        const yt = await page.evaluate(() => ({ shown: Film.on(), playing: Video.yt.getPlayerState() === 1 }));
+        yt.shown && !yt.playing ? pass("our own film in Video mode: YouTube's demo is quiet behind it") : fail(`our own film in Video mode: film shown=${yt.shown}, YouTube playing=${yt.playing}`);
+      }
+      if (k && k !== firstKey && !film && !talks && !passedSilent) {
         passedSilent = true;
         await sleep(3000);
         p = await player(page);
@@ -147,6 +158,7 @@ async function runBrowser(name, launcher, opts) {
       await page.click("#c-done");
       await sleep(400);
     }
+    if (!passedFilm || !passedSilent) fail(`not tried in Video mode:${passedFilm ? "" : " our own film"}${passedSilent ? "" : " a silent demo"}`);
     await waitFor(page, () => Video.yt.getPlayerState() === 1, 15000);
     await sleep(3500);
     p = await player(page);
