@@ -1,0 +1,290 @@
+{
+ "name": "Split squat",
+ "dose": "Three sets. 8 reps each side. Rest a minute or two between sets.",
+ "seconds": 68.55,
+ "loop": 26.5,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 2.48,
+   "clip": "name",
+   "text": "Split squat."
+  },
+  {
+   "at": 2.8,
+   "until": 3.83,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.0,
+   "until": 5.36,
+   "clip": "target",
+   "text": "8 reps each side."
+  },
+  {
+   "at": 5.5,
+   "until": 7.42,
+   "clip": "rest",
+   "text": "Rest a minute or two between sets."
+  },
+  {
+   "at": 8.6,
+   "until": 10.66,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 13.45,
+   "until": 15.29,
+   "clip": "kit",
+   "text": "You can add dumbbells if you like."
+  },
+  {
+   "at": 15.9,
+   "until": 19.75,
+   "clip": "setup0",
+   "text": "Take a long step forward with one foot and let your back heel lift."
+  },
+  {
+   "at": 20.6,
+   "until": 25.83,
+   "clip": "setup1",
+   "text": "Keep your feet hip-width apart: one foot straight behind the other makes it hard to balance."
+  },
+  {
+   "at": 27.6,
+   "until": 29.6,
+   "clip": "setup2",
+   "text": "Hands on your hips, chest upright."
+  },
+  {
+   "at": 30.8,
+   "until": 35.11,
+   "clip": "move0",
+   "text": "Bend both knees and lower your back knee until it's just above the floor."
+  },
+  {
+   "at": 35.7,
+   "until": 38.71,
+   "clip": "move1",
+   "text": "Push through both feet to straighten your legs and rise."
+  },
+  {
+   "at": 39.3,
+   "until": 43.95,
+   "clip": "move2",
+   "text": "Keep breathing as you go: holding your breath raises your blood pressure the most."
+  },
+  {
+   "at": 44.6,
+   "until": 46.93,
+   "clip": "rep",
+   "text": "Do all your reps on one leg, then switch."
+  },
+  {
+   "at": 50.55,
+   "until": 54.06,
+   "clip": "feel0",
+   "text": "Feel it in the front of your thigh and your glute on the front leg."
+  },
+  {
+   "at": 55.65,
+   "until": 60.55,
+   "clip": "watch0",
+   "text": "A common mistake is your front knee caving inward. Keep it in line with your toes."
+  },
+  {
+   "at": 61.95,
+   "until": 62.78,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 63.15,
+   "until": 65.0,
+   "clip": "key",
+   "text": "Go straight down, not forward."
+  }
+ ],
+ "words": [
+  {
+   "at": 8.8,
+   "until": 10.25,
+   "title": "Quads"
+  },
+  {
+   "at": 10.3,
+   "until": 13.0,
+   "title": "Glutes"
+  },
+  {
+   "at": 13.5,
+   "until": 15.7,
+   "title": "Dumbbells",
+   "sub": "only if you like"
+  },
+  {
+   "at": 15.95,
+   "until": 17.9,
+   "title": "One long step",
+   "sub": "straight forward"
+  },
+  {
+   "at": 17.95,
+   "until": 20.1,
+   "title": "Back heel",
+   "sub": "let it lift"
+  },
+  {
+   "at": 20.7,
+   "until": 22.8,
+   "title": "Feet",
+   "sub": "hip-width apart"
+  },
+  {
+   "at": 23.2,
+   "until": 25.9,
+   "title": "Not this",
+   "sub": "in one line: hard to balance",
+   "bad": true
+  },
+  {
+   "at": 26.1,
+   "until": 27.2,
+   "title": "This",
+   "sub": "hip-width apart"
+  },
+  {
+   "at": 27.6,
+   "until": 28.85,
+   "title": "Hands",
+   "sub": "on your hips"
+  },
+  {
+   "at": 28.9,
+   "until": 30.5,
+   "title": "Chest upright"
+  },
+  {
+   "at": 30.9,
+   "until": 32.4,
+   "title": "Bend both knees"
+  },
+  {
+   "at": 32.45,
+   "until": 35.3,
+   "title": "Back knee",
+   "sub": "just above the floor"
+  },
+  {
+   "at": 35.8,
+   "until": 37.3,
+   "title": "Push",
+   "sub": "through both feet"
+  },
+  {
+   "at": 37.35,
+   "until": 38.9,
+   "title": "Rise",
+   "sub": "straighten your legs"
+  },
+  {
+   "at": 39.4,
+   "until": 41.5,
+   "title": "Keep breathing",
+   "sub": "all the way through"
+  },
+  {
+   "at": 41.55,
+   "until": 44.0,
+   "title": "A held breath",
+   "sub": "raises your blood pressure most"
+  },
+  {
+   "at": 44.7,
+   "until": 46.2,
+   "title": "This leg first",
+   "sub": "until you finish"
+  },
+  {
+   "at": 46.25,
+   "until": 50.0,
+   "title": "Then switch",
+   "sub": "to the other leg"
+  },
+  {
+   "at": 50.55,
+   "until": 52.25,
+   "title": "Front thigh"
+  },
+  {
+   "at": 52.3,
+   "until": 54.65,
+   "title": "Glute",
+   "sub": "on the front leg"
+  },
+  {
+   "at": 56.65,
+   "until": 58.55,
+   "title": "Not this",
+   "sub": "front knee caving in",
+   "bad": true
+  },
+  {
+   "at": 58.75,
+   "until": 60.75,
+   "title": "This",
+   "sub": "knee in line with toes"
+  },
+  {
+   "at": 63.15,
+   "until": 65.95,
+   "title": "Straight down",
+   "sub": "not forward"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 3.3,
+   "title": "Straight down",
+   "sub": "not forward",
+   "line": "key"
+  },
+  {
+   "at": 6.2,
+   "until": 8.8,
+   "title": "Back knee",
+   "sub": "just above the floor",
+   "line": "move0"
+  },
+  {
+   "at": 13.6,
+   "until": 15.6,
+   "title": "Push",
+   "sub": "through both feet",
+   "line": "move1"
+  },
+  {
+   "at": 16.2,
+   "until": 20.5,
+   "title": "Front knee",
+   "sub": "in line with your toes",
+   "line": "watch0"
+  },
+  {
+   "at": 21.5,
+   "until": 26.2,
+   "title": "Then switch",
+   "sub": "when this leg is done",
+   "line": "rep"
+  }
+ ]
+}
