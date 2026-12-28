@@ -1,0 +1,239 @@
+{
+ "name": "Glute bridge",
+ "dose": "Three sets. 12 reps. Rest 45 seconds between sets.",
+ "seconds": 70.3,
+ "loop": 37.0,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 2.44,
+   "clip": "name",
+   "text": "Glute bridge."
+  },
+  {
+   "at": 2.9,
+   "until": 3.93,
+   "clip": "sets",
+   "text": "Three sets."
+  },
+  {
+   "at": 4.1,
+   "until": 5.13,
+   "clip": "target",
+   "text": "12 reps."
+  },
+  {
+   "at": 5.4,
+   "until": 7.67,
+   "clip": "rest",
+   "text": "Rest 45 seconds between sets."
+  },
+  {
+   "at": 8.35,
+   "until": 9.89,
+   "clip": "works",
+   "text": "This one works your glutes."
+  },
+  {
+   "at": 14.5,
+   "until": 18.18,
+   "clip": "setup0",
+   "text": "Lie on your back, knees bent, feet flat and hip-width apart."
+  },
+  {
+   "at": 19.1,
+   "until": 22.4,
+   "clip": "setup1",
+   "text": "Arms by your sides, palms down: they help steady you."
+  },
+  {
+   "at": 23.3,
+   "until": 27.93,
+   "clip": "setup2",
+   "text": "Bring your feet close to your hips: that keeps the work in your glutes, not your hamstrings."
+  },
+  {
+   "at": 28.4,
+   "until": 32.17,
+   "clip": "setup3",
+   "text": "Brace your stomach: that stops your lower back arching as you lift."
+  },
+  {
+   "at": 32.5,
+   "until": 35.28,
+   "clip": "move0",
+   "text": "Breathe out and press through your feet to lift your hips."
+  },
+  {
+   "at": 35.5,
+   "until": 39.18,
+   "clip": "move1",
+   "text": "Lift until your shoulders, hips and knees are in a straight line."
+  },
+  {
+   "at": 45.0,
+   "until": 47.26,
+   "clip": "move2",
+   "text": "Breathe in and lower slowly to the floor."
+  },
+  {
+   "at": 49.2,
+   "until": 52.16,
+   "clip": "feel0",
+   "text": "Feel it in your glutes: they're the main muscle working."
+  },
+  {
+   "at": 55.2,
+   "until": 61.5,
+   "clip": "watch0",
+   "text": "A common mistake is feeling it mostly in the backs of your thighs. Walk your feet a little closer to your hips."
+  },
+  {
+   "at": 62.4,
+   "until": 63.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 63.3,
+   "until": 66.13,
+   "clip": "key",
+   "text": "Squeeze your glutes at the top, don't arch your back."
+  }
+ ],
+ "words": [
+  {
+   "at": 8.5,
+   "until": 12.6,
+   "title": "Glutes"
+  },
+  {
+   "at": 14.5,
+   "until": 16.25,
+   "title": "Lie back",
+   "sub": "knees bent"
+  },
+  {
+   "at": 16.4,
+   "until": 18.8,
+   "title": "Feet flat",
+   "sub": "hip-width apart"
+  },
+  {
+   "at": 19.2,
+   "until": 22.8,
+   "title": "Arms",
+   "sub": "by your sides, palms down"
+  },
+  {
+   "at": 23.4,
+   "until": 27.9,
+   "title": "Feet",
+   "sub": "close to your hips"
+  },
+  {
+   "at": 28.5,
+   "until": 31.0,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 32.7,
+   "until": 35.3,
+   "title": "Press",
+   "sub": "through your feet, breathing out"
+  },
+  {
+   "at": 35.5,
+   "until": 39.2,
+   "title": "Stop",
+   "sub": "in a straight line"
+  },
+  {
+   "at": 40.2,
+   "until": 42.3,
+   "title": "Not this",
+   "sub": "Lower back arched",
+   "bad": true
+  },
+  {
+   "at": 42.8,
+   "until": 44.3,
+   "title": "This",
+   "sub": "Hips on the line"
+  },
+  {
+   "at": 45.0,
+   "until": 48.2,
+   "title": "Lower",
+   "sub": "slowly, breathing in"
+  },
+  {
+   "at": 49.2,
+   "until": 52.6,
+   "title": "Glutes",
+   "sub": "working as they shorten"
+  },
+  {
+   "at": 57.0,
+   "until": 59.2,
+   "title": "Feet too far",
+   "sub": "felt in the backs of your thighs",
+   "bad": true
+  },
+  {
+   "at": 59.8,
+   "until": 62.1,
+   "title": "Closer",
+   "sub": "to your hips"
+  },
+  {
+   "at": 63.3,
+   "until": 64.9,
+   "title": "Squeeze",
+   "sub": "your glutes at the top"
+  },
+  {
+   "at": 64.95,
+   "until": 66.8,
+   "title": "Don't arch",
+   "sub": "your back"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.0,
+   "until": 3.1,
+   "title": "Press",
+   "sub": "through your feet",
+   "line": "move0"
+  },
+  {
+   "at": 8.8,
+   "until": 11.8,
+   "title": "Stop",
+   "sub": "in a straight line",
+   "line": "move1"
+  },
+  {
+   "at": 16.2,
+   "until": 18.8,
+   "title": "Squeeze",
+   "sub": "your glutes at the top",
+   "line": "key"
+  },
+  {
+   "at": 25.4,
+   "until": 29.0,
+   "title": "Lower",
+   "sub": "slowly",
+   "line": "move2"
+  }
+ ]
+}
