@@ -22,7 +22,7 @@ def hand_shape(s,g,op=(6,10,6,4)):      # each bone of the hand as turned from t
         a=b=c=EYE3
         for j in(1,2,3): n=f'finger{i}-{j}'; c=c@slerp(a.T@O_[n],b.T@G_[n],g); a,b=O_[n],G_[n]; r[n]=c
     return r
-def grip(D,P,s,ax,g=1.):      # his hand on a handle that points along ax, thumb towards ax, the wrist as straight as that allows; gives the middle of the handle too
+def shut_on(D,P,s,ax,g=1.):      # his hand on a handle that points along ax, thumb towards ax, the wrist as straight as that allows; gives the middle of the handle too
     sg=1. if s=='.R' else -1.; _,c,a=closed(s); h,kn=HAND[s]['hd'],HAND[s]['kn']; a=a*np.sign(a@kn); fw=unit(P[IDX['wrist'+s]]-P[IDX['lowerarm01'+s]]); W_=basis(ax,fw)@basis(a,h).T
     for n,m in hand_shape(s,g).items(): D[n+s]=W_@m
     settle(D,P,s); P=fk(D,P[IDX['root']]); return P,P[IDX['wrist'+s]]+W_@c
@@ -39,7 +39,7 @@ def rest_e(ab,ps,be):      # how the upper arm slopes when it rests on the floor
         def off(e): D,P=floor_lie(); P=arm_set(D,P,'.R',way('.R',ab,e),way('.R',be,ps)); return arm_low(D,P,'.R')>=FL-PRESSIN
         _F[('e',)+k]=halve(-40,30,11,off)
     return _F[('e',)+k]
-def hold_at(D,P,s,ab,e,d2,ax,g=1.): P=arm_set(D,P,s,way(s,ab,e),d2); return grip(D,P,s,np.array(ax,float),g)
+def hold_at(D,P,s,ab,e,d2,ax,g=1.): P=arm_set(D,P,s,way(s,ab,e),d2); return shut_on(D,P,s,np.array(ax,float),g)
 def db_(c,ax): return('db',c,unit(np.array(ax,float)),(0,0,1.))
 def press_at(u,ab=None,sway=0.):      # the press: upper arms resting on the floor, forearms straight up (0), to long arms, the dumbbells over his shoulders (1)
     ab=AB[1] if ab is None else ab; D,P=floor_lie(); e0=rest_e(ab,90.,ab); pr=[]
@@ -64,7 +64,7 @@ def standing():      # the dumbbells on end beside his hips, before he takes the
 def press_take(u):      # his open hands beside the dumbbells (0), closed on the handles (1)
     D1,P1,pr=standing(); D,P=floor_lie(); x,g=ease(u/.55),G0+(1-G0)*ease((u-.4)/.6)
     for s,sg in(('.R',1.),('.L',-1.)):
-        H,E_=(P1[IDX[b+s]] for b in('upperarm01','lowerarm01')); P=arm_ik(D,P,s,P1[IDX['wrist'+s]]+np.array([-1.5,.5,sg*OUT_])*(1-x),E_+np.array([0,0,sg*2.*(1-x)])-H)
+        H,E_=(P1[IDX[b+s]] for b in('upperarm01','lowerarm01')); P=arm_ik(D,P,s,P1[IDX['wrist'+s]]+np.array([-1.5,.5,sg*OUT_])*(1-x),E_+np.array([0,-.6*(1-x),sg*2.*(1-x)])-H)
         for n,m in hand_shape(s,g).items(): D[n+s]=D1['wrist'+s]@m
         settle(D,P,s); P=fk(D,P[IDX['root']])
     return D,P,pr

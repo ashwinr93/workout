@@ -95,7 +95,7 @@ def make(props,iron,chrome,pad):
         elif p[0]=='bench':
             x0,x1,z0,z1=p[1:]; z=(z0+z1)/2; out+=box((x0,FL+35.5,z0),(x1,FL+43,z1),pad,2.4)+box((x0+9,FL+30,z-2.4),(x1-9,FL+35,z+2.4),iron,.6)      # a flat bench: the pad on a steel beam, two posts, a foot across under each
             for x in(x0+14,x1-14): out+=box((x-2.5,FL+3,z-2.5),(x+2.5,FL+31,z+2.5),iron,.6)+box((x-2.6,FL,z0+.5),(x+2.6,FL+4.6,z1-.5),iron,1.)
-        elif p[0]=='mat': w=p[3] if len(p)>3 else 34; out+=box((p[1],FL-1.2,-w),(p[2],FL+.0,w),pad,.5)
+        elif p[0]=='mat': w,h=(p[3],.12) if len(p)>3 else (34,0); out+=box((p[1],FL-1.2,-w),(p[2],FL+h,w),pad,.5)      # a mat given its own half width also stands clear of the shadow floor (scene.py), which is .6 mm above FL and otherwise shows on it as a patch
         elif p[0]=='couch': out+=box((p[1]-54,FL+3,-34),(p[1],p[2],44),pad,3.5)+box((p[1]-70,FL+3,-34),(p[1]-48,p[2]+30,44),pad,6)
         elif p[0]=='chair':      # beside him, its back towards him, the top rail where a hand can rest
             x,z,t=p[1:]
