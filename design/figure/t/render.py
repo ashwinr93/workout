@@ -39,6 +39,7 @@ SET.update({k:(k,(['glutes','adductors'],[]),{}) for k in HN_ALL}); CAMS.update(
 SET.update({k:(k,(['sidedelts','reardelts'],[]),{}) for k in('acgo','acgrow','acraise','acpalms','acshrug','acbig','acbigup')}); CAMS.update({k:((0,-2,0),38,8,600) for k in('acgo','acgrow','acraise','acpalms','acshrug','acbig','acbigup')})      # arm circles (arms.py)
 SET.update({k:(k,(['quads','gmax'],[]),dict(side=1)) for k in('rldown','rlturn','rlhands','rlcave')}); CAMS.update({k:((-20,-2,0),65,6,570) for k in('rldown','rlturn','rlhands','rlcave')})      # the reverse lunge with a twist (lunge.py): its red is the front leg's
 SET.update({k:(k,(['reardelts'],[]),dict(side=1)) for k in ('xbstand','xbraise','xbtake','xbpull','xbinto','xbhold','xbroll','xbshrug')}); CAMS.update({k:((8,-2,0),35,6,600) for k in ('xbstand','xbraise','xbtake','xbpull','xbinto','xbhold','xbroll','xbshrug')})      # the cross-body shoulder stretch (cross.py)
+SET.update({k:(k,(['wcgas'],[]),dict(side=1)) for k in('wcstep','wclean','wchold','wcbob','wchands')}); CAMS.update({k:((42,-2,0),115,5,575) for k in('wcstep','wclean','wchold','wcbob','wchands')})      # the wall calf stretch (calf.py): its red is the back leg's
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

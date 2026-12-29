@@ -119,7 +119,7 @@ def swell_row(o,D,P,key):      # the row's muscles as they shorten: thicker by w
 _ptj=paint
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
-    keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades
+    keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
@@ -184,11 +184,12 @@ def spots(D,P):      # places worth naming, in the picture
     if 'ac' in D: r.update(ac_spots(D,P))
     if 'rl' in D: r.update(rl_spots(D,P))
     if 'xb' in D: r.update(xb_spots(D,P))
+    if 'wc' in D: r.update(wc_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
 def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
-    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,pad=flat((0,0,0)),rim=0)
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN

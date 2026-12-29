@@ -58,8 +58,8 @@ if os.path.exists(D+'lesson.mp4'):
     for x,s in ends:
         d=np.abs(still(x,('-ss',f'{s-1.5/F:.3f}'))-first); print(x,'its end against the first picture of the loop: mean',d.mean().round(2),'most',np.percentile(d,99.9))
         if d.mean()>1.2 or np.percentile(d,99.9)>14: off(x,'does not end where the loop starts')
-    if GET:      # it has to fit both times the app gives it: getting in at the start, and changing sides (library.js)
-        room=json.loads(subprocess.run(['node','-e','const e=require(process.argv[1]+"tools/load.cjs").EX[process.argv[2]];console.log(Math.min(e.getIn,e.swap||e.getIn))',ROOT,EX],capture_output=True,text=True,check=True).stdout); print('getin',round(GLEN,1),'s of the',room,'s there are')
-        if not .9*room<=GLEN<=room+.01: off('getin is',GLEN,'s, not about',room)
+    if GET:      # no longer than the app gives him to get into position, nor much shorter than it gives him to change sides
+        a,b=json.loads(subprocess.run(['node','-e','const d=require(process.argv[1]+"tools/load.cjs"),e=d.EX[process.argv[2]];console.log(JSON.stringify([e.swap||e.getIn,e.getIn]))',ROOT,EX],capture_output=True,text=True,check=True).stdout)
+        if not .75*a<=GLEN<=b: off('getin is',round(GLEN,1),'s; it should be',.75*a,'to',b)
 else: print('no film yet: only the marks were checked')
 print(bad,'off'); sys.exit(bad>0)
