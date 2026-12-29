@@ -761,7 +761,7 @@ const EX = {
     name: "Incline Hammer Curls", sets: 3, reps: "12", unit: "reps", rest: 60,
     muscles: { main: ["biceps", "forearms"], help: [] },
     type: "arms", level: "beginner", easyOn: ["elbows", "wrists"], loads: [],
-    kit: ["dumbbells", "adjbench"], kitNote: "set to about 60°",
+    kit: ["dumbbells", "adjbench"], film: true, kitNote: "set to about 60°",
     key: "Palms facing in; keep your upper arms still",
     // sources for every reason and mistake: docs/sources.md
     setup: [
