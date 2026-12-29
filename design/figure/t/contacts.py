@@ -354,4 +354,20 @@ def tr_check(mv,u,_at={}):      # the floor triceps extension: head, back, hips 
     bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,2) for n,v in k.items()},'hand, him, head, floor to each dumbbell',np.round(r,1).tolist(),'between them',round(float(gap),1),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('trext',21),('trback',7),('trdrift',13),('trup',11),('trlift',9),('trtake',7),('trsit',15)):
     for u in np.linspace(0,1,n): tr_check(mv,u)
+def ws_check(mv,u,_at={}):      # the wall slide: the far foot flat and never moving, the near one flat but while it steps and never in the wall; the little-finger edge of each hand on the towel, wrist to tip, or its whole palm, and never in the wall; the towel on the wall and moving with his hands; nothing else of him in the wall or the towel, and no arm in his face
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); end=lambda s:np.isin(big,[i for n,i in IDX.items() if n.endswith(s)]); w=[]; k={}; T=np.array(pr[0][1]); hand=own('wrist','meta','finger'); r=RESTB[:,0]
+    for s in('.R','.L'): m=own('foot')&end(s); q=r-r[m].min(); k['foot'+s]=[round(float(X[m&z][:,1].min()-FL),2) for z in(q<6,q>14)]
+    st=np.linalg.norm(P[IDX['foot.R']]-_at.setdefault('foot',pose('wsrep',0.)[1][IDX['foot.R']])); k['stepped']=round(float(st),1); going=mv in('wsrep','wsshrug') and 0<D['wsh'][1]<.99; w+=['far foot']*bool(max(map(abs,k['foot.L']))>.3 or np.linalg.norm(P[IDX['foot.L']]-_at.setdefault('far',pose('wsrep',0.)[1][IDX['foot.L']]))>.05)+['near foot']*bool(min(k['foot.R'])<-.3 or not going and max(k['foot.R'])>.3)
+    k['toes from the wall']=round(float(WS_WALL-X[own('foot')][:,0].max()),1); w+=['toes in the wall']*bool(k['toes from the wall']<2)
+    if mv=='wsstand':
+        t_=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if (own('upperleg','lowerleg','root','pelvis')[q]).all()]); g=min(d*np.sign((Vector(x)-c)@n or 1.) for x in T[::3] for c,n,_,d in[t_.find_nearest(Vector(x))]); k['towel from his leg']=round(float(g),1); w+=['towel in his leg']*bool(g<.3)
+    else:
+        for s in('.R','.L'):
+            m=hand&end(s); d=WS_WALL-X[m][:,0]; a=(X[m]-P[IDX['wrist'+s]])@(D['wrist'+s]@HAND[s]['hd']); k['hand'+s]=[round(float(d[z].min()),2) for z in(a<7,a>11)]; w+=['hand'+s]*bool(min(k['hand'+s])<.25 or (max(k['hand'+s])>.95 if mv!='wsroll' or u in(0,1) else min(k['hand'+s])>.95))
+        f=T[:len(T)//2]; k['towel']=[round(float(WS_WALL-T[:,0].max()),2),round(float(f[:,1].max()-P[IDX['wrist.R']][1]),2)]; w+=['towel in the wall']*bool(k['towel'][0]<0)+['towel left behind']*bool(abs(k['towel'][1]-_at.setdefault('towel',k['towel'][1]))>.05)
+        o=X[~hand]; o=o[o[:,0]>WS_WALL-6]; g=[float(f[np.argmin(((f[:,1:]-x[1:])**2).sum(1))][0]-x[0]) for x in o if f[:,1].min()<x[1]<f[:,1].max() and abs(x[2])<WS_TOWEL[0]]; k['the rest from the towel']=round(min(g),2) if g else 99.; k['and from the wall']=round(float(WS_WALL-X[~hand][:,0].max()),2); w+=['arm in the towel']*bool(k['the rest from the towel']<-.1)+['him in the wall']*bool(k['and from the wall']<.5)
+        hd=X[own('head')&(X[:,0]>P[IDX['head']][0]-4)]; am=X[own('lowerarm','wrist','meta','finger')]; k['arms from his face']=round(float(min(np.linalg.norm(am-x,axis=1).min() for x in hd[::9])),1); w+=['an arm in his face']*bool(k['arms from his face']<3)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('wsrep',21),('wsflat',5),('wsroll',9),('wsshrug',9),('wsfix',9),('wsstand',2)):
+    for u in np.linspace(0,1,n): ws_check(mv,u)
 print('LOG',bad,'off')
