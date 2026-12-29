@@ -204,4 +204,25 @@ def arms_check(mv,u,_at={}):      # arm circles: both feet lie flat and never mo
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('acgo',25),('acgrow',9),('acraise',9),('acpalms',3),('acshrug',5)):
     for u in np.linspace(0,1,n): arms_check(mv,u)
+def cross_check(mv,u,_at={}):      # the cross-body stretch: the hand that holds touches the outside of the elbow with its palm and every fingertip, and isn't in it; that forearm is clear of the other arm; the arm that is across lies on the chest no deeper than flesh gives, and is clear of his neck and chin; its hand touches nothing, and neither hand goes through him on its way up; both feet lie flat and never move
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if m[q].all()]); w=[]; r={}; A_=T(own('.R','upperarm','lowerarm')); gap=lambda a,t:round(float(xb_near(t,X[a]).min()),1)
+    if mv!='xbraise':
+        r['forearm to arm']=gap(own('.L','lowerarm'),A_); r['hand in it']=gap(own('.L','wrist','meta','finger'),A_); w+=['forearm in the arm']*bool(r['forearm to arm']<.3)+['hand in the arm']*bool(r['hand in it']<-.6)
+        if mv not in('xbtake','xbinto') or u==1: r['fingers']=[gap(own('.L','finger1-2','finger1-3'),A_)]+[gap(v[2],A_) for v in xb_seg('.L').values()]; r['palm']=gap(own('.L','meta'),A_); w+=['a finger off the elbow']*bool(max(r['fingers'])>.5)+['palm off the elbow']*bool(r['palm']>.5)
+    body=T(np.isin(big,[i for n,i in IDX.items() if n in('spine01','spine02','spine03','neck01','neck02','neck03','head','clavicle.L','shoulder01.L')])); head=T(np.isin(big,[i for n,i in IDX.items() if n.startswith(('neck','head','jaw'))])); fore=own('.R','lowerarm','wrist','meta','finger')
+    def inside(a):      # how deep the arm is in his chest; where the chest's own piece of skin ends, at the shoulder, the nearest of it says nothing
+        m=np.isin(big,[i for n,i in IDX.items() if n in('spine01','spine02','spine03','neck01','neck02','neck03','head','clavicle.L','shoulder01.L')]); F=[q for q in quadsB.tolist() if m[q].all()]; rim=set(v for q in quadsB.tolist() if m[q].any() and not m[q].all() for v in q); t=BVHTree.FromPolygons([tuple(x) for x in X],F); g=[0.]
+        for y in X[a]:
+            c,n,i,d=t.find_nearest(Vector(y)); h=(y-np.array(c))@np.array(n)
+            if h<-.7*d and not rim&set(F[i]): g.append(-d)
+        return round(float(min(g)),1)
+    trunk=T(~(own('.R','upperarm','lowerarm','wrist','meta','finger')|own('.L','upperarm','lowerarm','wrist','meta','finger')))
+    if mv in('xbraise','xbtake','xbinto'): c={'xbraise':('.R',),'xbtake':('.L',)}.get(mv,('.R','.L')); r['moving hand to body']=min(gap(own(q,'wrist','meta','finger'),trunk) for q in c); r['its forearm']=min(gap(own(q,'lowerarm'),trunk) for q in c); w+=['a moving hand in him']*bool(min(r['moving hand to body'],r['its forearm'])<-.3)      # all the way from his thigh to the hold
+    if mv not in('xbraise','xbinto') or u==1: r['upper arm in the chest']=inside(own('.R','upperarm02')); r['forearm to body']=gap(fore,body); w+=['arm in the chest']*bool(r['upper arm in the chest']<-3.5)+['forearm in him']*bool(r['forearm to body']<.3)
+    r['arm to neck and chin']=round(min(float(np.linalg.norm(X[np.isin(big,[i for n,i in IDX.items() if n.startswith(('neck02','neck03','head','jaw'))])]-p,axis=1).min()) for p in X[own('.R','upperarm02','lowerarm','wrist','meta','finger')][::2]),1); w+=['arm at his neck or chin']*bool(r['arm to neck and chin']<2)
+    for s in('.R','.L'):
+        f=float(X[own(s,'foot','toe')][:,1].min()-FL); q=_at.setdefault(s,P[IDX['foot'+s]].copy()); r['foot'+s]=round(f,2); w+=['foot']*bool(not -1.7<=f<=.8)+['foot moved']*bool(np.abs(P[IDX['foot'+s]]-q).max()>.1)
+    bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('xbraise',17),('xbtake',21),('xbinto',21),('xbpull',5),('xbhold',3),('xbroll',5),('xbshrug',5)):
+    for u in np.linspace(0,1,n): cross_check(mv,u)
 print('LOG',bad,'off')
