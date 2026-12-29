@@ -1,0 +1,211 @@
+{
+ "name": "Kneeling side plank",
+ "seconds": 53.0,
+ "loop": 24.0,
+ "getin": 10.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.73,
+   "clip": "name",
+   "text": "Kneeling side plank."
+  },
+  {
+   "at": 2.9,
+   "until": 4.54,
+   "clip": "works",
+   "text": "This one works your obliques."
+  },
+  {
+   "at": 6.5,
+   "until": 10.57,
+   "clip": "setup0",
+   "text": "Lie on your side on a mat, knees bent, one leg on top of the other."
+  },
+  {
+   "at": 11.2,
+   "until": 14.56,
+   "clip": "setup1",
+   "text": "Prop yourself up on your forearm, elbow under your shoulder."
+  },
+  {
+   "at": 15.4,
+   "until": 17.12,
+   "clip": "setup2",
+   "text": "Rest your top hand on your hip."
+  },
+  {
+   "at": 17.5,
+   "until": 20.1,
+   "clip": "setup3",
+   "text": "Brace your stomach: that stiffens your spine."
+  },
+  {
+   "at": 20.6,
+   "until": 23.82,
+   "clip": "move0",
+   "text": "Lift your hips until your body is straight from knees to head."
+  },
+  {
+   "at": 24.7,
+   "until": 28.97,
+   "clip": "move1",
+   "text": "Breathe steadily as you hold: holding your breath makes your core less steady."
+  },
+  {
+   "at": 29.5,
+   "until": 31.45,
+   "clip": "move2",
+   "text": "Keep your head in line with your spine."
+  },
+  {
+   "at": 32.0,
+   "until": 35.5,
+   "clip": "feel0",
+   "text": "Feel it along the side of your waist and hip nearest the floor."
+  },
+  {
+   "at": 36.3,
+   "until": 42.58,
+   "clip": "watch0",
+   "text": "A common mistake is rolling forward or back. Keep your hips and shoulders stacked, chest facing forward."
+  },
+  {
+   "at": 43.3,
+   "until": 44.13,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 44.3,
+   "until": 46.62,
+   "clip": "key",
+   "text": "Hips up and forward, don't let them sag."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.3,
+   "until": 6.1,
+   "title": "Obliques",
+   "sub": "the side of your waist"
+  },
+  {
+   "at": 6.5,
+   "until": 10.7,
+   "title": "Lie on your side",
+   "sub": "knees bent and stacked"
+  },
+  {
+   "at": 11.2,
+   "until": 14.9,
+   "title": "On your forearm",
+   "sub": "elbow under shoulder"
+  },
+  {
+   "at": 15.4,
+   "until": 17.2,
+   "title": "Top hand on hip"
+  },
+  {
+   "at": 17.5,
+   "until": 20.2,
+   "title": "Stomach braced",
+   "sub": "for a steady spine"
+  },
+  {
+   "at": 20.6,
+   "until": 24.3,
+   "title": "Lift your hips",
+   "sub": "straight, knees to head"
+  },
+  {
+   "at": 24.7,
+   "until": 29.1,
+   "title": "Breathe steadily",
+   "sub": "as you hold"
+  },
+  {
+   "at": 29.5,
+   "until": 31.6,
+   "title": "Head in line",
+   "sub": "with your spine"
+  },
+  {
+   "at": 32.0,
+   "until": 35.8,
+   "title": "Feel it here",
+   "sub": "waist and hip"
+  },
+  {
+   "at": 37.1,
+   "until": 39.7,
+   "title": "Not this",
+   "sub": "rolling forward or back",
+   "bad": true
+  },
+  {
+   "at": 40.3,
+   "until": 42.9,
+   "title": "This",
+   "sub": "hips, shoulders stacked"
+  },
+  {
+   "at": 44.3,
+   "until": 47.3,
+   "title": "Hips up",
+   "sub": "and forward"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.2,
+   "until": 2.2,
+   "title": "Lie on your side",
+   "sub": "knees bent and stacked",
+   "line": "setup0"
+  },
+  {
+   "at": 2.4,
+   "until": 4.8,
+   "title": "On your forearm",
+   "sub": "elbow under shoulder",
+   "line": "setup1"
+  },
+  {
+   "at": 5.0,
+   "until": 6.3,
+   "title": "Top hand on hip",
+   "line": "setup2"
+  },
+  {
+   "at": 6.5,
+   "until": 9.6,
+   "title": "Lift your hips",
+   "sub": "straight, knees to head",
+   "line": "move0"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Hips up",
+   "sub": "and forward",
+   "line": "key"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Breathe steadily",
+   "sub": "as you hold",
+   "line": "move1"
+  }
+ ]
+}
