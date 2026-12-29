@@ -1238,7 +1238,7 @@ const EX = {
     name: "Wall Calf Stretch", sets: 2, time: 30, perSide: true, rest: 10, getIn: 10, swap: 6,
     muscles: { main: ["calves"], help: [] },
     type: "stretch", level: "beginner", easyOn: [], loads: [],
-    kit: ["wall"],
+    kit: ["wall"], film: true,
     key: "Keep your back heel on the floor",
     // sources for every reason and mistake: docs/sources.md
     setup: [
