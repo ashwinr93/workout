@@ -3,7 +3,7 @@
 # He starts sat on the bench with the dumbbells in his hands: how he picks them up isn't in the text, so it isn't shown.
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.95)],[('work~','real',1,0,1.3),('other~','real',0,1,1.1),('other~','real',1,0,1.2),('work~','real',0,1,1.3),('work~','real',1,1,.15),('work~','real',1,0,1.4),('work~','real',0,0,.55)],[C(3.75,4.75,'Biceps'),('land',3.85,4.75,'biR',.8,-.8),C(4.8,6.75,'Forearms'),('land',5.2,6.75,'foreR',.9,.2)]),
- B([('kit',.35),('setup0',5.1)],[('sit~','plain',0,0,5.3),('sit~','plain',0,1,2.3),('sit~','plain',1,1,.5)],[C(.35,1.7,'Two dumbbells'),('pair',.45,1.7),C(1.75,4.9,'Steep bench','raised past halfway'),('tilt',2.6,4.9),C(5.1,7.9,'Sit back','feet flat on the floor'),('soles',6.,7.9)]),
+ B([('kit',.35),('setup0',5.1)],[('sit~','plain',0,0,5.3),('sit~','plain',0,1,2.3),('sit~','plain',1,1,.5)],[C(.35,1.7,'Dumbbells','one in each hand'),('pair',.45,1.7),C(1.75,4.9,'Steep bench','raised past halfway'),('tilt',2.6,4.9),C(5.1,7.9,'Sit back','feet flat on the floor'),('soles',6.,7.9)]),
  B([('setup1',.5)],[('go~','plain',0,1,1.),('press~','plain',0,0,.2),('press~','plain',0,1,1.4),('press~','plain',1,1,2.5)],[C(.5,4.9,'Shoulders back','pressed into the bench'),('into',1.2,4.9)]),
  B([('setup2',.4)],[('hang~','plain',0,1,1.),('side~','plain',0,0,4.6)],[C(.4,5.4,'Arms straight','a little behind you'),('plumb',1.2,5.4)]),
  B([('move0',.3),('move1',4.4)],[('work~','plain',0,0,.5),('work~','plain',0,1,2.6),('work~','plain',1,1,1.4),('work~','plain',1,0,4.),('work~','plain',0,0,.8)],[C(.3,4.2,'Curl one arm','breathing out, thumb up'),('path',.6,3.,1),C(4.4,9.1,'Lower slowly','breathing in, until the arm is straight'),('path',4.6,8.2,0)]),
@@ -14,8 +14,8 @@ BEATS=[
 ]
 def _rep(p): return[(p,'plain',0,0,.15),(p,'real',0,0,.55),(p,'real',0,1,1.7),(p,'real',1,1,.5),(p,'real',1,0,2.6),(p,'plain',0,0,.5)]      # its red comes on, which says whose turn it is; up, a moment at the top, slowly down until the arm is straight
 REPS=[_rep('work~'),_rep('other~')]      # an even number of them, so the loop joins itself and the arms still take turns
-REMIND=[('Upper arms','keep them still',.3,5.6,'still',.5),('Then the other arm',None,.3,3.,'path',.4,1),('Palms in','all the way up and down',.3,5.6,None,0),('Lower slowly','until the arm is straight',2.9,5.6,'path',3.,0),None,None]
-SAME={'Upper arms':'key','Then the other arm':'move2','Palms in':'key','Lower slowly':'move1'}
+REMIND=[('Upper arms','keep them still',.3,5.6,'still',.5),('Then the other',None,.3,3.,'path',.4,1),('Palms in','all the way up and down',.3,5.6,None,0),('Lower slowly','until the arm is straight',2.9,5.6,'path',3.,0),None,None]
+SAME={'Upper arms':'key','Then the other':'move2','Palms in':'key','Lower slowly':'move1'}
 def path(m,up):      # an arrow along what is left of the dumbbell's way
     q=np.array(A(m.p)['wL' if m.p.startswith('other') else 'wR']); q=q[m.i:] if up else q[:m.i+1][::-1]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q*m.z,axis=0),axis=1))] if len(q)>1 else np.zeros(1); gap,least=.075,.05
     if l[-1]-gap>least: m.arrow([[np.interp(x,l,q[:,j]) for j in(0,1)] for x in np.linspace(gap,l[-1],24)],a=min(1.,(l[-1]-gap-least)/.03))
@@ -26,7 +26,7 @@ def pair(m):      # a ring round each dumbbell; seen from the side they are one 
 def tilt(m):      # how far the bench's back is raised: level, the pad's own line, and the angle between them, drawn just under the pad
     v=m.at('hcv'); m.line([v,m.at('hch')],a=.75); m.line([v,m.at('hcp')]); m.line([m.at(f'hca{i}') for i in range(9)],w=.006); m.P.text(m.at('hct')+[0,-.02],'60°',size=.04,anchor='m',a=m.a)
 def soles(m):      # the floor under his feet; one line, since the far foot's would cross the near foot
-    c=m.at('soleR'); g=.075*m.grow(.5); m.line([c-[g,-.008],c+[g,.008]],w=.0095)
+    c=m.at('soleR'); g=.01+.065*m.grow(.5); m.line([c-[g,-.008],c+[g,.008]],w=.0095)
 def into(m):      # his shoulder and his ribs, back into the pad
     for i in(0,1): a,b=m.at(f'into{i}'),m.at(f'onto{i}'); m.arrow([a,a+(b-a)*(.55+.4*m.grow(.6))])
 def plumb(m):      # his arm straight down from the shoulder, and the line of his side in front of it
