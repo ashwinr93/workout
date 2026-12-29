@@ -390,6 +390,9 @@
     }
     for (const el of $("panel").querySelectorAll(".context, .context .what, .context .rest-line, .context .starts"))
       if (el.offsetParent && el.scrollWidth > el.clientWidth + 1) out.push(`${label}: "${el.textContent}" is cut short`);
+    const what = $("panel").querySelector(".context.next .what");
+    if (what && !$("clock").textContent) $("clock").textContent = "1:28";      // no clock runs here: its width counts
+    if (what && what.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(what).fontSize)) out.push(`${label}: "${what.textContent}" takes two lines`);
     if (controls.scrollWidth > controls.clientWidth + 1) out.push(`${label}: the buttons don't fit side by side`);
     if ($("player").getBoundingClientRect().bottom - controls.getBoundingClientRect().bottom > 40) out.push(`${label}: buttons aren't at the bottom of the screen`);
     return out;
@@ -422,6 +425,7 @@
       }
       if (d.time && d.perSide) { Workout.nextPart(); fails.push(...panelProblems(`${at} changing sides`)); }
       screen({ ...st, group: "warm", section: "warm", sets: 1, dose: { ...d, sets: 1 } }, `${at} in the warm-up`);
+      if (WARMUP.includes(key)) screen({ ...st, type: "next", group: "warm", section: "warm", n: 5, of: 5, sets: 1, dose: { ...d, sets: 1 } }, `up next ${at} in the warm-up`);
       screen({ ...st, preview: true }, `preview ${at}`);
     }
     Workout.preview = false;
