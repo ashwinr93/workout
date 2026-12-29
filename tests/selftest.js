@@ -1348,6 +1348,8 @@
       name = "words on the second side"; await open({}, `${K}.1x60s`, "off"); await phase("hold", 1, "First side"); await inHold(3);
       check($("film-words").textContent === "Breathe" && !$("film-words").classList.contains("mirror"), `${name}: not shown on the first`);
       await phase("hold", 1, "Second side"); await inHold(3); check($("film-words").classList.contains("on") && $("film-words").classList.contains("mirror"), `${name}: they stayed where the picture now is`);
+      Film.loop.classList.remove("now"); Film.getin.classList.add("now"); Film.follow(); check(!$("film-words").classList.contains("on"), `${name}: its words stand over the picture before it`);
+      Film.appear(Film.loop); check($("film-words").classList.contains("on"), `${name}: its words didn't come with its picture`);
 
       // getting in, the panel shows the line its words stand for; the set-up is on the exercise's screen only while a film shows it
       name = "the getting-in's words";

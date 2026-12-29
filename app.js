@@ -636,7 +636,8 @@ const Film = {
       }
       if (r.endAt && t >= r.endAt) return this.over();
     }
-    const list = d[{ lesson: "words", getin: "getinWords", loop: "loopWords" }[this.playing]] || [];
+    // none until that film is the one you see: changing sides, the new words would stand over the old picture
+    const list = (el.classList.contains("now") && d[{ lesson: "words", getin: "getinWords", loop: "loopWords" }[this.playing]]) || [];
     const word = list.find((w) => w.at <= t + 0.02 && t < w.until) || null;
     if (word !== this.shown && !r) this.remind(word);
     this.words(word);
@@ -689,6 +690,7 @@ const Film = {
     if (!this.on() || el !== this.now || el.dataset.film !== this.film[this.playing]) return;
     for (const v of this.players) v.classList.toggle("now", v === el);
     for (const v of [this.getin, this.loop]) if (v !== el) v.pause();
+    this.follow();                                // its words
   },
 
   /* ---------- your taps */
