@@ -36,6 +36,7 @@ SET.update({k:(k,(['lowerback','upperback'],[]),{}) for k in('cccurl','ccsit','c
 SET.update({k:(q,(m,[]),{}) for k,q,m in(('ippress','ippress',['upperchest']),('ipchest','ippress',['chest']),('ipfront','ippress',['frontdelts']),*((k,k,['upperchest']) for k in('ipsit','ipturn','ipstep','ipsqueeze','ipflare','ipbounce')))}); CAMS.update({k:((-10,-15,0),56,18,560) for k in('ippress','ipchest','ipfront','ipsit','ipturn','ipstep','ipsqueeze','ipflare','ipbounce')})      # the incline press (incline.py): its red is the upper chest, or with 'ipchest' the whole chest and with 'ipfront' the fronts of the shoulders
 SET.update({k:(k,(['upperback'],[]),{}) for k in('tnthread','tnturn','tndrift','tndriftu')}); CAMS.update({k:((14,-45,0),40,18,500) for k in('tnthread','tnturn','tndrift','tndriftu')})      # thread the needle (needle.py)
 SET.update({k:(k,(['glutes','adductors'],[]),{}) for k in HN_ALL}); CAMS.update({k:((20,-55,0),0,20,440) for k in HN_ALL})      # the hip swivels (hip.py)
+SET.update({k:(k,(['quads','gmax'],[]),dict(side=1)) for k in('rldown','rlturn','rlhands','rlcave')}); CAMS.update({k:((-20,-2,0),65,6,570) for k in('rldown','rlturn','rlhands','rlcave')})      # the reverse lunge with a twist (lunge.py): its red is the front leg's
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
