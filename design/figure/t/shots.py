@@ -21,7 +21,7 @@ RLM,RLS,RLN,RLO,RLK=((-27,-1,0),60,8,560),((-33,-3,0),90,4,555),((0,-3,0),0,8,55
 XBM,XBC,XBR,XBS,XBN=((-13,-2,17),33,7,520),((-.2,30,8.4),33,7,400),((-4,42,-3),118,28,300),((-2,42,1),64,36,350),((-2,46,9),8,4,380)      # the cross-body stretch's lesson: his whole body, square on to the arm that is across; the same, close; from behind, for the back of the shoulder; from the side and above, for the pull and for how far forward that shoulder is; his neck and shoulders from in front
 LM,LB,LF='plain,mask','plain,bone,mask','real,mask'
 WCM,WCN=((18,-2,0),112,5,570),((6,-48,0),116,5,290)      # the wall calf stretch: from his side and a little behind, so that the wall shows its face, and his straight back leg, its heel and its calf all show; and that leg close
-CRW,CRS,CRB,CRC,CRH,CRF=((6,-14,-5),155,12,500),((10,-20,0),90,3,500),((14,-9,-10),170,36,500),((26,12,-11),160,34,330),((34,-26,2),22,33,440),((-30,-52,0),128,14,330)      # the chest-supported row's lesson
+CRW,CRS,CRB,CRC,CRH,CRF=((6,-14,-5),155,12,500),((10,-20,0),90,3,500),((14,-9,-10),170,36,500),((26,17,-12),160,34,335),((34,-26,2),22,33,440),((-30,-52,0),128,14,330)      # the chest-supported row's lesson
 PARTS={
  'bridge':[('rep','b',0,40,31,BR,BR,'plain'),('zoom','b',0,0,13,BR,BZ,'plain'),('work','b',0,40,31,BZ,BZ,'plain'),('turn','b',40,40,13,BR,BF,'plain,bone'),('fault','bh',0,40,13,BF,BF,'plain,bone')],
  'deadlift':[('turn','rf',40,40,16,DF,DB_,'plain'),('rep','r',40,1,31,DB_,DB_,'plain,bone'),('behind','r',40,40,10,DB_,DW,'plain'),('work','r',40,1,31,DW,DW,'plain'),('zoom','rx',0,0,13,DB_,DZ,'plain,bone'),('fault','rx',0,40,13,DZ,DZ,'plain,bone')],
