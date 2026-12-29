@@ -24,7 +24,9 @@ def rl_ends():      # how level the front thigh gets: until the back knee is jus
         def knee(t): _RL['t1']=t; D,P=ss_body((*rl_hip(1.),-1.5),rl_feet(1.),SS_TIP[1]); return deform(D,P)[m][:,1].min()-FL
         _RL['t1']=halve(65.,100.,10,lambda t:knee(t)<=SS_CLEAR); print('LOG lunge: front thigh at the bottom, degrees from hanging',round(_RL['t1'],1),'hips along and above the floor',(np.array(rl_hip(1.))-[0,FL]).round(1))
 def rl_body(u,turned=0.,cave=0.):      # stood tall, feet together (0); one foot back and both knees bent (1). turned: how far of the turn, 0..1
-    rl_ends(); f=rl_feet(u); x,y=rl_hip(.6*u+.4*rl_ez(u)); up=rl_ez(u/.16)*(1-rl_ez((u-.48)/.3)); most=ss_heights(f,x,{'.R':1.,'.L':.994}); e=.4; y=y if u<=0 else y-e*np.logaddexp(0,(y-most)/e)
+    rl_ends(); f=rl_feet(u); x,y=rl_hip(.6*u+.4*rl_ez(u)); up=rl_ez(u/.16)*(1-rl_ez((u-.48)/.3)); most=ss_heights(f,x,{'.R':1.,'.L':.994})
+    if 'room' not in _RL: x0,y0=rl_hip(0.); _RL['room']=max(0.,y0-ss_heights(rl_feet(0.),x0,{'.R':1.,'.L':.994}))
+    if u>0: most+=_RL['room']*(1-rl_ez(u/.1)); e=max(1e-6,.4*rl_ez(u/.12)); y=y-e*np.logaddexp(0,(y-most)/e)      # the limit comes in little by little: all at once, his knees jumped 3 cm on the first step
     D,P=ss_body((x,y,4.5*up-1.5*rl_ez((u-.45)/.45)),f,SS_TIP[1]*u,RL_LEAN[0]+RL_LEAN[1]*up,cave=cave)
     if turned:
         t=0.
