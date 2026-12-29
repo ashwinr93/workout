@@ -204,4 +204,17 @@ def arms_check(mv,u,_at={}):      # arm circles: both feet lie flat and never mo
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('acgo',25),('acgrow',9),('acraise',9),('acpalms',3),('acshrug',5)):
     for u in np.linspace(0,1,n): arms_check(mv,u)
+def lunge_check(mv,u):      # the reverse lunge: the front foot flat and never moving; the back foot on the floor until it leaves and once it has landed, on the balls of its toes, never sliding along it or through it on the way; the back knee just clear of the floor at the bottom; the hands on his chest and on each other, not in them; no leg in the other
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; v=u if mv=='rldown' else 0. if mv=='rlhands' else 1.; air=RL_AWAY<v<RL_LAND
+    A_=P[IDX['foot.R']]; f=y(own('.R','foot')); b=y(own('.L','foot')); k=y(own('.L','lowerleg01','upperleg02')); q=rl_feet(v)['.L']; near=min(np.hypot(q[0]-e[0],q[1]-e[1]) for e in(rl_feet(0.)['.L'],rl_feet(1.)['.L'])); a,c=X[own('.R','lowerleg','foot')],X[own('.L','lowerleg','foot')]; gap=min(float(np.linalg.norm(c-z,axis=1).min()) for z in a[::4])
+    w+=['front foot']*bool(not -.6<=f<=.3)+['front foot moved']*bool(np.linalg.norm(A_-LUNGE0)>.3)+['back foot']*bool(not -.6<=b<=(RL_LIFT+3 if air else .6))+['back foot slides']*bool(near>.6 and b<min(1.,.25*near))+['back knee']*bool(k<2 or mv!='rlcave' and v==1 and k>5)+['leg in leg']*bool(gap<.3)
+    body_=np.isin(big,[i for n,i in IDX.items() if n.startswith(('root','pelvis','spine','upperleg','breast','neck','head'))]); hr,hl=ends_of('.R'),ends_of('.L'); r={}
+    for n,h,on in(('right hand',hr,body_),('left hand',hl,body_|hr)):
+        T=BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if on[z].all()]); g=[]
+        for x in X[h]: c_,m,_,d=T.find_nearest(Vector(x)); g.append(d*np.sign((x-np.array(c_))@np.array(m) or 1.))
+        g=float(np.min(g)); r[n]=round(g,2); w+=[n]*bool(g<-.6 or (mv!='rlhands' or u==1) and g>.8)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'front foot, back foot, back knee above the floor, shin from shin',[round(z,1) for z in(f,b,k,gap)],r,'OFF: '+', '.join(w) if w else '')
+LUNGE0=pose('rldown',0.)[1][IDX['foot.R']]
+for mv,n in(('rldown',21),('rlturn',5),('rlhands',9),('rlcave',7)):
+    for u in np.linspace(0,1,n): lunge_check(mv,u)
 print('LOG',bad,'off')
