@@ -42,6 +42,7 @@ SET.update({k:(k,(['reardelts'],[]),dict(side=1)) for k in ('xbstand','xbraise',
 SET.update({k:(k,(['wcgas'],[]),dict(side=1)) for k in('wcstep','wclean','wchold','wcbob','wchands')}); CAMS.update({k:((42,-2,0),115,5,575) for k in('wcstep','wclean','wchold','wcbob','wchands')})      # the wall calf stretch (calf.py): its red is the back leg's
 SET.update({k:(k,(['lhhams'],[]),dict(side=1)) for k in('lhslide','lhup','lhlong','lhhold','lhbob','lhinto','lhrest')}); CAMS.update({k:((4,-40,0),60,14,510) for k in('lhslide','lhup','lhlong','lhhold','lhbob','lhinto','lhrest')})      # the lying hamstring stretch (lying.py): its red is the raised leg's
 SET.update({k:(k,(['glutes'],[]),dict(side=1)) for k in PG_ALL}); CAMS.update({k:((0,-50,0),58,16,520) for k in PG_ALL})      # pigeon pose (pigeon.py)
+SET.update({k:(k,(['lats','upperback'],[]),{}) for k in('crrow','crheave')}); CAMS.update({k:((8,-18,0),122,22,500) for k in('crrow','crheave')})      # the chest-supported row (csrow.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

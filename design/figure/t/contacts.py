@@ -291,4 +291,19 @@ def pigeon_check(mv,u,_at={}):      # pigeon pose: the front knee and foot, the 
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('pgin',40),('pghold',3),('pgrest',3),('pgwalk',21),('pgtip',5),('pgpad',21)):
     for u in np.linspace(0,1,n): pigeon_check(mv,u)
+def cr_check(mv,u):      # the chest-supported row: chest and belly pressed on the pad, a little and no more, unless the chest is thrown up off it; his head above its top edge; nothing of him in the seat, the frame or the pad's sides; the balls of his feet on the floor; hands shut on the dumbbells, which touch nothing else
+    global bad; D,P,pr=pose(mv,u); X0=_cr_df(D,P); X=deform(D,P); big=np.argmax(WB,1); own=lambda *k:np.isin(big,[i for n,i in IDX.items() if n.startswith(k)]); U_,n=cr_dir(); o=np.array([0,FL+IP_H,0.]); q=X-o; s,d=q@U_,q@n; z=np.abs(X[:,2]); w=[]
+    on=(z<IP_W-2.5)&(s>IP_BACK[0]+1)&(s<IP_BACK[1]-1); chest,belly=(float(d[m&on].min()) for m in(CR_CHEST,CR_BELLY)); raw=float(((X0-o)@n)[on&own('spine','root','pelvis')].min()); head=float(((X[own('head')]-o)@U_).min()-IP_BACK[1]); lift=mv=='crheave' and u>.15
+    w+=['chest off the pad']*bool(not lift and not -1.7<=chest<=.3)+['belly off the pad']*bool(not lift and not -1.7<=belly<=.3)+['pressed too deep']*bool(raw<-3.2)+['no gap to see']*bool(mv=='crheave' and u==1 and chest<5)+['head not clear']*bool(not lift and head<1.5)
+    def box(p,lo,hi): p=p-[0,FL,0]; return float(np.minimum(p-np.array(lo),np.array(hi)-p).min(1).max())      # how deep in a box the deepest point is
+    legs=X[own('upperleg','lowerleg','foot','pelvis','root')]; arms=X[own('upperarm','lowerarm','wrist','meta','finger')]; a=arms-o; edge=lambda y:float(np.minimum(np.minimum(-(y@n),y@n+IP_T),np.minimum(IP_W-np.abs(y[:,2]),np.minimum(y@U_-IP_BACK[0],IP_BACK[1]-y@U_))).max())
+    k={'legs in the seat':box(legs,(-IP_SEAT[1],IP_H-IP_T,-IP_W),(-IP_SEAT[0],IP_H,IP_W)),'legs in the foot bar':box(legs,(-27.4,0,-19),(-20.6,5.4,19)),'legs in the post':box(legs,(-9.5,8,-3),(-3,IP_H,3)),'arms in the pad':edge(a),'legs in the pad\'s side':edge((X[own('upperleg','lowerleg')&(d<-1.8)]-o)) if (own('upperleg','lowerleg')&(d<-1.8)).any() else -9.}; w+=[m for m,v in k.items() if v>.4]
+    foot=[float(X[own('foot'+e)][:,1].min()-FL) for e in('.R','.L')]; w+=['foot']*bool(min(foot)<-1.2 or max(foot)>.5); r=[]; f0,f1=ip_strut(CR_DEG); turn=np.array([-1.,1,-1.])
+    for e,db in zip(('.R','.L'),pr):
+        g=db_depth(X,db[1],db[2],np.array(db[3],float),DB); h=ends_of(e); t=np.linspace(-13,13,14)[:,None]*np.array(db[2])+db[1]; v=(t-f0*turn)@unit((f1-f0)*turn); near=[float(np.linalg.norm(x-(f0*turn+unit((f1-f0)*turn)*min(max(y,0),IP_STRUT)))) for x,y in zip(t,v)]; r+=[float(g[h].min()),float(g[~h].min()),min(near)-DB-6.6,-edge(t-o)-DB,float(t[:,1].min()-FL-DB)]
+        w+=['grip']*bool(not -1.3<=r[-5]<=.1)+['dumbbell in him']*bool(r[-4]<.5)+['dumbbell at the strut']*bool(r[-3]<0)+['dumbbell at the pad']*bool(r[-2]<.5)+['dumbbell at the floor']*bool(r[-1]<9)
+    gap=min(np.linalg.norm(pr[0][1]+x*np.array(pr[0][2])-pr[1][1]-y*np.array(pr[1][2])) for x in np.linspace(-13,13,9) for y in np.linspace(-13,13,9))-2*DB; w+=['dumbbells meet']*bool(gap<2)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'chest',round(chest,1),'belly',round(belly,1),'before pressing',round(raw,1),'head over the edge',round(head,1),{m:round(v,1) for m,v in k.items()},'feet',np.round(foot,1).tolist(),'hand, him, strut, pad, floor to each dumbbell',np.round(r,1).tolist(),'between them',round(float(gap),1),'OFF: '+', '.join(w) if w else '')
+for mv,n in(('crrow',13),('crheave',13)):
+    for u in np.linspace(0,1,n): cr_check(mv,u)
 print('LOG',bad,'off')
