@@ -59,7 +59,8 @@ def hc_swell(o,D,P,key):      # the working muscles as they shorten, by the othe
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],0),0,1); push=np.clip(g/np.maximum(w,1e-3),-1.,1.4)*b*b*(3-2*b); attr(o,'push',push); print('LOG curl muscles, length against the middle of the curl',lg,'thicker by cm',push.min().round(2),push.max().round(2))
     keep=keep*hc_trim()
-    for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',(v*keep).astype('f4'))
+    for n in('main','bulk','tendon'):      # the tendon that would show as a pale fleck in the crook of the elbow, between biceps and forearm, is left out
+        v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',(v*(1-_HC['crook'] if n=='tendon' else keep)).astype('f4'))
 def hc_trim():      # the red without the scrap on his chest under the armpit, and without the hairline round each wrist
     if 'trim' not in _HC:
         from mathutils.kdtree import KDTree
@@ -67,7 +68,7 @@ def hc_trim():      # the red without the scrap on his chest under the armpit, a
         x=np.clip((WB[near][:,[i for n,i in IDX.items() if n.startswith(('upperarm','lowerarm','wrist'))]].sum(1)-.3)/.3,0,1)
         for s in('.R','.L'): a,b=HEADS[IDX['lowerarm01'+s]],HEADS[IDX['wrist'+s]]; g=(R_-a)@unit(b-a)/np.linalg.norm(b-a); on=np.linalg.norm(R_-a-(g*np.linalg.norm(b-a))[:,None]*unit(b-a),axis=1)<12; x=x*np.where(on,1-np.clip((g-.72)/.12,0,1),1.)
         for _ in range(6): x=.35*x+.65*nbf(x)
-        _HC['trim']=x
+        _HC['trim']=x; _HC['crook']=np.clip(sum(np.exp(-(np.linalg.norm(R_-HEADS[IDX['lowerarm01'+s]]-np.array([3.,0,0]),axis=1)/5.)**4) for s in('.R','.L')),0,1)
     return _HC['trim']
 HC_TIP=(1.1,2.4)      # how far a bent elbow's point stands out, and how broad it is, cm
 HC_FAT=(2.4,1.)      # how thick each of them is, cm
@@ -77,10 +78,9 @@ def hc_spots(D,P):      # places the marks need: each shoulder, elbow, wrist, ha
     b,n=ip_dir(HC_DEG); X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r={}
     for s,m,sg in(('.R','R',1.),('.L','L',-1.)):
         S_,E_,W_,F_=(P[IDX[q+s]] for q in('upperarm01','lowerarm01','wrist','foot')); a_,e_,w_=(HEADS[IDX[q+s]] for q in('upperarm01','lowerarm01','wrist')); db=PROPS['w' if m=='R' else 'w2']; u=unit(E_-S_)
-        r.update({'sho'+m:S_,'elb'+m:E_,'wri'+m:W_,'hand'+m:P[IDX['finger3-1'+s]],'w'+m:np.array(db),'thumb'+m:P[IDX['finger1-3'+s]],'ank'+m:F_,'sole'+m:np.array([F_[0]+8.,FL,F_[2]]),'bi'+m:near(a_+(e_-a_)*.55+np.array([6.,0,0])),'fore'+m:near(e_+(w_-e_)*.33+np.array([5.,1.5,sg*2.])),'plumb'+m:S_+np.array([0,-62.,0]),'delt'+m:near(a_+np.array([7.,2.,sg*2.]))})
+        r.update({'sho'+m:S_,'elb'+m:E_,'wri'+m:W_,'hand'+m:P[IDX['finger3-1'+s]],'w'+m:np.array(db),'thumb'+m:P[IDX['finger1-3'+s]],'ank'+m:F_,'sole'+m:np.array([F_[0]+8.,FL,F_[2]]),'bi'+m:near(a_+(e_-a_)*.55+np.array([6.,0,0])),'fore'+m:near(e_+(w_-e_)*.45+np.array([5.,1.5,sg*2.])),'plumb'+m:S_+np.array([0,-62.,0]),'delt'+m:near(a_+np.array([7.,2.,sg*2.]))})
     z=np.array([0,0,IP_W+.5]); c=ip_crease(); T=D['spine01']; r.update({'padT':c+b*88+z,'padM':c+b*55+z,'padB':c+b*4+z,'padFar':c+b*62-n*7+z,'level':c+z+np.array([-52.,0,0]),'hinge':c+z,'chest':P[IDX['spine01']]+T@np.array([13.,4.,0])}); V=c-n*IP_T+b*IP_BACK[0]+z; at=lambda g,R:V+R*np.array([-np.cos(np.radians(g)),np.sin(np.radians(g)),0.])
     t=float((r['shoR']-c)@b); z_=np.array([0,0,r['shoR'][2]])
     for i,q in enumerate((t+3,t-13)): r.update({f'into{i}':c+b*q+n*17+z_,f'onto{i}':c+b*q+n*1.+z_})      # from in front of his shoulder, and of his ribs, straight back to the pad
-    r.update({'lieA':c+b*(t+9)+z,'lieB':c+b*(t-27)+z}); w=X[np.isin(np.argmax(WB,1),[IDX[k] for k in('spine01','spine02','shoulder01.R','clavicle.R')])&(X[:,2]>4)]; k=w[np.argmin((w-c)@n)]; r.update({'backS':k*[1,1,0]+z,'padS':(k-n*((k-c)@n))*[1,1,0]+z})      # where his upper back lies on the pad; and once it has left it, the back of him nearest to it and the pad straight behind that
     for i in range(9): r[f'hca{i}']=at(HC_DEG*i/8,34.)
     r.update({'hcv':V,'hch':at(0.,52.),'hcp':at(HC_DEG,52.),'hct':at(HC_DEG/2,46.)}); return r

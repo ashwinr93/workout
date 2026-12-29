@@ -2,15 +2,15 @@
 # Every part is shown mirrored (~), like the incline press: his head to the right, so the words keep their corner. Nothing he does is one-sided, so nothing is lost.
 # He starts sat on the bench with the dumbbells in his hands: how he picks them up isn't in the text, so it isn't shown.
 BEATS=[
- B([('next',.3),('name',1.3),('works',2.95)],[('work~','real',1,0,1.3),('other~','real',0,1,1.1),('other~','real',1,0,1.2),('work~','real',0,1,1.4),('work~','real',1,1,.4),('work~','real',1,0,1.4),('work~','real',0,0,.2)],[C(3.75,4.75,'Biceps'),('land',3.85,4.75,'biR',.8,-.8),C(4.8,6.4,'Forearms'),('land',4.9,6.4,'foreR',.9,.5)]),
- B([('kit',.35),('setup0',5.1)],[('sit~','plain',0,0,5.3),('sit~','plain',0,1,2.3),('sit~','plain',1,1,.5)],[C(.35,1.7,'Two dumbbells'),('pair',.45,1.7),C(1.75,4.9,'Steep bench','the back raised more than halfway'),('tilt',2.6,4.9),C(5.1,7.9,'Sit back','feet flat on the floor'),('soles',6.,7.9)]),
+ B([('next',.3),('name',1.3),('works',2.95)],[('work~','real',1,0,1.3),('other~','real',0,1,1.1),('other~','real',1,0,1.2),('work~','real',0,1,1.3),('work~','real',1,1,.15),('work~','real',1,0,1.4),('work~','real',0,0,.55)],[C(3.75,4.75,'Biceps'),('land',3.85,4.75,'biR',.8,-.8),C(4.8,6.75,'Forearms'),('land',5.2,6.75,'foreR',.9,.2)]),
+ B([('kit',.35),('setup0',5.1)],[('sit~','plain',0,0,5.3),('sit~','plain',0,1,2.3),('sit~','plain',1,1,.5)],[C(.35,1.7,'Two dumbbells'),('pair',.45,1.7),C(1.75,4.9,'Steep bench','raised past halfway'),('tilt',2.6,4.9),C(5.1,7.9,'Sit back','feet flat on the floor'),('soles',6.,7.9)]),
  B([('setup1',.5)],[('go~','plain',0,1,1.),('press~','plain',0,0,.2),('press~','plain',0,1,1.4),('press~','plain',1,1,2.5)],[C(.5,4.9,'Shoulders back','pressed into the bench'),('into',1.2,4.9)]),
- B([('setup2',.4)],[('hang~','plain',0,1,1.),('side~','plain',0,0,4.6)],[C(.4,5.4,'Arms straight','hanging a little behind you'),('plumb',1.2,5.4)]),
+ B([('setup2',.4)],[('hang~','plain',0,1,1.),('side~','plain',0,0,4.6)],[C(.4,5.4,'Arms straight','a little behind you'),('plumb',1.2,5.4)]),
  B([('move0',.3),('move1',4.4)],[('work~','plain',0,0,.5),('work~','plain',0,1,2.6),('work~','plain',1,1,1.4),('work~','plain',1,0,4.),('work~','plain',0,0,.8)],[C(.3,4.2,'Curl one arm','breathing out, thumb up'),('path',.6,3.,1),C(4.4,9.1,'Lower slowly','breathing in, until the arm is straight'),('path',4.6,8.2,0)]),
  B([('move2',.2),('rep',2.3)],[('other~','plain',0,1,1.8),('other~','plain',1,1,.4),('other~','plain',1,0,2.2),('other~','plain',0,0,.4)],[C(.2,2.1,'Then the other'),('path',.25,1.7,1),C(2.3,4.6,'Take turns','one curl with each arm')]),
- B([('feel0',.6)],[('close~','plain',0,1,1.),('feel~','real',0,1,1.7),('feel~','real',1,1,.5),('feel~','real',1,0,2.),('feel~','real',0,0,.3)],[C(1.1,2.7,'Upper arm','the front of it'),('land',1.2,2.7,'biR',-.9,-.5),C(2.75,5.3,'Forearm','along the top'),('land',2.85,5.3,'foreR',-.4,-1.)]),
- B([('watch0',.6)],[('side~','plain',0,0,.8),('heave~','plain',0,1,1.5),('heave~','plain',1,1,1.2),('heave~','plain',1,0,1.3),('side~','plain',0,1,1.8),('side~','plain',1,1,.5)],[C(1.,4.55,'Not this','shoulders swinging off the bench',True),('gap',1.4,4.4),C(4.9,7.1,'This','go lighter, back against the bench'),('lie',5.,7.1)]),
- B([('remember',.1),('key',1.)],[('face~','plain',0,0,.4),('face~','plain',0,.62,1.7),('face~','plain',.62,0,1.6),('home~','plain',0,1,1.),('home~','plain',1,1,.3)],[C(1.,2.45,'Palms in','all the way up'),('palms',1.1,2.45),C(2.5,4.8,'Upper arms','keep them still'),('still',2.6,4.8)]),
+ B([('feel0',.6)],[('close~','plain',0,1,1.),('feel~','real',0,0,.4),('feel~','real',0,.52,1.5),('feel~','real',.52,0,2.3),('feel~','real',0,0,.3)],[C(1.1,2.7,'Upper arm','the front of it'),('land',1.2,2.7,'biR',-.9,-.5),C(2.75,5.3,'Forearm','along the top'),('land',3.1,5.3,'foreR',.9,.2)]),
+ B([('watch0',.6)],[('side~','plain',0,0,.8),('heave~','plain',0,1,1.5),('heave~','plain',1,1,1.2),('heave~','plain',1,0,1.3),('side~','plain',0,1,1.8),('side~','plain',1,1,.5)],[C(1.,4.55,'Not this','swinging off the bench',True),('gap',1.4,4.4),C(4.9,7.1,'This','go lighter, back against the bench'),('lie',5.,7.1)]),
+ B([('remember',.1),('key',1.)],[('face~','plain',0,0,.3),('face~','plain',0,1,1.6),('face~','plain',1,1,.2),('face~','plain',1,0,2.),('face~','plain',0,0,.2),('home~','plain',0,1,1.),('home~','plain',1,1,.3)],[C(1.,2.45,'Palms in','all the way up'),('palms',1.1,2.45),C(2.5,4.8,'Upper arms','keep them still'),('still',2.55,4.25)]),
 ]
 def _rep(p): return[(p,'plain',0,0,.15),(p,'real',0,0,.55),(p,'real',0,1,1.7),(p,'real',1,1,.5),(p,'real',1,0,2.6),(p,'plain',0,0,.5)]      # its red comes on, which says whose turn it is; up, a moment at the top, slowly down until the arm is straight
 REPS=[_rep('work~'),_rep('other~')]      # an even number of them, so the loop joins itself and the arms still take turns
@@ -25,15 +25,16 @@ def pair(m):      # a ring round each dumbbell; seen from the side they are one 
     c=m.at('wR'); r=.085*(1.25-.25*m.grow(.4)); m.line([c+np.array([np.cos(g),np.sin(g)])*r/m.z for g in np.linspace(0,2*np.pi,60)])
 def tilt(m):      # how far the bench's back is raised: level, the pad's own line, and the angle between them, drawn just under the pad
     v=m.at('hcv'); m.line([v,m.at('hch')],a=.75); m.line([v,m.at('hcp')]); m.line([m.at(f'hca{i}') for i in range(9)],w=.006); m.P.text(m.at('hct')+[0,-.02],'60°',size=.04,anchor='m',a=m.a)
-def soles(m):      # the floor under each foot
-    for s in'RL': c=m.at('sole'+s); g=.075*m.grow(.5); m.line([c-[g,-.008],c+[g,.008]],w=.0095)
+def soles(m):      # the floor under his feet; one line, since the far foot's would cross the near foot
+    c=m.at('soleR'); g=.075*m.grow(.5); m.line([c-[g,-.008],c+[g,.008]],w=.0095)
 def into(m):      # his shoulder and his ribs, back into the pad
     for i in(0,1): a,b=m.at(f'into{i}'),m.at(f'onto{i}'); m.arrow([a,a+(b-a)*(.55+.4*m.grow(.6))])
 def plumb(m):      # his arm straight down from the shoulder, and the line of his side in front of it
     a,b,h=m.at('shoR'),m.at('wR'),m.at('hip'); m.line([a,a+(h-a)*.95],a=.7); m.line([a,b],w=.0105); m.dot(a,.013); m.dot(b,.013)
 def palms(m): c=m.at('handR'); s=np.sign(m.at('chest')[0]-c[0]); m.arrow([c+[s*.055,0],c+[s*(.10+.045*m.grow(.4)),0]],size=.024)      # the way the palm faces: in, towards the middle of him
-def gap(m):      # from the pad to the back of him, as far apart as they are
-    a,b=m.at('padS'),m.at('backS'); l=np.linalg.norm((b-a)*m.z)
-    if m.p.startswith('heave') and l>.03: [m.arrow([(a+b)/2,p],AMBER,a=min(1,(l-.03)/.02),size=.019) for p in(a+(b-a)*.04,b+(a-b)*.04)]
-def lie(m): a,b=m.at('lieA'),m.at('lieB'); c,g=(a+b)/2,m.grow(.5); m.line([c+(a-c)*g,c+(b-c)*g],w=.0115)      # where his upper back stays on the pad
+def trunk(m,q,col,a=1.): h=m.at('hip'); m.line([h,q],col,a=a); m.dot(q,.013,col,a)      # from his hip to his shoulder
+def gap(m):      # white: where that line lies when his back is on the bench; amber: where it is now
+    a,b=np.array(A(m.p)['shoR'][0]),m.at('shoR'); trunk(m,a,WHITE,.7)
+    if m.p.startswith('heave'): trunk(m,b,AMBER,min(1.,np.linalg.norm((b-a)*m.z)/.03))
+def lie(m): trunk(m,m.at('shoR'),WHITE)      # the same line, which now stays where it is
 MARKS.update({None:lambda m:None,'path':path,'still':still,'land':land,'pair':pair,'tilt':tilt,'soles':soles,'into':into,'plumb':plumb,'palms':palms,'gap':gap,'lie':lie}); ON.update(path='bk',still='bk',land='bk',pair='bk',tilt='k',soles='b',into='bk',plumb='bk',palms='bk',gap='bk',lie='bk')
