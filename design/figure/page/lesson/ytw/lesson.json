@@ -1,0 +1,304 @@
+{
+ "name": "Y, T, W raises",
+ "seconds": 72.9,
+ "loop": 28.8,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.28,
+   "clip": "name",
+   "text": "Y, T, W raises."
+  },
+  {
+   "at": 4.4,
+   "until": 6.91,
+   "clip": "works",
+   "text": "This one works your rear delts and upper back."
+  },
+  {
+   "at": 7.6,
+   "until": 10.76,
+   "clip": "kit",
+   "text": "You need an adjustable bench, and dumbbells if you like."
+  },
+  {
+   "at": 11.15,
+   "until": 14.76,
+   "clip": "setup0",
+   "text": "Set an incline bench to about 30 to 45 degrees."
+  },
+  {
+   "at": 15.25,
+   "until": 19.89,
+   "clip": "setup1",
+   "text": "Lie chest-down on it, up on the balls of your feet, arms hanging straight down."
+  },
+  {
+   "at": 20.55,
+   "until": 23.65,
+   "clip": "setup2",
+   "text": "Keep your head in line with your spine, chin slightly tucked."
+  },
+  {
+   "at": 24.25,
+   "until": 30.61,
+   "clip": "move0",
+   "text": "First, raise your arms forward and out in a Y, thumbs up: the Y works your lower trapezius most."
+  },
+  {
+   "at": 31.35,
+   "until": 37.53,
+   "clip": "move1",
+   "text": "Next, raise them straight out to the sides in a T, thumbs up: thumbs up leaves your shoulder more room."
+  },
+  {
+   "at": 38.15,
+   "until": 42.14,
+   "clip": "move2",
+   "text": "Finally, bend your elbows and draw them back and down into a W."
+  },
+  {
+   "at": 43.05,
+   "until": 48.61,
+   "clip": "move3",
+   "text": "Keep your chest on the pad as you lift: lifting it brings in your upper trapezius instead."
+  },
+  {
+   "at": 48.95,
+   "until": 53.54,
+   "clip": "move4",
+   "text": "Breathe out as you lift, no higher than level with your body, then lower slowly."
+  },
+  {
+   "at": 54.15,
+   "until": 57.36,
+   "clip": "rep",
+   "text": "Do all your reps of the Y, then the T, then the W."
+  },
+  {
+   "at": 59.2,
+   "until": 61.97,
+   "clip": "feel0",
+   "text": "Feel it in the muscles around your shoulder blades."
+  },
+  {
+   "at": 62.9,
+   "until": 69.36,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging toward your ears. Start each lift by drawing your shoulder blades back and down."
+  },
+  {
+   "at": 69.8,
+   "until": 70.63,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 70.7,
+   "until": 72.05,
+   "clip": "key",
+   "text": "Use light dumbbells."
+  }
+ ],
+ "words": [
+  {
+   "at": 0.35,
+   "until": 2.2,
+   "title": "Y"
+  },
+  {
+   "at": 2.4,
+   "until": 4.25,
+   "title": "T"
+  },
+  {
+   "at": 4.45,
+   "until": 5.6,
+   "title": "W"
+  },
+  {
+   "at": 5.65,
+   "until": 6.4,
+   "title": "Rear delts"
+  },
+  {
+   "at": 6.45,
+   "until": 7.25,
+   "title": "Upper back"
+  },
+  {
+   "at": 7.6,
+   "until": 9.2,
+   "title": "Adjustable bench"
+  },
+  {
+   "at": 9.3,
+   "until": 10.95,
+   "title": "Dumbbells",
+   "sub": "light, if you like"
+  },
+  {
+   "at": 11.2,
+   "until": 14.75,
+   "title": "Bench",
+   "sub": "raised about halfway"
+  },
+  {
+   "at": 15.25,
+   "until": 16.7,
+   "title": "Chest down",
+   "sub": "on the pad"
+  },
+  {
+   "at": 16.8,
+   "until": 18.25,
+   "title": "Balls of your feet",
+   "sub": "on the floor"
+  },
+  {
+   "at": 18.35,
+   "until": 20.15,
+   "title": "Arms hanging",
+   "sub": "straight down"
+  },
+  {
+   "at": 20.55,
+   "until": 23.75,
+   "title": "Head in line",
+   "sub": "chin slightly tucked"
+  },
+  {
+   "at": 24.25,
+   "until": 27.35,
+   "title": "Y",
+   "sub": "forward, thumbs up"
+  },
+  {
+   "at": 27.65,
+   "until": 30.15,
+   "title": "Lower trapezius",
+   "sub": "the Y works it most"
+  },
+  {
+   "at": 31.35,
+   "until": 33.85,
+   "title": "T",
+   "sub": "sideways, thumbs up"
+  },
+  {
+   "at": 34.35,
+   "until": 37.65,
+   "title": "Thumbs up",
+   "sub": "more shoulder room"
+  },
+  {
+   "at": 38.15,
+   "until": 41.75,
+   "title": "W",
+   "sub": "elbows bent and back"
+  },
+  {
+   "at": 43.05,
+   "until": 48.45,
+   "title": "Chest",
+   "sub": "stays on the pad"
+  },
+  {
+   "at": 48.95,
+   "until": 50.1,
+   "title": "Breathe out",
+   "sub": "as you lift"
+  },
+  {
+   "at": 50.2,
+   "until": 51.9,
+   "title": "No higher",
+   "sub": "than level with your body"
+  },
+  {
+   "at": 52.0,
+   "until": 53.75,
+   "title": "Lower",
+   "sub": "slowly"
+  },
+  {
+   "at": 54.15,
+   "until": 58.45,
+   "title": "Y, then T, then W",
+   "sub": "one letter at a time"
+  },
+  {
+   "at": 59.5,
+   "until": 62.2,
+   "title": "Upper back",
+   "sub": "around the blades"
+  },
+  {
+   "at": 63.6,
+   "until": 66.1,
+   "title": "Not this",
+   "sub": "shoulders by the ears",
+   "bad": true
+  },
+  {
+   "at": 66.55,
+   "until": 69.5,
+   "title": "This",
+   "sub": "blades back and down"
+  },
+  {
+   "at": 70.7,
+   "until": 72.2,
+   "title": "Light dumbbells"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.15,
+   "until": 2.8,
+   "title": "Y",
+   "sub": "forward, thumbs up",
+   "line": "move0"
+  },
+  {
+   "at": 4.95,
+   "until": 7.6,
+   "title": "Y",
+   "sub": "level with your body",
+   "line": "move0"
+  },
+  {
+   "at": 9.75,
+   "until": 12.4,
+   "title": "T",
+   "sub": "sideways, thumbs up",
+   "line": "move1"
+  },
+  {
+   "at": 14.55,
+   "until": 17.2,
+   "title": "T",
+   "sub": "level with your body",
+   "line": "move1"
+  },
+  {
+   "at": 19.35,
+   "until": 22.0,
+   "title": "W",
+   "sub": "elbows bent and back",
+   "line": "move2"
+  },
+  {
+   "at": 24.15,
+   "until": 26.8,
+   "title": "Light dumbbells",
+   "line": "key"
+  }
+ ]
+}
