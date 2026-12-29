@@ -1,8 +1,7 @@
 # The bird dog. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. repA and side: one arm and the opposite leg, from the mat (0) to reached out, level with his body (1); repB, sideB and open: the other two. repA and repB are seen from straight behind and above. They take turns, since every rep swaps.
 GLU,DELT,ABS=(-1.,-.45),(.35,-1.),(.25,1.)      # the way each muscle's arrow comes in
 BEATS=[
- B([('next',.4),('name',1.5),('sets',2.85),('target',4.2),('rest',5.85)],[('open','plain',0,0,.9),('open','plain',0,1,2.2),('open','plain',1,1,.7),('open','plain',1,0,1.8),('side','plain',0,1,2.2),('side','plain',1,1,.5)]),
- B([('works',.35)],[('repA','real',1,1,2.9),('repA','real',1,0,1.7)],[C(.5,1.65,'Lower back'),('beside',.6,1.65,'loin'),C(1.7,3.2,'Glutes'),('beside',1.75,2.95,'gluL')]),
+ B([('next',.3),('name',1.3),('works',2.57)],[('side','real',0,0,0.36),('side','real',0,1,2.04),('side','real',1,1,0.36),('repA','real',1,1,1.42),('repA','real',1,0,1.42)],[C(2.87,4.05,'Lower back'),('beside',2.97,4.05,'loin'),C(4.10,5.40,'Glutes'),('beside',4.15,4.95,'gluL')]),
  B([('setup0',.7)],[('on','plain',0,0,.4),('on','plain',0,1,2.3),('on','plain',1,1,3.)],[C(.5,2.4,'On all fours','on a mat'),C(2.45,3.75,'Hands','under your shoulders'),('above',2.75,3.75,'sho','wri'),C(3.8,5.5,'Knees','under your hips'),('above',3.8,5.5,'hip','knee')]),
  B([('setup1',.4)],[('brace','plain',0,1,1.),('brace','real',1,1,3.7)],[C(.4,4.5,'Brace','your stomach'),('land',1.4,4.5,'abs',*ABS)]),
  B([('setup2',.4)],[('neck','plain',0,1,1.),('neck','plain',1,1,3.2)],[C(.4,2.2,'Look down','at the floor'),('look',1.1,2.2),C(2.3,4.1,'Neck','in line with your back'),('nape',2.4,4.1)]),

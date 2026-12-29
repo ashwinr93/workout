@@ -1,7 +1,6 @@
 # The glute bridge, no weight. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'rep' part goes from the floor (0) to the top (1). Where the coach says the same as for the dumbbell bridge, the picture and the marks are that one's.
 BEATS=[
- B([('next',.4),('name',1.4),('sets',2.9),('target',4.1),('rest',5.4)],[('rep','plain',0,0,1.),('rep','plain',0,1,1.9),('rep','plain',1,1,.7),('rep','plain',1,0,3.2),('rep','plain',0,0,1.2)]),
- B([('works',.35)],[('work','real',0,0,.4),('work','real',0,1,1.7),('work','real',1,1,1.),('work','real',1,0,2.3),('work','real',0,0,.2)],[C(.5,4.6,'Glutes'),('glutes',1.75,3.2)]),
+ B([('next',.3),('name',1.3),('works',2.7)],[('work','real',0,0,.3),('work','real',0,1,1.7),('work','real',1,1,2.35),('work','real',1,0,1.75)],[C(2.95,4.5,'Glutes'),('glutes',3.0,4.3)]),
  B([('setup0',.9)],[('sit','plain',0,0,.4),('sit','plain',0,1,2.4),('wide','plain',0,1,.9),('wide','plain',1,1,1.6)],[C(.9,2.65,'Lie back','knees bent'),C(2.8,5.2,'Feet flat','hip-width apart'),('width',3.5,5.2)]),
  B([('setup1',.2)],[('arms','plain',0,1,2.),('arms','plain',1,1,2.1)],[C(.3,3.9,'Arms','by your sides, palms down'),('hands',1.9,3.9)]),
  B([('setup2',.3)],[('feet','plain',0,0,.5),('feet','plain',0,1,2.),('feet','plain',1,1,2.6)],[C(.4,4.9,'Feet','close to your hips'),('slide',.5,4.9)]),

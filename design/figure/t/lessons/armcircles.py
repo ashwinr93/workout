@@ -1,8 +1,7 @@
 # Arm circles. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. go1 to go4: the four quarters of the loop, each starting and ending still, arms straight out: forward with the palms down; palms turned up, forward again and wider; backward with the palms up; palms turned down, backward again and wider. grow: small to big in one go. All but back (from behind, where the backs of his shoulders show), raise (straight on), palms (one arm, close) and shrug (his neck, close) are seen from in front and to one side.
 EVEN={'grow','back','go1','go2','go3','go4'}      # circles keep one pace
 BEATS=[
- B([('next',.4),('name',1.4),('target',2.9)],[('grow','plain',0,1,5.6)]),
- B([('works',.3)],[('back','real',0,1,5.)],[C(.6,2.4,'Delts','your shoulders'),('onto',.7,2.4,'acside'),C(2.5,4.6,'Rear delts'),('outto',2.6,4.5)]),
+ B([('next',.3),('name',1.3),('works',2.7)],[('go1','real',0,0.45,2.67),('back','real',0.45,1,2.93)],[C(2.90,3.95,'Delts','your shoulders'),('onto',3.00,3.95,'acside'),C(4.10,5.40,'Rear delts'),('outto',4.20,5.40)]),
  B([('setup0',.35)],[('raise','plain',0,0,3.3)],[C(.35,1.5,'Stand tall'),C(1.6,3.1,'Feet apart','about shoulder width'),('feet',1.7,3.1)]),
  B([('setup1',.2)],[('raise','plain',0,0,.2),('raise','plain',0,1,2.4),('raise','plain',1,1,.6),('palms','plain',0,0,2.)],[C(.2,3.1,'Arms out','to shoulder height'),('height',.6,3.1),C(3.2,5.,'Palms down')]),
  B([('move0',.25)],[('go1','plain',0,1,6.)],[C(.25,2.3,'Circle forward'),('ring',.4,5.3),C(2.4,5.3,'Small at first','then a little bigger')]),

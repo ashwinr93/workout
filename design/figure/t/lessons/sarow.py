@@ -1,7 +1,6 @@
 # The one-arm dumbbell row. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'rep' part goes from the arm hanging (0) to the top (1). other~: the same thing mirrored, his other arm's turn.
 BEATS=[
- B([('next',.4),('name',1.4),('sets',3.25),('target',4.45),('rest',6.55)],[('rep','plain',0,0,1.),('rep','plain',0,1,1.9),('rep','plain',1,1,.7),('rep','plain',1,0,3.2),('rep','plain',0,0,.8),('over','plain',0,1,1.2)]),
- B([('works',.35)],[('work','real',0,0,.4),('work','real',0,1,1.7),('work','real',1,1,.7),('work','real',1,0,2.2),('work','real',0,0,.2)],[C(.5,2.6,'Lats'),('point',.7,2.6,'lats2',-.25),C(2.6,4.8,'Upper back'),('point',2.6,4.8,'upperback4')]),
+ B([('next',.3),('name',1.3),('works',3.26)],[('work','real',0,0,0.55),('work','real',0,1,2.4),('work','real',1,1,0.33),('work','real',1,0,2.07),('work','real',0,0,0.54)],[C(3.56,4.60,'Lats'),('point',3.66,4.60,'lats2',-0.25),C(4.65,5.69,'Upper back'),('point',4.75,5.69,'upperback4')]),
  B([('kit',.35),('setup0',3.)],[('on','plain',0,0,1.9),('on','plain',0,1,3.3),('on','plain',1,1,3.1)],[C(.35,1.55,'One dumbbell'),C(1.6,2.85,'One bench','set flat'),C(3.,4.95,'One side','hand and knee on the bench'),C(5.,6.5,'Hand','under your shoulder'),('under',5.,6.5,'shoulderL','palmL'),C(6.55,8.1,'Knee','under your hip'),('under',6.55,8.1,'hipL','kneeL')]),
  B([('setup1',.3)],[('foot','plain',0,0,.4),('foot','plain',0,1,1.2),('foot','plain',1,1,1.2)],[C(.3,2.7,'Other foot','flat on the floor'),('point',.5,2.7,'ankle',-1.,-.25)]),
  B([('setup2',.3)],[('side','plain',0,1,1.),('side','plain',1,1,3.9)],[C(.4,4.7,'Brace','your stomach'),('waist',.9,4.7)]),

@@ -1,178 +1,171 @@
 {
  "name": "Arm circles",
- "dose": "10 each direction.",
- "seconds": 57.8,
+ "seconds": 52.8,
  "loop": 24.0,
  "lines": [
   {
-   "at": 0.4,
-   "until": 1.34,
+   "at": 0.3,
+   "until": 1.24,
    "clip": "next",
    "text": "Next up,"
   },
   {
-   "at": 1.4,
-   "until": 2.5,
+   "at": 1.3,
+   "until": 2.4,
    "clip": "name",
    "text": "Arm circles."
   },
   {
-   "at": 2.9,
-   "until": 4.32,
-   "clip": "target",
-   "text": "10 each direction."
-  },
-  {
-   "at": 5.9,
-   "until": 8.28,
+   "at": 2.7,
+   "until": 5.08,
    "clip": "works",
    "text": "This one works your delts and rear delts."
   },
   {
-   "at": 10.95,
-   "until": 13.49,
+   "at": 5.95,
+   "until": 8.49,
    "clip": "setup0",
    "text": "Stand tall, feet about shoulder-width apart."
   },
   {
-   "at": 14.1,
-   "until": 18.11,
+   "at": 9.1,
+   "until": 13.11,
    "clip": "setup1",
    "text": "Raise your arms straight out to the sides at shoulder height, palms down."
   },
   {
-   "at": 19.35,
-   "until": 20.88,
+   "at": 14.35,
+   "until": 15.88,
    "clip": "move0",
    "text": "Circle your arms forward."
   },
   {
-   "at": 25.3,
-   "until": 29.9,
+   "at": 20.3,
+   "until": 24.9,
    "clip": "move1",
    "text": "Halfway through, turn your palms up: palms up can feel easier on the shoulder."
   },
   {
-   "at": 35.0,
-   "until": 38.82,
+   "at": 30.0,
+   "until": 33.82,
    "clip": "move2",
    "text": "Then circle backward, palms up at first, and turn them down halfway."
   },
   {
-   "at": 45.9,
-   "until": 51.26,
+   "at": 40.9,
+   "until": 46.26,
    "clip": "watch0",
    "text": "A common mistake is shrugging your shoulders up toward your ears. Keep them down and relaxed."
   },
   {
-   "at": 52.4,
-   "until": 53.23,
+   "at": 47.4,
+   "until": 48.23,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 53.3,
-   "until": 55.7,
+   "at": 48.3,
+   "until": 50.7,
    "clip": "key",
    "text": "Start small, then let the circles grow."
   }
  ],
  "words": [
   {
-   "at": 6.2,
-   "until": 8.0,
+   "at": 2.9,
+   "until": 3.95,
    "title": "Delts",
    "sub": "your shoulders"
   },
   {
-   "at": 8.1,
-   "until": 10.2,
+   "at": 4.1,
+   "until": 5.4,
    "title": "Rear delts"
   },
   {
-   "at": 10.95,
-   "until": 12.1,
+   "at": 5.95,
+   "until": 7.1,
    "title": "Stand tall"
   },
   {
-   "at": 12.2,
-   "until": 13.7,
+   "at": 7.2,
+   "until": 8.7,
    "title": "Feet apart",
    "sub": "about shoulder width"
   },
   {
-   "at": 14.1,
-   "until": 17.0,
+   "at": 9.1,
+   "until": 12.0,
    "title": "Arms out",
    "sub": "to shoulder height"
   },
   {
-   "at": 17.1,
-   "until": 18.9,
+   "at": 12.1,
+   "until": 13.9,
    "title": "Palms down"
   },
   {
-   "at": 19.35,
-   "until": 21.4,
+   "at": 14.35,
+   "until": 16.4,
    "title": "Circle forward"
   },
   {
-   "at": 21.5,
-   "until": 24.4,
+   "at": 16.5,
+   "until": 19.4,
    "title": "Small at first",
    "sub": "then a little bigger"
   },
   {
-   "at": 25.3,
-   "until": 28.1,
+   "at": 20.3,
+   "until": 23.1,
    "title": "Palms up",
    "sub": "halfway through"
   },
   {
-   "at": 28.4,
-   "until": 32.5,
+   "at": 23.4,
+   "until": 27.5,
    "title": "Can feel easier",
    "sub": "on the shoulder"
   },
   {
-   "at": 35.0,
-   "until": 38.4,
+   "at": 30.0,
+   "until": 33.4,
    "title": "Circle backward",
    "sub": "palms up first"
   },
   {
-   "at": 38.7,
-   "until": 40.8,
+   "at": 33.7,
+   "until": 35.8,
    "title": "Palms down",
    "sub": "halfway through"
   },
   {
-   "at": 41.0,
-   "until": 44.7,
+   "at": 36.0,
+   "until": 39.7,
    "title": "Still backward",
    "sub": "a little bigger"
   },
   {
-   "at": 46.4,
-   "until": 49.1,
+   "at": 41.4,
+   "until": 44.1,
    "title": "Not this",
    "sub": "shoulders to the ears",
    "bad": true
   },
   {
-   "at": 49.4,
-   "until": 51.9,
+   "at": 44.4,
+   "until": 46.9,
    "title": "This",
    "sub": "down and relaxed"
   },
   {
-   "at": 53.3,
-   "until": 54.5,
+   "at": 48.3,
+   "until": 49.5,
    "title": "Start small"
   },
   {
-   "at": 54.6,
-   "until": 57.4,
+   "at": 49.6,
+   "until": 52.4,
    "title": "Let them grow"
   }
  ],

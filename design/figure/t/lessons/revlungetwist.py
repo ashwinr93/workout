@@ -2,8 +2,7 @@
 # His other leg's turn is the same films mirrored (~). He changes over stood tall, seen from straight in front, where he and his mirror picture are nearly the same, and stays still while one fades into the other.
 DEEP=.9375
 BEATS=[
- B([('next',.4),('name',1.4),('target',3.3)],[('down','plain',0,0,.2),('down','plain',0,1,1.9),('twist','plain',0,1,1.2),('twist','plain',1,1,.2),('twist','plain',1,0,1.),('down','plain',1,0,1.6),('down','plain',0,0,.3)]),
- B([('works',.35)],[('down','real',0,0,.2),('down','real',0,1,1.8),('down','real',1,1,1.2),('down','real',1,0,1.5),('down','real',0,0,.2)],[C(.6,2.2,'Quads'),('point',.8,2.15,'quad',.8,-1.),C(2.25,4.3,'Glutes'),('point',2.35,4.2,'glute',-1.,-.25)]),
+ B([('next',.3),('name',1.3),('works',3.39)],[('down','real',0,0,0.2),('down','real',0,1,1.71),('twist','real',0,1,1.11),('twist','real',1,1,0.1),('twist','real',1,0,0.91),('down','real',1,0,1.61),('down','real',0,0,0.31)],[C(3.69,4.70,'Quads'),('point',3.79,4.70,'quad',0.8,-1.0),C(4.75,5.75,'Glutes'),('point',4.84,5.75,'glute',-1.0,-0.25)]),
  B([('setup0',.3)],[('hands','plain',1,0,1.2),('hands','plain',0,0,.4),('hands','plain',0,1,1.8),('hands','plain',1,1,.9),('to','plain',0,1,1.1)],[C(.3,2.05,'Stand tall','feet together'),C(2.1,5.2,'Hands','close to your chest')]),
  B([('move0',.2)],[('side','plain',0,0,.3),('side','plain',0,1,3.3),('side','plain',1,1,2.8),('round','plain',0,1,1.1)],[C(.2,2.4,'Step back','one long step'),C(2.45,6.3,'Both knees','bent to a right angle'),('bent',3.2,6.3)]),
  B([('move1',.3)],[('down','plain',1,1,.7),('twist','plain',0,1,3.),('twist','plain',1,1,1.3)],[C(.7,3.5,'Turn your chest','toward the front leg'),('turn',.9,3.7),C(3.55,4.9,'Back tall')]),

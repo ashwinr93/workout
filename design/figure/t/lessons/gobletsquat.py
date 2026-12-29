@@ -2,8 +2,7 @@
 HALF,LEVEL,CAVES=.5,.965,.75      # how far down he waits while the hips are talked about; where his thighs are level, before he sinks just past it; where the knees' fault is shown (moves.py CAVEAT)
 UP1,UP2=.46,.62      # of the lift: the dumbbell is at his chest; his other hand has its top
 BEATS=[
- B([('next',.4),('name',1.4),('sets',2.8),('target',4.),('rest',5.5)],[('open','plain',0,0,.6),('open','plain',0,1,2.),('open','plain',1,1,.2),('open','plain',1,0,1.4),('open','plain',0,0,.4),('open','plain',0,1,1.8),('open','plain',1,1,.2),('open','plain',1,0,1.3)]),
- B([('works',.35)],[('work','real',0,0,.5),('work','real',0,1,2.),('work','real',1,1,.2),('work','real',1,0,1.6),('work','real',0,0,.3)],[C(.5,2.4,'Quads'),('point',.55,1.75,'quad',1.,-.45),C(2.45,4.5,'Glutes'),('point',2.5,4.4,'glute',-1.,-.4)]),
+ B([('next',.3),('name',1.3),('works',2.75)],[('work','real',0,0,0.52),('work','real',0,1,2.28),('work','real',1,1,0.31),('work','real',1,0,1.97),('work','real',0,0,0.52)],[C(3.05,4.20,'Quads'),('point',3.15,4.20,'quad',1.0,-0.1),C(4.25,5.40,'Glutes'),('point',4.35,5.40,'glute',-1.0,-0.4)]),
  B([('kit',.35),('setup0',2.3)],[('front','plain',0,0,1.4),('front','plain',0,1,1.),('front','plain',1,1,3.5)],[C(.4,1.7,'Dumbbell','just one'),C(2.35,3.8,'Feet','a little wider than hips'),('wide',2.5,3.8),C(3.85,5.8,'Toes','turned slightly out'),('toes',3.9,5.8)]),
  B([('setup1',.3)],[('lift','plain',0,UP1,2.),('lift','plain',UP1,UP2,.9),('lift','plain',UP2,1,1.6),('lift','plain',1,1,2.6)],[C(.35,2.65,'Dumbbell upright','against your chest'),C(2.75,4.5,'Under your chin','hands cupping the top'),C(4.6,7.,'Weight in front','helps you stay upright'),('point',4.7,7.,'weight',1.,.35)]),
  B([('setup2',.3)],[('lift','plain',1,1,4.3)],[C(.35,1.5,'Elbows in'),('tuck',.4,1.6),C(1.6,4.2,'Core braced','keeps your spine steady'),('core',1.7,4.2)]),

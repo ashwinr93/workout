@@ -2,8 +2,7 @@
 # Parts: 'stand' (hands free, then a hand on the chair), 'up' (the foot goes up), 'in' (knee down by DOWN, the other foot forward by STEP, hands to the thigh by 1), 'tuck', 'rise' (to the hold), 'hold' and 'work' (one breath in; 'work' with the muscles). 'near' to 'back': the same, close and from the side, with the bones; 'fault' is the mistake and 'lower' the way out of it.
 DOWN,STEP=.55,.80
 BEATS=[
- B([('next',.4),('name',1.4),('sets',3.2),('target',4.4)],[('rise','plain',0,0,.8),('rise','plain',0,1,2.6),('hold','plain',0,1,1.6),('hold','plain',1,0,1.8)]),
- B([('works',.35)],[('work','real',0,0,.6),('work','real',0,1,1.6),('work','real',1,0,2.2)],[C(.9,2.35,'Quads'),('spot',1.,2.35,'quads'),C(2.4,4.2,'Hip flexors'),('spot',2.4,4.2,'hipflexors')]),
+ B([('next',.3),('name',1.3),('works',2.69)],[('in','plain',DOWN,1,1.69),('tuck','plain',0,1,0.4),('rise','plain',0,1,0.79),('work','real',0,1,1.49),('work','real',1,0,1.59)],[C(2.99,4.28,'Quads'),('spot',3.09,4.28,'quads'),C(4.33,5.76,'Hip flexors'),('spot',4.43,5.76,'hipflexors')]),
  B([('kit',.35),('setup0',3.1)],[('stand','plain',0,0,1.6),('stand','plain',0,1,1.5),('up','plain',0,1,3.),('up','plain',1,1,1.1)],[C(.35,1.55,'A couch or wall'),C(1.6,2.9,'A cushion','in front of the couch'),('spot',1.65,2.9,'pad'),C(3.1,7.,'Foot up','top of it on the couch'),('spot',5.9,7.,'footTop')]),
  B([('setup1',.3)],[('up','plain',1,1,4.2)],[C(.3,3.9,'Hold on','to a chair or a wall'),('spot',.4,3.9,'fistL')]),
  B([('setup2',.2)],[('in','plain',0,DOWN,3.1),('in','plain',DOWN,DOWN,.9)],[C(.2,3.8,'Knee down','onto the cushion'),('downto',.3,2.6)]),

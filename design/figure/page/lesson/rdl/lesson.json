@@ -1,247 +1,228 @@
 {
  "name": "Romanian deadlift",
- "dose": "Three sets. 8 to 10 reps. Rest a minute or two between sets.",
- "seconds": 76.45,
+ "seconds": 68.52,
  "loop": 30.5,
  "lines": [
   {
-   "at": 0.4,
-   "until": 1.34,
+   "at": 0.3,
+   "until": 1.24,
    "clip": "next",
    "text": "Next up,"
   },
   {
-   "at": 1.4,
-   "until": 2.9,
+   "at": 1.3,
+   "until": 2.8,
    "clip": "name",
    "text": "Romanian deadlift."
   },
   {
-   "at": 3.35,
-   "until": 4.38,
-   "clip": "sets",
-   "text": "Three sets."
-  },
-  {
-   "at": 4.5,
-   "until": 5.79,
-   "clip": "target",
-   "text": "8 to 10 reps."
-  },
-  {
-   "at": 6.2,
-   "until": 8.12,
-   "clip": "rest",
-   "text": "Rest a minute or two between sets."
-  },
-  {
-   "at": 8.65,
-   "until": 10.92,
+   "at": 3.1,
+   "until": 5.37,
    "clip": "works",
    "text": "This one works your hamstrings and glutes."
   },
   {
-   "at": 14.15,
-   "until": 15.42,
+   "at": 6.22,
+   "until": 7.49,
    "clip": "kit",
    "text": "You need dumbbells."
   },
   {
-   "at": 15.9,
-   "until": 20.37,
+   "at": 7.97,
+   "until": 12.44,
    "clip": "setup0",
    "text": "Feet hip-width apart, a dumbbell in each hand against the front of your thighs."
   },
   {
-   "at": 21.1,
-   "until": 26.37,
+   "at": 13.17,
+   "until": 18.44,
    "clip": "setup1",
    "text": "Brace your stomach and draw your shoulders back and down: that keeps your back straight against the pull."
   },
   {
-   "at": 27.1,
-   "until": 30.82,
+   "at": 19.17,
+   "until": 22.89,
    "clip": "move0",
    "text": "Push your hips back as if to tap a wall behind you, your back long."
   },
   {
-   "at": 31.2,
-   "until": 36.38,
+   "at": 23.27,
+   "until": 28.45,
    "clip": "move1",
    "text": "Slide the weights down your legs, close to them: further away, they load your lower back more."
   },
   {
-   "at": 37.25,
-   "until": 40.55,
+   "at": 29.32,
+   "until": 32.62,
    "clip": "move2",
    "text": "Lower until your hamstrings stop you, around mid-shin."
   },
   {
-   "at": 42.55,
-   "until": 47.44,
+   "at": 34.62,
+   "until": 39.51,
    "clip": "move3",
    "text": "Let your eyes follow the floor as you go down: that keeps your head in line with your spine."
   },
   {
-   "at": 47.95,
-   "until": 52.07,
+   "at": 40.02,
+   "until": 44.14,
    "clip": "move4",
    "text": "Breathe out as you squeeze your glutes and drive your hips forward to stand tall."
   },
   {
-   "at": 53.45,
-   "until": 58.64,
+   "at": 45.52,
+   "until": 50.71,
    "clip": "feel0",
    "text": "A stretch down the back of your thighs as you lower: your hamstrings work hard at full stretch."
   },
   {
-   "at": 59.25,
-   "until": 61.15,
+   "at": 51.32,
+   "until": 53.22,
    "clip": "feel1",
    "text": "Your glutes squeezing as you stand."
   },
   {
-   "at": 63.75,
-   "until": 69.14,
+   "at": 55.82,
+   "until": 61.21,
    "clip": "watch0",
    "text": "A common mistake is rounding your back to reach lower. A flat back matters more than depth."
   },
   {
-   "at": 70.85,
-   "until": 71.68,
+   "at": 62.92,
+   "until": 63.75,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 71.75,
-   "until": 73.65,
+   "at": 63.82,
+   "until": 65.72,
    "clip": "key",
    "text": "Hinge at the hips with soft knees."
   }
  ],
  "words": [
   {
-   "at": 9.3,
-   "until": 11.2,
+   "at": 3.4,
+   "until": 4.62,
    "title": "Hamstrings"
   },
   {
-   "at": 11.2,
-   "until": 13.6,
+   "at": 4.67,
+   "until": 5.67,
    "title": "Glutes"
   },
   {
-   "at": 14.15,
-   "until": 15.75,
+   "at": 6.22,
+   "until": 7.82,
    "title": "Dumbbells",
    "sub": "one in each hand"
   },
   {
-   "at": 15.9,
-   "until": 17.9,
+   "at": 7.97,
+   "until": 9.97,
    "title": "Feet",
    "sub": "hip-width apart"
   },
   {
-   "at": 18.0,
-   "until": 20.5,
+   "at": 10.07,
+   "until": 12.57,
    "title": "Weights",
    "sub": "on your thighs"
   },
   {
-   "at": 21.2,
-   "until": 22.35,
+   "at": 13.27,
+   "until": 14.42,
    "title": "Brace",
    "sub": "your stomach"
   },
   {
-   "at": 22.45,
-   "until": 24.2,
+   "at": 14.52,
+   "until": 16.27,
    "title": "Shoulders",
    "sub": "back and down"
   },
   {
-   "at": 24.3,
-   "until": 26.5,
+   "at": 16.37,
+   "until": 18.57,
    "title": "Back",
    "sub": "straight"
   },
   {
-   "at": 27.1,
-   "until": 30.85,
+   "at": 19.17,
+   "until": 22.92,
    "title": "Hips back",
    "sub": "as if to tap a wall"
   },
   {
-   "at": 31.4,
-   "until": 33.45,
+   "at": 23.47,
+   "until": 25.52,
    "title": "Weights close",
    "sub": "to your legs"
   },
   {
-   "at": 33.75,
-   "until": 36.4,
+   "at": 25.82,
+   "until": 28.47,
    "title": "Not this",
    "sub": "weights too far forward",
    "bad": true
   },
   {
-   "at": 37.35,
-   "until": 40.95,
+   "at": 29.42,
+   "until": 33.02,
    "title": "Down",
    "sub": "until your hamstrings stop you"
   },
   {
-   "at": 43.15,
-   "until": 45.25,
+   "at": 35.22,
+   "until": 37.32,
    "title": "Eyes",
    "sub": "follow the floor"
   },
   {
-   "at": 45.45,
-   "until": 47.65,
+   "at": 37.52,
+   "until": 39.72,
    "title": "Head",
    "sub": "in line with your back"
   },
   {
-   "at": 48.35,
-   "until": 49.95,
+   "at": 40.42,
+   "until": 42.02,
    "title": "Squeeze",
    "sub": "your glutes"
   },
   {
-   "at": 49.95,
-   "until": 52.05,
+   "at": 42.02,
+   "until": 44.12,
    "title": "Hips forward"
   },
   {
-   "at": 53.55,
-   "until": 58.9,
+   "at": 45.62,
+   "until": 50.97,
    "title": "Hamstrings",
    "sub": "working as they lengthen"
   },
   {
-   "at": 59.15,
-   "until": 61.65,
+   "at": 51.22,
+   "until": 53.72,
    "title": "Glutes",
    "sub": "working as they shorten"
   },
   {
-   "at": 65.15,
-   "until": 67.45,
+   "at": 57.22,
+   "until": 59.52,
    "title": "Not this",
    "sub": "back rounded",
    "bad": true
   },
   {
-   "at": 68.15,
-   "until": 69.85,
+   "at": 60.22,
+   "until": 61.92,
    "title": "This",
    "sub": "back flat"
   },
   {
-   "at": 71.75,
-   "until": 73.85,
+   "at": 63.82,
+   "until": 65.92,
    "title": "Hinge at the hips",
    "sub": "with soft knees"
   }
