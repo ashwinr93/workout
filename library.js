@@ -190,7 +190,7 @@ const EX = {
   },
   revlungetwist: {
     name: "Reverse Lunge + Twist", reps: "6", unit: "each side",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["quads", "glutes"], help: ["obliques", "hams", "adductors"] },
     type: "lunge", level: "beginner", easyOn: ["knees"], loads: [],
     key: "Step back, and keep the front shin vertical",

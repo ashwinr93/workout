@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 AT = {"rdl": 22, "dbglutebridge": 3.5, "sarow": 3.5, "boxsquat": 3.5, "gobletsquat": 3.5, "floorpress": 4, "glutebridge": 3.5,
-      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8, "threadneedle": 9.6, "hip9090": 10.9, "armcircles": 5.75}
+      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8, "threadneedle": 9.6, "hip9090": 10.9, "armcircles": 5.75, "revlungetwist": 26.9}
 SIZE, AIR = (384, 216), .09      # a row's picture is 96 px wide (three times that on a phone); the space around the person
 LIFT = .72      # the dark room a little lighter: as dark as the film, a picture this small fades into its row
 FILMS = pathlib.Path(__file__).resolve().parent.parent / "films"

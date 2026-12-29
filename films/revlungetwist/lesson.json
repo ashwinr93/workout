@@ -1,0 +1,224 @@
+{
+ "name": "Reverse lunge with a twist",
+ "dose": "6 each side.",
+ "seconds": 65.9,
+ "loop": 38.0,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 3.19,
+   "clip": "name",
+   "text": "Reverse lunge with a twist."
+  },
+  {
+   "at": 3.3,
+   "until": 4.55,
+   "clip": "target",
+   "text": "6 each side."
+  },
+  {
+   "at": 6.75,
+   "until": 8.81,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 11.6,
+   "until": 16.22,
+   "clip": "setup0",
+   "text": "Stand tall, feet together, hands or a light weight held close to your chest."
+  },
+  {
+   "at": 16.9,
+   "until": 23.92,
+   "clip": "move0",
+   "text": "Step one foot back and bend both knees to about 90 degrees: it's gentler on the front knee than a forward lunge."
+  },
+  {
+   "at": 24.5,
+   "until": 28.98,
+   "clip": "move1",
+   "text": "At the bottom, slowly turn your chest toward the front leg, keeping your back tall."
+  },
+  {
+   "at": 29.5,
+   "until": 33.46,
+   "clip": "move2",
+   "text": "Turn back to the middle, then push through your front foot to step back up."
+  },
+  {
+   "at": 34.4,
+   "until": 39.32,
+   "clip": "rep",
+   "text": "Each step back and twist is one rep, on one leg at a time or alternating."
+  },
+  {
+   "at": 46.0,
+   "until": 49.51,
+   "clip": "feel0",
+   "text": "Feel the front of the thigh and the glute of your front leg working."
+  },
+  {
+   "at": 51.0,
+   "until": 57.0,
+   "clip": "watch0",
+   "text": "A common mistake is your front knee caving inward. Push it out so your knee, shin and ankle line up."
+  },
+  {
+   "at": 59.1,
+   "until": 59.93,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 60.15,
+   "until": 62.58,
+   "clip": "key",
+   "text": "Step back, and keep the front shin vertical."
+  }
+ ],
+ "words": [
+  {
+   "at": 7.0,
+   "until": 8.6,
+   "title": "Quads"
+  },
+  {
+   "at": 8.65,
+   "until": 10.7,
+   "title": "Glutes"
+  },
+  {
+   "at": 11.6,
+   "until": 13.35,
+   "title": "Stand tall",
+   "sub": "feet together"
+  },
+  {
+   "at": 13.4,
+   "until": 16.5,
+   "title": "Hands",
+   "sub": "close to your chest"
+  },
+  {
+   "at": 16.9,
+   "until": 19.1,
+   "title": "Step back",
+   "sub": "one long step"
+  },
+  {
+   "at": 19.15,
+   "until": 23.0,
+   "title": "Both knees",
+   "sub": "bent to a right angle"
+  },
+  {
+   "at": 24.9,
+   "until": 27.7,
+   "title": "Turn your chest",
+   "sub": "toward the front leg"
+  },
+  {
+   "at": 27.75,
+   "until": 29.1,
+   "title": "Back tall"
+  },
+  {
+   "at": 29.5,
+   "until": 31.15,
+   "title": "Turn back",
+   "sub": "to the middle"
+  },
+  {
+   "at": 31.2,
+   "until": 33.7,
+   "title": "Push",
+   "sub": "through the front foot"
+  },
+  {
+   "at": 34.4,
+   "until": 38.8,
+   "title": "Down, turn, up",
+   "sub": "that counts as one"
+  },
+  {
+   "at": 40.6,
+   "until": 45.4,
+   "title": "Switch legs",
+   "sub": "or take turns"
+  },
+  {
+   "at": 46.1,
+   "until": 47.9,
+   "title": "Front thigh"
+  },
+  {
+   "at": 47.95,
+   "until": 50.0,
+   "title": "Glute",
+   "sub": "on the front leg"
+  },
+  {
+   "at": 51.7,
+   "until": 54.5,
+   "title": "Not this",
+   "sub": "front knee caving in",
+   "bad": true
+  },
+  {
+   "at": 54.85,
+   "until": 57.2,
+   "title": "This",
+   "sub": "knee over your ankle"
+  },
+  {
+   "at": 60.15,
+   "until": 63.5,
+   "title": "Step back",
+   "sub": "front shin upright"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 3.0,
+   "title": "Step back",
+   "sub": "front shin upright",
+   "line": "key"
+  },
+  {
+   "at": 9.9,
+   "until": 12.2,
+   "title": "Turn your chest",
+   "sub": "toward the front leg",
+   "line": "move1"
+  },
+  {
+   "at": 20.4,
+   "until": 22.6,
+   "title": "Push",
+   "sub": "through the front foot",
+   "line": "move2"
+  },
+  {
+   "at": 23.6,
+   "until": 28.2,
+   "title": "Front knee",
+   "sub": "over your ankle",
+   "line": "watch0"
+  },
+  {
+   "at": 30.7,
+   "until": 37.7,
+   "title": "Then switch",
+   "sub": "to your other side",
+   "line": "rep"
+  }
+ ]
+}
