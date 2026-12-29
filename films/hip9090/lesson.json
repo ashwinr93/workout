@@ -1,0 +1,258 @@
+{
+ "name": "Ninety ninety hip swivels",
+ "dose": "8 each side.",
+ "seconds": 59.95,
+ "loop": 22.0,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 3.07,
+   "clip": "name",
+   "text": "Ninety ninety hip swivels."
+  },
+  {
+   "at": 3.45,
+   "until": 4.62,
+   "clip": "target",
+   "text": "8 each side."
+  },
+  {
+   "at": 5.35,
+   "until": 7.57,
+   "clip": "works",
+   "text": "This one works your glutes and adductors."
+  },
+  {
+   "at": 8.9,
+   "until": 13.74,
+   "clip": "setup0",
+   "text": "Sit on the floor with your feet wide and both knees bent to about 90 degrees."
+  },
+  {
+   "at": 14.6,
+   "until": 19.56,
+   "clip": "setup1",
+   "text": "Let both knees fall to one side, the front leg turned out and the back leg turned in."
+  },
+  {
+   "at": 20.25,
+   "until": 24.29,
+   "clip": "setup2",
+   "text": "Sit tall, with your hands on the floor behind you if you need support."
+  },
+  {
+   "at": 24.95,
+   "until": 29.0,
+   "clip": "move0",
+   "text": "Lift the back knee first, then swing both knees over to the other side."
+  },
+  {
+   "at": 29.95,
+   "until": 33.32,
+   "clip": "move1",
+   "text": "Start with a small swing and let it grow a little each time."
+  },
+  {
+   "at": 38.25,
+   "until": 41.23,
+   "clip": "rep",
+   "text": "Over to the other side and back again is one rep."
+  },
+  {
+   "at": 43.0,
+   "until": 47.22,
+   "clip": "feel0",
+   "text": "Feel it around both hips: one hip turns out while the other turns in."
+  },
+  {
+   "at": 48.15,
+   "until": 54.91,
+   "clip": "watch0",
+   "text": "A common mistake is forcing your knees to the floor. Go only as far as is easy, to spare your hips and knees."
+  },
+  {
+   "at": 55.35,
+   "until": 56.18,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 56.25,
+   "until": 58.63,
+   "clip": "key",
+   "text": "Your knees move, your feet stay planted."
+  }
+ ],
+ "words": [
+  {
+   "at": 5.45,
+   "until": 6.65,
+   "title": "Glutes"
+  },
+  {
+   "at": 6.75,
+   "until": 8.3,
+   "title": "Adductors",
+   "sub": "your inner thighs"
+  },
+  {
+   "at": 8.9,
+   "until": 12.3,
+   "title": "Sit on the floor",
+   "sub": "feet wide"
+  },
+  {
+   "at": 12.4,
+   "until": 14.1,
+   "title": "Knees bent",
+   "sub": "to a right angle"
+  },
+  {
+   "at": 14.6,
+   "until": 16.6,
+   "title": "Both knees",
+   "sub": "to one side"
+  },
+  {
+   "at": 16.7,
+   "until": 18.1,
+   "title": "Front leg",
+   "sub": "its knee falls outwards"
+  },
+  {
+   "at": 18.2,
+   "until": 19.7,
+   "title": "Back leg",
+   "sub": "its knee falls inwards"
+  },
+  {
+   "at": 20.25,
+   "until": 21.7,
+   "title": "Sit tall"
+  },
+  {
+   "at": 21.8,
+   "until": 24.4,
+   "title": "Hands behind",
+   "sub": "if you need support"
+  },
+  {
+   "at": 25.0,
+   "until": 26.6,
+   "title": "Back knee first"
+  },
+  {
+   "at": 26.7,
+   "until": 29.1,
+   "title": "Then swing both",
+   "sub": "over to the other side"
+  },
+  {
+   "at": 29.95,
+   "until": 32.35,
+   "title": "Start small",
+   "sub": "a small swing"
+  },
+  {
+   "at": 32.55,
+   "until": 37.75,
+   "title": "A little wider",
+   "sub": "each time"
+  },
+  {
+   "at": 38.25,
+   "until": 40.15,
+   "title": "Over",
+   "sub": "to the other side"
+  },
+  {
+   "at": 40.3,
+   "until": 42.45,
+   "title": "And back",
+   "sub": "that counts as one"
+  },
+  {
+   "at": 43.0,
+   "until": 44.35,
+   "title": "Both hips",
+   "sub": "feel it here"
+  },
+  {
+   "at": 44.45,
+   "until": 45.85,
+   "title": "One turns out"
+  },
+  {
+   "at": 45.95,
+   "until": 47.55,
+   "title": "The other turns in"
+  },
+  {
+   "at": 48.55,
+   "until": 51.35,
+   "title": "Not this",
+   "sub": "forcing the knee down",
+   "bad": true
+  },
+  {
+   "at": 51.95,
+   "until": 55.05,
+   "title": "This",
+   "sub": "only as far as is easy"
+  },
+  {
+   "at": 56.25,
+   "until": 57.45,
+   "title": "Knees move"
+  },
+  {
+   "at": 57.55,
+   "until": 59.85,
+   "title": "Feet stay planted",
+   "sub": "heels stay put"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.1,
+   "until": 2.6,
+   "title": "Start small",
+   "sub": "a small swing",
+   "line": "move1"
+  },
+  {
+   "at": 5.6,
+   "until": 8.1,
+   "title": "A little wider",
+   "sub": "each time",
+   "line": "move1"
+  },
+  {
+   "at": 11.1,
+   "until": 13.6,
+   "title": "Back knee first",
+   "sub": "then both to the other side",
+   "line": "move0"
+  },
+  {
+   "at": 13.85,
+   "until": 16.35,
+   "title": "Feet stay planted",
+   "sub": "heels stay put",
+   "line": "key"
+  },
+  {
+   "at": 16.6,
+   "until": 19.1,
+   "title": "Sit tall",
+   "sub": "no slumping",
+   "line": "setup2"
+  }
+ ]
+}

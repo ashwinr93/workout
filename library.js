@@ -160,7 +160,7 @@ const EX = {
   },
   hip9090: {
     name: "90/90 Hip Swivels", reps: "8", unit: "each side",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["glutes", "adductors"], help: ["obliques"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback"], loads: ["hips", "knees"],
     key: "Your knees move; your feet stay planted",
