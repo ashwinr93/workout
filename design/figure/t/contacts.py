@@ -238,4 +238,19 @@ def cross_check(mv,u,_at={}):      # the cross-body stretch: the hand that holds
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('xbraise',17),('xbtake',21),('xbinto',21),('xbpull',5),('xbhold',3),('xbroll',5),('xbshrug',5)):
     for u in np.linspace(0,1,n): cross_check(mv,u)
+def pigeon_check(mv,u,_at={}):      # pigeon pose: the front knee and foot, the back knee and foot, and each hand that is down lie on the mat, none of them in it; a hand, a foot or a knee on its way goes through neither him nor the mat; the two legs keep out of each other, his belly out of the front leg, his head off the mat; what is down stays where it is
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); own=lambda *b:np.isin(pg_big,[i for n,i in IDX.items() if n.startswith(b)]); side=lambda s:np.isin(pg_big,[i for n,i in IDX.items() if n.endswith(s)]); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if m[q].all()]); gap=lambda a,t:round(float(min(v if v>-9 else 9. for v in xb_near(t,X[a]))),1); w=[]; Y=skin(D,P); low=lambda m:round(float(Y[m][:,1].min()-FL),2)
+    hand=lambda s:own('wrist','meta','finger')&side(s); Z=su_fingers(D,P,Y); tips=lambda s:round(float(Z[hand(s)][:,1].min()-FL),2); arms=own('upperarm','lowerarm','wrist','meta','finger','shoulder01','clavicle'); legs={s:own('upperleg','lowerleg','foot')&side(s) for s in('.R','.L')}; shin={s:own('lowerleg','foot')&side(s) for s in legs}; body=T(~arms); t=PG_T*u if mv=='pgin' else 99.; r={}
+    for s in('.R','.L'):
+        h=hand(s); y=round(float(X[h][:,1].min()-FL),2); away={'pgin':(3.<t<4.9) if s=='.R' else (4.2<t<7.),'pgwalk':True,'pgtip':s=='.R','pgpad':s=='.R'}.get(mv,False); r['hand'+s]=[y,gap(h,body),tips(s)]; w+=['hand off the mat']*bool(not away and y>.5)+['hand in the mat']*bool(tips(s)<-.8)+['hand in him']*bool(r['hand'+s][1]<-.4)
+        r['forearm'+s]=gap(own('lowerarm')&side(s),body); w+=['forearm in him']*bool(r['forearm'+s]<-.4)
+        if away: _at.pop((mv,s),None)
+        else: q=_at.setdefault((mv,s),P[IDX['wrist'+s]].copy()); w+=['hand slides']*bool(np.linalg.norm(P[IDX['wrist'+s]]-q)>.35)
+        r['knee'+s],r['foot'+s]=low(PG_KN[s]),low(PG_FT[s]); w+=['knee in the mat']*bool(r['knee'+s]<-.9)+['foot in the mat']*bool(r['foot'+s]<-.9)+['foot off the mat']*bool(r['foot'+s]>(2.6 if mv=='pgin' and t<9 else .3))
+    if t>3: w+=['front knee off the mat']*bool(r['knee.R']>.3)
+    if t>9.2: w+=['back knee off the mat']*bool(r['knee.L']>(4.5 if t<11 or mv in('pgtip','pgpad') else 1.6))
+    r['legs']=gap(shin['.L'],T(legs['.R'])); w+=['the legs are in each other']*bool(r['legs']<-.3); r['belly to front leg']=gap(own('spine')&~arms,T(shin['.R'])); w+=['belly in the front leg']*bool(r['belly to front leg']<-1.2); r['head']=low(own('head')); w+=['head on the mat']*bool(r['head']<9)
+    bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('pgin',40),('pghold',3),('pgrest',3),('pgwalk',21),('pgtip',5),('pgpad',21)):
+    for u in np.linspace(0,1,n): pigeon_check(mv,u)
 print('LOG',bad,'off')
