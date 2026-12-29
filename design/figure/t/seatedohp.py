@@ -3,14 +3,14 @@
 SO_DEG=80.      # how steep the bench's back is, degrees from flat
 SO_ARM=26.      # how far up the back pad the strut holds it: where the incline press's does, it is too short for a back this steep
 SO_DB=(4.8,21.,5.)      # the dumbbells: how thick, how long, and how long each head is, cm
-SO_PL=42.      # how far his elbows are ahead of straight out to the sides, degrees
-SO_E=(-56.,68.)      # how far the upper arm points above level (+): the dumbbells at his shoulders, and overhead, degrees
-SO_L=(0.,16.)      # how far the forearm leans in over the shoulder, degrees: upright at the bottom; at the top the elbow bones are bent 38 degrees, which looks almost straight (measure.py)
+SO_PL=50.      # how far his elbows are ahead of straight out to the sides, degrees
+SO_E=(-56.,66.)      # how far the upper arm points above level (+): the dumbbells at his shoulders, and overhead, degrees
+SO_L=(0.,17.5)      # how far the forearm leans in over the shoulder, degrees: upright at the bottom; at the top the elbow bones are bent 41 degrees, which looks almost straight (measure.py)
 SO_GIRD=(.22,.50); SO_UP=(1.,20.); SO_BK=(-4.,6.)      # how much of the arm's movement the shoulder blade follows, how far the collarbone rises, and how far it goes back, bottom and top
 SO_FEET=(50.,17.,0.,12.,0.)      # his ankles: ahead of the crease, from the middle, off the floor, toes out, heel up
 SO_SIT=(-3.,-5.,-6.,-3.,-4.)      # sat up a little off the back pad, before he leans on it: how far each part leans back, degrees
 SO_HEAD=(6.,3.)      # against the pad he looks straight ahead: how far his neck and head lean back, degrees
-SO_ARCH=(-17.,6.,17.,4.,2.)      # the mistake: how much further each part leans back (+) once his lower back has left the pad, degrees
+SO_ARCH=(-20.,7.,20.,5.,2.)      # the mistake: how much further each part leans back (+) once his lower back has left the pad, degrees
 SO_KNEE=33.      # where the dumbbells stand on his thighs: this far from the hip joint, cm
 SO_KICK=(20.,-5.,16.)      # a knee helping its dumbbell up: how far the foot leaves the floor, how much nearer it comes, how far its toes hang, degrees
 _SO={}
@@ -71,7 +71,7 @@ def so_spots(D,P):      # places the marks need: his shoulders, elbows, hands, d
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; b,n=ip_dir(SO_DEG); c=ip_crease(); r={'padA':c+b*IP_BACK[0]+[0,0,IP_W],'padB':c+b*IP_BACK[1]+[0,0,IP_W]}
     for i in(12,20,28,36,44): r[f'pad{i}']=c+b*i; q=X[np.isin(np.argmax(WB,1),[i_ for m,i_ in IDX.items() if m.startswith(('root','spine','pelvis'))])]; q=q[(np.abs((q-c)@b-i)<1.5)&(np.abs(q[:,2])<7)]; r[f'back{i}']=q[np.argmin(q@n)] if len(q) else c+b*i
     for s,m,sg in(('.R','R',1.),('.L','L',-1.)):
-        S_,E_,W_,F_=(P[IDX[q+s]] for q in('upperarm01','lowerarm01','wrist','foot')); a_,e_=(HEADS[IDX[q+s]] for q in('upperarm01','lowerarm01')); L=np.linalg.norm(E_-S_); r.update({'sho'+m:S_,'elb'+m:E_,'wri'+m:W_,'hand'+m:P[IDX['finger3-1'+s]],'out'+m:np.array([S_[0],E_[1],S_[2]+sg*np.hypot(E_[0]-S_[0],E_[2]-S_[2])]),'root'+m:np.array([S_[0],E_[1],S_[2]]),'w'+m:np.array(PROPS['w' if m=='R' else 'w2']),'sole'+m:np.array([F_[0]+8.,FL,F_[2]]),'toe'+m:np.array([F_[0]+20.,FL,F_[2]+sg*4.]),'side'+m:near(a_+np.array([0.,-3.,sg*7.])),'top'+m:near(a_+np.array([2.,6.,sg*1.])),'tri'+m:near((a_*.45+e_*.55)+np.array([-6.,0,0]))})
+        S_,E_,W_,F_=(P[IDX[q+s]] for q in('upperarm01','lowerarm01','wrist','foot')); a_,e_=(HEADS[IDX[q+s]] for q in('upperarm01','lowerarm01')); L=np.linalg.norm(E_-S_); r.update({'sho'+m:S_,'elb'+m:E_,'fwd'+m:E_+[np.sign(n[0])*20,0,0],'wri'+m:W_,'hand'+m:P[IDX['finger3-1'+s]],'out'+m:np.array([S_[0],E_[1],S_[2]+sg*np.hypot(E_[0]-S_[0],E_[2]-S_[2])]),'root'+m:np.array([S_[0],E_[1],S_[2]]),'w'+m:np.array(PROPS['w' if m=='R' else 'w2']),'sole'+m:np.array([F_[0]+8.,FL,F_[2]]),'toe'+m:np.array([F_[0]+20.,FL,F_[2]+sg*4.]),**{f'arc{i}{m}':np.array([S_[0]+1.5*np.hypot(E_[0]-S_[0],E_[2]-S_[2])*np.sin(g),E_[1],S_[2]+sg*1.5*np.hypot(E_[0]-S_[0],E_[2]-S_[2])*np.cos(g)]) for i,g in enumerate(np.linspace(0,np.arctan2(E_[0]-S_[0],abs(E_[2]-S_[2])),7))},'side'+m:near(a_+np.array([0.,-3.,sg*7.])),'top'+m:near(a_+np.array([2.,6.,sg*1.])),'tri'+m:near((a_*.45+e_*.55)+np.array([-6.,0,0]))})
     return r
 MOVES.update(sopress=so_press,soarch=so_arched,sobrace=so_brace,soelbows=so_elbows,solay=so_lay,sokick=so_kick)
 _so_df=deform

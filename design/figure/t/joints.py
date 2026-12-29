@@ -132,10 +132,17 @@ def whole_red(mains):      # the chest-supported row shows both sides of his bac
         for s in('.R','.L'): a,e=head('upperarm01'+s),head('lowerarm01'+s); v=X-a; u=unit(e-a); g=v@u; arm=np.maximum(arm,st(g,3.,5.)*(1-st(np.linalg.norm(v-g[:,None]*u,axis=1),6.,7.)))
         _co['whole']=st(x,.22,.36)*(1-arm)
     return _co['whole']
+def so_keep():      # the seated press's red without the thin point the triceps' inner head sends down his side from the armpit
+    if 'sored' not in _co:
+        st=lambda x,a,b:(lambda x:x*x*(3-2*x))(np.clip((x-a)/(b-a),0,1)); course('lats'); X=_co['rest']; cut=0.
+        for s in('.R','.L'): a,e=head('upperarm01'+s),head('lowerarm01'+s); u=unit(e-a); d=np.array([0,0,-1. if s=='.R' else 1.]); d=unit(d-(d@u)*u); v=X-a; cut=np.maximum(cut,st(v@u,6.,9.)*st(v@d,2.6,4.2))
+        _co['sored']=1-cut
+    return _co['sored']
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
     keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else lh_keep() if mains==['lhhams'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
     if mains==['lats','upperback'] and not k.get('side',0): keep=whole_red(mains)
+    if mains==['shoulders','triceps']: keep=so_keep()
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
