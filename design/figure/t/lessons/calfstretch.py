@@ -1,15 +1,16 @@
 # The wall calf stretch, a timed hold: the lesson, getting in, and the hold itself. Read by lesson.py, which says what B, C, GETIN, REP, REMIND, SAME and the marks' m are.
 # Parts: 'hands' (stood in front of the wall, his arms hanging, then both hands on it), 'step' (one foot back, its heel down last), 'lean' (in to the stretch), 'work' (one breath in, there), 'bob' (the mistake: STILL of the way along is the stretch itself, 0 pushed past it, 1 come out of it). 'near' and 'zoom' go in close on the back leg, before the lean and in it; 'feel' is a breath seen from there.
+# The red comes and goes only while the camera stands still: fading on the move, it leaves a double of him.
 STILL=.2
 BOBS=[(STILL,1,.4),(1,0,.4),(0,1,.4),(1,0,.4),(0,1,.4),(1,0,.4),(0,STILL,.24)]
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.95)],[('step','real',0,1,2.1),('lean','real',0,1,2.3),('work','real',0,1,1.2)],[C(3.6,5.3,'Calves'),('point',3.7,5.3,'wccalf',-1.,.1)]),
  B([('kit',.35),('setup0',1.75)],[('hands','plain',0,0,1.9),('hands','plain',0,1,1.9),('hands','plain',1,1,1.3)],[C(.35,1.65,'A wall'),C(1.75,4.9,'Hands on the wall','at shoulder height')]),
  B([('setup1',.3)],[('step','plain',0,0,.3),('step','plain',0,1,2.5),('step','plain',1,1,1.5)],[C(.3,2.1,'One foot back'),C(2.2,4.1,'Both feet','straight ahead'),('ways',2.4,4.1)]),
- B([('setup2',.6)],[('near','plain',0,1,1.),('near','plain',1,1,1.3),('near','real',1,1,3.4)],[C(.7,2.4,'Back knee straight'),('leg',1.,2.4),C(2.5,5.5,'Gastrocnemius','crosses the knee'),('crosses',2.6,5.5)]),
+ B([('setup2',.6)],[('near','plain',0,1,1.),('near','plain',1,1,1.3),('near','real',1,1,3.2),('near','plain',1,1,.5)],[C(.7,2.4,'Back knee straight'),('leg',1.,2.4),C(2.5,5.5,'Gastrocnemius','crosses the knee'),('crosses',2.6,5.5)]),
  B([('move0',.9)],[('near','plain',1,0,1.),('lean','plain',0,0,.2),('lean','plain',0,1,3.6),('lean','plain',1,1,.9)],[C(1.,2.4,'Bend your front knee'),C(2.5,5.5,'Lean in slowly','until the calf stretches'),('knee',1.1,2.4),('into',2.6,5.2)]),
  B([('move1',.3)],[('work','plain',0,1,1.6),('work','plain',1,0,1.9)],[C(.3,3.3,'Hold it there','breathe normally')]),
- B([('feel0',.8)],[('zoom','real',0,1,1.),('feel','real',0,1,1.4),('feel','real',1,0,1.7)],[C(.9,3.9,'Feel it here','in your back calf'),('pulled',1.,3.9)]),
+ B([('feel0',1.2)],[('work','real',0,0,.5),('zoom','real',0,1,1.),('feel','real',0,1,1.4),('feel','real',1,0,1.6),('feel','plain',0,0,.5)],[C(1.3,4.3,'Feel it here','in your back calf'),('pulled',1.5,4.3)]),
  B([('watch0',.9)],[('zoom','plain',1,0,1.),('work','plain',0,0,.5),*(('bob','plain',a,b,s) for a,b,s in BOBS),('work','plain',0,1,1.6),('work','plain',1,0,1.8)],[C(1.4,4.15,'Not this','bouncing in and out',True),('bounce',1.5,4.15),C(4.35,7.3,'This','slow and steady')]),
  B([('remember',.6),('key',1.5)],[('zoom','plain',0,1,1.),('zoom','plain',1,1,2.4),('zoom','plain',1,0,1.),('work','real',0,0,1.)],[C(1.5,3.4,'Back heel','on the floor'),('heel',1.5,3.4)]),
 ]

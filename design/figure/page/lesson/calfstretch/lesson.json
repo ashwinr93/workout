@@ -1,0 +1,208 @@
+{
+ "name": "Wall Calf Stretch",
+ "dose": "Two sets. Hold for 30 seconds each side.",
+ "seconds": 48.14,
+ "loop": 24.0,
+ "getin": 9.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.6,
+   "clip": "name",
+   "text": "Wall Calf Stretch."
+  },
+  {
+   "at": 2.95,
+   "until": 4.68,
+   "clip": "works",
+   "text": "This one stretches your calves."
+  },
+  {
+   "at": 5.95,
+   "until": 7.05,
+   "clip": "kit",
+   "text": "You need a wall."
+  },
+  {
+   "at": 7.35,
+   "until": 10.47,
+   "clip": "setup0",
+   "text": "Stand facing a wall, hands on it at shoulder height."
+  },
+  {
+   "at": 11.0,
+   "until": 14.18,
+   "clip": "setup1",
+   "text": "Step one foot back, both feet pointing straight ahead."
+  },
+  {
+   "at": 15.6,
+   "until": 20.38,
+   "clip": "setup2",
+   "text": "Keep your back knee straight: it stretches the gastrocnemius, which crosses the knee."
+  },
+  {
+   "at": 21.9,
+   "until": 26.43,
+   "clip": "move0",
+   "text": "Bend your front knee and slowly lean in until you feel a stretch in your back calf."
+  },
+  {
+   "at": 27.0,
+   "until": 29.0,
+   "clip": "move1",
+   "text": "Hold it there and breathe normally."
+  },
+  {
+   "at": 31.4,
+   "until": 34.18,
+   "clip": "feel0",
+   "text": "Feel a gentle stretch in the calf of your back leg."
+  },
+  {
+   "at": 36.1,
+   "until": 40.84,
+   "clip": "watch0",
+   "text": "A common mistake is bouncing to stretch further. Hold a slow, steady stretch."
+  },
+  {
+   "at": 43.34,
+   "until": 44.17,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 44.24,
+   "until": 45.98,
+   "clip": "key",
+   "text": "Keep your back heel on the floor."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.6,
+   "until": 5.3,
+   "title": "Calves"
+  },
+  {
+   "at": 5.95,
+   "until": 7.25,
+   "title": "A wall"
+  },
+  {
+   "at": 7.35,
+   "until": 10.5,
+   "title": "Hands on the wall",
+   "sub": "at shoulder height"
+  },
+  {
+   "at": 11.0,
+   "until": 12.8,
+   "title": "One foot back"
+  },
+  {
+   "at": 12.9,
+   "until": 14.8,
+   "title": "Both feet",
+   "sub": "straight ahead"
+  },
+  {
+   "at": 15.7,
+   "until": 17.4,
+   "title": "Back knee straight"
+  },
+  {
+   "at": 17.5,
+   "until": 20.5,
+   "title": "Gastrocnemius",
+   "sub": "crosses the knee"
+  },
+  {
+   "at": 22.0,
+   "until": 23.4,
+   "title": "Bend your front knee"
+  },
+  {
+   "at": 23.5,
+   "until": 26.5,
+   "title": "Lean in slowly",
+   "sub": "until the calf stretches"
+  },
+  {
+   "at": 27.0,
+   "until": 30.0,
+   "title": "Hold it there",
+   "sub": "breathe normally"
+  },
+  {
+   "at": 31.5,
+   "until": 34.5,
+   "title": "Feel it here",
+   "sub": "in your back calf"
+  },
+  {
+   "at": 36.6,
+   "until": 39.35,
+   "title": "Not this",
+   "sub": "bouncing in and out",
+   "bad": true
+  },
+  {
+   "at": 39.55,
+   "until": 42.5,
+   "title": "This",
+   "sub": "slow and steady"
+  },
+  {
+   "at": 44.24,
+   "until": 46.14,
+   "title": "Back heel",
+   "sub": "on the floor"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.3,
+   "until": 2.8,
+   "title": "Hands on the wall",
+   "sub": "at shoulder height",
+   "line": "setup0"
+  },
+  {
+   "at": 3.0,
+   "until": 5.2,
+   "title": "One foot back",
+   "sub": "both feet straight ahead",
+   "line": "setup1"
+  },
+  {
+   "at": 5.4,
+   "until": 8.8,
+   "title": "Lean in slowly",
+   "sub": "back heel on the floor",
+   "line": "move0"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Back heel",
+   "sub": "on the floor",
+   "line": "key"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Breathe normally",
+   "sub": "slow and steady",
+   "line": "move1"
+  }
+ ]
+}
