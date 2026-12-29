@@ -225,8 +225,15 @@ def wall_check(mv,u):      # the wall calf stretch: the front foot flat and neve
     h={s:wall-X[ends_of(s)][:,0] for s in('.R','.L')}; near={s:(round(float(d.min()),2),round(float((d<1.2).mean()),2)) for s,d in h.items()}      # the nearest any of it comes, and how much of the hand rests there
     if mv!='wchands' or u==1: w+=['hand '+s for s,(a,b) in near.items() if not(-.7<=a<=.2 and b>.12)]+['hand moved']*bool(max(np.linalg.norm(P[IDX['wrist'+s]]-CALF0[IDX['wrist'+s]]) for s in('.R','.L'))>.1)
     else: w+=['hand in the wall']*bool(min(a for a,b in near.values())<-.7)
-    rest=float(wall-X[~HANDS&~np.isin(big,[i for n,i in IDX.items() if n.startswith('lowerarm')])][:,0].max()); w+=['too near the wall']*bool(rest<8); bad+=len(w)
-    print('LOG',mv,round(float(u),2),'heel and ball off the floor, back foot, front foot',q['.R'],q['.L'],'hands from the wall, and how much rests on it',near,'the rest of him, but his forearms, from the wall',round(rest,1),'head',round(float(wall-X[big==IDX['head']][:,0].max()),1),'OFF: '+', '.join(w) if w else '')
+    rest=float(wall-X[~HANDS&~np.isin(big,[i for n,i in IDX.items() if n.startswith('lowerarm')])][:,0].max()); w+=['too near the wall']*bool(rest<8)
+    legs=lambda s:own(s,'upperleg02','lowerleg','foot'); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if m[z].all()]); path={}      # and the whole way there, not only the two ends: the stepping leg clear of the other and its foot never dragged; the rising hands and forearms clear of him
+    def gap(m,t): return min(d*np.sign((x-np.array(c))@np.array(n) or 1.) for x in X[m] for c,n,_,d in[t.find_nearest(Vector(x))])
+    if mv=='wcstep':
+        path['leg from leg']=round(float(gap(own('.R','lowerleg','foot'),T(legs('.L')))),1); x=P[IDX['foot.R']][0]; drag=min(abs(x-WC_FRONT),abs(x)) if min(q['.R'])<.15 and max(q['.R'])<1 else 0; w+=['leg in the other']*bool(path['leg from leg']<1.5)+['foot dragged']*bool(drag>.6)
+    if mv=='wchands':
+        trunk=T(~np.isin(big,[i for n,i in IDX.items() if n.startswith(('clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger'))])); path['hands and forearms from him']=[round(float(gap(own(s,'lowerarm','wrist','meta','finger'),trunk)),1) for s in('.R','.L')]; w+=['a hand in him']*bool(min(path['hands and forearms from him'])<.3)
+    bad+=len(w)
+    print('LOG',mv,round(float(u),2),path,'heel and ball off the floor, back foot, front foot',q['.R'],q['.L'],'hands from the wall, and how much rests on it',near,'the rest of him, but his forearms, from the wall',round(rest,1),'head',round(float(wall-X[big==IDX['head']][:,0].max()),1),'OFF: '+', '.join(w) if w else '')
 CALF0=pose('wclean',1.)[1]
 for mv,n in(('wchands',9),('wcstep',21),('wclean',11),('wchold',3),('wcbob',5)):
     for u in np.linspace(0,1,n): wall_check(mv,u)
