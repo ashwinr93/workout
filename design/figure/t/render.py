@@ -47,6 +47,7 @@ SET.update({k:(k,(['kpobl'],[]),dict(side=-1)) for k in KP_ALL}); CAMS.update({k
 SET.update({k:(k,(['reardelts','upperback'],[]),{}) for k in('yty','ytt','ytw','ytshrug','ytset')}); CAMS.update({k:((14,-9,-10),150,45,560) for k in('yty','ytt','ytw','ytshrug','ytset')})      # the Y-T-W raises (ytw.py)
 SET.update({k:(k,(['biceps','forearms'],[]),{}) for k in HC_ALL}); CAMS.update({k:((4,-20,0),50,12,560) for k in HC_ALL})      # the incline hammer curl (hammercurl.py)
 SO_ALL=('sopress','soarch','sobrace','soelbows','solay','sokick'); SET.update({k:(k,(['shoulders'],[]),{}) for k in SO_ALL}); SET['sofeel']=('sopress',(['shoulders','triceps'],[]),{}); CAMS.update({k:((4,8,0),40,10,640) for k in(*SO_ALL,'sofeel')})      # the seated overhead press (seatedohp.py): its red is the shoulders, and with 'sofeel' the backs of the arms too
+SET.update({k:(k,(['calves'],[]),{}) for k in CZ_ALL}); CAMS.update({k:((-20,9,0),116,8,590) for k in CZ_ALL+('czgas',)}); SET['czgas']=('czrise',(['wcgas'],[]),{})      # the standing calf raise (calfraise.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

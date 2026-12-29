@@ -343,4 +343,23 @@ def hc_check(mv,u,_at={}):      # the incline hammer curl: seat, back and head o
     bad+=len(w); print('LOG',mv,round(float(u),2),{m:np.round(v,1).tolist() for m,v in k.items()},'hand to dumbbell, him to dumbbell',np.round(r,1).tolist(),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('hccurl',17),('hcother',9),('hcsit',13),('hcpress',3),('hcheave',13)):
     for u in np.linspace(0,1,n): hc_check(mv,u)
+def cz_check(mv,u,_at={}):      # the standing calf raise: the balls and toes of both feet lie on the step, not in it, and never move; the heels hang free of its edge and of the floor; the hand on the wall lies flat on it and never moves; the other hand hangs clear of him; nothing else near the wall
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; q={}
+    for s in('.R','.L'):
+        m=own(s,'foot'); r=RESTB[:,0]-RESTB[m][:,0].min(); y=lambda k:X[m&k]; toes,ball=y(r>20.5),y((r>14.5)&(r<18)); top=cz_top(X[m][:,0]); on=X[m][:,0]>CZ_EDGE; q[s]=dict(toes=toes[:,1].min()-FL-CZ_H,ball=ball[:,1].min()-FL-CZ_H,sunk=float((FL+top-X[m][:,1])[on].max()),heel=y(r<4)[:,1].min()-FL-CZ_H,floor=X[m][:,1].min()-FL)
+        q[s]['in the edge']=float(np.minimum(X[m][:,0]-CZ_EDGE,FL+CZ_H-CZ_ROUND-X[m][:,1]).max())      # deeper than its front face, below its top
+        up=mv=='czback' and 0<u<1
+        if not up: k=_at.setdefault((s,(mv,u)==('czback',0)),X[m&(r>21)&(RESTB[:,1]<RESTB[m][:,1].min()+1.)].copy()); q[s]['moved']=float(np.linalg.norm(X[m&(r>21)&(RESTB[:,1]<RESTB[m][:,1].min()+1.)]-k,axis=1).max())
+        w+=[f'{n} {s}' for n,x in(('toes off or in the step',not -.35<=q[s]['toes']<=(3 if up else .4)),('ball off or in the step',not -.35<=q[s]['ball']<=(3 if up else .4)),('foot in the step',q[s]['sunk']>.4 or q[s]['in the edge']>.4),('heel by the floor',q[s]['floor']<1.5),('toes moved',q[s].get('moved',0)>.3)) if x]
+    legs=[own(s,'lowerleg','foot') for s in('.R','.L')]; T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if m[z].all()])
+    def gap(m,t): return min(d*np.sign((x-np.array(c))@np.array(n) or 1.) for x in X[m] for c,n,_,d in[t.find_nearest(Vector(x))])
+    k=dict(legs=float(gap(legs[0],T(legs[1])))); w+=['legs in each other']*bool(k['legs']<1.)
+    trunk=T(~np.isin(big,[i for n,i in IDX.items() if n.startswith(('clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger'))])); k['hands and forearms from him']=[float(gap(own(s,'lowerarm','wrist','meta','finger'),trunk)) for s in('.R','.L')]; w+=['a hand in him']*bool(min(k['hands and forearms from him'])<.3)
+    d=CZ_WALL-X[ends_of(CZ_WALLHAND)][:,0]; k['hand to the wall, and how much rests on it']=[float(d.min()),float((d<1.2).mean())]
+    if mv in('czrise','czbob') or (mv,u)==('czhand',1): w+=['hand on the wall']*bool(not(-.7<=d.min()<=.2 and (d<1.2).mean()>.12)); a=_at.setdefault('hand',P[IDX['wrist'+CZ_WALLHAND]]); w+=['hand moved']*bool(np.linalg.norm(a-P[IDX['wrist'+CZ_WALLHAND]])>.05)
+    else: w+=['hand in the wall']*bool(d.min()<-.7)
+    k['the rest from the wall']=float(CZ_WALL-X[~HANDS&~own(CZ_WALLHAND,'lowerarm')][:,0].max()); w+=['too near the wall']*bool(k['the rest from the wall']<6)
+    bad+=len(w); print('LOG',mv,round(float(u),2),{s:{n:round(float(v),2) for n,v in x.items()} for s,x in q.items()},{n:np.round(v,2).tolist() for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('czrise',17),('czhand',13),('czbob',7),('czback',21)):
+    for u in np.linspace(0,1,n): cz_check(mv,float(u))
 print('LOG',bad,'off')
