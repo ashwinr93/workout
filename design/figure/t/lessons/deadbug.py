@@ -1,8 +1,7 @@
 # The dead bug. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. repA: one arm and the opposite leg, from straight up (0) to hovering (1); repB: the other two. They take turns all through, since every rep swaps.
 # Every part is shown mirrored (~): his head and arms to the right, so the words keep their corner over his feet.
 BEATS=[
- B([('next',.4),('name',1.4),('sets',3.2),('target',4.4),('rest',5.95)],[('repB~','plain',0,0,.9),('repB~','plain',0,1,2.),('repB~','plain',1,1,.5),('repB~','plain',1,0,1.6),('repA~','plain',0,1,1.9),('repA~','plain',1,1,.4),('repA~','plain',1,0,1.6)]),
- B([('works',.35)],[('repB~','real',0,0,.5),('repB~','real',0,1,1.8),('repB~','real',1,1,.8),('repB~','real',1,0,1.6)],[C(.5,4.2,'Abs','the front of your stomach'),('land',.9,4.2,'abs',.12,-1.)]),
+ B([('next',.3),('name',1.3),('works',2.5)],[('repB~','real',0,0,0.28),('repB~','real',0,1,1.38),('repB~','real',1,0,1.19),('repA~','real',0,1,1.38),('repA~','real',1,0,1.19),('repA~','real',0,0,0.18)],[C(2.80,5.40,'Abs','the front of your stomach'),('land',2.90,5.40,'abs',0.12,-1.0)]),
  B([('setup0',.35)],[('sit~','plain',0,0,.6),('sit~','plain',0,1,2.8),('sit~','plain',1,1,1.5)],[C(.35,2.4,'Lie back','on a mat'),C(2.5,4.8,'Arms up','straight above your shoulders'),('over',3.5,4.8)]),
  B([('setup1',.3)],[('feet~','plain',0,0,.4),('feet~','plain',0,1,2.8),('feet~','plain',1,1,2.4)],[C(.3,2.9,'Feet up','one at a time'),C(3.,5.5,'Knees','over your hips, at a right angle'),('square',3.4,5.5)]),
  B([('setup2',.3)],[('brace~','plain',0,1,1.),('brace~','real',1,1,3.),('brace~','plain',1,0,1.)],[C(.4,4.8,'Brace','your stomach'),('land',1.3,3.9,'abs',.12,-1.)]),

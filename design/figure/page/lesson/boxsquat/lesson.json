@@ -1,239 +1,220 @@
 {
  "name": "Box squat to the bench",
- "dose": "Three sets. 10 to 12 reps. Rest a minute or two between sets.",
- "seconds": 71.9,
+ "seconds": 64.57,
  "loop": 27.0,
  "lines": [
   {
-   "at": 0.4,
-   "until": 1.34,
+   "at": 0.3,
+   "until": 1.24,
    "clip": "next",
    "text": "Next up,"
   },
   {
-   "at": 1.4,
-   "until": 2.91,
+   "at": 1.3,
+   "until": 2.81,
    "clip": "name",
    "text": "Box squat to the bench."
   },
   {
-   "at": 3.1,
-   "until": 4.13,
-   "clip": "sets",
-   "text": "Three sets."
-  },
-  {
-   "at": 4.3,
-   "until": 5.7,
-   "clip": "target",
-   "text": "10 to 12 reps."
-  },
-  {
-   "at": 5.95,
-   "until": 7.87,
-   "clip": "rest",
-   "text": "Rest a minute or two between sets."
-  },
-  {
-   "at": 8.75,
-   "until": 10.81,
+   "at": 3.11,
+   "until": 5.17,
    "clip": "works",
    "text": "This one works your quads and glutes."
   },
   {
-   "at": 13.35,
-   "until": 16.64,
+   "at": 6.02,
+   "until": 9.31,
    "clip": "kit",
    "text": "You need a bench or sturdy chair, and dumbbells if you like."
   },
   {
-   "at": 16.95,
-   "until": 20.67,
+   "at": 9.62,
+   "until": 13.34,
    "clip": "setup0",
    "text": "Stand close enough to a bench or chair to sit without looking back."
   },
   {
-   "at": 21.3,
-   "until": 26.99,
+   "at": 13.97,
+   "until": 19.66,
    "clip": "setup1",
    "text": "Use a seat that leaves your thighs about level when you sit: higher is easier, lower is harder."
   },
   {
-   "at": 30.0,
-   "until": 33.31,
+   "at": 22.67,
+   "until": 25.98,
    "clip": "setup2",
    "text": "Feet about shoulder-width apart, toes turned slightly out."
   },
   {
-   "at": 33.9,
-   "until": 37.79,
+   "at": 26.57,
+   "until": 30.46,
    "clip": "setup3",
    "text": "Arms by your sides, with a dumbbell in each hand if you use them."
   },
   {
-   "at": 38.8,
-   "until": 44.03,
+   "at": 31.47,
+   "until": 36.7,
    "clip": "move0",
    "text": "Breathe in, push your hips back and bend your knees: it shifts load from your knees to your hips."
   },
   {
-   "at": 44.3,
-   "until": 49.11,
+   "at": 36.97,
+   "until": 41.78,
    "clip": "move1",
    "text": "Lean your chest forward a little, back straight: it balances you as your hips go back."
   },
   {
-   "at": 50.0,
-   "until": 54.14,
+   "at": 42.67,
+   "until": 46.81,
    "clip": "move2",
    "text": "Breathe out and push through your heels to stand, hips and shoulders together."
   },
   {
-   "at": 55.05,
-   "until": 57.81,
+   "at": 47.72,
+   "until": 50.48,
    "clip": "feel0",
    "text": "Feel it in the front of your thighs and your buttocks."
   },
   {
-   "at": 61.0,
-   "until": 65.23,
+   "at": 53.67,
+   "until": 57.9,
    "clip": "watch0",
    "text": "A common mistake is knees caving in. Keep them in line with your toes."
   },
   {
-   "at": 67.2,
-   "until": 68.03,
+   "at": 59.87,
+   "until": 60.7,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 68.15,
-   "until": 70.31,
+   "at": 60.82,
+   "until": 62.98,
    "clip": "key",
    "text": "Touch the bench lightly, then stand."
   }
  ],
  "words": [
   {
-   "at": 8.9,
-   "until": 10.8,
+   "at": 3.41,
+   "until": 4.42,
    "title": "Quads"
   },
   {
-   "at": 10.85,
-   "until": 12.9,
+   "at": 4.46,
+   "until": 5.47,
    "title": "Glutes"
   },
   {
-   "at": 13.35,
-   "until": 14.85,
+   "at": 6.02,
+   "until": 7.52,
    "title": "Bench",
    "sub": "or a sturdy chair"
   },
   {
-   "at": 14.95,
-   "until": 16.6,
+   "at": 7.62,
+   "until": 9.27,
    "title": "Dumbbells",
    "sub": "if you like"
   },
   {
-   "at": 17.0,
-   "until": 20.8,
+   "at": 9.67,
+   "until": 13.47,
    "title": "Stand close",
    "sub": "no need to look back"
   },
   {
-   "at": 21.4,
-   "until": 24.4,
+   "at": 14.07,
+   "until": 17.07,
    "title": "About level",
    "sub": "your thighs when you sit"
   },
   {
-   "at": 24.55,
-   "until": 25.75,
+   "at": 17.22,
+   "until": 18.42,
    "title": "Higher seat",
    "sub": "easier"
   },
   {
-   "at": 25.85,
-   "until": 27.4,
+   "at": 18.52,
+   "until": 20.07,
    "title": "Lower seat",
    "sub": "harder"
   },
   {
-   "at": 30.0,
-   "until": 31.65,
+   "at": 22.67,
+   "until": 24.32,
    "title": "Feet",
    "sub": "shoulder-width apart"
   },
   {
-   "at": 31.75,
-   "until": 33.6,
+   "at": 24.42,
+   "until": 26.27,
    "title": "Toes",
    "sub": "turned slightly out"
   },
   {
-   "at": 33.9,
-   "until": 35.5,
+   "at": 26.57,
+   "until": 28.17,
    "title": "Arms",
    "sub": "by your sides"
   },
   {
-   "at": 35.65,
-   "until": 37.8,
+   "at": 28.32,
+   "until": 30.47,
    "title": "Dumbbells",
    "sub": "if you use them"
   },
   {
-   "at": 38.9,
-   "until": 42.6,
+   "at": 31.57,
+   "until": 35.27,
    "title": "Hips back",
    "sub": "and bend your knees"
   },
   {
-   "at": 44.35,
-   "until": 49.1,
+   "at": 37.02,
+   "until": 41.77,
    "title": "Chest forward",
    "sub": "a little, back straight"
   },
   {
-   "at": 50.05,
-   "until": 52.15,
+   "at": 42.72,
+   "until": 44.82,
    "title": "Push",
    "sub": "through your heels"
   },
   {
-   "at": 52.25,
-   "until": 54.3,
+   "at": 44.92,
+   "until": 46.97,
    "title": "Up together",
    "sub": "hips and shoulders"
   },
   {
-   "at": 55.1,
-   "until": 56.8,
+   "at": 47.77,
+   "until": 49.47,
    "title": "Front thighs"
   },
   {
-   "at": 56.85,
-   "until": 59.05,
+   "at": 49.52,
+   "until": 51.72,
    "title": "Buttocks"
   },
   {
-   "at": 62.0,
-   "until": 63.4,
+   "at": 54.67,
+   "until": 56.07,
    "title": "Not this",
    "sub": "knees caving in",
    "bad": true
   },
   {
-   "at": 63.6,
-   "until": 65.6,
+   "at": 56.27,
+   "until": 58.27,
    "title": "This",
    "sub": "knees in line with toes"
   },
   {
-   "at": 68.15,
-   "until": 70.9,
+   "at": 60.82,
+   "until": 63.57,
    "title": "Touch lightly",
    "sub": "then stand"
   }

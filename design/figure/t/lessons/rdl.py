@@ -2,8 +2,7 @@
 def st(k): return(40-k)/39      # a step of the rep (40 standing, 1 at the bottom) as a share of the 'rep' part
 W,D=st(22),st(12)      # where his hips reach the wall; where the weights stray
 BEATS=[
- B([('next',.4),('name',1.4),('sets',3.35),('target',4.5),('rest',6.2)],[('rep','plain',0,0,1.2),('rep','plain',0,1,2.7),('rep','plain',1,1,.5),('rep','plain',1,0,2.),('rep','plain',0,0,.9),('behind','plain',0,1,1.)]),
- B([('works',.35)],[('work','real',0,0,1.),('work','real',0,1,2.2),('work','real',1,1,.4),('work','real',1,0,1.6),('work','real',0,0,.3)],[C(1.,2.9,'Hamstrings'),('beside',1.,2.9,'ham'),C(2.9,5.3,'Glutes'),('beside',2.9,5.3,'glu')]),
+ B([('next',.3),('name',1.3),('works',3.1)],[('work','real',0,0,0.54),('work','real',0,1,2.39),('work','real',1,1,0.33),('work','real',1,0,2.07),('work','real',0,0,0.54)],[C(3.40,4.62,'Hamstrings'),('beside',3.50,4.62,'ham'),C(4.67,5.67,'Glutes'),('beside',4.77,5.67,'glu')]),
  B([('kit',.35),('setup0',2.1)],[('turn','plain',0,0,6.9)],[C(.35,1.95,'Dumbbells','one in each hand'),C(2.1,4.1,'Feet','hip-width apart'),('legs',2.1,4.1),C(4.2,6.7,'Weights','on your thighs')]),
  B([('setup1',.4)],[('turn','plain',0,0,1.65),('brace','plain',0,0,.1),('brace','plain',0,1,1.6),('brace','plain',1,1,2.55)],[C(.5,1.65,'Brace','your stomach'),('spot',.5,1.65,'belly'),C(1.75,3.5,'Shoulders','back and down'),('roll',1.75,3.3),C(3.6,5.8,'Back','straight'),('stick',3.6,5.8)]),
  B([('move0',.5)],[('rep','plain',0,0,.4),('rep','plain',0,W,2.8),('rep','plain',W,W,1.2)],[C(.5,4.25,'Hips back','as if to tap a wall'),('wall',.5,4.25)]),

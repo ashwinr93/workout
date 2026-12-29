@@ -20,7 +20,6 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;displa
 .playing #big{display:none}
 aside{display:flex;flex-direction:column;padding:clamp(14px,2.4vw,40px);gap:clamp(8px,1.4vw,22px);height:100%;overflow:hidden}
 h1{font-size:clamp(20px,2.6vw,44px);line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em}
-#dose{color:var(--soft);margin:0;font-size:clamp(15px,1.5vw,24px)}
 #say{margin:0;font-size:clamp(19px,2.5vw,42px);line-height:1.3;min-height:3.9em;text-wrap:pretty}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 #pick button{color:var(--soft)}#pick [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
@@ -55,7 +54,7 @@ footer{color:var(--soft);font-size:13px}footer p{margin:0}footer a{color:inherit
 <button data-x="inclinepress">Incline press</button>
 <button data-x="couch">Couch stretch</button>
 <button data-x="inclinepushup">Incline push-up</button>
-</div><h1 id="name"></h1><p id="dose"></p><p id="say" aria-live="off"></p>
+</div><h1 id="name"></h1><p id="say" aria-live="off"></p>
 <div class="row"><button id="pp">Play</button><button id="again">Start again</button><button id="get" hidden>Getting in</button><button id="skip">Go to the loop</button></div>
 <ol id="lines"></ol>
 <footer><p>A trial, not in the app. Body: Blender Studio (CC0). Muscle and bone shapes: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by-sa/2.1/jp/">CC BY-SA 2.1 Japan</a>, adapted.</p></footer></aside>
@@ -82,7 +81,7 @@ A.ontimeupdate=A.onseeked=say;
 addEventListener('keydown',e=>{if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}});
 const open=x=>{const n=++at;A.pause();B.pause();G.pause();app.classList.remove('looping','getting');delete B.dataset.ok;film={};A.src=x+'/lesson.mp4';B.src=x+'/loop.mp4';lines=[];now=-1.5;
  for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.x===x);
- fetch(x+'/lesson.json').then(r=>r.json()).then(d=>{if(n!==at)return;film=d;lines=d.lines;$('get').hidden=!d.getin;if(d.getin)G.src=x+'/getin.mp4';else G.removeAttribute('src');$('name').textContent=d.name;$('dose').textContent=d.dose;$('lines').replaceChildren();
+ fetch(x+'/lesson.json').then(r=>r.json()).then(d=>{if(n!==at)return;film=d;lines=d.lines;$('get').hidden=!d.getin;if(d.getin)G.src=x+'/getin.mp4';else G.removeAttribute('src');$('name').textContent=d.name;$('lines').replaceChildren();
   for(const l of lines){const b=document.createElement('button'),s=document.createElement('span'),i=document.createElement('li');s.textContent=Math.floor(l.at/60)+':'+String(Math.floor(l.at%60)).padStart(2,'0');b.append(s,l.text);b.onclick=()=>from(Math.max(0,l.at-.1));i.append(b);$('lines').append(i)}
   now=-1.5;say();paint()})};
 for(const b of $('pick').children)b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.x);open(b.dataset.x)};

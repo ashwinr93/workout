@@ -1,8 +1,7 @@
 # Thread the needle. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. under: from all fours (0) to his right hand through under the other arm (1); work: from there (0) to opened, that hand behind his head and the elbow up (1); drift: the mistake, opened. work and under are seen from in front and low, well round to the side of the arm that moves; side is the same as work from the side, and hips from between the two.
 # His other arm's turn is the same films mirrored (~). He changes over on all fours, seen from straight in front, where he and his mirror picture are nearly the same, and stays still while one fades into the other.
 BEATS=[
- B([('next',.4),('name',1.4),('target',2.65)],[('work','plain',0,0,.4),('work','plain',0,1,2.3),('work','plain',1,1,.5),('work','plain',1,0,1.8)]),
- B([('works',.35)],[('work','real',0,0,2.6)],[C(.6,2.5,'Upper back'),('land',.8,2.5,'tnupL',.35,-1.)]),
+ B([('next',.3),('name',1.3),('works',2.69)],[('work','real',0,0,0.39),('work','real',0,1,2.16),('work','real',1,1,0.29),('work','real',1,0,1.77),('work','real',0,0,0.99)],[C(2.99,5.40,'Upper back'),('land',3.70,5.40,'tnupL',0.35,-1.0)]),
  B([('setup0',.7)],[('on','plain',0,0,.4),('on','plain',0,1,2.3),('on','plain',1,1,3.),('in','plain',0,1,1.2)],[C(.5,2.4,'On all fours','on a mat'),C(2.45,3.75,'Hands','under your shoulders'),('above',2.75,3.75,'sho','wri'),C(3.8,5.6,'Knees','under your hips'),('above',3.85,5.6,'hip','knee')]),
  B([('move0',.2)],[('under','plain',0,0,.4),('under','plain',0,1,3.3),('under','plain',1,1,1.9)],[C(.2,5.4,'Reach under','breathing out'),('reach',.3,3.4)]),
  B([('move1',.2)],[('work','plain',0,0,.2),('work','plain',0,1,2.8),('round','plain',0,1,1.1),('side','plain',1,1,1.7)],[C(.2,2.5,'Hand','behind your head'),C(2.6,5.6,'Elbow up','look up too'),('elbow',1.2,2.8)]),

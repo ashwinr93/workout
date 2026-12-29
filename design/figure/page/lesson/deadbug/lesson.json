@@ -1,212 +1,193 @@
 {
  "name": "Dead bug",
- "dose": "Three sets. 8 reps each side. Rest 45 seconds between sets.",
- "seconds": 75.08,
+ "seconds": 67.08,
  "loop": 36.0,
  "lines": [
   {
-   "at": 0.4,
-   "until": 1.34,
+   "at": 0.3,
+   "until": 1.24,
    "clip": "next",
    "text": "Next up,"
   },
   {
-   "at": 1.4,
-   "until": 2.3,
+   "at": 1.3,
+   "until": 2.2,
    "clip": "name",
    "text": "Dead bug."
   },
   {
-   "at": 3.2,
-   "until": 4.23,
-   "clip": "sets",
-   "text": "Three sets."
-  },
-  {
-   "at": 4.4,
-   "until": 5.76,
-   "clip": "target",
-   "text": "8 reps each side."
-  },
-  {
-   "at": 5.95,
-   "until": 8.22,
-   "clip": "rest",
-   "text": "Rest 45 seconds between sets."
-  },
-  {
-   "at": 9.25,
-   "until": 10.8,
+   "at": 2.5,
+   "until": 4.05,
    "clip": "works",
    "text": "This one works your abs."
   },
   {
-   "at": 13.95,
-   "until": 17.42,
+   "at": 5.95,
+   "until": 9.42,
    "clip": "setup0",
    "text": "Lie on your back on a mat, arms straight up above your shoulders."
   },
   {
-   "at": 18.8,
-   "until": 23.15,
+   "at": 10.8,
+   "until": 15.15,
    "clip": "setup1",
    "text": "Lift your feet one at a time, knees bent at a right angle over your hips."
   },
   {
-   "at": 24.4,
-   "until": 28.68,
+   "at": 16.4,
+   "until": 20.68,
    "clip": "setup2",
    "text": "Brace your stomach: that holds your trunk still while your arms and legs move."
   },
   {
-   "at": 29.4,
-   "until": 33.94,
+   "at": 21.4,
+   "until": 25.94,
    "clip": "move0",
    "text": "Slowly reach one arm back past your head as the opposite leg straightens."
   },
   {
-   "at": 34.3,
-   "until": 37.32,
+   "at": 26.3,
+   "until": 29.32,
    "clip": "move1",
    "text": "Stop with them hovering a few inches above the floor."
   },
   {
-   "at": 37.8,
-   "until": 39.95,
+   "at": 29.8,
+   "until": 31.95,
    "clip": "move2",
    "text": "Pause for a breath, then bring them back."
   },
   {
-   "at": 42.4,
-   "until": 46.8,
+   "at": 34.4,
+   "until": 38.8,
    "clip": "move3",
    "text": "Keep breathing all the way through: holding your breath makes your core less steady."
   },
   {
-   "at": 47.5,
-   "until": 49.95,
+   "at": 39.5,
+   "until": 41.95,
    "clip": "rep",
    "text": "Switch to the other arm and leg each rep."
   },
   {
-   "at": 54.2,
-   "until": 56.05,
+   "at": 46.2,
+   "until": 48.05,
    "clip": "feel0",
    "text": "Feel it in your stomach muscles."
   },
   {
-   "at": 59.0,
-   "until": 64.61,
+   "at": 51.0,
+   "until": 56.61,
    "clip": "watch0",
    "text": "A common mistake is rushing the arm and leg. Move slowly so your core stays in control."
   },
   {
-   "at": 67.78,
-   "until": 68.61,
+   "at": 59.78,
+   "until": 60.61,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 68.68,
-   "until": 70.5,
+   "at": 60.68,
+   "until": 62.5,
    "clip": "key",
    "text": "Lower back stays on the floor."
   }
  ],
  "words": [
   {
-   "at": 9.4,
-   "until": 13.1,
+   "at": 2.8,
+   "until": 5.4,
    "title": "Abs",
    "sub": "the front of your stomach"
   },
   {
-   "at": 13.95,
-   "until": 16.0,
+   "at": 5.95,
+   "until": 8.0,
    "title": "Lie back",
    "sub": "on a mat"
   },
   {
-   "at": 16.1,
-   "until": 18.4,
+   "at": 8.1,
+   "until": 10.4,
    "title": "Arms up",
    "sub": "straight above your shoulders"
   },
   {
-   "at": 18.8,
-   "until": 21.4,
+   "at": 10.8,
+   "until": 13.4,
    "title": "Feet up",
    "sub": "one at a time"
   },
   {
-   "at": 21.5,
-   "until": 24.0,
+   "at": 13.5,
+   "until": 16.0,
    "title": "Knees",
    "sub": "over your hips, at a right angle"
   },
   {
-   "at": 24.5,
-   "until": 28.9,
+   "at": 16.5,
+   "until": 20.9,
    "title": "Brace",
    "sub": "your stomach"
   },
   {
-   "at": 29.4,
-   "until": 34.1,
+   "at": 21.4,
+   "until": 26.1,
    "title": "Slowly",
    "sub": "one arm back, the opposite leg straight"
   },
   {
-   "at": 34.3,
-   "until": 37.5,
+   "at": 26.3,
+   "until": 29.5,
    "title": "Stop",
    "sub": "just above the floor"
   },
   {
-   "at": 37.8,
-   "until": 39.0,
+   "at": 29.8,
+   "until": 31.0,
    "title": "Pause",
    "sub": "for a breath"
   },
   {
-   "at": 39.1,
-   "until": 41.5,
+   "at": 31.1,
+   "until": 33.5,
    "title": "Bring them back"
   },
   {
-   "at": 42.4,
-   "until": 46.9,
+   "at": 34.4,
+   "until": 38.9,
    "title": "Keep breathing",
    "sub": "all the way through"
   },
   {
-   "at": 47.5,
-   "until": 53.4,
+   "at": 39.5,
+   "until": 45.4,
    "title": "Switch",
    "sub": "to the other arm and leg each time"
   },
   {
-   "at": 54.0,
-   "until": 57.7,
+   "at": 46.0,
+   "until": 49.7,
    "title": "Stomach muscles",
    "sub": "holding your trunk still"
   },
   {
-   "at": 59.1,
-   "until": 62.3,
+   "at": 51.1,
+   "until": 54.3,
    "title": "Not this",
    "sub": "rushing",
    "bad": true
   },
   {
-   "at": 62.4,
-   "until": 67.5,
+   "at": 54.4,
+   "until": 59.5,
    "title": "This",
    "sub": "slowly, in control"
   },
   {
-   "at": 68.68,
-   "until": 73.98,
+   "at": 60.68,
+   "until": 65.98,
    "title": "Lower back",
    "sub": "stays on the floor"
   }

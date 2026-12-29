@@ -1,7 +1,6 @@
 # The dumbbell glute bridge. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'rep' part goes from the floor (0) to the top (1).
 BEATS=[
- B([('next',.4),('name',1.4),('sets',3.2),('target',4.4),('rest',6.)],[('rep','plain',0,0,1.),('rep','plain',0,1,1.9),('rep','plain',1,1,.7),('rep','plain',1,0,3.2),('rep','plain',0,0,1.4)]),
- B([('works',.35)],[('work','real',0,0,.4),('work','real',0,1,1.7),('work','real',1,1,1.),('work','real',1,0,2.3),('work','real',0,0,.2)],[C(.5,4.6,'Glutes'),('beside',1.,4.6,'glu')]),
+ B([('next',.3),('name',1.3),('works',3.07)],[('work','real',0,0,0.52),('work','real',0,1,2.28),('work','real',1,1,0.31),('work','real',1,0,1.97),('work','real',0,0,0.52)],[C(3.37,5.40,'Glutes'),('beside',3.47,5.40,'glu')]),
  B([('kit',.35),('setup0',2.1)],[('sit','plain',0,0,4.75),('sit','plain',0,1,2.6),('sit','plain',1,1,.5)],[C(.35,1.95,'One dumbbell'),C(2.1,4.7,'Across your hips','not on your stomach'),('lap',2.3,4.7),C(4.85,7.7,'Lie back','knees bent, feet flat')]),
  B([('setup1',.4)],[('hold','plain',0,1,1.),('hold','plain',1,1,3.4)],[C(.5,4.2,'Hold it','with both hands'),('spot',1.1,4.2,'fistR'),('spot',1.1,4.2,'fistL')]),
  B([('setup2',.2)],[('lift','plain',0,1,.8),('towel','plain',0,0,.75),('towel','plain',0,1,.9),('towel','plain',1,1,1.95)],[C(.3,4.2,'Folded towel','if it digs in')]),

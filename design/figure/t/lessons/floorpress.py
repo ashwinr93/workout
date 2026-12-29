@@ -1,8 +1,7 @@
 # The dumbbell floor press. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'rep' part goes from the floor (0) to the top (1).
 # Every part is shown mirrored (~): his head to the right, so the dumbbells go up on the right and the words keep their corner. Both sides of him do the same thing, so nothing is lost.
 BEATS=[
- B([('next',.4),('name',1.4),('sets',3.2),('target',4.4),('rest',6.)],[('rep~','plain',1,1,1.),('rep~','plain',1,0,3.),('rep~','plain',0,0,.4),('rep~','plain',0,1,1.8),('rep~','plain',1,1,.8),('turn~','plain',0,1,1.2)]),
- B([('works',.35)],[('work~','real',1,1,.6),('work~','real',1,0,1.8),('work~','real',0,0,.3),('work~','real',0,1,1.6),('work~','real',1,1,.5)],[C(.5,2.3,'Chest'),('land',.7,2.3,'chest',.1,-1.),C(2.35,4.7,'Triceps','the backs of your arms'),('land',2.4,4.7,'triR',1.,.3)]),
+ B([('next',.3),('name',1.3),('works',3.03)],[('work~','real',1,1,0.54),('work~','real',1,0,2.37),('work~','real',0,0,0.32),('work~','real',0,1,2.05),('work~','real',1,1,0.54)],[C(3.33,4.34,'Chest'),('land',3.43,4.34,'chest',0.1,-1.0),C(4.39,5.62,'Triceps','the backs of your arms'),('land',4.49,5.62,'triR',1.0,0.3)]),
  B([('kit',.35),('setup0',2.)],[('sit~','plain',0,0,2.),('sit~','plain',0,1,2.9),('sit~','plain',1,1,1.7)],[C(.35,1.9,'Two dumbbells'),C(2.,4.9,'Lie back','knees bent, feet flat'),C(5.,6.5,'One dumbbell','beside each hip'),('pair',5.,6.5)]),
  B([('setup1',.4)],[('take~','plain',0,1,1.),('lift~','plain',0,1,1.4),('rep~','plain',0,0,.3),('rep~','plain',0,1,1.7),('rep~','plain',1,1,1.1)],[C(.3,2.65,'Lift them','to your chest'),C(2.7,5.4,'Press up','over your shoulders'),('over',4.2,5.4)]),
  B([('move0',.3)],[('rep~','plain',1,1,.4),('rep~','plain',1,0,3.2),('rep~','plain',0,0,1.4)],[C(.3,2.7,'Lower','breathing in'),('down',.4,2.7),C(2.8,4.9,'Stop','when your upper arms rest on the floor'),('floor',3.4,4.9)]),

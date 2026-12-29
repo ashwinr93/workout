@@ -2,8 +2,7 @@
 def go(p,l,d,h=.2): return[(p,l,0,0,h),(p,l,0,1,d-h)]      # a whole swing, still for a moment first: lesson.py blends one part into the next, and two pictures blend cleanly only while neither moves (over .45 s when the look changes too)
 # One mistake, as in every lesson (the coach says one). The lean and slump is drawn too ('slump' in shots.py) but not in the film: the loop's 'Sit tall' covers it.
 BEATS=[
- B([('next',.4),('name',1.4),('target',3.45)],[*go('back','plain',2.5),*go('over','plain',2.5)]),
- B([('works',.35)],[('back','real',0,0,1.5),('back','real',0,.5,1.9)],[C(.45,1.65,'Glutes'),('point',.6,1.65,'gluR',.15,1.),C(1.75,3.3,'Adductors','your inner thighs'),('onto',2.2,3.3,'addL')]),
+ B([('next',.3),('name',1.3),('works',3.27)],[('over','real',0,0,0.3),('over','real',0,1,2.7),('back','real',0,1,2.7),('back','real',1,1,0.29)],[C(3.57,4.51,'Glutes'),('point',3.67,4.51,'gluR',0.15,1.0),C(4.56,5.79,'Adductors','your inner thighs'),('onto',4.66,5.79,'addL')]),
  B([('setup0',.5)],[('sit','plain',0,0,.7),('sit','plain',0,1,2.3),('sit','plain',1,1,2.8)],[C(.5,3.9,'Sit on the floor','feet wide'),('pins',2.8,3.9),C(4.,5.7,'Knees bent','to a right angle')]),
  B([('setup1',.4)],[('fall','plain',0,0,.5),('fall','plain',0,1,2.),('fall','plain',1,1,3.2)],[C(.4,2.4,'Both knees','to one side'),C(2.5,3.9,'Front leg','its knee falls outwards'),('point',2.6,3.9,'kneeL',.15,-1.),C(4.,5.5,'Back leg','its knee falls inwards'),('point',4.1,5.5,'kneeR',1.,.8)]),
  B([('setup2',.35)],[('tall','plain',0,0,.3),('tall','plain',0,1,1.3),('tall','plain',1,1,3.1)],[C(.35,1.8,'Sit tall'),('tall',.7,1.8),C(1.9,4.5,'Hands behind','if you need support'),('hands',2.1,4.5)]),

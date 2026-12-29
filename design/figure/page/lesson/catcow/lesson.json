@@ -1,257 +1,250 @@
 {
  "name": "Cat cow, into child's pose",
- "dose": "8 slow reps.",
- "seconds": 79.5,
+ "seconds": 75.57,
  "loop": 27.6,
  "lines": [
   {
-   "at": 0.4,
-   "until": 1.34,
+   "at": 0.3,
+   "until": 1.24,
    "clip": "next",
    "text": "Next up,"
   },
   {
-   "at": 1.4,
-   "until": 3.38,
+   "at": 1.3,
+   "until": 3.28,
    "clip": "name",
    "text": "Cat cow, into child's pose."
   },
   {
-   "at": 3.45,
-   "until": 4.62,
-   "clip": "target",
-   "text": "8 slow reps."
-  },
-  {
-   "at": 6.55,
-   "until": 8.94,
+   "at": 3.58,
+   "until": 5.97,
    "clip": "works",
    "text": "This one works your lower back and upper back."
   },
   {
-   "at": 11.1,
-   "until": 15.15,
+   "at": 7.17,
+   "until": 11.22,
    "clip": "setup0",
    "text": "Start on all fours, hands under your shoulders and knees under your hips."
   },
   {
-   "at": 16.5,
-   "until": 21.19,
+   "at": 12.57,
+   "until": 17.26,
    "clip": "setup1",
    "text": "Gently tighten your stomach and start with your back flat, neither sagging nor arched."
   },
   {
-   "at": 21.95,
-   "until": 24.33,
+   "at": 18.02,
+   "until": 20.4,
    "clip": "setup2",
    "text": "If your knees are sore, kneel on a cushion."
   },
   {
-   "at": 25.1,
-   "until": 29.18,
+   "at": 21.17,
+   "until": 25.25,
    "clip": "move0",
    "text": "Breathe in as you let your belly drop and lift your chest and tailbone."
   },
   {
-   "at": 29.7,
-   "until": 33.44,
+   "at": 25.77,
+   "until": 29.51,
    "clip": "move1",
    "text": "Breathe out as you round your back up and tuck your chin and tailbone."
   },
   {
-   "at": 34.7,
-   "until": 38.56,
+   "at": 30.77,
+   "until": 34.63,
    "clip": "move2",
    "text": "Start with small movements and go further only as it feels good."
   },
   {
-   "at": 42.6,
-   "until": 48.24,
+   "at": 38.67,
+   "until": 44.31,
    "clip": "move3",
    "text": "After every third rep, sit your hips back toward your heels with your arms long, then come back up."
   },
   {
-   "at": 49.6,
-   "until": 52.03,
+   "at": 45.67,
+   "until": 48.1,
    "clip": "rep",
    "text": "Each dip and round together is one rep."
   },
   {
-   "at": 55.0,
-   "until": 59.06,
+   "at": 51.07,
+   "until": 55.13,
    "clip": "feel0",
    "text": "Feel your back move freely, not stretch hard: this eases your spine."
   },
   {
-   "at": 59.9,
-   "until": 64.65,
+   "at": 55.97,
+   "until": 60.72,
    "clip": "feel1",
    "text": "Your wrists should feel comfortable: if they ache, spread your weight or use your fists."
   },
   {
-   "at": 65.5,
-   "until": 70.51,
+   "at": 61.57,
+   "until": 66.58,
    "clip": "watch0",
    "text": "A common mistake is throwing your head back. Keep your neck long, in line with your back."
   },
   {
-   "at": 71.9,
-   "until": 72.73,
+   "at": 67.97,
+   "until": 68.8,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 72.8,
-   "until": 74.56,
+   "at": 68.87,
+   "until": 70.63,
    "clip": "key",
    "text": "Move slowly, with your breath."
   }
  ],
  "words": [
   {
-   "at": 6.65,
-   "until": 7.75,
+   "at": 3.88,
+   "until": 5.05,
    "title": "Lower back"
   },
   {
-   "at": 7.85,
-   "until": 9.9,
+   "at": 5.1,
+   "until": 6.27,
    "title": "Upper back"
   },
   {
-   "at": 10.9,
-   "until": 12.8,
+   "at": 6.97,
+   "until": 8.87,
    "title": "On all fours",
    "sub": "on a mat"
   },
   {
-   "at": 12.85,
-   "until": 14.1,
+   "at": 8.92,
+   "until": 10.17,
    "title": "Hands",
    "sub": "under your shoulders"
   },
   {
-   "at": 14.2,
-   "until": 15.9,
+   "at": 10.27,
+   "until": 11.97,
    "title": "Knees",
    "sub": "under your hips"
   },
   {
-   "at": 16.5,
-   "until": 18.2,
+   "at": 12.57,
+   "until": 14.27,
    "title": "Tighten",
    "sub": "your stomach, gently"
   },
   {
-   "at": 18.3,
-   "until": 21.4,
+   "at": 14.37,
+   "until": 17.47,
    "title": "Back flat",
    "sub": "neither sagging nor arched"
   },
   {
-   "at": 21.9,
-   "until": 24.5,
+   "at": 17.97,
+   "until": 20.57,
    "title": "Sore knees?",
    "sub": "kneel on a cushion"
   },
   {
-   "at": 25.1,
-   "until": 27.3,
+   "at": 21.17,
+   "until": 23.37,
    "title": "Breathe in",
    "sub": "belly drops"
   },
   {
-   "at": 27.4,
-   "until": 29.4,
+   "at": 23.47,
+   "until": 25.47,
    "title": "Tailbone up",
    "sub": "chest lifts too"
   },
   {
-   "at": 29.7,
-   "until": 31.7,
+   "at": 25.77,
+   "until": 27.77,
    "title": "Breathe out",
    "sub": "round your back up"
   },
   {
-   "at": 31.8,
-   "until": 33.7,
+   "at": 27.87,
+   "until": 29.77,
    "title": "Tuck",
    "sub": "chin and tailbone"
   },
   {
-   "at": 34.8,
-   "until": 37.8,
+   "at": 30.87,
+   "until": 33.87,
    "title": "Start small",
    "sub": "small dip, small round"
   },
   {
-   "at": 37.9,
-   "until": 42.1,
+   "at": 33.97,
+   "until": 38.17,
    "title": "Then go further",
    "sub": "if it feels good"
   },
   {
-   "at": 43.2,
-   "until": 45.2,
+   "at": 39.27,
+   "until": 41.27,
    "title": "Sit back",
    "sub": "hips toward your heels"
   },
   {
-   "at": 45.3,
-   "until": 46.8,
+   "at": 41.37,
+   "until": 42.87,
    "title": "Arms long"
   },
   {
-   "at": 46.9,
-   "until": 49.1,
+   "at": 42.97,
+   "until": 45.17,
    "title": "Come back up"
   },
   {
-   "at": 49.6,
-   "until": 54.2,
+   "at": 45.67,
+   "until": 50.27,
    "title": "Dip, then round",
    "sub": "always as a pair"
   },
   {
-   "at": 55.0,
-   "until": 59.3,
+   "at": 51.07,
+   "until": 55.37,
    "title": "Easy movement",
    "sub": "not a hard stretch"
   },
   {
-   "at": 59.9,
-   "until": 62.2,
+   "at": 55.97,
+   "until": 58.27,
    "title": "Wrists comfortable",
    "sub": "spread your weight"
   },
   {
-   "at": 62.4,
-   "until": 64.8,
+   "at": 58.47,
+   "until": 60.87,
    "title": "Wrists ache?",
    "sub": "use your fists"
   },
   {
-   "at": 65.7,
-   "until": 68.2,
+   "at": 61.77,
+   "until": 64.27,
    "title": "Not this",
    "sub": "head thrown back",
    "bad": true
   },
   {
-   "at": 69.0,
-   "until": 71.5,
+   "at": 65.07,
+   "until": 67.57,
    "title": "This",
    "sub": "neck long, in line"
   },
   {
-   "at": 72.8,
-   "until": 74.7,
+   "at": 68.87,
+   "until": 70.77,
    "title": "Breathe in",
    "sub": "slowly"
   },
   {
-   "at": 74.8,
-   "until": 77.9,
+   "at": 70.87,
+   "until": 73.97,
    "title": "Breathe out",
    "sub": "slowly"
   }
