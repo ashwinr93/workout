@@ -1,304 +1,285 @@
 {
  "name": "Sumo Deadlift",
- "dose": "Three sets. 10 to 12 reps. Rest a minute or two between sets.",
- "seconds": 76.35,
+ "seconds": 69.57,
  "loop": 29.5,
  "lines": [
   {
-   "at": 0.4,
-   "until": 1.34,
+   "at": 0.3,
+   "until": 1.24,
    "clip": "next",
    "text": "Next up,"
   },
   {
-   "at": 1.4,
-   "until": 2.61,
+   "at": 1.3,
+   "until": 2.51,
    "clip": "name",
    "text": "Sumo Deadlift."
   },
   {
-   "at": 3.35,
-   "until": 4.38,
-   "clip": "sets",
-   "text": "Three sets."
-  },
-  {
-   "at": 4.5,
-   "until": 5.9,
-   "clip": "target",
-   "text": "10 to 12 reps."
-  },
-  {
-   "at": 6.2,
-   "until": 8.12,
-   "clip": "rest",
-   "text": "Rest a minute or two between sets."
-  },
-  {
-   "at": 8.75,
-   "until": 11.81,
+   "at": 2.81,
+   "until": 5.87,
    "clip": "works",
    "text": "This one works your glutes, adductors and hamstrings."
   },
   {
-   "at": 13.5,
-   "until": 14.7,
+   "at": 6.72,
+   "until": 7.92,
    "clip": "kit",
    "text": "You need a dumbbell."
   },
   {
-   "at": 15.25,
-   "until": 21.35,
+   "at": 8.47,
+   "until": 14.57,
    "clip": "setup0",
    "text": "Feet wide, toes turned slightly out: a wide stance keeps you more upright, easing your lower back."
   },
   {
-   "at": 21.85,
-   "until": 26.2,
+   "at": 15.07,
+   "until": 19.42,
    "clip": "setup1",
    "text": "Squat down, hips back and back flat, and take the handle in both hands."
   },
   {
-   "at": 26.75,
-   "until": 31.16,
+   "at": 19.97,
+   "until": 24.38,
    "clip": "setup2",
    "text": "Brace your stomach, shoulders down and back: it helps steady your lower back."
   },
   {
-   "at": 31.55,
-   "until": 33.36,
+   "at": 24.77,
+   "until": 26.58,
    "clip": "setup3",
    "text": "Stand up with it, arms long."
   },
   {
-   "at": 34.35,
-   "until": 37.96,
+   "at": 27.57,
+   "until": 31.18,
    "clip": "move0",
    "text": "Breathe in, push your hips back and bend your knees to lower the weight."
   },
   {
-   "at": 38.35,
-   "until": 43.73,
+   "at": 31.57,
+   "until": 36.95,
    "clip": "move1",
    "text": "Keep it close, straight down between your legs: further away, it loads your lower back more."
   },
   {
-   "at": 44.1,
-   "until": 48.41,
+   "at": 37.32,
+   "until": 41.63,
    "clip": "move2",
    "text": "Lower until it nearly touches the floor, as far as your back stays flat."
   },
   {
-   "at": 48.65,
-   "until": 52.71,
+   "at": 41.87,
+   "until": 45.93,
    "clip": "move3",
    "text": "Breathe out, push through your heels and drive your hips forward to stand tall."
   },
   {
-   "at": 53.65,
-   "until": 58.41,
+   "at": 46.87,
+   "until": 51.63,
    "clip": "feel0",
    "text": "Feel it in your glutes and thighs, not your back: your hips and legs do the lifting."
   },
   {
-   "at": 58.6,
-   "until": 62.09,
+   "at": 51.82,
+   "until": 55.31,
    "clip": "feel1",
    "text": "You may feel your inner thighs too: the wide stance works them."
   },
   {
-   "at": 63.75,
-   "until": 69.23,
+   "at": 56.97,
+   "until": 62.45,
    "clip": "watch0",
    "text": "A common mistake is your hips rising before your chest. Lift your chest and hips together."
   },
   {
-   "at": 70.25,
-   "until": 71.08,
+   "at": 63.47,
+   "until": 64.3,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 71.2,
-   "until": 73.56,
+   "at": 64.42,
+   "until": 66.78,
    "clip": "key",
    "text": "Wide stance, knees follow your toes."
   }
  ],
  "words": [
   {
-   "at": 9.0,
-   "until": 10.1,
+   "at": 3.11,
+   "until": 4.0,
    "title": "Glutes"
   },
   {
-   "at": 10.2,
-   "until": 11.2,
+   "at": 4.05,
+   "until": 5.13,
    "title": "Adductors",
    "sub": "your inner thighs"
   },
   {
-   "at": 11.3,
-   "until": 12.9,
+   "at": 5.18,
+   "until": 6.17,
    "title": "Hamstrings"
   },
   {
-   "at": 13.5,
-   "until": 15.05,
+   "at": 6.72,
+   "until": 8.27,
    "title": "One dumbbell"
   },
   {
-   "at": 15.25,
-   "until": 17.25,
+   "at": 8.47,
+   "until": 10.47,
    "title": "Feet wide"
   },
   {
-   "at": 17.35,
-   "until": 19.15,
+   "at": 10.57,
+   "until": 12.37,
    "title": "Toes",
    "sub": "turned slightly out"
   },
   {
-   "at": 19.25,
-   "until": 21.35,
+   "at": 12.47,
+   "until": 14.57,
    "title": "Wide stance",
    "sub": "keeps you more upright"
   },
   {
-   "at": 21.95,
-   "until": 24.2,
+   "at": 15.17,
+   "until": 17.42,
    "title": "Squat down",
    "sub": "hips back, back flat"
   },
   {
-   "at": 24.35,
-   "until": 26.45,
+   "at": 17.57,
+   "until": 19.67,
    "title": "Both hands",
    "sub": "on the handle"
   },
   {
-   "at": 26.85,
-   "until": 28.0,
+   "at": 20.07,
+   "until": 21.22,
    "title": "Brace",
    "sub": "your stomach"
   },
   {
-   "at": 28.1,
-   "until": 29.5,
+   "at": 21.32,
+   "until": 22.72,
    "title": "Shoulders",
    "sub": "down and back"
   },
   {
-   "at": 29.6,
-   "until": 31.25,
+   "at": 22.82,
+   "until": 24.47,
    "title": "Held firm",
    "sub": "it steadies your lower back"
   },
   {
-   "at": 31.65,
-   "until": 33.95,
+   "at": 24.87,
+   "until": 27.17,
    "title": "Stand up",
    "sub": "arms long"
   },
   {
-   "at": 34.4,
-   "until": 35.2,
+   "at": 27.62,
+   "until": 28.42,
    "title": "Breathe in"
   },
   {
-   "at": 35.3,
-   "until": 38.05,
+   "at": 28.52,
+   "until": 31.27,
    "title": "Hips back",
    "sub": "and bend your knees"
   },
   {
-   "at": 38.4,
-   "until": 39.4,
+   "at": 31.62,
+   "until": 32.62,
    "title": "Keep it close"
   },
   {
-   "at": 39.55,
-   "until": 41.55,
+   "at": 32.77,
+   "until": 34.77,
    "title": "Straight down",
    "sub": "between your legs"
   },
   {
-   "at": 41.65,
-   "until": 43.75,
+   "at": 34.87,
+   "until": 36.97,
    "title": "Close to you",
    "sub": "easier on your back"
   },
   {
-   "at": 44.2,
-   "until": 46.25,
+   "at": 37.42,
+   "until": 39.47,
    "title": "Lower",
    "sub": "nearly to the floor"
   },
   {
-   "at": 46.35,
-   "until": 48.35,
+   "at": 39.57,
+   "until": 41.57,
    "title": "Only as far",
    "sub": "as your back stays flat"
   },
   {
-   "at": 48.7,
-   "until": 49.5,
+   "at": 41.92,
+   "until": 42.72,
    "title": "Breathe out"
   },
   {
-   "at": 49.55,
-   "until": 50.65,
+   "at": 42.77,
+   "until": 43.87,
    "title": "Push",
    "sub": "through your heels"
   },
   {
-   "at": 50.75,
-   "until": 51.8,
+   "at": 43.97,
+   "until": 45.02,
    "title": "Hips forward"
   },
   {
-   "at": 51.9,
-   "until": 53.05,
+   "at": 45.12,
+   "until": 46.27,
    "title": "Stand tall"
   },
   {
-   "at": 54.05,
-   "until": 56.35,
+   "at": 47.27,
+   "until": 49.57,
    "title": "Glutes and thighs",
    "sub": "do the lifting"
   },
   {
-   "at": 56.45,
-   "until": 58.35,
+   "at": 49.67,
+   "until": 51.57,
    "title": "Not your back"
   },
   {
-   "at": 58.65,
-   "until": 61.95,
+   "at": 51.87,
+   "until": 55.17,
    "title": "Inner thighs",
    "sub": "work in a wide stance"
   },
   {
-   "at": 64.45,
-   "until": 66.95,
+   "at": 57.67,
+   "until": 60.17,
    "title": "Not this",
    "sub": "hips rising first",
    "bad": true
   },
   {
-   "at": 67.5,
-   "until": 69.75,
+   "at": 60.72,
+   "until": 62.97,
    "title": "This",
    "sub": "chest and hips together"
   },
   {
-   "at": 71.2,
-   "until": 72.2,
+   "at": 64.42,
+   "until": 65.42,
    "title": "Wide stance"
   },
   {
-   "at": 72.3,
-   "until": 75.85,
+   "at": 65.52,
+   "until": 69.07,
    "title": "Knees",
    "sub": "follow your toes"
   }

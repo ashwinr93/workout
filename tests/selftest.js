@@ -165,7 +165,7 @@
   // Films that don't exist yet: with them, f runs as if these exercises had theirs, saying the library's text
   const standIn = (key) => {
     const d = describe(key, 0), z = dose(key), L = lineOf(key, 0), len = (t) => Voice.manifest[clipId(t)];
-    const lines = [["next", SAY.nextUp()], ["name", SAY.name(key, 0)], ["sets", SAY.sets(z.sets)], ["target", SAY.target(z)], ["works", SAY.works(key, 0)], ...(SAY.kit(key, 0) ? [["kit", SAY.kit(key, 0)]] : []),
+    const lines = [["next", SAY.nextUp()], ["name", SAY.name(key, 0)], ["works", SAY.works(key, 0)], ...(SAY.kit(key, 0) ? [["kit", SAY.kit(key, 0)]] : []),
       ...["setup", "move"].flatMap((p) => d[p].map((_, i) => [p + i, L(p, i)])), ...(d.rep ? [["rep", L("rep", 0)]] : []), ...d.feel.map((_, i) => ["feel" + i, L("feel", i)]),
       ...(d.watch.length ? [["watch0", L("watch", 0)]] : []), ["remember", SAY.remember()], ["key", SAY.key(key, 0)]];
     let t = 0.4;
@@ -204,7 +204,7 @@
   function expected(st) {
     const vi = Workout.variantOf(st.key), d = describe(st.key, vi), z = st.dose, L = lineOf(st.key, vi), film = taught(st.key);
     if (film && st.type === "work") return [];   // its lesson has said it all
-    if (st.type === "next")   // Up next: what, how much, what it works, the kit, the set-up (and with a film, the walkthrough)
+    if (st.type === "next")   // Up next: what, what it works, the kit, the set-up (and with a film, the walkthrough), how much
       return [...(film ? walkthrough(st.key, vi) : []), SAY.name(st.key, vi), ...(z.sets > 1 ? [SAY.sets(z.sets)] : []), SAY.target(z), SAY.works(st.key, vi),
         ...(SAY.kit(st.key, vi) ? [SAY.kit(st.key, vi)] : []), ...d.setup.map((_, i) => L("setup", i))];
     if (!z.time) return walkthrough(st.key, vi);
@@ -1087,6 +1087,11 @@
         const long = await new Promise((yes) => { const v = document.createElement("video"); v.preload = "metadata"; v.muted = true; v.onloadedmetadata = () => yes(v.duration); v.onerror = () => yes(0); v.src = `films/${key}/${name}`; });
         check(Math.abs(long - sec) < 0.2, `${at}: films/${key}/${name} is ${long ? `${long.toFixed(1)} s long, lesson.json says ${sec}` : "missing, or can't be played"}`);
       }
+      // it opens with the whole move while the coach says the name and what it works, then goes straight to the set-up;
+      // how much is the plan's to say, and the coach says it at the end
+      const before = f.lines.findIndex((l) => l.clip === "works"), then = f.lines[before + 1];
+      check(f.lines.slice(0, before + 1).map((l) => l.clip).join() === "next,name,works" && !f.lines.some((l) => /^(sets|target|rest)$/.test(l.clip)), `${at}: it opens with ${f.lines.slice(0, before + 1).map((l) => l.clip).join(", ")}, not next, name, works`);
+      check(f.lines[before].at <= 4 && then.at <= 8, `${at}: the first thing to do is said ${then.at} s in`);
       // a loop that keeps to one side of an exercise done a side at a time says there's another
       if (!EX[key].time && /each (side|leg|arm)/.test(EX[key].unit || "")) check((f.loopWords || []).some((w) => /other|switch/i.test(`${w.title} ${w.sub}`)), `${at}: the loop shows one side and never says to do the other (loopWords)`);
     }
@@ -1110,12 +1115,14 @@
       if (mode !== "coach") Sound.set(mode);
     };
 
-    // 1. left alone: the coach gives this plan's amount, the film the rest; then the loop, and a quiet coach
+    // 1. left alone: the coach says the name, the film the rest, and the coach this plan's amount, last; then the loop,
+    // and a quiet coach
     let name = "a lesson left alone";
     await open();
     check(W.timer.left > Film.length(), `${name}: the count starts at ${Math.round(W.timer.left)} s, too short for the lesson`);
     await settle(1);
     check(filmOn() && Film.el.classList.contains("now") && $("vid-count").textContent.includes("Lesson"), `${name}: the film isn't on screen`);
+    check(Film.el.currentTime < 1.5, `${name}: the picture opens ${Film.el.currentTime.toFixed(1)} s in, not with the whole move`);
     await says("works"); check(panel() === "setup" && $("panel").querySelector(".cues:not([hidden]) li").classList.contains("on"), `${name}: the panel is past the first set-up line before the film gets to it`);
     for (const [clip, sec] of [["setup1", "setup"], ["move2", "move"], ["watch0", "watch"], ["feel0", "feel"]].sort((a, b) => f.lines.findIndex((l) => l.clip === a[0]) - f.lines.findIndex((l) => l.clip === b[0]))) {
       check(await says(clip) && W.step().type === "next", `${name}: ${clip} wasn't said in Up next`);
@@ -1127,7 +1134,8 @@
     await until(() => !Film.run, 60); await settle(0.3); check(taught() === ".form" && panel() === "setup", `${name}: after the lesson the panel shows ${taught()}`);
     await until(() => W.step().type === "work", 60); await settle(200);
     whole(name);
-    check(times(SAY.sets(4)) === 1 && times(SAY.target({ ...W.step().dose })) === 1 && !T.said.some((x) => x.film && /^(sets|target|rest|name|next)$/.test(x.clip)), `${name}: the amount isn't this plan's, said once by the coach`);
+    check(times(SAY.sets(4)) === 1 && times(SAY.target({ ...W.step().dose })) === 1 && !T.said.some((x) => x.film && /^(name|next)$/.test(x.clip)), `${name}: the amount isn't this plan's, said once by the coach`);
+    check(texts().indexOf(SAY.sets(4)) > texts().indexOf(SAY.key(K, 0)), `${name}: the amount wasn't said last, just before you start`);
     check(T.said.every((x) => x.step === 0), `${name}: the coach spoke again on the exercise screen: ${T.said.filter((x) => x.step).map((x) => x.text).join(" ")}`);
     check(looping() && $("film-again").hidden, `${name}: the loop isn't playing on the exercise screen, or Watch again is still there`);
 
@@ -1137,10 +1145,12 @@
     check(W.step().type === "work" && !Film.el.paused, `${name}: the sentence stopped`);
     await until(() => looping(), 15); check(Date.now() >= FM.until - 100 && looping(), `${name}: no loop once the sentence was over`);
     await settle(200); whole(name);
+    const amountFirst = () => { const at = texts().indexOf(SAY.target(W.step().dose)), then = T.said.findIndex((x) => x.step === 1 && !x.film && x.text !== SAY.sets(4)); return times(SAY.sets(4)) === 1 && times(SAY.target(W.step().dose)) === 1 && at === then; };
+    check(amountFirst(), `${name}: the amount wasn't said, once, before the rest`);
     // and in the coach's opening, before the film has said a word
     name = "I'm ready in the opening";
     await open(); await settle(2); $("c-done").click(); await settle(200);
-    check(!T.said.some((x) => x.film) && looping() && walkthrough(K, 0).every((t) => times(t) === 1) && !T.cuts.length, `${name}: the walkthrough wasn't the coach's, over the loop`);
+    check(!T.said.some((x) => x.film) && looping() && walkthrough(K, 0).every((t) => times(t) === 1) && amountFirst() && !T.cuts.length, `${name}: the walkthrough wasn't the coach's, over the loop`);
     // and straight on past the exercise: the sentence ends unseen, then the next exercise is introduced
     name = "two taps mid-lesson";
     await open(); await says("setup1"); await settle(0.5); $("c-done").click(); $("c-done").click();
@@ -1182,11 +1192,19 @@
     await open(); W.plan = { link: `v1/t:T/mon:A:${K}.4x6-8`, days: [W.day] }; await says("move1"); $("c-swap").click(); T.cuts = [];
     [...$("swap-sheet").querySelectorAll("[data-c]")].find((b) => b.textContent.includes("More reps")).click(); await settle(1);
     check($("panel").textContent.includes("8–10") && T.said.filter((x) => x.clip === "setup0").length === 1 && !Film.el.paused, `${name}: the lesson started again, or the amount didn't change`);
+    const oneAmount = () => { const said = texts().filter((t) => /reps/.test(t) && !script.includes(t)); return said.length === 1 && said[0] === SAY.target(W.step().dose); };
+    await until(() => W.step().type === "work", 200); await settle(100); check(oneAmount(), `${name}: the coach said the old one, or not the new`);
+    Swaps.mem = {};
+    name = "a new amount as the old one is being said";
+    await open(); await until(() => Voice.playing && Voice.line.amount, 200); W.plan = { link: `v1/t:T/mon:A:${K}.4x6-8`, days: [W.day] }; T.cuts = [];
+    $("c-swap").click(); [...$("swap-sheet").querySelectorAll("[data-c]")].find((b) => b.textContent.includes("More reps")).click();
+    await until(() => W.step().type === "work", 100); await settle(100); whole2(name);
+    check(oneAmount(), `${name}: said "${T.said.slice(-4).map((x) => x.text).join(" ")}"`);
     Swaps.mem = {};
     // after the lesson: the loop runs on, and the coach says the new amount and nothing else
     const more = (label) => { W.plan = { link: `v1/t:T/mon:A:${K}.4x6-8`, days: [W.day] }; $("c-swap").click(); [...$("swap-sheet").querySelectorAll("[data-c]")].find((b) => b.textContent.includes(label)).click(); };
     for (const mode of ["coach", "off"]) {
-      name = `a new amount after the lesson, ${mode}`; await open({}, undefined, mode); await until(() => !Film.run, 200); await settle(1); $("c-add").click(); T.said = []; T.cuts = [];
+      name = `a new amount after the lesson, ${mode}`; await open({}, undefined, mode); await until(() => !Film.run && (mode === "off" || (W.told && Voice.idle())), 200); await settle(1); $("c-add").click(); T.said = []; T.cuts = [];
       const at = Film.loop.currentTime; more("More reps"); await settle(0.5); check(looping() && !Film.run && Film.loop.currentTime >= at && $("panel").textContent.includes("8–10"), `${name}: the loop didn't run on, or the amount didn't change`);
       await settle(8); check(texts().join() === (mode === "coach" ? SAY.target(W.step().dose) : "") && W.step().type === "next", `${name}: said "${texts().join(" ")}"`);
       if (mode === "coach") { T.said = []; more("More reps"); more("Fewer reps"); await settle(8); check(texts().at(-1) === SAY.target(W.step().dose) && texts().length <= 2 && !T.cuts.length, `${name}, twice: said "${texts().join(" ")}"`); }
