@@ -14,7 +14,7 @@ WS_GIRD=(.30,.46)      # how much of the arm's movement his shoulder blade follo
 WS_UP=(2.,8.)      # his collarbones, up, degrees: they rise a little with the arms, and no more
 WS_FWD=(9.,13.)      # and forward round his ribs, as he presses into the wall
 WS_NECK=(3.,13.)      # his head goes back a little as his eyes follow his hands
-WS_SHRUG=(42.,20.)      # the mistake: how much more his collarbones lift, and how far his head sinks between them, degrees
+WS_SHRUG=(46.,20.)      # the mistake: how much more his collarbones lift, and how far his head sinks between them, degrees
 WS_TOWEL=(23.,36.,.7)      # the towel: half its width, its height and how thick it lies, cm
 WS_HEM=13.      # it reaches this far below his wrists
 WS_PRESS=(.1,.27)      # how far his hands press into it, palms flat and on their edges, cm
@@ -78,7 +78,7 @@ def wsrep(u): return ws_at(u,min(1.,u/WS_GO))      # hands at the start, feet le
 def ws_cloth(D,P,s='.R'):      # the towel gathered in one hanging hand: a little of it above the fist, the rest hanging in folds
     W_=D['wrist'+s]; H=HAND[s]; c=P[IDX['wrist'+s]]+W_@(H['hd']*H['len']*.98+H['pn']*2.3); nu,nq=40,26; a=np.linspace(0,2*np.pi,nu,endpoint=False); V=[]
     for q in np.linspace(0,1,nq):
-        y=3.4-WS_HANG*q; g=ws_ez((q-.10)/.6); w=1.25+6.6*g+.5*np.exp(-((q-0.)/.05)**2); t=1.0+.8*g; r=1+.09*g*np.cos(a*5+.6)+.07*g*np.cos(a*3+1.); V.append(c+np.stack([w*np.cos(a)*r,np.full(nu,y)+.5*g*np.cos(a+.4),t*np.sin(a)*r+.5*g*np.sin(a*0+3.*q)],1))
+        y=3.4-WS_HANG*q; g=ws_ez((q-.10)/.6); w=1.25+6.6*g+.5*np.exp(-((q-0.)/.05)**2); t=1.0+.8*g; r=1+.15*g*np.cos(a*5+.6)+.08*g*np.cos(a*3+1.); V.append(c+np.stack([w*np.cos(a)*r,np.full(nu,y)+g**2*(1.6*np.cos(a+.4)+2.2*np.cos(a*3+1.4)),t*np.sin(a)*r+.5*g*np.sin(a*0+3.*q)],1))
     V=np.concatenate(V+[np.array([c+[0,3.6,0],c+[0,3.4-WS_HANG-.1,0]])]); F_=[(r*nu+i,r*nu+(i+1)%nu,(r+1)*nu+(i+1)%nu,(r+1)*nu+i) for r in range(nq-1) for i in range(nu)]+[(nq*nu,(i+1)%nu,i) for i in range(nu)]+[(nq*nu+1,(nq-1)*nu+i,(nq-1)*nu+(i+1)%nu) for i in range(nu)]; return('wstowel',V,F_)
 WS_HANG=37.      # how long the towel hangs, held in one hand, cm
 def wsstand(u):      # stood tall in front of the wall, the towel in his near hand: breathed out (0), in (1)
@@ -87,10 +87,10 @@ def wsflat(u): return ws_at(.22*ws_ez(u),0.,edge=0.)      # both palms flat on t
 def wsroll(u): return ws_at(0.,0.,edge=ws_ez(u))      # the palms (0) rolled onto the edges of the hands, thumbs toward him (1)
 WS_BAD=(.30,.70)      # where on the way up his shoulders start to creep, and where he stops and sees it
 def wsshrug(u): h=ws_mix(WS_BAD,u); return ws_at(h,min(1.,h/WS_GO),shrug=ws_ez(u/.9))      # the mistake: his shoulders come up to his ears as his hands go up
-def wsfix(u): h=ws_mix((WS_BAD[1],1.),u); return ws_at(h,1.,shrug=1-ws_ez(u/.75))      # his shoulders come down again, and his little fingers reach on up
-def ws_spots(D,P):      # places the marks need: ahead of the near toes on the floor, and the foot of the wall there; on the open wall beside the towel, level with his wrists, and at the start and the top; in the air beside his elbow, and the wall there; the near hand's little-finger edge, wrist to tip; the top of the near shoulder, and the outside of the far one; the working shoulder; the skin over each shoulder blade
-    X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; W_=P[IDX['wrist.R']]; F_=P[IDX['foot.R']]; y0=ws_stood()[1]; z=WS_TOWEL[0]+12.; S0=HEADS[IDX['upperarm01.R']]; B=HEADS[IDX['shoulder01.R']]; f=np.array([F_[0]+22.5,FL,F_[2]+1.5]); c,k=D['wrist.R'],HAND['.R']; e=lambda a:W_+c@(k['hd']*a-k['kn']*4.6)
-    r={'wstoe':f,'wsfoot':np.array([WS_WALL-1.4,FL,f[2]]),'wsgo0':np.array([18.,FL,WS_FEET+13]),'wsgo1':np.array([18.+WS_STEP,FL,WS_FEET+13]),'wsnow':np.array([WS_WALL,W_[1]+4,z]),'wslow':np.array([WS_WALL,y0+WS_LOW+4,z]),'wstop':np.array([WS_WALL,y0+WS_HIGH+4,z]),'wsair':np.array([WS_WALL-20.,W_[1]-24,z+10.]),'wswall':np.array([WS_WALL-1.,W_[1]-24,z+10.]),'wsheel':e(0.),'wstip':e(17.)}
+def wsfix(u): h=ws_mix((WS_BAD[1],1.),max(0.,u-.4)/.6*ws_ez((u-.4)/.3)); return ws_at(h,1.,shrug=1-ws_ez(u/.55))      # his shoulders come down first, his hands staying where they are; then his little fingers reach on up
+def ws_spots(D,P):      # places the marks need: ahead of the near toes on the floor, and the foot of the wall there; on the open wall beside the towel, level with his wrists, and at the start and the top; in the air behind the heel of his far hand, and close to it; the near hand's little-finger edge, wrist to tip; the top of the near shoulder, and the outside of the far one; the working shoulder; the skin over each shoulder blade
+    X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; W_=P[IDX['wrist.R']]; F_=P[IDX['foot.R']]; y0=ws_stood()[1]; z=WS_TOWEL[0]+12.; S0=HEADS[IDX['upperarm01.R']]; B=HEADS[IDX['shoulder01.R']]; f=np.array([F_[0]+22.5,FL,F_[2]+1.5]); c,k=D['wrist.R'],HAND['.R']; H=X[ws_own('.R')]; f_=(H-W_)@c; e=lambda a:(lambda q:q[np.argmin(((q-W_)@c)@k['kn'])])(H[np.abs(f_@k['hd']-a)<1.])
+    r={'wstoe':f,'wsfoot':np.array([WS_WALL-1.4,FL,f[2]]),'wsgo0':np.array([18.,FL,WS_FEET+13]),'wsgo1':np.array([18.+WS_STEP,FL,WS_FEET+13]),'wsnow':np.array([WS_WALL,W_[1]+4,z]),'wslow':np.array([WS_WALL,y0+WS_LOW+4,z]),'wstop':np.array([WS_WALL,y0+WS_HIGH+4,z]),'wsair':P[IDX['wrist.L']]+[-25.,-1.,0.],'wswall':P[IDX['wrist.L']]+[-7.,-1.,0.],'wsheel':e(1.5),'wsmid':e(8.),'wstip':e(15.5)}
     r.update({'wssho':near(S0+[0,6.,-3.]),'wsfar':near(HEADS[IDX['upperarm01.L']]+[-2.,3.,-7.]),'wsdelt':near(S0+[-2.,2.,7.])}); r.update({'wsblade'+m:near(np.array([-11.,51.,sg*8.])) for m,sg in(('R',1.),('L',-1.))}); return r
 MOVES.update(wsrep=wsrep,wsstand=wsstand,wsflat=wsflat,wsroll=wsroll,wsshrug=wsshrug,wsfix=wsfix)
 WS_TONE='#54708a'      # a dull blue, so that his hands stand out on it and it stands out on the wall
