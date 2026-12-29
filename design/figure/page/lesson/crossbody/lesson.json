@@ -1,0 +1,157 @@
+{
+ "name": "Cross body shoulder stretch",
+ "seconds": 40.75,
+ "loop": 24.0,
+ "getin": 5.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.0,
+   "clip": "name",
+   "text": "Cross body shoulder stretch."
+  },
+  {
+   "at": 3.35,
+   "until": 5.34,
+   "clip": "works",
+   "text": "This one stretches your rear delts."
+  },
+  {
+   "at": 6.25,
+   "until": 8.97,
+   "clip": "setup0",
+   "text": "Stand or sit tall, your shoulders relaxed."
+  },
+  {
+   "at": 10.05,
+   "until": 13.48,
+   "clip": "move0",
+   "text": "Bring one arm straight across your chest, at about shoulder height."
+  },
+  {
+   "at": 14.45,
+   "until": 18.73,
+   "clip": "move1",
+   "text": "Hold it at the elbow with your other hand and gently pull it toward your chest."
+  },
+  {
+   "at": 20.45,
+   "until": 23.4,
+   "clip": "feel0",
+   "text": "Feel a gentle stretch across the back of your shoulder."
+  },
+  {
+   "at": 24.85,
+   "until": 30.72,
+   "clip": "watch0",
+   "text": "A common mistake is your shoulder rolling forward. Keep your shoulder blade back to stretch the shoulder."
+  },
+  {
+   "at": 32.25,
+   "until": 33.08,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 33.25,
+   "until": 35.63,
+   "clip": "key",
+   "text": "Keep the shoulder down, away from your ear."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.4,
+   "until": 5.7,
+   "title": "Rear delts",
+   "sub": "back of your shoulder"
+  },
+  {
+   "at": 6.25,
+   "until": 9.55,
+   "title": "Stand or sit tall",
+   "sub": "shoulders relaxed"
+  },
+  {
+   "at": 10.05,
+   "until": 13.95,
+   "title": "Arm across",
+   "sub": "about shoulder height"
+  },
+  {
+   "at": 14.45,
+   "until": 16.65,
+   "title": "Hold the elbow",
+   "sub": "with your other hand"
+  },
+  {
+   "at": 16.85,
+   "until": 19.85,
+   "title": "Gently pull",
+   "sub": "toward your chest"
+  },
+  {
+   "at": 20.55,
+   "until": 24.15,
+   "title": "Feel it here",
+   "sub": "back of the shoulder"
+  },
+  {
+   "at": 25.55,
+   "until": 27.95,
+   "title": "Not this",
+   "sub": "shoulder rolls forward",
+   "bad": true
+  },
+  {
+   "at": 28.15,
+   "until": 31.75,
+   "title": "This",
+   "sub": "shoulder blade back"
+  },
+  {
+   "at": 33.25,
+   "until": 36.35,
+   "title": "Shoulder down",
+   "sub": "away from your ear"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.2,
+   "until": 2.1,
+   "title": "Arm across",
+   "sub": "about shoulder height",
+   "line": "move0"
+  },
+  {
+   "at": 2.3,
+   "until": 4.7,
+   "title": "Hold the elbow",
+   "sub": "then gently pull",
+   "line": "move1"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Shoulder down",
+   "sub": "away from your ear",
+   "line": "key"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Gently pull",
+   "sub": "toward your chest",
+   "line": "move1"
+  }
+ ]
+}
