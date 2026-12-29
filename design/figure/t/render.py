@@ -44,6 +44,7 @@ SET.update({k:(k,(['lhhams'],[]),dict(side=1)) for k in('lhslide','lhup','lhlong
 SET.update({k:(k,(['glutes'],[]),dict(side=1)) for k in PG_ALL}); CAMS.update({k:((0,-50,0),58,16,520) for k in PG_ALL})      # pigeon pose (pigeon.py)
 SET.update({k:(k,(['lats','upperback'],[]),{}) for k in('crrow','crheave')}); CAMS.update({k:((8,-18,0),122,22,500) for k in('crrow','crheave')})      # the chest-supported row (csrow.py)
 SET.update({k:(k,(['kpobl'],[]),dict(side=-1)) for k in KP_ALL}); CAMS.update({k:((0,-55,-2),0,10,420) for k in KP_ALL})      # the kneeling side plank (plank.py): its red is on the side nearest the mat, his left
+SET.update({k:(k,(['biceps','forearms'],[]),{}) for k in HC_ALL}); CAMS.update({k:((4,-20,0),50,12,560) for k in HC_ALL})      # the incline hammer curl (hammercurl.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

@@ -317,4 +317,14 @@ def plank_check(mv,u,_at={}):      # the kneeling side plank: the lower knee and
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('kplie',3),('kpprop',15),('kphand',9),('kplift',9),('kphold',3),('kproll',9),('kpin',19)):
     for u in np.linspace(0,1,n): plank_check(mv,u)
+def hc_check(mv,u,_at={}):      # the incline hammer curl: seat, back and head on the pads and nothing of him in them, arms and dumbbells least of all; feet flat; hands shut on the dumbbells, which touch nothing else; the forearm rests against the upper arm and isn't in it
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); b,n=ip_dir(pr[-1][1]); q=X-ip_crease(); s,d=q@b,q@n; own=lambda *k:np.isin(big,[i for m,i in IDX.items() if m.startswith(k)]); w=[]; on=(np.abs(X[:,2])<IP_W)&(s>IP_BACK[0])&(s<IP_BACK[1]); low_=lambda m:float(X[m][:,1].min()-FL)
+    def sunk(p): q=p-ip_crease(); k=lambda t,lo,hi:np.minimum(t-lo,hi-t); z=IP_W-np.abs(p[:,2]); return float(max(np.minimum(np.minimum(k(q@n,-IP_T,0),z),k(q@b,*IP_BACK)).max(),np.minimum(np.minimum(k(q[:,1],-IP_T,0),z),k(q[:,0],*IP_SEAT)).max()))
+    k=dict(seat=float(q[own('root','pelvis','upperleg01')&(np.abs(X[:,2])<IP_W)&(q[:,0]>3)&(q[:,0]<IP_SEAT[1])][:,1].min()),back=float(d[on&own('spine','root')].min()),head=float(d[on&own('head')].min()),arms=sunk(X[own('upperarm','lowerarm','wrist','meta','finger')]),feet=[low_(own('foot'+z,'toes'+z)) for z in('.R','.L')]); lies=mv in('hccurl','hcother','hcpress') or (mv=='hcsit' and u==1) or (mv=='hcheave' and u==0)
+    w+=['seat']*bool(not -1.7<=k['seat']<=1.)+[m for m in('back','head') if k[m]<-1.7 or lies and k[m]>(1. if m=='back' else 4.)]+['arm in the pad']*bool(k['arms']>.3)+['foot in the floor']*bool(min(k['feet'])<-1.7)+['foot off the floor']*bool(max(k['feet'])>.8); r=[]
+    for z,db in zip(('.R','.L'),pr): g=db_depth(X,db[1],db[2],np.array(db[3],float),DB); h=ends_of(z); t=np.linspace(-13,13,14)[:,None]*np.array(db[2])+db[1]; r+=[float(g[h].min()),float(g[~h].min())]; w+=['grip']*bool(not -1.3<=r[-2]<=.1)+['dumbbell in him']*bool(r[-1]<0)+['dumbbell in the pad']*bool(sunk(t)>-DB)
+    if mv in('hccurl','hcother'): q_=[np.r_[P[IDX[m+z]],D['upperarm01'+z][:,0]*30] for z in('.R','.L') for m in('upperarm01','lowerarm01')]; q0=_at.setdefault('hc',q_); k['upper arms moved']=float(np.abs(np.array(q_)-q0).max()); w+=['upper arms move']*bool(k['upper arms moved']>.05)
+    bad+=len(w); print('LOG',mv,round(float(u),2),{m:np.round(v,1).tolist() for m,v in k.items()},'hand to dumbbell, him to dumbbell',np.round(r,1).tolist(),'OFF: '+', '.join(w) if w else '')
+for mv,n in(('hccurl',17),('hcother',9),('hcsit',13),('hcpress',3),('hcheave',13)):
+    for u in np.linspace(0,1,n): hc_check(mv,u)
 print('LOG',bad,'off')
