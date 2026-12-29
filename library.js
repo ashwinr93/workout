@@ -92,7 +92,7 @@ const EX = {
   },
   armcircles: {
     name: "Arm Circles", reps: "10", unit: "each direction",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["delts", "reardelts"], help: ["traps", "upperback"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
     key: "Start small, then let the circles grow",
