@@ -2,7 +2,7 @@
 # He faces +x. His front foot, the right one, never moves: its ankle stays over x=0. His left foot steps back and comes back beside it. He turns to his right, toward the front leg.
 RL_TOG=7.5      # feet together: each foot from the middle, cm
 RL_WIDE=12.      # the back foot lands this far from the middle, cm: not in line behind the front one, which is hard to balance
-RL_SHIN=(9.4,12.,4.)      # how far the front shin leans forward stood tall, on the way and at the bottom, degrees: his hips go back as he bends, so that it stays near upright
+RL_SHIN=(6.5,12.,4.)      # how far the front shin leans forward stood tall, on the way and at the bottom, degrees: his hips go back as he bends, so that it stays near upright
 RL_BALL=-83.      # where the ball of the back foot lands, cm
 RL_HEEL=(48.,64.)      # how far the back heel is up as it lands and at the bottom, degrees
 RL_LIFT=6.      # how high the back foot is carried, cm
@@ -17,7 +17,7 @@ def rl_feet(u):      # each foot by its ball, as ss_foot reads it
     a=rl_ez((u-RL_AWAY)/(RL_LAND-RL_AWAY)); p=RL_HEEL[0]*rl_ez((u-.03)/.34)+(RL_HEEL[1]-RL_HEEL[0])*rl_ez((u-RL_LAND)/(1-RL_LAND))
     return {'.R':(SS_BALL,RL_TOG,0.,0.,SS_OUT),'.L':(SS_BALL+(RL_BALL-SS_BALL)*a,RL_TOG+(RL_WIDE-RL_TOG)*a,RL_LIFT*np.sin(np.pi*a)**.7,p,SS_OUT*(1-a))}
 def rl_hip(s):      # where his hips are, from the front ankle: the front leg folds from nearly straight (0) to its thigh level or so (1)
-    a,m,b=RL_SHIN; f=np.radians(a+(b-a)*s+(m-(a+b)/2)*4*s*(1-s)*(1-s*.35)); t0=_RL.get('t0',5.8); t=np.radians(t0+(_RL.get('t1',86.)-t0)*s); return SEG2['.R']*np.sin(f)-SEG['.R']*np.sin(t),FL+AY+SEG2['.R']*np.cos(f)+SEG['.R']*np.cos(t)
+    a,m,b=RL_SHIN; f=np.radians(a+(b-a)*s+(m-(a+b)/2)*4*s*(1-s)*(1-s*.35)); t0=_RL.get('t0',3.); t=np.radians(t0+(_RL.get('t1',86.)-t0)*s); return SEG2['.R']*np.sin(f)-SEG['.R']*np.sin(t),FL+AY+SEG2['.R']*np.cos(f)+SEG['.R']*np.cos(t)
 def rl_ends():      # how level the front thigh gets: until the back knee is just off the floor
     if 't1' not in _RL:
         m=(np.argmax(WB,1)==IDX['lowerleg01.L'])|(np.argmax(WB,1)==IDX['upperleg02.L'])
@@ -75,8 +75,8 @@ def rlhands(u):      # stood tall, feet together: his arms from hanging by his s
 def rlcave(u):      # at the bottom: the front knee falls in (.5), then is pushed back out over his toes (1)
     D,P=rl_body(RL_DEEP,0.,RL_CAVE*rl_ez(u/.42)*(1-rl_ez((u-.6)/.34))); return D,rl_hold(D,P),[]
 def rl_spots(D,P):      # places the lesson points at: the front ankle and knee, and the floor under them; the front foot's middle, its toes and further along the way they point; where the front knee belongs, over the toes; the ball of the back foot; and the way he turns, a part of a ring over his head, tipped a little so that it shows as one
-    A_,K_=P[IDX['foot.R']],P[IDX['lowerleg01.R']]; t=np.radians(SS_OUT); d=np.array([np.cos(t),0,np.sin(t)]); g=np.array([A_[0],FL,A_[2]]); b=P[IDX['foot.L']]+D['foot.L']@(iu_ball('.L')-HEADS[IDX['foot.L']]); r={'toe':g+d*19,'way':g+d*36,'sole':g+d*7,'kneeT':np.array([K_[0],K_[1],A_[2]+(K_[0]-A_[0])*np.tan(t)]),'rlback':np.array([b[0],FL,b[2]]),'rlchest':P[IDX['spine01']]+D['spine01']@np.array([14.,2.,0]),'rlshinA':np.array([A_[0]+22.,FL+2,A_[2]]),'rlshinB':np.array([A_[0]+22.,FL+50,A_[2]])}
-    c=P[IDX['head']]*[1,0,1]+np.array([0,P[IDX['head']][1]+25.,0]); v=np.array([np.cos(np.radians(60)),0,np.sin(np.radians(60))])
+    A_,K_=P[IDX['foot.R']],P[IDX['lowerleg01.R']]; t=np.radians(SS_OUT); d=np.array([np.cos(t),0,np.sin(t)]); g=np.array([A_[0],FL,A_[2]]); b=P[IDX['foot.L']]+D['foot.L']@(iu_ball('.L')-HEADS[IDX['foot.L']]); r={'toe':g+d*19,'way':g+d*36,'sole':g+d*7,'kneeT':np.array([K_[0],K_[1],A_[2]+(K_[0]-A_[0])*np.tan(t)]),'rlback':np.array([b[0],FL,b[2]]),'rlchest':P[IDX['spine01']]+D['spine01']@np.array([14.,2.,0]),'rlshinA':np.array([A_[0]+2.5,FL+5,A_[2]]),'rlshinB':np.array([A_[0]+2.5,FL+51,A_[2]])}
+    c=P[IDX['head']]*[1,0,1]+np.array([0,P[IDX['head']][1]+34.,0]); v=np.array([np.cos(np.radians(60)),0,np.sin(np.radians(60))])
     for i in range(9): a=np.radians(-20+85*i/8); e=26*np.array([np.cos(a),0,np.sin(a)]); r[f'rlarc{i}']=c+e-[0,.35*float(e@v),0]
     return r
 MOVES.update(rldown=rldown,rlturn=rlturn,rlhands=rlhands,rlcave=rlcave)
