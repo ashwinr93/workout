@@ -793,7 +793,7 @@ const EX = {
     name: "Overhead / Floor Triceps Extension", sets: 3, reps: "12–15", unit: "reps", rest: 60,
     muscles: { main: ["triceps"], help: [] },
     type: "arms", level: "beginner", easyOn: [], loads: ["elbows"],
-    kit: ["dumbbells"],
+    kit: ["dumbbells"], film: true,
     key: "Keep your elbows tucked in",
     // sources for every reason and mistake: docs/sources.md
     setup: [
