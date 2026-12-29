@@ -1121,7 +1121,7 @@ const EX = {
     name: "Cross-Body Shoulder Stretch", sets: 1, time: 30, perSide: true, rest: 10, getIn: 8, swap: 5,
     muscles: { main: ["reardelts"], help: ["upperback"] },
     type: "stretch", level: "beginner", easyOn: ["shoulders"], loads: [],
-    kit: [],
+    kit: [], film: true,
     key: "Keep the shoulder down, away from your ear",
     // sources for every reason and mistake: docs/sources.md
     setup: ["Stand or sit tall, your shoulders relaxed"],
