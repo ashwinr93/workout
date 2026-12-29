@@ -1,7 +1,7 @@
 # plank.py: the kneeling side plank, a hold on the floor. Read at the end of moves.py, after pigeon.py. Every name of its own starts with kp.
 # He lies on his left side, his chest towards +x, his head towards -z, and is seen from in front: his head on the right of the picture, the words' corner clear.
 # Fixed on the mat: the lower knee, shin and foot, and, once he is propped up, the elbow and the forearm. A part of his trunk is given by how much it slopes up to his head (tau), which way it points seen from above (psi) and how far it is rolled forward, on to his chest (roll).
-KP_MAT=('mat',-76,60,88)
+KP_MAT=('mat',-76,72,88)
 KP_GIVE=.5      # how far the lower knee, shin, foot, elbow and hand press into the mat, cm
 KP_FLESH=1.8      # and his hip, when it lies on it
 KP_EZ=-32.      # where his elbow stands along the mat
@@ -105,7 +105,7 @@ def kp_prone(v,top=0.):      # lying on his side, head on his hand (0), to propp
     lo,hi=-25.,60.
     for _ in range(18): q=(lo+hi)/2; lo,hi=(q,hi) if KJ(at(q)[1],'upperarm01.L')[1]<y else (lo,q)
     _KP['q']=q; D,P=at(q); P=kp_legs(D,P,top); P=kp_hand(D,P,'.L',be); return D,kp_top(D,P,0.,0.,top),[KP_MAT]
-def kplie(u): return kp_prone(0.,12.*(1-kp_e(u)))      # lying, the top leg lowered on to the other
+def kplie(u): return kp_prone(0.,7.*(1-kp_e(u)))      # lying, the top leg lowered on to the other
 def kpprop(u): return kp_prone(u)
 def kphand(u): return kp_up(0.,u)
 def kplift(u): return kp_up(u)
@@ -123,5 +123,5 @@ def deform(D,P):
     X=su_fingers(D,P,X); return np.stack([X[:,0],np.maximum(X[:,1],FL+.12),X[:,2]],1)
 def kp_spots(D,P):      # places the marks need: a line from between his knees through hips and shoulders to the crown of his head, broken where it would cross his face; the bearing shoulder and elbow and the mat under them; his shoulders and hips one above the other; the lower side of his waist, his stomach and the top hand, on the skin; under his lower hip
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; j=lambda b:P[IDX[b]]; mid=lambda b:(j(b+'.R')+j(b+'.L'))/2; on=lambda x:np.array([x[0],FL,x[2]]); hl=HEADS[IDX['upperleg01.L']]; sr,sl,hr,h_=j('upperarm01.R'),j('upperarm01.L'),j('upperleg01.R'),j('upperleg01.L'); a=unit(sr-sl); b=unit(hr-h_)
-    r={'kpKnee':mid('lowerleg01'),'kpHip':mid('upperleg01'),'kpSho':mid('upperarm01'),'kpCrown':j('head')+D['head']@np.array([0,19.,0]),'kpNeck':j('head')+D['head']@np.array([0,-5.,0]),'kpBeyond':j('head')+D['head']@np.array([0,29.,0]),'kpShoL':sl,'kpElb':j('lowerarm01.L'),'kpElbF':on(j('lowerarm01.L')),'kpShoUp':sr+a*6,'kpShoLow':sl-a*3,'kpHipUp':hr+b*13,'kpHipLow':h_-b*11,'kpWaist':near(hl+np.array([9.,17.,-4.])),'kpFlank':near(hl+np.array([2.,15.,-8.])),'kpRib':near(hl+np.array([6.,28.,-6.])),'kpHipS':near(hl+np.array([3.,4.,-9.])),'kpAbs':near(np.array([12.,hl[1]+16.,2.])),'kpHand':j('finger3-1.R'),'kpHandL':j('finger3-1.L'),'kpWristL':j('wrist.L'),'kpKneeL':j('lowerleg01.L'),'kpUnder':on(h_)}
+    r={'kpKnee':mid('lowerleg01'),'kpHip':mid('upperleg01'),'kpSho':mid('upperarm01'),'kpCrown':j('head')+D['head']@np.array([0,19.,0]),'kpNeck':j('head')+D['head']@np.array([0,-10.,0]),'kpBeyond':j('head')+D['head']@np.array([0,37.,0]),'kpShoL':sl,'kpElb':j('lowerarm01.L'),'kpElbF':on(j('lowerarm01.L')),'kpShoUp':sr+a*6,'kpShoLow':sl-a*3,'kpHipUp':hr+b*13,'kpHipLow':h_-b*11,'kpWaist':near(hl+np.array([9.,17.,-4.])),'kpFlank':near(hl+np.array([2.,15.,-8.])),'kpRib':near(hl+np.array([6.,28.,-6.])),'kpHipS':near(hl+np.array([9.,3.,-6.])),'kpAbs':near(np.array([12.,hl[1]+16.,2.])),'kpHand':j('finger3-1.R'),'kpHandL':j('finger3-1.L'),'kpWristL':j('wrist.L'),'kpKneeL':j('lowerleg01.L'),'kpUnder':on(h_)}
     return {k:np.asarray(v,float) for k,v in r.items()}
