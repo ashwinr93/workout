@@ -1,6 +1,6 @@
 {
  "name": "Kneeling side plank",
- "seconds": 52.6,
+ "seconds": 53.0,
  "loop": 24.0,
  "getin": 10.0,
  "lines": [
@@ -158,7 +158,7 @@
   },
   {
    "at": 44.3,
-   "until": 46.9,
+   "until": 47.3,
    "title": "Hips up",
    "sub": "and forward"
   }

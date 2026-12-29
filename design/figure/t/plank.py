@@ -5,7 +5,7 @@ KP_MAT=('mat',-76,72,88)
 KP_GIVE=.5      # how far the lower knee, shin, foot, elbow and hand press into the mat, cm
 KP_FLESH=1.8      # and his hip, when it lies on it
 KP_EZ=-32.      # where his elbow stands along the mat
-KP_FORE=8.      # which way the forearm points: straight ahead and this much in towards his feet, degrees
+KP_FORE=30.      # which way the forearm points: straight ahead and this much in towards his feet, degrees
 KP_CLAV=((-11.,6.),(9.,5.),(4.,36.))      # the lower collarbone: how far that shoulder is away from his ear, and how far forward, degrees: propped up, in the hold (pressed away), lying on it
 KP_LEAN=(-1.,-1.5)      # propped up, hips still down: how far his shoulder is from over his elbow, back and towards his feet, cm
 KP_KNEES,KP_ANKS=(12.,0.),8.7      # the top knee over the lower one, and the top ankle over the lower one, cm
@@ -70,7 +70,7 @@ def kp_prop():      # propped up, hips down: his spine bent sideways just as muc
     for _ in range(12): q=(lo+hi)/2; tau,p,D,P=at(q); lo,hi=(q,hi) if pg_low(D,P,m)>-KP_FLESH else (lo,q)
     _KP['prop']=(tau,p,d1,KJ(P,'upperleg01.L').copy()); print('LOG side plank, hips down: slopes',np.round(tau,1),'points',round(p,1),'hip joint',(KJ(P,'upperleg01.L')-[0,FL,0]).round(1)); return _KP['prop']
 # ---- the top arm: along his side, or its hand on his hip
-KP_TOP={0:dict(at=(0.,-6.,19.),h=(.12,-1.,-.2),n=(0,.2,-1.),pole=(-1.,.1,.55),hand=dict(curl={2:(6.,8.,6.),3:(8.,9.,7.),4:(9.,9.,7.),5:(9.,9.,7.)},thumb=(36.,-22.,4.),fan={2:13.,3:0.,4:-9.,5:-26.})),1:dict(at=(-6.,9.,20.),h=None,n=None,pole=SS_ELBOW,hand=None)}      # as the pelvis sees it, from the middle of his hip joints: the wrist, which way the hand points and the palm faces, the elbow, the fingers (none: the split squat's hand on the hip)
+KP_TOP={0:dict(at=(2.,11.,19.),h=(.75,-.65,-.2),n=(0,.2,-1.),pole=(-1.,.1,.55),hand=dict(curl={2:(6.,8.,6.),3:(8.,9.,7.),4:(9.,9.,7.),5:(9.,9.,7.)},thumb=(36.,-22.,4.),fan={2:13.,3:0.,4:-9.,5:-26.})),1:dict(at=(-6.,9.,20.),h=None,n=None,pole=SS_ELBOW,hand=None)}      # as the pelvis sees it, from the middle of his hip joints: the wrist, which way the hand points and the palm faces, the elbow, the fingers (none: the split squat's hand on the hip)
 KP_PRESS=.35      # how far that hand presses into him, cm
 KP_ROUND=(1.,0.,5.)
 def kp_set(D,q):      # that hand, set on a copy of him
@@ -81,16 +81,16 @@ def kp_gap(D,P):      # how far the top hand is off him, seen square on to his s
         d=np.hypot(B[:,0]-q[0],B[:,1]-q[1]); w=np.exp(-(d/1.1)**2)
         if d.min()<2.2: g.append(q[2]-(w@B[:,2])/w.sum())
     return min(g)
-def kp_top(D,P,r,w=1.,up=0.):      # r: 0 the hand on the side of his thigh, 1 on his hip; w: how far his hips are up, which changes how full his waist is under the hand; up: the top leg lifted, the hand riding on it
-    s='.R'; c,R=ss_mid(P,'upperleg01'),D['root']; t=kp_e(r); E=[kp_set(D,q) for q in(0,1)]; at=[np.array(KP_TOP[q]['at'])+[0,0,_KP.get(('dz',q),0.)] for q in(0,1)]; at[1][2]+=_KP.get(('dz',2),0.)*(1-w); pl=[unit(np.array(KP_TOP[q]['pole'])) for q in(0,1)]; G=rx(-np.degrees(np.arcsin(up/SEG[s]))); h=R.T@(KJ(P,'upperleg01'+s)-c); at[0]=h+G@(at[0]-h); W=[R@G@R.T@E[0]['wrist'+s],E[1]['wrist'+s]]; W_=slerp(W[0],W[1],t)
+def kp_top(D,P,r,w=1.,up=0.,prop=1.):      # r: 0 the hand resting over the top of his thigh, 1 on his hip; w: how far his hips are up, which changes how full his waist is under the hand; up: the top leg lifted, the hand riding on it; prop: how far he is propped up, which folds his waist up under the hand
+    s='.R'; c,R=ss_mid(P,'upperleg01'),D['root']; t=kp_e(r); E=[kp_set(D,q) for q in(0,1)]; at=[np.array(KP_TOP[q]['at'])+[0,0,_KP.get(('dz',q),0.)] for q in(0,1)]; at[1][2]+=_KP.get(('dz',2),0.)*(1-w); at[0][2]+=_KP.get(('dz',3),0.)*prop+_KP.get(('dz',4),0.)*up/KP_LIFTED; pl=[unit(np.array(KP_TOP[q]['pole'])) for q in(0,1)]; G=rx(-np.degrees(np.arcsin(up/SEG[s]))); h=R.T@(KJ(P,'upperleg01'+s)-c); at[0]=h+G@(at[0]-h); W=[R@G@R.T@E[0]['wrist'+s],E[1]['wrist'+s]]; W_=slerp(W[0],W[1],t)
     for n in SUHA: D[n+s]=W_@slerp(E[0]['wrist'+s].T@E[0][n+s],W[1].T@E[1][n+s],t)
     return arm_place(D,P,s,c+R@(at[0]*(1-t)+at[1]*t+np.array(KP_ROUND)*np.sin(np.pi*t)),R@(pl[0]*(1-t)+pl[1]*t))
-def kp_hands():      # how far out from his side each place is, found once: on the thigh as he lies, on the hip as he holds, and there again with his hips still down
+def kp_hands():      # how far out from his side each place is, found once: on the thigh as he lies, on the hip as he holds, and there again with his hips still down; on the thigh again propped up, and with the top leg lifted
     if ('dz',0) in _KP: return
-    for q in(0,1,2): _KP[('dz',q)]=0.
-    for q,f in((0,lambda:kpprop(0.)),(1,lambda:kphold(0.)),(2,lambda:kphand(1.))):
+    for q in range(5): _KP[('dz',q)]=0.
+    for q,f in((0,lambda:kpprop(0.)),(1,lambda:kphold(0.)),(2,lambda:kphand(1.)),(3,lambda:kphand(0.)),(4,lambda:kplie(0.))):
         for _ in range(2): D,P,_k=f(); _KP[('dz',q)]-=kp_gap(D,P)+KP_PRESS
-    print('LOG side plank: his top hand is',[round(_KP[('dz',q)],1) for q in(0,1,2)],'further out than its number')
+    print('LOG side plank: his top hand is',[round(_KP[('dz',q)],1) for q in range(5)],'further out than its number')
 # ---- the moves
 def kp_up(u,hand=1.,breath=0.,roll=0.,top=0.):      # hips down (0) to the hold (1). The knee and the elbow stay; the shoulder goes along the mat over the elbow by the little the thigh needs
     t=kp_hold(); tau0,p0,d0,_=kp_prop(); kp_hands(); w=kp_e(u); tau=tuple((1-w)*np.array(tau0)+w*t); c=tuple((1-w)*np.array(KP_CLAV[0])+w*np.array(KP_CLAV[1])); rl=tuple(np.array(KP_ROLLS)*roll); p=p0*(1-w); x=KP_LEAN[0]*(1-w)
@@ -104,8 +104,9 @@ def kp_prone(v,top=0.):      # lying on his side, head on his hand (0), to propp
     def at(q): tau=(t0,t0+(q-t0)*a,q,q*b*g+(q+KP_DOWN[0])*(1-g),q*b*.9*g+(q+KP_DOWN[1])*(1-g)); return kp_body(tau,p,d,be,c,H,by='hip')
     lo,hi=-25.,60.
     for _ in range(18): q=(lo+hi)/2; lo,hi=(q,hi) if KJ(at(q)[1],'upperarm01.L')[1]<y else (lo,q)
-    _KP['q']=q; D,P=at(q); P=kp_legs(D,P,top); P=kp_hand(D,P,'.L',be); return D,kp_top(D,P,0.,0.,top),[KP_MAT]
-def kplie(u): return kp_prone(0.,7.*(1-kp_e(u)))      # lying, the top leg lowered on to the other
+    _KP['q']=q; D,P=at(q); P=kp_legs(D,P,top); P=kp_hand(D,P,'.L',be); return D,kp_top(D,P,0.,0.,top,w),[KP_MAT]
+KP_LIFTED=7.      # how far off the lower one the top leg starts, cm
+def kplie(u): return kp_prone(0.,KP_LIFTED*(1-kp_e(u)))      # lying, the top leg lowered on to the other
 def kpprop(u): return kp_prone(u)
 def kphand(u): return kp_up(0.,u)
 def kplift(u): return kp_up(u)
@@ -121,7 +122,7 @@ def deform(D,P):
     X=_kp_df(D,P)
     if 'kp' not in D: return X
     X=su_fingers(D,P,X); return np.stack([X[:,0],np.maximum(X[:,1],FL+.12),X[:,2]],1)
-def kp_spots(D,P):      # places the marks need: a line from between his knees through hips and shoulders to the crown of his head, broken where it would cross his face; the bearing shoulder and elbow and the mat under them; his shoulders and hips one above the other; the lower side of his waist, his stomach and the top hand, on the skin; under his lower hip
+def kp_spots(D,P):      # places the marks need: a line from between his knees through hips and shoulders to his neck; behind his seat and in front of his hips; the bearing shoulder and elbow and the mat under them; his shoulders and hips one above the other; the lower side of his waist, his stomach and the top hand, on the skin; under his lower hip
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; j=lambda b:P[IDX[b]]; mid=lambda b:(j(b+'.R')+j(b+'.L'))/2; on=lambda x:np.array([x[0],FL,x[2]]); hl=HEADS[IDX['upperleg01.L']]; sr,sl,hr,h_=j('upperarm01.R'),j('upperarm01.L'),j('upperleg01.R'),j('upperleg01.L'); a=unit(sr-sl); b=unit(hr-h_)
-    r={'kpKnee':mid('lowerleg01'),'kpHip':mid('upperleg01'),'kpSho':mid('upperarm01'),'kpCrown':j('head')+D['head']@np.array([0,19.,0]),'kpNeck':j('head')+D['head']@np.array([0,-10.,0]),'kpBeyond':j('head')+D['head']@np.array([0,37.,0]),'kpShoL':sl,'kpElb':j('lowerarm01.L'),'kpElbF':on(j('lowerarm01.L')),'kpShoUp':sr+a*6,'kpShoLow':sl-a*3,'kpHipUp':hr+b*13,'kpHipLow':h_-b*11,'kpWaist':near(hl+np.array([9.,17.,-4.])),'kpFlank':near(hl+np.array([2.,15.,-8.])),'kpRib':near(hl+np.array([6.,28.,-6.])),'kpHipS':near(hl+np.array([9.,3.,-6.])),'kpAbs':near(np.array([12.,hl[1]+16.,2.])),'kpHand':j('finger3-1.R'),'kpHandL':j('finger3-1.L'),'kpWristL':j('wrist.L'),'kpKneeL':j('lowerleg01.L'),'kpUnder':on(h_)}
+    r={'kpKnee':mid('lowerleg01'),'kpHip':mid('upperleg01'),'kpSho':mid('upperarm01'),'kpNeck':j('head')+D['head']@np.array([0,-10.,0]),'kpSeat':mid('upperleg01')+np.array([-19.,0,0]),'kpFront':mid('upperleg01')+np.array([21.,4.,0]),'kpShoL':sl,'kpElb':j('lowerarm01.L'),'kpElbF':on(j('lowerarm01.L')),'kpShoUp':sr+a*6,'kpShoLow':sl-a*3,'kpHipUp':hr+b*13,'kpHipLow':h_-b*11,'kpWaist':near(hl+np.array([9.,17.,-4.])),'kpFlank':near(hl+np.array([2.,15.,-8.])),'kpRib':near(hl+np.array([6.,28.,-6.])),'kpHipS':near(hl+np.array([9.,3.,-6.])),'kpAbs':near(np.array([12.,hl[1]+16.,2.])),'kpHand':j('finger3-1.R'),'kpHandL':j('finger3-1.L'),'kpWristL':j('wrist.L'),'kpKneeL':j('lowerleg01.L'),'kpUnder':on(h_)}
     return {k:np.asarray(v,float) for k,v in r.items()}
