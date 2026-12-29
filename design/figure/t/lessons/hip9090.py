@@ -1,5 +1,6 @@
 # 90/90 hip swivels. Read by lesson.py, which says what B, C, REPS, REMIND and the marks' m are. back: his knees from his left (0), away from the camera, up and over to his right (1); over: the other way; g0 to g4: smaller swings that grow (hip.py). In every part his feet stay where they are.
 def go(p,l,d,h=.2): return[(p,l,0,0,h),(p,l,0,1,d-h)]      # a whole swing, still for a moment first: lesson.py blends one part into the next, and two pictures blend cleanly only while neither moves (over .45 s when the look changes too)
+# One mistake, as in every lesson (the coach says one). The lean and slump is drawn too ('slump' in shots.py) but not in the film: the loop's 'Sit tall' covers it.
 BEATS=[
  B([('next',.4),('name',1.4),('target',3.45)],[*go('back','plain',2.5),*go('over','plain',2.5)]),
  B([('works',.35)],[('back','real',0,0,1.5),('back','real',0,.5,1.9)],[C(.45,1.65,'Glutes'),('point',.6,1.65,'gluR',.15,1.),C(1.75,3.3,'Adductors','your inner thighs'),('onto',2.2,3.3,'addL')]),
@@ -11,13 +12,12 @@ BEATS=[
  B([('rep',.3)],[*go('back','plain',2.3),*go('over','plain',2.4)],[C(.3,2.2,'Over','to the other side'),C(2.35,4.5,'And back','that counts as one')]),
  B([('feel0',.35)],[*go('back','real',1.95,.45),*go('over','real',1.9),('over','real',1,1,1.25)],[C(.35,1.7,'Both hips','feel it here'),('point',.5,1.7,'gluR',.15,1.),C(1.8,3.2,'One turns out'),('point',1.9,3.2,'kneeL',.3,-1.),C(3.3,4.9,'The other turns in'),('lead',3.4,4.9,'R')]),
  B([('watch0',.4)],[('force~','plain',0,0,.3),('force~','plain',0,1,2.2),('force~','plain',1,1,1.2),('force~','plain',1,0,1.7),('force~','plain',0,0,2.)],[C(.8,3.6,'Not this','forcing the knee down',True),('push',1.6,3.6),C(4.2,7.3,'This','only as far as is easy')]),
- B([('watch1',.4)],[('slump~','plain',0,0,.3),('slump~','plain',0,1,1.5),('slump~','plain',1,1,1.5),('slump~','plain',1,0,1.3),('slump~','plain',0,0,1.8)],[C(.8,3.2,'Not this','leaning, slumping',True),C(3.7,6.3,'This','shoulders over hips'),('tall',4.2,6.3)]),
  B([('remember',.2),('key',1.1)],[*go('back','plain',2.4),*go('over','plain',2.4)],[C(1.1,2.3,'Knees move'),C(2.4,4.7,'Feet stay planted','heels stay put'),('pins',2.4,4.7)]),
 ]
 # the loop: a small swing over and back, a wider one, then two whole ones. Each turn is one swing
 def _sw(p,d=2.75): return go(p,'real',d)
 REPS=[_sw(p) for p in('g0','g1','g2','g3','back','over','back','g4')]
-REMIND=[('Start small','a small swing',.1,2.6,None,0),None,('A little wider','each time',.1,2.6,None,0),None,('Back knee first','then swing both',.1,2.6,'lead',.1,'R'),('Feet stay planted','heels stay put',.1,2.6,'pins',.1),('Sit tall','no slumping',.1,2.6,None,0),None]
+REMIND=[('Start small','a small swing',.1,2.6,None,0),None,('A little wider','each time',.1,2.6,None,0),None,('Back knee first','then both to the other side',.1,2.6,'lead',.1,'R'),('Feet stay planted','heels stay put',.1,2.6,'pins',.1),('Sit tall','no slumping',.1,2.6,None,0),None]
 SAME={'Start small':'move1','A little wider':'move1','Back knee first':'move0','Feet stay planted':'key','Sit tall':'setup2'}
 def pins(m):      # a ring on the mat round the spot each foot keeps to; only what he does not cover
     g=m.grow(.5); T=taken(m.p,m.i,3); h,w=T.shape

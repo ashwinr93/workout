@@ -1,7 +1,7 @@
 {
  "name": "Ninety ninety hip swivels",
  "dose": "8 each side.",
- "seconds": 66.35,
+ "seconds": 59.95,
  "loop": 22.0,
  "lines": [
   {
@@ -77,20 +77,14 @@
    "text": "A common mistake is forcing your knees to the floor. Go only as far as is easy, to spare your hips and knees."
   },
   {
-   "at": 55.55,
-   "until": 61.31,
-   "clip": "watch1",
-   "text": "A common mistake is leaning or slumping to one side. Keep your shoulders square over your hips."
-  },
-  {
-   "at": 61.75,
-   "until": 62.58,
+   "at": 55.35,
+   "until": 56.18,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 62.65,
-   "until": 65.03,
+   "at": 56.25,
+   "until": 58.63,
    "clip": "key",
    "text": "Your knees move, your feet stay planted."
   }
@@ -213,26 +207,13 @@
    "sub": "only as far as is easy"
   },
   {
-   "at": 55.95,
-   "until": 58.35,
-   "title": "Not this",
-   "sub": "leaning, slumping",
-   "bad": true
-  },
-  {
-   "at": 58.85,
-   "until": 61.45,
-   "title": "This",
-   "sub": "shoulders over hips"
-  },
-  {
-   "at": 62.65,
-   "until": 63.85,
+   "at": 56.25,
+   "until": 57.45,
    "title": "Knees move"
   },
   {
-   "at": 63.95,
-   "until": 66.25,
+   "at": 57.55,
+   "until": 59.85,
    "title": "Feet stay planted",
    "sub": "heels stay put"
   }
@@ -256,7 +237,7 @@
    "at": 11.1,
    "until": 13.6,
    "title": "Back knee first",
-   "sub": "then swing both",
+   "sub": "then both to the other side",
    "line": "move0"
   },
   {
