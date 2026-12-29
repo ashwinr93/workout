@@ -1200,7 +1200,7 @@ const EX = {
     name: "Lying Hamstring Stretch", sets: 1, time: 60, perSide: true, rest: 10, getIn: 12, swap: 6,
     muscles: { main: ["hams"], help: ["calves"] },
     type: "stretch", level: "beginner", easyOn: ["lowerback"], loads: [],
-    kit: [],
+    kit: [], film: true,
     key: "Keep your hips and lower back still",
     // sources for every reason and mistake: docs/sources.md
     setup: [
