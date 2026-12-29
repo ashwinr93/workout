@@ -681,7 +681,7 @@ const EX = {
     name: "Seated Neutral Overhead Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
     muscles: { main: ["delts"], help: ["triceps", "traps"] },
     type: "pushup", level: "intermediate", easyOn: ["lowerback"], loads: ["shoulders"], harder: ["ohp"],
-    kit: ["dumbbells", "adjbench"], kitNote: "set upright",
+    kit: ["dumbbells", "adjbench"], film: true, kitNote: "set upright",
     key: "Elbows forward, not out to the sides",
     // sources for every reason and mistake: docs/sources.md
     setup: [
