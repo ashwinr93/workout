@@ -183,7 +183,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - Best small list picture: 26.8 s into its `loop.mp4`, arms part-way, no marks.
 - **The chest-supported dumbbell row** (not yet seen by the owner). Its poses are in `t/csrow.py` (every name starts with `cr`), on the incline press's bench turned round (`('crbench', angle)`).
   - `cr_lie` finds how far he leans so that chest and belly both lie on the pad; what would sink in is pressed flat on it. The feet stand well forward: further back, the legs can't reach the floor with soft knees.
-  - The pull is short by nature: forearms upright and upper arms only as high as the body lift the dumbbells about 18 cm. It shows from almost straight behind and low (`CRW`), where both arms open; from further round, the near arm comes at the camera and hardly seems to move.
+  - The pull is short by nature: forearms upright and upper arms only as high as the body lift the dumbbells about 18 cm. The main view (`CRW`) is from his side, a little behind and above: the red, his chest on the pad and the near arm all show. From 50 to 70 degrees round, the near arm comes at the camera and hardly seems to bend; from straight behind, his chest and the pad are hidden, so that view is kept for the elbows' angle.
   - `whole_red` leaves out the hairline that the lats' long tendon draws round the lower back, which shows only when both sides of the back are red.
   - Best small list picture: 28.3 s into its `loop.mp4`, the top of the row, no words or marks.
   - A dumbbell's flat sides turn with the hand (`ip_grip`): fixed to the room instead, they jump half-way through a turn of the palms.
