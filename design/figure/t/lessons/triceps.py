@@ -10,7 +10,7 @@ BEATS=[
  B([('move2',.4)],[('work~','plain',1,1,.5),('work~','plain',1,0,2.),('work~','plain',0,0,1.2)],[C(.4,3.5,'Straighten','breathing out'),('path',.5,2.2,0)]),
  B([('feel0',.7)],[('near~','plain',0,1,1.),('feel~','real',0,0,.4),('feel~','real',0,1,1.9),('feel~','real',1,0,1.8),('feel~','real',0,0,.2)],[C(1.1,5.1,'Back of the arms','above the elbow'),('land',1.3,5.1,'triR',.35,.94)]),
  B([('watch0',.4)],[('side~','plain',0,0,.6),('drift~','plain',0,1,2.2),('drift~','plain',1,1,1.2),('drift~','plain',1,0,1.3),('side~','plain',0,1,2.),('side~','plain',1,1,1.1)],[C(.7,4.,'Not this','upper arms drifting back',True),('gap',.8,4.),C(5.2,8.2,'This','upper arms stay still'),('lie',5.2,8.2)]),
- B([('remember',.1),('key',1.)],[('top~','plain',0,0,.4),('top~','plain',0,1,2.2),('top~','plain',1,1,.5),('top~','plain',1,0,1.7),('home~','plain',0,1,1.3),('home~','plain',1,1,.4)],[C(1.,4.1,'Elbows','tucked in'),('tuck',1.1,4.1)]),
+ B([('remember',.1),('key',1.)],[('top~','plain',0,0,.4),('top~','plain',0,1,2.2),('top~','plain',1,1,.5),('top~','plain',1,0,1.7),('home~','plain',0,1,1.3),('home~','plain',1,1,.4)],[C(1.,4.1,'Elbows','tucked in'),('tuck',1.8,4.1)]),
 ]
 REP=[('work~','real',0,0,.7),('work~','real',0,1,3.),('work~','real',1,1,.3),('work~','real',1,0,1.8),('work~','real',0,0,.4)]      # long arms, slowly down, up again; starts and ends long, so it joins the lesson and itself
 REMIND=[('Elbows','tucked in',.3,5.,'elbows',.6),('Upper arms','keep them still',.3,5.6,'still',.6),('Lower','beside your head',.4,4.,None,0),('Straighten','breathing out',3.9,5.9,'path',4.,0),None]

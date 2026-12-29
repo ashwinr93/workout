@@ -1,0 +1,219 @@
+{
+ "name": "Floor Triceps Extensions",
+ "seconds": 57.7,
+ "loop": 31.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.13,
+   "clip": "name",
+   "text": "Floor Triceps Extensions."
+  },
+  {
+   "at": 3.2,
+   "until": 4.93,
+   "clip": "works",
+   "text": "This one works your triceps."
+  },
+  {
+   "at": 6.35,
+   "until": 7.62,
+   "clip": "kit",
+   "text": "You need dumbbells."
+  },
+  {
+   "at": 7.9,
+   "until": 12.0,
+   "clip": "setup0",
+   "text": "Lie on your back, knees bent and feet flat, a dumbbell in each hand."
+  },
+  {
+   "at": 13.1,
+   "until": 16.79,
+   "clip": "setup1",
+   "text": "Press the dumbbells up over your chest, palms facing each other."
+  },
+  {
+   "at": 18.7,
+   "until": 22.3,
+   "clip": "setup2",
+   "text": "Then tip your arms back a little, so the weights are over your eyes."
+  },
+  {
+   "at": 23.3,
+   "until": 27.51,
+   "clip": "move0",
+   "text": "Breathe in and bend only your elbows, lowering the weights beside your head."
+  },
+  {
+   "at": 29.3,
+   "until": 32.98,
+   "clip": "move1",
+   "text": "Lower until your elbows are bent a little past a right angle."
+  },
+  {
+   "at": 34.2,
+   "until": 36.99,
+   "clip": "move2",
+   "text": "Breathe out and straighten your arms to press back up."
+  },
+  {
+   "at": 38.2,
+   "until": 40.62,
+   "clip": "feel0",
+   "text": "Feel it along the back of your upper arms."
+  },
+  {
+   "at": 43.2,
+   "until": 48.8,
+   "clip": "watch0",
+   "text": "A common mistake is your upper arms drifting back as you lower. Stop lowering at that point."
+  },
+  {
+   "at": 51.3,
+   "until": 52.13,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 52.2,
+   "until": 53.79,
+   "clip": "key",
+   "text": "Keep your elbows tucked in."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.6,
+   "until": 5.7,
+   "title": "Triceps",
+   "sub": "back of your upper arms"
+  },
+  {
+   "at": 6.35,
+   "until": 7.8,
+   "title": "Two dumbbells"
+  },
+  {
+   "at": 7.9,
+   "until": 10.6,
+   "title": "Lie back",
+   "sub": "knees bent, feet flat"
+  },
+  {
+   "at": 10.7,
+   "until": 12.5,
+   "title": "One dumbbell",
+   "sub": "in each hand"
+  },
+  {
+   "at": 13.1,
+   "until": 15.5,
+   "title": "Press up",
+   "sub": "over your chest"
+  },
+  {
+   "at": 15.6,
+   "until": 18.1,
+   "title": "Palms",
+   "sub": "facing each other"
+  },
+  {
+   "at": 18.7,
+   "until": 20.5,
+   "title": "Tip your arms",
+   "sub": "back a little"
+  },
+  {
+   "at": 20.6,
+   "until": 22.7,
+   "title": "Weights",
+   "sub": "over your eyes"
+  },
+  {
+   "at": 23.3,
+   "until": 25.7,
+   "title": "Bend your elbows",
+   "sub": "upper arms stay still"
+  },
+  {
+   "at": 25.8,
+   "until": 28.8,
+   "title": "Lower",
+   "sub": "beside your head"
+  },
+  {
+   "at": 30.4,
+   "until": 33.6,
+   "title": "Stop",
+   "sub": "a little past a right angle"
+  },
+  {
+   "at": 34.2,
+   "until": 37.3,
+   "title": "Straighten",
+   "sub": "breathing out"
+  },
+  {
+   "at": 38.6,
+   "until": 42.6,
+   "title": "Back of the arms",
+   "sub": "above the elbow"
+  },
+  {
+   "at": 43.5,
+   "until": 46.8,
+   "title": "Not this",
+   "sub": "upper arms drifting back",
+   "bad": true
+  },
+  {
+   "at": 48.0,
+   "until": 51.0,
+   "title": "This",
+   "sub": "upper arms stay still"
+  },
+  {
+   "at": 52.2,
+   "until": 55.3,
+   "title": "Elbows",
+   "sub": "tucked in"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 5.0,
+   "title": "Elbows",
+   "sub": "tucked in",
+   "line": "key"
+  },
+  {
+   "at": 6.5,
+   "until": 11.8,
+   "title": "Upper arms",
+   "sub": "keep them still",
+   "line": "watch0"
+  },
+  {
+   "at": 12.8,
+   "until": 16.4,
+   "title": "Lower",
+   "sub": "beside your head",
+   "line": "move0"
+  },
+  {
+   "at": 22.5,
+   "until": 24.5,
+   "title": "Straighten",
+   "sub": "breathing out",
+   "line": "move2"
+  }
+ ]
+}

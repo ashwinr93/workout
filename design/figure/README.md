@@ -214,6 +214,13 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - The mistake is told with one line, hip to shoulder: white where it lies on the bench, amber where it swings to. Arrows across the gap behind him ran into each other.
   - Best small list picture: 25.7 s into its `loop.mp4`, the elbow half bent, no words or marks.
   - A dumbbell's flat sides turn with the hand (`ip_grip`): fixed to the room instead, they jump half-way through a turn of the palms.
+- **The floor triceps extension** (not yet seen by the owner). Its poses are in `t/triceps.py` (every name starts with `tr`): the floor press's body, dumbbells and way of taking them, with whole fingers.
+  - Only the forearm moves: `tr_dirs` gives the upper arm one direction, worked out once so that the weights stand over his eyes, and folds the elbow as a hinge turned 7 degrees outwards, which brings the weights down beside his head and not on his ears. `t/contacts.py` says OFF if an upper arm moves at all in a rep, or if a dumbbell comes within 2.5 cm of his head.
+  - The main view (`TRW`) is from his feet's side and well above (68 degrees round, 36 up). Lower down, the near arm hides the far weight at the bottom; from straight to the side the two arms are one. What gives way: the near forearm covers part of his face at the bottom, so the lesson goes round behind his head there, which is the only view that shows the weights beside it.
+  - His eyes are where the eyeballs are (`tr_eye`), not where they seem to be: a guess was 5 cm too near the top of his head, and the line up to the weights showed it.
+  - In that view arrows pushing the elbows in lie over his head, so the loop rings the elbows instead; the arrows are kept for the view from behind his head.
+  - `t/measure.py` checks these poses next to the floor press's, not at the end: further down, its own names hide some of the press's functions.
+  - Best small list picture: 27 s into its `loop.mp4`, the elbows half bent, no words or marks.
 - **The Y-T-W raises** (not yet seen by the owner). The poses are in `t/ytw.py` (every name starts with `yt`), on the chest-supported row's bench and body (`cr_body`), with small dumbbells (`YT_DB`).
   - Each letter is a few plain numbers in the plane of his body (`YT`), and it is the whole arm, elbow softly bent, that points the letter's way, not the upper arm. All three start and end in the same hang, so any letter can follow any other.
   - The main view (`YTM`) is from well above, behind and to one side: nearer to straight behind (150 degrees round), a fresh viewer saw him standing astride the bench; lower or further round, the T's far arm vanishes behind his shoulder.
