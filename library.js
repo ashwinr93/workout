@@ -843,7 +843,7 @@ const EX = {
     name: "Y-T-W Raises", sets: 2, reps: "10", unit: "reps of each letter", rest: 60,
     muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
-    kit: ["adjbench"], kitOptional: ["dumbbells"],
+    kit: ["adjbench"], film: true, kitOptional: ["dumbbells"],
     key: "Use light dumbbells",
     // sources for every reason and mistake: docs/sources.md
     setup: [
