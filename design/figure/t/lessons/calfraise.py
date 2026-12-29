@@ -6,7 +6,7 @@ BEATS=[
  B([('next',.3),('name',1.3),('works',2.95)],[('work','real',0,0,.5),('work','real',0,1,1.7),('work','real',1,1,1.4),('work','real',1,0,1.9),('work','real',0,0,.4)],[C(3.7,5.4,'Calves'),('point',3.8,5.4,'czcalfL',-1.,.1)]),
  B([('kit',.35),('setup0',3.2)],[('back','plain',0,0,2.6),('back','plain',0,1,2.9),('back','plain',1,1,.8),('wide','plain',0,1,1.),('wide','plain',1,1,1.3)],[C(.4,2.9,'A step','that will not slide'),('point',1.,2.9,'czstep',-1.,.75),C(3.,4.8,'Balls of your feet','on the edge'),C(4.9,6.4,'Heels hang free','off the edge'),('point',5.2,6.3,'czheelL',-1.,.35),C(6.7,8.5,'Feet apart','as wide as your hips')]),
  B([('setup1',.9)],[('out','plain',0,1,1.),('hand','plain',0,1,1.7),('hand','plain',1,1,2.3)],[C(1.,4.8,'One hand','on a wall or a rail'),('point',2.7,4.7,'czhand',.9,-.7)]),
- B([('setup2',.9)],[('into','plain',0,1,1.),('into','plain',1,1,1.4),('gas','real',0,0,3.4),('into','plain',1,1,.5)],[C(1.,2.5,'Knees straight'),('leg',1.1,2.4),C(2.7,5.7,'Gastrocnemius','crosses the knee'),('point',2.9,5.7,'czkneeL',-1.,.3,.09)]),
+ B([('setup2',.9)],[('into','plain',0,1,1.),('into','plain',1,1,1.4),('gas','real',0,0,3.4),('into','plain',1,1,.5)],[C(1.,2.5,'Knees straight'),('leg',1.1,2.4),C(2.7,5.7,'Gastrocnemius','crosses the knee'),('point',2.9,5.7,'czkneeL',-1.,.4,.08)]),
  B([('move0',1.4)],[('near','plain',LEVEL,0,1.3),('near','plain',0,1,2.2),('near','plain',1,1,1.6)],[C(1.5,4.9,'Rise high','breathing out'),('path',1.5,3.4,1)]),
  B([('move1',.1)],[('near','plain',1,0,3.2),('near','plain',0,0,2.)],[C(.2,2.5,'Lower slowly','breathing in'),('path',.3,2.6,0),C(2.7,5.,'Heels below','the edge of the step'),('under',2.9,5.)]),
  B([('feel0',1.5)],[('near','real',0,0,.4),('near','real',0,1,1.6),('near','real',1,1,1.1),('near','real',1,0,1.4),('near','real',0,0,1.),('near','plain',0,0,.4)],[C(1.8,3.1,'Squeeze','at the top'),('tight',2.,3.1),C(3.6,5.4,'Stretch','at the bottom'),('long',4.1,5.4)]),
@@ -24,8 +24,8 @@ def path(m,up):      # what is left of the heel's way, up or down
 def under(m): lo,_=way(m,0,1); y=m.at('czedgeL')[1]-.03; a=np.array([lo[0]-.012,y]); b=np.array([a[0],lo[1]]); m.line([a-[.03,0],a+[.03,0]],a=.8); m.arrow([a,a+(b-a)*max(.75,m.grow(.6))])      # from the height of the step's top down to the heel
 def leg(m): a,b=m.at('czSL'),m.at('czTL'); m.line([a,a+(b-a)*max(.05,m.grow(.7))]); m.dot(a,.011); m.grow(.7)==1 and m.dot(b,.011)      # straight, from the thigh to the heel, beside the leg
 def tight(m):      # beside the calf: pushed together
-    e=side(m,'czBL','czCL','czDL'); k=len(e)//2; g=round(3*(1-m.grow(.5))); m.arrow(e[:k-2-g]); m.arrow(e[:k+2+g:-1])
-def long(m): e=side(m,'czBL','czCL','czDL'); m.arrow(e); m.P.head(e[0],(e[0]-e[2])*m.z,WHITE,.026,m.a)      # and pulled long
+    e=side(m,'czBL','czCL','czDL')-[.018,0]; k=len(e)//2; g=round(3*(1-m.grow(.5))); m.arrow(e[:k-2-g]); m.arrow(e[:k+2+g:-1])
+def long(m): e=side(m,'czBL','czCL','czDL')-[.018,0]; m.arrow(e); m.P.head(e[0],(e[0]-e[2])*m.z,WHITE,.026,m.a)      # and pulled long
 def bounce(m): q=np.array(A('bob')['czbackL']); x=q[:,0].min()-.012; a,b=np.array([x,q[0][1]]),np.array([x,q[-1][1]]); m.arrow([a,b],AMBER,.0095); m.P.head(a,(a-b)*m.z,AMBER,.026,m.a)
 def held(m):      # a ring that closes in the two seconds he stays up
     c=np.array([.43,.46]); r=.052; p=lambda g:c+np.array([np.sin(g),-np.cos(g)])*r/m.z; m.line([p(g) for g in np.linspace(0,2*np.pi,60)],a=.28); k=min(1.,m.x/2.); k>.01 and m.line([p(g) for g in np.linspace(0,2*np.pi*k,60)],w=.0125)

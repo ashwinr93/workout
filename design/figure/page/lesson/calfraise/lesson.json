@@ -1,0 +1,203 @@
+{
+ "name": "Standing calf raises",
+ "seconds": 59.16,
+ "loop": 29.6,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.79,
+   "clip": "name",
+   "text": "Standing calf raises."
+  },
+  {
+   "at": 2.95,
+   "until": 4.51,
+   "clip": "works",
+   "text": "This one works your calves."
+  },
+  {
+   "at": 6.25,
+   "until": 8.69,
+   "clip": "kit",
+   "text": "You need a step, and a dumbbell if you like."
+  },
+  {
+   "at": 9.1,
+   "until": 13.36,
+   "clip": "setup0",
+   "text": "Balls of your feet on the edge of a step, heels off, feet hip-width apart."
+  },
+  {
+   "at": 15.4,
+   "until": 19.46,
+   "clip": "setup1",
+   "text": "One hand on a wall or rail, a dumbbell in the other makes it harder."
+  },
+  {
+   "at": 20.4,
+   "until": 25.5,
+   "clip": "setup2",
+   "text": "Keep your knees straight: the big calf muscle crosses the knee and works best with it straight."
+  },
+  {
+   "at": 27.2,
+   "until": 29.59,
+   "clip": "move0",
+   "text": "Breathe out and rise as high as you can."
+  },
+  {
+   "at": 31.0,
+   "until": 35.75,
+   "clip": "move1",
+   "text": "Breathe in and lower your heels below the step: a full stretch may help the calf grow."
+  },
+  {
+   "at": 37.6,
+   "until": 40.59,
+   "clip": "feel0",
+   "text": "Feel your calves squeeze at the top and stretch at the bottom."
+  },
+  {
+   "at": 42.6,
+   "until": 48.01,
+   "clip": "watch0",
+   "text": "A common mistake is bouncing at the bottom. Pause so your muscle lifts you, not your tendon."
+  },
+  {
+   "at": 49.66,
+   "until": 50.49,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 50.56,
+   "until": 53.3,
+   "clip": "key",
+   "text": "Go slowly and hold the top for 2 seconds."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.7,
+   "until": 5.4,
+   "title": "Calves"
+  },
+  {
+   "at": 6.3,
+   "until": 8.8,
+   "title": "A step",
+   "sub": "that will not slide"
+  },
+  {
+   "at": 8.9,
+   "until": 10.7,
+   "title": "Balls of your feet",
+   "sub": "on the edge"
+  },
+  {
+   "at": 10.8,
+   "until": 12.3,
+   "title": "Heels hang free",
+   "sub": "off the edge"
+  },
+  {
+   "at": 12.6,
+   "until": 14.4,
+   "title": "Feet apart",
+   "sub": "as wide as your hips"
+  },
+  {
+   "at": 15.5,
+   "until": 19.3,
+   "title": "One hand",
+   "sub": "on a wall or a rail"
+  },
+  {
+   "at": 20.5,
+   "until": 22.0,
+   "title": "Knees straight"
+  },
+  {
+   "at": 22.2,
+   "until": 25.2,
+   "title": "Gastrocnemius",
+   "sub": "crosses the knee"
+  },
+  {
+   "at": 27.3,
+   "until": 30.7,
+   "title": "Rise high",
+   "sub": "breathing out"
+  },
+  {
+   "at": 31.1,
+   "until": 33.4,
+   "title": "Lower slowly",
+   "sub": "breathing in"
+  },
+  {
+   "at": 33.6,
+   "until": 35.9,
+   "title": "Heels below",
+   "sub": "the edge of the step"
+  },
+  {
+   "at": 37.9,
+   "until": 39.2,
+   "title": "Squeeze",
+   "sub": "at the top"
+  },
+  {
+   "at": 39.7,
+   "until": 41.5,
+   "title": "Stretch",
+   "sub": "at the bottom"
+  },
+  {
+   "at": 42.8,
+   "until": 45.3,
+   "title": "Not this",
+   "sub": "bouncing at the bottom",
+   "bad": true
+  },
+  {
+   "at": 45.7,
+   "until": 49.2,
+   "title": "This",
+   "sub": "pause, then rise slowly"
+  },
+  {
+   "at": 50.66,
+   "until": 52.76,
+   "title": "Go slowly"
+  },
+  {
+   "at": 52.96,
+   "until": 55.46,
+   "title": "Hold the top",
+   "sub": "for two seconds"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 1.5,
+   "until": 4.1,
+   "title": "Hold the top",
+   "sub": "for two seconds",
+   "line": "key"
+  },
+  {
+   "at": 19.4,
+   "until": 22.0,
+   "title": "Heels below",
+   "sub": "the edge of the step",
+   "line": "move1"
+  }
+ ]
+}
