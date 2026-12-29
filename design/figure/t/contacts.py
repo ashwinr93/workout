@@ -186,4 +186,12 @@ def needle_check(mv,u):      # thread the needle: the supporting hand, both knee
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('tnthread',11),('tnturn',17),('tndrift',3)):
     for u in np.linspace(0,1,n): needle_check(mv,u)
+def arms_check(mv,u,_at={}):      # arm circles: both feet lie flat and never move, his hands and forearms pass clear of his thighs and hips, and his arms of his head
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); far=lambda a,b:round(min(float(np.linalg.norm(X[b]-p,axis=1).min()) for p in X[a][::2]),1); w=[]; r={}
+    for s in('.R','.L'):
+        f=float(X[own(s,'foot','toe')][:,1].min()-FL); q=_at.setdefault(s,P[IDX['foot'+s]].copy()); r['foot'+s]=round(f,2); w+=['foot']*bool(not -1.7<=f<=.8)+['foot moved']*bool(np.abs(P[IDX['foot'+s]]-q).max()>.1)
+        r['hand to thigh'+s]=far(own(s,'wrist','meta','finger'),own('','upperleg')|own('','root')); r['arm to head'+s]=far(own(s,'upperarm02','lowerarm'),own('','head')); w+=['hand in his thigh']*bool(r['hand to thigh'+s]<.6)+['arm at his head']*bool(r['arm to head'+s]<3)
+    bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('acgo',25),('acgrow',9),('acraise',9),('acpalms',3),('acshrug',5)):
+    for u in np.linspace(0,1,n): arms_check(mv,u)
 print('LOG',bad,'off')
