@@ -23,9 +23,9 @@ def still(m): bar(m,m.at('shoR'),m.at('elbR'))      # his upper arm, which stays
 def land(m,n,x,y): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); m.arrow([c+v*(.15)/m.z,c+v*(.045-.03*m.grow(.4))/m.z])      # an arrow whose head is on the muscle itself
 def pair(m):      # a ring round each dumbbell
     for s in'RL': c=m.at('w'+s); r=np.array([.062,.098])*(1.25-.25*m.grow(.4)); m.line([c+np.array([np.cos(g),np.sin(g)])*r for g in np.linspace(0,2*np.pi,50)])
-def palms(m):      # out of each palm, towards the other: short, with open space between them, or they ask him to push the weights together
-    a,b=m.at('handR'),m.at('handL'); d=b-a
-    for p,v in((a,d),(b,-d)): m.arrow([p+v*.17,p+v*(.24+.08*m.grow(.4))],size=.024)
+def palms(m):      # the way each palm faces, drawn in the open just above the hand: between the hands there is no room beside the dumbbells, and tips that nearly meet ask him to push the weights together
+    a,b=m.at('handR'),m.at('handL'); d=(b-a)*m.z; d/=np.linalg.norm(d); up=np.array([0,-.092])
+    for p,v in((a,d),(b,-d)): m.arrow([p+(up-v*.015)/m.z,p+(up+v*(.03+.045*m.grow(.4)))/m.z],size=.024)
 def eyes(m):      # straight up from his eyes to between the weights
     e=m.at('eyes'); t=(m.at('wR')+m.at('wL'))/2; m.dot(e,.013); m.line([e+(t-e)*.06,e+(t-e)*(.06+.84*m.grow(.5))])
 def corner(m):      # his upper arm and forearm, and where a right angle would have put the forearm: he has gone a little past it
