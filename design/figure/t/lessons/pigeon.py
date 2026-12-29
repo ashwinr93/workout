@@ -10,7 +10,7 @@ BEATS=[
  B([('move2',.4)],[('rest','plain',0,1,2.),('rest','plain',1,0,2.6)],[C(.4,4.4,'Breathe slowly','ease on each breath out')]),
  B([('feel0',.3)],[('feel','real',0,1,1.9),('feel','real',1,0,2.4),('feel','real',0,1,2.4)],[C(.3,6.5,'Feel it here','buttock and outer hip'),('along',.5,6.5)]),
  B([('feel1',.3)],[('rise','plain',1,0,3.),('rise','plain',0,0,3.4)],[C(.3,6.2,'Also here','front of your back hip'),('front',2.9,6.2)]),
- B([('watch0',.5)],[('tip','plain',0,0,.5),('tip','plain',0,1,1.5),('tip','plain',1,1,.9),('pad','plain',0,1,3.5),('pad','plain',1,1,3.)],[C(.9,4.,'Not this','front hip in the air',True),('tips',.9,4.8),C(5.1,9.2,'This','a cushion under that hip'),('tips',4.8,9.2)]),
+ B([('watch0',.5)],[('tip','plain',0,0,.5),('tip','plain',0,1,1.5),('tip','plain',1,1,.9),('pad','plain',0,1,3.5),('pad','plain',1,1,3.)],[C(.9,4.,'Not this','front hip in the air',True),('tips',.9,4.8),C(5.1,9.2,'This','cushion under that hip'),('tips',4.8,9.2)]),
  B([('remember',.3),('key',1.3)],[('knee','plain',0,1,1.9),('knee','plain',1,0,2.1)],[C(1.3,3.9,'Gentle stretch','no knee pain'),('spot',1.4,3.9,'pgKneeTop')]),
  B([],[('work','real',0,1,1.9),('work','real',1,0,2.3)]),
 ]
