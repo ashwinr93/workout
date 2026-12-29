@@ -261,6 +261,7 @@ const Voice = {
     const gen = this.gen;
     this.playing = true; this.line = line; line.at = 0;
     if (line.show) UI.showPart(...line.show, true);
+    if (line.amount && Workout.step()?.type === "work") Video.toReps(Narration.secs([line]) + 0.6);
     const next = () => {
       if (gen !== this.gen) return;
       const i = line.at, sentenceEnded = i > 0 && /[.!?]$/.test(line.texts[i - 1].trim());
@@ -269,6 +270,7 @@ const Voice = {
         return this.fellSilent();
       }
       line.at++;
+      if (line.amount && line.texts[i] === SAY.target(line.amount)) Workout.told = line.amount;
       this.playClip(line.texts[i], () => setTimeout(next, line.at < line.texts.length ? 250 : 0), gen);
     };
     next();
@@ -350,9 +352,9 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
    clips as its sound and the picture following them, and loop.mp4, silent, to train beside. lesson.json says when each
    line is said. They are the first demo of that exercise; YouTube's stay behind ‹ ›.
    A hold has a third, getin.mp4, silent: getting into position, ending as the loop (the hold itself) begins.
-     Up next, a preview   the lesson, once, then the loop. The coach opens as always (the name, this plan's amount),
-                          since only the app knows those; the film runs muted under it, timed to reach the end of its own
-                          opening as the coach stops, and speaks from there.
+     Up next, a preview   the lesson, once, then the loop. It opens with the whole move while the coach says the name
+                          (the film runs muted under it, and speaks from what the exercise works). This plan's amount,
+                          which only the app knows, the coach says when the lesson is over, just before you start.
      the exercise         the loop. The coach says only what the lesson didn't get to (Film.said).
      a hold               the picture keeps to the workout's clock (keepTime): before every hold (the end of Up next, a
                           change of sides, a rest) it gets into position, to be there with "Go.", and the loop runs for
@@ -364,7 +366,7 @@ document.addEventListener("click", () => { if (!Voice.unlocked) Voice.unlock(); 
 const Film = {
   WAIT: 8,                                        // seconds a lesson may take to arrive before the YouTube demo takes over
   STUCK: 5,                                       // seconds it may stand still
-  OPENING: ["next", "name", "sets", "target", "rest"],   // the clips the app's coach says itself
+  OPENING: ["next", "name"],                      // the clips the app's coach says itself
   // two for lessons, so one you've moved on from can finish its sentence while the next one starts
   lessons: [$("film-lesson"), $("film-lesson-2")], getin: $("film-getin"), loop: $("film-loop"),
   held: new Map(),                                // key → { data, lesson, getin, loop, failed }: what's in memory
@@ -436,11 +438,14 @@ const Film = {
     this.paint();
     this.tick();
   },
+  // from: null, what follows the coach's opening; "name", the film says that too; "move", Again
   first(from) { return this.film.data.lines.find((l) => (from ? l.clip.startsWith(from) : !this.OPENING.includes(l.clip))); },
+  // seconds of picture before that line: the whole move is shown from its start, whoever talks over it
+  lead(from = null) { return from === "move" ? 0.4 : this.film?.data ? this.first(from).at : 3; },
   begin() {
-    const r = this.run, el = this.el, lead = this.opening();
+    const r = this.run, el = this.el;
     r.gate = r.heardFrom = this.first(r.from).at; r.going = true; this.hushed = false; this.movedAt = Date.now();
-    const at = Math.max(0, r.gate - lead - 0.4);
+    const at = Math.max(0, r.gate - this.lead(r.from));
     log("film: lesson", this.key, "from", at.toFixed(1), "s,", ((Date.now() - this.since) / 1000).toFixed(1), "s after it was wanted");
     Video.hint(null); Link.keep();
     this.source(el, this.film.lesson); el.muted = true;
@@ -567,7 +572,7 @@ const Film = {
   owed() {
     if (!this.teaching()) return 0;
     const r = this.run, coach = this.opening();
-    if (!r.going) return coach + this.length();
+    if (!r.going) return Math.max(coach, this.lead(r.from)) + this.length();
     const end = this.film.data.lines.at(-1).until, t = this.el.currentTime;
     return r.open ? Math.max(0, end - t) : Math.max(coach, r.gate - t) + end - r.gate;
   },
@@ -719,7 +724,7 @@ const Film = {
     if (this.getting && Workout.holding()) return;   // it's on its way in, by the clock
     if (Workout.step().type === "work" && !Workout.preview && !this.run) return this.startLoop();
     Voice.queue = Voice.queue.filter((l) => l.opening || l.after);
-    this.teach(this.run?.from);
+    this.teach(this.run?.from || (this.opening() ? null : "name"));   // the coach has said the name: this time the film does
   },
   // Again, on the exercise: from the movement to the Focus
   again() { Voice.plan([]); this.teach("move"); },
@@ -835,7 +840,7 @@ const Video = {
     this.watchStall();
   },
   cue(v) {
-    this.clip = v; this.seekAt = Date.now(); this.seeking = false;
+    this.clip = v; this.seekAt = Date.now(); this.seeking = false; this.lineAt = 0;
     this.yt.loadVideoById({ videoId: v.id, startSeconds: (this.span || this.home())[0], endSeconds: v.end || undefined });
   },
   restart() {
@@ -877,7 +882,7 @@ const Video = {
       return true;
     }
     const moments = s.at?.[part]?.[i];
-    this.span = s.reps;                           // also from a set-up that runs on into the reps
+    this.span = s.reps; this.lineAt = 0;          // also from a set-up that runs on into the reps
     if (!moments || !playing()) return !moments || this.yt.getPlayerState() === YT.PlayerState.PAUSED || Date.now() - this.seekAt > 4000;
     const t = this.yt.getCurrentTime() || 0, [from, to] = s.reps;
     if (t < from - 0.5 || t > to + 0.5) { this.seek(moments[0]); return true; }   // from the set-up
@@ -885,7 +890,10 @@ const Video = {
     const wait = (m) => (m > t ? m - t : to - t + m - from), next = moments.reduce((a, m) => (wait(m) < wait(a) ? m : a));
     const first = part === "move" && i === 0;
     if (wait(next) <= (first ? 1.5 : this.WAIT) || Date.now() - this.seekAt < 5000) return false;   // never two jumps in a row
-    this.seek(next);
+    // not to one just before the reps go round, which is a jump of its own: another, or (Voice.tick's patience allowing) it comes round
+    const roomy = [next, ...moments].find((m) => to - m >= 5);
+    if (roomy == null && !first) return false;
+    this.seek(roomy ?? next);
     return true;
   },
   // Before a hold starts by itself (at the end of Up next, a change of sides or a rest), once: the picture goes back to
@@ -903,12 +911,26 @@ const Video = {
     this.led = { timer, from: to }; this.span = null;
     return true;
   },
+  // You've started, and the coach begins with how much, for `sec` seconds: from the set-up to the reps, once, to a
+  // place from which the first movement line's moment comes round as that line is due. A jump just made: a little
+  // later (keepIn), or not at all, and the line itself takes it there (shows)
+  toReps(sec) {
+    const v = this.current(), s = v?.sync, t = this.yt?.getCurrentTime?.();
+    if (this.active && this.ready && !v.film && s && t != null && (t < s.reps[0] - 0.5 || t > s.reps[1] + 0.5)) this.lineAt = Date.now() + sec * 1000;
+    this.keepIn();
+  },
   // Every tick: past the end of the part that's playing (or outside it), back to its start. Trimmed demos too:
   // YouTube forgets endSeconds once it has been sent to another second.
   keepIn(now = false) {
     const t = this.yt.getCurrentTime?.(), v = this.current();
     if (t == null || !v || v.film || (!now && Date.now() - this.seekAt < 1000)) return;
     if (!Sound.coachSpeaks() || Workout.holding()) this.span = null;
+    if (this.lineAt) {
+      const left = (this.lineAt - Date.now()) / 1000, { reps, at } = v.sync;
+      if (Date.now() - this.seekAt < 5000 && left > 0) return;
+      this.lineAt = 0;
+      if (left > 1.5) { this.span = reps; return this.seek((at?.move?.[0] || []).map((m) => m - left - 0.3).find((m) => m >= reps[0]) ?? reps[0]); }
+    }
     if (!now && this.leadIn(t)) return;
     const part = this.span || this.home(), [from, to] = part, go = part === v.sync?.reps ? v.sync.go : null;
     // On its way into the hold (I'm ready came early, or leadIn): it plays on. Too far off for that: straight to `go`
@@ -1024,7 +1046,8 @@ const Sound = {
 };
 
 /* ============================================================ Narration: what the coach says, and when
-   Up next: what the exercise is, how much, what it works, what you need, then the set-up lines.
+   Up next: what the exercise is, what it works, what you need, the set-up lines, and last, just before you
+   start, how much. "I'm ready" before that: the exercise opens with it.
    On the exercise, one walkthrough that doesn't loop: the movement lines over about the first 40 s,
    then with gaps where to feel it and one thing to watch for, then "Remember," and the Focus, all
    within about two and a half minutes; then quiet (Again replays the movement and the Focus).
@@ -1049,17 +1072,23 @@ const Narration = {
     return [...d.feel.map((_, i) => this.line(st, "feel", i)), ...(d.watch.length ? [this.line(st, "watch", 0)] : []), this.focus(st)];
   },
 
-  // "Up next": what, how much, what it works, the kit, the set-up (a hold: which side first)
+  // This plan's sets, reps and rest. `amount` is the dose it's about: said once (Workout.told), and a new choice
+  // changes what's still to be said. brief: only the reps or the time, after the rest has been said
+  amount(st, brief = false) {
+    const z = st.dose, sets = !brief && z.sets > 1;
+    return { texts: [...(sets ? [SAY.sets(z.sets)] : []), SAY.target(z), ...(sets && !z.time && z.rest ? [SAY.restBetween(z.rest)] : [])], gap: 0.8, amount: z, brief };
+  },
+
+  // "Up next": what, what it works, the kit, the set-up, how much (a hold: which side first)
   next(st, at = Workout.cur) {
     const vi = Workout.variantOf(st.key), d = describe(st.key, vi), z = st.dose, kit = SAY.kit(st.key, vi);
     const first = !Workout.steps.slice(0, at).some((x) => x.type === "work");
-    const amount = [...(z.sets > 1 ? [SAY.sets(z.sets)] : []), SAY.target(z), ...(z.sets > 1 && !z.time && z.rest ? [SAY.restBetween(z.rest)] : [])];
     const lines = [
       { texts: [first ? SAY.firstUp() : SAY.nextUp(), SAY.name(st.key, vi)], opening: true },
-      { texts: amount, gap: 0.5, opening: true },
       { texts: [SAY.works(st.key, vi)], gap: 0.5 },
       kit && { texts: [kit], gap: 0.5 },
       ...d.setup.map((_, i) => ({ ...this.line(st, "setup", i), gap: 1 })),
+      { ...this.amount(st), after: true },
       z.time && z.perSide ? { texts: [SAY.side("First side")], gap: 0.8, after: true } : null,
     ].filter(Boolean);
     // the hold starts on its own when this ends: a warning first, when there's room
@@ -1068,9 +1097,12 @@ const Narration = {
   },
   // How long Up next runs on after the coach's last line: before a hold, until "Ten seconds. Get ready." is due
   // (said at ten seconds, so the talking must be over by then); otherwise room for the 3-2-1 beeps after the voice.
-  // lesson: of the hold still being taught, which leaves time to get into it afterwards
+  // lesson: the step whose lesson is still playing: what the coach says after it (how much) needs its time too, and a
+  // hold the time to get into it, which that may be said over
   tail(lines, lesson = null) {
-    if (lesson?.dose.time) return Math.max(variant(lesson.key, Workout.variantOf(lesson.key)).getIn, WARN_AT + 3.5);
+    const after = lesson && Sound.coachSpeaks() ? this.secs(lines.filter((l) => l.after && !l.when)) : 0;
+    if (lesson?.dose.time) return Math.max(variant(lesson.key, Workout.variantOf(lesson.key)).getIn, WARN_AT + 1.5 + Math.max(2, after));
+    if (after) return after + 3.5;
     return lines.some((l) => l.warn) ? WARN_AT + 1.5 : 3.5;
   },
 
@@ -1088,10 +1120,11 @@ const Narration = {
     const several = st.dose.sets > 1, moveSpan = !move.length ? 0 : several ? 40 : 15, step = several ? Math.min(37, (150 - moveSpan) / later.length) : 8;
     move.forEach((l, i) => { l.at = (i * moveSpan) / move.length; l.gap = 1.5; });
     later.forEach((l, i) => { l.at = moveSpan + (i + (several && move.length ? 1 : 0)) * step; l.gap = 1.5; });
-    return [...move, ...later];
+    // you started before it was said: that first (without "Three sets." if you've just heard that much)
+    return [...(Workout.told === st.dose ? [] : [this.amount(st, Voice.playing && Voice.line.amount === st.dose)]), ...move, ...later];
   },
-  // What the coach itself says as Up next or an exercise starts: all of it, or with a lesson, its opening and (before a
-  // hold) what follows it: which side is first, and that it's about to start
+  // What the coach itself says as Up next or an exercise starts: all of it, or with a lesson, its opening and what
+  // follows it: how much, and before a hold which side is first and that it's about to start
   start(st) {
     const lines = st.type === "next" ? this.next(st) : this.work(st);
     return Film.on() && Film.lessonFor(st) ? lines.filter((l) => l.opening || l.after) : lines;
@@ -1099,14 +1132,23 @@ const Narration = {
   // Those last lines again, if they're gone: the coach was off, or the lesson is starting over
   afterLesson() {
     const st = Workout.step();
-    if (st.type === "next" && !Voice.queue.some((l) => l.after)) Voice.add(this.next(st).filter((l) => l.after));
+    if (st.type === "next" && !Voice.queue.some((l) => l.after)) Voice.add(this.next(st).filter((l) => l.after && l.amount !== Workout.told));
   },
-  // A new amount chosen after the lesson: the coach says that and nothing else, before what's still to come. Close to a
-  // hold there may be no room before "Ten seconds. Get ready.": then it's only on the screen
+  // A new amount chosen while the old one is still to be said: the new one is said in its place, even with
+  // "Three sets." already on the way
+  changeAmount(st) {
+    const saying = Voice.playing && Voice.line.amount && Voice.line.texts.indexOf(SAY.target(Voice.line.amount)) >= Voice.line.at;
+    const line = saying ? Voice.line : Voice.queue.find((l) => l.amount);
+    if (!line) return false;
+    const { texts, amount } = this.amount(st, line.brief);
+    Object.assign(line, { texts, amount }); Voice.prefetch([line]);
+    return true;
+  },
+  // One chosen after that: the coach says it and nothing else, before what's still to come. Close to a hold there may
+  // be no room before "Ten seconds. Get ready.": then it's only on the screen
   newAmount(st) {
-    if (!Sound.coachSpeaks()) return;
-    const line = { texts: [SAY.target(st.dose)], gap: 0.5, amount: true };
-    Voice.queue = Voice.queue.filter((l) => !l.amount);            // two quick choices: only the last is said
+    if (!Sound.coachSpeaks() || this.changeAmount(st)) return;
+    const line = { ...this.amount(st, true), gap: 0.5 };
     if (st.dose.time && Workout.timer.left < Voice.owed() + this.secs([line]) + WARN_AT) return;
     Voice.queue.unshift(line); Voice.prefetch([line]);
   },
@@ -1279,6 +1321,7 @@ const SETUP_SEC = 15;
 const WARN_AT = 10.5;                             // seconds left when "Ten seconds. Get ready." is due
 const Workout = {
   day: null, plan: null, warm: true, cool: true, recorded: false,
+  told: null,                                     // the dose the coach has said how much of (Narration.amount)
   steps: [], cur: 0, pi: -1, preview: false, label: "", startedAt: 0, tickId: null, wakeLock: null,
   timer: { phase: null, left: 0, total: 0, paused: false, t0: 0 },
 
@@ -1313,7 +1356,7 @@ const Workout = {
     if (st.type === "next") UI.next(st);
     if (Film.on()) { Voice.plan(Voice.queue.filter((l) => l.opening || l.after)); return Film.teach(); }
     Voice.queue = Voice.queue.filter((l) => !l.after);     // they come after the rest
-    Voice.add((st.type === "next" ? Narration.next(st) : Narration.work(st)).filter((l) => !l.opening && !Film.said(st.key, l)));
+    Voice.add((st.type === "next" ? Narration.next(st) : Narration.work(st)).filter((l) => !l.opening && l.amount !== this.told && !Film.said(st.key, l)));
     if (st.type !== "next") return;
     const t = this.timer, rest = st.after - (Date.now() - this.stepAt) / 1000;
     t.left = t.total = Math.ceil(Math.max(rest, st.dose.time ? variant(st.key, this.variantOf(st.key)).getIn : 5, Sound.coachSpeaks() ? Voice.owed() + Narration.tail(Voice.queue) : 0));
@@ -1379,7 +1422,7 @@ const Workout = {
     if (another && st.type === "work") { this.steps[n].after = SETUP_SEC; this.cur = n; }
     if (!another && st.type === "next" && Film.on() && (!Film.run || Film.run.open)) {   // the lesson plays on, or it's been
       UI.next(st);
-      if (Film.run) Film.run.line = null; else Narration.newAmount(st);
+      if (Film.run) { Film.run.line = null; Narration.changeAmount(st); } else Narration.newAmount(st);
       return;
     }
     if (another || st.type === "next") return this.render();
@@ -1390,7 +1433,7 @@ const Workout = {
       UI.work(st);
       return Voice.plan(Narration.phase(st, this.pi, true));
     }
-    UI.work(st);
+    UI.work(st); Narration.changeAmount(st);
   },
 
   start({ warm, cool, label }) {
@@ -1407,7 +1450,7 @@ const Workout = {
     Film.heard = {};
     Link.open();
     Voice.forget(); Voice.prefetch([{ texts: [SAY.done()] }]);
-    Object.assign(this, { steps, cur: 0, preview, label, startedAt: Date.now(), recorded: false });
+    Object.assign(this, { steps, cur: 0, told: null, preview, label, startedAt: Date.now(), recorded: false });
     UI.show("player");
     $("stage").hidden = false; $("finished").hidden = true;
     Video.start();
@@ -1444,8 +1487,8 @@ const Workout = {
     if (Film.on() && !lesson) Film.finish();      // before the coach's lines are planned: it says what the lesson didn't
     if (st.type === "next") {
       const lines = Narration.start(st), v = variant(st.key, this.variantOf(st.key));
-      const coach = Sound.coachSpeaks() ? Voice.busyFor() + Narration.secs(lines.filter((l) => !l.when)) : 0;
-      const talk = coach || lesson ? coach + (lesson ? Film.length() : 0) + Narration.tail(lines, lesson ? st : null) : 0;
+      const coach = Sound.coachSpeaks() ? Voice.busyFor() + Narration.secs(lines.filter((l) => !l.when && !(lesson && l.after))) : 0;
+      const talk = coach || lesson ? (lesson ? Math.max(coach, Film.lead()) + Film.length() : coach) + Narration.tail(lines, lesson ? st : null) : 0;
       const sec = Math.ceil(Math.max(st.after, st.dose.time ? v.getIn : 0, talk));
       this.timer = { phase: "next", left: sec, total: sec, paused: false, t0: Date.now() };
       UI.next(st);
@@ -1543,9 +1586,13 @@ document.addEventListener("visibilitychange", () => {
   setTimeout(() => Video.resume(), 300);        // iOS pauses video in the background
 });
 
-// A demo's still for exercise rows: YouTube's thumbnail (or the still in `thumb`, for a black
-// first frame; tools/thumbs.mjs), on a calm placeholder while it loads
-const thumb = (v) => `<img src="https://i.ytimg.com/vi/${v.id}/${v.thumb || "mqdefault"}.jpg" alt="" loading="lazy" width="320" height="180">`;
+// An exercise's still for its row, from the demo that will play: our own lesson's (tools/film_thumbs.py), else YouTube's
+// thumbnail (or the still in `thumb`, for a black first frame; tools/thumbs.mjs), on a calm placeholder while it loads
+const thumb = (key, vi = 0) => {
+  const v = EX[key].videos[vi] || EX[key].videos[0];
+  const src = Video.filmFirst(key) ? `films/${key}/thumb.jpg?v=${BUILD}` : `https://i.ytimg.com/vi/${v.id}/${v.thumb || "mqdefault"}.jpg`;
+  return `<img src="${src}" alt="" loading="lazy" width="320" height="180">`;
+};
 const SWAP_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg>`;
 // Icons for the plan menu (outline, like the swap icon)
 const MENU_ICON = (d) => `<span class="menu-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></span>`;
@@ -1925,7 +1972,7 @@ const UI = {
   libraryRow(key) {
     const ex = EX[key], m = ex.muscles;
     return `<button class="ex-row" data-ex="${key}" aria-label="Preview ${esc(ex.name)}">
-      ${thumb(ex.videos[0])}
+      ${thumb(key)}
       <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(muscleList(m.main))} · ${ex.level === "beginner" ? "Beginner" : "Intermediate"}</div></div>
       ${Figure.slot("badge", m, muscleList(m.main))}<span class="chev">›</span></button>`;
   },
@@ -2203,7 +2250,7 @@ const UI = {
     const ex = EX[entry.key], m = variant(entry.key, Workout.variantOf(entry.key)).muscles;
     this.rows.push(entry);
     return `<button class="ex-row" data-r="${this.rows.length - 1}" aria-label="Preview ${esc(ex.name)}">
-      ${thumb(ex.videos[Workout.variantOf(entry.key)] || ex.videos[0])}
+      ${thumb(entry.key, Workout.variantOf(entry.key))}
       <div><div class="ex-title">${esc(ex.name)}</div><div class="ex-meta">${esc(this.amount(entry.dose))} · ${esc(muscleList(m.main))}</div>${this.insteadOf(entry.item)}</div>
       ${Figure.slot("badge", m, muscleList(m.main))}<span class="chev">›</span></button>`;
   },

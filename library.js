@@ -73,7 +73,7 @@ const EX = {
   // ---------- Warm-up ----------
   catcow: {
     name: "Cat-Cow → Child's Pose", reps: "8", unit: "slow reps",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["lowerback", "upperback"], help: ["abs", "lats"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback", "shoulders"], loads: ["wrists", "knees"],
     key: "Move slowly, with your breath",
@@ -92,7 +92,7 @@ const EX = {
   },
   armcircles: {
     name: "Arm Circles", reps: "10", unit: "each direction",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["delts", "reardelts"], help: ["traps", "upperback"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
     key: "Start small, then let the circles grow",
@@ -132,7 +132,7 @@ const EX = {
   },
   threadneedle: {
     name: "Thread the Needle", reps: "10", unit: "each side",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["upperback"], help: ["reardelts", "lats", "obliques"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders", "lowerback"], loads: ["wrists", "knees"],
     key: "Twist from the upper back; keep your hips still",
@@ -160,7 +160,7 @@ const EX = {
   },
   hip9090: {
     name: "90/90 Hip Swivels", reps: "8", unit: "each side",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["glutes", "adductors"], help: ["obliques"] },
     type: "mobility", level: "beginner", easyOn: ["lowerback"], loads: ["hips", "knees"],
     key: "Your knees move; your feet stay planted",
@@ -190,7 +190,7 @@ const EX = {
   },
   revlungetwist: {
     name: "Reverse Lunge + Twist", reps: "6", unit: "each side",
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["quads", "glutes"], help: ["obliques", "hams", "adductors"] },
     type: "lunge", level: "beginner", easyOn: ["knees"], loads: [],
     key: "Step back, and keep the front shin vertical",
@@ -224,7 +224,7 @@ const EX = {
     name: "Neutral-Grip Incline Press", sets: 3, reps: "8–10", unit: "reps", rest: 90,
     muscles: { main: ["chest", "delts"], help: ["triceps"] },
     type: "push", level: "beginner", easyOn: ["shoulders"], loads: ["elbows"], easier: ["floorpress"],
-    kit: ["dumbbells", "adjbench"], kitNote: "set to a low incline",
+    kit: ["dumbbells", "adjbench"], film: true, kitNote: "set to a low incline",
     key: "Bench at 30°–45°, palms facing each other",
     // sources for every reason and mistake: docs/sources.md
     setup: [

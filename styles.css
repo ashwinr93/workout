@@ -533,6 +533,7 @@ h1, h2, h3, p { margin: 0; }
   .hold .clock { font-size: clamp(36px, 8vh, 60px); }
   .hold .sub { font-size: 14px; }                         /* "Second side · Set 1 of 2" on one line */
   .context { white-space: normal; }                       /* a long top line wraps rather than lose its end */
+  .context.next { letter-spacing: .02em; }                 /* "Up next · Warm-up 3 of 5" beside the countdown, on one line */
   .context .rest-line { display: block; margin-top: 2px; }   /* its own line: too long to share the top line */
   .context .rest-line .sep { display: none; }
 }

@@ -1,0 +1,217 @@
+{
+ "name": "Reverse lunge with a twist",
+ "seconds": 60.55,
+ "loop": 38.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.09,
+   "clip": "name",
+   "text": "Reverse lunge with a twist."
+  },
+  {
+   "at": 3.39,
+   "until": 5.45,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 6.25,
+   "until": 10.87,
+   "clip": "setup0",
+   "text": "Stand tall, feet together, hands or a light weight held close to your chest."
+  },
+  {
+   "at": 11.55,
+   "until": 18.57,
+   "clip": "move0",
+   "text": "Step one foot back and bend both knees to about 90 degrees: it's gentler on the front knee than a forward lunge."
+  },
+  {
+   "at": 19.15,
+   "until": 23.63,
+   "clip": "move1",
+   "text": "At the bottom, slowly turn your chest toward the front leg, keeping your back tall."
+  },
+  {
+   "at": 24.15,
+   "until": 28.11,
+   "clip": "move2",
+   "text": "Turn back to the middle, then push through your front foot to step back up."
+  },
+  {
+   "at": 29.05,
+   "until": 33.97,
+   "clip": "rep",
+   "text": "Each step back and twist is one rep, on one leg at a time or alternating."
+  },
+  {
+   "at": 40.65,
+   "until": 44.16,
+   "clip": "feel0",
+   "text": "Feel the front of the thigh and the glute of your front leg working."
+  },
+  {
+   "at": 45.65,
+   "until": 51.65,
+   "clip": "watch0",
+   "text": "A common mistake is your front knee caving inward. Push it out so your knee, shin and ankle line up."
+  },
+  {
+   "at": 53.75,
+   "until": 54.58,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 54.8,
+   "until": 57.23,
+   "clip": "key",
+   "text": "Step back, and keep the front shin vertical."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.69,
+   "until": 4.7,
+   "title": "Quads"
+  },
+  {
+   "at": 4.75,
+   "until": 5.75,
+   "title": "Glutes"
+  },
+  {
+   "at": 6.25,
+   "until": 8.0,
+   "title": "Stand tall",
+   "sub": "feet together"
+  },
+  {
+   "at": 8.05,
+   "until": 11.15,
+   "title": "Hands",
+   "sub": "close to your chest"
+  },
+  {
+   "at": 11.55,
+   "until": 13.75,
+   "title": "Step back",
+   "sub": "one long step"
+  },
+  {
+   "at": 13.8,
+   "until": 17.65,
+   "title": "Both knees",
+   "sub": "bent to a right angle"
+  },
+  {
+   "at": 19.55,
+   "until": 22.35,
+   "title": "Turn your chest",
+   "sub": "toward the front leg"
+  },
+  {
+   "at": 22.4,
+   "until": 23.75,
+   "title": "Back tall"
+  },
+  {
+   "at": 24.15,
+   "until": 25.8,
+   "title": "Turn back",
+   "sub": "to the middle"
+  },
+  {
+   "at": 25.85,
+   "until": 28.35,
+   "title": "Push",
+   "sub": "through the front foot"
+  },
+  {
+   "at": 29.05,
+   "until": 33.45,
+   "title": "Down, turn, up",
+   "sub": "that counts as one"
+  },
+  {
+   "at": 35.25,
+   "until": 40.05,
+   "title": "Switch legs",
+   "sub": "or take turns"
+  },
+  {
+   "at": 40.75,
+   "until": 42.55,
+   "title": "Front thigh"
+  },
+  {
+   "at": 42.6,
+   "until": 44.65,
+   "title": "Glute",
+   "sub": "on the front leg"
+  },
+  {
+   "at": 46.35,
+   "until": 49.15,
+   "title": "Not this",
+   "sub": "front knee caving in",
+   "bad": true
+  },
+  {
+   "at": 49.5,
+   "until": 51.85,
+   "title": "This",
+   "sub": "knee over your ankle"
+  },
+  {
+   "at": 54.8,
+   "until": 58.15,
+   "title": "Step back",
+   "sub": "front shin upright"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 3.0,
+   "title": "Step back",
+   "sub": "front shin upright",
+   "line": "key"
+  },
+  {
+   "at": 9.9,
+   "until": 12.2,
+   "title": "Turn your chest",
+   "sub": "toward the front leg",
+   "line": "move1"
+  },
+  {
+   "at": 20.4,
+   "until": 22.6,
+   "title": "Push",
+   "sub": "through the front foot",
+   "line": "move2"
+  },
+  {
+   "at": 23.6,
+   "until": 28.2,
+   "title": "Front knee",
+   "sub": "over your ankle",
+   "line": "watch0"
+  },
+  {
+   "at": 30.7,
+   "until": 37.7,
+   "title": "Then switch",
+   "sub": "to your other side",
+   "line": "rep"
+  }
+ ]
+}

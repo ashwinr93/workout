@@ -1,0 +1,212 @@
+{
+ "name": "Thread the needle",
+ "seconds": 59.0,
+ "loop": 32.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.39,
+   "clip": "name",
+   "text": "Thread the needle."
+  },
+  {
+   "at": 2.69,
+   "until": 4.33,
+   "clip": "works",
+   "text": "This one works your upper back."
+  },
+  {
+   "at": 6.3,
+   "until": 10.35,
+   "clip": "setup0",
+   "text": "Start on all fours, hands under your shoulders and knees under your hips."
+  },
+  {
+   "at": 12.7,
+   "until": 17.92,
+   "clip": "move0",
+   "text": "Breathe out as you reach one hand through under your other arm, as far as is comfortable."
+  },
+  {
+   "at": 18.3,
+   "until": 23.19,
+   "clip": "move1",
+   "text": "Then bring that hand behind your head and turn your elbow up to the ceiling, looking up."
+  },
+  {
+   "at": 24.2,
+   "until": 28.47,
+   "clip": "move2",
+   "text": "Move slowly, and keep your supporting hand and both knees where they are."
+  },
+  {
+   "at": 30.2,
+   "until": 35.1,
+   "clip": "rep",
+   "text": "Each reach under and turn up is one rep. Do all reps on one side, then switch."
+  },
+  {
+   "at": 39.7,
+   "until": 43.43,
+   "clip": "feel0",
+   "text": "Feel it in the middle of your back: that's where most of the turn happens."
+  },
+  {
+   "at": 44.5,
+   "until": 49.78,
+   "clip": "watch0",
+   "text": "A common mistake is letting your hips drift forward toward a plank. Keep them over your knees."
+  },
+  {
+   "at": 51.3,
+   "until": 52.13,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 52.2,
+   "until": 54.47,
+   "clip": "key",
+   "text": "Twist from the upper back, keep your hips still."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.99,
+   "until": 5.4,
+   "title": "Upper back"
+  },
+  {
+   "at": 6.1,
+   "until": 8.0,
+   "title": "On all fours",
+   "sub": "on a mat"
+  },
+  {
+   "at": 8.05,
+   "until": 9.35,
+   "title": "Hands",
+   "sub": "under your shoulders"
+  },
+  {
+   "at": 9.4,
+   "until": 11.2,
+   "title": "Knees",
+   "sub": "under your hips"
+  },
+  {
+   "at": 12.7,
+   "until": 17.9,
+   "title": "Reach under",
+   "sub": "breathing out"
+  },
+  {
+   "at": 18.3,
+   "until": 20.6,
+   "title": "Hand",
+   "sub": "behind your head"
+  },
+  {
+   "at": 20.7,
+   "until": 23.7,
+   "title": "Elbow up",
+   "sub": "look up too"
+  },
+  {
+   "at": 24.2,
+   "until": 25.5,
+   "title": "Move slowly"
+  },
+  {
+   "at": 25.6,
+   "until": 29.8,
+   "title": "Stay put",
+   "sub": "hand and both knees"
+  },
+  {
+   "at": 30.2,
+   "until": 32.3,
+   "title": "Under, then up",
+   "sub": "that counts as one"
+  },
+  {
+   "at": 33.8,
+   "until": 39.2,
+   "title": "Then switch",
+   "sub": "to your other side"
+  },
+  {
+   "at": 39.7,
+   "until": 42.3,
+   "title": "Middle back",
+   "sub": "most of the turn"
+  },
+  {
+   "at": 45.3,
+   "until": 48.2,
+   "title": "Not this",
+   "sub": "hips drifting forward",
+   "bad": true
+  },
+  {
+   "at": 48.4,
+   "until": 51.1,
+   "title": "This",
+   "sub": "hips over your knees"
+  },
+  {
+   "at": 52.2,
+   "until": 53.6,
+   "title": "Twist",
+   "sub": "from your upper back"
+  },
+  {
+   "at": 53.7,
+   "until": 56.5,
+   "title": "Hips still"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.4,
+   "until": 3.6,
+   "title": "Elbow up",
+   "sub": "look up too",
+   "line": "move1"
+  },
+  {
+   "at": 10.1,
+   "until": 12.6,
+   "title": "Reach under",
+   "sub": "breathing out",
+   "line": "move0"
+  },
+  {
+   "at": 13.1,
+   "until": 18.9,
+   "title": "Hips still",
+   "sub": "over your knees",
+   "line": "key"
+  },
+  {
+   "at": 19.5,
+   "until": 25.3,
+   "title": "Stay put",
+   "sub": "hand and both knees",
+   "line": "move2"
+  },
+  {
+   "at": 28.9,
+   "until": 31.8,
+   "title": "Then switch",
+   "sub": "to your other side",
+   "line": "rep"
+  }
+ ]
+}
