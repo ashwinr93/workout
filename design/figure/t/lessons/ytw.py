@@ -2,7 +2,7 @@
 # He starts on the bench with the dumbbells in his hands: how he gets on and off isn't in the text, so it isn't shown.
 def _up(p,l,a,h,d): return [(p,l,0,1,a),(p,l,1,1,h),(p,l,1,0,d)]
 BEATS=[
- B([('next',.3),('name',1.3),('works',4.4)],[('y','real',0,0,.3),*_up('y','real',.85,.45,.75),*_up('t','real',.85,.45,.75),*_up('w','real',.85,1.,.75),('w','real',0,0,.25)],[C(.35,2.2,'Y'),('letter',.95,1.8),C(2.4,4.25,'T'),('letter',3.,3.85),C(4.45,5.6,'W'),('letter',5.05,5.6),C(5.65,6.4,'Rear delts'),('delts',5.7,6.4),C(6.45,7.25,'Upper back'),('land',6.5,7.2,'lowL',-.9,.5)]),
+ B([('next',.3),('name',1.3),('works',3.9)],[('y','real',0,0,.3),*_up('y','real',.8,.35,.65),*_up('t','real',.8,.35,.65),*_up('w','real',.8,1.2,.7),('w','real',0,0,.3)],[C(.35,2.05,'Y'),('letter',.85,1.55),C(2.15,3.85,'T'),('letter',2.65,3.35),C(3.95,5.05,'W'),('letter',4.45,5.05),C(5.1,5.85,'Rear delts'),('delts',5.15,5.85),C(5.95,6.75,'Upper back'),('land',6.,6.7,'lowL',-.9,.5)]),
  B([('kit',.35),('setup0',3.9)],[('hands','plain',1,1,3.7),('hands','plain',1,0,.9),('hands','plain',0,0,3.1)],[C(.35,1.95,'Adjustable bench'),C(2.05,3.7,'Dumbbells','light, if you like'),('pair',2.1,3.7),C(3.95,7.5,'Bench','raised about halfway'),('tilt',4.8,7.5)]),
  B([('setup1',.3)],[('hands','plain',0,0,5.3)],[C(.3,1.75,'Chest down','on the pad'),('press',.4,1.75),C(1.85,3.3,'Balls of your feet','on the floor'),('balls',1.95,3.3),C(3.4,5.2,'Arms hanging','straight down'),('hang',3.5,5.2)]),
  B([('setup2',.3)],[('hands','plain',0,0,3.7)],[C(.3,3.5,'Head in line','chin slightly tucked'),('spine',.5,3.5)]),
