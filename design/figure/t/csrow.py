@@ -2,13 +2,13 @@
 # The crease between the bench's seat and its back is at x=0; the back rises ahead of him (+x) and the seat sticks out behind him, between his legs.
 CR_DEG=45.      # how steep the bench's back is, degrees from flat
 CR_SH=86.5      # how far up the pad his shoulder joints are, cm: his chin is just above its top edge
-CR_GIVE,CR_SINK=.6,1.5      # how far his skin goes into the pad, and how far it would if it weren't pressed flat there, cm: so that he lies on it and doesn't touch it at a point
-CR_FOOT=(-24.,31.,40.,12.)      # his feet: how far behind the crease the balls of them are, how far from the middle (outside the seat), how far the heels are up, toes out, degrees
-CR_BL=(-13.,15.)      # how far each collarbone points forward (-) with his arms hanging long, his blades apart, and back at the top, his blades together, degrees
-CR_AB,CR_E=45.,2.      # at the top: how far his upper arms are from his sides, and how far behind the line of his chest, degrees
+CR_GIVE,CR_SINK=.6,1.3      # how far his skin goes into the pad, and how far it would if it weren't pressed flat there, cm: so that he lies on it and doesn't touch it at a point
+CR_FOOT=(-23.4,31.,40.,12.)      # his feet: how far behind the crease the balls of them are, how far from the middle (outside the seat), how far the heels are up, toes out, degrees
+CR_BL=(-18.,17.)      # how far each collarbone points forward (-) with his arms hanging long, his blades apart, and back at the top, his blades together, degrees
+CR_AB,CR_E=45.,5.      # at the top: how far his upper arms are from his sides, and how far behind the line of his chest, degrees
 CR_IN=45.      # how far the handles are turned from square across him: halfway to facing each other, degrees
-CR_LONG=.8      # his hanging arms look straight but aren't locked: this much short of long_arm, cm
-CR_OUT=2.5      # each hand hangs this far outside its shoulder joint, so the arm clears the pad's edge, cm
+CR_LONG=.2      # his hanging arms look straight but aren't locked: this much short of long_arm, cm
+CR_OUT=5.      # each hand hangs this far outside its shoulder joint, so the arm clears the pad's edge, cm
 _CR={}
 cr_ez=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 cr_dir=lambda:(np.array([np.cos(np.radians(CR_DEG)),np.sin(np.radians(CR_DEG)),0.]),np.array([-np.sin(np.radians(CR_DEG)),np.cos(np.radians(CR_DEG)),0.]))      # up the pad, and straight out of it, towards him
@@ -61,7 +61,7 @@ def cr_hands(D,P,u,back):      # u: his arms hanging (0) to rowed (1). The forea
     return P,pr
 def cr_row(u):      # his arms hanging long (0); the top of the row (1). His blades come together as the elbows come up, most of it near the top
     D,P=cr_body(); P,pr=cr_hands(D,P,u,.35*u+.65*cr_ez((u-.15)/.85)); return D,P,pr+[('crbench',CR_DEG)]
-CR_LIFT=24.      # how far his chest is thrown up, degrees
+CR_LIFT=20.      # how far his chest is thrown up, degrees
 def cr_heave(u):      # the thing not to do: his chest swings up off the pad and drags the weights with it, ahead of his arms
     l=cr_ez(u/.8); a=cr_ez((u-.12)/.88); D,P=cr_body(CR_LIFT*l); P,pr=cr_hands(D,P,.86*a,.75*a); return D,P,pr+[('crbench',CR_DEG)]
 _cr_df=deform

@@ -122,7 +122,9 @@ def whole_red(mains):      # the chest-supported row shows both sides of his bac
     if 'whole' not in _co:
         st=lambda x,a,b:(lambda x:x*x*(3-2*x))(np.clip((x-a)/(b-a),0,1)); x=st(bulk(mains),.36,.62)*(1-st(_f['tendon'],.15,.95))
         for _ in range(45): x=.35*x+.65*nbf(x)
-        _co['whole']=st(x,.22,.36)
+        course('lats'); X=_co['rest']; arm=0.
+        for s in('.R','.L'): a,e=head('upperarm01'+s),head('lowerarm01'+s); v=X-a; u=unit(e-a); g=v@u; arm=np.maximum(arm,st(g,3.,5.)*(1-st(np.linalg.norm(v-g[:,None]*u,axis=1),6.,7.)))
+        _co['whole']=st(x,.22,.36)*(1-arm)
     return _co['whole']
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
