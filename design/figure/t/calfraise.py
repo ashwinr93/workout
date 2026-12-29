@@ -4,7 +4,7 @@ CZ_H=15.      # how high the step is, cm: more than the heels go down
 CZ_EDGE=-2.4      # its edge, from the line his toes bend at: behind the ball of the little toe too, cm
 CZ_ROUND=1.2      # how rounded that edge is, cm
 CZ_WALL=44.      # the wall's face; the step is pushed up against it, cm
-CZ_HALF=42.      # half the step's length across him, cm
+CZ_HALF=26.      # half the step's length across him, cm: a box, no wider, so that its far end does not run out behind his heels in the picture and hide that they hang free
 CZ_WIDE=11.      # each foot from the middle, cm: hip-width
 CZ_OUT=5.      # toes out, degrees
 CZ_TIP=(-19.5,45.5)      # how far the soles are tipped: heels below the step, and as high as they go, degrees
@@ -114,11 +114,11 @@ def cz_red(m='calves'):
         lo,up,w,n_=CZ_ENDS; whole=st(_H[:,1]-lo-up*np.minimum(1.,np.abs(a)/w)**2,0.,n_)
         _CZ[m]=dict(fill=st(f,.42,.7),whole=whole,belly=np.clip(bulk([m],0),0,1)*st(_H[:,1],22.,32.))
     return _CZ[m]
-def cz_spots(D,P):      # places the lesson points at, for each leg (the far one's with an L): the underside of the heel's back, and that a little behind him; a point on the step's edge by the ball of the foot; down the back of the leg, clear of it: above the knee, behind it, at the calf's middle, above the heel; a straight line behind the whole of it, from the thigh to the heel; the calf itself; the wall by his hand; the step's front
+def cz_spots(D,P):      # places the lesson points at, for each leg (the far one's with an L): the underside of the heel's back, and that a little behind him; a point on the step's edge by the ball of the foot; down the back of the leg, clear of it: above the knee, behind it, at the calf's middle, above the heel; a straight line behind the whole of it, from the thigh to the heel; the back of the knee; the calf itself; the wall by his hand; the step's near corner
     r={}
     for s,m,sg in(('.R','',1.),('.L','L',-1.)):
         K_,A_=P[IDX['lowerleg01'+s]],P[IDX['foot'+s]]; f,t=D['upperleg02'+s],D['lowerleg01'+s]; g=D['foot'+s]@np.array([-5.5,-6.,0]); h=A_+g; r.update({'czheel'+m:h,'czback'+m:h+np.array([-6.,0,0]),'czedge'+m:np.array([CZ_EDGE,FL+CZ_H,sg*(CZ_WIDE+6.)]),'czball'+m:np.array([0,FL+CZ_H+2.,sg*(CZ_WIDE+3.)])})
-        r.update({'czA'+m:K_+f@np.array([-15.,7.,0]),'czB'+m:K_+t@np.array([-15.,-2.,0]),'czC'+m:K_+t@np.array([-17.5,-14.,0]),'czD'+m:K_+t@np.array([-14.,-27.,0]),'czS'+m:K_+f@np.array([-14.5,5.,0]),'czT'+m:A_+t@np.array([-10.5,4.,0]),'czcalf'+m:K_+t@np.array([-5.,-13.,sg*2.])})
-    r['czhand']=P[IDX['wrist'+CZ_WALLHAND]]+np.array([0,7.,0]); r['czstep']=np.array([CZ_EDGE+2.5,FL+7.,26.]); return r
+        r.update({'czA'+m:K_+f@np.array([-15.,7.,0]),'czB'+m:K_+t@np.array([-15.,-2.,0]),'czC'+m:K_+t@np.array([-17.5,-14.,0]),'czD'+m:K_+t@np.array([-14.,-27.,0]),'czS'+m:K_+f@np.array([-14.5,5.,0]),'czT'+m:A_+t@np.array([-10.5,4.,0]),'czknee'+m:K_+t@np.array([-6.5,-1.,0]),'czcalf'+m:K_+t@np.array([-5.,-13.,sg*2.])})
+    r['czhand']=P[IDX['wrist'+CZ_WALLHAND]]+np.array([0,7.,0]); r['czstep']=np.array([CZ_EDGE+3.,FL+4.,CZ_HALF-2.]); return r
 MOVES.update(czrise=czrise,czback=czback,czhand=czhand,czbob=czbob)
 CZ_ALL=('czrise','czback','czhand','czbob')
