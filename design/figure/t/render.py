@@ -45,6 +45,7 @@ SET.update({k:(k,(['glutes'],[]),dict(side=1)) for k in PG_ALL}); CAMS.update({k
 SET.update({k:(k,(['lats','upperback'],[]),{}) for k in('crrow','crheave')}); CAMS.update({k:((8,-18,0),122,22,500) for k in('crrow','crheave')})      # the chest-supported row (csrow.py)
 SET.update({k:(k,(['kpobl'],[]),dict(side=-1)) for k in KP_ALL}); CAMS.update({k:((0,-55,-2),0,10,420) for k in KP_ALL})      # the kneeling side plank (plank.py): its red is on the side nearest the mat, his left
 SET.update({k:(k,(['reardelts','upperback'],[]),{}) for k in('yty','ytt','ytw','ytshrug','ytset')}); CAMS.update({k:((14,-9,-10),150,45,560) for k in('yty','ytt','ytw','ytshrug','ytset')})      # the Y-T-W raises (ytw.py)
+SO_ALL=('sopress','soarch','sobrace','soelbows','solay','sokick'); SET.update({k:(k,(['shoulders'],[]),{}) for k in SO_ALL}); SET['sofeel']=('sopress',(['shoulders','triceps'],[]),{}); CAMS.update({k:((4,8,0),40,10,640) for k in(*SO_ALL,'sofeel')})      # the seated overhead press (seatedohp.py): its red is the shoulders, and with 'sofeel' the backs of the arms too
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
