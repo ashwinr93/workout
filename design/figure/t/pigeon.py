@@ -15,7 +15,7 @@ PG_STAND=((45.,17.),(48.,-26.))      # sat with both knees up: where the two ank
 PG_BZ=-12.      # the back leg's line on the mat, cm from the middle
 PG_SIDE=(76.,0.,92.)      # the back leg half way round, lying out to his side: which way its thigh points (0 ahead, 90 out, 180 behind), how far the leg is turned (-90 kneecap up, 0 inner side down, 90 kneecap down), and its knee's bend, degrees
 PG_BEHIND=((-19.,29.,40.,1.),(-19.,-29.,40.,1.))      # his hands, right and left, sat: each wrist ahead of the middle of his hips, across, and how far its fingers point out, degrees
-PG_HANDS=((25.,36.,6.,1.),(30.,-28.,3.,1.))      # the hold, tall: either side of the front leg
+PG_HANDS=((25.,36.,6.,1.),(32.8,-29.6,3.,1.))      # the hold, tall: either side of the front leg
 PG_FAR=((84.,25.,3.,0.),(86.,-23.,3.,0.))      # folded: walked forward
 PG_ELB=30.      # how far out his elbows point, degrees
 PG_DROP=8.; PG_LONG=1.      # propped on straight arms: how far his collarbones come down, degrees, and how much further than an arm that looks straight his elbows are from locked, cm
@@ -84,8 +84,8 @@ def pg_back(D,P,w=2.,slope=None):      # the other leg: knee up, foot flat (0); 
         Q=pg_turned(D,P,s,*q,rel); g=pg_low(D,Q,low)+PG_GIVE-up; Q=pg_turned(D,P,s,q[0],q[1]+1.,*q[2:],rel); k=pg_low(D,Q,low)+PG_GIVE-up-g; q[1]-=max(-9.,min(9.,g/(k if k>.15 else .5)))
     _PG['slope']=q[1]; return pg_turned(D,P,s,*q,rel)
 # ---- the hands
-PG_TENT=(30.,(10.,32.,0.),4.)      # a hand up on its fingertips, the palm off the mat: how far it slopes down from the wrist, how much each joint of the middle finger bends, and how far the hand tips to its little finger's side, degrees
-PG_SHORT={2:(8.,-14.,0.),3:(0.,0.,0.),4:(3.,-6.,0.),5:(16.,-22.,0.)}      # and how the other fingers' joints differ: the shorter ones bend more at the knuckle and stay straighter
+PG_TENT=(22.,(6.,16.,4.),4.)      # a hand up on its fingertips, the palm off the mat: how far it slopes down from the wrist, how much each joint of the middle finger bends, and how far the hand tips to its little finger's side, degrees
+PG_SHORT={2:(4.,-6.,0.),3:(0.,0.,0.),4:(2.,-3.,0.),5:(8.,-10.,0.)}      # and how the other fingers' joints differ: the shorter ones bend more at the knuckle and stay straighter
 def pg_tent(s):      # that hand, worked out once, as bd_flat gives the flat one: each bone's turn, the hand's own turn, how high the wrist is. The other fingers bend until their tips are as low as the middle one's, the thumb swings down to the mat too
     if ('tent',s) in _PG: return _PG['tent',s]
     H=HAND[s]; a=np.radians(PG_TENT[0]); W_=basis((np.cos(a),-np.sin(a),0),(-np.sin(a),-np.cos(a),0))@basis(H['hd'],H['pn']).T; W_=rx(PG_TENT[2]*(1. if s=='.R' else -1.))@W_; ax=np.cross(H['hd'],H['pn']); D=rotations(stand(),None); E=easy_hand(s,.4); w=IDX['wrist'+s]; f=su_spread(s); F=su_skin(s); own=F['W'].argmax(1); tm=pg_own(s,'finger1')
@@ -154,7 +154,7 @@ def pg_slope(t):      # how the back thigh slopes on its way round, worked out o
         r=np.array(r); k=np.exp(-.5*(np.arange(-9,10)/PG_SMOOTH)**2); k/=k.sum(); q=np.pad(r,9,mode='reflect',reflect_type='odd'); _PG['slopes']=(T,np.convolve(q,k,'valid')); _PG['raw']=r
     return float(np.interp(t,*_PG['slopes']))
 PG_SMOOTH=3.
-def pg_inhands(t): return pg_carry(PG_BEHIND[0],PG_HANDS[0],(t-3.)/1.9,9.,5.),pg_carry(PG_BEHIND[1],PG_HANDS[1],(t-4.2)/2.7,24.,-4.,.2,.88)
+def pg_inhands(t): return pg_carry(PG_BEHIND[0],PG_HANDS[0],(t-3.)/1.9,9.,5.),pg_carry(PG_BEHIND[1],PG_HANDS[1],(t-4.2)/2.7,27.,-4.,.2,.88)
 def pg_in(t):
     h,roll,_,f,b=pg_clock(t); k=dict(roll=roll,side=.3)
     def lean(u): q=pg_clock(PG_T*u); return pg_bow((0.,q[0],0.),q[2],pg_inhands(PG_T*u),roll=q[1],side=.3)
@@ -178,7 +178,7 @@ def pg_walkers(u):
 def pgwalk(u): return pg_at(lean=pg_even('walk',lambda x:pg_bow((0.,PG_HIP,0.),pg_mix(PG_LEAN,PG_FOLD,pg_e(x)*.6+x*.4),pg_walkers(x)),u,.06),hands=pg_walkers(u),bow=False)      # from tall to folded
 PG_TIP=(9.,-4.)      # tipped: how much higher the front hip is, cm; and how far he leans over to the other side, cm
 PG_PAD=(7.5,1.4)      # the cushion's height, and how much higher his hips are once he sits level on it, cm
-PG_PADAT=((-6.,37.),(0.,17.))      # where it lies beside him, and where it goes: ahead, across
+PG_PADAT=((-6.,37.),(3.5,17.))      # where it lies beside him, and where it goes: ahead, across
 PG_PUSH=(3.,13.,-70.); PG_TURN=24.      # his hand on it as he slides it in: its wrist from the cushion's middle, ahead and out, and which way its fingers point (as PG_BEHIND); how far he turns to do it, degrees
 pg_onpad=lambda c:dict(wr=np.array([c[0]+PG_PUSH[0],c[1]+PG_PUSH[1],PG_PUSH[2],0.]),up=PG_PAD[0])
 def pg_tipped(key,u,f):      # f: how much higher the front hip is, how much higher both, how far over to the other side, the hands, the twist
