@@ -217,4 +217,17 @@ def lunge_check(mv,u):      # the reverse lunge: the front foot flat and never m
 LUNGE0=pose('rldown',0.)[1][IDX['foot.R']]
 for mv,n in(('rldown',21),('rlturn',5),('rlhands',9),('rlcave',7)):
     for u in np.linspace(0,1,n): lunge_check(mv,u)
+def wall_check(mv,u):      # the wall calf stretch: the front foot flat and never moving; the back foot flat, heel and ball, except while it steps; both palms and every finger flat on the wall, never in it, never moving; nothing else of him near it
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; q={}; wall=pr[0][1]
+    for s in('.R','.L'):      # the heel and the ball of each foot, off the floor
+        m=own(s,'foot'); r=RESTB[:,0]-RESTB[m][:,0].min(); q[s]=[round(float(X[m&k][:,1].min()-FL),2) for k in(r<6,r>14)]
+    step=mv=='wcstep' and 0<u<1; w+=['front foot']*bool(max(map(abs,q['.L']))>.3)+['front foot moved']*bool(np.linalg.norm(P[IDX['foot.L']]-CALF0[IDX['foot.L']])>.05)+['back foot']*bool(min(q['.R'])<-.3 or not step and max(q['.R'])>.3)
+    h={s:wall-X[ends_of(s)][:,0] for s in('.R','.L')}; near={s:(round(float(d.min()),2),round(float((d<1.2).mean()),2)) for s,d in h.items()}      # the nearest any of it comes, and how much of the hand rests there
+    if mv!='wchands' or u==1: w+=['hand '+s for s,(a,b) in near.items() if not(-.7<=a<=.2 and b>.12)]+['hand moved']*bool(max(np.linalg.norm(P[IDX['wrist'+s]]-CALF0[IDX['wrist'+s]]) for s in('.R','.L'))>.1)
+    else: w+=['hand in the wall']*bool(min(a for a,b in near.values())<-.7)
+    rest=float(wall-X[~HANDS&~np.isin(big,[i for n,i in IDX.items() if n.startswith('lowerarm')])][:,0].max()); w+=['too near the wall']*bool(rest<8); bad+=len(w)
+    print('LOG',mv,round(float(u),2),'heel and ball off the floor, back foot, front foot',q['.R'],q['.L'],'hands from the wall, and how much rests on it',near,'the rest of him, but his forearms, from the wall',round(rest,1),'head',round(float(wall-X[big==IDX['head']][:,0].max()),1),'OFF: '+', '.join(w) if w else '')
+CALF0=pose('wclean',1.)[1]
+for mv,n in(('wchands',9),('wcstep',21),('wclean',11),('wchold',3),('wcbob',5)):
+    for u in np.linspace(0,1,n): wall_check(mv,u)
 print('LOG',bad,'off')
