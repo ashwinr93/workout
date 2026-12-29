@@ -188,6 +188,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
 - **Run** (about 45 minutes an exercise, nearly all rendering):
   - **At most two films in progress**, one rendering while the other's poses and words are prepared: they all share one renderer, so more only wait.
   - **Start a render in the background and let its end wake you.** Don't look in on it with `sleep` or `pgrep` loops: each look re-reads the whole conversation (in the five days to 2026-12-28, 460 calls did nothing but wait, and were 23% of all that was re-read).
+  - Stills go before films: a film stops for a still that is waiting, at most 45 seconds after it began, and carries on after it (`t/b.sh`). So look at stills as often as you need.
   - A film gives up its turn after each part, and one that is stopped carries on where it was when the same command is run again (`t/resume.py`): finished pictures are kept unless a script, the data or a setting has changed. To free the Mac, stop its Blender. `AGAIN=1` draws everything afresh.
   - Tried and dropped (2026-12-28): keeping the scene loaded between pictures (`use_persistent_data`) was slower and drew the bones wrong. The peak stays near 8 GB, so still one at a time.
   - `PX=904 t/b.sh t/joints.py film rdl` (or one part, `rdl/brace`), then `PX=904 t/b.sh t/flex.py lesson rdl` for the contracting muscles (the row needs only the first). A quick draft: `STEPS=7 SPP=12 PX=565` before each (`STEPS=9` for the second). After a change of pose, first `t/b.sh t/turns.py` and `node t/lengths.mjs`.
