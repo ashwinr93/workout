@@ -3,7 +3,7 @@
 FOLD,BACK=9./40,9./13
 EVEN={'lay','in','go','sink'}      # their move eases by itself
 BEATS=[
- B([('next',.3),('name',1.3),('works',3.5)],[('go','real',0,1,3.45),('rear','real',0,1,1.5),('rear','real',1,0,1.8)],[C(3.5,6.6,'Glutes','of your front leg'),('spot',3.6,6.6,'pgGlute')]),
+ B([('next',.3),('name',1.3),('works',3.5)],[('go','real',0,1,3.45),('rear','real',0,1,1.5),('rear','real',1,0,1.8)],[C(3.5,6.6,'Glutes','of your front leg'),('spot',3.6,6.6,'pgMid')]),
  B([('setup0',.4)],[('lay','plain',0,0,.4),('lay','plain',0,1,2.9),('lay','plain',1,1,2.8)],[C(.4,5.9,'One leg folded','shin angled across'),('shin',3.3,5.9)]),
  B([('setup1',.3)],[('in','plain',FOLD,BACK,5.),('in','plain',BACK,BACK,.5)],[C(.3,5.3,'Other leg back','top of the foot down'),('spot',4.4,5.3,'pgAnkL')]),
  B([('move0',.4)],[('sink','plain',0,0,.7),('sink','plain',0,1,3.3),('sink','plain',1,1,2.2)],[C(.5,6.,'Sink your hips','keep them level'),('level',.5,6.)]),
@@ -11,7 +11,7 @@ BEATS=[
  B([('move2',.4)],[('rest','plain',0,1,2.),('rest','plain',1,0,2.6)],[C(.4,4.4,'Breathe slowly','ease on each breath out')]),
  B([('feel0',.3)],[('feel','real',0,1,1.9),('feel','real',1,0,2.4),('feel','real',0,1,2.4)],[C(.3,6.5,'Feel it here','buttock and outer hip'),('along',.5,6.5)]),
  B([('feel1',.3)],[('rise','plain',1,0,3.),('rise','plain',0,0,3.4)],[C(.3,6.2,'Also here','front of your back hip'),('front',2.9,6.2)]),
- B([('watch0',.5)],[('tip','plain',0,0,.6),('tip','plain',0,1,1.6),('tip','plain',1,1,1.8),('pad','plain',0,1,4.),('pad','plain',1,1,1.4)],[C(1.,4.,'Not this','front hip in the air',True),('tips',1.,4.),C(4.4,9.2,'This','a cushion under that hip'),('tips',4.4,9.2)]),
+ B([('watch0',.5)],[('tip','plain',0,0,.6),('tip','plain',0,1,1.6),('tip','plain',1,1,1.),('pad','plain',0,1,4.),('pad','plain',1,1,2.2)],[C(1.,4.2,'Not this','front hip in the air',True),('tips',1.,4.2),C(4.4,9.2,'This','a cushion under that hip'),('tips',4.4,9.2)]),
  B([('remember',.3),('key',1.3)],[('knee','plain',0,1,1.9),('knee','plain',1,0,2.1)],[C(1.3,3.9,'Gentle stretch','no knee pain'),('spot',1.4,3.9,'pgKneeTop')]),
  B([],[('work','real',0,1,1.9),('work','real',1,0,2.3)]),
 ]
@@ -28,6 +28,6 @@ def tips(m):      # the same line in the mistake: the level one stays where it w
     if m.p=='tip' and g>.06: m.line([np.array(A('tip')[n][0]) for n in('pgLevL','pgLevR')],a=.5)
     m.line([a,b],tuple(round(x+(y-x)*g) for x,y in zip(WHITE,AMBER)),.0095)
 def along(m):      # over the buttock and round to the outer hip: pulled long
-    a,b=m.at('pgGlute',0),m.at('pgOuter',0); v=b-a; g=.4+.6*m.grow(.7); q=np.linspace((a+b)/2-v*.75*g,(a+b)/2+v*.75*g,20); m.arrow(q); m.P.head(q[0],(q[0]-q[1])*m.z,WHITE,.026,m.a)
+    a,b=m.at('pgGlute',0),m.at('pgOuter',0); v=(b-a)*m.z; v=v/np.hypot(*v)*.065*(.5+.5*m.grow(.7))/m.z; c=(a+b)/2; q=np.linspace(c-v,c+v,20); m.arrow(q); m.P.head(q[0],(q[0]-q[1])*m.z,WHITE,.026,m.a)
 def front(m): a,b=m.at('pgFront'),m.at('pgThigh'); m.arrow([a,b]); m.P.head(a,(a-b)*m.z,WHITE,.026,m.a)      # down the front of the back hip: pulled long
 MARKS.update({None:lambda m:None,'shin':shin,'level':level,'tips':tips,'along':along,'front':front}); ON.update(shin='b',level='b',tips='b',along='b',front='b')

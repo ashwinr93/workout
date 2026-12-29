@@ -1,7 +1,7 @@
 # pigeon.py: pigeon pose, a hold on the floor. Read at the end of moves.py, after cross.py. Every name of its own starts with pg.
 # He faces +x. His right leg is the front one: folded, lying on its outer side, the knee ahead and out, the heel ahead of the other hip. His left leg lies straight back.
 # The front leg is given by where its ankle goes (pg_leg finds the knee), the back one by four numbers on its way round (pg_turned). In both the knee is a hinge: every turn is at the hip.
-PG_MAT=('mat',-122,116,58)
+PG_MAT=('mat',-122,116,64)
 PG_GIVE=.4      # how far knees, shins and feet press into the mat, cm
 PG_SEAT,PG_HIP=9.6,15.      # the middle of his hip joints above the floor: sat down, and in the hold, cm
 PG_SIT=(24.,24.,20.,8.,2.)      # how far his pelvis, lower back, chest, neck and head lean, degrees (- forward): sat, a little weight on the hands behind him
@@ -161,7 +161,7 @@ def pg_in(t):
     return pg_at((0.,h,0.),pg_even('in',lean,t/PG_T,.02,130),pg_inhands(t),f,b,pg_slope(t) if 0<b<2 else None,False,**k)
 def pgin(u): return pg_in(PG_T*u)
 # ---- the hold, folding, the mistake
-PG_EASE=(.7,1.6)      # each breath in lifts his hips this much, cm, and his chest this much, degrees; each breath out lets them down again
+PG_EASE=(1.,2.2)      # each breath in lifts his hips this much, cm, and his chest this much, degrees; each breath out lets them down again
 pg_air=lambda lean,u:tuple(np.array(lean)+np.array([.3,.6,1.,.8,.5])*PG_EASE[1]*u)
 def pg_breath(u,lean,hands): D,P,q=pg_at((0.,PG_HIP+PG_EASE[0]*u,0.),pg_air(lean,u),hands); D['breath']=np.array(.8*u); return D,P,q
 def pghold(u): return pg_breath(u,PG_LEAN,PG_HANDS)
@@ -177,7 +177,7 @@ def pg_walkers(u):
     return [pg_carry(w(p,q,up[s][0]),w(p,q,up[s][1]),up[s][2],6.,9. if s=='.R' else 0.) if s in up else np.array(w(p,q,at[s])) for s,p,q in(('.R',PG_HANDS[0],PG_FAR[0]),('.L',PG_HANDS[1],PG_FAR[1]))]
 def pgwalk(u): return pg_at(lean=pg_even('walk',lambda x:pg_bow((0.,PG_HIP,0.),pg_mix(PG_LEAN,PG_FOLD,pg_e(x)*.6+x*.4),pg_walkers(x)),u,.06),hands=pg_walkers(u),bow=False)      # from tall to folded
 PG_TIP=(9.,-4.)      # tipped: how much higher the front hip is, cm; and how far he leans over to the other side, cm
-PG_PAD=(7.,2.6)      # the cushion's height, and how much higher his hips are once he sits level on it, cm
+PG_PAD=(7.5,1.4)      # the cushion's height, and how much higher his hips are once he sits level on it, cm
 PG_PADAT=((-6.,37.),(0.,17.))      # where it lies beside him, and where it goes: ahead, across
 PG_PUSH=(3.,13.,-70.); PG_TURN=24.      # his hand on it as he slides it in: its wrist from the cushion's middle, ahead and out, and which way its fingers point (as PG_BEHIND); how far he turns to do it, degrees
 pg_onpad=lambda c:dict(wr=np.array([c[0]+PG_PUSH[0],c[1]+PG_PUSH[1],PG_PUSH[2],0.]),up=PG_PAD[0])
@@ -201,11 +201,14 @@ def make(pr,*a):
         if q[0]=='pgpad': out+=softbox((q[1]-15.,FL+.1,q[2]-14.),(q[1]+15.,FL+PG_PAD[0]-1.3,q[2]+14.),a[0],3.,1.3,6.5,44)
     return out
 _pg_df=deform
+PG_EASED=np.exp(-(np.maximum(0,np.abs(RESTB[:,0]+1.)-7.)/3.5)**2-(np.maximum(0,np.abs(RESTB[:,2])-2.5)/2.2)**2-(np.maximum(0,np.abs(RESTB[:,1]+1.)-3.)/2.8)**2)[:,None]*.8      # the skin between his legs: with one thigh far forward and the other far back it pinches into a fold, which shows when that hip is up, so it is eased smooth
 def deform(D,P):
     X=_pg_df(D,P)
     if 'pg' not in D: return X
-    X=su_fingers(D,P,su_hips(D,P,X)); return np.stack([X[:,0],np.maximum(X[:,1],FL+.12),X[:,2]],1)
+    X=su_hips(D,P,X)
+    for _ in range(14): X=X+PG_EASED*(nbr(X)-X)
+    X=su_fingers(D,P,X); return np.stack([X[:,0],np.maximum(X[:,1],FL+.12),X[:,2]],1)
 def pg_spots(D,P):      # places the marks need: the front knee, shin and heel; a line across his hips, just clear of him in front and behind; the buttock and outer hip of the front leg, the front of the back hip, on the skin; the floor under each hip; the back foot
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; hr,hl=P[IDX['upperleg01.R']],P[IDX['upperleg01.L']]; h=HEADS[IDX['upperleg01.R']]; a=unit(hr-hl); m=(hr+hl)/2; on=lambda x:np.array([x[0],FL,x[2]])
-    r={'pgKnee':P[IDX['lowerleg01.R']],'pgAnk':P[IDX['foot.R']],'pgHipR':hr,'pgHipL':hl,'pgHipRF':on(hr),'pgHipLF':on(hl),'pgLevR':m+a*27.,'pgLevL':m-a*27.,'pgGlute':near(h+np.array([-11.,-3.,4.])),'pgOuter':near(h+np.array([-3.,1.,9.])),'pgFront':near(HEADS[IDX['upperleg01.L']]+np.array([9.,-3.,-2.])),'pgThigh':near(HEADS[IDX['upperleg01.L']]+np.array([9.,-20.,-1.])),'pgAnkL':P[IDX['foot.L']],'pgKneeL':P[IDX['lowerleg01.L']],'pgHandR':P[IDX['finger3-1.R']],'pgHandL':P[IDX['finger3-1.L']],'pgCrown':P[IDX['head']]+D['head']@np.array([0,20.,0])}
-    r['pgKneeTop']=X[PG_KN['.R']][X[PG_KN['.R']][:,1].argmax()]; r['pgShin']=r['pgKnee']*.5+r['pgAnk']*.5; return {k:np.asarray(v,float) for k,v in r.items()}
+    r={'pgKnee':P[IDX['lowerleg01.R']],'pgAnk':P[IDX['foot.R']],'pgHipR':hr,'pgHipL':hl,'pgHipRF':on(hr),'pgHipLF':on(hl),'pgLevR':m+a*27.,'pgLevL':m-a*27.,'pgGlute':near(h+np.array([-11.,0.,2.])),'pgMid':near(h+np.array([-11.,3.,3.])),'pgOuter':near(h+np.array([-4.,8.,9.])),'pgFront':near(HEADS[IDX['upperleg01.L']]+np.array([6.,0.,-7.])),'pgThigh':near(HEADS[IDX['upperleg01.L']]+np.array([6.,-22.,-7.])),'pgAnkL':P[IDX['foot.L']],'pgKneeL':P[IDX['lowerleg01.L']],'pgHandR':P[IDX['finger3-1.R']],'pgHandL':P[IDX['finger3-1.L']],'pgCrown':P[IDX['head']]+D['head']@np.array([0,20.,0])}
+    r['pgKneeTop']=near(HEADS[IDX['lowerleg01.R']]+np.array([8.,1.,0.])); r['pgShin']=r['pgKnee']*.5+r['pgAnk']*.5; return {k:np.asarray(v,float) for k,v in r.items()}
