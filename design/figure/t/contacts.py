@@ -258,4 +258,22 @@ def wall_check(mv,u):      # the wall calf stretch: the front foot flat and neve
 CALF0=pose('wclean',1.)[1]
 for mv,n in(('wchands',9),('wcstep',21),('wclean',11),('wchold',3),('wcbob',5)):
     for u in np.linspace(0,1,n): wall_check(mv,u)
+def lying_check(mv,u,_at={}):      # the lying hamstring stretch: his head, his back, his seat and the other leg rest on the mat and never move; nothing is under it; both palms and every fingertip touch the thigh they hold (the near hand's may touch the other hand's fingers instead) and don't sink in; and on the way there neither hand nor forearm goes through him, the mat or the other hand, and the leg that comes up stays clear of the other
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; r={}; HB=('wrist','meta','finger'); trunk=np.isin(big,[i for n,i in IDX.items() if n.startswith(('spine','root','pelvis','breast'))]); low_=lambda m:round(float(X[m][:,1].min()-FL),2)
+    def near(a,*parts):      # how near points come to him, cm, less than 0: in him. Where a piece of skin has been cut from the rest, its edge says nothing
+        m=np.any(parts,0); t=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if m[q].all()]); g=xb_near(t,X[a]); return g[g>-7]      # deeper than any flesh is the far side of a cut edge
+    r['on the mat: head, back, seat, heel']=on=[low_(big==IDX['head']),low_(np.isin(big,[IDX[b] for b in BACK])),low_(np.isin(big,[IDX[b] for b in SEATED])),low_(own('.L','foot'))]; w+=['not on the mat']*bool(max(on)>.4)+['under it']*bool(low_(np.ones(len(X),bool))<-.8)
+    q=P[[IDX[b] for b in('head','spine01','root','upperleg01.R','upperleg01.L','lowerleg01.L','foot.L')]]; w+=['his body moved']*bool(np.abs(q-_at.setdefault('body',q)).max()>.02)
+    held=mv in('lhlong','lhhold','lhbob') or mv=='lhup' and u==1 or mv=='lhinto' and u>=.6; TH=own('.R','upperleg','lowerleg')|own('.R','pelvis')
+    if held:
+        for s,n in(('.L','far'),('.R','near')):
+            on=[TH]+[own('.L',*HB)]*(s=='.R'); g=[round(float(np.sort(near(own(s,'meta'),TH))[0]),2)]+[round(float(near(v[2],*on).min()),2) for v in xb_seg(s).values()]+[round(float(near(own(s,'finger1-2','finger1-3'),*on).min()),2)]; r[n+' hand: palm, fingertips, thumb']=g; w+=[n+' hand off the thigh']*bool(max(g[:5])>.4 or g[5]>1.5)+[n+' hand in the thigh']*bool(g[0]<-1.4 or min(g[1:])<-.9)
+        t=P[IDX['lowerleg01.R']]; w+=['thigh moved']*bool(np.abs(t-_at.setdefault('knee',t)).max()>.02)
+    r['hand in hand']=round(float(near(own('.R',*HB),own('.L',*HB)).min()),2); w+=['one hand in the other']*bool(r['hand in hand']<-1.)
+    if mv in('lhup','lhinto') and not held:
+        r['hands and forearms from him']=g=[round(float(min(near(own(s,*HB,'lowerarm'),trunk).min(),near(own(s,*HB,'lowerarm'),own('.R','upperleg','lowerleg','foot')).min(),near(own(s,*HB,'lowerarm'),own('.L','upperleg','lowerleg','foot')).min())),2) for s in('.R','.L')]; w+=['a hand in him']*bool(min(g)<-1.4)      # as a palm settles into the flesh when it takes hold
+    r['leg from leg']=round(float(near(own('.R','lowerleg','foot'),own('.L','lowerleg','foot','upperleg02')).min()),1); r['that foot off the mat']=low_(own('.R','foot')); r['hands off the mat']=[low_(own(s,*HB)) for s in('.R','.L')]; r['elbows']=[low_(own(s,'upperarm','lowerarm')) for s in('.R','.L')]; w+=['arm in the mat']*bool(min(r['elbows'])<-1.); w+=['leg in leg']*bool(r['leg from leg']<.3)+['foot in the mat']*bool(r['that foot off the mat']<-.6)+['hand in the mat']*bool(min(r['hands off the mat'])<-.7)+['foot floats']*bool(mv=='lhslide' and abs(r['that foot off the mat'])>.6)
+    bad+=len(w); print('LOG',mv,round(float(u),3),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('lhslide',9),('lhup',25),('lhlong',7),('lhhold',3),('lhbob',5),('lhinto',7),('lhrest',3)):
+    for u in np.linspace(0,1,n): lying_check(mv,u)
 print('LOG',bad,'off')
