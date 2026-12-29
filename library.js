@@ -1077,7 +1077,7 @@ const EX = {
     name: "Pigeon Pose / Figure-4", sets: 1, time: 120, perSide: true, rest: 10, getIn: 25, swap: 15,
     muscles: { main: ["glutes"], help: [] },
     type: "stretch", level: "intermediate", easyOn: ["hips"], loads: ["knees"],
-    kit: [],
+    kit: [], film: true,
     key: "Gentle stretch; no knee pain",
     // sources for every reason and mistake: docs/sources.md
     setup: [

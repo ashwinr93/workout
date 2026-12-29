@@ -1,0 +1,194 @@
+{
+ "name": "Pigeon Pose",
+ "seconds": 64.45,
+ "loop": 24.0,
+ "getin": 14.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.43,
+   "clip": "name",
+   "text": "Pigeon Pose."
+  },
+  {
+   "at": 3.5,
+   "until": 5.18,
+   "clip": "works",
+   "text": "This one stretches your glutes."
+  },
+  {
+   "at": 7.15,
+   "until": 12.61,
+   "clip": "setup0",
+   "text": "Sit with one leg folded in front of you, the knee bent and the shin angled across your body."
+  },
+  {
+   "at": 13.15,
+   "until": 16.84,
+   "clip": "setup1",
+   "text": "Slide the other leg straight back, the top of the foot on the floor."
+  },
+  {
+   "at": 18.75,
+   "until": 24.33,
+   "clip": "move0",
+   "text": "Sink your hips toward the floor, keeping them level: level hips spare the base of your spine a twist."
+  },
+  {
+   "at": 24.85,
+   "until": 28.63,
+   "clip": "move1",
+   "text": "Stay tall, or walk your hands forward and fold over your front leg."
+  },
+  {
+   "at": 29.55,
+   "until": 33.54,
+   "clip": "move2",
+   "text": "Breathe slowly and let your hip relax a little more with each breath out."
+  },
+  {
+   "at": 34.05,
+   "until": 40.34,
+   "clip": "feel0",
+   "text": "Feel it deep in the buttock and outer hip of your front leg: the stretch is on the muscles that turn your hip outward."
+  },
+  {
+   "at": 40.75,
+   "until": 46.76,
+   "clip": "feel1",
+   "text": "A gentle stretch at the front of your back hip is normal too: the back leg lengthens your hip flexors."
+  },
+  {
+   "at": 47.35,
+   "until": 54.2,
+   "clip": "watch0",
+   "text": "A common mistake is tipping to one side, the front hip in the air. A cushion under that hip takes weight off your knee."
+  },
+  {
+   "at": 56.55,
+   "until": 57.38,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 57.55,
+   "until": 59.53,
+   "clip": "key",
+   "text": "Gentle stretch, no knee pain."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.5,
+   "until": 6.6,
+   "title": "Glutes",
+   "sub": "of your front leg"
+  },
+  {
+   "at": 7.15,
+   "until": 12.65,
+   "title": "One leg folded",
+   "sub": "shin angled across"
+  },
+  {
+   "at": 13.15,
+   "until": 18.15,
+   "title": "Other leg back",
+   "sub": "top of the foot down"
+  },
+  {
+   "at": 18.85,
+   "until": 24.35,
+   "title": "Sink your hips",
+   "sub": "keep them level"
+  },
+  {
+   "at": 24.85,
+   "until": 28.95,
+   "title": "Tall or folded",
+   "sub": "walk your hands forward"
+  },
+  {
+   "at": 29.55,
+   "until": 33.55,
+   "title": "Breathe slowly",
+   "sub": "ease on each breath out"
+  },
+  {
+   "at": 34.05,
+   "until": 40.25,
+   "title": "Feel it here",
+   "sub": "buttock and outer hip"
+  },
+  {
+   "at": 40.75,
+   "until": 46.65,
+   "title": "Also here",
+   "sub": "front of your back hip"
+  },
+  {
+   "at": 47.75,
+   "until": 50.85,
+   "title": "Not this",
+   "sub": "front hip in the air",
+   "bad": true
+  },
+  {
+   "at": 51.95,
+   "until": 56.05,
+   "title": "This",
+   "sub": "cushion under that hip"
+  },
+  {
+   "at": 57.55,
+   "until": 60.15,
+   "title": "Gentle stretch",
+   "sub": "no knee pain"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.2,
+   "until": 3.0,
+   "title": "One leg folded",
+   "sub": "shin angled across",
+   "line": "setup0"
+  },
+  {
+   "at": 3.3,
+   "until": 8.8,
+   "title": "Other leg back",
+   "sub": "top of the foot down",
+   "line": "setup1"
+  },
+  {
+   "at": 9.1,
+   "until": 12.6,
+   "title": "Sink your hips",
+   "sub": "keep them level",
+   "line": "move0"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Gentle stretch",
+   "sub": "no knee pain",
+   "line": "key"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Breathe slowly",
+   "sub": "ease on each breath out",
+   "line": "move2"
+  }
+ ]
+}
