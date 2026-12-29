@@ -1317,7 +1317,8 @@
         const want = left > 1.3 && left <= n - 0.3 ? "getin" : left > n + 0.3 || left == null ? "loop" : null;
         if (want) check(shows() === want, `${at}: the picture is the ${shows()}, not the ${want}`);
         if (want === "getin") check(Math.abs(Film.getin.currentTime - (n - left)) < 1.3, `${at}: ${Film.getin.currentTime.toFixed(1)} s into getting in, not ${(n - left).toFixed(1)}`);
-        if (want) check(moving() && mirrored() === !!W.part()?.second, `${at}: it's ${moving() ? "on the wrong side" : "standing still"}`);
+        const waits = want === "loop" && left > 1;           // the side it was on, until getting in is due
+        if (want) check(moving() && (waits || mirrored() === !!W.part()?.second), `${at}: it's ${moving() ? "on the wrong side" : "standing still"}`);
       };
       let name;
       const open = async (o = {}, plan = `${K}.2x60s,sarow.3x10`, mode = "coach") => {
@@ -1375,7 +1376,8 @@
       name = "I'm ready in the opening"; await open(); await settle(2); $("c-done").click(); await until(() => W.step().key === "sarow", 600); once(walkthrough(K, 0), "the"); clean();
       name = "I'm ready while it gets in"; await open(); await until(() => !Film.run && W.timer.left < 12, 200); check(shows() === "getin", `${name}: it isn't`);
       $("c-done").click(); await settle(0.5); check(shows() === "loop" && moving(), `${name}: not straight to the hold`);
-      await phase("swap"); await settle(3); check(shows() === "getin" && mirrored(), `${name}: changing sides isn't shown on the second side`); $("c-done").click(); await settle(0.5); check(shows() === "loop" && mirrored(), `${name}: the second side's hold isn't mirrored`); clean();
+      const n0 = f.getin; f.getin = 15; await phase("swap"); await settle(2); check(shows() === "loop" && !mirrored(), `${name}: it's on the other side before it has got there`); f.getin = n0;
+      await settle(1); check(shows() === "getin" && mirrored(), `${name}: changing sides isn't shown on the second side`); $("c-done").click(); await settle(0.5); check(shows() === "loop" && mirrored(), `${name}: the second side's hold isn't mirrored`); clean();
 
       // 3. +15s: more time, and the picture gets in later
       name = "+15s"; await open(); await until(() => !Film.run && W.timer.left < 12, 200); $("c-add").click(); await settle(1.2); check(shows() === "loop", `${name}: it didn't wait`);

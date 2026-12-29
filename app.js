@@ -482,8 +482,8 @@ const Film = {
     this.seek(el, t); this.play(el);
   },
   // Before a hold the picture gets into position, wherever the clock says it should be: at its end with "Go.". Until
-  // that's due, and through the hold, the loop. With +15s it goes back; with I'm ready the loop starts at once, unless
-  // the getting-in is as good as over
+  // that's due, and through the hold, the loop; on a change of sides it turns round only with the getting-in. With +15s
+  // it goes back; with I'm ready the loop starts at once, unless the getting-in is as good as over
   keepTime() {
     if (this.still) return;
     const left = Workout.toHold(), length = this.film.data?.getin, at = length - left;
@@ -491,7 +491,7 @@ const Film = {
       if (this.getting && Math.abs(this.getin.currentTime - at) < 1) return;
       this.getting = true; this.looping = false;
       this.silent(this.getin, at);
-    } else if (this.getting ? left > 1 || length - this.getin.currentTime > 1.5 : this.loop.classList.contains("mirror") !== !!Workout.part()?.second) this.startLoop();
+    } else if (this.getting ? left > 1 || length - this.getin.currentTime > 1.5 : !(left > 1 && at < 0 && this.film.getin) && this.loop.classList.contains("mirror") !== !!Workout.part()?.second) this.startLoop();
   },
   // A hold's next part has begun
   part() {
