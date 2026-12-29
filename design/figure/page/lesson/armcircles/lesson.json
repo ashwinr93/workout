@@ -1,0 +1,209 @@
+{
+ "name": "Arm circles",
+ "dose": "10 each direction.",
+ "seconds": 57.8,
+ "loop": 24.0,
+ "lines": [
+  {
+   "at": 0.4,
+   "until": 1.34,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.4,
+   "until": 2.5,
+   "clip": "name",
+   "text": "Arm circles."
+  },
+  {
+   "at": 2.9,
+   "until": 4.32,
+   "clip": "target",
+   "text": "10 each direction."
+  },
+  {
+   "at": 5.9,
+   "until": 8.28,
+   "clip": "works",
+   "text": "This one works your delts and rear delts."
+  },
+  {
+   "at": 10.95,
+   "until": 13.49,
+   "clip": "setup0",
+   "text": "Stand tall, feet about shoulder-width apart."
+  },
+  {
+   "at": 14.1,
+   "until": 18.11,
+   "clip": "setup1",
+   "text": "Raise your arms straight out to the sides at shoulder height, palms down."
+  },
+  {
+   "at": 19.35,
+   "until": 20.88,
+   "clip": "move0",
+   "text": "Circle your arms forward."
+  },
+  {
+   "at": 25.3,
+   "until": 29.9,
+   "clip": "move1",
+   "text": "Halfway through, turn your palms up: palms up can feel easier on the shoulder."
+  },
+  {
+   "at": 35.0,
+   "until": 38.82,
+   "clip": "move2",
+   "text": "Then circle backward, palms up at first, and turn them down halfway."
+  },
+  {
+   "at": 45.9,
+   "until": 51.26,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging your shoulders up toward your ears. Keep them down and relaxed."
+  },
+  {
+   "at": 52.4,
+   "until": 53.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 53.3,
+   "until": 55.7,
+   "clip": "key",
+   "text": "Start small, then let the circles grow."
+  }
+ ],
+ "words": [
+  {
+   "at": 6.2,
+   "until": 8.0,
+   "title": "Delts",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 8.1,
+   "until": 10.2,
+   "title": "Rear delts"
+  },
+  {
+   "at": 10.95,
+   "until": 12.1,
+   "title": "Stand tall"
+  },
+  {
+   "at": 12.2,
+   "until": 13.7,
+   "title": "Feet apart",
+   "sub": "about shoulder width"
+  },
+  {
+   "at": 14.1,
+   "until": 17.0,
+   "title": "Arms out",
+   "sub": "to shoulder height"
+  },
+  {
+   "at": 17.1,
+   "until": 18.9,
+   "title": "Palms down"
+  },
+  {
+   "at": 19.35,
+   "until": 21.4,
+   "title": "Circle forward"
+  },
+  {
+   "at": 21.5,
+   "until": 24.4,
+   "title": "Small at first",
+   "sub": "then a little bigger"
+  },
+  {
+   "at": 25.3,
+   "until": 28.1,
+   "title": "Palms up",
+   "sub": "halfway through"
+  },
+  {
+   "at": 28.4,
+   "until": 32.5,
+   "title": "Can feel easier",
+   "sub": "on the shoulder"
+  },
+  {
+   "at": 35.0,
+   "until": 38.4,
+   "title": "Circle backward",
+   "sub": "palms up first"
+  },
+  {
+   "at": 38.7,
+   "until": 40.8,
+   "title": "Palms down",
+   "sub": "halfway through"
+  },
+  {
+   "at": 41.0,
+   "until": 44.7,
+   "title": "Still backward",
+   "sub": "a little bigger"
+  },
+  {
+   "at": 46.4,
+   "until": 49.1,
+   "title": "Not this",
+   "sub": "shoulders to the ears",
+   "bad": true
+  },
+  {
+   "at": 49.4,
+   "until": 51.9,
+   "title": "This",
+   "sub": "down and relaxed"
+  },
+  {
+   "at": 53.3,
+   "until": 54.5,
+   "title": "Start small"
+  },
+  {
+   "at": 54.6,
+   "until": 57.4,
+   "title": "Let them grow"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.2,
+   "until": 5.3,
+   "title": "Circle forward",
+   "sub": "small at first",
+   "line": "move0"
+  },
+  {
+   "at": 6.1,
+   "until": 11.3,
+   "title": "Palms up",
+   "sub": "bigger circles forward",
+   "line": "move1"
+  },
+  {
+   "at": 12.2,
+   "until": 17.3,
+   "title": "Circle backward",
+   "sub": "palms still up",
+   "line": "move2"
+  },
+  {
+   "at": 18.1,
+   "until": 23.3,
+   "title": "Palms down",
+   "sub": "bigger circles backward",
+   "line": "move2"
+  }
+ ]
+}
