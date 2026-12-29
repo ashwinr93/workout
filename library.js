@@ -322,7 +322,7 @@ const EX = {
     name: "Chest-Supported Incline Row", sets: 3, reps: "12–15", unit: "reps", rest: 60,
     muscles: { main: ["upperback", "lats"], help: ["reardelts", "biceps"] },
     type: "pull", level: "beginner", easyOn: ["lowerback"], loads: [], harder: ["bbrow"],
-    kit: ["dumbbells", "adjbench"], kitNote: "set to about 45°",
+    kit: ["dumbbells", "adjbench"], film: true, kitNote: "set to about 45°",
     key: "Keep your chest glued to the bench",
     // sources for every reason and mistake: docs/sources.md
     setup: [
