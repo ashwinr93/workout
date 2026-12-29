@@ -1661,7 +1661,7 @@ const EX = {
   },
   sideplank: {
     name: "Kneeling Side Plank", sets: 2, time: 30, perSide: true, rest: 30, getIn: 10, swap: 8,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["obliques"], help: ["abs", "glutes", "delts"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: ["shoulders"],
     key: "Hips up and forward; don't let them sag",

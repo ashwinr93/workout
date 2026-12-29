@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 AT = {"rdl": 22, "dbglutebridge": 3.5, "sarow": 3.5, "boxsquat": 3.5, "gobletsquat": 3.5, "floorpress": 4, "glutebridge": 3.5,
-      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8, "threadneedle": 9.6, "hip9090": 10.9, "armcircles": 5.75, "revlungetwist": 26.9, "crossbody": 9, "calfstretch": 18.2, "lyinghamstring": 20, "pigeon": 8, "csrow": 28.3}
+      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8, "threadneedle": 9.6, "hip9090": 10.9, "armcircles": 5.75, "revlungetwist": 26.9, "crossbody": 9, "calfstretch": 18.2, "lyinghamstring": 20, "pigeon": 8, "csrow": 28.3, "sideplank": 9}
 SIZE, AIR = (384, 216), .09      # a row's picture is 96 px wide (three times that on a phone); the space around the person
 LIFT = .72      # the dark room a little lighter: as dark as the film, a picture this small fades into its row
 FILMS = pathlib.Path(__file__).resolve().parent.parent / "films"
@@ -30,7 +30,10 @@ def person(im):      # the box around the person: pale skin and red muscles, not
 def fade(im, by=.16):      # kit that runs out of the film on one side (a mat's far end) would go on as a flat strip: there it fades into the room, as it does in the app
     a = np.asarray(im).astype(float); left, right = a[:, :6].mean(1), a[:, -6:].mean(1)
     if np.abs(left - right).max() < 30: return im      # nothing runs out of it
-    room = np.where((left.sum(1) < right.sum(1))[:, None], left, right)[:, None]; u = np.clip(np.arange(im.width) / (by * im.width), 0, 1); u = (u * u * (3 - 2 * u))[None, :, None]
+    room = np.where((left.sum(1) < right.sum(1))[:, None], left, right)
+    ys = np.arange(len(room)); dark = room.sum(1) < 95      # rows where it runs out on both sides take the room's colour from the rows above and below
+    if dark.any(): room = np.stack([np.interp(ys, ys[dark], room[dark, c]) for c in range(3)], 1)
+    room = room[:, None]; u = np.clip(np.arange(im.width) / (by * im.width), 0, 1); u = (u * u * (3 - 2 * u))[None, :, None]
     return Image.fromarray((room + (a - room) * u * u[:, ::-1]).round().astype(np.uint8))
 
 def cut(im):
