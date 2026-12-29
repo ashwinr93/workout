@@ -40,7 +40,7 @@ def studio(bg='#e9edf0',floor=-81.9,world=.75,size=(1130,1040),samples=48):
     pts=[(300,-0),(-160,0)]+[(-160-90*math.sin(a),90-90*math.cos(a)) for a in np.linspace(.1,math.pi/2,14)]+[(-250,500)]
     p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='METAL'; p.get_devices()
     for d in p.devices: d.use=d.type=='METAL'
-    sc.render.engine='CYCLES'; sc.cycles.device='GPU'; sc.cycles.samples=samples; sc.cycles.use_denoising=True; sc.cycles.use_adaptive_sampling=True; sc.render.resolution_x,sc.render.resolution_y=size; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'
+    sc.render.engine='CYCLES'; sc.cycles.device='GPU'; sc.cycles.samples=samples; sc.cycles.use_denoising=True; sc.cycles.denoising_use_gpu=True; sc.cycles.use_adaptive_sampling=True; sc.render.resolution_x,sc.render.resolution_y=size; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'
     bpy.ops.mesh.primitive_plane_add(size=60,location=vec((0,floor,0))); f=bpy.context.object; m=mat_principled('floor',hexc(bg),.9,0,.1); f.data.materials.append(m); f.is_shadow_catcher=True
     sc.render.film_transparent=True; return f
 CAM=None

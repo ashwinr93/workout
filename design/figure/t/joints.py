@@ -208,7 +208,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     for q in[o]+ob: bpy.data.meshes.remove(q.data)
     return a
 if __name__=='__main__' and sys.argv[-1].startswith('couch'): ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the deadlift lesson's red (flex.py)
-SPP=int(os.environ.get('SPP',48)); MT={n:tmats(n) for n in('plain','real','muted','deep')} if __name__=='__main__' else {}; rims=RIMS()
+SPP=int(os.environ.get('SPP',24)); MT={n:tmats(n) for n in('plain','real','muted','deep')} if __name__=='__main__' else {}; rims=RIMS()
 if __name__=='__main__' and sys.argv[-2]=='film':      # joints.py film <film[/part],...> (shots.py), carrying on where it stopped (resume.py); LOOKS= (empty) only works out where the names go
     from resume import Resume
     for x in sys.argv[-1].split(','):

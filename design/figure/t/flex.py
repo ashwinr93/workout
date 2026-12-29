@@ -32,7 +32,7 @@ def flexed(o,k):      # the skin itself stretches a little (4 to 12 per cent at 
     for _ in range(40): num=.35*num+.65*nbf(num); w=.35*w+.65*nbf(w)
     g=num/np.maximum(w,1e-3); b=bulk(SET[VK][1][0]); b=b*b*(3-2*b); push=GAIN*g*DEPTH*np.clip(b,0,1)
     o.data.attributes['along'].data.foreach_set('value',a.astype('f4')); attr(o,'push',push); return push
-SPP=int(os.environ.get('SPP',48)); LOOKS['today']=dict(LOOKS['real']); MT={'today':tmats('today')}; ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the same clear red, its fibres a little plainer, so their slide can be seen
+SPP=int(os.environ.get('SPP',24)); LOOKS['today']=dict(LOOKS['real']); MT={'today':tmats('today')}; ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the same clear red, its fibres a little plainer, so their slide can be seen
 MT.update({n:tmats(n) for n in('plain','real')}); rims=RIMS(); VIEW=eval(os.environ.get('VIEW','((6,-10,0),118,8,345)')); CAMS[VK]=VIEW
 def one_(k,path,looks):
     o,ob,slot=stage(VK,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(VK,o); a.update(spots(D,P)); a.update(ends_(o)); push=flexed(o,k); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main); pq=o.data.attributes['push'].data
