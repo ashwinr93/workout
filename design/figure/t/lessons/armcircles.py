@@ -2,7 +2,7 @@
 EVEN={'grow','back','go1','go2','go3','go4'}      # circles keep one pace
 BEATS=[
  B([('next',.4),('name',1.4),('target',2.9)],[('grow','plain',0,1,5.6)]),
- B([('works',.3)],[('back','real',0,1,5.)],[C(.6,2.4,'Delts','your shoulders'),('onto',.7,2.4,'acside'),C(2.5,4.6,'Rear delts','at the back'),('outto',2.6,4.5)]),
+ B([('works',.3)],[('back','real',0,1,5.)],[C(.6,2.4,'Delts','your shoulders'),('onto',.7,2.4,'acside'),C(2.5,4.6,'Rear delts'),('outto',2.6,4.5)]),
  B([('setup0',.35)],[('raise','plain',0,0,3.3)],[C(.35,1.5,'Stand tall'),C(1.6,3.1,'Feet apart','about shoulder width'),('feet',1.7,3.1)]),
  B([('setup1',.2)],[('raise','plain',0,0,.2),('raise','plain',0,1,2.4),('raise','plain',1,1,.6),('palms','plain',0,0,2.)],[C(.2,3.1,'Arms out','to shoulder height'),('height',.6,3.1),C(3.2,5.,'Palms down')]),
  B([('move0',.25)],[('go1','plain',0,1,6.)],[C(.25,2.3,'Circle forward'),('ring',.4,5.3),C(2.4,5.3,'Small at first','then a little bigger')]),
@@ -12,7 +12,7 @@ BEATS=[
  B([('remember',.2),('key',1.1)],[('grow','plain',0,1,5.6)],[C(1.1,2.3,'Start small'),C(2.4,5.2,'Let them grow'),('ring',.5,4.8)]),
 ]
 # the loop: the whole exercise in four turns, ending on the pose it starts from
-REPS=[[(f'go{i}','real',0,1,6.)] for i in(1,2,3,4)]
+REPS=[[(f'go{i}','real',0,1,5.85),(f'go{i}','real',1,1,.15)] for i in(1,2,3,4)]      # a breath of stillness, so that the loop's last picture is its first
 REMIND=[('Circle forward','small at first',.2,5.3,'ring',.4),('Palms up','bigger circles forward',.1,5.3,'ring',1.1),('Circle backward','palms still up',.2,5.3,'ring',.4,True),('Palms down','bigger circles backward',.1,5.3,'ring',1.1,True)]
 SAME={'Circle forward':'move0','Palms up':'move1','Circle backward':'move2','Palms down':'move2'}
 def hoop(m,q,back,n='ac'): r=np.array([m.at(f'{n}{q}{k}') for k in range(13)]); r=r[::-1] if back else r; t=np.linspace(0,12,40); return np.array([np.interp(t,range(13),r[:,j]) for j in(0,1)]).T
