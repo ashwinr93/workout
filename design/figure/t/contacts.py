@@ -329,4 +329,15 @@ def hc_check(mv,u,_at={}):      # the incline hammer curl: seat, back and head o
     bad+=len(w); print('LOG',mv,round(float(u),2),{m:np.round(v,1).tolist() for m,v in k.items()},'hand to dumbbell, him to dumbbell',np.round(r,1).tolist(),'OFF: '+', '.join(w) if w else '')
 for mv,n in(('hccurl',17),('hcother',9),('hcsit',13),('hcpress',3),('hcheave',13)):
     for u in np.linspace(0,1,n): hc_check(mv,u)
+def tr_check(mv,u,_at={}):      # the floor triceps extension: head, back, hips and feet down; hands shut on the dumbbells, which touch nothing else, his head and the floor least of all, and stand on the floor until they are lifted; in a rep the upper arms don't move at all, and are off the floor
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); y=lambda *b:float(X[own(*b)][:,1].min()-FL); w=[]; air=mv in('trext','trback','trdrift','trup'); lies=mv!='trsit' or u==1
+    k=dict(hips=y('root','pelvis','spine05','upperleg01'),feet=y('foot'),**(dict(head=y('head'),back=y('spine03','spine02','spine01')) if lies else {})); w+=[n for n,v in k.items() if not -1.7<=v<=.8]; k['arms']=y('upperarm','lowerarm'); w+=['arm in the floor']*bool(k['arms']<-1)+['upper arms on the floor']*bool(mv in('trext','trback') and k['arms']<3); r=[]
+    for s,db in zip(('.R','.L'),pr):
+        rd,ln,hh=db[4:]; g=db_depth(X,db[1],db[2],np.array(db[3],float),rd,ln,hh); h=ends_of(s); ax=np.array(db[2]); lo=float(db[1][1]-abs(ax[1])*ln/2-np.sqrt(1-ax[1]**2)*rd*1.06-FL); hd=float(g[own('head','neck')].min()); r+=[float(g[h].min()),float(g[~h].min()),hd,lo]; shut=air or mv=='trlift' or mv=='trtake' and u==1
+        w+=['grip']*bool(shut and not -1.3<=r[-4]<=.1)+['hand in the dumbbell']*bool(not shut and r[-4]<-1.3)+['dumbbell in him']*bool(r[-3]<(1.5 if air else 0))+['dumbbell at his head']*bool(hd<2.5)+['dumbbell at the floor']*bool(lo<(3 if air else -.05))
+    ln=pr[0][5]; gap=min(np.linalg.norm(pr[0][1]+a*np.array(pr[0][2])-pr[1][1]-b*np.array(pr[1][2])) for a in np.linspace(-ln/2,ln/2,9) for b in np.linspace(-ln/2,ln/2,9))-2*pr[0][4]; w+=['dumbbells meet']*bool(gap<4)
+    if mv=='trext': q=[np.r_[P[IDX[m+z]],D['upperarm01'+z][:,0]*30] for z in('.R','.L') for m in('upperarm01','lowerarm01')]; q0=_at.setdefault('q',q); k['upper arms moved']=float(np.abs(np.array(q)-q0).max()); w+=['upper arms move']*bool(k['upper arms moved']>.05)
+    bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,2) for n,v in k.items()},'hand, him, head, floor to each dumbbell',np.round(r,1).tolist(),'between them',round(float(gap),1),'OFF: '+', '.join(w) if w else '')
+for mv,n in(('trext',21),('trback',7),('trdrift',13),('trup',11),('trlift',9),('trtake',7),('trsit',15)):
+    for u in np.linspace(0,1,n): tr_check(mv,u)
 print('LOG',bad,'off')
