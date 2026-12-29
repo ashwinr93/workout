@@ -108,15 +108,15 @@ def course(n):      # five places on his skin along a working muscle of the near
 def courses(o):      # and where they are now, in the picture
     from bpy_extras.object_utils import world_to_camera_view as wtc
     v=skin_of(o); return {f'{n}{i}':[round(q.x,4),round(1-q.y,4)] for n in('lats','upperback') for i,j in enumerate(course(n)) for q in[wtc(sc,CAM,Vector(v[j]))]}
-def swell_row(o,D,P,key,ex='sarow',side=1):      # the row's muscles as they shorten: thicker by what keeps their volume the same, drawn 3 times true like the others (flex.py). Lengths: the lats from the middle of their line on the spine to the upper arm bone, the upper back from the spine to the shoulder blade's inner edge
+def swell_row(o,D,P,key,ex='sarow',side=1,ms=('lats','upperback')):      # the row's muscles as they shorten: thicker by what keeps their volume the same, drawn 3 times true like the others (flex.py). Lengths: the lats from the middle of their line on the spine to the upper arm bone, the upper back from the spine to the shoulder blade's inner edge
     def lens(D,P):
         pose_bones(D,P); mid=lambda n:ours(np.array([v.co[:] for v in next(o for o in OBJ if o.name==n).data.vertices])); sp_=mid('twelfth thoracic vertebra').mean(0); hu=P[IDX['upperarm01.R']]+D['upperarm01.R']@(unit(ep-sp)*5); b=mid('right scapula'); t4=mid('fourth thoracic vertebra').mean(0); e=b[np.argsort(np.linalg.norm(b-t4,axis=1))[:40]].mean(0); return np.array([np.linalg.norm(hu-sp_),np.linalg.norm(e-t4)])
     k='swell'+ex
     if k not in _co: _co[k]=(lens(*pose(ex,0.)[:2])+lens(*pose(ex,1.)[:2]))/2
     L=lens(D,P)/_co[k]; g=np.zeros(NV); w=np.zeros(NV)
-    for n,l,d in(('lats',L[0],1.3),('upperback',L[1],1.6)): x=mask([n],side); g+=x*3*(l**-.5-1)*d; w+=x
+    for n,l,d in(('lats',L[0],1.3),('upperback',L[1],1.6)): x=mask([n],side)*(n in ms); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
-    b=np.clip(bulk(SET[key][1][0],side),0,1); push=g/np.maximum(w,1e-3)*b*b*(3-2*b); attr(o,'push',push); print('LOG row muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
+    b=np.clip(bulk(SET[key][1][0],side),0,1); push=np.minimum(g/np.maximum(w,1e-3),.7 if ms==('upperback',) else 9.)*b*b*(3-2*b); attr(o,'push',push); print('LOG row muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
 def lh_keep():      # the lying stretch's red without the scrap that sits on the other thigh: found once with the legs apart, where only that leg lies on the mat
     if 'lhred' not in _co:
         old={k:v.copy() if hasattr(v,'copy') else v for k,v in POSED.items()}; set_base(deform(*pose('lhhold',0.)[:2])); q=build(); X=ours(skin_of(q).astype('f8')); bpy.data.meshes.remove(q.data); POSED.update(old); set_base(POSED['X']); x=1.-((X[:,1]<FL+24)&(X[:,0]>4.)&(_H[:,2]<4.))
@@ -205,6 +205,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'pg' in D: r.update(pg_spots(D,P))
     if 'cr' in D: r.update(cr_spots(D,P))
     if 'kp' in D: r.update(kp_spots(D,P))
+    if 'yt' in D: r.update(yt_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -215,7 +216,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     global PLAIN
     PLAIN=False; o,ob,slot=stage(key,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(key,o); a.update(spots(D,P))
     if any(q=='bench' for q in PROPS['kinds']): a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key)
-    if 'cr' in D: a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key,'crrow',0)
+    if 'cr' in D: a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key,*(('ytt',0,('upperback',)) if 'yt' in D else('crrow',0)))
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
     if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
