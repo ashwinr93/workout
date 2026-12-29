@@ -54,17 +54,17 @@ def hn_reach(D,P,s,wr,pole,drop):      # an arm to a wrist, the collarbone down 
     sg=1. if s=='.R' else -1.
     for _ in range(5): H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); q=max(4.,(long_arm(P,s)+.9)**2-(H[1]-wr[1])**2)**.5; v=(wr-H)*[1,0,1]; n=np.linalg.norm(v); wr=wr if n<=q else np.array([H[0],wr[1],H[2]])+v*q/n; k=ik2(H,wr,np.linalg.norm(E_-H),np.linalg.norm(A-E_),pole); P=arm_set(D,P,s,unit(k-H),unit(wr-k)); D['clavicle'+s]=D['spine01']@rx(sg*drop); P=fk(D,P[IDX['root']])
     return P
-def hn_arms(D,P,which=('.R','.L'),drop=0.):
-    wr=hn_wrists()
+def hn_arms(D,P,which=('.R','.L'),drop=0.,slide=(0.,0.)):      # slide: how far his left hand has slid forward and out along the mat, cm
+    wr=dict(hn_wrists()); wr['.L']=wr['.L']+np.array([slide[0],0,-slide[1]])
     for s in which:
         sg=1. if s=='.R' else -1.; F,W0,_=bd_flat(s); W0=ry(-sg*HN_HAND[0])@W0; P=hn_reach(D,P,s,wr[s],np.array([-1.,.1,.55*sg]),drop)
         for n,m in F.items(): D[n+s]=W0@m
         settle(D,P,s); P=fk(D,P[IDX['root']])
     return P
-def hn_at(r,l,tip=None,drop=0.,**k):      # sat, his right knee at r and his left at l
+def hn_at(r,l,tip=None,drop=0.,slide=(0.,0.),**k):      # sat, his right knee at r and his left at l
     tip=(r+l)/(HN_F+HN_B) if tip is None else tip; D,P=hn_body(tip,**k); D['hn']=np.ones(1)
     for s,a in(('.R',r),('.L',l)): P=hn_leg(D,P,s,a)
-    return D,hn_arms(D,P,drop=HN_DROP[0]+HN_DROP[1]*abs(tip)+drop),[HN_MAT]
+    return D,hn_arms(D,P,drop=HN_DROP[0]+HN_DROP[1]*abs(tip)+drop,slide=slide),[HN_MAT]
 HN_LEAD=.9      # how much the back knee leads
 def hn_go(u,a=1.,b=1.):      # both knees from one side to the other (u 0 to 1), the back one first: how far each has gone. a, b: how much of the whole way down he goes at the start and at the end
     d=HN_LEAD*u*(1-u)**2; w0,w1=u+d,u-d; F_,B_=HN_F,HN_B; return F_*a+(-B_*b-F_*a)*w1,B_*a+(-F_*b-B_*a)*w0      # the front leg's (out, then in), the back leg's (in, then out)
@@ -84,10 +84,11 @@ def hn_sit(u):      # sat down with his feet close, he sets one foot wide, then 
     for s,sg,e in(('.R',1.,hn_e(u/.5)),('.L',-1.,hn_e(u/.5-1))): c=hn_places()[s]+np.array([HN_NEAR[0][1],0,-sg*HN_NEAR[0][0]*1.6])*(1-e); P=hn_leg(D,P,s,0.,c,HN_NEAR[1][1]*np.sin(np.pi*e))
     return D,hn_arms(D,P,drop=HN_DROP[0]),[HN_MAT]
 def hn_slump(u):      # the mistake: his chest slumped, and hanging over the side his knees are on
-    e=hn_e(u); return hn_at(HN_F,HN_B,over=HN_OVER[0]*e,round_=HN_OVER[1]*e,drop=6*e)
+    e=hn_e(u); return hn_at(HN_F,HN_B,over=HN_OVER[0]*e,round_=HN_OVER[1]*e,drop=6*e,slide=(HN_SLIDE[0]*e,HN_SLIDE[1]*e))
 def hn_tall(u): return hn_at(-HN_B,-HN_F,round_=HN_LOW*(1-hn_e(u)))      # knees down, he sits up from a little slumped to tall
 HN_LOW=36.
-HN_OVER=(28.,38.)      # leaning over, and slumped, degrees
+HN_SLIDE=(12.,8.)      # his far hand slides beside his hip as he leans away from it: behind him it would hide the arm, cm
+HN_OVER=(17.,46.)      # leaning over, and slumped, degrees
 HN_PUSH=(5.,20.,86.,65.)      # the other mistake: how far he leans over the knee he pushes, how hunched he is as he does, how far each knee is pushed down, degrees
 def hn_palm(s,fe):      # his hand on top of his knee, fingers over it: how it is turned as his thigh is, and its wrist from the knee joint, so that the palm just rests on the skin
     if ('palm',s) not in _HN:
