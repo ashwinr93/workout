@@ -1,0 +1,225 @@
+{
+ "name": "Seated neutral grip overhead press",
+ "seconds": 50.55,
+ "loop": 29.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.43,
+   "clip": "name",
+   "text": "Seated neutral grip overhead press."
+  },
+  {
+   "at": 3.5,
+   "until": 5.06,
+   "clip": "works",
+   "text": "This one works your delts."
+  },
+  {
+   "at": 5.95,
+   "until": 9.28,
+   "clip": "kit",
+   "text": "You need dumbbells and an adjustable bench, set upright."
+  },
+  {
+   "at": 9.7,
+   "until": 13.31,
+   "clip": "setup0",
+   "text": "Sit with a dumbbell on each knee, then kick them up to your shoulders."
+  },
+  {
+   "at": 14.75,
+   "until": 19.09,
+   "clip": "setup1",
+   "text": "Back against the bench, feet flat on the floor: your feet steady your body."
+  },
+  {
+   "at": 19.75,
+   "until": 24.83,
+   "clip": "setup2",
+   "text": "Palms facing each other, elbows a little forward: that's more comfortable for the shoulder."
+  },
+  {
+   "at": 25.65,
+   "until": 28.98,
+   "clip": "move0",
+   "text": "Breathe out and press up until your arms are almost straight."
+  },
+  {
+   "at": 29.25,
+   "until": 34.79,
+   "clip": "move1",
+   "text": "Breathe in and lower with control to shoulder level: overhead, the shoulder is less stable."
+  },
+  {
+   "at": 35.25,
+   "until": 38.53,
+   "clip": "feel0",
+   "text": "Feel it in your shoulders, with the backs of your arms helping."
+  },
+  {
+   "at": 39.55,
+   "until": 45.1,
+   "clip": "watch0",
+   "text": "A common mistake is your lower back arching as you press. Brace your stomach, or go lighter."
+  },
+  {
+   "at": 46.25,
+   "until": 47.08,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 47.15,
+   "until": 49.48,
+   "clip": "key",
+   "text": "Elbows forward, not out to the sides."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.4,
+   "until": 5.4,
+   "title": "Delts",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 5.95,
+   "until": 7.45,
+   "title": "Dumbbells"
+  },
+  {
+   "at": 7.55,
+   "until": 9.6,
+   "title": "Bench",
+   "sub": "its back upright"
+  },
+  {
+   "at": 9.7,
+   "until": 11.1,
+   "title": "Sit",
+   "sub": "a dumbbell on each knee"
+  },
+  {
+   "at": 11.2,
+   "until": 14.4,
+   "title": "Kick them up",
+   "sub": "one knee, then the other"
+  },
+  {
+   "at": 14.75,
+   "until": 16.5,
+   "title": "Back",
+   "sub": "against the bench"
+  },
+  {
+   "at": 16.6,
+   "until": 19.15,
+   "title": "Feet flat",
+   "sub": "to steady your body"
+  },
+  {
+   "at": 19.75,
+   "until": 21.35,
+   "title": "Palms",
+   "sub": "facing each other"
+  },
+  {
+   "at": 21.45,
+   "until": 24.85,
+   "title": "Elbows",
+   "sub": "a little forward"
+  },
+  {
+   "at": 25.65,
+   "until": 27.55,
+   "title": "Press up",
+   "sub": "breathing out"
+  },
+  {
+   "at": 27.65,
+   "until": 28.95,
+   "title": "Arms",
+   "sub": "almost straight"
+  },
+  {
+   "at": 29.25,
+   "until": 32.25,
+   "title": "Lower slowly",
+   "sub": "breathing in"
+  },
+  {
+   "at": 32.35,
+   "until": 34.85,
+   "title": "To your shoulders",
+   "sub": "with control"
+  },
+  {
+   "at": 35.25,
+   "until": 36.85,
+   "title": "Delts",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 36.95,
+   "until": 38.65,
+   "title": "Triceps",
+   "sub": "backs of your arms"
+  },
+  {
+   "at": 39.95,
+   "until": 42.75,
+   "title": "Not this",
+   "sub": "lower back arching",
+   "bad": true
+  },
+  {
+   "at": 42.9,
+   "until": 46.05,
+   "title": "This",
+   "sub": "stomach braced"
+  },
+  {
+   "at": 47.15,
+   "until": 49.55,
+   "title": "Elbows forward",
+   "sub": "not out to the sides"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.15,
+   "until": 2.4,
+   "title": "Elbows forward",
+   "sub": "not out to the sides",
+   "line": "key"
+  },
+  {
+   "at": 6.0,
+   "until": 8.3,
+   "title": "Press up",
+   "sub": "breathing out",
+   "line": "move0"
+  },
+  {
+   "at": 14.2,
+   "until": 17.0,
+   "title": "Lower slowly",
+   "sub": "breathing in",
+   "line": "move1"
+  },
+  {
+   "at": 17.6,
+   "until": 22.6,
+   "title": "Stomach braced",
+   "sub": "back on the bench",
+   "line": "watch0"
+  }
+ ]
+}
