@@ -5,10 +5,10 @@ LH_OUT=11.      # how far a leg that lies on the mat rolls outward by itself, de
 LH_SOFT=2.      # a leg lying straight keeps its knee this soft, degrees
 LH_THIGH=197.      # the thigh held: 180 is straight up, more is toward his chest, degrees
 LH_BENT=90.      # the shin's lean while he takes hold: the lower leg hangs, about level (90 is level)
-LH_KNEE=(21.,25.)      # how far the knee stays bent in the stretch, breathed out and breathed in, degrees
+LH_KNEE=(25.,28.)      # how far the knee stays bent in the stretch, breathed out and breathed in, degrees
 LH_FOOT=20.      # how far his foot points away from square to the shin: a foot nobody is holding, degrees
 LH_LIFT=.12      # how much of the way the heel is drawn in along the mat before it rises
-LH_BOB=(34.,8.)      # the mistake: the knee's bend at the two ends of a bounce, degrees
+LH_BOB=(42.,8.)      # the mistake: the knee's bend at the two ends of a bounce, degrees
 LH_IN=8.      # the raised thigh comes this much in toward the middle of his chest, degrees
 LH_SIGN=-1.
 LH_MAT=('mat',-118,112,46)
@@ -129,9 +129,9 @@ def lhslide(u):      # lying, the near knee bent and its foot on the mat (0); th
     ft=lh_mix(90-LH_FOOT-4.,0.,lh_e(k/.85))
     for _ in range(6): th,sh=lh_heel(H_,lh_mix(LH_SOFT,LH_DRAWN,lh_e(k)),y); lh_bones(D,s,th,sh,ft,LH_OUT*(1-lh_e(k/.7))); P=fk(D,r); y+=FL-.3-lh_low(D,P,('foot'+s,))
     return D,P,q
-def lh_spots(D,P):      # places the lesson points at: the hip, the knee and the line between them (the thigh that stays put); beyond the foot, for the arc it travels; straight on from the thigh, where a straight knee would put the shin; the back of the thigh below his hands; behind the knee; where his hips and his lower back meet the mat
-    H,a,b,z,L=lh_axes(D,P); K_=H+a*L; t=-D['lowerleg01.R'][:,1]; l=SEG2['.R']; hp=(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2
-    return {'lhhip':H+z*6.,'lhknee':K_,'lhtip':K_+t*(l+14.),'lhshin':K_+t*l*.8,'lhon':K_+a*13.,'lhonB':K_+a*l*.72,'lhham':H+a*L*.3+b*7.,'lhpop':K_+b*3.,'lhhand':H+a*L*.55+b*9.,'lhseat':np.array([hp[0]+4.,FL,8.]),'lhback':np.array([hp[0]-24.,FL,8.]),'lhfoot':P[IDX['foot.L']]+[2.,18.,0],'lhhead':P[IDX['head']]+[-6.,18.,0]}
+def lh_spots(D,P):      # places the lesson points at: the hip, the knee and the line between them (the thigh that stays put); beyond the foot, behind its heel for the arc it travels and over its toes for the bounce; the ankle; straight on from the thigh, where a straight knee would put the shin; the back of the thigh below his hands; behind the knee; where his hips and his lower back meet the mat
+    H,a,b,z,L=lh_axes(D,P); K_=H+a*L; T=D['lowerleg01.R']; l=SEG2['.R']; hp=(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2
+    return {'lhhip':H+z*6.,'lhknee':K_,'lhtip':K_+T@np.array([-8.,-l-14.,0]),'lhtop':K_+T@np.array([5.,-l-25.,0]),'lhankle':P[IDX['foot.R']],'lhonB':K_+a*l,'lhham':H+a*L*.3+b*7.,'lhpop':K_+b*3.,'lhhand':H+a*L*.55+b*9.,'lhseat':np.array([hp[0]+4.,FL,8.]),'lhback':np.array([hp[0]-24.,FL,8.]),'lhfoot':P[IDX['foot.L']]+[2.,24.,0],'lhhead':P[IDX['head']]+[-8.,24.,0]}
 MOVES.update(lhslide=lhslide,lhup=lhup,lhlong=lhlong,lhhold=lhhold,lhbob=lhbob,lhinto=lhinto,lhrest=lhrest)
 LH_DIMPLE=(2.,3.,7.,11.,45)      # beside that hip the skin folds to a dimple as the thigh comes up: from the hip joint at rest (forward, up, out, cm), how far round it is drawn smooth, how many times
 _lh_df=deform
