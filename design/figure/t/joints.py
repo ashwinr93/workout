@@ -116,10 +116,16 @@ def swell_row(o,D,P,key):      # the row's muscles as they shorten: thicker by w
     for n,l,d in(('lats',L[0],1.3),('upperback',L[1],1.6)): x=mask([n],1); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],1),0,1); push=g/np.maximum(w,1e-3)*b*b*(3-2*b); attr(o,'push',push); print('LOG row muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
+def lh_keep():      # the lying stretch's red without the scrap that sits on the other thigh: found once with the legs apart, where only that leg lies on the mat
+    if 'lhred' not in _co:
+        old={k:v.copy() if hasattr(v,'copy') else v for k,v in POSED.items()}; set_base(deform(*pose('lhhold',0.)[:2])); q=build(); X=ours(skin_of(q).astype('f8')); bpy.data.meshes.remove(q.data); POSED.update(old); set_base(POSED['X']); x=1.-((X[:,1]<FL+24)&(X[:,0]>4.)&(_H[:,2]<4.))
+        for _ in range(3): x=.35*x+.65*nbf(x)
+        _co['lhred']=x
+    return _co['lhred']
 _ptj=paint
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
-    keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
+    keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else lh_keep() if mains==['lhhams'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
@@ -185,6 +191,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'rl' in D: r.update(rl_spots(D,P))
     if 'xb' in D: r.update(xb_spots(D,P))
     if 'wc' in D: r.update(wc_spots(D,P))
+    if 'lh' in D: r.update(lh_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
