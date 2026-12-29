@@ -28,14 +28,14 @@ def soles(m):      # each foot, down on the floor
 def palms(m):      # from each palm towards the other
     a,b=m.at('handR'),m.at('handL'); d=b-a
     for p,v in((a,d),(b,-d)): m.arrow([p+v*.12,p+v*(.20+.08*m.grow(.4))],size=.02)
-def ahead(m):      # straight out to the side, faint; the way his elbow points; and between them how far forward it has come
+def ahead(m):      # one curved arrow outside each elbow: from straight out to the side to where it points now
     g=m.grow(.6)
     for s in'RL':
-        r=m.at('root'+s); q=[m.at(f'arc{i}{s}') for i in range(7)]; m.line([r+(q[0]-r)*.3,q[0]],a=.55); m.line([r+(q[6]-r)*.3,q[6]])
-        if np.linalg.norm((q[6]-q[0])*m.z)>.045: m.arrow([r+(p-r)*.94 for p in q[:max(3,round(7*g))]],size=.022,w=.007)
-def front(m):      # in the calm loop, seen from in front: from each elbow, the way he faces
+        r=m.at('root'+s); q=[r+(m.at(f'arc{i}{s}')-r)*1.22 for i in range(7)]
+        if np.linalg.norm((q[6]-q[0])*m.z)>.05: m.arrow(q[:max(3,round(7*g))],size=.024)
+def front(m):      # in the calm loop, seen from in front: from the far elbow, clear of his body, the way he faces (from the near one it would lie across his chest)
     g=m.grow(.4); m.a*=1-sm(min(1.,max(0.,(m.at('shoL')[1]-m.at('elbL')[1]-.01)/.05)))      # gone once his elbows pass his shoulders: by then it would point at his face
-    for s in'RL': e=m.at('elb'+s); v=m.at('fwd'+s)-e; m.arrow([e+v*.33,e+v*(.63+.75*g)])
+    e=max((m.at('elb'+s) for s in'RL'),key=lambda q:-q[0]); s='R' if np.allclose(e,m.at('elbR')) else 'L'; v=m.at('fwd'+s)-e; m.arrow([e+v*.33,e+v*(.7+.9*g)])
 def spine(m): q=np.array([m.at(f'back{i}') for i in(12,20,28,36,44)]); t=np.linspace(0,1,24); return np.array([np.polyval(np.polyfit(np.linspace(0,1,5),q[:,j],2),t) for j in(0,1)]).T
 def hollow(m):      # the curve of his lower back, and which way it has gone from the pad
     q=spine(m); m.line(q,AMBER,w=.011); a,b=m.at('back20'),m.at('pad20'); m.arrow([b+(b-a)*.9,b+(a-b)*(.05+.45*m.grow(.5))],AMBER)
