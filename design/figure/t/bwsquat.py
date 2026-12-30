@@ -19,7 +19,7 @@ def bq_arms(D,P,r):
     for s in('.R','.L'): P=bq_arm(D,P,s,r)
     return P
 def bqsquat(u): D,P=squat_at('bq',u); return D,bq_arms(D,P,1-(1-u)**1.6),[]      # the rep: stood tall, arms by his sides (0); thighs level, arms reached forward (1). The arms lead a little on the way down
-BQ_CAVE,BQ_CAVEAT=13.,1.      # the mistake: how far each knee falls in, cm, and how far down he is: at the bottom, where his thighs point at us and hide what is between them
+BQ_CAVE,BQ_CAVEAT=13.,1.      # the mistake: how far each knee falls in, cm, and how far down he is: at the bottom
 def bqcave(u):      # at the bottom, his knees over his toes (0) and fallen in (1)
     global CAVE
     CAVE=BQ_CAVE*u
@@ -49,9 +49,17 @@ def bq_swell(o,D,P,key):      # both legs' working muscles as they shorten, by t
     for n,l,d in(('gmax',L[0],2.2),('quads',L[1],2.4)): x=mask([n],0); g+=x*3*(l**-.5-1)*d; w+=x
     for _ in range(40): g=.35*g+.65*nbf(g); w=.35*w+.65*nbf(w)
     b=np.clip(bulk(SET[key][1][0],0),0,1); push=np.clip(g/np.maximum(w,1e-3),-.8,.8)*b*b*(3-2*b); attr(o,'push',push); print('LOG bodyweight squat muscles, length against the middle of the rep',L.round(2),'thicker by cm',push.min().round(2),push.max().round(2))
-def bq_spots(D,P):      # places the lesson points at: each hand's fingertips; the back of his near buttock, on the skin
+BQ_SKIN=(((19.98,95.77,-.23),2.2),((10.5,71.,0.),6.))      # places on the scan, and how far round each, cm: his navel, his groin
+def bq_smooth(o):      # from the front at the bottom his navel sits at his groin and is taken for something else, and with his knees fallen in the skin there folds: both are drawn as a plain sheet held at its edge
+    co=np.empty(3*len(o.data.vertices),'f4'); o.data.vertices.foreach_get('co',co); co=co.reshape(-1,3)
+    for c,r in BQ_SKIN:
+        k=np.linalg.norm(_H-np.array(c),axis=1)<r; e=E3[k[E3].any(1)]; j=np.unique(e); m=np.full(NV,-1); m[j]=np.arange(len(j)); e=m[e]; f=k[j]; x=co[j].astype('f8'); n=np.bincount(e.ravel(),minlength=len(j))
+        for _ in range(6000): x[f]=np.stack([(np.bincount(e[:,0],x[e[:,1],q],len(j))+np.bincount(e[:,1],x[e[:,0],q],len(j)))/n for q in range(3)],1)[f]
+        print('LOG skin drawn straight, vertices',int(k.sum()),'moved at most',np.abs(x-co[j]).max().round(4)); co[j]=x
+    o.data.vertices.foreach_set('co',co.ravel()); o.data.update()
+def bq_spots(D,P):      # places the lesson points at: each arm's elbow and fingertips; the front of the far thigh, near the knee; the back of his near buttock, on the skin
     r={}; X=POSED['X']; q=X[np.isin(np.argmax(WB,1),[IDX['root'],IDX['pelvis.R'],IDX['upperleg01.R']])&(X[:,2]>4)&(X[:,2]<14)]; r['bqglute']=q[q[:,0]<q[:,0].min()+1.5].mean(0)
-    for s,n in(('.R',''),('.L','L')): r['bqtip'+n]=P[IDX['finger3-3'+s]]; r['bqhand'+n]=P[IDX['finger3-1'+s]]
-    return r
+    for s,n in(('.R',''),('.L','L')): r['bqtip'+n]=P[IDX['finger3-3'+s]]; r['bqelb'+n]=P[IDX['lowerarm01'+s]]
+    h,k=P[IDX['upperleg01.L']],P[IDX['lowerleg01.L']]; r['bqquad']=h+(k-h)*.72+D['upperleg02.L']@np.array([6.,0,0]); return r
 BQ_ALL=('bqsquat','bqcave','bqset')
 MOVES.update(bqsquat=bqsquat,bqcave=bqcave,bqset=bqset)

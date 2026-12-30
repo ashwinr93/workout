@@ -251,6 +251,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'ep' in D and 'real' in looks: ep_swell(o,D,P,key)
     if 'sb' in D and 'real' in looks: sb_swell(o,D,P,key)
     if 'tb' in D and 'real' in looks: tb_swell(o,D,P,key)
+    if 'bq' in D: bq_smooth(o)
     if 'bq' in D and 'real' in looks: bq_swell(o,D,P,key)
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
