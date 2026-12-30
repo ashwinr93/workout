@@ -570,4 +570,24 @@ def lj_check(mv,u,_at={}):      # the low-impact jacks: a foot on the floor is o
     bad+=len(w); print('LOG',mv,round(float(u),3),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('ljone',21),('ljtwo',9),('ljgo',17),('ljarch',5),('ljfix',3),('ljset',17)):
     for u in np.linspace(0,1,n): lj_check(mv,float(u))
+def cq_check(mv,u,_at={}):      # the curl-up: his seat, his lower back, his hands and the leg that lies straight never move, whatever his shoulders do; his hands lie flat on the mat under the hollow of his back, in neither; both elbows rest on it; his shoulder blades and head lie on it at the start, have only just left it at the top, and are far off it in the mistake; a straight leg's heel and a bent leg's whole foot on the mat
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:round(float(X[m][:,1].min()-FL),2); w=[]; k={}; v=lambda x:round(float(x),2)
+    on=lambda n,x,lo,hi:(k.update({n:x}),w.extend(['%s in or off the mat'%n]*bool(not lo<=x<=hi))); up=mv in('cqrise','cqriseb','cqpush')
+    on('seat',y(own('','root','pelvis','spine05','upperleg01')),-.6,.4); c=1. if mv in('cqhold','cqholdb') else u if up else 0.
+    k['shoulder blades']=v(cq_blades(D,P)); k['head']=y(own('','head'))
+    if c==0: w+=['shoulders off the mat']*bool(k['shoulder blades']>.3)+['head in or off the mat']*bool(not -.7<=k['head']<=.4)
+    if c==1: w+=['shoulder blades not just off it']*bool(not (6.5 if mv=='cqpush' else 1.5)<=k['shoulder blades']<=(20. if mv=='cqpush' else 3.5))
+    tr=own('','root','pelvis','spine'); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if m[q].all()]); B_=T(tr); still={}
+    for s in('.R','.L'):
+        on('hand'+s,y(own(s,'wrist','meta','finger')),-.75,.4); on('elbow'+s,y(own(s,'lowerarm','upperarm')),-.6,.5); k['hand from his back'+s]=v(xb_near(B_,X[own(s,'wrist','meta','finger')]).min()); w+=['hand in his back'+s]*bool(k['hand from his back'+s]<-1.); k['forearm from his back'+s]=v(xb_near(B_,X[own(s,'lowerarm')]).min()); w+=['forearm in his back'+s]*bool(k['forearm from his back'+s]<0)
+        b=1. if mv in('cqriseb','cqholdb') and s=='.R' or mv not in('cqriseb','cqholdb','cqknee','cqswap') and s=='.L' else {'cqknee':{'.R':0.,'.L':u},'cqswap':{'.R':cq_e((u-.38)/.62),'.L':1.-cq_e(u/.62)}}.get(mv,{}).get(s,0.); on('foot'+s,y(own(s,'foot')),-.7,.3)
+        if b==1: x=X[own(s,'foot')]; r=RESTB[own(s,'foot')][:,0]; h=[v(x[q][:,1].min()-FL) for q in(r<r.min()+7,r>r.max()-10)]; k['heel, toes'+s]=h; w+=['foot not flat'+s]*bool(max(h)>.8)
+        if up or mv in('cqhold','cqholdb'): still.update({'hand'+s:P[IDX['wrist'+s]],'foot'+s:P[IDX['foot'+s]]})
+    if len(still): still.update({'hips':P[IDX['root']],'lower back':P[IDX['spine03']]})
+    for n,p in still.items(): g=_at.setdefault((n,mv in('cqriseb','cqholdb')),p.copy()); w+=['%s moves'%n]*bool(np.linalg.norm(p-g)>.05)
+    L=T(own('.L','upperleg','lowerleg','foot')); k['legs apart']=v(xb_near(L,X[own('.R','upperleg02','lowerleg','foot')]).min()); w+=['legs meet']*bool(k['legs apart']<-.2)
+    k['hands apart']=v(X[own('.R','meta','finger','wrist')][:,2].min()-X[own('.L','meta','finger','wrist')][:,2].max()); w+=['hands meet']*bool(k['hands apart']<.1)
+    bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('cqrise',9),('cqriseb',5),('cqhold',3),('cqholdb',2),('cqpush',5),('cqhands',13),('cqknee',9),('cqswap',13)):
+    for u in np.linspace(0,1,n): cq_check(mv,float(u))
 print('LOG',bad,'off')
