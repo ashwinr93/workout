@@ -401,4 +401,19 @@ def fq_check(mv,u,_at={}):      # the bent-over face pull: both feet flat and ne
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('fqpull',21),('fqpast',9),('fqhinge',13)):
     for u in np.linspace(0,1,n): fq_check(mv,u)
+def pk_check(mv,u,_at={}):      # the plank with shoulder taps: a hand that carries him lies flat and never moves; his toes stay on the mat, a foot that steps passes over it; the hand that taps touches nothing on its way and meets the other shoulder with its fingers; nothing else of him near the mat, but his knees while he is on them
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); X0=_pk_df(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X0[m][:,1].min()-FL); w=[]; r={}
+    tap={'pktapa':'.L','pktapb':'.R'}.get(mv); up=tap if tap and pk_lift(u)>0 else None; steps={'pkfeet':((0,.48),(.52,1.)),'pkin':PK_LEGS,'pkon':PK_LEGS}.get(mv); kneel=mv in('pkin','pkon')
+    for s,i in(('.R',0),('.L',1)):
+        h,f,k=y(pk_hand(s)),y(own(s,'foot')),y(own(s,'upperleg02','lowerleg')); r[s]=[round(v,1) for v in(h,f,k)]; q=_at.setdefault(s,P[IDX['wrist'+s]].copy()); moving=steps and steps[i][0]<u<steps[i][1]; down=kneel and u<=steps[i][0]
+        if s==up: w+=['the hand that taps is in the mat']*bool(h<-.7)+['the hand that taps drags']*bool(pk_lift(u)>.25 and h<.8)
+        else: w+=['hand']*bool(not -1.<=h<=.1)+['a hand that stays moved']*bool(np.linalg.norm(P[IDX['wrist'+s]]-q)>.05)
+        w+=['foot']*bool(f<-.3 or not moving and f>.2)+['knee']*bool(k<-1.4 or down and k>.2 or not kneel and k<8)
+    r['trunk']=round(y(own('','spine','root','pelvis')),1); w+=['his trunk near the mat']*bool(r['trunk']<10); hd=X[own('','head')]; r['arm to head']=round(min(float(np.linalg.norm(hd-a,axis=1).min()) for s in('.R','.L') for a in X[own(s,'upperarm','lowerarm','wrist','meta','finger')][::3]),1); w+=['an arm in his head']*bool(r['arm to head']<.5)
+    if up:
+        mine=own(tap,'upperarm','lowerarm','wrist','meta','finger'); T=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if not mine[q].any()]); g=lambda m:float(xb_near(T,X[m]).min()); r['hand to him']=round(g(pk_hand(tap)),1); r['forearm']=round(g(own(tap,'lowerarm')),1); r['palm and thumb']=round(g(own(tap,'wrist','meta','finger1')),1); w+=['the hand that taps is in him']*bool(r['hand to him']<-.7)+['forearm in him']*bool(r['forearm']<.8)+['palm or thumb in him']*bool(r['palm and thumb']<.1)
+        if u==1: r['fingers']=[round(g(v[2]),1) for v in xb_seg(tap).values()]; w+=['fingers not on the shoulder']*bool(sorted(r['fingers'])[2]>.4)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'hand, foot, knee above the mat',r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('pktapa',25),('pktapb',25),('pksag',5),('pkfeet',9),('pkin',21),('pkon',11)):
+    for u in np.linspace(0,1,n): pk_check(mv,u)
 print('LOG',bad,'off')

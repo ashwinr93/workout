@@ -219,6 +219,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'ws' in D: r.update(ws_spots(D,P))
     if 'cz' in D: r.update(cz_spots(D,P))
     if 'fq' in D: r.update(fq_spots(D,P))
+    if 'pk' in D: r.update(pk_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
