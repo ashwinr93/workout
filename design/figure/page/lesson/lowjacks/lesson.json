@@ -1,0 +1,230 @@
+{
+ "name": "Low impact jacks",
+ "seconds": 45.8,
+ "loop": 26.4,
+ "getin": 4.7,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.76,
+   "clip": "name",
+   "text": "Low impact jacks."
+  },
+  {
+   "at": 2.9,
+   "until": 5.0,
+   "clip": "works",
+   "text": "This one works your calves and delts."
+  },
+  {
+   "at": 6.4,
+   "until": 7.98,
+   "clip": "setup0",
+   "text": "Clear some space around you."
+  },
+  {
+   "at": 8.15,
+   "until": 11.18,
+   "clip": "setup1",
+   "text": "Stand tall with your feet together, hands on your hips."
+  },
+  {
+   "at": 11.5,
+   "until": 12.74,
+   "clip": "setup2",
+   "text": "Brace your stomach."
+  },
+  {
+   "at": 13.6,
+   "until": 15.38,
+   "clip": "move0",
+   "text": "Step one foot out to the side."
+  },
+  {
+   "at": 15.6,
+   "until": 19.18,
+   "clip": "move1",
+   "text": "At the same time, reach the opposite arm up and over your head."
+  },
+  {
+   "at": 19.6,
+   "until": 22.48,
+   "clip": "move2",
+   "text": "Step back in, lower the arm, and switch sides."
+  },
+  {
+   "at": 25.75,
+   "until": 28.95,
+   "clip": "move3",
+   "text": "Step rather than jump: it's gentler on your joints."
+  },
+  {
+   "at": 29.8,
+   "until": 32.21,
+   "clip": "feel0",
+   "text": "Feel your heart rate and breathing pick up."
+  },
+  {
+   "at": 34.4,
+   "until": 39.58,
+   "clip": "watch0",
+   "text": "A common mistake is arching your lower back as your arm goes up. Keep your stomach braced."
+  },
+  {
+   "at": 41.4,
+   "until": 42.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 42.3,
+   "until": 44.48,
+   "clip": "key",
+   "text": "Keep moving at a pace you can talk through."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.9,
+   "until": 4.05,
+   "title": "Calves"
+  },
+  {
+   "at": 4.15,
+   "until": 6.0,
+   "title": "Delts",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 6.4,
+   "until": 8.05,
+   "title": "Clear some space",
+   "sub": "on both sides"
+  },
+  {
+   "at": 8.15,
+   "until": 9.95,
+   "title": "Stand tall",
+   "sub": "feet together"
+  },
+  {
+   "at": 10.0,
+   "until": 11.4,
+   "title": "Hands",
+   "sub": "on your hips"
+  },
+  {
+   "at": 11.5,
+   "until": 13.2,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 13.6,
+   "until": 15.5,
+   "title": "Step one foot out",
+   "sub": "to the side"
+  },
+  {
+   "at": 15.6,
+   "until": 19.25,
+   "title": "Opposite arm up",
+   "sub": "over your head"
+  },
+  {
+   "at": 19.6,
+   "until": 21.3,
+   "title": "Step back in",
+   "sub": "arm comes down"
+  },
+  {
+   "at": 21.4,
+   "until": 25.3,
+   "title": "Now switch",
+   "sub": "foot and arm"
+  },
+  {
+   "at": 25.75,
+   "until": 29.35,
+   "title": "Step, don't jump",
+   "sub": "gentler on your joints"
+  },
+  {
+   "at": 29.8,
+   "until": 33.8,
+   "title": "Feel it",
+   "sub": "heart rate up"
+  },
+  {
+   "at": 35.5,
+   "until": 37.95,
+   "title": "Not this",
+   "sub": "lower back arching",
+   "bad": true
+  },
+  {
+   "at": 38.5,
+   "until": 41.1,
+   "title": "This",
+   "sub": "stomach braced"
+  },
+  {
+   "at": 42.3,
+   "until": 45.7,
+   "title": "Steady pace",
+   "sub": "you can still talk"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.2,
+   "until": 2.3,
+   "title": "Feet together",
+   "sub": "and stand tall",
+   "line": "setup1"
+  },
+  {
+   "at": 2.4,
+   "until": 4.6,
+   "title": "Hands",
+   "sub": "on your hips",
+   "line": "setup1"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.1,
+   "until": 4.2,
+   "title": "Opposite arm",
+   "sub": "as you step",
+   "line": "move1"
+  },
+  {
+   "at": 8.9,
+   "until": 13.0,
+   "title": "Step",
+   "sub": "don't jump",
+   "line": "move3"
+  },
+  {
+   "at": 13.3,
+   "until": 17.4,
+   "title": "Brace",
+   "sub": "your stomach",
+   "line": "setup2"
+  },
+  {
+   "at": 17.7,
+   "until": 21.8,
+   "title": "Steady pace",
+   "sub": "you can still talk",
+   "line": "key"
+  }
+ ]
+}
