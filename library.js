@@ -1463,7 +1463,7 @@ const EX = {
   },
   bandpulldown: {
     name: "Band Pulldown", sets: 3, reps: "12–15", unit: "reps", rest: 60,
-    kit: ["band", "door"],
+    kit: ["band", "door"], film: true,
     muscles: { main: ["lats"], help: ["biceps", "upperback", "reardelts"] },
     type: "pullup", level: "beginner", easyOn: [], loads: [], harder: ["latpulldown"],
     key: "Elbows down to your sides; shoulders away from your ears",

@@ -11,8 +11,9 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 AT = {"rdl": 22, "dbglutebridge": 3.5, "sarow": 3.5, "boxsquat": 3.5, "gobletsquat": 3.5, "floorpress": 4, "glutebridge": 3.5,
-      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8, "threadneedle": 9.6, "hip9090": 10.9, "armcircles": 5.75, "revlungetwist": 26.9, "crossbody": 9, "calfstretch": 18.2, "lyinghamstring": 20, "pigeon": 8, "csrow": 28.3, "sideplank": 9, "ytw": 2.85, "hammercurl": 25.7, "seatedohp": 24.3, "triceps": 27, "wallslide": 10.9, "calfraise": 9.9, "facepull": 14.2, "planktaps": 23.4, "extrot": 8.4, "dbrevlunge": 22.8, "stepup": 9.1, "slbridge": 40.6, "suitcase": 24.9, "tibraise": 8.4, "copenhagen": 9, "bwsquat": 21.9}
+      "inclinepushup": 4.3, "sumodl": 26.5, "deadbug": 3, "splitsquat": 3.5, "birddog": 4, "couch": 6, "catcow": 13.7, "inclinepress": 26.8, "threadneedle": 9.6, "hip9090": 10.9, "armcircles": 5.75, "revlungetwist": 26.9, "crossbody": 9, "calfstretch": 18.2, "lyinghamstring": 20, "pigeon": 8, "csrow": 28.3, "sideplank": 9, "ytw": 2.85, "hammercurl": 25.7, "seatedohp": 24.3, "triceps": 27, "wallslide": 10.9, "calfraise": 9.9, "facepull": 14.2, "planktaps": 23.4, "extrot": 8.4, "dbrevlunge": 22.8, "stepup": 9.1, "slbridge": 40.6, "suitcase": 24.9, "tibraise": 8.4, "copenhagen": 9, "bwsquat": 21.9, "bandpulldown": 25.1}
 SIZE, AIR = (288, 288), .05      # a row's picture is 84 px square (three times that on a phone); the space around the person: little, so he is as big as can be
+BOX = {"bandpulldown": (205, 290, 535, 772)}      # where the person is, by hand: here the pale door would count too
 LIFT = .72      # the dark room a little lighter: as dark as the film, a picture this small fades into its row
 FILMS = pathlib.Path(__file__).resolve().parent.parent / "films"
 
@@ -33,7 +34,7 @@ def red(im):      # the working muscles a clearer red: at this size the film's s
     return Image.fromarray((a * (1 - k) + np.stack([np.minimum(r * 1.08 + 6, 255), g * .62, b * .58], -1) * k).round().astype(np.uint8))
 
 def cut(key, im):
-    x0, y0, x1, y1 = person(im); s = max(y1 - y0, x1 - x0) * (1 + 2 * AIR)
+    x0, y0, x1, y1 = BOX[key] if key in BOX else person(im); s = max(y1 - y0, x1 - x0) * (1 + 2 * AIR)
     s = min(s, im.height)      # never more than the film shows: past its edge there is no room, no floor and no mat
     if x1 - x0 > s: print(f"{key}: {x1 - x0 - s:.0f} of its {x1 - x0:.0f} px across are cut off")
     left = min(max((x0 + x1 - s) / 2, 0), im.width - s); top = min(max((y0 + y1 - s) / 2, 0), im.height - s)
