@@ -514,7 +514,7 @@ const EX = {
     name: "Standing Calf Raises", sets: 3, reps: "15", unit: "reps", rest: 45,
     muscles: { main: ["calves"], help: [] },
     type: "calves", level: "beginner", easyOn: ["knees"], loads: ["ankles"],
-    kit: ["step"], kitOptional: ["dumbbell"],
+    kit: ["step"], film: true, kitOptional: ["dumbbell"],
     key: "Go slowly and hold the top for 2 seconds",
     // sources for every reason and mistake: docs/sources.md
     setup: [
