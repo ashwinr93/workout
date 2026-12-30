@@ -562,7 +562,7 @@ const EX = {
     name: "Plank with Shoulder Taps", sets: 3, time: 45, rest: 60, getIn: 10,
     muscles: { main: ["abs", "obliques"], help: ["delts", "glutes"] },
     type: "core", level: "intermediate", easyOn: ["lowerback"], loads: ["wrists", "shoulders"], easier: ["deadbug"],
-    kit: [],
+    kit: [], film: true,
     key: "Keep your hips square; no rocking",
     // sources for every reason and mistake: docs/sources.md
     setup: [
