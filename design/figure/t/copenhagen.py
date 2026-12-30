@@ -10,7 +10,7 @@ CG_GIVE=.5      # how far knee, shin and foot press into what they lie on, cm
 CG_FORE=30.; CG_CLAV=((-9.,6.),(9.,5.),(4.,36.))      # the forearm and the lower collarbone, as KP_FORE and KP_CLAV
 CG_BEND=(84.,84.)      # how far the top and the bottom knee are bent once they are in place, degrees
 CG_FOOT=((30.,4.),(30.,0.))      # how far each foot points, and its sole turns in: top, bottom
-CG_REST=(9.,.55,.8)      # hips down: his pelvis' slope, and how much of the chest's slope his lower back and his neck have (KP_REST)
+CG_REST=(9.,.55,1.)      # hips down: his pelvis' slope, and how much of the chest's slope his lower back and his neck have (KP_REST)
 CG_SAG=(1.7,1.7)      # rolled forward, how far the lower knee and foot come down from the bench, cm
 CG_HIP=.8      # hips down: how far his lower hip presses into the mat, cm; it touches rather than bears him
 CG_REACH=8.      # hips down: how far forward the lower knee is of straight under him, cm
@@ -56,7 +56,7 @@ def cg_reachz(tau,p,x,c,roll=(0.,)*5,w=1.): return kp_root(lambda z:-cg_short(ta
 def cg_prop():      # propped up, hips down: his spine bent sideways as much as lays the lower hip on the mat, his shoulder as far towards his feet as the top thigh needs
     if 'prop' in _CG: return _CG['prop']
     cg_hold(); t0,a,b=CG_REST; c=CG_CLAV[0]; lo,hi=5.,55.
-    def at(q): tau=(t0,t0+(q-t0)*a,q,q*b,q*b*.9); z=cg_reachz(tau,0.,-1.,c,w=0.); return (tau,z)+cg_body(tau,0.,-1.,z,c)
+    def at(q): tau=(t0,t0+(q-t0)*a,q,q*b,q*b); z=cg_reachz(tau,0.,-1.,c,w=0.); return (tau,z)+cg_body(tau,0.,-1.,z,c)
     for n in range(3):      # his lower leg and his foot on the bench first, since they pull at the skin round the hip
         for _ in range(12): q=(lo+hi)/2; tau,z,D,P=at(q); lo,hi=(q,hi) if pg_low(D,cg_lowleg(D,P,0.,CG_REACH,0.),KP_SEAT)>-CG_HIP else (lo,q)
         k,a_=_CG.get('low0',_CG['low']); _CG['A0']=_CG.get('A0',_CG['A']+CG_RISE); lo,hi=q-6.,q+6.
@@ -68,13 +68,13 @@ def cg_prop():      # propped up, hips down: his spine bent sideways as much as 
     for _ in range(4): X=skin(D,cg_topleg(D,P,1.,1.)); _CG['Ar']-=X[cg_over(X,PG_FT['.R'])][:,1].min()-FL-CG_H+CG_GIVE
     return _CG['prop']
 # ---- the top arm along his body, its hand on the side of his hip (kp_set, kp_gap), which lifts it a little when the thigh comes up under it; how far out it lies is measured along each way and joined up smoothly
-CG_TOP=dict(at=(1.,10.,19.),pole=(-1.,.1,.55))
-CG_WAIST=9.      # while the top leg is lifted, how much nearer his waist that hand is, out of the thigh's way, cm
+CG_TOP=dict(at=((-1.,16.,19.),(0.,-5.5,19.)),pole=(-1.,.1,.55))      # where that wrist is as his pelvis sees it, hips down and hips up: with the hips up his side is long enough for the arm to lie along it
+CG_WAIST=4.      # while the top leg is lifted, how much nearer his waist that hand is, out of the thigh's way, cm
 CG_HANDS=dict(lie=(0.,.5,1.),leg=(0.,.2,.3,.36,.42,.5,.6,.7,.8,1.),press=(0.,.25,.5,.75,1.),roll=(0.,.5,1.))
 def cg_arm(D,P,way,q):      # way, q: which move he is in and how far
     s='.R'; c,R=ss_mid(P,'upperleg01'),D['root']; E=kp_set(D,0); W_=E['wrist'+s]
     for n in SUHA: D[n+s]=E[n+s].copy()
-    d=_CG.get(('dz',way)); d=0. if d is None else float(np.interp(q+min(.08,q,1-q)*np.linspace(-1,1,9) if way=='leg' else q,CG_HANDS[way],d).mean()); return arm_place(D,P,s,c+R@(np.array(CG_TOP['at'])+[0,CG_WAIST*cg_e(q/.3)*cg_e((1-q)/.35) if way=='leg' else 0,d]),R@unit(np.array(CG_TOP['pole'])))
+    d=_CG.get(('dz',way)); d=0. if d is None else float(np.interp(q+min(.08,q,1-q)*np.linspace(-1,1,9) if way=='leg' else q,CG_HANDS[way],d).mean()); return arm_place(D,P,s,c+R@((lambda w:np.array(CG_TOP['at'][0])*(1-w)+np.array(CG_TOP['at'][1])*w)(dict(lie=0.,leg=0.,press=q,roll=1.)[way])+[0,CG_WAIST*cg_e(q/.3)*cg_e((1-q)/.35) if way=='leg' else 0,d]),R@unit(np.array(CG_TOP['pole'])))
 def cg_hands():
     if ('dz','lie') in _CG: return
     for w,f in dict(lie=lambda q:cg_prone(q),leg=lambda q:cg_prone(1.,q),press=lambda q:cg_up(q),roll=lambda q:cg_up(1.,1.,roll=CG_ROLL*q)).items():
@@ -153,5 +153,5 @@ CG_GROIN=(73.,80.5)      # his red fades out between these heights on the standi
 def cg_keep(): y=_H[:,1]+.9*np.clip(4.5-_H[:,2],0,5); x=np.clip((y-CG_GROIN[0])/(CG_GROIN[1]-CG_GROIN[0]),0,1); return np.where(_H[:,1]>CG_GROIN[0]-4,1-x*x*(3-2*x),1.)      # joints.py's paint
 def cg_spots(D,P):      # places the marks need
     j=lambda b:P[IDX[b]]; mid=lambda b:(j(b+'.R')+j(b+'.L'))/2; on=lambda x:np.array([x[0],FL,x[2]]); sr,sl,hr,hl=j('upperarm01.R'),j('upperarm01.L'),j('upperleg01.R'),j('upperleg01.L'); b=unit(hr-hl); a=unit(sr-sl)
-    r={'cgKnee':j('lowerleg01.R'),'cgHip':hr,'cgSho':sr,'cgKneeL':j('lowerleg01.L'),'cgHipL':hl,'cgShoL':sl,'cgElb':j('lowerarm01.L'),'cgElbF':on(j('lowerarm01.L')),'cgHipMid':mid('upperleg01'),'cgShoMid':mid('upperarm01'),'cgHipUp':hr+b*13,'cgHipLow':hl-b*11,'cgShoUp':sr+a*6,'cgHead':j('head')+D['head']@np.array([0,19.,0]),'cgUnder':on(hl),'cgHand':j('finger3-1.R'),'cgElbR':j('lowerarm01.R'),'cgWristL':j('wrist.L'),'cgPad':_CG['K']+np.array([0,FL+CG_H+2-_CG['K'][1],6.]),'cgKneeUp':j('lowerleg01.R')+np.array([0,7.,0]),'cgLegLow':j('lowerleg01.L')*.7+j('foot.L')*.3-np.array([0,6.,0]),'cgAdd':hr*.66+j('lowerleg01.R')*.34+D['upperleg02.R']@np.array([3.,0,-6.])}
+    r={'cgKnee':j('lowerleg01.R'),'cgHip':hr,'cgSho':sr,'cgKneeL':j('lowerleg01.L'),'cgHipL':hl,'cgShoL':sl,'cgElb':j('lowerarm01.L'),'cgElbF':on(j('lowerarm01.L')),'cgHipMid':mid('upperleg01'),'cgShoMid':mid('upperarm01'),'cgHipUp':hr+b*13,'cgHipLow':hl-b*9,'cgShoUp':sr+a*6,'cgHead':j('head')+D['head']@np.array([0,19.,0]),'cgUnder':on(hl),'cgHand':j('finger3-1.R'),'cgElbR':j('lowerarm01.R'),'cgWristL':j('wrist.L'),'cgPad':_CG['K']+np.array([0,FL+CG_H+2-_CG['K'][1],6.]),'cgKneeIn':j('lowerleg01.R')+np.array([5.,-4.5,-1.]),'cgTowel':np.array([_CG['K'][0]+9,FL+CG_H+2,_CG['z0']+8]),'cgKneeUp':j('lowerleg01.R')*.78+hr*.22+np.array([0,7.,0]),'cgLegLow':j('lowerleg01.L')*.7+j('foot.L')*.3-np.array([0,6.,0]),'cgAdd':hr*.70+j('lowerleg01.R')*.30+D['upperleg02.R']@np.array([3.,0,-8.5])}
     return {k:np.asarray(v,float) for k,v in r.items()}
