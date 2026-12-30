@@ -3,8 +3,8 @@
 CQ_TUCK=1.      # his pelvis is hardly rolled back at all, so that the lower back keeps the hollow his hands fill, degrees
 CQ_MAT=('mat',-122,112,50)
 CQ_WHERE=(('spine03',.30),('spine02',.72),('spine01',1.))      # how much of the curl each part of his back above the lower back has done; neck and head go with the chest
-CQ_FACE=2.      # lying, his face looks at the ceiling: how far it is tipped back from that, degrees
-CQ_NECK=(14.,0.); CQ_LONG=9.      # curled up, his neck leans this much further back than his chest; his face looks the way his chest does: head, neck and chest then make one line; reached in the first degrees of the curl
+CQ_FACE=-1.      # lying, his face looks at the ceiling: how far it is tipped back from that, degrees
+CQ_NECK=(15.,-7.); CQ_LONG=9.      # curled up, his neck leans this much further back than his chest; his face is tipped this much toward his chest, or he seems to look back over his head: head, neck and chest then make one line; reached in the first degrees of the curl
 CQ_UP=2.4      # at the top the lowest place of his shoulder blades is this far off the mat, cm: they only just leave it
 CQ_HAND=dict(z=18.7,turn=55.)      # under his back: each wrist from the middle, cm, and how far his fingers point in from straight down the mat, degrees
 CQ_SIDE=dict(z=30.,turn=-6.,x=20.)      # beside him, palms down: the same, and how much nearer his feet
@@ -86,7 +86,7 @@ def deform(D,P):
     X=_cq_df(D,P)
     if 'cq' not in D: return X
     X=su_fingers(D,P,X); hand=_CQ.setdefault('hand',np.clip(sum(WB[:,IDX[n]] for n in KEEP if n.startswith(('foot','wrist','meta','finger')))*2,0,1)); X[:,1]+=(1-hand)*np.maximum(0,FL-MATGIVE-X[:,1]); return X
-CQ_FLESH=((0.,117.5),(4.2,117.),(7.2,113.5),(8.2,108.),(7.8,102.),(6.6,96.),(4.6,90.5),(2.,87.5),(0.,87.))      # the muscle down the front of his stomach, half of it: how far from the middle and how high as he stands, cm; drawn whole, with round ends, since the atlas's own edge there is square
+CQ_FLESH=((0.,113.5),(3.8,113.),(6.8,110.3),(8.2,106.),(7.9,101.),(6.7,95.5),(4.6,90.5),(2.,87.5),(0.,87.))      # the muscle down the front of his stomach, half of it: how far from the middle and how high as he stands, cm; drawn whole, with round ends, since the atlas's own edge there is square
 CQ_EDGE=1.1      # how soft its edge is, cm
 def cq_red(o):      # joints.py's paint
     if 'red' not in _CQ:
@@ -102,5 +102,5 @@ def cq_spots(D,P):      # places the lesson points at
     r['abs']=near(np.array([a_[0]+14.,(a_[1]+b_[1])/2,1.5]))
     for s,n in(('.R','R'),('.L','L')): r.update({'cqsho'+n:P[IDX['upperarm01'+s]],'cqelb'+n:P[IDX['lowerarm01'+s]],'cqwri'+n:P[IDX['wrist'+s]],'cqknee'+n:P[IDX['lowerleg01'+s]],'cqank'+n:P[IDX['foot'+s]],'cqhip'+n:P[IDX['upperleg01'+s]]})
     r['cqhead']=P[IDX['head']]+D['head']@np.array([1.,7.,0]); r['cqcrown']=P[IDX['head']]+D['head']@np.array([0,20.,0])
-    b=X[_CQ['bl']]; b=b[b[:,2]>0]; q=b[np.argmin(b[:,1])]; r['cqgap']=np.array([P[IDX['neck01']][0]+3,FL+1.5,q[2]])      # between the top of his back and the mat
-    m=(P[IDX['upperarm01.R']]+P[IDX['upperarm01.L']])/2; T=D['spine01']; r['cqshoM']=m; r['cqear']=P[IDX['head']]+D['head']@np.array([1.5,6.,0]); r['cqribs']=m+T@np.array([1.,-24.,0]); return r
+    x=P[IDX['neck01']][0]+1.; b=X[(np.abs(X[:,0]-x)<1.2)&(np.abs(X[:,2])<7)]; r['cqgap']=np.array([x,b[:,1].min(),4.]); r['cqmat']=np.array([x,FL,4.])      # the back of his shoulders where it shows past the arm, and the mat under it
+    m=(P[IDX['upperarm01.R']]+P[IDX['upperarm01.L']])/2; T=D['spine01']; r['cqshoM']=m; r['cqear']=P[IDX['head']]+D['head']@np.array([1.5,6.,0]); e=r['cqear']; r['cqribs']=m+(m-e)/np.linalg.norm(m-e)*17.; return r
