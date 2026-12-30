@@ -462,7 +462,7 @@ const EX = {
     name: "Single-Leg Glute Bridge", sets: 3, reps: "12", unit: "reps each side", rest: 60,
     muscles: { main: ["glutes"], help: ["hams"] },
     type: "hinge", level: "beginner", easyOn: ["lowerback", "knees"], loads: [], harder: ["rdl"], easier: ["glutebridge", "dbglutebridge"],
-    kit: [],
+    kit: [], film: true,
     key: "Squeeze your glute at the top",
     // sources for every reason and mistake: docs/sources.md
     setup: [
