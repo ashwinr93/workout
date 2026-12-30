@@ -51,6 +51,7 @@ SET.update({k:(k,(['triceps'],[]),{}) for k in TR_ALL}); CAMS.update({k:((-20,-4
 WS_ALL=('wsrep','wsstand','wsflat','wsroll','wsshrug','wsfix'); SET.update({k:(k,(['shoulders'],[]),{}) for k in WS_ALL}); CAMS.update({k:((8,2,0),125,8,600) for k in WS_ALL})      # the wall slide (wallslide.py): its red is the shoulders
 SET.update({k:(k,(['calves'],[]),{}) for k in CZ_ALL}); CAMS.update({k:((-20,9,0),116,8,590) for k in CZ_ALL+('czgas',)}); SET['czgas']=('czrise',(['wcgas'],[]),{})      # the standing calf raise (calfraise.py)
 SET.update({k:(k,(['reardelts','upperback'],[]),{}) for k in('fqpull','fqhinge','fqpast')}); CAMS.update({k:((12,5,0),40,25,560) for k in('fqpull','fqhinge','fqpast')})      # the bent-over face pull (facepull.py)
+SET.update({k:(k,(['reardelts','upperback'],[]),dict(side=1)) for k in('xrturn','xrshrug','xrlie','xrtuck','xrbend')}); CAMS.update({k:((0,-55,0),20,22,400) for k in('xrturn','xrshrug','xrlie','xrtuck','xrbend')})      # the side-lying external rotation (extrot.py): one arm works, the right
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
