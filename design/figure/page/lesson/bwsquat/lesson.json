@@ -1,0 +1,217 @@
+{
+ "name": "Bodyweight squat",
+ "seconds": 49.5,
+ "loop": 24.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.55,
+   "clip": "name",
+   "text": "Bodyweight squat."
+  },
+  {
+   "at": 2.65,
+   "until": 4.71,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 6.2,
+   "until": 10.26,
+   "clip": "setup0",
+   "text": "Stand with your feet about shoulder-width apart, toes turned slightly out."
+  },
+  {
+   "at": 11.8,
+   "until": 14.54,
+   "clip": "setup1",
+   "text": "Brace your stomach: that keeps your spine steady."
+  },
+  {
+   "at": 14.9,
+   "until": 17.13,
+   "clip": "setup2",
+   "text": "Chest up, eyes looking straight ahead."
+  },
+  {
+   "at": 18.0,
+   "until": 22.0,
+   "clip": "move0",
+   "text": "Breathe in and lower, reaching your arms forward: they help you balance."
+  },
+  {
+   "at": 22.4,
+   "until": 25.59,
+   "clip": "move1",
+   "text": "Go down until your thighs are about level with the floor."
+  },
+  {
+   "at": 26.4,
+   "until": 29.25,
+   "clip": "move2",
+   "text": "Breathe out and push through your whole foot to stand tall."
+  },
+  {
+   "at": 31.1,
+   "until": 33.76,
+   "clip": "feel0",
+   "text": "Feel it in the front of your thighs and your glutes."
+  },
+  {
+   "at": 36.6,
+   "until": 40.88,
+   "clip": "watch0",
+   "text": "A common mistake is knees caving in. Push them out in line with your toes."
+  },
+  {
+   "at": 42.9,
+   "until": 43.73,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 43.9,
+   "until": 46.57,
+   "clip": "key",
+   "text": "Sit back and down, knees follow your toes."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.95,
+   "until": 4.1,
+   "title": "Quads"
+  },
+  {
+   "at": 4.15,
+   "until": 5.5,
+   "title": "Glutes"
+  },
+  {
+   "at": 6.25,
+   "until": 9.1,
+   "title": "Feet apart",
+   "sub": "about shoulder width"
+  },
+  {
+   "at": 9.2,
+   "until": 11.3,
+   "title": "Toes",
+   "sub": "turned slightly out"
+  },
+  {
+   "at": 11.85,
+   "until": 14.7,
+   "title": "Brace your stomach",
+   "sub": "keeps your spine steady"
+  },
+  {
+   "at": 14.8,
+   "until": 17.6,
+   "title": "Look ahead",
+   "sub": "and chest up"
+  },
+  {
+   "at": 18.05,
+   "until": 19.4,
+   "title": "Breathe in",
+   "sub": "and lower"
+  },
+  {
+   "at": 19.5,
+   "until": 22.1,
+   "title": "Arms forward",
+   "sub": "they help you balance"
+  },
+  {
+   "at": 22.5,
+   "until": 26.1,
+   "title": "Thighs about level",
+   "sub": "with the floor"
+  },
+  {
+   "at": 26.45,
+   "until": 28.1,
+   "title": "Push",
+   "sub": "with your whole foot"
+  },
+  {
+   "at": 28.25,
+   "until": 30.7,
+   "title": "Breathe out",
+   "sub": "and stand tall"
+  },
+  {
+   "at": 31.7,
+   "until": 33.2,
+   "title": "Front thighs",
+   "sub": "your quads"
+  },
+  {
+   "at": 33.3,
+   "until": 35.1,
+   "title": "Glutes"
+  },
+  {
+   "at": 36.8,
+   "until": 39.2,
+   "title": "Not this",
+   "sub": "knees caving in",
+   "bad": true
+  },
+  {
+   "at": 39.9,
+   "until": 42.5,
+   "title": "This",
+   "sub": "knees over your toes"
+  },
+  {
+   "at": 43.6,
+   "until": 45.4,
+   "title": "Sit back",
+   "sub": "and down"
+  },
+  {
+   "at": 45.55,
+   "until": 47.35,
+   "title": "Knees",
+   "sub": "follow your toes"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 2.6,
+   "title": "Arms forward",
+   "sub": "for balance",
+   "line": "move0"
+  },
+  {
+   "at": 5.1,
+   "until": 7.2,
+   "title": "Sit back",
+   "sub": "and down",
+   "line": "key"
+  },
+  {
+   "at": 12.1,
+   "until": 13.5,
+   "title": "Push",
+   "sub": "with your whole foot",
+   "line": "move2"
+  },
+  {
+   "at": 15.2,
+   "until": 17.4,
+   "title": "Knees",
+   "sub": "follow your toes",
+   "line": "key"
+  }
+ ]
+}
