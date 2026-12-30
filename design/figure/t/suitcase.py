@@ -95,7 +95,7 @@ def sctake(u):      # stood beside it with empty hands (0), squatting down as th
     a,e=Q[IDX['upperarm01.R']],Q[IDX['lowerarm01.R']]; l,k,d_=long_arm(Q,'.R'),.8*(1-g)+.02,np.linalg.norm(w-a); w=a+(w-a)/d_*(l-k*np.logaddexp(0.,(l-d_)/k)); x=unit(w0-a); q=e-a; q=unit(q-(q@x)*x); pole=unit(q+(np.array([-1.,0,.15])-q)*r)      # never further from his shoulder than the arm is long: he squats faster than the hand goes down
     return D,hand_to(D,P,'.R',W_,h,w,pole),[db]
 # ---- the mistake: the shoulder that carries drawn up to his ear
-SC_SHRUG=(27.,9.,.75)      # how far the collarbone and the shoulder blade turn up, degrees; and how much of the arm circles' heaped-up neck muscle goes with it (arms.py)
+SC_SHRUG=(21.,0.)      # how far the collarbone and the shoulder blade turn up, degrees
 def scshrug(u):      # stood tall with it (0), that shoulder shrugged (1)
     D,P=sc_squat(0.); P=sc_loose(D,P,'.L',0.); e=sc_ez(u)
     for b in('clavicle.R','shoulder01.R'): D[b]=rx(-(SC_SHRUG[0] if b[0]=='c' else SC_SHRUG[0]+SC_SHRUG[1])*e)@D[b]
@@ -105,12 +105,33 @@ def scfree(u):      # stood tall with it, the other arm hanging (0), then held o
     for b,g in SC_LIFTED: D[b+'.L']=rx(g*e)@D[b+'.L']
     P=fk(D,P[IDX['root']]); P=sc_free(D,P,'.L',10.*e,14.+SC_WING*e,.25+.7*e); P,db=sc_carry(D,P); return D,P,[db]
 SC_WING,SC_LIFTED=30.,(('clavicle',6.),('shoulder01',10.))      # how much further out, and how far his collarbone and shoulder blade turn up with it, degrees
+SC_SLOPE=((7.,70.),(8.,69.),(10.,68.),(13.,66.9),(16.,65.8),(19.,64.6),(21.,63.4))      # shrugged, the line from the side of his neck down to his shoulder as it should look from the front: how far to the side, how high, cm (his neck's foot is at 66.7)
+SC_SOFT=(7.,2.5,11.)      # how far front to back that reaches, cm; and how far below the line it is whole and where it has gone
+def sc_slope(k,P,X):      # the muscle between neck and shoulder comes up with the shoulder: his skin alone would leave a notch there. The skin on top is brought up to that line, each place by what it lacks, so there is one slope and no bump of its own. Only the side that carries
+    if 'slope' not in _SC:      # what it lacks, found once with the shoulder all the way up
+        Y=_sc_df(*scshrug(1.)[:2]); head_=WB[:,HEADS[:,1]>HEADS[IDX['neck02']][1]-.1].sum(1); arm=WB[:,[i for n,i in IDX.items() if n.startswith(('lowerarm','wrist'))]].sum(1); zs=np.arange(4.,25.,.5); on=(arm<.1)&(head_<.6); top=np.array([Y[on&(np.abs(Y[:,2]-z)<.8),1].max() for z in zs]); at=np.array([Y[on][np.argmax(np.where(np.abs(Y[on,2]-z)<.8,Y[on,1],-999)),0] for z in zs])
+        soft=lambda v,n:np.array([np.average(v,weights=np.exp(-((zs-z)/n)**2)) for z in zs]); s=np.array(SC_SLOPE); lack=np.maximum(0,np.interp(zs,s[:,0],s[:,1],right=0.)-top); lack[zs<s[0,0]]=lack[zs>=s[0,0]][0]; lack=soft(lack,.8); _SC['slope']=(zs,lack,soft(top,1.),soft(at,3.),(1-head_).clip(0,1)*np.clip((RESTB[:,2]-3.)/3,0,1))
+    zs,lack,top,at,hd=_SC['slope']; z=X[:,2]; l,t,x=(np.interp(z,zs,v,left=0.,right=0.) for v in(lack,top,at)); a,b,c=SC_SOFT; q=np.clip((t-X[:,1]-b)/(c-b),0,1); X=X.copy(); X[:,1]+=k*l*np.exp(-((X[:,0]-x)/a)**2)*(1-q*q*(3-2*q))*hd; return X
 _sc_df=deform
 def deform(D,P):      # the skin of his fingers, swept along their own middle lines (sumo.py)
     X=_sc_df(D,P)
     if 'sc' in D and 'sumo' not in D: X=su_fingers(D,P,X)
-    if 'scup' in D and D['scup'][0]: X=np.where(X[:,2:]>P[IDX['neck01']][2],ac_trap({'ac':D['scup']*SC_SHRUG[2]},P,X),X)      # only the side that carries
+    if 'scup' in D and D['scup'][0]: X=sc_slope(float(D['scup'][0]),P,X)
     return X
+# ---- his waist's red: the outer oblique's flesh and no more. On the map (look.py) it also has its flat tendon, which runs across the lower belly to the middle; as red, that is a sash
+GRP['scobl']=['oblique']
+SC_FLESH=((25.,111.),(21.5,106),(20.5,101),(21.5,95.5),(25.,90.5),(31.5,87),(37.5,88),(42,92.5),(50,94),(62,96),(74,97),(78,100),(70,104),(63,108),(56,112),(49,116.5),(43,118.5),(36,116.5),(30,114.))      # its outline on his left side, stood still: degrees round him from the front, cm off the floor. Down beside the six-pack, to the hip bone, back along the top of the pelvis; up beside the broad back muscle and forward under the ribs' own muscle and the chest
+SC_EDGE=(.235,1.8,2.5)      # one degree round him, cm; how round the outline's corners are, cm; and over how many cm the red comes in
+SC_WRIST=(.72,.84)      # and the forearm's red ends before the hairline round his wrist: parts of the way from elbow to wrist
+def sc_red(o):      # the waist on the side away from the dumbbell, and the forearm that grips it (joints.py's paint)
+    if 'red' not in _SC:
+        d,r,w=SC_EDGE; q=np.array(SC_FLESH,float)*[d,1]; q=np.concatenate([np.linspace(a,b,max(2,int(np.linalg.norm(b-a)/.2)),endpoint=False) for a,b in zip(q,np.roll(q,-1,0))]); n=len(q); k=np.minimum(np.arange(n),n-np.arange(n))*.2; k=np.exp(-(k/r)**2); k/=k.sum(); q=np.stack([np.fft.irfft(np.fft.rfft(q[:,i])*np.fft.rfft(k),n) for i in(0,1)],1)      # round corners
+        on=np.where((SIDE<0)&(_H[:,1]>85)&(_H[:,1]<125)&(bulk(['scobl'])>.01))[0]; v=np.stack([np.degrees(np.arctan2(-_H[on,2],_H[on,0]))*d,_H[on,1]],1); far=np.array([np.sqrt(((q-x)**2).sum(1).min()) for x in v]); a,b=q,np.roll(q,-1,0); inside=np.array([(((a[:,1]>y)!=(b[:,1]>y))&(x<(b[:,0]-a[:,0])*(y-a[:,1])/(b[:,1]-a[:,1]+1e-12)+a[:,0])).sum()%2 for x,y in v])
+        waist=np.zeros(NV); waist[on]=np.clip(.49+far*np.where(inside,1,-1)*.26/w,0,1)*np.clip((bulk(['scobl'])[on]-.01)/.15,0,1)
+        for _ in range(4): waist=.35*waist+.65*nbf(waist)
+        course('lats'); R_=_co['rest']; a,b=head('lowerarm01.R'),head('wrist.R'); g=(R_-a)@unit(b-a)/np.linalg.norm(b-a); arm=bulk(['forearms'])*(SIDE>0)*(1-np.clip((g-SC_WRIST[0])/(SC_WRIST[1]-SC_WRIST[0]),0,1)); _SC['red']=np.maximum(waist,arm).astype('f4'); _SC['waist']=waist
+    for n in('main','bulk'): o.data.attributes[n].data.foreach_set('value',_SC['red'])
+    v=np.empty(NV,'f4'); q=o.data.attributes['tendon'].data; q.foreach_get('value',v); q.foreach_set('value',np.where(_SC['waist']>0,0,v).astype('f4'))
 SC_WALKS=('scwalk',); SC_ALL=('scwalk','scpick','sctake','scshrug','scfree')
 MOVES.update(scwalk=scwalk,scfree=scfree,scpick=scpick,sctake=sctake,scshrug=scshrug)
 # ---- the floor's lines, which fade out all round him: ('scfloor', how far the floor has gone by)
