@@ -882,7 +882,7 @@ const EX = {
     name: "Side-Lying External Rotation", sets: 2, reps: "12–15", unit: "reps each side", rest: 60,
     muscles: { main: ["reardelts"], help: ["upperback"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
-    kit: ["dumbbell", "towel", "cushion"],
+    kit: ["dumbbell", "towel", "cushion"], film: true,
     key: "Keep your elbow pressed to the towel at your side",
     // sources for every reason and mistake: docs/sources.md
     setup: [
