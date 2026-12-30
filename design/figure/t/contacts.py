@@ -590,4 +590,19 @@ def br_check(mv,u,_at={}):      # the band seated row: his seat and both heels o
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('brrow',21),('brround',9),('brnick',5),('brsit',9),('brhook',25),('brtake',13)):
     for u in np.linspace(0,1,n): br_check(mv,float(u))
+def dw_check(mv,u,_at={}):      # the doorway stretch: each forearm along the face of the frame, from below the elbow to the hand, and the hand flat on it, none of it in the wood; enough of both over the wood and not over the opening; elbows and wrists never moving; the far foot flat and still, the near one flat but while it steps; nothing else of him in the frame, and no arm in his head or trunk
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; r=RESTB[:,0]; on=mv!='dwhands' or u==1
+    for s in('.R','.L'):
+        m=own(s,'foot'); q=r-r[m].min(); k['foot'+s]=[round(float(X[m&z][:,1].min()-FL),2) for z in(q<6,q>14)]; still=s=='.L' or mv!='dwstep' or u in(0,1); w+=['foot'+s]*bool(min(k['foot'+s])<-.3 or still and max(k['foot'+s])>.3); w+=['far foot moved']*bool(s=='.L' and np.linalg.norm(P[IDX['foot.L']]-_at.setdefault('far',pose('dwstep',0.)[1][IDX['foot.L']]))>.05)
+        f,h=own(s,'lowerarm'),own(s,'wrist','meta','finger'); a=own(s,'upperarm','lowerarm','wrist','meta','finger'); W=np.abs(X[:,2])>DW_HALF; I=a&W&(X[:,0]>DW_WALL)&(X[:,0]<DW_WALL+DW_DEEP); deep=round(float((X[I][:,0]-DW_WALL).max()),2) if I.any() else 0.; k['in the wood'+s]=deep; w+=['in the wood'+s]*bool(deep>(.5 if on or u>.8 else 0.))      # the pads of his hand give a little
+        if on and mv!='dwroll':
+            E,A=P[IDX['lowerarm01'+s]],P[IDX['wrist'+s]]; g=[]
+            for lo in(1,6,11,16,21): b=f&(X[:,1]>E[1]+lo)&(X[:,1]<E[1]+lo+5); g.append(round(float(DW_WALL-X[b][:,0].max()),1))
+            k['forearm'+s]=g; k['hand'+s]=round(float(DW_WALL-X[h][:,0].max()),2); t=h&(X[:,0]>DW_WALL-1.); k['of the hand on wood'+s]=round(float((np.abs(X[t][:,2])>DW_HALF).mean()),2); k['moved'+s]=[round(float(np.linalg.norm(q_-e_)),2) for q_,e_ in zip((E,A),_at.setdefault(s,(E.copy(),A.copy())))]
+            w+=['forearm'+s]*bool(min(g)<-.1 or min(g)>.9 or max(g)>2.)+['hand'+s]*bool(not-.45<=k['hand'+s]<=.3)+['off the frame'+s]*bool(k['of the hand on wood'+s]<.2)+['elbow slid'+s]*bool(k['moved'+s][0]>1.6 or k['moved'+s][1]>.3)
+    T=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if np.isin(big,[i for n,i in IDX.items() if n in('spine01','spine02','spine03','spine04','head','neck01','neck02','neck03')])[q].all()]); d=9e9
+    for x in X[np.isin(big,[i for n,i in IDX.items() if n.startswith(('lowerarm','wrist','meta','finger'))])][::4]: c,n,_,e=T.find_nearest(Vector(x)); d=min(d,e if e>6 else e*np.sign((Vector(x)-c)@n or 1.))      # further off than that, the rim of this piece of skin says nothing of which side he is on
+    k['forearms from his trunk and head']=round(float(d),1); w+=['arm in him']*bool(d<.5); o=~np.isin(big,[i for n,i in IDX.items() if n.startswith(('upperarm','lowerarm','wrist','meta','finger'))]); k['the rest of him from the posts']=round(float(DW_HALF-np.abs(X[o&(X[:,0]>DW_WALL-3)][:,2]).max()),1) if (o&(X[:,0]>DW_WALL-3)).any() else None; w+=['in a post']*bool(k['the rest of him from the posts'] is not None and k['the rest of him from the posts']<2); bad+=len(w); print('LOG',mv,round(u,2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('dwhands',13),('dwstep',9),('dwlean',7),('dwhold',3),('dwroll',5)):
+    for u in np.linspace(0,1,n): dw_check(mv,float(u))
 print('LOG',bad,'off')

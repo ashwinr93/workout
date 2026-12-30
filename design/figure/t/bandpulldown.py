@@ -56,7 +56,7 @@ BP_LEAF=(-41.,41.,203.)      # the leaf: from, to, and how high, cm
 BP_SET=5.      # how far back in the wall the leaf is: a door that opens away from you sits deep in its frame
 BP_COL={'bpstop':('#e9edf0',.7),'bpdoor':('#8b97a3',.55),'bpframe':('#66727e',.6),'bpknob':('#d6dbe0',.3)}
 BP_FAR=(-300.,-120.); BP_NEAR=420.      # where the wall fades into the dark beyond the door, and how far it comes the other way, past the picture's edge, along z
-BP_KINDS=('bpband','bpstrap','bpwall',*BP_COL)      # these keep their own colours whatever the scheme (tones.py)
+BP_KINDS=('bpband','bpstrap','bpwall','dwwall',*BP_COL)      # these keep their own colours whatever the scheme (tones.py)
 def bp_mat(n):
     if n not in _BP:
         if n=='bpband': _BP[n]=mat_principled(n,hexc(BP_TONE),.5,0,.35)
