@@ -59,6 +59,7 @@ SET.update({k:(k,(['gmax'],[]),dict(side=-1 if k=='sbother' else 1)) for k in SB
 SET.update({k:(k,(['scobl','forearms'],[]),{}) for k in SC_ALL}); CAMS.update({k:((0,3,8),24,8,590) for k in SC_ALL})      # the suitcase carry (suitcase.py): its red is the side of his waist away from the dumbbell and the forearm that grips it (sc_red)
 SET.update({k:(k,(['tbshin'],[]),{}) for k in TB_ALL}); CAMS.update({k:((-8,-14,0),70,8,500) for k in TB_ALL})      # tibialis raises (tibraise.py)
 SET.update({k:(k,(['adductors'],[]),dict(side=1)) for k in CG_ALL}); CAMS.update({k:((0,-45,0),0,10,430) for k in CG_ALL})      # the Copenhagen plank (copenhagen.py): its red is the inside of the top thigh
+SET.update({k:(k,(['lats'],[]),{}) for k in BP_ALL}); CAMS.update({k:((22,-6,0),128,14,560) for k in BP_ALL})      # the kneeling band pulldown (bandpulldown.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

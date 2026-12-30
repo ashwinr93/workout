@@ -141,7 +141,7 @@ def so_keep():      # the seated press's red without the thin point the triceps'
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
     keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else lh_keep() if mains==['lhhams'] else cg_keep() if mains==['adductors'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
-    if mains==['lats','upperback'] and not k.get('side',0): keep=whole_red(mains)
+    if mains in(['lats','upperback'],['lats']) and not k.get('side',0): keep=whole_red(mains)
     if mains==['shoulders','triceps']: keep=so_keep()
     if mains==['scobl','forearms']: sc_red(o)
     if keep is not None:
@@ -228,11 +228,12 @@ def spots(D,P):      # places worth naming, in the picture
     if 'sc' in D: r.update(sc_spots(D,P))
     if 'tb' in D: r.update(tb_spots(D,P))
     if 'cg' in D: r.update(cg_spots(D,P))
+    if 'bp' in D: r.update(bp_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
 def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
-    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),rim=0)
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob')},rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN
@@ -250,6 +251,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'ep' in D and 'real' in looks: ep_swell(o,D,P,key)
     if 'sb' in D and 'real' in looks: sb_swell(o,D,P,key)
     if 'tb' in D and 'real' in looks: tb_swell(o,D,P,key)
+    if 'bp' in D and 'real' in looks: swell_row(o,D,P,key,'bppull',0,('lats',))
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)

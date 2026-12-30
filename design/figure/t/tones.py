@@ -25,12 +25,12 @@ def mats(n):
     return dict(body=body_mat(base=b,groove=g,**kw),eye=mat_principled('e',hexc(b),.4),iron=mat_principled('i',hexc(i),.45),pad=mat_principled('p',hexc(p),.6),frame=mat_principled('f',hexc(f),.45),chrome=chrome,cloth=cloth,rim=r)
 def put(m,o,slot,rims):
     o.data.materials[0]=m['body']
-    for q,s in slot: q.data.materials[0]=m[s] if s in m else ws_mat() if s=='wstowel' else sc_floormat() if s=='scfloor' else wc_wallmat()      # the wall (calf.py) and the wall slide's towel (wallslide.py) and the carry's floor lines (suitcase.py) keep their own
+    for q,s in slot: q.data.materials[0]=m[s] if s in m else bp_mat(s) if s in BP_KINDS else ws_mat() if s=='wstowel' else sc_floormat() if s=='scfloor' else wc_wallmat()      # the wall (calf.py) and the wall slide's towel (wallslide.py) and the carry's floor lines (suitcase.py) keep their own
     for e_,_ in EY: e_.data.materials[0]=m['eye']
     for l in rims: l.data.energy=60*m['rim']; l.hide_render=m['rim']==0
 def stage(key,k):
     ex,g,kw=SET[key]; D,P,pr=pose(ex,mixF(ex,float(k))); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,*g,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad); ob+=box((-55,FL-1.2,-48),(62,FL+.6,48),pad,.5) if key[-1]=='m' else []; camera(*CAMS[key])
-    return o,ob,[(q,'wall' if q.data.materials[0].name.startswith('wall') else 'scfloor' if q.data.materials[0].name.startswith('scfloor') else 'wstowel' if q.data.materials[0].name.startswith('wstowel') else 'pad' if q.data.materials[0]==pad else 'chrome' if q.data.materials[0]==chrome else 'cloth' if q.data.materials[0]==cloth else 'frame' if any(p[0] in('bench','seat','ipbench','crbench','sobench','cgbench') for p in pr) and len(q.data.vertices)<=8 else 'iron') for q in ob]
+    return o,ob,[(q,q.data.materials[0].name if q.data.materials[0].name in BP_KINDS else 'wall' if q.data.materials[0].name.startswith('wall') else 'scfloor' if q.data.materials[0].name.startswith('scfloor') else 'wstowel' if q.data.materials[0].name.startswith('wstowel') else 'pad' if q.data.materials[0]==pad else 'chrome' if q.data.materials[0]==chrome else 'cloth' if q.data.materials[0]==cloth else 'frame' if any(p[0] in('bench','seat','ipbench','crbench','sobench','cgbench') for p in pr) and len(q.data.vertices)<=8 else 'iron') for q in ob]
 def film(key,name,lo,hi,n):      # tones.py film <view,scheme,from,to,steps>
     m=mats(name); rims=RIMS(); d=f'{S}out/film-{BODY[0]}-{key}-{name}'; os.makedirs(d,exist_ok=True)
     for i in range(int(n)):
