@@ -1012,7 +1012,7 @@ const EX = {
     name: "Step-Ups", sets: 3, reps: "10", unit: "reps each side", rest: 60,
     muscles: { main: ["quads", "glutes"], help: ["hams", "calves", "adductors"] },
     type: "lunge", level: "beginner", easyOn: [], loads: ["knees"], harder: ["dbrevlunge", "splitsquat"],
-    kit: ["box"], kitOptional: ["dumbbells"],
+    kit: ["box"], film: true, kitOptional: ["dumbbells"],
     key: "Use a step low enough that your knee is at 90° or less",
     // sources for every reason and mistake: docs/sources.md
     setup: [
