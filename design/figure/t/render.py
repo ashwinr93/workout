@@ -60,6 +60,7 @@ SET.update({k:(k,(['scobl','forearms'],[]),{}) for k in SC_ALL}); CAMS.update({k
 SET.update({k:(k,(['tbshin'],[]),{}) for k in TB_ALL}); CAMS.update({k:((-8,-14,0),70,8,500) for k in TB_ALL})      # tibialis raises (tibraise.py)
 SET.update({k:(k,(['adductors'],[]),dict(side=1)) for k in CG_ALL}); CAMS.update({k:((0,-45,0),0,10,430) for k in CG_ALL})      # the Copenhagen plank (copenhagen.py): its red is the inside of the top thigh
 SET.update({k:(k,(['bqquads','gmax'],[]),{}) for k in BQ_ALL}); CAMS.update({k:((-14,-3,0),58,5,555) for k in BQ_ALL})      # the bodyweight squat (bwsquat.py)
+SET.update({k:(k,(['calves','shoulders'],[]),{}) for k in LJ_ALL}); CAMS.update({k:((0,25,6),0,5,630) for k in LJ_ALL})      # the low-impact jacks (lowjacks.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

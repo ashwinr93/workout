@@ -535,4 +535,18 @@ def bq_check(mv,u):      # the bodyweight squat: both soles flat on the floor (o
     steps=mv=='bqset' and 0<u<1; w=[n for n,q in(('feet',min(f)<-1. or (min(f)>.6 if steps else max(f)>.6)),('hand in his leg',r['hand to leg']<1.2),('forearm in his leg',r['forearm to leg']<1.2),('hand by his face',r['hand to head']<15),('thighs touch',r['thighs apart']<.8),('hands touch',r['hands apart']<8)) if q]; bad+=len(w); print('LOG',mv,round(float(u),2),'feet',np.round(f,1),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
 for mv,n in(('bqsquat',21),('bqcave',5),('bqset',13)):
     for u in np.linspace(0,1,n): bq_check(mv,float(u))
+def lj_check(mv,u,_at={}):      # the low-impact jacks: a foot on the floor is on it, neither in it nor off it, and stays where it stands; one foot always bears him, so he steps and never jumps; the feet and legs clear of each other; a hand on his hip lies on it; the other goes up and comes back without passing through his body or his head (in the mistake his belly comes forward round the far hand, out of sight behind him)
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); own=lambda s,*b:np.isin(a,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[f for f in quadsB.tolist() if m[f].all()]); w=[]; r={}
+    ft={s:own(s,'foot','toe') for s in('.R','.L')}; f={s:float(X[ft[s]][:,1].min()-FL) for s in ft}; r['feet']=[round(v,1) for v in f.values()]; w+=['a foot in the floor']*bool(min(f.values())<-.5)+['both feet off the floor']*bool(min(f.values())>.3)
+    if mv!='ljset':      # which foot steps; the sole and sides of the other never move (the skin round its ankle turns with the shin)
+        half=mv=='ljgo' and u>.5; s='.R' if mv in('ljarch','ljfix','ljtwo') or half else '.L'; q=X[ft[s]&(RESTB[:,1]<RESTB[ft[s]][:,1].min()+5)]; q0=_at.setdefault(s,q); d=float(np.linalg.norm(q-q0,axis=1).max()); r['the standing foot moved']=round(d,2); w+=['the standing foot moves']*bool(d>.15)
+    leg={s:own(s,'upperleg02','lowerleg','foot','toe') for s in('.R','.L')}; g=min(T(leg['.L']).find_nearest(Vector(x))[3] for x in X[leg['.R']][::15]); r['legs apart']=round(float(g),1); w+=['his legs touch']*bool(g<.3)
+    arm={s:own(s,'upperarm','lowerarm','wrist','meta','finger') for s in('.R','.L')}; hd_=T(np.isin(a,[i for n,i in IDX.items() if n.startswith(('head','jaw','neck'))])); body=T(~arm['.R']&~arm['.L'])
+    for s in('.R','.L'):
+        up=P[IDX['wrist'+s]][1]>P[IDX['spine02']][1]; H=X[own(s,'wrist','meta','finger')]; fore=X[own(s,'lowerarm')]; h,e=(float(xb_near(body,v).min()) for v in(H,fore)); r['hand'+s]=round(h,1); r['forearm'+s]=round(e,1); w+=[f'hand{s} in him']*bool(h<(-3. if mv in('ljarch','ljfix') else -1.3))+[f'forearm{s} in him']*bool(e<.3)
+        if up: k=float(xb_near(hd_,np.vstack([H,fore])).min()); r['raised arm to head']=round(k,1); w+=['raised arm by his head']*bool(k<1.5)
+        if (mv in('ljone','ljtwo','ljarch','ljfix') and s==('.R' if mv=='ljone' else '.L')) or (mv,u)==('ljset',1): w+=[f'hand{s} off his hip']*bool(h>.2)
+    bad+=len(w); print('LOG',mv,round(float(u),3),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('ljone',21),('ljtwo',9),('ljgo',17),('ljarch',5),('ljfix',3),('ljset',17)):
+    for u in np.linspace(0,1,n): lj_check(mv,float(u))
 print('LOG',bad,'off')
