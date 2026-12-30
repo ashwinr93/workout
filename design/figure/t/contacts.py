@@ -438,4 +438,24 @@ def dl_check(mv,u,_at={}):      # the reverse lunge with dumbbells: the front fo
     bad+=len(w); print('LOG',mv,round(float(u),2),'front foot, back foot, back knee above the floor, leg from leg',[round(z,1) for z in(f,b,k,gap)],'hand on its weight, weight from him, from the floor, forearm and hand from him',r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('dldown',25),('dlother',25),('dlcave',9)):
     for u in np.linspace(0,1,n): dl_check(mv,u)
+def ep_check(mv,u,_at={}):      # the step-up: a foot that carries him lies on the floor or on the step, not in it, and never moves; a foot on its way passes clear of the step's edge, top and front; the heels are in from the edge and the toes short of the far one; hands shut on the dumbbells, which are clear of him and of the step; legs, hands and forearms clear of each other and of him
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}
+    lo,hi=np.array([0.,FL-60,-EP_HALF])+CZ_ROUND,np.array([EP_DEEP,FL+EP_H,EP_HALF])-CZ_ROUND; d=lambda x:np.where(((x>lo)&(x<hi)).all(1),-np.minimum((hi-x).min(1),(x-lo).min(1)),np.linalg.norm(x-np.clip(x,lo,hi),axis=1))-CZ_ROUND
+    f=ep_feet(EP_ON if mv=='epbob' else 0. if mv=='epset' else u)
+    for s in('.R','.L'):
+        m=own(s,'foot'); x=X[m]; up=f[s][2]; low=float(x[:,1].min()-FL); on=mv!='epset' and (s=='.R' and (mv=='epbob' or u>=EP_ON) or mv=='epup' and s=='.L' and u>=EP_LAND); down=mv=='epset' or mv=='epup' and u<=(EP_OFF if s=='.R' else EP_OVER) or mv=='epbob' and s=='.L' and u<=EP_TOES; k['foot'+s]=[round(low-(EP_H if on else 0),2),round(float(d(X[own(s,'foot','lowerleg','upperleg02')]).min()),1)]
+        ball=x[(RESTB[m][:,0]-RESTB[m][:,0].min()>16)&(x[:,1]<FL+(EP_H if on else 0)+4)]
+        if on or down: w+=['foot off or in what it stands on '+s]*bool(abs(k['foot'+s][0])>.35)
+        if on: k['heel in from the edge, toes from the far one'+s]=[round(float(v),1) for v in(x[:,0].min(),EP_DEEP-x[:,0].max())]; w+=['foot not whole on the step '+s]*bool(x[:,0].min()<2 or x[:,0].max()>EP_DEEP-3); g=_at.setdefault(('on',s),P[IDX['foot'+s]].copy()); w+=['the foot on the step moves '+s]*bool(np.linalg.norm(P[IDX['foot'+s]]-g)>.05)
+        elif down: w+=['toes at the step '+s]*bool(k['foot'+s][1]<3)
+        else: soon=(s=='.R' and u>EP_ON-.045) or (s=='.L' and u>EP_LAND-.07); w+=['foot catches the step '+s]*bool(k['foot'+s][1]<(0. if soon else 1.8))+['foot in the floor '+s]*bool(low<-.1)
+    for s,db in zip(('.R','.L'),pr):
+        g=db_depth(X,db[1],db[2],np.array(db[3],float),*(db[4:] or (DB,))); h=own(s,'wrist','meta','finger'); k['dumbbell'+s]=[round(float(v),1) for v in(g[h].min(),g[~h].min(),db[1][1]-FL-(EP_H if db[1][0]>-20 else 0)-DB)]; w+=['grip '+s]*bool(not -1.3<=k['dumbbell'+s][0]<=.1)+['dumbbell at him '+s]*bool(k['dumbbell'+s][1]<1.5)+['dumbbell at the step '+s]*bool(k['dumbbell'+s][2]<10)
+    legs=[own(s,'lowerleg','foot','upperleg02') for s in('.R','.L')]; T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if m[z].all()])
+    def gap(m,t): return min((q*np.sign((x-np.array(c))@np.array(n) or 1.) if q<4 else q) for x in X[m] for c,n,_,q in[t.find_nearest(Vector(x))])
+    k['between his legs']=round(float(gap(own('.R','lowerleg','foot'),T(own('.L','lowerleg','foot')))),1); w+=['legs in each other']*bool(k['between his legs']<1.5)
+    trunk=T(~np.isin(big,[i for n,i in IDX.items() if n.startswith(('clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger'))])); k['hands and forearms from him']=[round(float(gap(own(s,'lowerarm','wrist','meta','finger'),trunk)),1) for s in('.R','.L')]; w+=['a hand in him']*bool(min(k['hands and forearms from him'])<.8)
+    bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('epup',49),('epbob',13),('epset',5)):
+    for u in np.linspace(0,1,n): ep_check(mv,float(u))
 print('LOG',bad,'off')

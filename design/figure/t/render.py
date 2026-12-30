@@ -54,6 +54,7 @@ SET.update({k:(k,(['calves'],[]),{}) for k in CZ_ALL}); CAMS.update({k:((-20,9,0
 SET.update({k:(k,(['reardelts','upperback'],[]),{}) for k in('fqpull','fqhinge','fqpast')}); CAMS.update({k:((12,5,0),40,25,560) for k in('fqpull','fqhinge','fqpast')})      # the bent-over face pull (facepull.py)
 SET.update({k:(k,(['reardelts','upperback'],[]),dict(side=1)) for k in('xrturn','xrshrug','xrlie','xrtuck','xrbend')}); CAMS.update({k:((0,-55,0),20,22,400) for k in('xrturn','xrshrug','xrlie','xrtuck','xrbend')})      # the side-lying external rotation (extrot.py): one arm works, the right
 SET.update({k:(k,(['quads','gmax'],[]),dict(side=-1 if k=='dlother' else 1)) for k in DL_ALL}); CAMS.update({k:((-30,-2,0),50,8,570) for k in DL_ALL})      # the reverse lunge with dumbbells (dbrevlunge.py): its red is the front leg's, whichever that is
+SET.update({k:(k,(['quads','gmax'],[]),dict(side=1)) for k in EP_ALL}); CAMS.update({k:((-4,-2,0),60,10,600) for k in EP_ALL})      # the step-up (stepup.py): its red is that of the leg on the step
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
