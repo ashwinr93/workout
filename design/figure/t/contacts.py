@@ -438,4 +438,20 @@ def dl_check(mv,u,_at={}):      # the reverse lunge with dumbbells: the front fo
     bad+=len(w); print('LOG',mv,round(float(u),2),'front foot, back foot, back knee above the floor, leg from leg',[round(z,1) for z in(f,b,k,gap)],'hand on its weight, weight from him, from the floor, forearm and hand from him',r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('dldown',25),('dlother',25),('dlcave',9)):
     for u in np.linspace(0,1,n): dl_check(mv,u)
+def sc_check(mv,u,_at={}):      # the suitcase carry. Walking: a foot on the floor goes with the floor, to the millimetre, while it is flat and then at the ball of it, and is neither in it nor off it; on its way forward it clears it; no leg in the other. Taking the dumbbell from the floor: both feet flat and still. Always: the hand that carries shut on the dumbbell, which is clear of his body and his leg and never in the floor; both arms clear of him
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; r={}; walks=mv in SC_WALKS
+    a,c=(X[own(s,'lowerleg','foot')] for s in('.R','.L')); gap=min(float(np.linalg.norm(c-z,axis=1).min()) for z in a[::4]); w+=['leg in leg']*bool(gap<.8); th=own('.L','upperleg02','lowerleg','foot'); r['thigh in thigh']=round(float(xb_near(BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if th[z].all()]),X[own('.R','upperleg02','lowerleg','foot')]).min()),2); w+=['thigh in thigh']*bool(-7<r['thigh in thigh']<-.8)
+    for s in('.R','.L'):
+        ft=own(s,'foot'); lo=y(ft); q=(u+SC_FROM+(0 if s=='.R' else .5))%1; r['foot'+s]=round(lo,2)
+        if not walks: was=_at.setdefault(('foot',s),P[IDX['foot'+s]].copy()); w+=['foot'+s]*bool(not -.6<=lo<=.3)+['foot'+s+' moves']*bool(np.linalg.norm(P[IDX['foot'+s]]-was)>.3); continue
+        if q<=SC_STANCE:
+            w+=['foot'+s]*bool(not -.6<=lo<=.35); b=P[IDX['foot'+s]]+D['foot'+s]@(iu_ball(s)-HEADS[IDX['foot'+s]]); g=b[0]+2*SC_STEP*q
+            if q>=.10: was=_at.setdefault(('ball',s),(g,b[2])); r['slides'+s]=round(float(np.hypot(g-was[0],b[2]-was[1])),2); w+=['foot'+s+' slides']*bool(r['slides'+s]>.3)
+        else: w+=['foot'+s+' drags']*bool(SC_STANCE+.08<q<.94 and lo<.8)
+    arm=own('','clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger'); T=BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if not arm[z].any()]); p=[q for q in pr if q[0]=='db'][0]; g=db_depth(X,p[1],p[2],np.array(p[3],float),DB); hand=float(g[ends_of('.R')].min()); him=float(g[~arm].min()); up=np.array(p[3]); low=float(p[1][1]-FL-max(abs(up[1]*np.cos(t)+np.cross(p[2],up)[1]*np.sin(t)) for t in np.radians(np.arange(30,360,60)))*DB*1.06-abs(p[2][1])*13)
+    holds=mv!='sctake' or u>=.99; r.update({'hand on it':round(hand,2),'dumbbell from him':round(him,1),'from the floor':round(low,1)}); w+=['grip']*bool(not -1.3<=hand<=.1 if holds else hand<-1.3)+['dumbbell in him']*bool(him<.8)+['dumbbell in the floor']*bool(low<-.6)
+    for s in('.R','.L'): m=own(s,'lowerarm','wrist','meta','finger'); d=float(xb_near(T,X[m]).min()); r['arm from him'+s]=round(d,1); r['hand from the floor'+s]=round(y(m),1); w+=['arm in him'+s]*bool(d<.4)+['hand in the floor'+s]*bool(y(m)<.1)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'leg from leg',round(gap,1),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('scwalk',33),('sctake',21),('scpick',17),('scshrug',5),('scfree',5)):
+    for u in np.linspace(0,1,n): sc_check(mv,u)
 print('LOG',bad,'off')

@@ -138,11 +138,16 @@ def so_keep():      # the seated press's red without the thin point the triceps'
         for s in('.R','.L'): a,e=head('upperarm01'+s),head('lowerarm01'+s); u=unit(e-a); d=np.array([0,0,-1. if s=='.R' else 1.]); d=unit(d-(d@u)*u); v=X-a; cut=np.maximum(cut,st(v@u,6.,9.)*st(v@d,2.6,4.2))
         _co['sored']=1-cut
     return _co['sored']
+def sc_keep():      # the suitcase carry's red: of the two sides of his waist the left one, away from the dumbbell, and of the two forearms the right one, which grips it
+    if 'scred' not in _co:
+        _co['scred']=np.where(mask(['forearms'],0)>.001,SIDE>0,SIDE<0)*1.
+    return _co['scred']
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
     keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else lh_keep() if mains==['lhhams'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
     if mains==['lats','upperback'] and not k.get('side',0): keep=whole_red(mains)
     if mains==['shoulders','triceps']: keep=so_keep()
+    if mains==['kpobl','forearms']: keep=sc_keep()
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
@@ -222,11 +227,12 @@ def spots(D,P):      # places worth naming, in the picture
     if 'pk' in D: r.update(pk_spots(D,P))
     if 'xr' in D: r.update(xr_spots(D,P))
     if 'dl' in D: r.update(dl_spots(D,P))
+    if 'sc' in D: r.update(sc_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
 def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
-    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),rim=0)
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN

@@ -54,6 +54,7 @@ SET.update({k:(k,(['calves'],[]),{}) for k in CZ_ALL}); CAMS.update({k:((-20,9,0
 SET.update({k:(k,(['reardelts','upperback'],[]),{}) for k in('fqpull','fqhinge','fqpast')}); CAMS.update({k:((12,5,0),40,25,560) for k in('fqpull','fqhinge','fqpast')})      # the bent-over face pull (facepull.py)
 SET.update({k:(k,(['reardelts','upperback'],[]),dict(side=1)) for k in('xrturn','xrshrug','xrlie','xrtuck','xrbend')}); CAMS.update({k:((0,-55,0),20,22,400) for k in('xrturn','xrshrug','xrlie','xrtuck','xrbend')})      # the side-lying external rotation (extrot.py): one arm works, the right
 SET.update({k:(k,(['quads','gmax'],[]),dict(side=-1 if k=='dlother' else 1)) for k in DL_ALL}); CAMS.update({k:((-30,-2,0),50,8,570) for k in DL_ALL})      # the reverse lunge with dumbbells (dbrevlunge.py): its red is the front leg's, whichever that is
+SET.update({k:(k,(['kpobl','forearms'],[]),{}) for k in SC_ALL}); CAMS.update({k:((0,3,8),24,8,590) for k in SC_ALL})      # the suitcase carry (suitcase.py): its red is the side of his waist away from the dumbbell and the forearm that grips it (joints.py's sc_keep)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
