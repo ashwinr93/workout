@@ -393,6 +393,9 @@
     const what = $("panel").querySelector(".context.next .what");
     if (what && !$("clock").textContent) $("clock").textContent = "1:28";      // no clock runs here: its width counts
     if (what && what.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(what).fontSize)) out.push(`${label}: "${what.textContent}" takes two lines`);
+    // the amount stays whole beside the figure (a carry's long one ran under it on an upright phone)
+    const pill = $("panel").querySelector(".target-row .target"), row = pill?.closest(".target-row");
+    if (pill?.offsetParent && pill.getBoundingClientRect().right > row.getBoundingClientRect().right + 1) out.push(`${label}: the amount "${pill.textContent}" runs past its row`);
     if (controls.scrollWidth > controls.clientWidth + 1) out.push(`${label}: the buttons don't fit side by side`);
     if ($("player").getBoundingClientRect().bottom - controls.getBoundingClientRect().bottom > 40) out.push(`${label}: buttons aren't at the bottom of the screen`);
     return out;
