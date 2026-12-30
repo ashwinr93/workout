@@ -1,0 +1,227 @@
+{
+ "name": "Single leg glute bridge",
+ "seconds": 62.6,
+ "loop": 44.4,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.02,
+   "clip": "name",
+   "text": "Single leg glute bridge."
+  },
+  {
+   "at": 3.1,
+   "until": 4.64,
+   "clip": "works",
+   "text": "This one works your glutes."
+  },
+  {
+   "at": 6.6,
+   "until": 10.45,
+   "clip": "setup0",
+   "text": "Lie on your back, knees bent, arms flat on the floor at your sides."
+  },
+  {
+   "at": 12.3,
+   "until": 15.21,
+   "clip": "setup1",
+   "text": "Draw one knee up toward your chest and keep it there."
+  },
+  {
+   "at": 16.2,
+   "until": 21.0,
+   "clip": "setup2",
+   "text": "Bring the other foot close to your hips: that keeps the work in your glute, not your hamstring."
+  },
+  {
+   "at": 21.5,
+   "until": 25.27,
+   "clip": "setup3",
+   "text": "Brace your stomach: that stops your lower back arching as you lift."
+  },
+  {
+   "at": 25.8,
+   "until": 28.58,
+   "clip": "move0",
+   "text": "Breathe out and press through your foot to lift your hips."
+  },
+  {
+   "at": 28.8,
+   "until": 32.38,
+   "clip": "move1",
+   "text": "Lift until your shoulders, hips and knee are in a straight line."
+  },
+  {
+   "at": 32.8,
+   "until": 35.06,
+   "clip": "move2",
+   "text": "Breathe in and lower slowly to the floor."
+  },
+  {
+   "at": 36.4,
+   "until": 38.87,
+   "clip": "rep",
+   "text": "Do all your reps on one side, then switch."
+  },
+  {
+   "at": 44.9,
+   "until": 49.16,
+   "clip": "feel0",
+   "text": "Feel it in the glute of the leg on the floor: it's the main muscle working."
+  },
+  {
+   "at": 50.0,
+   "until": 56.38,
+   "clip": "watch0",
+   "text": "A common mistake is arching your lower back to push higher. Stop at the straight line and let your glute lift you."
+  },
+  {
+   "at": 57.0,
+   "until": 57.83,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 58.0,
+   "until": 59.64,
+   "clip": "key",
+   "text": "Squeeze your glute at the top."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.1,
+   "until": 4.7,
+   "title": "Glute",
+   "sub": "of the leg on the mat"
+  },
+  {
+   "at": 6.6,
+   "until": 9.4,
+   "title": "Lie back",
+   "sub": "knees bent"
+  },
+  {
+   "at": 9.5,
+   "until": 12.0,
+   "title": "Arms flat",
+   "sub": "by your sides"
+  },
+  {
+   "at": 12.4,
+   "until": 15.9,
+   "title": "One knee up",
+   "sub": "and keep it there"
+  },
+  {
+   "at": 16.3,
+   "until": 21.1,
+   "title": "Other foot",
+   "sub": "close to your hips"
+  },
+  {
+   "at": 21.6,
+   "until": 24.25,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 25.9,
+   "until": 28.6,
+   "title": "Breathe out",
+   "sub": "push through your foot"
+  },
+  {
+   "at": 28.9,
+   "until": 32.6,
+   "title": "Straight line",
+   "sub": "shoulder, hip, knee"
+  },
+  {
+   "at": 32.8,
+   "until": 36.0,
+   "title": "Lower slowly",
+   "sub": "breathing in"
+  },
+  {
+   "at": 36.4,
+   "until": 39.0,
+   "title": "Same leg",
+   "sub": "until you finish"
+  },
+  {
+   "at": 39.15,
+   "until": 44.3,
+   "title": "Then switch",
+   "sub": "to your other leg"
+  },
+  {
+   "at": 45.0,
+   "until": 49.5,
+   "title": "Glute",
+   "sub": "of the leg on the mat"
+  },
+  {
+   "at": 50.7,
+   "until": 53.4,
+   "title": "Not this",
+   "sub": "lower back arched",
+   "bad": true
+  },
+  {
+   "at": 54.1,
+   "until": 56.7,
+   "title": "This",
+   "sub": "stop at the straight line"
+  },
+  {
+   "at": 57.9,
+   "until": 60.0,
+   "title": "Squeeze",
+   "sub": "your glute at the top"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.0,
+   "until": 2.9,
+   "title": "Push",
+   "sub": "through your foot",
+   "line": "move0"
+  },
+  {
+   "at": 8.8,
+   "until": 11.8,
+   "title": "Straight line",
+   "sub": "shoulder, hip, knee",
+   "line": "move1"
+  },
+  {
+   "at": 16.2,
+   "until": 19.0,
+   "title": "Squeeze",
+   "sub": "your glute at the top",
+   "line": "key"
+  },
+  {
+   "at": 25.5,
+   "until": 29.2,
+   "title": "Lower slowly",
+   "sub": "to the mat",
+   "line": "move2"
+  },
+  {
+   "at": 32.5,
+   "until": 36.7,
+   "title": "Then switch",
+   "sub": "to your other leg",
+   "line": "rep"
+  }
+ ]
+}
