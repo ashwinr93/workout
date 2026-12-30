@@ -1275,7 +1275,7 @@ const EX = {
   // ---------- Bodyweight and bands (batch 1) ----------
   bwsquat: {
     name: "Bodyweight Squat", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams"] },
     type: "squat", level: "beginner", easyOn: [], loads: ["knees"], easier: ["boxsquat"], harder: ["gobletsquat"],
     key: "Sit back and down; knees follow your toes",
