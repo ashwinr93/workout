@@ -298,7 +298,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
 - **The Copenhagen plank** (not yet seen by the owner), short lever, a hold on his side. The poses are in `t/copenhagen.py` (every name starts with `cg`), with the bench and its folded towel; he lies on his left, head on the right of the picture, like the kneeling side plank.
   - What stays put is his forearm and the inside of his top knee; his hips swing between them. The heights of the bottom knee and foot are worked out twice, hips down and hips up, because the thigh rolls as they rise.
   - The top leg goes on to the bench with its knee bent (`CG_WAY`): swung round nearly straight, it left the picture and looked like a kick.
-  - The top hand's distance from his body is measured along every move (`CG_HANDS`), so it neither sinks in nor floats; once his hips are up the hand turns to point down his thigh, or it reads as a hand on the hip.
+  - The top hand's distance from his body is measured along every move (`CG_HANDS`), so it neither sinks in nor floats; once his hips are up the hand turns to point down his thigh, or it reads as a hand on the hip. Turning the hand moves the elbow: reaching 1.7 cm too far down the thigh, it looked bent 6 degrees backwards (`t/measure.py` says so).
   - The straight line is drawn on him, knee to hip to shoulder, as in the kneeling side plank. Drawn above him it had to slope differently from his body, and seemed to say he was crooked.
   - The mistake, hips rolling forward, is only plain from above his head (`CGO`), with a line through both hips.
   - Best small list picture: 9 s into its `loop.mp4`, no words or marks.
