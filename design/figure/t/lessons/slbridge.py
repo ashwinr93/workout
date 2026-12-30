@@ -8,7 +8,7 @@ BEATS=[
  B([('setup3',.2)],[('brace','plain',0,0,3.),('brace','plain',0,1,1.3)],[C(.3,2.95,'Brace','your stomach'),('brace',.4,2.95)]),
  B([('move0',.2),('move1',3.2)],[('work','plain',0,0,.9),('work','plain',0,1,2.4),('work','plain',1,1,3.8)],[C(.3,3.,'Breathe out','push through your foot'),('press',.5,2.9),C(3.3,7.,'Straight line','shoulder, hip, knee'),('line',3.5,7.)]),
  B([('move2',.1)],[('work','plain',1,0,3.2),('work','plain',0,0,.3)],[C(.1,3.3,'Lower slowly','breathing in')]),
- B([('rep',.2)],[('one','real',0,0,.15),('one','real',0,1,1.4),('one','real',1,0,1.4),('swap','plain',0,0,.3),('swap','plain',0,1,2.5),('two','real',0,0,.35),('two','real',0,1,1.5),('two','real',1,1,.7)],[C(.2,2.8,'Same leg','until you finish'),C(2.95,8.1,'Then switch','to your other leg')]),
+ B([('rep',.2)],[('one','real',0,0,.15),('one','real',0,1,1.4),('one','real',1,0,1.4),('swap','plain',0,0,.3),('swap','plain',0,1,2.5),('two','plain',0,0,.35),('two','plain',0,1,1.5),('two','plain',1,1,.7)],[C(.2,2.8,'Same leg','until you finish'),C(2.95,8.1,'Then switch','to your other leg')]),
  B([('feel0',.4)],[('work','real',0,0,.2),('work','real',0,1,1.8),('work','real',1,1,3.2)],[C(.5,5.,'Glute','of the leg on the mat'),('glutes',2.,4.9)]),
  B([('watch0',.3)],[('line','plain',1,1,.6),('high','plain',0,1,1.2),('high','plain',1,1,1.8),('high','plain',1,0,1.1),('line','plain',1,1,.5),('line','real',1,1,2.)],[('fault',.3,7.),C(1.,3.7,'Not this','lower back arched',True),C(4.4,7.,'This','stop at the straight line')]),
  B([('remember',.1),('key',1.1)],[('work','real',1,1,2.9),('work','real',1,0,2.4),('work','real',0,0,.4)],[C(1.,3.1,'Squeeze','your glute at the top'),('squeeze',1.2,2.9)]),
