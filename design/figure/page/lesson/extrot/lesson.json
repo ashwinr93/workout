@@ -1,0 +1,222 @@
+{
+ "name": "Side-Lying External Rotation",
+ "seconds": 55.8,
+ "loop": 18.3,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.39,
+   "clip": "name",
+   "text": "Side-Lying External Rotation."
+  },
+  {
+   "at": 3.5,
+   "until": 5.3,
+   "clip": "works",
+   "text": "This one works your rear delts."
+  },
+  {
+   "at": 6.1,
+   "until": 8.88,
+   "clip": "kit",
+   "text": "You need a dumbbell, a cushion and a small towel."
+  },
+  {
+   "at": 9.2,
+   "until": 13.33,
+   "clip": "setup0",
+   "text": "Lie on your side, working arm on top, head on a cushion, knees bent."
+  },
+  {
+   "at": 14.1,
+   "until": 19.95,
+   "clip": "setup1",
+   "text": "Tuck a folded towel between your elbow and your side: it helps your arm turn, not lift away."
+  },
+  {
+   "at": 20.6,
+   "until": 24.53,
+   "clip": "setup2",
+   "text": "Bend your elbow to a right angle, the dumbbell in front of your stomach."
+  },
+  {
+   "at": 25.6,
+   "until": 29.29,
+   "clip": "move0",
+   "text": "Breathe out and slowly turn your forearm up, keeping your wrist straight."
+  },
+  {
+   "at": 30.0,
+   "until": 32.6,
+   "clip": "move1",
+   "text": "Stop where it still feels comfortable and secure."
+  },
+  {
+   "at": 33.2,
+   "until": 35.47,
+   "clip": "move2",
+   "text": "Breathe in and lower it slowly back down."
+  },
+  {
+   "at": 39.8,
+   "until": 42.51,
+   "clip": "feel0",
+   "text": "Feel it in the back of your shoulder and upper back."
+  },
+  {
+   "at": 44.7,
+   "until": 49.44,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging your shoulder toward your ear. Keep it down and relaxed."
+  },
+  {
+   "at": 51.0,
+   "until": 51.83,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 51.9,
+   "until": 54.38,
+   "clip": "key",
+   "text": "Keep your elbow pressed to the towel at your side."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.55,
+   "until": 5.6,
+   "title": "Rear delts",
+   "sub": "back of the shoulder"
+  },
+  {
+   "at": 6.15,
+   "until": 8.9,
+   "title": "Dumbbell",
+   "sub": "cushion and small towel"
+  },
+  {
+   "at": 9.2,
+   "until": 11.3,
+   "title": "Lie on your side",
+   "sub": "working arm on top"
+  },
+  {
+   "at": 11.4,
+   "until": 13.7,
+   "title": "Head on a cushion",
+   "sub": "knees bent"
+  },
+  {
+   "at": 14.2,
+   "until": 17.2,
+   "title": "Tuck in a towel",
+   "sub": "between elbow and side"
+  },
+  {
+   "at": 17.4,
+   "until": 20.2,
+   "title": "It helps your arm",
+   "sub": "turn, not lift away"
+  },
+  {
+   "at": 20.7,
+   "until": 23.4,
+   "title": "Bend your elbow",
+   "sub": "to a right angle"
+  },
+  {
+   "at": 23.5,
+   "until": 25.1,
+   "title": "Dumbbell",
+   "sub": "in front of your stomach"
+  },
+  {
+   "at": 25.7,
+   "until": 27.7,
+   "title": "Forearm up",
+   "sub": "slowly, breathing out"
+  },
+  {
+   "at": 27.8,
+   "until": 29.7,
+   "title": "Elbow stays put",
+   "sub": "on the towel"
+  },
+  {
+   "at": 30.0,
+   "until": 32.9,
+   "title": "Stop about here",
+   "sub": "sooner if it feels loose"
+  },
+  {
+   "at": 33.2,
+   "until": 36.2,
+   "title": "Lower slowly",
+   "sub": "breathing in"
+  },
+  {
+   "at": 37.0,
+   "until": 39.3,
+   "title": "And up again",
+   "sub": "breathing out"
+  },
+  {
+   "at": 39.9,
+   "until": 41.8,
+   "title": "Back of the shoulder"
+  },
+  {
+   "at": 41.9,
+   "until": 44.0,
+   "title": "Upper back"
+  },
+  {
+   "at": 45.3,
+   "until": 47.8,
+   "title": "Not this",
+   "sub": "shoulder up by the ear",
+   "bad": true
+  },
+  {
+   "at": 48.5,
+   "until": 50.5,
+   "title": "This",
+   "sub": "shoulder away from ear"
+  },
+  {
+   "at": 51.9,
+   "until": 54.8,
+   "title": "Elbow tucked in",
+   "sub": "against the towel"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 5.6,
+   "title": "Elbow tucked in",
+   "sub": "against the towel",
+   "line": "key"
+  },
+  {
+   "at": 8.8,
+   "until": 11.9,
+   "title": "Lower slowly",
+   "sub": "breathing in",
+   "line": "move2"
+  },
+  {
+   "at": 12.5,
+   "until": 17.8,
+   "title": "Then switch",
+   "sub": "same on your other side"
+  }
+ ]
+}
