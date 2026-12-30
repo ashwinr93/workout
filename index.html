@@ -43,6 +43,7 @@
     <div class="label brand">Workout Coach</div>
     <div class="plan-hero week-hero" id="week-hero"><img class="plan-photo" id="week-photo" alt="">
       <div><h1 class="title" id="plan-title"></h1><p class="subtitle" id="plan-subtitle"></p></div></div>
+    <div id="plan-update"></div>
     <div class="days" id="days"></div>
     <div id="plan-card"></div>
     <div class="sheet-wrap" id="plan-menu" hidden>
@@ -107,15 +108,17 @@
     <div id="plan-view-body"></div>
     <div class="start-bar"><button class="big-btn" id="plan-start">Start this plan</button></div>
   </div>
-  <div class="sheet-wrap" id="plan-confirm" hidden>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="plan-confirm-title">
-      <h2 id="plan-confirm-title"></h2>
-      <p class="muted" id="plan-confirm-text"></p>
-      <button class="big-btn" id="plan-confirm-yes">Start this plan</button>
-      <button class="ghost-btn" id="plan-confirm-no"></button>
-    </div>
-  </div>
 </section>
+
+<!-- Asked before a plan replaces your week (from its preview, or My week when it has a new version) -->
+<div class="sheet-wrap" id="plan-confirm" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="plan-confirm-title">
+    <h2 id="plan-confirm-title"></h2>
+    <p class="muted" id="plan-confirm-text"></p>
+    <button class="big-btn" id="plan-confirm-yes">Start this plan</button>
+    <button class="ghost-btn" id="plan-confirm-no"></button>
+  </div>
+</div>
 
 <!-- Exercises: the whole library, searchable -->
 <section id="exercises" class="screen tabbed" hidden>

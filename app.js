@@ -1242,6 +1242,7 @@ const History = {
     const list = this.all().filter((e) => !(e.marked && e.at === at));
     if (TEST_MODE || REVIEW_MODE) this.mem = list; else store.set("log", list);
   },
+  move(change) { const list = this.all().map(change); if (TEST_MODE || REVIEW_MODE) this.mem = list; else store.set("log", list); },
   // workouts finished on any plan (an activity day's warm-up or cool-down isn't one)
   count() { return this.all().filter((e) => !e.part && !/ · (warm-up|cool-down)$/.test(e.day || "")).length; },
 };
@@ -1724,7 +1725,7 @@ const Plans = {
   // Make a plan your week (null: the owner's week, the example)
   use(plan) {
     if (!plan || plan.link === EXAMPLE_PLAN.link) plan = examplePlan();
-    const program = PROGRAMS.find((p) => p.link === plan.link);   // a ready-made plan keeps its proper name
+    const program = PROGRAMS.find((p) => p.link === plan.link) || this.updateOf(plan);   // a ready-made plan keeps its proper name
     if (program?.title) plan.title = program.title;
     this.current = Swaps.apply(plan);
     if (!TEST_MODE && !REVIEW_MODE) {
@@ -1734,6 +1735,24 @@ const Plans = {
     }
     Workout.day = null;
     UI.home(); UI.show("home");
+  },
+  // A plan on a phone is the link it was started with, so a ready-made plan changed since then reaches nobody by
+  // itself (the owner trained from a two-month-old copy, 2026-12-30). The ready-made plan this one is an older copy of:
+  updateOf(plan = this.current) { const id = plan && planId(plan); return PROGRAMS.find((p) => p.versions.split(" ").slice(0, -1).includes(id)); },
+  // the new version to offer on My week, unless you said to keep yours
+  offer() { const p = this.updateOf(); return p && store.get("keptPlan", null) !== planId(p) ? p : null; },
+  keep() { store.set("keptPlan", planId(this.updateOf())); },
+  // Starting a ready-made plan carries on from any older copy of it you followed: the workouts you finished (so your
+  // place in the week), and your easier or harder choices for exercises it still has
+  carryTo(plan) {
+    const olds = [this.current, ...this.recent().map((p) => parsePlan(p.link).plan)].filter((p) => p && this.updateOf(p)?.link === plan.link);
+    const keys = new Set(plan.days.flatMap((d) => (d.planned || d.items || []).map((x) => x.key)));
+    for (const old of olds) {
+      const from = planId(old), to = planId(plan), day = (i) => plan.days.findIndex((d) => d.d === old.days[i]?.d && d.name === old.days[i].name);
+      History.move((e) => (e.plan === from && day(e.i) >= 0 ? { ...e, plan: to, i: day(e.i) } : e));
+      const mine = Object.entries(Swaps.of(old)).filter(([k]) => keys.has(k));
+      if (mine.length) Swaps.save(plan, { ...Object.fromEntries(mine), ...Swaps.of(plan) });
+    }
   },
   // No plan yet: My week says so, and you start on the Plans tab
   none() { this.current = null; UI.home(); UI.tab("plans"); },
@@ -1830,7 +1849,7 @@ const UI = {
   },
   ownPlans() {
     const known = new Set([EXAMPLE_PLAN.link, ...PROGRAMS.map((p) => p.link)]);
-    const links = [Plans.current, ...Plans.recent()].filter((p) => p && !known.has(p.link) && !p.example).map((p) => p.link);
+    const links = [Plans.current, ...Plans.recent()].filter((p) => p && !known.has(p.link) && !p.example && !Plans.updateOf(p)).map((p) => p.link);
     return [...new Set(links)].map((link, i) => this.ownEntry(parsePlan(link).plan, `own-${i}`));
   },
   ownEntry(plan, id) {
@@ -1847,9 +1866,9 @@ const UI = {
   entryOf(plan) { return this.readyPlans().find((e) => e.plan.link === plan.link) || this.ownEntry(plan, "own"); },
   // A card that makes one statement: how many days, what it is, what you need (the whole card opens it)
   planTile(e, eager) {
-    const mine = Plans.current?.link === e.plan.link;
+    const mine = Plans.current?.link === e.plan.link, newer = Plans.updateOf()?.link === e.plan.link;
     return `<button class="plan-tile" data-id="${e.id}"><img class="plan-photo" src="${photoUrl(e)}" alt=""${eager ? "" : ' loading="lazy"'}>
-      ${mine ? '<span class="mine">Your week</span>' : ""}
+      ${mine || newer ? `<span class="mine">${mine ? "Your week" : "Your plan, updated"}</span>` : ""}
       ${this.planDays(e.plan)}
       <span class="plan-name">${esc(e.plan.title)}</span>
       <span class="plan-meta"><span class="plan-level">${this.levelLabel(e)}</span>${esc(this.planFacts(e, false))}</span>
@@ -1910,7 +1929,7 @@ const UI = {
     $("plan-view-body").onclick = (ev) => { const b = ev.target.closest("button[data-day]"); if (b) this.openDay(plan.days[+b.dataset.day], "plan-view", plan, when(+b.dataset.day)); };
     $("plan-adjust").onclick = () => this.create(true, plan.link);
     if ($("plan-forget")) $("plan-forget").onclick = () => { Plans.forget(plan.link); this.tab("plans"); };
-    $("plan-start").textContent = mine ? "This is your week" : "Start this plan";
+    $("plan-start").textContent = mine ? "This is your week" : Plans.updateOf()?.link === plan.link ? "Use the new version" : "Start this plan";
     $("plan-start").disabled = mine;
     $("plan-start").onclick = () => (Plans.current ? this.confirmPlan(plan) : this.startPlan(plan));
     $("plan-view-back").onclick = () => this.tab("plans");
@@ -1926,14 +1945,23 @@ const UI = {
     return `This plan keeps its weekdays, because ${fixed.name} is on ${DAY_NAMES[fixed.d]}s. To begin with ${first.name}, start ${start}.`;
   },
   confirmPlan(plan) {
-    $("plan-confirm-title").textContent = `Switch to ${plan.title}?`;
-    $("plan-confirm-text").textContent = `It replaces ${Plans.current.title} as your week. You can switch back anytime from Plans.`;
-    $("plan-confirm-no").textContent = `Keep ${Plans.current.title}`;
+    const newer = Plans.updateOf()?.link === plan.link;
+    $("plan-confirm-title").textContent = newer ? `${plan.title} has a new version` : `Switch to ${plan.title}?`;
+    $("plan-confirm-text").textContent = newer ? `${this.planChanges(Plans.current, plan)} Your finished workouts and your place in the week stay.`
+      : `It replaces ${Plans.current.title} as your week. You can switch back anytime from Plans.`;
+    $("plan-confirm-yes").textContent = newer ? "Use the new version" : "Start this plan";
+    $("plan-confirm-no").textContent = newer ? "Keep my version" : `Keep ${Plans.current.title}`;
     $("plan-confirm").hidden = false;
     $("plan-confirm-yes").onclick = () => { $("plan-confirm").hidden = true; this.startPlan(plan); };
-    $("plan-confirm-no").onclick = () => { $("plan-confirm").hidden = true; };
+    $("plan-confirm-no").onclick = () => { $("plan-confirm").hidden = true; if (newer) { Plans.keep(); this.planCard(); } };
   },
-  startPlan(plan) { log("start plan:", plan.title); Analytics.event("plan-start", { plan: Analytics.plan(plan) }); Plans.use(plan.example ? null : plan); },
+  // "New: Wall Slides and Dead Bug. Gone: Pullovers."
+  planChanges(from, to) {
+    const keys = (p) => [...new Set(p.days.flatMap((d) => (d.planned || d.items || []).map((x) => x.key)))], a = keys(from), b = keys(to);
+    const list = (label, ks) => (ks.length ? `${label}: ${listText(ks.map((k) => EX[k].name))}.` : "");
+    return [list("New", b.filter((k) => !a.includes(k))), list("Gone", a.filter((k) => !b.includes(k)))].filter(Boolean).join(" ") || "Its sets, order or days have changed.";
+  },
+  startPlan(plan) { log("start plan:", plan.title); Plans.carryTo(plan); Analytics.event("plan-start", { plan: Analytics.plan(plan) }); Plans.use(plan.example ? null : plan); },
 
   /* ---------- Exercises: the library, searchable and filterable */
   exFilter: { q: "", gear: null, area: null },
@@ -1985,7 +2013,7 @@ const UI = {
   home() {
     const plan = Plans.current;
     $("week-empty").hidden = !!plan;
-    for (const id of ["week-hero", "days", "plan-card"]) $(id).hidden = !plan;
+    for (const id of ["week-hero", "plan-update", "days", "plan-card"]) $(id).hidden = !plan;
     $("week-browse").onclick = () => this.tab("plans");
     $("week-create").onclick = () => this.create(false);
     $("home").classList.toggle("no-plan", !plan);
@@ -2093,6 +2121,10 @@ const UI = {
   },
   // Under the days: one row that opens a sheet to change your week with AI, share it, or switch plan
   planCard() {
+    const update = Plans.offer();
+    $("plan-update").innerHTML = update ? `<button class="menu-row" id="pu-open">${MENU_ICONS.ai}<span><b>This plan has a new version</b>
+      <small>See what's changed and switch to it</small></span><span class="chev">›</span></button>` : "";
+    if (update) $("pu-open").onclick = () => this.confirmPlan(this.programPlan(update));
     $("plan-card").innerHTML = (HomeScreen.offer() ? `<button class="menu-row" id="pc-home">${MENU_ICONS.home}<span><b>Add to your Home Screen</b>
       <small>Opens like an app, one tap away</small></span><span class="chev">›</span></button>` : "")
       + `<button class="menu-row" id="pc-open">${MENU_ICONS.adjust}<span><b>Change or share this plan</b>

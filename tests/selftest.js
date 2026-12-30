@@ -693,13 +693,14 @@
     for (const p of PROGRAMS) {
       const r = parsePlan(p.link);
       check(!r.problems.length && !r.fixes.length && r.plan?.link === p.link, `${p.id}: plan link isn't clean (${[...r.problems, ...r.fixes].join("; ")})`);
+      check(p.versions.split(" ").at(-1) === planId(p), `${p.id}: its link changed: add ${planId(p)} to the end of its versions, so phones following the old one are offered the new`);
       check(p.goals.every((g) => GOALS[g]) && ["beginner", "intermediate"].includes(p.level), `${p.id}: goals or level missing`);
       check(p.photo?.img && p.photo.by && p.photo.page, `${p.id}: no card photo (with its photographer, for the README credits)`);
     }
     for (const k of [...Object.keys(GEAR), "stretch"]) {
       check(OWN_PHOTOS[k]?.img && OWN_PHOTOS[k].by && OWN_PHOTOS[k].page, `no photo for your own plans that use ${k}`);
     }
-    const mine = Plans.current;
+    const mine = Plans.current, recentWas = Plans.recent;
     Plans.none();
     check(!$("plans").hidden && !$("tabbar").hidden, "with no plan, the app didn't start on Plans");
     UI.show("home"); check(!$("week-empty").hidden, "My week with no plan doesn't say so");
@@ -771,6 +772,33 @@
     check(own?.querySelector(".mine") && /\/photos\/[\w-]+\.jpg$/.test(own.querySelector(".plan-photo")?.src), "your own plan has no card (with a photo) under Your plans");
     own?.click();
     check(!$("plan-view").hidden && $("plan-start").disabled, "your own plan's card doesn't open its preview");
+    // an older copy of a ready-made plan (the owner's phone still had this one, with its pullovers, 2026-12-30): My week
+    // offers the new version, Plans lists it once, and switching keeps your workouts, your place and your choices
+    const ids = PROGRAMS.flatMap((p) => p.versions.split(" ")), kept = store.get("keptPlan", null), log = History.mem;
+    check(new Set(ids).size === ids.length, "two plans share a version");
+    const old = parsePlan("v1/t:Build-Muscle-Dumbbells/mon:Upper-A:inclinepress.3x8-10,sarow.3x10-12,seatedohp.3x10-12,csrow.3x10-12,hammercurl.3x10-12,triceps.3x10-12/tue:Lower-A:gobletsquat.3x8-10,rdl.3x8-10,splitsquat.3x8,calfraise.3x12-15,planktaps.3x30s/thu:Upper-B:floorpress.3x8-10,csrow.3x10-12,pullover.3x12,facepull.3x15-20,hammercurl.2x12,triceps.2x12/fri:Lower-B:sumodl.3x10-12,dbrevlunge.3x10,stepup.3x10,slbridge.3x12,suitcase.3x40").plan, latest = PROGRAMS.find((p) => p.id === "muscle-db"), day = (plan, name) => plan.days.findIndex((d) => d.name === name);
+    const follow = () => { store.set("keptPlan", null); Swaps.mem = { [planId(old)]: { rdl: { key: "rdl", reps: "10–12" }, pullover: { key: "pullover", reps: "10" } } }; Plans.use(old);
+      History.mem = [{ day: "Lower A", at: Date.now() - 864e5, mins: 40, plan: planId(old), i: day(old, "Lower A") }]; };
+    follow();
+    check(Plans.current.title === latest.title && !!$("pu-open"), "My week doesn't offer an old copy its new version");
+    UI.tab("plans");
+    const same = [...$("plans-list").querySelectorAll(".plan-tile")].filter((t) => t.textContent.includes(latest.title));
+    check(same.length === 1 && same[0].dataset.id === "muscle-db" && /updated/.test(same[0].querySelector(".mine")?.textContent), "Plans lists the old copy too, or doesn't say yours is updated");
+    UI.tab("home"); $("pu-open")?.click();
+    check(!$("plan-confirm").hidden && /New: .*Dead Bug.*Gone: .*Pullover/.test($("plan-confirm-text").textContent), `the new version's sheet says "${$("plan-confirm-text").textContent}"`);
+    $("plan-confirm-no").click();
+    check($("plan-confirm").hidden && Plans.current.link === old.link && !$("pu-open"), "Keep my version didn't keep it, or My week still offers the new one");
+    follow(); $("pu-open").click(); $("plan-confirm-yes").click();
+    check(Plans.current.link === latest.link && !$("home").hidden && !$("pu-open"), "Use the new version didn't make it your week");
+    const upper = () => schedule(Plans.current, History.all()).upcoming.find((u) => u.day.kind !== "activity")?.day.name;
+    check(upper() === "Upper B" && schedule(Plans.current, History.all()).done.length === 1, `after the new version the next workout is ${upper()}, not Upper B, or the finished one is gone`);
+    check(Swaps.of(Plans.current).rdl?.reps === "10–12" && !Swaps.of(Plans.current).pullover, "your easier or harder choices didn't come along");
+    // by way of another plan, from Plans, it's the same
+    follow(); Plans.recent = () => [{ link: old.link, title: old.title }]; Plans.use(null); UI.tab("plans");
+    check(!$("plans-list").querySelector('[data-id^="own-"]'), "an old copy is listed under Your plans");
+    UI.planView("muscle-db"); $("plan-start").click(); $("plan-confirm-yes").click(); Plans.recent = recentWas;
+    check(Plans.current.link === latest.link && upper() === "Upper B", "starting the plan again from Plans lost your place in it");
+    Swaps.mem = {}; History.mem = log; store.set("keptPlan", kept);
     if (mine) Plans.use(mine.example ? null : mine); else Plans.use(null);
     return { name: "Plans tab", steps: PROGRAMS.length, lines: 0, fails: fails.filter(Boolean) };
   }

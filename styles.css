@@ -278,6 +278,7 @@ h1, h2, h3, p { margin: 0; }
 .menu-row, .menu-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
 .menu-row { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 18px; }
 .menu-row + .menu-row { margin-top: 10px; }
+#plan-update .menu-row { margin: 0 0 14px; }
 .menu-row > span:nth-child(2), .menu-opt > span:last-child { flex: 1; min-width: 0; }
 .menu-row b, .menu-opt b { display: block; font-size: 15px; font-weight: 650; }
 .menu-row small, .menu-opt small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
