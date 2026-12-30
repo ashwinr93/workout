@@ -42,7 +42,7 @@ def brace(m):      # in to his stomach from the front, and to his seat from behi
 def path(m,down):      # what is left of his near hand's way, stood off to the outside
     q=np.array(A(m.p)['bphR'])+[.055,.0]; q=q[m.i:] if down else q[:m.i+1][::-1]; n=np.linalg.norm(np.diff(q,axis=0)*m.z,axis=1).sum(); n>.05 and m.arrow(q[np.round(np.linspace(0,len(q)-1,min(len(q),14))).astype(int)],a=min(1.,(n-.05)/.03))
 def held(m):      # a ring round his near elbow, closing in as it stops
-    c=m.at('bpeR',m.last)+[-.004,.006]; m.line([c+np.array([np.cos(g),np.sin(g)])*(.052+.04*(1-m.grow(.6)))/m.z for g in np.linspace(0,2*np.pi,50)])
+    c=m.at('bpeR',m.last)+[.006,-.009]; m.line([c+np.array([np.cos(g),np.sin(g)])*(.052+.04*(1-m.grow(.6)))/m.z for g in np.linspace(0,2*np.pi,50)])
 def blades(m):      # on each side of his back: from the shoulder blade down, and in to the spine
     for s in'RL': a,b=m.at('bpblade'+s),m.at('bpspine'+s); v=(b-a)*m.z; v/=np.linalg.norm(v); e=b-v*.012/m.z; m.arrow([e-v*.085/m.z,e-v*.045*(1-m.grow(.6))/m.z],size=.024)
 def elbows(m):      # what is left of the near elbow's way down
