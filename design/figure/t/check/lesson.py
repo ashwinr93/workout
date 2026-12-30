@@ -57,7 +57,8 @@ if os.path.exists(D+'lesson.mp4'):
     first=still('loop.mp4',()); ends=[('loop.mp4',LEN)]+([('getin.mp4',GLEN)] if GET else [])      # both end on the loop's first picture
     for x,s in ends:
         d=np.abs(still(x,('-ss',f'{s-1.5/F:.3f}'))-first); print(x,'its end against the first picture of the loop: mean',d.mean().round(2),'most',np.percentile(d,99.9))
-        if d.mean()>1.2 or np.percentile(d,99.9)>14: off(x,'does not end where the loop starts')
+        go=np.abs(still('loop.mp4',('-ss',f'{1.5/F:.3f}'))-first) if x=='loop.mp4' else d*0      # a loop that never stands still (a walk) ends one picture short of its first, as far from it as the second is
+        if d.mean()>max(1.2,1.3*go.mean()) or np.percentile(d,99.9)>max(14,1.3*np.percentile(go,99.9)): off(x,'does not end where the loop starts')
     if GET:      # no longer than the app gives him to get into position, nor much shorter than it gives him to change sides
         a,b=json.loads(subprocess.run(['node','-e','const d=require(process.argv[1]+"tools/load.cjs"),e=d.EX[process.argv[2]];console.log(JSON.stringify([e.swap||e.getIn,e.getIn]))',ROOT,EX],capture_output=True,text=True,check=True).stdout)
         if not .75*a<=GLEN<=b: off('getin is',round(GLEN,1),'s; it should be',.75*a,'to',b)
