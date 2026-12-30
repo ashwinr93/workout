@@ -9,7 +9,7 @@ BEATS=[
  B([('kit',.3),('setup0',2.6)],[('take','plain',0,0,2.5),('take','plain',0,1,2.9),('pick','plain',0,0,.1),('pick','plain',0,1,1.9),('pick','plain',1,1,.5)],[C(.35,2.4,'A dumbbell','and room to walk'),('point',.5,2.4,'scdb',-1.,-.35),C(2.6,5.5,'Squat beside it','back flat'),('flat',4.4,5.5),C(5.6,7.8,'Stand up','weight in one hand')]),
  B([('setup1',.2)],[('free','plain',0,0,3.9)],[C(.2,2.1,'Stand tall','shoulders level'),('level',.5,2.1),C(2.15,3.85,'Weight hanging','at your side'),('hang',2.2,3.85)]),
  B([('setup2',.2)],[('free','plain',0,0,1.),('free','plain',0,1,1.2),('free','plain',1,1,1.3)],[C(.2,1.3,'Other arm','hanging'),C(1.4,3.4,'Or held out','to the side')]),
- B([('setup3',.2)],W('walk','plain',3.2),[C(.2,1.5,'Brace','your stomach'),C(1.55,3.1,'Keep breathing','as you walk')]),
+ B([('setup3',.2)],W('walk','plain',3.2),[C(.2,1.5,'Brace','your stomach'),C(1.55,3.1,'Breathe','as you walk')]),
  B([('move0',.2)],W('side','plain',4.8),[C(.2,2.7,'Walk slowly','small, even steps'),C(2.8,4.75,'Small steps','help you stay tall')]),
  B([('move1',.2)],W('front','plain',2.4),[C(.2,2.3,'Straight line'),('way',.25,2.3)]),
  B([('move2',.3)],[('set','plain',1,0,1.6),('grab','plain',1,0,1.6),('grab~','plain',0,1,1.8),('set~','plain',0,1,1.5),('set~','plain',1,1,.3)],[C(.3,2.6,'Halfway','put it down'),C(2.7,6.4,'Switch hands')]),
@@ -20,8 +20,8 @@ BEATS=[
  B([('remember',.3),('key',1.3)],W('front','plain',3.2)+W('walk','plain',1.6),[C(1.3,4.6,'Walk tall','without leaning'),('level',1.3,3.15)]),
 ]
 REPS=[W('walk','real',3*STRIDE)]
-REMIND=[('Walk tall','without leaning',.5,4.3,None,99),('Small steps','slow and even',.5,4.3,None,99),('Shoulder down','away from your ear',.5,4.3,None,99),('Switch hands','halfway',.5,4.3,None,99),('Brace','and keep breathing',.5,4.3,None,99),None]
-SAME={'Walk tall':'key','Small steps':'move0','Shoulder down':'watch0','Switch hands':'move2','Brace':'setup3'}
+REMIND=[('Walk tall','without leaning',.5,4.3,None,99),('Small steps','slow and even',.5,4.3,None,99),("Don't shrug",'shoulder down',.5,4.3,None,99),('Switch hands','halfway',.5,4.3,None,99),('Brace','and keep breathing',.5,4.3,None,99),None]
+SAME={'Walk tall':'key','Small steps':'move0',"Don't shrug":'watch0','Switch hands':'move2','Brace':'setup3'}
 EVEN=('walk','walk~','side','front')
 def level(m): a,b=m.at('sctopR'),m.at('sctopL'); y=(a[1]+b[1])/2-.02; m.behind([a[0]-.12,y],[b[0]+.12,y])      # level, over both shoulders and behind his neck
 def hang(m): a,b=m.at('scplumb'),m.at('scdb'); x=b[0]-.085; m.arrow([[x,a[1]+.03],[x,a[1]+.03+(b[1]-a[1]-.03)*max(.3,m.grow())]])      # beside the arm, straight down to the dumbbell
