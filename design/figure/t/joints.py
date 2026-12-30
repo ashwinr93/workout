@@ -231,6 +231,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'cg' in D: r.update(cg_spots(D,P))
     if 'bq' in D: r.update(bq_spots(D,P))
     if 'bp' in D: r.update(bp_spots(D,P))
+    if 'br' in D: r.update(br_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -256,6 +257,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'bq' in D: bq_smooth(o)
     if 'bq' in D and 'real' in looks: bq_swell(o,D,P,key)
     if 'bp' in D and 'real' in looks: swell_row(o,D,P,key,'bppull',0,('lats',))
+    if 'br' in D and 'real' in looks: swell_row(o,D,P,key,'brrow',0)
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)

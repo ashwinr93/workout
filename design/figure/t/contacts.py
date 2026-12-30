@@ -556,4 +556,24 @@ def bp_check(mv,u,_at={}):      # the band pulldown: both knees, shins and feet 
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('bppull',21),('bpsit',7),('bptake',25),('bpnick',5),('bplean',9),('bpshut',5),('bphook',13)):
     for u in np.linspace(0,1,n): bp_check(mv,float(u))
+def br_check(mv,u,_at={}):      # the band seated row: his seat and both heels on the mat, nothing under it, and in the rep nothing below his arms moves; the band runs from one shut hand round the soles of both feet, at the arches, to the other, touching them there and clear of everything else, never slack; no arm in him
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); end=lambda s:np.isin(big,[i for n,i in IDX.items() if n.endswith(s)]); w=[]; k={}; i=_BP['now']; hand=own('wrist','meta','finger'); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if m[z].all()]); gap=lambda Y,t:min((d*np.sign((x-np.array(c))@np.array(n) or 1.) for x in Y for c,n,_,d in[t.find_nearest(Vector(x))]),default=99.)
+    y=X[:,1]-FL; k['seat']=round(float(y[own('pelvis','root','upperleg')].min()),2); k['heels']=[round(float(y[own('foot')&end(s)].min()),2) for s in('.R','.L')]; k['lowest']=round(float(y.min()),2); a=np.stack([P[IDX[b+s]] for b in('upperleg01','lowerleg01','foot') for s in('.R','.L')]+[P[IDX[b]] for b in('spine03','spine01','head')]); w+=['seat off the mat']*bool(k['seat']>.6)+['a heel off the mat']*bool(max(k['heels'])>.6)+['under the mat']*bool(k['lowest']<-.05)
+    if mv=='brrow': w+=['his trunk, head or legs move']*bool(float(np.linalg.norm(a-_at.setdefault('at',a),axis=1).max())>.05)
+    if mv=='brround': w+=['his legs move']*bool(float(np.linalg.norm((a-_at.setdefault('at',a))[2:6],axis=1).max())>.05)
+    trunk=T(~own('clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger')); k['forearms and hands from him']=[round(float(gap(X[(own('lowerarm')|hand)&end(s)][::3],trunk)),1) for s in('.R','.L')]; w+=['an arm in him']*bool(min(k['forearms and hands from him'])<.3)
+    V=np.array(pr[0][1])[:-2]; C=i['C']; c_=[P[IDX['wrist'+s]]+D['wrist'+s]@ip_shut(s)[1] for s in('.R','.L')]; far=np.min([np.linalg.norm(V-c,axis=1) for c in c_],axis=0)>9; foot=own('foot','toe')
+    k['the band from his feet']=round(float(gap(V[far][::2],T(foot))),2); rest=V[far]; rest=rest[np.linalg.norm(rest[:,None]-X[foot][::2][None],axis=2).min(1)>3][::3]; k['from the rest of him']=round(float(gap(rest,T(np.ones(len(X),bool)))),1); k['above the mat']=round(float(V[:,1].min()-FL),2); w+=['the band in a foot']*bool(k['the band from his feet']<-.12)+['the band in him']*bool(k['from the rest of him']<.4)+['the band in the mat']*bool(k['above the mat']<.05)
+    if i['on']:
+        near=T(foot&end('.R')),T(foot&end('.L')); B=V[far]; k['from each sole']=[round(float(min(t.find_nearest(Vector(x))[3] for x in B[::2])),2) for t in near]; al=[]
+        for s,sg in(('.R',1),('.L',-1)): q=np.array(i['sole']); q=(q[q[:,2]*sg>3]-P[IDX['foot'+s]])@D['foot'+s]; al.append(round(float((q@hn_y(17.5 if s=='.R' else -17.5)).mean()),1))
+        k['along the foot from the ankle, cm (heel -6, ball 14)']=al
+        if i['on']>11: w+=['not on both soles']*bool(max(k['from each sole'])>.6)+['not at the arches']*bool(min(al)<3 or max(al)>10)
+    if mv in('brrow','brround'): k['stretch']=round(i['stretch'][0],2); k['wide']=round(i['wide'],1); w+=['slack']*bool(min(i['stretch'])<1.004)
+    for s,c in zip(('.R','.L'),c_):
+        G_,m_,a_=ip_shut(s); W_=D['wrist'+s]; ax=W_@a_; d=float(np.linalg.norm(C-c,axis=1).min()); F_=X[hand&end(s)]-c; l=F_@ax; r=np.linalg.norm(F_-l[:,None]*ax,axis=1); q=np.abs(l)<3.; ag=np.arctan2(F_@np.cross(ax,W_@HAND[s]['hd']),F_@(W_@HAND[s]['hd'])); round_=len(set(np.floor(ag[q&(r<2.6)]/(np.pi/6)).astype(int)))/12
+        near=V[(np.linalg.norm(V-c,axis=1)>BP_KNUCK+.6)&(np.linalg.norm(V-c,axis=1)<22)]; k['hand'+s]=dict(off_middle=round(d,2),shut_round=round(round_,2),band_from_fist=round(float(gap(near[::3],T(hand&end(s)))),2)); w+=['band not in the hand '+s]*bool(d>.3 or round_<.7)+['band in the back of the hand '+s]*bool(k['hand'+s]['band_from_fist']<-.6)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('brrow',21),('brround',9),('brnick',5),('brsit',9),('brhook',25),('brtake',13)):
+    for u in np.linspace(0,1,n): br_check(mv,float(u))
 print('LOG',bad,'off')
