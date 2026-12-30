@@ -389,4 +389,16 @@ def cz_check(mv,u,_at={}):      # the standing calf raise: the balls and toes of
     bad+=len(w); print('LOG',mv,round(float(u),2),{s:{n:round(float(v),2) for n,v in x.items()} for s,x in q.items()},{n:np.round(v,2).tolist() for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
 for mv,n in(('czrise',17),('czhand',13),('czbob',7),('czback',21)):
     for u in np.linspace(0,1,n): cz_check(mv,float(u))
+def fq_check(mv,u,_at={}):      # the bent-over face pull: both feet flat and never moving; hands shut on the dumbbells, which touch nothing else, not each other, and are well clear of his legs and his face; no arm in his head or trunk; in a rep nothing but his arms and shoulders moves
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); end=lambda s:np.isin(big,[i for n,i in IDX.items() if n.endswith(s)]); w=[]; k={}; r=RESTB[:,0]
+    for s in('.R','.L'):
+        m=own('foot')&end(s); q=r-r[m].min(); k['foot'+s]=[round(float(X[m&z][:,1].min()-FL),2) for z in(q<6,q>14)]; g=float(np.linalg.norm(P[IDX['foot'+s]]-_at.setdefault('foot'+s,P[IDX['foot'+s]].copy()))); w+=['foot'+s]*bool(max(map(abs,k['foot'+s]))>.6 or g>.05)
+    for s,db in zip(('.R','.L'),pr):
+        g=db_depth(X,db[1],db[2],np.array(db[3],float),*db[4:]); h=ends_of(s); legs=float(g[own('upperleg','lowerleg','foot','pelvis','root')].min()); face=float(g[own('head','neck')].min()); k['dumbbell'+s]=[round(x,1) for x in(float(g[h].min()),float(g[~h].min()),legs,face)]; w+=['grip']*bool(not -1.3<=k['dumbbell'+s][0]<=.1)+['dumbbell in him']*bool(k['dumbbell'+s][1]<.5)+['dumbbell at his legs']*bool(legs<1.5)+['dumbbell at his face']*bool(face<6)
+    ln=pr[0][5]; gap=min(np.linalg.norm(pr[0][1]+a*np.array(pr[0][2])-pr[1][1]-b*np.array(pr[1][2])) for a in np.linspace(-ln/2,ln/2,9) for b in np.linspace(-ln/2,ln/2,9))-2*pr[0][4]; k['between them']=round(float(gap),1); w+=['dumbbells meet']*bool(gap<4)
+    hd=X[own('head')]; am=X[own('lowerarm','wrist','meta','finger')]; k['arms from his head']=round(float(min(np.linalg.norm(am-x,axis=1).min() for x in hd[::9])),1); w+=['an arm at his head']*bool(k['arms from his head']<4); tr=X[own('spine','root','pelvis','upperleg','lowerleg')]; k['forearms from the rest']=round(float(min(np.linalg.norm(tr-x,axis=1).min() for x in am[::9])),1); w+=['a forearm at his body']*bool(k['forearms from the rest']<1.5)
+    if mv!='fqhinge': q=np.r_[[P[IDX[b]] for b in('root','upperleg01.R','lowerleg01.R','spine03','spine01','head')]].ravel(); k['the rest of him moves']=round(float(np.abs(q-_at.setdefault('q',q)).max()),2); w+=['he moves']*bool(k['the rest of him moves']>.05)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('fqpull',21),('fqpast',9),('fqhinge',13)):
+    for u in np.linspace(0,1,n): fq_check(mv,u)
 print('LOG',bad,'off')
