@@ -1,0 +1,246 @@
+{
+ "name": "Dumbbell reverse lunges",
+ "seconds": 58.8,
+ "loop": 30.3,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.93,
+   "clip": "name",
+   "text": "Dumbbell reverse lunges."
+  },
+  {
+   "at": 3.0,
+   "until": 5.06,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 6.7,
+   "until": 8.54,
+   "clip": "kit",
+   "text": "You can add dumbbells if you like."
+  },
+  {
+   "at": 8.65,
+   "until": 11.32,
+   "clip": "setup0",
+   "text": "Stand tall with your feet about hip-width apart."
+  },
+  {
+   "at": 11.65,
+   "until": 15.67,
+   "clip": "setup1",
+   "text": "Hold the dumbbells at your sides, arms long, palms facing in."
+  },
+  {
+   "at": 17.2,
+   "until": 23.28,
+   "clip": "move0",
+   "text": "Step one foot back and land on the ball of that foot: it's gentler on the front knee than a forward lunge."
+  },
+  {
+   "at": 23.7,
+   "until": 27.41,
+   "clip": "move1",
+   "text": "Bend both knees until your back knee is just above the floor."
+  },
+  {
+   "at": 28.0,
+   "until": 31.12,
+   "clip": "move2",
+   "text": "Breathe out and push through your front foot to step back up."
+  },
+  {
+   "at": 31.85,
+   "until": 34.62,
+   "clip": "rep",
+   "text": "Alternate legs, counting the reps on each side."
+  },
+  {
+   "at": 39.9,
+   "until": 43.34,
+   "clip": "feel0",
+   "text": "Feel it in the front of your thigh and the glute of your front leg."
+  },
+  {
+   "at": 44.5,
+   "until": 50.5,
+   "clip": "watch0",
+   "text": "A common mistake is your front knee caving inward. Push it out so your knee, shin and ankle line up."
+  },
+  {
+   "at": 52.95,
+   "until": 53.78,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 53.95,
+   "until": 56.23,
+   "clip": "key",
+   "text": "Always step backward, never forward."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.3,
+   "until": 4.25,
+   "title": "Quads"
+  },
+  {
+   "at": 4.3,
+   "until": 5.4,
+   "title": "Glutes"
+  },
+  {
+   "at": 6.75,
+   "until": 8.55,
+   "title": "Dumbbells",
+   "sub": "only if you like"
+  },
+  {
+   "at": 8.65,
+   "until": 11.35,
+   "title": "Stand tall",
+   "sub": "feet hip-width apart"
+  },
+  {
+   "at": 11.65,
+   "until": 14.0,
+   "title": "Arms long",
+   "sub": "by your sides"
+  },
+  {
+   "at": 14.1,
+   "until": 15.75,
+   "title": "Palms",
+   "sub": "facing in"
+  },
+  {
+   "at": 17.2,
+   "until": 19.3,
+   "title": "Step back",
+   "sub": "with one foot"
+  },
+  {
+   "at": 19.4,
+   "until": 21.05,
+   "title": "Ball of the foot",
+   "sub": "heel stays up"
+  },
+  {
+   "at": 21.15,
+   "until": 23.35,
+   "title": "Gentler",
+   "sub": "than a forward lunge"
+  },
+  {
+   "at": 23.7,
+   "until": 25.4,
+   "title": "Bend both knees"
+  },
+  {
+   "at": 25.45,
+   "until": 27.65,
+   "title": "Back knee",
+   "sub": "just above the floor"
+  },
+  {
+   "at": 28.0,
+   "until": 28.95,
+   "title": "Breathe out"
+  },
+  {
+   "at": 29.0,
+   "until": 31.2,
+   "title": "Push",
+   "sub": "through the front foot"
+  },
+  {
+   "at": 31.95,
+   "until": 35.4,
+   "title": "Take turns",
+   "sub": "one leg at a time"
+  },
+  {
+   "at": 35.55,
+   "until": 38.45,
+   "title": "Then switch",
+   "sub": "to the other leg"
+  },
+  {
+   "at": 40.0,
+   "until": 42.1,
+   "title": "Front thigh"
+  },
+  {
+   "at": 42.15,
+   "until": 43.85,
+   "title": "Glute",
+   "sub": "on the front leg"
+  },
+  {
+   "at": 45.85,
+   "until": 48.2,
+   "title": "Not this",
+   "sub": "front knee caving in",
+   "bad": true
+  },
+  {
+   "at": 48.65,
+   "until": 50.9,
+   "title": "This",
+   "sub": "knee over your ankle"
+  },
+  {
+   "at": 53.95,
+   "until": 56.75,
+   "title": "Step back",
+   "sub": "never forward"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 2.3,
+   "until": 3.85,
+   "title": "Push",
+   "sub": "through the front foot",
+   "line": "move2"
+  },
+  {
+   "at": 5.45,
+   "until": 8.25,
+   "title": "Step back",
+   "sub": "never forward",
+   "line": "key"
+  },
+  {
+   "at": 11.1,
+   "until": 14.1,
+   "title": "Front knee",
+   "sub": "over your ankle",
+   "line": "watch0"
+  },
+  {
+   "at": 16.55,
+   "until": 18.75,
+   "title": "Back knee",
+   "sub": "just above the floor",
+   "line": "move1"
+  },
+  {
+   "at": 23.1,
+   "until": 25.1,
+   "title": "Then switch",
+   "sub": "to the other leg",
+   "line": "rep"
+  }
+ ]
+}
