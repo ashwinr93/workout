@@ -509,4 +509,25 @@ def tb_check(mv,u,_at={}):      # tibialis raises: the heels stay on their spot 
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('tbrise',21),('tbset',13),('tbhinge',13),('tbstep',17),('tbswing',9)):
     for u in np.linspace(0,1,n): tb_check(mv,float(u))
+def cg_check(mv,u,_at={}):      # the Copenhagen plank: the forearm that bears him lies on the mat and stays; the top knee and shin rest on the bench once they are there, and neither slides; the lower knee and foot lie on the mat until they are lifted, and end against the underside of the bench; hips on the mat to begin with, clear of it in the hold; nothing of him in the bench, its posts or its feet, on the way either; legs, top hand and forearm, and head out of the rest of him
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); Y=skin(D,P); own=lambda *b:np.isin(pg_big,[i for n,i in IDX.items() if n.startswith(b)]); side=lambda s:np.isin(pg_big,[i for n,i in IDX.items() if n.endswith(s)]); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if m[q].all()]); gap=lambda a,t:round(float(min(v if v>-9 else 9. for v in xb_near(t,X[a]))),1); low=lambda m:round(float(Y[m][:,1].min()-FL),2); w=[]; r={}
+    legs={s:own('upperleg','lowerleg','foot')&side(s) for s in('.R','.L')}; arm={s:own('shoulder01','upperarm','lowerarm','wrist','meta','finger')&side(s) for s in legs}; z0=_CG['z0']; top=CG_H; under=CG_H-CG_T; sec=u*CG_CLOCK[-1][2]
+    held=mv in('cghold','cgroll') or (mv,u)==('cglow',1) or mv=='cgin' and sec>=10.8; down=mv in('cglie','cgleg') or (mv,u) in(('cgpress',0),('cgdown',1)) or mv=='cgin' and sec<=7.3; on=mv in('cgpress','cglow','cghold','cgroll','cgdown') or (mv,u)==('cgleg',1) or mv=='cgin' and sec>=6.8; lifting=mv=='cglow' and 0<u<1 or mv=='cgdown' and u<.63 or mv=='cgin' and 9.3<sec<10.8
+    for n,m,lo,hi in(('elbow',own('lowerarm')&side('.L'),-1.4,.4),('hand',own('wrist','meta','finger')&side('.L'),-.9,.4)): r[n]=low(m); w+=[n+' in the mat']*bool(r[n]<lo)+[n+' off the mat']*bool(r[n]>hi)
+    r['hip']=low(KP_SEAT); r['trunk']=low(own('spine','root')); w+=['hip not clear of the mat']*bool(held and min(r['hip'],r['trunk'])<4)+['hip not on the mat']*bool(down and not -2.6<r['hip']<.4)+['trunk in the mat']*bool(r['trunk']<-2.2)
+    h=lambda m:Y[cg_over(Y,m)][:,1]-FL
+    if on:
+        t_=CG_TW['t']*CG_TW['n']; r['top knee to the pad']=round(float(h(PG_KN['.R']).min()-top),1); r['top foot to the pad']=round(float(h(PG_FT['.R']).min()-top),1); w+=['top knee not on the towel']*bool(not -.6<r['top knee to the pad']<t_)+['top foot off the pad']*bool(not -1.3<r['top foot to the pad']<.7)
+        q=np.stack([P[IDX[b]] for b in('lowerleg01.R','foot.R')]); s_=np.linalg.norm((q-_at.setdefault('leg',q))[:,[0,2]],axis=1); r['top leg slid']=s_.round(1).tolist(); w+=['top leg slides']*bool(s_.max()>.8)
+    if held: r['lower leg to the bench']=round(float(under-h(CG_LEG['.L']).max()),1); w+=['lower leg not against the bench']*bool(not -1.6<r['lower leg to the bench']<.6)
+    elif not lifting: r['lower knee'],r['lower foot']=low(PG_KN['.L']),low(PG_FT['.L']); w+=[n+' not on the mat' for n in('lower knee','lower foot') if not -1.2<r[n]<.5]
+    else: r['lower leg']=low(legs['.L']); w+=['lower leg in the mat']*bool(r['lower leg']<-1.2)
+    y=Y[:,1]-FL; d=1.7; pad_=(Y[:,2]>z0+d)&(Y[:,2]<z0+CG_W-d)&(Y[:,0]>CG_X[0]+d)&(Y[:,0]<CG_X[1]-d)&(y>under+d)&(y<top-d); post=np.zeros(len(Y),bool); foot_=post.copy()
+    for x in(CG_X[0]+6,CG_X[1]-6): post|=(np.abs(Y[:,0]-x)<2.3)&(np.abs(Y[:,2]-z0-CG_W/2)<2.5)&(y<under); foot_|=(np.abs(Y[:,0]-x)<2.4)&(Y[:,2]>z0+4.2)&(Y[:,2]<z0+CG_W-1.2)&(y<4.2)
+    th=pg_big==IDX['upperleg02.R']; r['thigh into the pad']=round(float((top-y[pad_&th]).max()),1) if (pad_&th).any() else 0; pad_&=~(th&(y>top-4.5)); w+=['in the '+n+': '+' '.join(sorted({k for k,i in IDX.items() if (pg_big[m]==i).any()})) for n,m in(('pad',pad_),('post',post),('foot of the bench',foot_)) if m.any()]
+    t_=T(legs['.L']); r['legs']=gap(legs['.R']&own('lowerleg','foot'),t_); w+=['the legs are in each other']*bool(r['legs']<-.6); hd=own('wrist','meta','finger')&side('.R'); r['top hand']=gap(hd,T(~arm['.R']&~arm['.L'])); w+=['top hand in him']*bool(r['top hand']<-.8)+['top hand not on him']*bool((held or down) and mv!='cgin' and r['top hand']>1.); r['top forearm']=gap(own('lowerarm')&side('.R'),T(~arm['.R'])); w+=['top forearm in him']*bool(r['top forearm']<-.4); r['head']=gap(own('head'),T(arm['.L'])); w+=['his head is in his arm']*bool(r['head']<-1.2)+['nothing under his head']*bool((mv,u)==('cglie',0) and r['head']>1.2)
+    if on: q=np.stack([P[IDX[b]] for b in('lowerarm01.L','wrist.L')]); s_=np.linalg.norm(q-_at.setdefault('arm',q),axis=1); r['arm slid']=s_.round(1).tolist(); w+=['the bearing arm slides']*bool(s_.max()>.3)
+    bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('cglie',9),('cgleg',25),('cgpress',9),('cglow',9),('cghold',3),('cgroll',9),('cgdown',9),('cgin',23)):
+    for u in np.linspace(0,1,n): cg_check(mv,u)
 print('LOG',bad,'off')

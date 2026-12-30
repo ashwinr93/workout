@@ -1,0 +1,262 @@
+{
+ "name": "Copenhagen plank",
+ "seconds": 64.8,
+ "loop": 36.0,
+ "getin": 12.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.66,
+   "clip": "name",
+   "text": "Copenhagen plank."
+  },
+  {
+   "at": 2.9,
+   "until": 4.57,
+   "clip": "works",
+   "text": "This one works your adductors."
+  },
+  {
+   "at": 5.1,
+   "until": 6.9,
+   "clip": "kit",
+   "text": "You need a bench or sturdy chair."
+  },
+  {
+   "at": 7.5,
+   "until": 12.22,
+   "clip": "setup0",
+   "text": "Lie on your side next to a bench, propped on your forearm, elbow under your shoulder."
+  },
+  {
+   "at": 12.7,
+   "until": 17.21,
+   "clip": "setup1",
+   "text": "Rest the inside of your top knee on the bench, on a folded towel if it's hard."
+  },
+  {
+   "at": 18.1,
+   "until": 20.12,
+   "clip": "setup2",
+   "text": "Rest your top arm along your body."
+  },
+  {
+   "at": 20.7,
+   "until": 25.8,
+   "clip": "move0",
+   "text": "Press your top knee down into the bench to lift your hips: that works the inside of your thigh."
+  },
+  {
+   "at": 26.2,
+   "until": 30.04,
+   "clip": "move1",
+   "text": "Lift your bottom leg up to meet the bench, slowly and under control."
+  },
+  {
+   "at": 30.4,
+   "until": 34.84,
+   "clip": "move2",
+   "text": "To make it easier, leave your bottom knee on the floor: it takes some of your weight."
+  },
+  {
+   "at": 35.2,
+   "until": 39.47,
+   "clip": "move3",
+   "text": "Breathe steadily as you hold: holding your breath makes your core less steady."
+  },
+  {
+   "at": 39.6,
+   "until": 43.52,
+   "clip": "move4",
+   "text": "At the end, lower your hips slowly, then turn over for the other leg."
+  },
+  {
+   "at": 44.4,
+   "until": 49.07,
+   "clip": "feel0",
+   "text": "Feel it along the inside of your top thigh, with your core and shoulder working too."
+  },
+  {
+   "at": 49.6,
+   "until": 54.41,
+   "clip": "watch0",
+   "text": "A common mistake is hips rolling forward. Keep them stacked, one over the other."
+  },
+  {
+   "at": 55.4,
+   "until": 56.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 56.4,
+   "until": 58.92,
+   "clip": "key",
+   "text": "Hips up, a straight line from knee to shoulder."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.1,
+   "until": 4.7,
+   "title": "Adductors",
+   "sub": "inside of your top thigh"
+  },
+  {
+   "at": 5.0,
+   "until": 7.2,
+   "title": "A bench",
+   "sub": "or a sturdy chair"
+  },
+  {
+   "at": 7.5,
+   "until": 10.0,
+   "title": "Lie on your side",
+   "sub": "up on your forearm"
+  },
+  {
+   "at": 10.1,
+   "until": 12.4,
+   "title": "Elbow",
+   "sub": "under your shoulder"
+  },
+  {
+   "at": 12.7,
+   "until": 15.9,
+   "title": "Inside of top knee",
+   "sub": "on the bench"
+  },
+  {
+   "at": 16.0,
+   "until": 17.8,
+   "title": "Folded towel",
+   "sub": "if the bench is hard"
+  },
+  {
+   "at": 18.0,
+   "until": 20.2,
+   "title": "Top arm",
+   "sub": "along your body"
+  },
+  {
+   "at": 20.7,
+   "until": 25.7,
+   "title": "Press top knee",
+   "sub": "down to lift your hips"
+  },
+  {
+   "at": 26.2,
+   "until": 30.0,
+   "title": "Bottom leg up",
+   "sub": "until it meets the bench"
+  },
+  {
+   "at": 30.4,
+   "until": 34.8,
+   "title": "Easier",
+   "sub": "bottom knee on floor"
+  },
+  {
+   "at": 35.2,
+   "until": 39.2,
+   "title": "Breathe steadily",
+   "sub": "as you hold"
+  },
+  {
+   "at": 39.6,
+   "until": 42.0,
+   "title": "Lower slowly",
+   "sub": "hips to the floor"
+  },
+  {
+   "at": 42.2,
+   "until": 43.9,
+   "title": "Then switch",
+   "sub": "to your other side"
+  },
+  {
+   "at": 44.4,
+   "until": 49.1,
+   "title": "Feel it here",
+   "sub": "inside of your top thigh"
+  },
+  {
+   "at": 50.1,
+   "until": 52.3,
+   "title": "Not this",
+   "sub": "hips rolled forward",
+   "bad": true
+  },
+  {
+   "at": 53.3,
+   "until": 55.1,
+   "title": "This",
+   "sub": "one hip over the other"
+  },
+  {
+   "at": 56.3,
+   "until": 59.3,
+   "title": "Hips up",
+   "sub": "in one straight line"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.3,
+   "until": 3.4,
+   "title": "Lie on your side",
+   "sub": "up on your forearm",
+   "line": "setup0"
+  },
+  {
+   "at": 3.7,
+   "until": 6.8,
+   "title": "Inside of top knee",
+   "sub": "on the bench",
+   "line": "setup1"
+  },
+  {
+   "at": 7.0,
+   "until": 9.1,
+   "title": "Press top knee",
+   "sub": "down to lift your hips",
+   "line": "move0"
+  },
+  {
+   "at": 9.2,
+   "until": 11.6,
+   "title": "Bottom leg up",
+   "sub": "until it meets the bench",
+   "line": "move1"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Hips up",
+   "sub": "in one straight line",
+   "line": "key"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Breathe steadily",
+   "sub": "as you hold",
+   "line": "move3"
+  },
+  {
+   "at": 24.6,
+   "until": 29.4,
+   "title": "Then switch",
+   "sub": "to your other side",
+   "line": "move4"
+  }
+ ]
+}
