@@ -1,0 +1,229 @@
+{
+ "name": "Tibialis raises",
+ "seconds": 56.85,
+ "loop": 24.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.74,
+   "clip": "name",
+   "text": "Tibialis raises."
+  },
+  {
+   "at": 2.95,
+   "until": 4.51,
+   "clip": "works",
+   "text": "This one works your shins."
+  },
+  {
+   "at": 6.2,
+   "until": 7.3,
+   "clip": "kit",
+   "text": "You need a wall."
+  },
+  {
+   "at": 7.9,
+   "until": 11.52,
+   "clip": "setup0",
+   "text": "Lean your bottom against a wall, feet a step or so in front of it."
+  },
+  {
+   "at": 13.0,
+   "until": 15.99,
+   "clip": "setup1",
+   "text": "Hinge forward a little and rest your hands on your knees."
+  },
+  {
+   "at": 16.9,
+   "until": 18.96,
+   "clip": "setup2",
+   "text": "Keep your legs straight or nearly straight."
+  },
+  {
+   "at": 20.2,
+   "until": 25.6,
+   "clip": "setup3",
+   "text": "Step your feet nearer the wall to make it easier: further out, they move through a bigger range."
+  },
+  {
+   "at": 27.1,
+   "until": 30.84,
+   "clip": "move0",
+   "text": "Keep your heels on the floor and pull your toes up toward your shins."
+  },
+  {
+   "at": 31.9,
+   "until": 35.07,
+   "clip": "move1",
+   "text": "Only your ankles move, your knees and hips stay still."
+  },
+  {
+   "at": 35.5,
+   "until": 38.88,
+   "clip": "move2",
+   "text": "Pause at the top, then bring your feet back down to the floor."
+  },
+  {
+   "at": 39.8,
+   "until": 43.04,
+   "clip": "feel0",
+   "text": "Feel it in the front of your shins and the tops of your feet."
+  },
+  {
+   "at": 44.6,
+   "until": 50.68,
+   "clip": "watch0",
+   "text": "A common mistake is swinging your toes up with momentum. Lift them under control, all the way up."
+  },
+  {
+   "at": 51.25,
+   "until": 52.08,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 52.15,
+   "until": 54.74,
+   "clip": "key",
+   "text": "Lift your toes high and lower them slowly."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.1,
+   "until": 5.5,
+   "title": "Shins"
+  },
+  {
+   "at": 6.3,
+   "until": 7.7,
+   "title": "A wall",
+   "sub": "behind you"
+  },
+  {
+   "at": 8.0,
+   "until": 10.1,
+   "title": "Bottom back",
+   "sub": "against the wall"
+  },
+  {
+   "at": 10.3,
+   "until": 12.5,
+   "title": "Feet a step out",
+   "sub": "from the wall"
+  },
+  {
+   "at": 13.2,
+   "until": 14.7,
+   "title": "Hinge",
+   "sub": "forward a little"
+  },
+  {
+   "at": 14.9,
+   "until": 16.6,
+   "title": "Hands rest",
+   "sub": "above the knees"
+  },
+  {
+   "at": 17.0,
+   "until": 19.1,
+   "title": "Legs straight",
+   "sub": "or nearly"
+  },
+  {
+   "at": 20.4,
+   "until": 23.0,
+   "title": "Nearer",
+   "sub": "is easier"
+  },
+  {
+   "at": 23.3,
+   "until": 25.9,
+   "title": "Further out",
+   "sub": "is a bigger range"
+  },
+  {
+   "at": 27.5,
+   "until": 28.8,
+   "title": "Heels down"
+  },
+  {
+   "at": 29.0,
+   "until": 31.6,
+   "title": "Toes up",
+   "sub": "toward your shins"
+  },
+  {
+   "at": 32.1,
+   "until": 35.1,
+   "title": "Only ankles",
+   "sub": "knees, hips still"
+  },
+  {
+   "at": 35.6,
+   "until": 36.8,
+   "title": "Pause",
+   "sub": "at the top"
+  },
+  {
+   "at": 37.0,
+   "until": 39.1,
+   "title": "Back down",
+   "sub": "to the floor"
+  },
+  {
+   "at": 40.0,
+   "until": 41.8,
+   "title": "Front of shins"
+  },
+  {
+   "at": 42.0,
+   "until": 43.6,
+   "title": "Tops of feet"
+  },
+  {
+   "at": 44.5,
+   "until": 47.5,
+   "title": "Not this",
+   "sub": "from the hips",
+   "bad": true
+  },
+  {
+   "at": 47.6,
+   "until": 51.1,
+   "title": "This",
+   "sub": "hips stay still"
+  },
+  {
+   "at": 52.15,
+   "until": 53.85,
+   "title": "Toes high"
+  },
+  {
+   "at": 54.05,
+   "until": 56.45,
+   "title": "Lower slowly"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 2.9,
+   "title": "Toes high",
+   "line": "key"
+  },
+  {
+   "at": 13.6,
+   "until": 15.3,
+   "title": "Pause",
+   "sub": "at the top",
+   "line": "move2"
+  }
+ ]
+}

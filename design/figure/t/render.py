@@ -57,6 +57,7 @@ SET.update({k:(k,(['quads','gmax'],[]),dict(side=-1 if k=='dlother' else 1)) for
 SET.update({k:(k,(['quads','gmax'],[]),dict(side=1)) for k in EP_ALL}); CAMS.update({k:((-4,-2,0),60,10,600) for k in EP_ALL})      # the step-up (stepup.py): its red is that of the leg on the step
 SET.update({k:(k,(['gmax'],[]),dict(side=-1 if k=='sbother' else 1)) for k in SB_ALL}); CAMS.update({k:((-20,-46,0),70,9,440) for k in SB_ALL})      # the single-leg bridge (slbridge.py): its red is the glute of the leg on the floor
 SET.update({k:(k,(['scobl','forearms'],[]),{}) for k in SC_ALL}); CAMS.update({k:((0,3,8),24,8,590) for k in SC_ALL})      # the suitcase carry (suitcase.py): its red is the side of his waist away from the dumbbell and the forearm that grips it (sc_red)
+SET.update({k:(k,(['tbshin'],[]),{}) for k in TB_ALL}); CAMS.update({k:((-8,-14,0),70,8,500) for k in TB_ALL})      # tibialis raises (tibraise.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
