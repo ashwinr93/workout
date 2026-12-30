@@ -1692,7 +1692,7 @@ const EX = {
   },
   wallslide: {
     name: "Wall Slides", sets: 2, reps: "10", unit: "reps", rest: 30,
-    kit: ["wall", "towel"],
+    kit: ["wall", "towel"], film: true,
     muscles: { main: ["delts"], help: ["traps", "upperback"] },
     type: "mobility", level: "beginner", easyOn: ["shoulders"], loads: [],
     key: "Move slowly, only as high as is comfortable",

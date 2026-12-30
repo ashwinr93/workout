@@ -1,0 +1,182 @@
+{
+ "name": "Wall slides",
+ "seconds": 55.8,
+ "loop": 14.6,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.4,
+   "clip": "name",
+   "text": "Wall slides."
+  },
+  {
+   "at": 3.0,
+   "until": 4.56,
+   "clip": "works",
+   "text": "This one works your delts."
+  },
+  {
+   "at": 7.05,
+   "until": 9.03,
+   "clip": "kit",
+   "text": "You need a wall and a small towel."
+  },
+  {
+   "at": 9.4,
+   "until": 12.66,
+   "clip": "setup0",
+   "text": "Stand tall, facing a wall, close enough to touch it."
+  },
+  {
+   "at": 13.5,
+   "until": 18.05,
+   "clip": "setup1",
+   "text": "Hold a small towel against the wall with both hands: it helps your hands slide."
+  },
+  {
+   "at": 18.9,
+   "until": 21.72,
+   "clip": "setup2",
+   "text": "Put the edges of your hands on it, thumbs toward you."
+  },
+  {
+   "at": 23.8,
+   "until": 30.31,
+   "clip": "move0",
+   "text": "Step in and press gently into the wall as you slide your hands up: pressing in makes it easier not to shrug."
+  },
+  {
+   "at": 31.5,
+   "until": 34.09,
+   "clip": "move1",
+   "text": "Slide back down slowly to where you started."
+  },
+  {
+   "at": 37.0,
+   "until": 40.48,
+   "clip": "feel0",
+   "text": "Feel your shoulder and upper back muscles working as you reach."
+  },
+  {
+   "at": 42.4,
+   "until": 48.36,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging your shoulders up toward your ears. Reach up through your little fingers instead."
+  },
+  {
+   "at": 50.0,
+   "until": 50.83,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 50.9,
+   "until": 53.89,
+   "clip": "key",
+   "text": "Move slowly, only as high as is comfortable."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.2,
+   "until": 5.6,
+   "title": "Delts",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 7.1,
+   "until": 9.2,
+   "title": "A wall",
+   "sub": "and a small towel"
+  },
+  {
+   "at": 9.4,
+   "until": 13.0,
+   "title": "Stand tall",
+   "sub": "close to the wall"
+  },
+  {
+   "at": 13.6,
+   "until": 18.3,
+   "title": "Small towel",
+   "sub": "helps your hands slide"
+  },
+  {
+   "at": 19.5,
+   "until": 22.5,
+   "title": "Little-finger edge",
+   "sub": "thumbs toward you"
+  },
+  {
+   "at": 23.8,
+   "until": 25.9,
+   "title": "Step in",
+   "sub": "one small step"
+  },
+  {
+   "at": 26.1,
+   "until": 27.7,
+   "title": "Press gently",
+   "sub": "into the wall"
+  },
+  {
+   "at": 27.9,
+   "until": 31.0,
+   "title": "Hands slide up",
+   "sub": "together"
+  },
+  {
+   "at": 31.5,
+   "until": 36.1,
+   "title": "Slide down slowly",
+   "sub": "back to where you started"
+  },
+  {
+   "at": 37.5,
+   "until": 41.9,
+   "title": "Shoulders",
+   "sub": "and upper back"
+  },
+  {
+   "at": 42.9,
+   "until": 45.9,
+   "title": "Not this",
+   "sub": "shoulders up to your ears",
+   "bad": true
+  },
+  {
+   "at": 47.2,
+   "until": 49.9,
+   "title": "This",
+   "sub": "reach up, shoulders low"
+  },
+  {
+   "at": 51.0,
+   "until": 55.5,
+   "title": "Slowly",
+   "sub": "only as high as is comfortable"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 4.0,
+   "title": "Reach up",
+   "sub": "shoulders stay low",
+   "line": "watch0"
+  },
+  {
+   "at": 10.9,
+   "until": 14.3,
+   "title": "Slide down slowly",
+   "sub": "back to where you started",
+   "line": "move1"
+  }
+ ]
+}
