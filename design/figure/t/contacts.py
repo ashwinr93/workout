@@ -458,4 +458,19 @@ def ep_check(mv,u,_at={}):      # the step-up: a foot that carries him lies on t
     bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('epup',49),('epbob',13),('epset',5)):
     for u in np.linspace(0,1,n): ep_check(mv,float(u))
+def tb_check(mv,u,_at={}):      # tibialis raises: the heels stay on their spot of floor and nothing goes under it; both soles flat, or tipped up from the heels; his bottom rests on the wall and nothing else of him is near it (off it only in the mistake); both hands lie on their own thighs, never off them or in them, and stay where they are; legs and arms clear of each other
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if m[z].all()]); wall=pr[0][1]
+    def gaps(m,t): return np.array([d*np.sign((x-np.array(c))@np.array(n) or 1.) for x in X[m] for c,n,_,d in[t.find_nearest(Vector(x))]])
+    for s in('.R','.L'):
+        m=own(s,'foot'); r=RESTB[:,0]-RESTB[m][:,0].min(); heel=X[m&(r<7)]; low_=heel[heel[:,1]<heel[:,1].min()+.3].mean(0); k['foot'+s]=[round(float(v),2) for v in(heel[:,1].min()-FL,X[m&(r>14)][:,1].min()-FL,X[m&(r>21)][:,1].max()-FL,low_[0])]; steps=mv=='tbstep' and 0<u<1; w+=['heel'+s]*bool(not -.05<=k['foot'+s][0]<=(5 if steps else .1))
+        if not steps and mv!='tbstep': w+=['heel moved'+s]*bool(abs(low_[0]-_at.setdefault('heel'+s,low_[0]))>3.2)
+        if mv in('tbset','tbhinge') or mv=='tbrise' and u==0: w+=['sole off the floor'+s]*bool(k['foot'+s][1]>.3)
+        t=T(own(s,'upperleg','lowerleg')); h=ends_of(s)
+        if mv in('tbrise','tbstep','tbswing') or (mv,u)==('tbhinge',1): g=gaps(h,t); k['hand'+s]=[round(float(v),2) for v in(g.min(),(g<.6).mean())]; w+=['hand on the thigh'+s]*bool(not(-1.6<=g.min()<=.1 and (g<.6).mean()>.12))
+        else: g=gaps(h,t).min(); k['hand'+s]=round(float(g),2); w+=['hand in the leg'+s]*bool(g<-1.6 if mv=='tbhinge' and u>.8 else g<-.6)
+    b=X[np.isin(big,[IDX[n] for n in TB_SEAT])][:,0].min()-wall; rest=X[~np.isin(big,[IDX[n] for n in TB_SEAT])][:,0].min()-wall; k['bottom to the wall']=round(float(b),2); k['the rest from the wall']=round(float(rest),2); w+=['nothing on the wall']*bool(mv not in('tbset','tbswing') and not -1.1<=b<=.1 or (mv,u)==('tbset',1) and not -1.1<=b<=.1)+['in the wall']*bool(b<-1.1 or rest<.3)+['no mistake to see']*bool((mv,u)==('tbswing',1) and b<10)
+    lg=float(gaps(own('.R','lowerleg','foot'),T(own('.L','upperleg','lowerleg','foot'))).min()); tr_=X[np.isin(big,[i for n,i in IDX.items() if n.startswith(('spine','root','pelvis','head'))])][::3]; ar=float(min(np.linalg.norm(tr_-x,axis=1).min() for x in X[own('.R','lowerarm','wrist','meta','finger')|own('.L','lowerarm','wrist','meta','finger')][::5])); k['legs, arms and trunk apart']=[round(lg,1),round(ar,1)]; w+=['legs in each other']*bool(lg<.5)+['an arm in his trunk']*bool(ar<.5); k['lowest']=round(float(X[:,1].min()-FL),2); w+=['under the floor']*bool(k['lowest']<-.05)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('tbrise',21),('tbset',13),('tbhinge',13),('tbstep',17),('tbswing',9)):
+    for u in np.linspace(0,1,n): tb_check(mv,float(u))
 print('LOG',bad,'off')
