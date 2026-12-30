@@ -6,11 +6,11 @@ TB_WIDE=10.      # each ankle from the middle, cm: hip-width
 TB_OUT=6.      # toes out, degrees
 TB_UP=30.      # how far his soles tip up at the top, degrees
 TB_TOES=18.      # and how much further his toes themselves lift, degrees
-TB_KNEE=7.      # how far his knees are bent with his feet flat: straight, not locked, degrees
-TB_RISE=1.      # how much his hips give upward at the top, cm; the rest of what the tipping foot takes comes from his knees
+TB_KNEE=4.      # how far his knees are bent with his feet flat: straight, not locked, degrees
+TB_RISE=1.1      # how much his hips give upward at the top, cm; the rest of what the tipping foot takes comes from his knees
 TB_GIVE=(.7,.2)      # how far his bottom gives against the wall, and his heels on the floor, cm
-TB_TALL=(6.,9.,12.,9.,4.)      # how far pelvis, lower back, chest, neck and head lean forward: stood against the wall, degrees
-TB_HINGE=(30.,39.,48.,38.,24.)      # and hinged, his hands on his thighs
+TB_TALL=(6.,8.,10.,6.,3.)      # how far pelvis, lower back, chest, neck and head lean forward: stood against the wall, degrees
+TB_HINGE=(33.,40.,46.,44.,40.)      # and hinged, his hands on his thighs
 TB_Q=.63      # the middle of each palm along the thigh, from the hip joint to the knee joint
 TB_ELB=(-.55,-.15,.85)      # which way his elbows point: back and out
 TB_GIRD=(.3,.25)      # how much of the arm's movement his shoulder blade and his collarbone follow
@@ -19,7 +19,7 @@ tb_ez=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 tb_mix=lambda a,b,u:tuple(p+(q-p)*u for p,q in zip(a,b))
 GRP['tbshin']=['tibA','extDig']      # the front of the shin: the muscle that pulls the foot up, and the toes' two beside it
 # ---- the wall behind him: ('tbwall', where its face is along x, from z, to z, how high), of calf.py's stuff
-TB_THICK=110.      # deep enough that, seen along its face, it fills the picture behind him, cm
+TB_THICK=220.      # deep enough that, seen along its face, it fills the picture behind him, cm
 _tb_mk=make
 def make(props,iron,chrome,pad):
     out=_tb_mk([p for p in props if p[0]!='tbwall'],iron,chrome,pad)
@@ -29,7 +29,7 @@ def make(props,iron,chrome,pad):
             for o in q: o.visible_shadow=False
             out+=q
     return out
-TB_KIT=('tbwall',-TB_FAR,-290.,190.,265.)
+TB_KIT=('tbwall',-TB_FAR,-130.,1500.,265.)
 # ---- his feet: the heels stay where they are on the floor, and roll there without slipping as the toes come up
 def tb_foot(D,s,up):      # the foot tipped back on its heel, and its toes a little further
     sg=1. if s=='.R' else -1.; F=rz(up)@ry(-sg*(TB_OUT-SS_AXIS))@EYE3; D['foot'+s]=F; a,b=IU_MTP[s]; ax=unit(F@((a-b) if s=='.L' else (b-a))); t=TB_TOES*up/TB_UP; D['toes'+s]=np.vstack([about(ax,t)@F,(a+b)/2,ax,[t,0,0]])
@@ -85,7 +85,7 @@ def tb_laid(s):      # each bone of the hand and the wrist's place, in the thigh
             for k_ in(1,2,3): Q[f'finger{i}-{k_}{s}']=W_@about(ax,sum(q[:k_]))@E_[f'finger{i}-{k_}']
         for j in(1,2,3): Q[f'finger1-{j}{s}']=W_@about(ax,th*j/2)@E_[f'finger1-{j}']
     def lay(roll,tip): n=about(t,roll)@up; d=unit(t+z_*yw); d=unit(d-(d@n)*n); d=about(np.cross(n,d),tip)@d; n=unit(n-(n@d)*d); Q.update({k_:v.copy() for k_,v in D.items()}); set_hand(Q,s,d,-n); W=Q['wrist'+s]; bend(W,{i:(6,8,4) for i in(2,3,4,5)},0); b=c-W@(H['hd']*H['len']*.75); return W,b+up*come_down(lambda x:gap(b+up*x,*m_,'wrist').min()<-.5,16.)
-    for roll in range(-48,49,6):
+    for roll in range(-18,19,6):
         for tip in range(-6,31,6):
             W,wr=lay(roll,tip); e=[gap(wr,b).min() for b in m_+ro]; bend(W,{i:(-6,2,0) for i in(2,3,4)},0); deep=[gap(wr,f'finger{i}-2',f'finger{i}-3').min() for i in(2,3,4)]; v=2*sum(max(0,.3-x) for x in deep)+sum(abs(x+.2)**1.5 for x in e)+3*max(0,-.6-min(e))+.02*abs(roll)+.03*abs(tip)
             if best is None or v<best[0]: best=(v,roll,tip)
@@ -94,7 +94,7 @@ def tb_laid(s):      # each bone of the hand and the wrist's place, in the thigh
         bend(W_,c,0); P_=fk(Q,np.zeros(3)); Y=np.zeros_like(RESTB); Y[mine]=skin(Q,P_,RESTB[mine],WB[mine]); Y=su_fingers(Q,P_,Y)-P_[w]+wr; r={}
         for i in c:
             g=np.array([min(d*np.sign((y-np.array(c_))@np.array(n) or 1.) for y in Y[q] for c_,n,_,d in[bvh.find_nearest(Vector(y))]) for q in parts[i]]); a=np.array(c[i])
-            r[i]=(np.abs(g+.15).sum()+6*np.maximum(0,-.5-g).sum()+.02*np.abs(a-[4,14,8]).sum()+.3*(max(0,-10-a[0])+max(0,-a[1])+max(0,-a[2])),g.round(1).tolist())
+            r[i]=(np.abs(g+.15).sum()+6*np.maximum(0,-.5-g).sum()+.02*np.abs(a-[4,14,8]).sum()+.3*(max(0,a[0]-12)+max(0,-10-a[0])+max(0,-a[1])+max(0,-a[2])),g.round(1).tolist())
         return r
     said={i:(4,12,6) for i in range(2,6)}; now=touch(said)
     for step in(9,9,5,5,3,2):      # each finger bent, joint by joint, until its whole length lies along the leg
@@ -104,7 +104,7 @@ def tb_laid(s):      # each bone of the hand and the wrist's place, in the thigh
                 for i,r in touch(c).items():
                     if r[0]<now[i][0]-1e-6: said[i]=c[i]; now[i]=r
     bend(W_,said,0); said={i:(q,now[i][1]) for i,q in said.items()}; best=None
-    for x in range(-24,25,4):
+    for x in range(-12,13,4):
         bend(W_,{},x); e=gap(wr,'finger1-2','finger1-3'); v=abs(e.min()+.15)+4*max(0,-.45-e.min())
         if best is None or v<best[0]: best=(v,x)
     bend(W_,{},best[1])
@@ -140,7 +140,7 @@ def tbstep(u):      # hinged; the near foot steps closer to the wall and then th
     g={'.R':tb_ez((u-.02)/.44),'.L':tb_ez((u-.54)/.44)}; far={s:TB_FAR+(TB_NEAR-TB_FAR)*q for s,q in g.items()}; lift={s:TB_CARRY*np.sin(np.pi*q) for s,q in g.items()}
     d0,d1=tb_seat(TB_HINGE,TB_FAR),tb_seat(TB_HINGE,TB_NEAR); w=(g['.R']+g['.L'])/2; d=tb_lean(1.)[1]+(d1-d0)*w; h=[tb_high(d,far[s],TB_KNEE) for s in far]; e=.35; k=(tb_ez(u/.12))*(1-tb_ez((u-.88)/.12)); y=-e*np.logaddexp(-h[0]/e,-h[1]/e)+e*np.log(2)*(1-k)
     D=tb_trunk(TB_HINGE); P=tb_hips(D,fk(D,np.zeros(3)),(d-TB_FAR,FL+y)); P=tb_legs(D,P,{s:far[s]-TB_FAR for s in far},{s:(0.,lift[s]) for s in far}); D['tb']=np.ones(1); return D,tb_hands(D,P),[TB_KIT]
-TB_ROCK=(15.,9.,(-4.,-6.,-8.,-6.,-3.))      # the mistake: how far his hips swing off the wall, cm; how much more his knees bend, and his trunk's lean, degrees
+TB_ROCK=(20.,9.,(-4.,-6.,-8.,-7.,-5.))      # the mistake: how far his hips swing off the wall, cm; how much more his knees bend, and his trunk's lean, degrees
 def tbswing(u):      # the toes flung up by rocking his whole body: from the right way's start (0) to hips off the wall and toes in the air (1)
     q=u; l=tuple(a+b*q for a,b in zip(TB_HINGE,TB_ROCK[2])); x=tb_lean(1.)[1]-TB_FAR+TB_ROCK[0]*q; D=tb_trunk(l); P=tb_hips(D,fk(D,np.zeros(3)),(x,FL+tb_high(x,0.,TB_KNEE+TB_ROCK[1]*q))); P=tb_legs(D,P,{s:0. for s in('.R','.L')},{s:(TB_UP*q,0.) for s in('.R','.L')}); D['tb']=np.ones(1); return D,tb_hands(D,P),[TB_KIT]
 def tbrise(u): D,P=tb_body(1.,u); return D,tb_hands(D,P),[TB_KIT]      # feet flat (0), toes up (1)
@@ -167,4 +167,9 @@ def tb_swell(o,D,P,key):
     if 'len' not in _TB: q=[lens(*pose('tbrise',x)[:2]) for x in(0.,1.)]; _TB['len']=(q[0]+q[1])/2
     l=lens(D,P)/_TB['len']; r=tb_red(); push=3*(l**-.5-1)*TB_FAT*r['belly']; attr(o,'push',push); print('LOG shin muscle, length against the middle of the rise',round(float(l),3),'thicker by cm',push.min().round(2),push.max().round(2))
     for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',(v*r['whole']).astype('f4'))
-def tb_spots(D,P): return {}
+def tb_spots(D,P):      # places the lesson points at, for each leg (the far one's with an L): under the back of the heel; the floor from the foot of the wall to it; a little beyond the toes, for the way they go; the front of the ankle, the shin and the top of the foot; the front of the knee; the back of the hand; and how far his bottom is off the wall
+    r={}
+    for s,m,sg in(('.L','',-1.),('.R','L',1.)):      # seen from his other side: .L is the near one
+        K_,A_=P[IDX['lowerleg01'+s]],P[IDX['foot'+s]]; F,t,f=D['foot'+s],D['lowerleg01'+s],D['upperleg02'+s]; o=np.radians(SS_AXIS); way=F@np.array([np.cos(o),0,sg*np.sin(o)]); he=A_-way*4.+F@np.array([0,-6.,0]); h=np.array([A_[0]-5.2,FL,A_[2]])
+        r.update({'tbheel'+m:h,'tbbase'+m:np.array([-TB_FAR+1.6,FL,A_[2]]),'tbtoe'+m:he+way*32.+F@np.array([0,3.,0]),'tbank'+m:A_+t@np.array([4.,2.,0]),'tbshin'+m:K_+t@np.array([4.,-14.,0]),'tbtop'+m:A_+way*9.+F@np.array([0,-1.,0]),'tbknee'+m:K_+t@np.array([6.5,-1.,0]),'tbhand'+m:P[IDX['finger3-1'+s]]+D['wrist'+s]@(-HAND[s]['pn']*1.5)})
+    p=P[IDX['upperleg01.L']]; r['tbbum']=np.array([p[0]-9.,p[1]-1.,p[2]]); r['tbwall']=np.array([-TB_FAR,p[1]-1.,p[2]]); return r
