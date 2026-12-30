@@ -509,4 +509,9 @@ def tb_check(mv,u,_at={}):      # tibialis raises: the heels stay on their spot 
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('tbrise',21),('tbset',13),('tbhinge',13),('tbstep',17),('tbswing',9)):
     for u in np.linspace(0,1,n): tb_check(mv,float(u))
+def bq_check(mv,u):      # the bodyweight squat: both soles flat on the floor (one at a time leaves it while he sets his feet), hands and forearms clear of his legs, his thighs clear of each other, a hand never near his face
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); own=lambda *b:np.isin(a,[i for n,i in IDX.items() if n.startswith(b)]); f=[float(X[own('foot'+s)][:,1].min()-FL) for s in('.R','.L')]; near=lambda p,q:min(float(np.linalg.norm(q-x,axis=1).min()) for x in p[::9]); hd=X[own('wrist','meta','finger')]; arm=X[own('lowerarm')]; lg=X[own('upperleg','lowerleg','pelvis','root')]; r={'hand to leg':near(hd,lg),'forearm to leg':near(arm,lg),'hand to head':near(hd,X[own('head','neck')]),'thighs apart':near(X[own('upperleg02.R')],X[own('upperleg02.L')]),'hands apart':near(X[HANDS&own('wrist.R','metacarpal1.R','metacarpal2.R','metacarpal3.R','metacarpal4.R')|ends_of('.R')],X[ends_of('.L')])}
+    steps=mv=='bqset' and 0<u<1; w=[n for n,q in(('feet',min(f)<-1. or (min(f)>.6 if steps else max(f)>.6)),('hand in his leg',r['hand to leg']<1.2),('forearm in his leg',r['forearm to leg']<1.2),('hand by his face',r['hand to head']<15),('thighs touch',r['thighs apart']<.8),('hands touch',r['hands apart']<8)) if q]; bad+=len(w); print('LOG',mv,round(float(u),2),'feet',np.round(f,1),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('bqsquat',21),('bqcave',5),('bqset',13)):
+    for u in np.linspace(0,1,n): bq_check(mv,float(u))
 print('LOG',bad,'off')

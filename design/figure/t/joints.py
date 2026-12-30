@@ -144,6 +144,7 @@ def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine:
     if mains==['lats','upperback'] and not k.get('side',0): keep=whole_red(mains)
     if mains==['shoulders','triceps']: keep=so_keep()
     if mains==['scobl','forearms']: sc_red(o)
+    if mains==['bqquads','gmax']: keep=bq_red()
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
@@ -227,6 +228,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'sb' in D: r.update(sb_spots(D,P))
     if 'sc' in D: r.update(sc_spots(D,P))
     if 'tb' in D: r.update(tb_spots(D,P))
+    if 'bq' in D: r.update(bq_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -249,6 +251,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'ep' in D and 'real' in looks: ep_swell(o,D,P,key)
     if 'sb' in D and 'real' in looks: sb_swell(o,D,P,key)
     if 'tb' in D and 'real' in looks: tb_swell(o,D,P,key)
+    if 'bq' in D and 'real' in looks: bq_swell(o,D,P,key)
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
