@@ -221,6 +221,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'fq' in D: r.update(fq_spots(D,P))
     if 'pk' in D: r.update(pk_spots(D,P))
     if 'xr' in D: r.update(xr_spots(D,P))
+    if 'dl' in D: r.update(dl_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -241,6 +242,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'fq' in D and 'real' in looks: swell_row(o,D,P,key,'fqpull',0,('upperback',))
     if 'xr' in D and 'real' in looks: swell_row(o,D,P,key,'xrturn',1,('upperback',))
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
+    if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
     main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
     for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
