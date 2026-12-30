@@ -1,13 +1,13 @@
 # planktaps.py: the plank with shoulder taps. Read at the end of moves.py. It uses the incline push-up's feet up on their toes (iu_foot), the bird dog's flat hand and mat (bd_flat), and cat-cow's flat back and arms (CC_FLAT, cc_arm). Every name of its own starts with pk.
-# He faces +x. The balls of his feet stay at x=0, his hands where they lie on the mat. His body is one straight piece from heels to head; it swings a little about his feet to bring his weight over one hand, and the other hand goes to that shoulder and back.
+# He faces +x. The balls of his feet stay at x=0, his hands where they lie on the mat. His body is one straight piece from heels to head; it slides a little to the side to bring his weight over one hand, and the other hand goes to that shoulder and back.
 PK_MAT=('mat',-24,186,46)      # long enough for the whole of him
 PK_FEET=18.5      # each foot from the middle, cm: a little wider than his hips (their joints are 10.8 from it)
 PK_NARROW=10.5      # and right under his hips, before he sets them wider
 PK_HAND=(-3.,0.)      # each wrist from under its shoulder joint, cm: how far ahead, how far out
 PK_PITCH=64.      # how far his heels are up, degrees
 PK_BLADE=7.      # his shoulder blades a little apart, as they are when he presses the floor away: how far his shoulders go forward round his ribs, degrees
-PK_FLAT=1.      # how much of his standing back's hollow is taken out (CC_FLAT)
-PK_NECK=(-11.,-21.)      # neck and head against the line of his back, degrees up: he looks at the floor
+PK_FLAT=1.25      # how much of his standing back's hollow is taken out (CC_FLAT)
+PK_NECK=(-9.,-15.)      # neck and head against the line of his back, degrees up: he looks at the floor
 PK_HIP=2.5      # his hip joints this far above the line from ankles to shoulders, cm: the seat is thicker than the belly, and it is his outline that has to look straight
 PK_SOFT=1.      # how much further than an arm that looks straight his elbows are from locked, cm
 PK_ELB=30.      # how far out his elbows point, degrees from straight back
@@ -46,13 +46,8 @@ def pk_flat(D,P,s,wr=None):      # one hand flat on the mat, its arm long
     for _ in range(2): P=cc_arm(D,P,s,wr,pk_pole(D,s),PK_BLADE)
     for n,m in F.items(): D[n+s]=W0@m
     settle(D,P,s); return fk(D,P[IDX['root']])
-PK_SWING=7.      # how far his shoulders go to the side to bring his weight over one hand, cm; his hips about two thirds of it, since he swings about his feet
-def pk_swing(D,P,sh):      # sh: + to his right
-    if not sh: return P
-    a=np.degrees(np.arcsin(PK_SWING*sh/pk_mid(P,'upperarm01')[0])); M_=ry(-a); M_=M_ if (M_@np.array([1.,0,0]))[2]*sh>0 else M_.T
-    for n in list(D):
-        if D[n].shape==(3,3): D[n]=M_@D[n]
-    return fk(D,M_@P[IDX['root']])
+PK_SWING=5.9      # how far his shoulders and hips go to the side together to bring his weight over one hand, cm: he slides over and never turns, so his hips stay square
+def pk_swing(D,P,sh): return fk(D,P[IDX['root']]+np.array([0.,0.,PK_SWING*sh])) if sh else P      # sh: + to his right
 def pk_body(sh=0.,feet=None,hip=PK_HIP,bend=None,z=PK_FEET):
     g=pk_places(); k=('th',round(hip,3),None if bend is None else tuple(np.round(bend,3)),round(z,3)); s='.R'
     if k not in _PK: _PK[k]=g['th'] if hip==PK_HIP and z==PK_FEET else halve(g['th']-10,g['th']+10,12,lambda t:(lambda D,P:np.linalg.norm(cc_arm(D,P,s,g['wrist'][s],pk_pole(D,s),PK_BLADE)[IDX['upperarm01'+s]]-g['wrist'][s]))(*pk_line(t,hip,bend,z))>=long_arm(HEADS,s)-PK_SOFT)      # his arms stay as long as they were
@@ -61,7 +56,7 @@ def pk(sh=0.,tap=None,u=0.,**k):      # the plank; tap: which hand goes to the o
     D,P=pk_body(sh,**k)
     for s in('.R','.L'): P=pk_tap(D,P,s,u) if s==tap and u>0 else pk_flat(D,P,s)
     return D,P
-PK_AT=(6.5,-1.,1.5)      # where his fingers meet the other shoulder: the front of it, from its joint at rest (forward, up, out), cm
+PK_AT=(5.5,1.,4.5)      # where his fingers meet the other shoulder: the front of it, from its joint at rest (forward, up, out), cm
 PK_LIE=(4.,14.,0.)      # how the hand lies there: how far its fingers rise toward the outside, how far they lean toward his head, how far the palm is rolled off his skin, degrees
 PK_CURL=(.35,1.3)      # its fingers' bend and closeness (easy_hand)
 PK_TOUCH=.15      # how far the pads press in, cm
@@ -136,5 +131,5 @@ def pk_spots(D,P):      # places the marks need: shoulders, elbows, wrists, hips
     X=POSED['X']; big=np.argmax(WB,1); near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r={}; T=D['root']; c=pk_mid(P,'upperleg01'); root=HEADS[IDX['root']]
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
         f=big==IDX['foot'+s]; h=HEADS[IDX['upperleg01'+s]]; a=HEADS[IDX['upperarm01'+s]]; b=P[IDX['foot'+s]]+D['foot'+s]@(iu_ball(s)-HEADS[IDX['foot'+s]]); w=P[IDX['wrist'+s]]; hand=X[pk_hand(s)]
-        r.update({'sho'+n:P[IDX['upperarm01'+s]],'elb'+n:P[IDX['lowerarm01'+s]],'wri'+n:w,'hand'+n:P[IDX['finger3-1'+s]],'palm'+n:(w+P[IDX['finger3-1'+s]])/2,'tip'+n:P[IDX['finger3-3'+s]],'hip'+n:P[IDX['upperleg01'+s]],'ank'+n:P[IDX['foot'+s]],'heel'+n:X[f][np.argmin(RESTB[f][:,0])],'ball'+n:np.array([b[0],FL,b[2]]),'under'+n:np.array([hand[:,0].mean(),FL,hand[:,2].mean()]),'lev'+n:c+T@np.array([-9.,2.,sg*25.]),'glu'+n:near(h+np.array([-12.,-3.,sg*2.])),'delt'+n:near(a+np.array([3.,1.,sg*7.])),'dback'+n:near(a+np.array([-4.,2.,sg*5.])),'obl'+n:near(np.array([root[0]+7.,HEADS[IDX['spine04']][1]+3.,sg*13.]))})
-    a_,b_=(HEADS[IDX[b]] for b in('spine05','spine01')); r.update({'abs':near(np.array([a_[0]+14.,(a_[1]+b_[1])/2-2.,1.5])),'belly':near(np.array([a_[0]+13.,a_[1]+3.,1.])),'seat':near(root+np.array([-15.,-3.,5.])),'pkhead':P[IDX['head']]+D['head']@np.array([1.,7.,0]),'pksho':pk_mid(P,'upperarm01'),'pkhip':c,'pkank':pk_mid(P,'foot'),'pkheel':(r['heelR']+r['heelL'])/2,'pktop':near(HEADS[IDX['spine01']]+np.array([-14.,4.,1.]))}); return r
+        r.update({'sho'+n:P[IDX['upperarm01'+s]],'elb'+n:P[IDX['lowerarm01'+s]],'wri'+n:w,'hand'+n:P[IDX['finger3-1'+s]],'palm'+n:(w+P[IDX['finger3-1'+s]])/2,'tip'+n:P[IDX['finger3-3'+s]],'hip'+n:P[IDX['upperleg01'+s]],'ank'+n:P[IDX['foot'+s]],'heel'+n:X[f][np.argmin(RESTB[f][:,0])],'ball'+n:np.array([b[0],FL,b[2]]),'under'+n:np.array([hand[:,0].mean(),FL,hand[:,2].mean()]),'lev'+n:c+T@np.array([-10.,-7.,sg*22.]),'glu'+n:near(h+np.array([-12.,-3.,sg*2.])),'delt'+n:near(a+np.array([3.,1.,sg*7.])),'dback'+n:near(a+np.array([-4.,2.,sg*5.])),'obl'+n:near(np.array([root[0]+7.,HEADS[IDX['spine04']][1]+3.,sg*13.]))})
+    a_,b_=(HEADS[IDX[b]] for b in('spine05','spine01')); r.update({'abs':near(np.array([a_[0]+14.,(a_[1]+b_[1])/2-2.,1.5])),'absf':near(np.array([a_[0]+13.,(a_[1]+b_[1])/2-2.,-6.])),'brace':near(np.array([a_[0]+8.,a_[1]+12.,12.])),'glute':near(HEADS[IDX['upperleg01.R']]+np.array([-7.,-3.,7.])),'belly':near(np.array([a_[0]+13.,a_[1]+3.,1.])),'seat':near(root+np.array([-15.,-3.,5.])),'pkhead':P[IDX['head']]+D['head']@np.array([1.,7.,0]),'pksho':pk_mid(P,'upperarm01'),'pkhip':c,'pkank':pk_mid(P,'foot'),'pkheel':(r['heelR']+r['heelL'])/2,'pktop':near(HEADS[IDX['spine01']]+np.array([-14.,4.,1.]))}); return r
