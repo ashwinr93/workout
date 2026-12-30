@@ -7,15 +7,15 @@ BEATS=[
  B([('move0',.3),('move1',2.3)],[('out','plain',0,0,.4),('out','plain',0,1,4.2),('out','plain',1,1,1.5)],[C(.3,2.2,'Step one foot out','to the side'),('way',.5,2.2,'foot'),C(2.3,5.95,'Opposite arm up','over your head'),('way',2.3,4.3,'hand')]),
  B([('move2',.2)],[('out','plain',1,0,1.9),('other','plain',0,1,1.9),('other','plain',1,1,.5),('other','plain',1,0,1.7),('other','plain',0,0,.1)],[C(.2,1.9,'Step back in','arm comes down'),C(2.,5.9,'Now switch','foot and arm'),('pair',2.1,5.8)]),
  B([('move3',.25)],[('feet','plain',0,0,.2),('feet','plain',0,1,1.7),('feet','plain',1,1,.3),('feet','plain',1,0,1.6),('feet','plain',0,0,.2)],[C(.25,3.85,"Step, don't jump",'gentler on your joints'),('way',.4,1.8,'foot')]),
- B([('feel0',.3)],[('go','real',0,1,4.4),('go','real',1,1,.1)],[C(.3,4.3,"You'll feel",'your heart speed up')]),
+ B([('feel0',.3)],[('go','real',0,1,4.4),('go','real',1,1,.1)],[C(.3,4.3,'Feel it','heart rate up')]),
  B([('watch0',.4)],[('arch','plain',0,0,.4),('arch','plain',0,1,2.1),('arch','plain',1,1,1.6),('fix','plain',0,1,1.2),('fix','plain',1,1,1.9)],[C(1.5,3.95,'Not this','lower back arching',True),('hollow',1.7,7.1),C(4.5,7.1,'This','stomach braced')]),
- B([('remember',.2),('key',1.1)],[('go','plain',0,1,4.4),('go','plain',1,1,.2)],[C(1.1,4.5,'Steady pace','one you can talk through')]),
+ B([('remember',.2),('key',1.1)],[('go','plain',0,1,4.4),('go','plain',1,1,.2)],[C(1.1,4.5,'Steady pace','you can still talk')]),
 ]
 REP=[('go','real',0,1,4.4)]      # both sides once, starting and ending with his feet together
-REMIND=[('Opposite arm','as you step',.1,4.2,'pair',.05),None,("Step, don't jump",'easy on joints',.1,4.2,None,99),('Brace','your stomach',.1,4.2,'here',.1,'ljbelly'),('Steady pace','one you can talk through',.1,4.2,None,99),None]
-SAME={'Opposite arm':'move1',"Step, don't jump":'move3','Brace':'setup2','Steady pace':'key','Feet together':'setup1','Hands':'setup1'}
-GETIN=[('set','plain',0,0,.3),('set','plain',0,1,3.6),('set','plain',1,1,.35),('go','real',0,0,.35)]      # stood easy; feet together, hands on his hips, where the loop starts
-GETWORDS=[('Feet together','and stand tall',.2,2.3),('Hands','on your hips',2.4,4.5)]
+REMIND=[('Opposite arm','as you step',.1,4.2,'pair',.05),None,('Step',"don't jump",.1,4.2,None,99),('Brace','your stomach',.1,4.2,'here',.1,'ljbelly'),('Steady pace','you can still talk',.1,4.2,None,99),None]
+SAME={'Opposite arm':'move1','Step':'move3','Brace':'setup2','Steady pace':'key','Feet together':'setup1','Hands':'setup1'}
+GETIN=[('set','plain',0,0,.3),('set','plain',0,1,3.6),('set','plain',1,1,.1),('go','real',0,0,.7)]      # stood easy; feet together, hands on his hips, where the loop starts
+GETWORDS=[('Feet together','and stand tall',.2,2.3),('Hands','on your hips',2.4,4.6)]
 def ahead(m):      # where the step he is on is furthest out, and which foot and hand it takes
     if m.p in EVEN: h=m.last//4; first=m.i<=2*h; return(h if first else 3*h),('' if first else 'L'),('L' if first else '')
     return m.last,*(('L','') if m.p=='other' else('','L'))
