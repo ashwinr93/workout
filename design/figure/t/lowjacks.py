@@ -51,7 +51,7 @@ def lj_shape(D,P,s,q,k,rel):      # the arm set by those numbers; k: how far its
     m=np.array([1.,1.,1. if s=='.R' else -1.]); T=D['spine01']; d,d2,hd,pn=((T@(v*m)) for v in lj_dirs(q)); mix=lambda a:a[0]+(a[1]-a[0])*k; P=arm_set(D,P,s,d,d2,mix(LJ_GIRD)); P=yt_girdle(D,P,s,mix(LJ_BACK),mix(LJ_COLL)); W_=basis(hd,pn)@basis(HAND[s]['hd'],HAND[s]['pn']).T
     for n,r in rel.items(): D[n+s]=W_@r
     P=fk(D,P[IDX['root']]); settle(D,P,s); return fk(D,P[IDX['root']])
-LJ_KEYS={'th':(.2,1.),'f':(0.,1.),'be':(.0,.32),'ro':(0.,1.),'ph':(0.,1.),'wr':(0.,.45),'dv':(0.,.45)}      # when each of them changes, as parts of the arm's way
+LJ_KEYS={'th':(.12,1.),'f':(0.,1.),'be':(.0,.5),'ro':(0.,1.),'ph':(0.,1.),'wr':(0.,.8),'dv':(0.,.8)}      # when each of them changes, as parts of the arm's way
 def lj_arm(D,P,s,v):      # one arm, from its hand on the hip (0), where ss_hips has put it, to overhead (1)
     if v<=0: return P
     q0=lj_read(D,P,s); W0=D['wrist'+s]; r0={n:W0.T@D[n+s] for n in SUHA}; Z={k:x.copy() for k,x in D.items()}; lj_shape(Z,P,s,q0,0.,r0); R0={b:D[b+s]@Z[b+s].T for b in LJ_BONES}; R0.update({n:W0@Z['wrist'+s].T for n in SUHA})      # what the hand on the hip has that these numbers don't: gone as the arm goes up
@@ -76,7 +76,7 @@ def lj_at(u,side=1,arch=0.,arm=None,foot=None,hands=None,feet=None,sway=None):  
     return D,P,[]
 def ljone(u): return lj_at(u,1)      # his right foot out, his left arm up
 def ljtwo(u): return lj_at(u,-1)      # and the other way
-LJ_T=(1.,.12,.98,.1)      # the pace of the loop, seconds: out, there, back in, together. Both sides take twice their sum
+LJ_T=(1.03,.09,1.01,.07)      # the pace of the loop, seconds: out, there, back in, together. Both sides take twice their sum
 def lj_pace(x):      # how far out he is, x seconds after stood together: even on the way, soft at both ends
     a,b,c,d=LJ_T; r=lambda y:(lambda y,k:(y*y/(2*k*(1-k)) if y<k else 1-(1-y)**2/(2*k*(1-k)) if y>1-k else (y-k/2)/(1-k)))(min(1.,max(0.,y)),.34); return r(x/a) if x<a+b else 1-r((x-a-b)/c)
 def ljgo(u):      # the exercise itself, both sides once: it ends where it starts
