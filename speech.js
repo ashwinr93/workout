@@ -62,7 +62,7 @@ function lineSpoken(part, l) {
 const SAY = {
   name: (key, vi) => sentence(variant(key, vi).spoken),
   // d: a dose (plan.js)
-  target: (d) => d.time ? sentence(`Hold for ${durationWords(d.time)}${d.perSide ? " each side" : ""}`)
+  target: (d) => d.time ? sentence(`${d.moving ? "Keep going" : "Hold"} for ${durationWords(d.time)}${d.perSide ? " each side" : ""}`)
                         : sentence(speakable(amountText(d))),
   key: (key, vi) => sentence(speakable(variant(key, vi).key)),
   // part: setup | move | rep | feel | watch (rep has one line, i is ignored)

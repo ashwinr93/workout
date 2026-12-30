@@ -670,7 +670,7 @@
           for (const [pi, p] of Workout.step().seq.entries()) {
             if (pi) Workout.nextPart();
             const state = text("#hold-state"), sub = text("#hold-sub").replaceAll("\u00a0", " ");
-            const want = { hold: "Hold", swap: "Change sides", rest: Workout.timer.left > variant(st.key).getIn ? "Rest" : "Get in position" }[p.kind];
+            const want = { hold: ["planktaps", "lowjacks"].includes(st.key) ? "Keep going" : "Hold", swap: "Change sides", rest: Workout.timer.left > variant(st.key).getIn ? "Rest" : "Get in position" }[p.kind];
             check(state === want && sub === [p.side, z.sets > 1 && `Set ${p.set} of ${z.sets}`].filter(Boolean).join(" · "), `${at} part ${pi + 1}: says "${state}" / "${sub}"`);
           }
         }

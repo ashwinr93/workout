@@ -2454,7 +2454,7 @@ const UI = {
       joints: [v.easyOn.length ? `Easy on ${joints(v.easyOn)}` : "", v.loads.length ? `Loads ${joints(v.loads)}` : ""].filter(Boolean).join(" · ") };
   },
   target(d) {
-    return d.time ? `<b>${fmt(d.time)}</b> ${d.perSide ? "each side" : "hold"}`
+    return d.time ? `<b>${fmt(d.time)}</b>${d.perSide ? " each side" : d.moving ? "" : " hold"}`
       : `<b>${esc(d.reps)}${d.measure === "m" ? " m" : ""}</b> ${esc(d.unit)}`;
   },
   // the whole amount: "3 sets · 10–12 reps each side"
@@ -2604,7 +2604,7 @@ const UI = {
     if (t.phase === "next") return;
     const p = Workout.part(), getIn = variant(Workout.step().key, Workout.variantOf(Workout.step().key)).getIn;
     $("hold").classList.toggle("ready", t.phase !== "hold");
-    const state = t.paused ? "Paused" : t.phase === "hold" ? "Hold" : t.phase === "swap" ? "Change sides" : t.left > getIn ? "Rest" : "Get in position";
+    const state = t.paused ? "Paused" : t.phase === "hold" ? (Workout.step().dose.moving ? "Keep going" : "Hold") : t.phase === "swap" ? "Change sides" : t.left > getIn ? "Rest" : "Get in position";
     if ($("hold-state").textContent !== state) $("hold-state").textContent = state;
     this.holdButtons(p);
   },

@@ -8,6 +8,7 @@
      kit    what it needs, from KIT (so a day can add it up); kitOptional? kit it can take but doesn't need.
             The on-screen equipment text (kitText) and the Exercises filter's kind (gearOf) come from it.
             kitNote? where the kit's set-up matters ("set flat"): said with the kit in "Up next"
+     moving       timed, but you keep moving (jacks, shoulder taps): the screen and the coach say "Keep going", not "Hold"
      getIn, swap  holds only (an exercise with `time`): seconds to get into position the first time,
             and to change sides (where it's perSide), pictured for a newcomer with the demo in front of them
      muscles { main: [...], help: [...] }, names from MUSCLES; for stretches, what's stretched
@@ -559,7 +560,7 @@ const EX = {
     ]
   },
   planktaps: {
-    name: "Plank with Shoulder Taps", sets: 3, time: 45, rest: 60, getIn: 10,
+    name: "Plank with Shoulder Taps", sets: 3, time: 45, moving: true, rest: 60, getIn: 10,
     muscles: { main: ["abs", "obliques"], help: ["delts", "glutes"] },
     type: "core", level: "intermediate", easyOn: ["lowerback"], loads: ["wrists", "shoulders"], easier: ["deadbug"],
     kit: [], film: true,
@@ -2057,7 +2058,7 @@ const EX = {
     ]
   },
   lowjacks: {
-    name: "Low-Impact Jacks", sets: 3, time: 30, rest: 30, getIn: 5,
+    name: "Low-Impact Jacks", sets: 3, time: 30, moving: true, rest: 30, getIn: 5,
     kit: [], film: true,
     muscles: { main: ["calves", "delts"], help: ["quads", "glutes"] },
     type: "cardio", level: "beginner", easyOn: [], loads: [],

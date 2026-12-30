@@ -58,7 +58,7 @@ const EXAMPLE_PLAN = {
 function dose(key, item = {}, section = "main") {
   const ex = EX[key];
   const d = { sets: item.sets ?? ex.sets ?? 1, reps: item.reps ?? ex.reps, time: item.time ?? ex.time,
-    unit: ex.unit, perSide: !!ex.perSide, measure: ex.measure, rest: ex.rest };
+    unit: ex.unit, perSide: !!ex.perSide, moving: !!ex.moving, measure: ex.measure, rest: ex.rest };
   if (section === "warm") d.sets = 1;
   if (section === "cool") Object.assign(d, { sets: item.sets ?? 1, rest: 10 });
   return d;
