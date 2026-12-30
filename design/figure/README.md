@@ -221,6 +221,10 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - In that view arrows pushing the elbows in lie over his head, so the loop rings the elbows instead; the arrows are kept for the view from behind his head.
   - `t/measure.py` checks these poses next to the floor press's, not at the end: further down, its own names hide some of the press's functions.
   - Best small list picture: 27 s into its `loop.mp4`, the elbows half bent, no words or marks.
+- **The wall slide** (not yet seen by the owner). Its poses are in `t/wallslide.py` (every name starts with `ws`): one number, how far up his hands are (`ws_at`), moves the towel, his arms, his weight and the step in.
+  - Seen from behind him and to one side (`WSM`, 127 degrees round): from squarer to the side the towel is edge-on, from further behind his head hides the far hand at the start.
+  - The towel is a mesh of its own in its own colour (`wstowel`), not wall-coloured: in the wall's own grey it read as a sheet of paper. `ws_blades` lifts the edge of each shoulder blade under his skin, or his back is too smooth to show them move.
+  - The list's small picture: 10.9 s into `loop.mp4`, hands high, one foot in, no arrow.
 - **The Y-T-W raises** (not yet seen by the owner). The poses are in `t/ytw.py` (every name starts with `yt`), on the chest-supported row's bench and body (`cr_body`), with small dumbbells (`YT_DB`).
   - Each letter is a few plain numbers in the plane of his body (`YT`), and it is the whole arm, elbow softly bent, that points the letter's way, not the upper arm. All three start and end in the same hang, so any letter can follow any other.
   - The main view (`YTM`) is from well above, behind and to one side: nearer to straight behind (150 degrees round), a fresh viewer saw him standing astride the bench; lower or further round, the T's far arm vanishes behind his shoulder.
