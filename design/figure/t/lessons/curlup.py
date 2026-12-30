@@ -3,12 +3,12 @@
 # Parts: 'work' (all of him: lying 0, curled up 1), 'hold' (a breath, held there), 'rest' (a breath, lying), 'swap' (one leg out, the other knee bent), 'other', 'holdb', 'restb' (the same with the other knee bent); 'knee' (his foot slid in, his hands beside him), 'hands' (under his lower back, close), 'gap' (his shoulders from beside his head: the gap under them), 'side' and 'push' (square on: the curl-up, and pushed up on his elbows).
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.9)],[('work~','real',0,0,.3),('work~','real',0,1,2.),('hold~','real',0,1,1.5),('hold~','real',1,0,.9),('work~','real',1,0,1.6)],[C(2.9,4.7,'Abs','the front of your stomach'),('land',2.95,4.65)]),
- B([('setup0',.3)],[('knee~','plain',0,0,.5),('knee~','plain',0,1,2.),('knee~','plain',1,1,2.4)],[C(.8,2.7,'One knee bent','foot flat on the mat'),('bent',2.,2.7),C(2.8,4.85,'Other leg straight'),('straight',2.9,4.85)]),
+ B([('setup0',.3)],[('knee~','plain',0,0,.5),('knee~','plain',0,1,2.),('knee~','plain',1,1,2.4)],[C(.8,3.,'One knee bent','foot flat on the mat'),('bent',1.5,3.),C(3.1,4.85,'Other leg straight'),('straight',3.1,4.85)]),
  B([('setup1',.2)],[('hands~','plain',0,0,.4),('hands~','plain',0,1,2.8),('hands~','plain',1,1,1.4)],[C(.3,2.1,'Palms down','flat on the mat'),C(2.2,4.55,'Hands under','your lower back'),('under',3.,4.55)]),
  B([('setup2',.2)],[('work~','plain',0,0,.8),('work~','real',0,0,2.4),('work~','plain',0,0,.8)],[C(.4,3.8,'Brace','tighten your stomach'),('land',1.1,3.2)]),
  B([('move0',.3)],[('gap~','plain',0,0,.6),('gap~','plain',0,1,2.4),('gap~','plain',1,1,3.2)],[C(.3,2.9,'Curl up','head and shoulders only'),C(3.,6.1,'Only this high','shoulder blades just off the mat'),('gap',3.1,6.1)]),
  B([('move1',.3)],[('side~','plain',0,0,.4),('side~','plain',0,1,2.2),('side~','plain',1,1,1.6)],[C(.3,4.1,'Head in line','with your shoulders'),('line',.5,4.1)]),
- B([('move2',.3)],[('hold~','real',0,1,1.7),('hold~','real',1,0,1.7),('hold~','real',0,1,1.5),('hold~','real',1,0,1.4)],[C(.3,3.,'Hold','and keep breathing'),C(3.1,6.1,'Keep holds short','so the muscles don’t tire')]),
+ B([('move2',.3)],[('hold~','real',0,1,1.7),('hold~','real',1,0,1.7),('hold~','real',0,1,1.5),('hold~','real',1,0,1.4)],[C(.3,3.,'Hold','and keep breathing'),C(3.1,6.1,'Keep holds short','so muscles don’t tire')]),
  B([('move3',.1)],[('work~','plain',1,0,1.8),('work~','plain',0,0,1.)],[C(.1,2.6,'Lower','and rest a moment')]),
  B([('rep',.2)],[('work~','real',0,1,1.1),('work~','real',1,0,1.),('swap~','real',0,1,2.2),('other~','real',0,1,1.2)],[C(.2,2.3,'Same side','until you finish'),C(2.6,5.4,'Then switch','bend the other knee')]),
  B([('feel0',.2)],[('holdb~','real',0,1,1.6),('holdb~','real',1,0,1.8)],[C(.2,3.3,'Feel it here','the front of your stomach'),('land',.4,3.3)]),
