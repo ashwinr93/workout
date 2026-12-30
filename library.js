@@ -2090,7 +2090,7 @@ const EX = {
   },
   curlup: {
     name: "McGill Curl-Up", sets: 3, reps: "6", unit: "reps each side", rest: 30,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["abs"], help: ["obliques"] },
     type: "core", level: "beginner", easyOn: ["lowerback"], loads: [],
     key: "Lift only your head and shoulders",
