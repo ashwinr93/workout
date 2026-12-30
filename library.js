@@ -648,7 +648,7 @@ const EX = {
     name: "Tibialis Raises", sets: 2, reps: "20", unit: "reps", rest: 30,
     muscles: { main: ["shins"], help: [] },
     type: "calves", level: "beginner", easyOn: [], loads: [],
-    kit: ["wall"],
+    kit: ["wall"], film: true,
     key: "Lift your toes high and lower them slowly",
     // sources for every reason and mistake: docs/sources.md
     setup: [
