@@ -1,4 +1,4 @@
-// Screenshots for the README (docs/*.png), taken from the real app with real YouTube.
+// Screenshots for the README (docs/*.png), taken from the real app, in Chrome (the test Chromium can't play our films).
 //   cd tests/e2e && node screenshots.mjs
 import { chromium } from "playwright";
 import { launch } from "./quiet.mjs";
@@ -9,7 +9,7 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const OUT = path.join(ROOT, "docs");
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".m4a": "audio/mp4",
-  ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
+  ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".mp4": "video/mp4" };
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/\/$/, "/index.html"));
   if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
@@ -21,7 +21,7 @@ const BASE = `http://localhost:${server.address().port}/index.html`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 fs.mkdirSync(OUT, { recursive: true });
 
-const browser = await launch(chromium, { args: ["--autoplay-policy=no-user-gesture-required"] });
+const browser = await launch(chromium, { channel: "chrome", args: ["--autoplay-policy=no-user-gesture-required"] });
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
 async function open(viewport) {
@@ -39,8 +39,7 @@ async function playFirst(page, dayName) {
     Workout.start({ warm: false, cool: false, label: `${n} · ${day.name}` });
     Workout.go(1);                                  // past "Up next": the exercise itself
   }, dayName);
-  await page.waitForFunction(() => Video.yt.getPlayerState() === 1, null, { timeout: 20000 });
-  await sleep(4000); // past any first-frame blur
+  await page.waitForFunction(() => Film.playing === "loop" && Film.loop.currentTime > 3.5, null, { timeout: 30000 });   // our own film, a few seconds into the exercise
 }
 
 // Phone, portrait: home, Plans and a day
