@@ -926,7 +926,7 @@ const EX = {
     name: "Reverse Lunges", sets: 3, reps: "10", unit: "reps each side", rest: 90,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "calves"] },
     type: "lunge", level: "intermediate", easyOn: [], loads: ["knees"], easier: ["stepup", "splitsquat"],
-    kit: [], kitOptional: ["dumbbells"],
+    kit: [], film: true, kitOptional: ["dumbbells"],
     key: "Always step backward, never forward",
     // sources for every reason and mistake: docs/sources.md
     setup: [
