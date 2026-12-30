@@ -1,6 +1,6 @@
 {
  "name": "Bodyweight squat",
- "seconds": 49.0,
+ "seconds": 49.5,
  "loop": 24.0,
  "lines": [
   {
@@ -139,7 +139,7 @@
    "at": 26.45,
    "until": 28.1,
    "title": "Push",
-   "sub": "through your whole foot"
+   "sub": "with your whole foot"
   },
   {
    "at": 28.25,
@@ -150,7 +150,8 @@
   {
    "at": 31.7,
    "until": 33.2,
-   "title": "Front thighs"
+   "title": "Front thighs",
+   "sub": "your quads"
   },
   {
    "at": 33.3,
@@ -165,20 +166,20 @@
    "bad": true
   },
   {
-   "at": 39.6,
+   "at": 39.9,
    "until": 42.5,
    "title": "This",
    "sub": "knees over your toes"
   },
   {
    "at": 43.6,
-   "until": 45.3,
+   "until": 45.4,
    "title": "Sit back",
    "sub": "and down"
   },
   {
-   "at": 45.4,
-   "until": 47.6,
+   "at": 45.55,
+   "until": 47.35,
    "title": "Knees",
    "sub": "follow your toes"
   }
@@ -199,10 +200,10 @@
    "line": "key"
   },
   {
-   "at": 12.3,
-   "until": 14.1,
+   "at": 12.1,
+   "until": 13.5,
    "title": "Push",
-   "sub": "through your whole foot",
+   "sub": "with your whole foot",
    "line": "move2"
   },
   {

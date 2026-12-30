@@ -7,13 +7,13 @@ BEATS=[
  B([('setup1',.4),('setup2',3.5)],[('turn','plain',0,1,1.7),('turn','plain',1,1,4.6)],[C(.45,3.3,'Brace your stomach','keeps your spine steady'),('core',1.8,3.3),C(3.4,6.2,'Look ahead','and chest up'),('gaze',3.6,6.2)]),
  B([('move0',.3)],[('work','plain',0,0,.3),('work','plain',0,PART_WAY,3.2),('work','plain',PART_WAY,PART_WAY,1.)],[C(.35,1.7,'Breathe in','and lower'),C(1.8,4.4,'Arms forward','they help you balance'),('reach',2.6,4.4)]),
  B([('move1',.2)],[('side','plain',PART_WAY,PART_WAY,.2),('side','plain',PART_WAY,1,1.9),('side','plain',1,1,1.9)],[C(.3,3.9,'Thighs about level','with the floor'),('thigh',2.,3.9)]),
- B([('move2',.2)],[('low','plain',1,1,1.9),('work','plain',1,1,.2),('work','plain',1,0,1.9),('work','plain',0,0,.6)],[C(.25,1.9,'Push','through your whole foot'),('press',.3,1.85),C(2.05,4.5,'Breathe out','and stand tall')]),
+ B([('move2',.2)],[('low','plain',1,1,1.9),('work','plain',1,1,.2),('work','plain',1,0,1.9),('work','plain',0,0,.6)],[C(.25,1.9,'Push','with your whole foot'),('press',.3,1.85),C(2.05,4.5,'Breathe out','and stand tall')]),
  B([('feel0',.3)],[('work','real',0,0,.2),('work','real',0,1,1.6),('work','real',1,1,1.5),('work','real',1,0,1.8),('work','real',0,0,.3)],[C(.9,2.4,'Front thighs','your quads'),('point',1.3,2.4,'bqquad',1.,-.3),C(2.5,4.3,'Glutes'),('point',2.55,4.2,'bqglute',-1.,-.25)]),
  B([('watch0',.4)],[('cave','plain',0,0,.5),('cave','plain',0,1,1.2),('cave','plain',1,1,1.),('cave','plain',1,0,1.3),('cave','plain',0,0,2.4)],[C(.6,3.,'Not this','knees caving in',True),('fault',.4,6.2),C(3.7,6.3,'This','knees over your toes')]),
  B([('remember',.3),('key',1.3)],[('work','plain',0,0,.9),('work','plain',0,1,2.),('cave','plain',0,0,1.9),('work','plain',1,0,1.8),('work','plain',0,0,.3)],[C(1.,2.8,'Sit back','and down'),('hips',1.,2.7),C(2.95,4.75,'Knees','follow your toes'),('fault',3.,4.75)]),
 ]
 REP=[('work','real',0,0,.2),('work','real',0,1,2.3),('work','real',1,1,.25),('work','real',1,0,1.75),('work','real',0,0,.3)]      # starts and ends stood tall, in the view the lesson ends on
-REMIND=[('Arms forward','for balance',.3,2.6,'reach',1.3),('Sit back','and down',.3,2.4,'hips',.4),('Push','through your whole foot',2.7,4.5,None,99),('Knees','follow your toes',.8,3.,None,99),None]
+REMIND=[('Arms forward','for balance',.3,2.6,'reach',1.3),('Sit back','and down',.3,2.4,'hips',.4),('Push','with your whole foot',2.5,3.9,None,99),('Knees','follow your toes',.8,3.,None,99),None]
 SAME={'Arms forward':'move0','Sit back':'key','Push':'move2','Knees':'key'}
 def wide(m):      # on the floor in front of his toes, from the middle out to each foot
     a,b=m.at('way'),m.at('wayL'); a,b=[m.at(n)+(m.at(n)-m.at('toe'+n[3:]))*.35 for n in('way','wayL')]; c=(a+b)/2; a[1]=b[1]=c[1]; g=max(.15,m.grow()); m.arrow([c,c+(a-c)*g]); m.arrow([c,c+(b-c)*g])
