@@ -159,7 +159,7 @@ h1, h2, h3, p { margin: 0; }
   display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
 }
-.ex-row img { width: 96px; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: var(--panel-2); flex: none; }
+.ex-row img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--panel-2); flex: none; }
 .ex-row .ex-title { font-weight: 600; }
 .ex-row .ex-meta { color: var(--muted); font-size: 13px; }
 .ex-row > div { flex: 1; min-width: 0; }

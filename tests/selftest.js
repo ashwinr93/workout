@@ -613,7 +613,7 @@
       const rows = [UI.libraryRow(k), UI.exRow({ key: k, dose: dose(k, {}) })].map(pic); UI.rows.pop();
       check(rows.every((src) => src.startsWith(`films/${k}/thumb.jpg`)), `${k}: a list shows ${rows.join(" and ")}, not its lesson's picture`);
       const im = new Image(); im.src = rows[0]; await im.decode().catch(() => {});
-      check(im.naturalWidth === 384 && im.naturalHeight === 216, `films/${k}/thumb.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
+      check(im.naturalWidth === 288 && im.naturalHeight === 288, `films/${k}/thumb.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
     }
     const noFilm = store.get("noFilm", {}); store.set("noFilm", { [filmed[0]]: true });
     check(/ytimg/.test(pic(UI.libraryRow(filmed[0]))), "a list shows the lesson's picture for someone who chose a YouTube demo over it");
