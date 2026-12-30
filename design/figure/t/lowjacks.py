@@ -11,7 +11,7 @@ LJ_HEEL=(17.,13.)      # how far its heel is up as it leaves the floor and as it
 LJ_TOP=dict(th=163.,f=3.,be=45.,ro=66.,ph=-20.,wr=2.,dv=0.)      # the raised arm, as lj_dirs reads it
 LJ_ARM=(.07,.2)      # when the arm sets off, a moment after his weight, so that the foot is seen to lead; and over how much of its way it gathers pace
 LJ_GIRD,LJ_COLL,LJ_BACK=(.30,.52),(0.,13.),(0.,3.)      # how much of the arm's movement his shoulder blade follows, how far the collarbone rises and how far it goes back: hand on the hip, hand overhead
-LJ_ARCH=(-23.,-19.)      # the mistake: how far his pelvis tips forward and how far his chest leans back over it, degrees
+LJ_ARCH=(-26.,-24.)      # the mistake: how far his pelvis tips forward and how far his chest leans back over it, degrees
 _LJ={}
 lj_ez=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 lj_start=lambda x:(lambda x,k:(x*x/(2*k) if x<k else x-k/2)/(1-k/2))(min(1.,max(0.,x)),LJ_ARM[1])      # from rest, then even
@@ -51,7 +51,7 @@ def lj_shape(D,P,s,q,k,rel):      # the arm set by those numbers; k: how far its
     m=np.array([1.,1.,1. if s=='.R' else -1.]); T=D['spine01']; d,d2,hd,pn=((T@(v*m)) for v in lj_dirs(q)); mix=lambda a:a[0]+(a[1]-a[0])*k; P=arm_set(D,P,s,d,d2,mix(LJ_GIRD)); P=yt_girdle(D,P,s,mix(LJ_BACK),mix(LJ_COLL)); W_=basis(hd,pn)@basis(HAND[s]['hd'],HAND[s]['pn']).T
     for n,r in rel.items(): D[n+s]=W_@r
     P=fk(D,P[IDX['root']]); settle(D,P,s); return fk(D,P[IDX['root']])
-LJ_KEYS={'th':(0.,1.),'f':(0.,1.),'be':(.0,.62),'ro':(0.,1.),'ph':(0.,1.),'wr':(0.,.45),'dv':(0.,.45)}      # when each of them changes, as parts of the arm's way
+LJ_KEYS={'th':(.2,1.),'f':(0.,1.),'be':(.0,.32),'ro':(0.,1.),'ph':(0.,1.),'wr':(0.,.45),'dv':(0.,.45)}      # when each of them changes, as parts of the arm's way
 def lj_arm(D,P,s,v):      # one arm, from its hand on the hip (0), where ss_hips has put it, to overhead (1)
     if v<=0: return P
     q0=lj_read(D,P,s); W0=D['wrist'+s]; r0={n:W0.T@D[n+s] for n in SUHA}; Z={k:x.copy() for k,x in D.items()}; lj_shape(Z,P,s,q0,0.,r0); R0={b:D[b+s]@Z[b+s].T for b in LJ_BONES}; R0.update({n:W0@Z['wrist'+s].T for n in SUHA})      # what the hand on the hip has that these numbers don't: gone as the arm goes up
@@ -67,10 +67,12 @@ def lj_even(x):      # how far the arm is along when its fingertips have gone x 
         for v in vs: D={k:a.copy() for k,a in D0.items()}; P=lj_arm(D,P0,'.R',v); q.append(np.r_[P[IDX['finger3-3.R']],.45*P[IDX['wrist.R']],.45*P[IDX['lowerarm01.R']]])
         l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.array(q),axis=0),axis=1))]; l=.88*l/l[-1]+.12*vs; _LJ['even']=l,vs
     return float(np.interp(x,*_LJ['even']))
+def lj_hips(D,P,arch):      # hands on the hips, further back as his lower back arches: his pelvis tips, and the far hand showed in front of his belly from the side
+    at=SS_HAND['at']; SS_HAND['at']=tuple(np.array(at)-[4.*arch,0,0]); P=ss_hips(D,P); SS_HAND['at']=at; return P
 def lj_at(u,side=1,arch=0.,arm=None,foot=None,hands=None,feet=None,sway=None):      # arm, foot: each its own way along, when they don't go together
     a=u if arm is None else arm; f=u if foot is None else foot; F=lj_feet(f,side) if feet is None else feet; want=np.array([LJ_X,lj_sway(f,side) if sway is None else sway]); h=np.array([2.,want[1]]); s='.L' if side>0 else '.R'
     for _ in range(3):      # his hips go where they put his weight where it should be
-        D,P=lj_body(F,h[0],h[1],arch); P=ss_hips(D,P) if hands is None else ss_arms(D,P,hands); P=lj_arm(D,P,s,lj_even(lj_start((a-LJ_ARM[0])/(1-LJ_ARM[0])))) if a>0 else P; c=bd_weight(P)[0]; h=h+want-c[[0,2]]
+        D,P=lj_body(F,h[0],h[1],arch); P=(lj_hips(D,P,arch) if arch else ss_hips(D,P)) if hands is None else ss_arms(D,P,hands); P=lj_arm(D,P,s,lj_even(lj_start((a-LJ_ARM[0])/(1-LJ_ARM[0])))) if a>0 else P; c=bd_weight(P)[0]; h=h+want-c[[0,2]]
     return D,P,[]
 def ljone(u): return lj_at(u,1)      # his right foot out, his left arm up
 def ljtwo(u): return lj_at(u,-1)      # and the other way
