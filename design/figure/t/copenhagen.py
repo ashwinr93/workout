@@ -68,7 +68,7 @@ def cg_prop():      # propped up, hips down: his spine bent sideways as much as 
     for _ in range(4): X=skin(D,cg_topleg(D,P,1.,1.)); _CG['Ar']-=X[cg_over(X,PG_FT['.R'])][:,1].min()-FL-CG_H+CG_GIVE
     return _CG['prop']
 # ---- the top arm along his body, its hand on the side of his hip (kp_set, kp_gap), which lifts it a little when the thigh comes up under it; how far out it lies is measured along each way and joined up smoothly
-CG_TOP=dict(at=((-1.,16.,19.),(0.,-5.5,19.)),h=(KP_TOP[0]['h'],(.22,-.97,-.06)),pole=(-1.,.1,.55))      # where that wrist is as his pelvis sees it, hips down and hips up: with the hips up his side is long enough for the arm to lie along it; h: which way the hand points, down his thigh once they are up
+CG_TOP=dict(at=((-1.,16.,19.),(0.,-3.8,19.)),h=(KP_TOP[0]['h'],(.22,-.97,-.06)),pole=(-1.,.1,.55))      # where that wrist is as his pelvis sees it, hips down and hips up: with the hips up his side is long enough for the arm to lie along it; h: which way the hand points, down his thigh once they are up
 CG_WAIST=4.      # while the top leg is lifted, how much nearer his waist that hand is, out of the thigh's way, cm
 CG_HANDS=dict(lie=(0.,.5,1.),leg=(0.,.2,.3,.36,.42,.5,.6,.7,.8,1.),press=(0.,.15,.3,.45,.6,.75,.88,1.),roll=(0.,.5,1.))
 def cg_arm(D,P,way,q):      # way, q: which move he is in and how far
