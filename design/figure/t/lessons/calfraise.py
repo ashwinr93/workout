@@ -4,13 +4,13 @@ LEVEL=.3
 BOBS=[(1,0,.38),(0,1,.38),(1,0,.38),(0,1,.38),(1,0,.38),(0,1,.38),(1,0,.38)]
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.95)],[('work','real',0,0,.5),('work','real',0,1,1.7),('work','real',1,1,1.4),('work','real',1,0,1.9),('work','real',0,0,.4)],[C(3.7,5.4,'Calves'),('point',3.8,5.4,'czcalfL',-1.,.1)]),
- B([('kit',.35),('setup0',3.2)],[('back','plain',0,0,2.6),('back','plain',0,1,2.9),('back','plain',1,1,.8),('wide','plain',0,1,1.),('wide','plain',1,1,1.3)],[C(.4,2.9,'A step','that will not slide'),('point',1.,2.9,'czstep',-1.,.75),C(3.,4.8,'Balls of your feet','on the edge'),C(4.9,6.4,'Heels hang free','off the edge'),('point',5.2,6.3,'czheelL',-1.,.35),C(6.7,8.5,'Feet apart','as wide as your hips')]),
+ B([('kit',.35),('setup0',3.2)],[('back','plain',0,0,2.6),('back','plain',0,1,2.9),('back','plain',1,1,.8),('wide','plain',0,1,1.),('wide','plain',1,1,1.3)],[C(.4,2.9,'A step','that will not slide'),('point',1.,2.9,'czstep',-1.,.2),C(3.,4.8,'Balls of your feet','on the edge'),C(4.9,6.4,'Heels hang free','off the edge'),('point',5.2,6.3,'czheelL',-1.,.35),C(6.7,8.5,'Feet apart','as wide as your hips')]),
  B([('setup1',.9)],[('out','plain',0,1,1.),('hand','plain',0,1,1.7),('hand','plain',1,1,2.3)],[C(1.,4.8,'One hand','on a wall or a rail'),('point',2.7,4.7,'czhand',.9,-.7)]),
  B([('setup2',.9)],[('into','plain',0,1,1.),('into','plain',1,1,1.4),('gas','real',0,0,3.4),('into','plain',1,1,.5)],[C(1.,2.5,'Knees straight'),('leg',1.1,2.4),C(2.7,5.7,'Gastrocnemius','crosses the knee'),('point',2.9,5.7,'czkneeL',-1.,.4,.08)]),
  B([('move0',1.4)],[('near','plain',LEVEL,0,1.3),('near','plain',0,1,2.2),('near','plain',1,1,1.6)],[C(1.5,4.9,'Rise high','breathing out'),('path',1.5,3.4,1)]),
  B([('move1',.1)],[('near','plain',1,0,3.2),('near','plain',0,0,2.)],[C(.2,2.5,'Lower slowly','breathing in'),('path',.3,2.6,0),C(2.7,5.,'Heels below','the edge of the step'),('under',2.9,5.)]),
  B([('feel0',1.5)],[('near','real',0,0,.4),('near','real',0,1,1.6),('near','real',1,1,1.1),('near','real',1,0,1.4),('near','real',0,0,1.),('near','plain',0,0,.4)],[C(1.8,3.1,'Squeeze','at the top'),('tight',2.,3.1),C(3.6,5.4,'Stretch','at the bottom'),('long',4.1,5.4)]),
- B([('watch0',.6)],[('near','plain',0,0,.4),('bob','plain',.1,1,.3),*(('bob','plain',a,b,s) for a,b,s in BOBS),('bob','plain',0,.1,.2),('near','plain',0,0,1.4),('near','plain',0,1,2.),('near','plain',1,1,.6)],[C(.8,3.3,'Not this','bouncing at the bottom',True),('bounce',.9,3.3),C(3.7,7.2,'This','pause, then rise slowly')]),
+ B([('watch0',.6)],[('near','plain',0,0,.4),('bob','plain',.1,1,.3),*(('bob','plain',a,b,s) for a,b,s in BOBS),('bob','plain',0,.1,.2),('near','plain',0,0,1.4),('near','plain',0,1,2.),('near','plain',1,1,.6)],[C(.8,3.3,'Not this','bouncing',True),('bounce',.9,3.3),C(3.7,7.2,'This','pause, then rise')]),
  B([('remember',.1),('key',1.)],[('near','plain',1,0,1.9),('near','plain',0,1,1.6),('near','plain',1,1,2.3),('near','plain',1,0,2.4),('home','plain',0,1,1.),('home','plain',1,1,.4)],[C(1.1,3.2,'Go slowly'),C(3.4,5.9,'Hold the top','for two seconds'),('held',3.6,5.8)]),
 ]
 REP=[('near','real',0,1,1.7),('near','real',1,1,2.2),('near','real',1,0,2.7),('near','real',0,0,.8)]      # up, two whole seconds at the top, slowly down, and a moment there, so nothing bounces
@@ -28,5 +28,5 @@ def tight(m):      # beside the calf: pushed together
 def long(m): e=side(m,'czBL','czCL','czDL')-[.018,0]; m.arrow(e); m.P.head(e[0],(e[0]-e[2])*m.z,WHITE,.026,m.a)      # and pulled long
 def bounce(m): q=np.array(A('bob')['czbackL']); x=q[:,0].min()-.012; a,b=np.array([x,q[0][1]]),np.array([x,q[-1][1]]); m.arrow([a,b],AMBER,.0095); m.P.head(a,(a-b)*m.z,AMBER,.026,m.a)
 def held(m):      # a ring that closes in the two seconds he stays up
-    c=np.array([.43,.46]); r=.052; p=lambda g:c+np.array([np.sin(g),-np.cos(g)])*r/m.z; m.line([p(g) for g in np.linspace(0,2*np.pi,60)],a=.28); k=min(1.,m.x/2.); k>.01 and m.line([p(g) for g in np.linspace(0,2*np.pi*k,60)],w=.0125)
+    c=np.array([.385,.64]); r=.052; p=lambda g:c+np.array([np.sin(g),-np.cos(g)])*r/m.z; m.line([p(g) for g in np.linspace(0,2*np.pi,60)],a=.28); k=min(1.,m.x/2.); k>.01 and m.line([p(g) for g in np.linspace(0,2*np.pi*k,60)],w=.0125)
 MARKS.update({None:lambda m:None,'path':path,'under':under,'leg':leg,'tight':tight,'long':long,'bounce':bounce,'held':held})

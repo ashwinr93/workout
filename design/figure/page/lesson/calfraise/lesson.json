@@ -163,14 +163,14 @@
    "at": 42.8,
    "until": 45.3,
    "title": "Not this",
-   "sub": "bouncing at the bottom",
+   "sub": "bouncing",
    "bad": true
   },
   {
    "at": 45.7,
    "until": 49.2,
    "title": "This",
-   "sub": "pause, then rise slowly"
+   "sub": "pause, then rise"
   },
   {
    "at": 50.66,
