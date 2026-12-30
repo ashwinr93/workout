@@ -2151,7 +2151,7 @@ const EX = {
   },
   copenhagen: {
     name: "Copenhagen Plank", sets: 2, time: 20, perSide: true, rest: 45, getIn: 15, swap: 12,
-    kit: ["chair"],
+    kit: ["chair"], film: true,
     muscles: { main: ["adductors"], help: ["obliques", "abs", "delts"] },
     type: "core", level: "intermediate", easyOn: [], loads: ["shoulders", "knees"],
     key: "Hips up; a straight line from knee to shoulder",
