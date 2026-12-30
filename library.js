@@ -352,7 +352,7 @@ const EX = {
     name: "Face Pulls / Band Pull-Aparts", sets: 3, reps: "15–20", unit: "reps", rest: 60,
     muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
-    kit: ["dumbbells"],
+    kit: ["dumbbells"], film: true,
     key: "Light weight; stop at eye level",
     // sources for every reason and mistake: docs/sources.md
     setup: [
