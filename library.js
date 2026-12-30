@@ -2058,7 +2058,7 @@ const EX = {
   },
   lowjacks: {
     name: "Low-Impact Jacks", sets: 3, time: 30, rest: 30, getIn: 5,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["calves", "delts"], help: ["quads", "glutes"] },
     type: "cardio", level: "beginner", easyOn: [], loads: [],
     key: "Keep moving at a pace you can talk through",
