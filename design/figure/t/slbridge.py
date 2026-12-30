@@ -1,5 +1,6 @@
 # slbridge.py: the single-leg glute bridge. Read at the end of moves.py, after birddog.py (bd_flat, the hand flat on the mat), deadbug.py (easy_hand, a back lying on the mat) and press.py (arm_ik). Every name of its own starts with sb.
 # On his back, head toward -x, feet toward +x. The right leg, the near one from the side, does the lifting; the left knee is drawn up toward his chest and stays there. His body is the plain bridge's (bridge_lie), with the foot nearer his hips.
+SB_LOW=low      # kept for measure.py, where an earlier exercise's part uses the name for a number
 SB_SHIN=6.      # how far his shin leans at the top, the foot a little beyond the knee, degrees: the plain bridge's is 14, which leaves the foot further from his hips
 SB_Z=8.5      # the foot on the floor, from the middle, cm: just inside its own hip joint, since it carries him alone
 SB_FAR=24.      # how much further off his feet are as he sits and lies down, against the plain bridge's place, cm
