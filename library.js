@@ -1043,7 +1043,7 @@ const EX = {
     name: "Suitcase Carries", sets: 3, reps: "40", measure: "m", unit: "carry, switching hands halfway", rest: 60,
     muscles: { main: ["obliques", "forearms"], help: ["traps", "abs", "lowerback", "glutes"] },
     type: "carry", level: "beginner", easyOn: [], loads: [],
-    kit: ["dumbbell", "space"],
+    kit: ["dumbbell", "space"], film: true,
     key: "Walk tall without leaning",
     // sources for every reason and mistake: docs/sources.md
     setup: [
