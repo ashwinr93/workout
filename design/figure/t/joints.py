@@ -140,7 +140,7 @@ def so_keep():      # the seated press's red without the thin point the triceps'
     return _co['sored']
 def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine: the small patch on the back of his pelvis, cut off from the rest, is left out (cc: the muscles of render.py's SET)
     _ptj(o,mains,*a,**k)
-    keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else lh_keep() if mains==['lhhams'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
+    keep=np.clip((_H[:,1]-92.)/2,0,1) if mains==['lowerback','upperback'] else 1-_TN['open']*(SIDE<0)*np.clip((np.abs(_H[:,2])-2.)/3,0,1) if mains==['upperback'] and _TN.get('open') else np.clip((_H[:,1]-20.5)/2.5,0,1) if mains==['wcgas'] else lh_keep() if mains==['lhhams'] else cg_keep() if mains==['adductors'] else None      # thread the needle, opened: the far half of the red is behind him but for a scrap that would hang below his ear like an earring, so that half fades. The calf's red ends where its flesh does, not in a thin line round its tendon
     if mains==['lats','upperback'] and not k.get('side',0): keep=whole_red(mains)
     if mains==['shoulders','triceps']: keep=so_keep()
     if mains==['scobl','forearms']: sc_red(o)
@@ -226,6 +226,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'ep' in D: r.update(ep_spots(D,P))
     if 'sb' in D: r.update(sb_spots(D,P))
     if 'sc' in D: r.update(sc_spots(D,P))
+    if 'cg' in D: r.update(cg_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
