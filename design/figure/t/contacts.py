@@ -458,4 +458,24 @@ def ep_check(mv,u,_at={}):      # the step-up: a foot that carries him lies on t
     bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('epup',49),('epbob',13),('epset',5)):
     for u in np.linspace(0,1,n): ep_check(mv,float(u))
+def sb_check(mv,u,_at={}):      # the single-leg bridge: head, shoulders and both arms rest on the mat all through, and the hands on it never move; so does the foot that carries him, flat; the drawn-up leg, the other leg and the arms stay clear of each other and of him; his seat rests on the mat with his hips down and clears it with them up
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:round(float(X[m][:,1].min()-FL),2); w=[]; lies=mv!='sbsit' or u==1; laid=mv!='sbsit' and (mv!='sbarms' or u==1); k={}
+    on=lambda n,v,lo=-1.6,hi=.6:(k.update({n:v}),w.extend(['%s in or off the mat'%n]*bool(not lo<=v<=hi)))
+    if lies: on('head',y(own('','head'))); on('shoulders',y(own('','spine01','spine02','shoulder01','clavicle')))
+    hips=y(own('','root','pelvis','spine05','upperleg01')); k['hips']=hips; w+=['hips in or off the mat']*bool(not -1.4<=hips<=.6 if mv not in('sblift','sbother','sbhigh') or u==0 and mv!='sbhigh' else hips<-1.4)
+    for s in('.R','.L'):
+        if laid: on('hand'+s,y(own(s,'wrist','meta','finger')),-.7,.5); on('forearm'+s,y(own(s,'lowerarm')),-.9,.6); on('upper arm'+s,y(own(s,'upperarm')),-1.4,.8); g=_at.setdefault(('hand',s),P[IDX['wrist'+s]].copy()); w+=['the hand moves '+s]*bool(np.linalg.norm(P[IDX['wrist'+s]]-g)>.12)
+        up=mv in('sblift','sbhigh','sbslide') and s=='.L' or mv=='sbother' and s=='.R' or mv=='sbdraw' and s=='.L' and u>0 or mv=='sbswap' and (s=='.L' and u<.46 or s=='.R' and u>.54); f=y(own(s,'foot')); k['foot'+s]=f
+        if up: w+=['foot in the mat '+s]*bool(f<-.6)
+        elif mv=='sbslide' and 0<u<1: w+=['foot in the mat '+s]*bool(not -.6<=f<=2.5)
+        else:
+            on('foot'+s,f,-.9,.4); x=X[own(s,'foot')]; heel,ball=(float(x[q][:,1].min()-FL) for q in(RESTB[own(s,'foot')][:,0]<RESTB[own(s,'foot')][:,0].min()+7,RESTB[own(s,'foot')][:,0]>RESTB[own(s,'foot')][:,0].max()-10)); k['heel, toes'+s]=[round(heel,1),round(ball,1)]; w+=['foot not flat '+s]*bool(max(heel,ball)>.8)
+            if mv in('sblift','sbhigh','sbother'): g=_at.setdefault(('foot',s),P[IDX['foot'+s]].copy()); w+=['the foot moves '+s]*bool(np.linalg.norm(P[IDX['foot'+s]]-g)>.05)
+    T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[z for z in quadsB.tolist() if m[z].all()])
+    def gap(m,t): return min((q*np.sign((x-np.array(c))@np.array(n) or 1.) if q<4 else q) for x in X[m] for c,n,_,q in[t.find_nearest(Vector(x))])
+    leg=lambda s:own(s,'lowerleg','foot'); trunk=own('','root','pelvis','spine','neck','head'); k['legs apart']=round(float(min(gap(leg('.L'),T(own('.R','upperleg','lowerleg','foot'))),gap(leg('.R'),T(own('.L','upperleg','lowerleg','foot'))))),1); k['shins from his trunk']=round(float(min(gap(leg(s),T(trunk)) for s in('.R','.L'))),1); k['hands from him and his legs']=[round(float(gap(own(s,'lowerarm02','wrist','meta','finger'),T(trunk|own('','upperleg','lowerleg','foot')))),1) for s in('.R','.L')]
+    w+=['legs meet']*bool(k['legs apart']<.8)+['a shin in him']*bool(k['shins from his trunk']<1)+['a hand at him']*bool(min(k['hands from him and his legs'])<.4)
+    bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('sblift',13),('sbother',5),('sbhigh',5),('sbdraw',11),('sbslide',9),('sbswap',15),('sbsit',17),('sbarms',11)):
+    for u in np.linspace(0,1,n): sb_check(mv,float(u))
 print('LOG',bad,'off')

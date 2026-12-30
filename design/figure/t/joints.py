@@ -187,7 +187,7 @@ def spots(D,P):      # places worth naming, in the picture
         T=D['spine01']; on=lambda x:np.array([x[0],FL,x[2]])
         for s,n,sg in(('.R','R',1.),('.L','L',-1.)): S_,E_=P[IDX['upperarm01'+s]],P[IDX['lowerarm01'+s]]; r.update({'sho'+n:S_,'elb'+n:E_,'elbF'+n:on(E_),'side'+n:np.array([P[IDX['upperleg01'+s]][0],E_[1],S_[2]]),'hand'+n:P[IDX['finger3-1'+s]],'w'+n:np.array(PROPS['w' if n=='R' else 'w2'])})
         a_,e_=(HEADS[IDX[b+'.R']] for b in('upperarm01','lowerarm01')); near=lambda q:POSED['X'][np.argmin(((RESTB-q)**2).sum(1))]; r.update({'chest':near(np.array([a_[0]+13.,a_[1]-8.,2.])),'deltR':near(a_+np.array([8.,0.,3.])),'triR':near(a_+(e_-a_)*.5+np.array([-9.,0,0]))})
-    if 'bug' in D:      # the dead bug: each shoulder, hand, hip, knee, ankle; the lowest of each hand and heel and the floor under it; the middle of his abs on the skin; the floor along the near side of his lower back
+    if 'bug' in D and 'sb' not in D:      # the dead bug: each shoulder, hand, hip, knee, ankle; the lowest of each hand and heel and the floor under it; the middle of his abs on the skin; the floor along the near side of his lower back
         X=POSED['X']; big=np.argmax(WB,1); on=lambda x:np.array([x[0],FL,x[2]]); low_=lambda s,*b:(lambda q:q[np.argmin(q[:,1])])(X[np.isin(big,[i for n,i in IDX.items() if n.endswith(s) and n.startswith(b)])])
         for s,n in(('.R','R'),('.L','L')): h_,f_=low_(s,'meta','finger'),low_(s,'foot'); r.update({'sho'+n:P[IDX['upperarm01'+s]],'hand'+n:P[IDX['finger3-1'+s]],'wr'+n:P[IDX['wrist'+s]],'hip'+n:P[IDX['upperleg01'+s]],'knee'+n:P[IDX['lowerleg01'+s]],'ank'+n:P[IDX['foot'+s]],'low'+n:h_,'lowF'+n:on(h_),'heel'+n:f_,'heelF'+n:on(f_)})
         a_,b_=(HEADS[IDX[b]] for b in('spine05','spine01')); near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r['abs']=near(np.array([a_[0]+14.,(a_[1]+b_[1])/2,1.5]))
@@ -223,6 +223,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'xr' in D: r.update(xr_spots(D,P))
     if 'dl' in D: r.update(dl_spots(D,P))
     if 'ep' in D: r.update(ep_spots(D,P))
+    if 'sb' in D: r.update(sb_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -243,6 +244,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'fq' in D and 'real' in looks: swell_row(o,D,P,key,'fqpull',0,('upperback',))
     if 'xr' in D and 'real' in looks: swell_row(o,D,P,key,'xrturn',1,('upperback',))
     if 'ep' in D and 'real' in looks: ep_swell(o,D,P,key)
+    if 'sb' in D and 'real' in looks: sb_swell(o,D,P,key)
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
