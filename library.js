@@ -1497,7 +1497,7 @@ const EX = {
   },
   bandrow: {
     name: "Band Seated Row", sets: 3, reps: "12–15", unit: "reps", rest: 60,
-    kit: ["band"],
+    kit: ["band"], film: true,
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts"] },
     type: "pull", level: "beginner", easyOn: [], loads: [], harder: ["cablerow"],
     key: "Sit tall; don't lean back to pull",
