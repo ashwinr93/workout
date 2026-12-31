@@ -1,10 +1,10 @@
 # The barbell overhead press. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'work' part goes from his upper chest (0) to overhead (1).
-# Parts: 'work' (the rep, all of him, from behind and his side), 'hooks' (the empty hooks sliding up to his upper chest), 'grip' (hands to the bar, from in front), 'palm' (one hand, close), 'in' (stepping in under the bar, knees bending), 'off' (up out of the hooks and a step back), 'feet' (set, from in front), 'waist' (his stomach, from in front), 'ribs' (his lower back hollow, then his ribs down), 'rest' (the bar on his chest, close), 'head' (his head going back as the bar passes, close), 'top' (his arms overhead, from in front), 'side' (the rep, straight from the side), 'drift' (the same view: the bar going forward), 'low' (the rep, closer, for the red), 'tall' (his glutes squeezed), 'under' (the bar on his chest as he steps in, close), 'ears' (his arms overhead, from behind), 'front' (the start of the rep from in front, for the red).
+# Parts: 'work' (the rep, all of him, from behind and his side), 'hooks' (the empty hooks sliding up to his upper chest), 'grip' (hands to the bar, from in front; seen only once they rest on it, since on the way his elbows flare), 'palm' (one hand, close), 'in' (stepping in under the bar, knees bending), 'off' (up out of the hooks and a step back), 'feet' (set, from in front), 'waist' (his stomach, from in front), 'ribs' (his lower back hollow, then his ribs down), 'rest' (the bar on his chest, close), 'head' (his head going back as the bar passes, close), 'top' (his arms overhead, from in front), 'side' (the rep, straight from the side), 'drift' (the same view: the bar going forward), 'low' (the rep, closer, for the red), 'tall' (his glutes squeezed), 'under' (the bar on his chest as he steps in, close), 'ears' (his arms overhead, from behind), 'front' (the start of the rep from in front, for the red).
 BEATS=[
  B([('next',.3),('name',1.3),('works',3.)],[('work','real',0,0,.3),('work','real',0,1,1.6),('work','real',1,1,.2),('work','real',1,0,1.8),('work','real',0,0,2.)],[C(4.,4.75,'Delts','your shoulders'),('land',4.,4.75,'delt'),C(4.8,5.8,'Triceps','backs of your arms'),('land',4.8,5.8,'tri')]),
  B([('kit',.15)],[('in','plain',0,0,2.6)],[C(.2,1.35,'A barbell','with plates'),('here',.3,1.35,'plate'),C(1.4,2.5,'A rack','to hold the bar'),('here',1.4,2.5,'post')]),
  B([('setup0',.15)],[('hooks','plain',0,0,.3),('hooks','plain',0,1,1.6),('hooks','plain',1,1,1.4)],[C(.2,3.2,'Hooks','at upper-chest height'),('height',1.3,3.2)]),
- B([('setup1',.15)],[('grip','plain',0,1,1.7),('grip','plain',1,1,.45),('palm','plain',0,0,.4),('palm','plain',0,1,.9),('palm','plain',1,1,.5)],[C(.2,2.1,'Grip','just past shoulders'),('hands',.9,2.1),C(2.2,3.85,'Palms','facing forward')]),
+ B([('setup1',.15)],[('grip','plain',.55,.55,.4),('grip','plain',.55,1,1.1),('grip','plain',1,1,.65),('palm','plain',0,0,.4),('palm','plain',0,1,.9),('palm','plain',1,1,.5)],[C(.2,2.1,'Grip','just past shoulders'),('hands',.9,2.1),C(2.2,3.85,'Palms','facing forward')]),
  B([('setup2',.1)],[('in','plain',0,1,1.5),('under','plain',0,0,1.45),('off','plain',0,.3,.9),('off','plain',.3,1,2.1),('off','plain',1,1,.2)],[C(.15,1.45,'Step in','knees a little bent'),('knee',.7,1.45),C(1.55,2.95,'Bar','on your upper chest'),('chest',1.9,2.95),C(3.,3.9,'Stand up'),('up',3.,3.9),C(3.95,6.1,'Step back'),('back',4.,6.)]),
  B([('setup3',.1)],[('feet','plain',0,0,.1),('feet','plain',0,1,1.6),('feet','plain',1,1,.7)],[C(.2,2.3,'Feet','shoulder-width apart'),('wide',.9,2.3)]),
  B([('setup4',.15)],[('waist','plain',0,0,1.6),('ribs','plain',0,0,.2),('ribs','plain',0,1,1.3),('ribs','plain',1,1,1.4)],[C(.2,1.55,'Brace','your stomach'),('brace',.25,1.55),C(1.7,4.4,'Ribs down','protects your back'),('ribs',1.8,4.2)]),
@@ -13,7 +13,7 @@ BEATS=[
  B([('move2',.1)],[('top','plain',0,1,1.3),('top','plain',1,1,.5),('ears','plain',0,0,1.8)],[C(.2,1.75,'Arms straight'),('arms',.9,1.75),C(1.85,3.5,'Biceps','by your ears'),('ears',1.9,3.5)]),
  B([('move3',.1)],[('work','plain',1,1,.1),('work','plain',1,0,2.5),('work','plain',0,0,.4)],[C(.2,2.9,'Breathe in','and lower slowly'),('down',.3,2.7)]),
  B([('move4',.1)],[('side','plain',0,1,1.8),('side','plain',1,1,.2),('side','plain',1,0,2.),('side','plain',0,0,.1)],[C(.2,4.,'Knees still','only your arms move'),('still',.3,4.)]),
- B([('feel0',.1)],[('front','real',0,0,.4),('front','real',0,1,1.3),('front','real',1,1,.2),('low','real',1,1,.2),('low','real',1,0,1.6)],[C(.15,1.9,'Shoulders','front and sides'),('land',.3,1.8,'deltF'),C(2.,3.6,'And here','backs of your arms'),('land',2.05,3.5,'tri')]),
+ B([('feel0',.1)],[('front','real',0,0,.4),('front','real',0,1,1.3),('front','real',1,1,.2),('low','real',1,1,.3),('low','real',1,.86,1.5)],[C(.15,1.9,'Shoulders','front and sides'),('land',.3,1.8,'deltF'),C(2.,3.6,'And here','backs of your arms'),('land',2.05,3.5,'tri')]),
  B([('watch0',.1)],[('drift','plain',0,0,.3),('drift','plain',0,1,1.3),('drift','plain',1,1,.9),('drift','plain',1,0,.8),('side','plain',0,1,2.),('side','plain',1,1,.7)],[('path',.15,5.9),C(.5,2.45,'Not this','bar drifting forward',True),C(3.05,4.5,'This','straight up'),C(4.55,5.9,'Head through','under the bar')]),
  B([('remember',.1),('key',1.)],[('tall','real',0,0,.6),('tall','real',0,1,1.3),('tall','real',1,1,1.6),('work','real',0,0,.4)],[C(1.,2.1,'Squeeze','your glutes'),('glute',1.,2.1),C(2.2,3.5,'Stay tall',"don't lean back"),('tall',2.2,3.45)]),
 ]
@@ -22,7 +22,10 @@ REMIND=[('Squeeze','your glutes',.2,2.3,'glute',.3),('Breathe out','and press up
 SAME={'Squeeze':'key','Breathe out':'move1','Knees still':'move4','Lower slowly':'move3'}
 SPOT={'deltF':('deltR',(-1.,.6)),'delt':('deltR',(.15,-1.)),'tri':('triR',(-1.,.7)),'plate':('plateR',(-.55,1.)),'post':('lowR',(-1.,.2))}
 def tip(m,n,x,y,size=.10,gap=.012,**k): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); m.arrow([c+v*(gap+size)/m.z,c+v*(gap+size*.35*(1-m.grow(.4)))/m.z],**k)      # an arrow whose point is on a place, coming from (x right, y down)
-def land(m,n): q,v=SPOT[n]; tip(m,q,*v)
+def land(m,n):      # close up, where his red is big, the arrow stops at the edge of him
+    q,v=SPOT[n]
+    if m.p not in('front','low'): return tip(m,q,*v)
+    v=(.45,1.) if m.p=='low' else v; c,k=edge(m,q,v,.014); m.arrow([c+k*.10,c+k*.035*(1-m.grow(.4))])
 def here(m,n): q,v=SPOT[n]; tip(m,q,*v,gap=.09 if n=='plate' else .02)
 def edge(m,n,way,off=.03,far=.35,who='R'):      # the outside of him alone, coming in to a place from way (x right, y down)
     T=np.asarray(mask(m.p,m.i).getchannel(who))>128; h,w_=T.shape; v=np.array(way,float); v/=np.linalg.norm(v); c=m.at(n)
