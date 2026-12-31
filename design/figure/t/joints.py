@@ -238,6 +238,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'bbrw' in D: r.update(bbrw_spots(D,P))
     if 'bbsq' in D: r.update(bbsq_spots(D,P))
     if 'bnp' in D: r.update(bnp_spots(D,P))
+    if 'obp' in D: r.update(obp_spots(D,P))
     if 'lj' in D: r.update(lj_spots(D,P))
     if 'br' in D: r.update(br_spots(D,P))
     if 'cq' in D: r.update(cq_spots(D,P))
