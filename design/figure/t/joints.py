@@ -146,6 +146,7 @@ def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine:
     if mains==['scobl','forearms']: sc_red(o)
     if mains==['bqquads','gmax']: keep=bq_red()
     if mains==['lxquads']: keep=bq_red()
+    if mains==['lchams']: keep=lc_red()
     if mains==['gmax','hams','lowerback']: PLAIN or dlb_red(o)
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
@@ -243,6 +244,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'dw' in D: r.update(dw_spots(D,P))
     if 'tw' in D: r.update(tw_spots(D,P))
     if 'lx' in D: r.update(lx_spots(D,P))
+    if 'lc' in D: r.update(lc_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -270,6 +272,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if('bq' in D or 'bbsq' in D) and 'real' in looks: bq_swell(o,D,P,key)
     if 'lx' in D: bq_smooth(o)
     if 'lx' in D and 'real' in looks: lx_swell(o,D,P,key)
+    if 'lc' in D: bq_smooth(o)
+    if 'lc' in D and 'real' in looks: lc_swell(o,D,P,key)
     if 'bp' in D and 'real' in looks: swell_row(o,D,P,key,'bppull',0,('lats',))
     if 'lj' in D: bq_smooth(o); lj_red(o)
     if 'br' in D and 'real' in looks: swell_row(o,D,P,key,'brrow',0)
