@@ -93,9 +93,9 @@ def bones_shot(path,others,key):
 _pb=pose_bones; _bs=bones_shot; _q=next(o for o in OBJ if o.name=='right scapula'); BL2=_q.copy(); BL2.data=_q.data.copy(); BL2.data.flip_normals(); BL2.hide_render=True; sc.collection.objects.link(BL2)
 def pose_bones(D,P):      # the incline press shows both shoulder blades: the left one is the right one's mirror image, since both sides of him do the same there
     _pb(D,P)
-    if 'ip' in D:
+    if 'ip' in D or 'bnp' in D:
         o=next(o for o in OBJ if o.name=='right scapula'); v=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',v); BL2.data.vertices.foreach_set('co',theirs(ours(v.reshape(-1,3).astype('f8'))*[1,1,-1.]).astype('f4').ravel()); BL2.data.update()
-def bones_shot(path,others,key): BL2.hide_render=not key.startswith('ip'); _bs(path,others,key); BL2.hide_render=True
+def bones_shot(path,others,key): BL2.hide_render=not key.startswith(('ip','bnp')); _bs(path,others,key); BL2.hide_render=True
 WALL=-20.6      # just behind him: his hips reach it part way down (step 22), when the coach says to tap it
 _co={}
 def skin_of(o): v=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',v); return v.reshape(-1,3)
@@ -236,6 +236,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'dlb' in D: r.update(dlb_spots(D,P))
     if 'bbrw' in D: r.update(bbrw_spots(D,P))
     if 'bbsq' in D: r.update(bbsq_spots(D,P))
+    if 'bnp' in D: r.update(bnp_spots(D,P))
     if 'lj' in D: r.update(lj_spots(D,P))
     if 'br' in D: r.update(br_spots(D,P))
     if 'cq' in D: r.update(cq_spots(D,P))
@@ -256,6 +257,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
     if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
+    if 'bnp' in D and 'real' in looks: swell_press(o,D,P,key,'bnprep')
     if 'hc' in D and 'real' in looks: hc_swell(o,D,P,key)
     if 'tr' in D and 'real' in looks: swell_press(o,D,P,key,'trext')
     if 'cz' in D and 'real' in looks: cz_swell(o,D,P,key)
