@@ -105,14 +105,14 @@ def obp_hold(D,P,k,g=1.):      # both hands on the bar in the hooks; k: 0 at arm
         E,Q=obp_before(); Q=obp_both(E,Q,h,obp_reach(),unit(OBP_FACE),q[0],q[1],0.); e0=Q[IDX['lowerarm01.R']]; b=OBP_BODY[0]; E,Q=obp_stand(obp_feet(OBP_AWAY,OBP_ST0,OBP_TO0),b[1],sag=OBP_DROP,nk=b[2]); Q=obp_both(E,Q,h,a,p,*q); _OBP['el']=(e0,Q[IDX['lowerarm01.R']])
     e0,e1=_OBP['el']; return obp_both(D,P,h,obp_reach()*(1-k)+a*k,None if 0<k<1 else p if k else unit(OBP_FACE),q[0],q[1],q[2]*k,g,at=e0+(e1-e0)*k+np.array([0,-6.*np.sin(np.pi*k),0]) if 0<k<1 else None)
 def obphooks(u): D,P=obp_before(); P=su_hang(D,P,15.); D['obpc']=obp_hung(); return D,P,[obp_rack(34.*(1-obp_e(u)))]      # stood before the empty rack: its hooks slide up to his upper chest
-OBP_ARC=(-7.,10.,3.)      # how far each hand swings back, up and out on its way to the bar
+OBP_ARC=(-5.,10.,3.)      # how far each hand swings back, up and out on its way to the bar
 def obpgrip(u):      # his hands come up from his sides to the bar (.62) and shut round it (1)
     D,P=obp_before(); r=obp_e(u/.62); g=obp_e((u-.62)/.38); E={k:v.copy() for k,v in D.items()}; Q=su_hang(E,P,15.) if r<1 else P; Q1=obp_hold(D,P,0.,g); P=Q1
     if r<1:
         for s,sg in(('.R',1.),('.L',-1.)):
             w0,w1=Q[IDX['wrist'+s]],Q1[IDX['wrist'+s]]; W_=slerp(E['wrist'+s],D['wrist'+s],obp_e(r*1.1)); h={n:slerp(E['wrist'+s].T@E[n+s],D['wrist'+s].T@D[n+s],r) for n in SUHA}; w=w0+(w1-w0)*r+np.sin(np.pi*r)*np.array(OBP_ARC)*[1,1,sg]
             for b in SU_ARMB: D[b+s]=slerp(E[b+s],D[b+s],r)
-            P=fk(D,P[IDX['root']]); p=(1-r)*unit(Q[IDX['lowerarm01'+s]]-Q[IDX['upperarm01'+s]])+r*OBP_FACE*[1,1,sg]
+            P=fk(D,P[IDX['root']]); n_,v_=unit(w0-Q[IDX['upperarm01'+s]]),Q[IDX['lowerarm01'+s]]-Q[IDX['upperarm01'+s]]; p=(1-r)*unit(v_-(v_@n_)*n_)+r*OBP_FACE*[1,1,sg]
             for n in SUHA: D[n+s]=W_@h[n]
             for _ in range(4): arm_to(D,P,s,w,pole=p); P=fk(D,P[IDX['root']])
             settle(D,P,s); P=fk(D,P[IDX['root']])
