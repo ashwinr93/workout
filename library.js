@@ -1818,7 +1818,7 @@ const EX = {
   },
   chestpress: {
     name: "Machine Chest Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
-    kit: ["chestpress"],
+    kit: ["chestpress"], film: true,
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "beginner", easyOn: [], loads: [], harder: ["benchpress"],
     key: "Shoulders back; don't lock your elbows",
