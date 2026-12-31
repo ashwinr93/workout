@@ -710,7 +710,7 @@ def bnp_check(mv,u,_at={}):      # the barbell bench press: the bar level; it to
     q=X[(np.abs(X[:,2])<wd-.5)&(X[:,0]>a_+.5)&(X[:,0]<b_-.5)]; m=int(((q[:,1]<top-1)&(q[:,1]>top-7.5)).sum()); w+=['%d points in the pad'%m]*bool(m)
     for s in('.R','.L'):
         m=own(s,'foot'); r_=RESTB[:,0]; z=r_-r_[m].min(); f=[v(X[m&n][:,1].min()-FL) for n in(z<6,z>14)]; k['foot'+s]=f; w+=['foot'+s]*bool(min(f)<-.3 or max(f)>.3); w+=['foot moved'+s]*bool(np.linalg.norm(P[IDX['foot'+s]]-_at.setdefault(s,P[IDX['foot'+s]].copy()))>.05)
-    tr=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own('','root','pelvis','spine','upperleg','neck','head')[q].all()]); k['forearms from him']=[v(xb_near(tr,X[own(s,'lowerarm','wrist','meta','finger')]).min()) for s in('.R','.L')]; w+=['a forearm in him']*bool(min(k['forearms from him'])<-.3)
+    tr=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own('','root','pelvis','spine','upperleg','neck','head')[q].all()]); k['forearms from him']=[v(xb_near(tr,X[own(s,'lowerarm','wrist','meta','finger')]).min()) for s in('.R','.L')]; w+=['a hand or forearm in him']*bool(min(k['forearms from him'])<(-1.4 if mv=='bnplie' and u<.4 else -.3))      # sat, his hands rest on his thighs: as a palm settles into the flesh
     bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in BNP_MOVES:
     for u in np.linspace(0,1,n): bnp_check(mv,float(u))

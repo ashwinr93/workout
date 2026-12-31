@@ -108,9 +108,10 @@ def bnparms(u):      # the bar at his chest; the safety arms come up to just und
 # ---- lying down
 BNP_SAT=(4.,2.,0.,2.,-4.)      # sat up: how far each part leans back, degrees
 BNP_WAITS=((0.,.30),(.03,.22),(.10,.10),(.16,0.),(.20,0.))      # as he lies back: how long each part waits, and how long before the end it is there
+BNP_THIGH=(19.,16.6,1.,.26)      # his hand on his thigh: the wrist from the hip joint along the thigh, up from the bone and out, cm; how much the hand points down on to it
 def bnp_hand_on(D,P,s):      # sat, a hand resting on his thigh
-    sg=1. if s=='.R' else -1.; H,k=P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]]; t=unit(k-H); n=unit(np.array([0,1.,0])-t[1]*t); w=H+t*20.+n*10.5+np.array([0,0,sg*1.])
-    P=arm_ik(D,P,s,w,np.array([-.7,-.5,.75*sg]),.2); set_hand(D,s,unit(t-.16*n),-n); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,8,12,10,6,3); return fk(D,P[IDX['root']])
+    sg=1. if s=='.R' else -1.; H,k=P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]]; t=unit(k-H); n=unit(np.array([0,1.,0])-t[1]*t); l,h,o,d=BNP_THIGH; w=H+t*l+n*h+np.array([0,0,sg*o])
+    P=arm_ik(D,P,s,w,np.array([-.7,-.5,.75*sg]),.2); set_hand(D,s,unit(t-d*n),-n); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,8,12,10,6,3); return fk(D,P[IDX['root']])
 def bnplie(u):      # sat on the end of the bench, his back to the bar (0); lies back until his eyes are under it, his hands coming up (1)
     a=[p+(q-p)*bnp_e((u-w)/(1-w-v)) for p,q,(w,v) in zip(BNP_SAT,bnp_lie(),BNP_WAITS)]; back=bnp_e((u-.6)/.4); D,P=bnp_body(back,a=a); g=bnp_e((u-.30)/.70); h=bnp_hung()
     if 'sat' not in _BNP:
