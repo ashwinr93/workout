@@ -1960,7 +1960,7 @@ const EX = {
   },
   ohp: {
     name: "Barbell Overhead Press", sets: 3, reps: "6–8", unit: "reps", rest: 120,
-    kit: ["barbell", "rack"],
+    kit: ["barbell", "rack"], film: true,
     muscles: { main: ["delts", "triceps"], help: ["traps", "upperback", "abs"] },
     type: "pushup", level: "intermediate", easyOn: [], loads: ["shoulders", "lowerback"], easier: ["seatedohp"],
     key: "Squeeze your glutes; don't lean back",
