@@ -233,6 +233,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'bq' in D: r.update(bq_spots(D,P))
     if 'bp' in D: r.update(bp_spots(D,P))
     if 'dlb' in D: r.update(dlb_spots(D,P))
+    if 'bbsq' in D: r.update(bbsq_spots(D,P))
     if 'lj' in D: r.update(lj_spots(D,P))
     if 'br' in D: r.update(br_spots(D,P))
     if 'cq' in D: r.update(cq_spots(D,P))
@@ -242,7 +243,7 @@ def spots(D,P):      # places worth naming, in the picture
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
 def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
-    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:kit for n in BBL_KINDS},**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall')},rim=0)
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:kit for n in(*BBL_KINDS,*RCK_KINDS)},**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall')},rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN
@@ -260,8 +261,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'ep' in D and 'real' in looks: ep_swell(o,D,P,key)
     if 'sb' in D and 'real' in looks: sb_swell(o,D,P,key)
     if 'tb' in D and 'real' in looks: tb_swell(o,D,P,key)
-    if 'bq' in D: bq_smooth(o)
-    if 'bq' in D and 'real' in looks: bq_swell(o,D,P,key)
+    if 'bq' in D or 'bbsq' in D: bq_smooth(o)
+    if('bq' in D or 'bbsq' in D) and 'real' in looks: bq_swell(o,D,P,key)
     if 'bp' in D and 'real' in looks: swell_row(o,D,P,key,'bppull',0,('lats',))
     if 'lj' in D: bq_smooth(o); lj_red(o)
     if 'br' in D and 'real' in looks: swell_row(o,D,P,key,'brrow',0)
