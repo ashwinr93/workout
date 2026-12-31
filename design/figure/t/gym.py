@@ -41,6 +41,8 @@ def gym_stack(at,rise,pin=5,wide=(1.,0,0),face=(0,0,1.)):      # at: the middle 
         up=rise if i<=pin else 0.; h=tops-(i+.5)*(t+g['gap'])+up; o+=[('box',p(0,h),np.array([hw,t/2,hd]),R,'gymstack',.45)]
         if i==pin: o+=gym_cyl(p(0,h,hd-1.),p(0,h,hd+2.2),.6,'gymsteel',.1)+gym_cyl(p(0,h,hd+2.),p(0,h,hd+6.),1.9,'gympin',.7)
     o+=gym_cyl(p(0,g['shelf']+.5+rise),p(0,tops+rise+2.2),1.3,'gymsteel',.3)+gym_cable(p(0,tops+rise+2.),p(0,g['tall']-3.)); return o
+def gym_pin(stack,out):      # the same stack with its pin drawn so far out: the rod shows, and only all the way in does its knob touch the plate
+    i=next(j for j,p in enumerate(stack) if p[-1]=='gympin'); _,q,c,ax,m=stack[i]; rod=gym_cyl(c-ax*(2.+GYM_ST['half'][1]),c+ax*.3,.6,'gymsteel',.1); f=lambda p:(p[0],p[1],p[2]+ax*out,p[3],p[4]); return stack[:i-1]+[f(p) for p in rod]+[f(stack[i])]+stack[i+1:]
 def gym_cable(a,b,r=.45): return gym_cyl(a,b,r,'gymcable',.05)
 # ---- drawing
 def gym_sweep(C,r,mat,n=28):
