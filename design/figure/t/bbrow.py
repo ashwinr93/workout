@@ -7,7 +7,7 @@ BBRW_KG=60.      # the bar's weight, for his balance
 BBRW_OVER=9.5      # where his weight and the bar's together are, in front of his ankles, cm: a little toward his toes with the bar hanging, a little toward his heels with it at his ribs
 BBRW_HANG=-2.     # how far behind the point straight under his shoulders the bar hangs, cm: his back holds it in a little
 BBRW_LONG=.1      # how much longer than SU_ALEN his hanging arm is, so that it looks straight (measure.py)
-BBRW_RIB=118.      # the height, on the scan stood up, of the place the bar touches: his lower ribs
+BBRW_RIB=120.      # the height, on the scan stood up, of the place the bar touches: his lower ribs
 BBRW_YAW=(-4.,2.)      # how far his fingers point in, arms hanging and at the ribs: his forearms come in a little on their way down to the bar
 BBRW_BLADE=((-12.,14.),(0.,-3.),(.16,.30))      # his shoulder blades, hanging and at the ribs: how far back, how far up, degrees; and how much of the arm's movement each follows
 BBRW_POLE=((-1.,0.,.35),(-.80,.50,.28))      # which way his elbows bend, hanging and at the ribs: back past his sides, not out
@@ -62,17 +62,21 @@ def bbrwhinge(u):      # stood with the bar (0), hips back into the lean (1). Th
     e=bbrw_e(u); D0,P0=bbrw_body(); x1=bbrw_under(P0); t1=_BBRW[(BBRW_LEAN,BBRW_SHIN)][2]; le0,sh0,th0=dlb_way(0.); D,P=bbrw_stance(*(a+(b-a)*e for a,b in((le0,BBRW_LEAN),(sh0,BBRW_SHIN),(th0,t1)))); c=bbrw_hang(D,P,DLB_X+(x1-DLB_X)*e,0.); P,_=bbrw_arms(D,P,c,0.); return bbrw_done(D,P,c)
 def bbrwlift(u):      # picking it up as a deadlift: on the floor (0), stood with it (1)
     le,sh,th=dlb_way(1.-u); D,P=bbrw_stance(le,sh,th); y=dlb_hang(D,P,le)[0]; e=bbrw_e(u); y+=(bbrw_hang(D,P,DLB_X)[1]-y)*e if e else 0.; c=np.array([DLB_X,y,0.]); P,_=bbrw_arms(D,P,c,0.); return bbrw_done(D,P,c)
-MOVES.update(bbrwrow=bbrwrow,bbrwfault=bbrwfault,bbrwhinge=bbrwhinge,bbrwlift=bbrwlift)
-BBRW_ALL=('bbrwrow','bbrwfault','bbrwhinge','bbrwlift')
+MOVES.update(bbrwrow=bbrwrow,bbrwfault=bbrwfault,bbrwhinge=bbrwhinge,bbrwlift=bbrwlift,bbrwarm=bbrwrow)      # bbrwarm: the rep again, with the front of his upper arms in red
+BBRW_ALL=('bbrwrow','bbrwfault','bbrwhinge','bbrwlift','bbrwarm')
 _bbrw_df=deform
 def deform(D,P): X=_bbrw_df(D,P); return su_thin(D,P,su_hips(D,P,X)) if 'bbrw' in D else X
 def bbrw_spots(D,P):      # places the marks need: shoulders, elbows, hands and their knuckles, hips, knees and feet on both sides, the bar and the place on his ribs it goes to, and the red on his back
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; f0=RESTB[:,1].min(); c=D['bbrwc']; T=D['spine01']; r={}
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
-        A=P[IDX['foot'+s]]; r.update({'sho'+n:P[IDX['upperarm01'+s]],'elb'+n:P[IDX['lowerarm01'+s]],'wri'+n:P[IDX['wrist'+s]],'bic'+n:near(HEADS[IDX['upperarm01'+s]]+(HEADS[IDX['lowerarm01'+s]]-HEADS[IDX['upperarm01'+s]])*.6+np.array([7.,0,0])),'fist'+n:c+np.array([0,0,sg*DLB_HAND]),'hipj'+n:P[IDX['upperleg01'+s]],'hipS'+n:P[IDX['upperleg01'+s]]+np.array([0,0,sg*7.]),'kne'+n:P[IDX['lowerleg01'+s]],'foo'+n:np.array([A[0]+8.,FL+5.,A[2]+sg*2.]),'fooF'+n:np.array([A[0]+8.,FL,A[2]+sg*2.]),'lat'+n:near(np.array([HEADS[IDX['spine03']][0]-6.,f0+BBRW_RIB+5.,sg*13.])),'bld'+n:near(np.array([HEADS[IDX['spine01']][0]-12.,HEADS[IDX['upperarm01.R']][1]-5.,sg*7.]))})
-    e=P[IDX['head']]+D['head']@np.array([9.,8.,0]); g=D['head']@rz(-12.)@np.array([1.,0,0]); r.update({'bar':c,'rib':near(np.array([RESTB[BBRW_TRUNK][:,0].max(),f0+BBRW_RIB,0.])),'mid':near(np.array([HEADS[IDX['spine01']][0]-12.,HEADS[IDX['upperarm01.R']][1]-5.,0])),'eyes':e,'sees':e+g*min(300.,(e[1]-FL)/max(1e-3,-g[1])),'toes':np.array([P[IDX['foot.R']][0]+20.,FL,0.]),'under':np.array([c[0],FL,0.])}); return r
-BBRW_SPINE=((100.,6.5),(108.,5.4),(116.,4.4),(122.,3.4),(128.,2.1),(134.,1.3),(140.,1.))      # the bare strip down the middle of his back: how high on the scan, and how far out from the spine it goes there, cm
-BBRW_FOOT=(97.,.60,15.)      # where the lats' red has gone at its foot, how much higher away from the middle of its tip, and over how much it fades, cm
+        A=P[IDX['foot'+s]]; r.update({'sho'+n:P[IDX['upperarm01'+s]],'elb'+n:P[IDX['lowerarm01'+s]],'wri'+n:P[IDX['wrist'+s]],'bic'+n:near(HEADS[IDX['upperarm01'+s]]+(HEADS[IDX['lowerarm01'+s]]-HEADS[IDX['upperarm01'+s]])*.6+np.array([7.,0,0])),'fist'+n:c+np.array([0,0,sg*DLB_HAND]),'hipj'+n:P[IDX['upperleg01'+s]],'hipS'+n:P[IDX['upperleg01'+s]]+np.array([0,0,sg*7.]),'kne'+n:P[IDX['lowerleg01'+s]],'foo'+n:np.array([A[0]+8.,FL+5.,A[2]+sg*2.]),'fooF'+n:np.array([A[0]+8.,FL,A[2]+sg*2.]),'lat'+n:near(np.array([HEADS[IDX['spine03']][0]-6.,f0+114.,sg*12.5])),'bld'+n:near(np.array([HEADS[IDX['spine01']][0]-12.,HEADS[IDX['upperarm01.R']][1]-5.,sg*7.]))})
+    e=P[IDX['head']]+D['head']@np.array([9.,8.,0]); g=D['head']@rz(-12.)@np.array([1.,0,0]); r.update({'bar':c,'rib':near(np.array([RESTB[BBRW_TRUNK][:,0].max(),f0+BBRW_RIB,0.])),'mid':near(np.array([HEADS[IDX['spine01']][0]-12.,HEADS[IDX['upperarm01.R']][1]-5.,0])),'eyes':e,'sees':e+g*min(300.,(e[1]-FL)/max(1e-3,-g[1])),'waist':near(np.array([RESTB[BBRW_TRUNK][:,0].max(),f0+108.,0.])),'toes':np.array([P[IDX['foot.R']][0]+20.,FL,0.]),'under':np.array([c[0],FL,0.])}); return r
+BBRW_SPINE=((100.,6.5),(108.,5.4),(116.,4.4),(122.,2.8),(128.,1.2),(134.,.6),(140.,.6))      # the bare strip down the middle of his back: how high on the scan, and how far out from the spine it goes there, cm
+BBRW_FOOT=(93.,.55,16.)      # where the lats' red has gone at its foot, how much higher away from the middle of its tip, and over how much it fades, cm
 def bbrw_red(o):      # seen from behind and above, the scan's bare strip has a square step where the shoulder muscles' tendon meets the lower back, and the lats end in a hard point: here the strip is one long soft wedge, and the lats fade out in a tongue
-    st=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); y,z=_H[:,1],np.abs(_H[:,2]); t,b,n_=BBRW_FOOT; x=np.where(_H[:,0]<HEADS[IDX['spine03']][0]+4.,st((z-np.interp(y,*zip(*BBRW_SPINE)))/2.+.5),1.)*st((y-t-b*np.abs(z-10.)**1.5)/n_)
-    for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',(v*x).astype('f4'))
+    st=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); y,z=_H[:,1],np.abs(_H[:,2]); t,b,n_=BBRW_FOOT; x=np.where(_H[:,0]<HEADS[IDX['spine03']][0]+4.,st((z-np.interp(y,*zip(*BBRW_SPINE)))/2.+.5),1.)*st((y-t-b*np.abs(z-10.)**1.5)/n_); fill=np.where(_H[:,0]<HEADS[IDX['spine03']][0]+4.,st((y-119.)/7.)*(1-st((y-134.)/5.))*st((5.5-z)/2.)*(1-.6*np.exp(-(z/.7)**2)),0.)      # between his shoulder blades, where the coach says it is felt, the scan has a bare band of tendon: red but for the thin line of the spine
+    for n in('main','bulk'):
+        v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); v=np.maximum(v*x,fill)
+        for _ in range(10): v=.35*v+.65*nbf(v)
+        q.foreach_set('value',v.astype('f4'))
+    v=np.empty(NV,'f4'); q=o.data.attributes['tendon'].data; q.foreach_get('value',v); q.foreach_set('value',(v*(1-np.clip(fill*1.6,0,1))).astype('f4'))
