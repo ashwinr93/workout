@@ -1,0 +1,254 @@
+{
+ "name": "Machine chest press",
+ "seconds": 52.2,
+ "loop": 27.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.75,
+   "clip": "name",
+   "text": "Machine chest press."
+  },
+  {
+   "at": 2.85,
+   "until": 5.14,
+   "clip": "works",
+   "text": "This one works your chest and triceps."
+  },
+  {
+   "at": 5.9,
+   "until": 7.54,
+   "clip": "kit",
+   "text": "You need a chest press machine."
+  },
+  {
+   "at": 7.8,
+   "until": 11.28,
+   "clip": "setup0",
+   "text": "Set the seat so the handles line up with the middle of your chest."
+  },
+  {
+   "at": 12.05,
+   "until": 16.42,
+   "clip": "setup1",
+   "text": "Put the pin fully in at a light weight: a half-in pin can let the weights drop."
+  },
+  {
+   "at": 16.75,
+   "until": 19.68,
+   "clip": "setup2",
+   "text": "Feet flat on the floor: that steadies your body."
+  },
+  {
+   "at": 20.05,
+   "until": 23.44,
+   "clip": "setup3",
+   "text": "Sit back against the pad and grip the middle of the handles."
+  },
+  {
+   "at": 24.25,
+   "until": 26.76,
+   "clip": "move0",
+   "text": "Breathe out and press the handles away from you."
+  },
+  {
+   "at": 27.2,
+   "until": 31.4,
+   "clip": "move1",
+   "text": "Think of bringing your elbows toward each other: that keeps the work in your chest."
+  },
+  {
+   "at": 31.75,
+   "until": 35.68,
+   "clip": "move2",
+   "text": "Breathe in and bring the handles back slowly, in line with your chest."
+  },
+  {
+   "at": 35.9,
+   "until": 37.84,
+   "clip": "move3",
+   "text": "Stop just before the weights touch."
+  },
+  {
+   "at": 38.35,
+   "until": 40.86,
+   "clip": "feel0",
+   "text": "Across your chest and the backs of your arms."
+  },
+  {
+   "at": 41.35,
+   "until": 46.65,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging as you press. Keep your shoulders down, away from your ears."
+  },
+  {
+   "at": 47.0,
+   "until": 47.83,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 47.9,
+   "until": 50.15,
+   "clip": "key",
+   "text": "Shoulders back, don't lock your elbows."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.95,
+   "until": 4.7,
+   "title": "Chest"
+  },
+  {
+   "at": 4.75,
+   "until": 5.65,
+   "title": "Triceps",
+   "sub": "backs of your arms"
+  },
+  {
+   "at": 6.0,
+   "until": 7.6,
+   "title": "The machine",
+   "sub": "a chest press"
+  },
+  {
+   "at": 7.8,
+   "until": 9.95,
+   "title": "Seat",
+   "sub": "raise or lower it"
+  },
+  {
+   "at": 10.05,
+   "until": 11.8,
+   "title": "Handles",
+   "sub": "level with mid-chest"
+  },
+  {
+   "at": 12.1,
+   "until": 16.45,
+   "title": "Start light",
+   "sub": "pin fully in"
+  },
+  {
+   "at": 16.8,
+   "until": 19.75,
+   "title": "Feet flat",
+   "sub": "on the floor"
+  },
+  {
+   "at": 20.1,
+   "until": 21.5,
+   "title": "Sit back",
+   "sub": "against the pad"
+  },
+  {
+   "at": 21.6,
+   "until": 23.95,
+   "title": "Grip",
+   "sub": "the middle of the handles"
+  },
+  {
+   "at": 24.3,
+   "until": 26.95,
+   "title": "Breathe out",
+   "sub": "press the handles away"
+  },
+  {
+   "at": 27.3,
+   "until": 29.7,
+   "title": "Elbows",
+   "sub": "closing in"
+  },
+  {
+   "at": 29.8,
+   "until": 31.5,
+   "title": "Your chest",
+   "sub": "does the work"
+  },
+  {
+   "at": 31.8,
+   "until": 35.1,
+   "title": "Breathe in",
+   "sub": "bring them back slowly"
+  },
+  {
+   "at": 35.4,
+   "until": 38.1,
+   "title": "Stop",
+   "sub": "before the weights touch"
+  },
+  {
+   "at": 38.4,
+   "until": 39.6,
+   "title": "Feel it here",
+   "sub": "across your chest"
+  },
+  {
+   "at": 39.7,
+   "until": 41.1,
+   "title": "And here",
+   "sub": "backs of your arms"
+  },
+  {
+   "at": 41.7,
+   "until": 44.15,
+   "title": "Not this",
+   "sub": "shoulders by your ears",
+   "bad": true
+  },
+  {
+   "at": 45.25,
+   "until": 46.8,
+   "title": "This",
+   "sub": "shoulders down"
+  },
+  {
+   "at": 47.5,
+   "until": 48.75,
+   "title": "Shoulders back"
+  },
+  {
+   "at": 48.9,
+   "until": 51.4,
+   "title": "Don't lock",
+   "sub": "keep your elbows soft"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.15,
+   "until": 1.95,
+   "title": "Breathe out",
+   "sub": "press the handles away",
+   "line": "move0"
+  },
+  {
+   "at": 7.5,
+   "until": 10.5,
+   "title": "Breathe in",
+   "sub": "bring them back slowly",
+   "line": "move2"
+  },
+  {
+   "at": 11.8,
+   "until": 13.6,
+   "title": "Don't lock",
+   "sub": "keep your elbows soft",
+   "line": "key"
+  },
+  {
+   "at": 16.4,
+   "until": 20.2,
+   "title": "Shoulders down",
+   "sub": "keep them low",
+   "line": "watch0"
+  }
+ ]
+}
