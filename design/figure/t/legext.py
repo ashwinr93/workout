@@ -3,7 +3,7 @@
 LX_SEAT=(56.,5.,20.)      # the seat's face at the crease: how high off the floor; how much its front is tipped up, degrees; half its width
 LX_BACK=80.      # how steep the back pad is, degrees from flat
 LX_GIVE=.6      # how far he settles into the pads, cm
-LX_TURN=(5.,15.,91.)      # how far the lever has come forward from hanging straight down: resting on its stop, at the bottom of a rep (the weights just apart), and at the top, his legs straight, degrees
+LX_TURN=(5.,15.,84.)      # how far the lever has come forward from hanging straight down: resting on its stop, at the bottom of a rep (the weights just apart), and at the top, his legs straight, degrees
 LX_CAM=15.5      # the wheel the cable winds on: it lifts the stack this much for each radian the lever turns, cm
 LX_ROLL=(34.,5.2,34.)      # the roller: how far down the lever from the pivot, its radius and its length
 LX_OFF=10.2      # how far in front of the pivot the arm runs, so that it stays in front of his shin
@@ -98,7 +98,7 @@ def lx_at(a,r=None,shift=0.,out=0.,side=-1.,hands=1.):
 # ---- what he does
 LX_FAR=-11.      # before he moves the back pad: how far too far back it is, cm
 LX_HIGH=21.      # and how far down the lever the shin pad is, before he sets it: half way down his shins
-LX_ROLLED=44.      # the mistake: how far his legs roll out, degrees
+LX_ROLLED=41.      # the mistake: how far his legs roll out, degrees
 lx_turned=lambda u:float(lx_mix(LX_TURN[1],LX_TURN[2],u))
 def lx_rep(u): return lx_at(lx_turned(u))      # the weights just apart (0), his legs straight (1)
 def lx_lift(u): return lx_at(float(lx_mix(LX_TURN[0],LX_TURN[2],u)))      # the first one: from the weights resting
