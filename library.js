@@ -1850,7 +1850,7 @@ const EX = {
   },
   bbsquat: {
     name: "Barbell Back Squat", sets: 3, reps: "6–8", unit: "reps", rest: 180,
-    kit: ["barbell", "rack"],
+    kit: ["barbell", "rack"], film: true,
     muscles: { main: ["quads", "glutes"], help: ["adductors", "hams", "lowerback", "abs"] },
     type: "squat", level: "intermediate", easyOn: [], loads: ["knees", "lowerback"], easier: ["gobletsquat"],
     key: "Chest up; knees out over your toes",
