@@ -2027,7 +2027,7 @@ const EX = {
   // ---------- Gap fillers (batch 3) ----------
   tablerow: {
     name: "Table Row", sets: 3, reps: "8–10", unit: "reps", rest: 60,
-    kit: ["table"],
+    kit: ["table"], film: true,
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts", "abs"] },
     type: "pull", level: "beginner", easyOn: [], loads: [],
     key: "Body straight; pull your chest to the table",

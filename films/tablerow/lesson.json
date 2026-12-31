@@ -1,0 +1,238 @@
+{
+ "name": "Table rows",
+ "seconds": 59.0,
+ "loop": 30.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.4,
+   "clip": "name",
+   "text": "Table rows."
+  },
+  {
+   "at": 2.7,
+   "until": 4.8,
+   "clip": "works",
+   "text": "This one works your upper back and lats."
+  },
+  {
+   "at": 6.0,
+   "until": 7.42,
+   "clip": "kit",
+   "text": "You need a sturdy table."
+  },
+  {
+   "at": 7.9,
+   "until": 12.55,
+   "clip": "setup0",
+   "text": "Use a heavy, solid table: a light one can tip over onto you as you pull."
+  },
+  {
+   "at": 13.0,
+   "until": 15.88,
+   "clip": "setup1",
+   "text": "Lie on your back under it, your chest below the edge."
+  },
+  {
+   "at": 16.3,
+   "until": 19.75,
+   "clip": "setup2",
+   "text": "Grip the edge, hands about shoulder-width apart, arms straight."
+  },
+  {
+   "at": 21.0,
+   "until": 25.75,
+   "clip": "setup3",
+   "text": "Bend your knees and put your feet flat: it's easier, straight legs make it harder."
+  },
+  {
+   "at": 26.2,
+   "until": 29.85,
+   "clip": "setup4",
+   "text": "Brace your stomach and squeeze your glutes: that holds your hips up."
+  },
+  {
+   "at": 30.5,
+   "until": 34.19,
+   "clip": "move0",
+   "text": "Breathe out and pull, driving your elbows down toward the floor."
+  },
+  {
+   "at": 34.7,
+   "until": 37.32,
+   "clip": "move1",
+   "text": "Squeeze your shoulder blades together at the top."
+  },
+  {
+   "at": 37.8,
+   "until": 41.09,
+   "clip": "move2",
+   "text": "Breathe in and lower slowly until your arms are straight."
+  },
+  {
+   "at": 41.9,
+   "until": 45.87,
+   "clip": "feel0",
+   "text": "Feel it across your upper back, the sides of your back and your biceps."
+  },
+  {
+   "at": 46.8,
+   "until": 52.44,
+   "clip": "watch0",
+   "text": "A common mistake is your hips sagging toward the floor. Squeeze your glutes, or bend your knees more."
+  },
+  {
+   "at": 52.8,
+   "until": 53.63,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 53.7,
+   "until": 56.07,
+   "clip": "key",
+   "text": "Body straight, pull your chest to the table."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.7,
+   "until": 4.2,
+   "title": "Upper back"
+  },
+  {
+   "at": 4.3,
+   "until": 5.6,
+   "title": "And lats",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 6.1,
+   "until": 7.6,
+   "title": "A sturdy table"
+  },
+  {
+   "at": 7.9,
+   "until": 12.6,
+   "title": "Heavy and solid",
+   "sub": "so it can't tip over"
+  },
+  {
+   "at": 13.1,
+   "until": 16.0,
+   "title": "Lie under it",
+   "sub": "chest below the edge"
+  },
+  {
+   "at": 16.4,
+   "until": 19.0,
+   "title": "Grip the edge",
+   "sub": "shoulder-width apart"
+  },
+  {
+   "at": 19.2,
+   "until": 20.7,
+   "title": "Fingers on top",
+   "sub": "thumbs under"
+  },
+  {
+   "at": 21.1,
+   "until": 25.8,
+   "title": "Bend your knees",
+   "sub": "feet flat"
+  },
+  {
+   "at": 26.3,
+   "until": 27.9,
+   "title": "Hips up",
+   "sub": "squeeze your glutes"
+  },
+  {
+   "at": 28.0,
+   "until": 30.1,
+   "title": "One straight line",
+   "sub": "from knee to shoulder"
+  },
+  {
+   "at": 30.6,
+   "until": 32.7,
+   "title": "Pull up",
+   "sub": "breathing out"
+  },
+  {
+   "at": 32.8,
+   "until": 34.3,
+   "title": "Chest to the edge"
+  },
+  {
+   "at": 34.8,
+   "until": 37.6,
+   "title": "Squeeze",
+   "sub": "your shoulder blades"
+  },
+  {
+   "at": 37.9,
+   "until": 41.4,
+   "title": "Lower slowly",
+   "sub": "breathing in"
+  },
+  {
+   "at": 42.2,
+   "until": 46.0,
+   "title": "Feel it here",
+   "sub": "upper back and sides"
+  },
+  {
+   "at": 46.8,
+   "until": 49.6,
+   "title": "Not this",
+   "sub": "hips sagging",
+   "bad": true
+  },
+  {
+   "at": 50.8,
+   "until": 52.6,
+   "title": "This",
+   "sub": "squeeze your glutes"
+  },
+  {
+   "at": 53.7,
+   "until": 58.2,
+   "title": "Body straight",
+   "sub": "chest to the table"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 5.6,
+   "title": "Body straight",
+   "sub": "chest to the table",
+   "line": "key"
+  },
+  {
+   "at": 6.4,
+   "until": 8.8,
+   "title": "Pull up",
+   "line": "move0"
+  },
+  {
+   "at": 15.0,
+   "until": 17.8,
+   "title": "Lower slowly",
+   "line": "move2"
+  },
+  {
+   "at": 18.6,
+   "until": 23.9,
+   "title": "Body straight",
+   "line": "key"
+  }
+ ]
+}
