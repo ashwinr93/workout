@@ -1786,7 +1786,7 @@ const EX = {
   },
   cablerow: {
     name: "Seated Cable Row", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["cablerow"],
+    kit: ["cablerow"], film: true,
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts"] },
     type: "pull", level: "beginner", easyOn: [], loads: [], easier: ["bandrow"],
     key: "Sit tall; move your arms, not your back",
