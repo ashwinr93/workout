@@ -1,0 +1,180 @@
+{
+ "name": "Doorway chest stretch",
+ "seconds": 45.8,
+ "loop": 24.0,
+ "getin": 15.2,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.75,
+   "clip": "name",
+   "text": "Doorway chest stretch."
+  },
+  {
+   "at": 2.95,
+   "until": 4.66,
+   "clip": "works",
+   "text": "This one stretches your chest."
+  },
+  {
+   "at": 6.95,
+   "until": 8.21,
+   "clip": "kit",
+   "text": "You need a doorway."
+  },
+  {
+   "at": 8.7,
+   "until": 12.88,
+   "clip": "setup0",
+   "text": "Stand in a doorway, elbows at shoulder height and forearms on the frame."
+  },
+  {
+   "at": 14.0,
+   "until": 18.87,
+   "clip": "setup1",
+   "text": "Put one foot in front of the other: it moves your chest forward while your arms stay put."
+  },
+  {
+   "at": 19.8,
+   "until": 23.98,
+   "clip": "move0",
+   "text": "Step and lean gently forward until you feel a stretch across your chest."
+  },
+  {
+   "at": 24.7,
+   "until": 26.75,
+   "clip": "move1",
+   "text": "Stay upright, looking straight ahead."
+  },
+  {
+   "at": 28.3,
+   "until": 31.6,
+   "clip": "feel0",
+   "text": "Feel it across your chest, and perhaps the front of your shoulder."
+  },
+  {
+   "at": 32.8,
+   "until": 38.66,
+   "clip": "watch0",
+   "text": "A common mistake is your shoulders rolling forward. Keep your shoulder blades back to stretch your chest."
+  },
+  {
+   "at": 40.8,
+   "until": 41.63,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 41.7,
+   "until": 44.42,
+   "clip": "key",
+   "text": "Gentle stretch, there should be no shoulder pain."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.1,
+   "until": 6.1,
+   "title": "Chest",
+   "sub": "both sides"
+  },
+  {
+   "at": 6.95,
+   "until": 8.5,
+   "title": "A doorway"
+  },
+  {
+   "at": 8.7,
+   "until": 13.5,
+   "title": "Forearms flat",
+   "sub": "elbows shoulder high"
+  },
+  {
+   "at": 14.1,
+   "until": 19.3,
+   "title": "One foot in front",
+   "sub": "your arms stay put"
+  },
+  {
+   "at": 19.9,
+   "until": 24.2,
+   "title": "Lean gently",
+   "sub": "until you feel it"
+  },
+  {
+   "at": 24.7,
+   "until": 27.6,
+   "title": "Stay upright",
+   "sub": "look straight ahead"
+  },
+  {
+   "at": 28.4,
+   "until": 32.3,
+   "title": "Feel it here",
+   "sub": "across your chest"
+  },
+  {
+   "at": 33.1,
+   "until": 36.2,
+   "title": "Not this",
+   "sub": "shoulders rolled forward",
+   "bad": true
+  },
+  {
+   "at": 37.0,
+   "until": 40.4,
+   "title": "This",
+   "sub": "shoulder blades back"
+  },
+  {
+   "at": 41.7,
+   "until": 45.4,
+   "title": "Stay gentle",
+   "sub": "no shoulder pain"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.4,
+   "until": 5.3,
+   "title": "Forearms flat",
+   "sub": "upper arms level",
+   "line": "setup0"
+  },
+  {
+   "at": 5.7,
+   "until": 9.2,
+   "title": "One foot in front",
+   "line": "setup1"
+  },
+  {
+   "at": 9.6,
+   "until": 14.6,
+   "title": "Lean gently",
+   "sub": "until you feel it",
+   "line": "move0"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Shoulders back",
+   "sub": "not rolled forward",
+   "line": "watch0"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Stay gentle",
+   "sub": "no shoulder pain",
+   "line": "key"
+  }
+ ]
+}

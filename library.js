@@ -624,7 +624,7 @@ const EX = {
     name: "Doorway Chest Stretch", sets: 2, time: 120, rest: 20, getIn: 20,
     muscles: { main: ["chest"], help: ["delts", "biceps"] },
     type: "stretch", level: "beginner", easyOn: ["shoulders"], loads: [],
-    kit: ["doorway"],
+    kit: ["doorway"], film: true,
     key: "Gentle stretch; there should be no shoulder pain",
     // sources for every reason and mistake: docs/sources.md
     setup: [
