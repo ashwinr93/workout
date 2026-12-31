@@ -249,6 +249,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'lpd' in D: r.update(lpd_spots(D,P))
     if 'chp' in D: r.update(chp_spots(D,P))
     if 'cwr' in D: r.update(cwr_spots(D,P))
+    if 'oa' in D: r.update(oa_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -281,6 +282,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'lc' in D and 'real' in looks: lc_swell(o,D,P,key)
     if 'lpd' in D: bq_smooth(o)
     if 'cwr' in D: bq_smooth(o); cwr_red(o)
+    if 'oa' in D: oa_red(o)
     if 'cwr' in D and 'real' in looks: swell_row(o,D,P,key,'cwrrep',0)
     if 'lpd' in D and 'real' in looks: swell_row(o,D,P,key,'lpdrep',0,('lats',))
     if 'bp' in D and 'real' in looks: swell_row(o,D,P,key,'bppull',0,('lats',))
