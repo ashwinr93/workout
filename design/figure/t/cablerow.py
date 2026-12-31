@@ -60,15 +60,16 @@ def cwr_handle(c,u):      # the close two-hand handle: two upright grips, each c
     _,l,r,_,e=CWR_GRIP; E=c+u*e; o=[]
     for s in('.R','.L'): q,a=cwr_axis(u,s); g=c+q; h=l/2+.6; n=np.array([0,0,np.sign(q[2])]); o+=gym_tube([E+a*1.1+n*.9,g+a*h+u*.4,g-a*h+u*.4,E-a*1.1+n*.9],.75,'gymsteel',2.4)+gym_handle(g,a,l-1.6,r)
     return o+gym_cyl(E-u*2.2,E+u*2.6,1.9,'gymframe',.5)
-def cwr_machine(c,pin=0.):
+def cwr_machine(c,pin=0.,bare=False):      # bare: without the tower, its weights and the footplates, for the view from right behind him, where they would grow out of his head
     h,x0,x1,w=CWR_SEAT; z=np.array([0,0,1.]); y=np.array([0,1.,0]); x=np.array([1.,0,0]); p=cwr_at; W=cwr_wheels(); T=CWR_TOWER; C,u,rise=cwr_cable(c); H=CWR_TALLNESS; o=[]; a=W[0][0]; ay=a[1]-FL
     o+=gym_pad(p(x0,h),x,y,x1-x0,2*w,7.)+gym_beam(p(x0+4,h-9.2),p(x1-3,h-9.2),7.,3.6)
     for q in(x0+13.,x1-9.): o+=gym_beam(p(q,4.),p(q,h-9.),6.5,6.5,up=x)
-    o+=gym_beam(p(x0+5.,3.),p(T,3.),7.,6.)+gym_beam(p(x0+8.,2.8,-23.),p(x0+8.,2.8,23.),7.,5.6,bev=1.4)      # along the floor, with a foot at the back
+    o+=gym_beam(p(x0+5.,3.),p(a[0] if bare else T,3.),7.,6.)+gym_beam(p(x0+8.,2.8,-23.),p(x0+8.,2.8,23.),7.,5.6,bev=1.4)      # along the floor, with a foot at the back
     k=[]
-    for s in('.R','.L'): m,t,n=cwr_plate(s); R=np.stack([t,n,np.cross(t,n)],1); o+=[('box',m+n*1.4,np.array([15.5,1.4,7.6]),R,'gymframe',.9),('box',m+n*.35-n*.3,np.array([14.6,.35,6.8]),R,'gymgrip',.3)]; k.append(m-t*8.+n*5.4)
+    for s in('.R','.L'): m,t,n=cwr_plate(s); R=np.stack([t,n,np.cross(t,n)],1); o+=[] if bare else [('box',m+n*1.4,np.array([15.5,1.4,7.6]),R,'gymframe',.9),('box',m+n*.35-n*.3,np.array([14.6,.35,6.8]),R,'gymgrip',.3)]; k.append(m-t*8.+n*5.4)
     o+=gym_beam(k[0]+z*4.,k[1]-z*4.,5.,5.); q=(k[0]+k[1])/2; o+=gym_beam(p(a[0],4.),a-y*9.,6.,6.,up=x)+gym_beam(q,np.array([a[0],q[1],0.]),5.,5.)+gym_pulley(a,-y,10.)
     q=cwr_rest()+[6.5,-CWR_GRIP[1]/2-1.2,0]; o+=gym_tube([a+[-2.,-10.5,0],q+[4.,0,0]],1.1,'gymsteel')+gym_cyl(q+[4.,0,-7.5],q+[4.,0,7.5],1.,'gymgrip',.4)      # the little shelf its lower rods wait on
+    if bare: return('gym',o+gym_line(C[C[:,0]<=a[0]])+cwr_handle(c,u))
     o+=gym_beam(p(W[1][0][0]-7.,H),p(T,H),6.,8.,bev=1.6)
     for b,_ in W[1:]: o+=gym_pulley(b,y,8.)
     return('gym',o+gym_pin(gym_stack(p(T,0.),rise,CWR_PIN,wide=(0,0,1.),face=(-1.,0,0),tall=H,cable=False),pin)+gym_line(C)+cwr_handle(c,u))
@@ -99,25 +100,26 @@ def cwr_ends():
 # ---- what he does
 def cwr_held(D,P,c,u=0.,g=1.,pin=0.,shrug=0.): D['cwr']=np.array([*c,u,g,shrug]); return D,P,[cwr_machine(c,pin)]
 def cwr_rep(u): D,P=cwr_body(); a,b=cwr_ends(); c=a+(b-a)*u; P=cwr_hands(D,P,c,u); return cwr_held(D,P,c,u)      # arms straight (0), the handle at his upper stomach (1)
-CWR_SHRUG=(48.,19.)      # the mistake: how much more his collarbones lift, and how far his head sinks between them, degrees
-CWR_LOOSE=((2.,-3.,-9.,-3.,0.),(-19.,11.))      # before he lifts his chest: the lean of each part, his collarbones
+def cwr_bare(u): D,P,_=cwr_rep(u); return D,P,[cwr_machine(D['cwr'][:3],bare=True)]      # the same rep, the tower left out
+CWR_SHRUG=(56.,23.)      # the mistake: how much more his collarbones lift, and how far his head sinks between them, degrees
+CWR_LOOSE=((0.,-6.,-13.,-3.,1.),(-20.,17.))      # before he lifts his chest: the lean of each part, his collarbones
 def cwr_full():      # how far he leans to have the handle in his straight arms where it waits
     if 'full' not in _CWR: _CWR['full']=halve(.2,1.4,10,lambda h:cwr_far(*cwr_body(h),CWR_REST[1])[0]>=CWR_REST[0]); print('LOG cable row: leans forward, of CWR_HINGE',round(_CWR['full'],2))
     return _CWR['full']
-CWR_FROM=(.42,(-19.,-1.,7.5))      # as he starts to reach: how much of the lean he has; where his hands are from the grips, cm (the last one outwards)
+CWR_FROM=(.12,(-31.,0.,7.5))      # as he starts to reach: how much of the lean he has; where his hands are from the grips, cm (the last one outwards)
 def cwr_reach(u):      # leaning forward from his hips, his open hands come to the handle (0) and close round it (1)
     f=cwr_full(); h,o=CWR_FROM; D,P=cwr_body(f*(h+(1-h)*cwr_e(u,0.,.72))); w=1-cwr_e(u,0.,.66); g=cwr_e(u,.70,1.); c=cwr_rest(); P=cwr_hands(D,P,c,0.,g,off=np.array(o)*[w,w,1-cwr_e(u,.52,.92)]); return cwr_held(D,P,c,0.,g)
 def cwr_up(u):      # the handle in his straight arms he sits back up (1), and the weights come off the stack
     k=cwr_e(u); D,P=cwr_body(cwr_full()*(1-k)); c=cwr_far(D,P,float(cwr_mix(CWR_REST[1],CWR_START[0],k))) if u<1 else cwr_ends()[0]; P=cwr_hands(D,P,c); return cwr_held(D,P,c)
 def cwr_tall(u):      # his chest lifts and his shoulders go down and back (1)
     k=cwr_e(u); D,P=cwr_body(lean=cwr_mix(CWR_LOOSE[0],CWR_TALL,k)); b=cwr_mix(CWR_LOOSE[1],CWR_BLADE[0],k); c=cwr_far(D,P,CWR_START[0],blade=b); P=cwr_hands(D,P,c,blade=b); return cwr_held(D,P,c)
-CWR_BAD=(.30,.86)      # where in the pull his shoulders start to creep up, and where he stops and sees it
-def cwr_hunch(r,k): D,P=cwr_body(sink=k); a,b=cwr_ends(); c=a+(b-a)*r; q=cwr_mix(*CWR_BLADE,r)+np.array([-6.*k,CWR_SHRUG[0]*k]); P=cwr_hands(D,P,c,r,blade=q); return cwr_held(D,P,c,r,shrug=k)
+CWR_BAD=(.26,.69)      # where in the pull his shoulders start to creep up, and where he stops and sees it
+def cwr_hunch(r,k): D,P=cwr_body(sink=k); a,b=cwr_ends(); c=a+(b-a)*r+[0,6.*k,0]; q=cwr_mix(*CWR_BLADE,r)+np.array([-6.*k,CWR_SHRUG[0]*k]); P=cwr_hands(D,P,c,r,blade=q); return cwr_held(D,P,c,r,shrug=k)
 def cwr_shrug(u): return cwr_hunch(cwr_mix(*CWR_BAD,cwr_e(u)),cwr_e(u,.1,.95))      # the mistake: as he pulls, his shoulders come up to his ears
 def cwr_fix(u): return cwr_hunch(CWR_BAD[1],1-cwr_e(u))      # and down again, his hands staying where they are
 CWR_SLID=11.      # how far forward on the seat he starts, cm
 CWR_LAP=(27.,15.3,0.,.42,.32)      # a hand on his thigh: the wrist from the hip joint along the thigh, up from the bone and out, cm; how much the hand points down on to it, and how much its palm turns in over the outside
-CWR_FALL={2:12.,3:-6.,4:14.,5:22.}      # how far each finger comes down on to his thigh, degrees
+CWR_FALL={2:12.,3:11.,4:1.,5:13.}      # how far each finger comes down on to his thigh, degrees
 def cwr_lap(D,P,s):      # benchpress.py's bnp_hand_on, nearer the knee: with his thigh drawn up his forearm would be in his stomach
     sg=1. if s=='.R' else -1.; H,k=P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]]; t=unit(k-H); n=unit(np.array([0,1.,0])-t[1]*t); l,h,o,d,r=CWR_LAP; w=H+t*l+n*h+np.array([0,0,sg*o])
     P=arm_ik(D,P,s,w,np.array([-.7,-.6,.75*sg]),.2); set_hand(D,s,unit(t-d*n),unit(-n-r*sg*np.array([0,0,1.]))); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,5,8,8,-4,2); ax=np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn']); W_=D['wrist'+s]@HAND[s]['pn']
@@ -131,8 +133,8 @@ def cwr_sat(back=0.,pin=0.):      # sat with his hands on his thighs, his feet o
     return cwr_held(D,P,cwr_rest(),0.,0.,pin)
 def cwr_sit(u): return cwr_sat(CWR_SLID*(1-cwr_e(u)))      # his feet on the plates he slides back until his knees are only slightly bent (1)
 def cwr_pick(u): return cwr_sat(pin=9.*(1-cwr_e(u)))      # the pin goes in near the top of the stack
-CWR_ALL=('cwrrep','cwrreach','cwrup','cwrtall','cwrshrug','cwrfix','cwrsit','cwrpick')
-MOVES.update(cwrrep=cwr_rep,cwrreach=cwr_reach,cwrup=cwr_up,cwrtall=cwr_tall,cwrshrug=cwr_shrug,cwrfix=cwr_fix,cwrsit=cwr_sit,cwrpick=cwr_pick)
+CWR_ALL=('cwrrep','cwrbare','cwrreach','cwrup','cwrtall','cwrshrug','cwrfix','cwrsit','cwrpick')
+MOVES.update(cwrrep=cwr_rep,cwrbare=cwr_bare,cwrreach=cwr_reach,cwrup=cwr_up,cwrtall=cwr_tall,cwrshrug=cwr_shrug,cwrfix=cwr_fix,cwrsit=cwr_sit,cwrpick=cwr_pick)
 _cwr_df=deform
 def deform(D,P):      # his fingers mended, his armpits smooth, his shoulder blades under the skin, the point of a bent elbow; his seat flat where it presses on the pad
     X=_cwr_df(D,P)
@@ -149,7 +151,7 @@ def cwr_red(o): bbrw_red(o)
 # ---- for the pictures
 def cwr_spots(D,P):      # places the marks need: the middle of the handle, and where it ends; each fist, wrist, elbow, shoulder, knee and foot; on the skin the lats, the upper back beside each shoulder blade and the inner edge of the blade; his ear, the front of his chest, his upper stomach; the line up his back; the pin; the top of his thigh and of his shin
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; H=HEADS; c=D['cwr'][:3]; rise=cwr_cable(c)[2]; g=GYM_ST; h=g['shelf']+(g['n']-CWR_PIN-.5)*(g['thick']+g['gap'])+rise
-    r={'cwrgrip':c,'cwrgoal':cwr_ends()[1],'cwrear':P[IDX['head']]+D['head']@np.array([0,5.,8.]),'cwrchest':near(H[IDX['spine01']]+np.array([14.,2.,0])),'cwrbelly':near(H[IDX['spine04']]+np.array([14.,4.,0])),'cwrbackA':P[IDX['root']]+D['root']@np.array([-13.,-2.,0]),'cwrbackB':P[IDX['spine01']]+D['spine01']@np.array([-13.,10.,0]),'cwrnape':near(H[IDX['neck01']]+np.array([-9.,3.,0])),'cwrpin':cwr_at(CWR_TOWER-g['half'][1]-3.,h),'cwrpad':cwr_at(CWR_SEAT[1],CWR_SEAT[0])}
+    r={'cwrgrip':c,'cwrgoal':cwr_ends()[1],'cwrear':P[IDX['head']]+D['head']@np.array([0,5.,8.]),'cwrchest':near(H[IDX['spine01']]+np.array([14.,2.,0])),'cwrbelly':near(H[IDX['spine04']]+np.array([14.,10.,0])),'cwrbackA':P[IDX['root']]+D['root']@np.array([-13.,-2.,0]),'cwrbackB':P[IDX['spine01']]+D['spine01']@np.array([-13.,10.,0]),'cwrnape':near(H[IDX['neck01']]+np.array([-9.,3.,0])),'cwrpin':cwr_at(CWR_TOWER-g['half'][1]-3.,h),'cwrpad':cwr_at(CWR_SEAT[1],CWR_SEAT[0])}
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
-        a=H[IDX['upperarm01'+s]]; K=P[IDX['lowerleg01'+s]]; T_=P[IDX['upperleg01'+s]]; A=P[IDX['foot'+s]]; r.update({'cwrfist'+n:P[IDX['finger3-1'+s]],'cwrwrist'+n:P[IDX['wrist'+s]],'cwrelb'+n:P[IDX['lowerarm01'+s]],'cwrsho'+n:P[IDX['upperarm01'+s]],'cwrtop'+n:near(a+np.array([-2.,7.,-3.*sg])),'cwrknee'+n:K,'cwrthigh'+n:T_+(K-T_)*.35,'cwrshin'+n:K+(A-K)*.6,'cwrfoot'+n:A,'cwrlat'+n:near(np.array([a[0]-7.,a[1]-17.,sg*15.])),'cwrup'+n:near(np.array([-12.,52.,sg*6.])),'cwrblade'+n:near(np.array([-11.,51.,sg*9.]))})
+        a=H[IDX['upperarm01'+s]]; K=P[IDX['lowerleg01'+s]]; T_=P[IDX['upperleg01'+s]]; A=P[IDX['foot'+s]]; r.update({'cwrfist'+n:P[IDX['finger3-1'+s]],'cwrwrist'+n:P[IDX['wrist'+s]],'cwrelb'+n:P[IDX['lowerarm01'+s]],'cwrsho'+n:P[IDX['upperarm01'+s]],'cwrtop'+n:near(a+np.array([-2.,7.,-3.*sg])),'cwrknee'+n:K,'cwrhip'+n:T_+(K-T_)*.1,'cwrankle'+n:K+(A-K)*.95,'cwrthigh'+n:T_+(K-T_)*.35,'cwrshin'+n:K+(A-K)*.6,'cwrfoot'+n:A,'cwrlat'+n:near(np.array([a[0]-7.,a[1]-17.,sg*15.])),'cwrup'+n:near(np.array([-12.,52.,sg*6.])),'cwrblade'+n:near(np.array([-11.,51.,sg*9.]))})
     return r
