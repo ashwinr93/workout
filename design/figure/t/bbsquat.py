@@ -16,13 +16,14 @@ def bbsq_trunk(le,back=1.,open_=1.):      # hips and back leaning le degrees as 
 def bbsq_shift(D,x,y,z=0.): P=fk(D,np.zeros(3)); m=(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2; return fk(D,np.array([x,y,z])-m)      # the middle of his hip joints there
 def bbsq_bar(D,P): return P[IDX['spine01']]+D['spine01']@np.array([*BBSQ_SHELF,0.])      # the bar's middle, on its shelf
 BBSQ_IN=-18.      # his fingers point this far out from the middle, as his forearms do
-BBSQ_SHUT=dict(BBL_SHUT)
+BBSQ_SHUT={2:(79.6,26.7,22.8),3:(84.9,25.6,54.),4:(64.9,33.4,36.4),5:(46.5,24.5,46.5)}      # the bends of the fingers at that slant, fitted with bbl_near: each lies on the bar, no more than .1 cm in it
+BBSQ_THUMB=(19.3,29.9,63.6,2.1,5.)      # and the thumb's, down over his first two fingers
 def bbsq_grip(s,lean=0.):      # barbell.py's shut hand; at this lean the fingers are bent to lie on the bar as BBSQ_SHUT says
-    global BBL_SHUT
+    global BBL_SHUT,BBL_THUMB
     if lean!=BBSQ_IN or ('grip',s,lean,0.) in _BBL: return bbl_grip(s,lean,0.)
-    was,BBL_SHUT=BBL_SHUT,BBSQ_SHUT
+    was=BBL_SHUT,BBL_THUMB; BBL_SHUT,BBL_THUMB=BBSQ_SHUT,BBSQ_THUMB
     try: return bbl_grip(s,lean,0.)
-    finally: BBL_SHUT=was
+    finally: BBL_SHUT,BBL_THUMB=was
 # ---- the hand on the bar with a bent arm: any lift whose elbows are under the bar (squat, bench press, overhead press)
 BBSQ_WRIST=16.      # how far his wrist is bent back, degrees
 def bbsq_arm(D,P,s,d1,d2,gird,blade):      # press.py's arm_set, with the shoulder blade turned back by blade degrees first
@@ -32,12 +33,15 @@ def bbsq_fist(D,P,s,c,z,pole,back=None,lean=0.,gird=.2,blade=0.,g=1.,up=None):  
     sg=1. if s=='.R' else -1.; back=BBSQ_WRIST if back is None else back; G_,wr=bbsq_grip(s,lean); a=0. if up is None else up; h=bbl_open(s,g,lean,0.) if g<1 else None
     l1,l2=(np.linalg.norm(HEADS[IDX[b+s]]-HEADS[IDX['lowerarm01'+s]]) for b in('upperarm01','wrist')); at=lambda a:np.array(c,float)+[0,0,sg*z]+su_frame(180.+a)@wr
     def bent(a): H,w=P[IDX['upperarm01'+s]],at(a); return np.degrees(np.arcsin(np.clip(unit(w-ik2(H,w,l1,l2,pole))@(su_frame(180.+a)@G_['wrist']@HAND[s]['pn']),-1,1)))      # how far back his wrist is bent, the palm turned a degrees back round the bar
-    for _ in range(4):
+    for _ in range(9):
         if up is None: a=halve(-60,120,13,lambda q:bent(q)>=back)
         F_=su_frame(180.+a); w=at(a); H=P[IDX['upperarm01'+s]]; k=ik2(H,w,l1,l2,pole); P=bbsq_arm(D,P,s,unit(k-H),unit(w-k),gird,blade)
     W_=F_@G_['wrist']
     for n in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING: D[n+s]=F_@G_[n] if h is None else W_@h[n] if n in h else W_
+    if g<1:
+        for j in(1,2,3): D[f'finger1-{j}'+s]=rz(-BBSQ_DOWN*(1-g))@D[f'finger1-{j}'+s]
     settle(D,P,s); return fk(D,P[IDX['root']]),a
+BBSQ_DOWN=32.      # an open hand's thumb hangs this much lower, to come in under the bar
 BBSQ_BLADE=(-8.,17.)      # how far his shoulder blades are turned back, loose and squeezed, degrees
 BBSQ_POLE=np.array([-.30,-1.,1.2])      # which way his elbows point, as his chest sees it: down, and a little back
 BBSQ_ARMB=('clavicle','shoulder01','upperarm01','upperarm02','lowerarm01','lowerarm02','wrist',*[f'metacarpal{i}' for i in range(1,5)],*FING)
@@ -70,20 +74,21 @@ def bbsq_heights():      # the hooks and the arms, over the floor: from where th
     if 'h' not in _BBSQ:
         y=[(lambda q:bbsq_bar(q[0],q[1])[1]-FL)(bbsq_body(*bbsq_way(v))) for v in(0.,1.)]; _BBSQ['h']=(y[0]-BBSQ_DROP,y[1]-BBL_SHAFT-BBSQ_GAP); print('LOG back squat: bar stood',round(y[0],1),'at the bottom',round(y[1],1),'hooks',round(_BBSQ['h'][0],1),'arms',round(_BBSQ['h'][1],1))
     return _BBSQ['h']
-def bbsq_rack(): return rck_at(BBSQ_X+BBSQ_BACK,*bbsq_heights())
+BBSQ_TALL=150.      # a squat stand's height: lower than rack.py's own, so that it leaves the corner where the words are
+def bbsq_rack(): return rck_at(BBSQ_X+BBSQ_BACK,*bbsq_heights(),tall=BBSQ_TALL)
 def bbsqrep(u): D,P,_=bbsq_body(*bbsq_way(u)); return D,P,bbsq_kit(D,P)      # a rep: stood (0), thighs level (1)
 # ---- before and after the reps: under the bar, off the hooks, two steps back, feet set
 BBSQ_ST0,BBSQ_TO0=13.5,7.      # his feet under the bar, before he sets them
 def bbsq_low():      # how far down he is when the bar on his back is where the hooks hold it
-    if 'v0' not in _BBSQ: h=bbsq_heights()[0]; _BBSQ['v0']=halve(0,.6,16,lambda v:(lambda q:bbsq_bar(q[0],q[1])[1]-FL)(bbsq_body(*bbsq_way(v)))<=h)
+    if 'v0' not in _BBSQ: h=bbsq_heights()[0]; _BBSQ['v0']=halve(0,.6,16,lambda v:(lambda q:bbsq_bar(q,bbsq_shift(q,*bbsq_hip(*bbsq_way(v),BBSQ_ST0)))[1]-FL)(bbsq_trunk(bbsq_lean(*bbsq_way(v))))<=h)
     return _BBSQ['v0']
-def bbsq_stand(feet,le,hip,sway=0.,back=1.,soft=.9999):      # stood on two feet wherever they are: each an ankle, its toes, its heel's lift; his hips over the middle of them, as high as the further leg lets them be
+def bbsq_stand(feet,le,hip,sway=0.,back=1.,sag=0.):      # stood on two feet wherever they are: each an ankle, its toes, its heel's lift; his hips over the middle of them, lower as they part (and by sag: his knees give a little before a foot leaves the floor), never higher than his legs reach
     f=[feet[s][0] for s in('.R','.L')]; m=(f[0]+f[1])/2; x,z=m[0]+hip[0],m[2]+sway
     far=lambda y:max(np.linalg.norm(np.array([x,y,z+sg*10.8])-np.array([*feet[s][0]]))/(SEG[s]+SEG2[s]) for s,sg in(('.R',1.),('.L',-1.)))
-    y=min(hip[1],halve(FL+60,FL+110,18,lambda y:far(y)>=soft)); D=bbsq_trunk(le,back); P=bbsq_shift(D,x,y,z)
+    y=min(hip[1]-sag-(f[0]-f[1])[0]**2/4/150.,halve(FL+60,FL+110,18,lambda y:far(y)>=.9998)); D=bbsq_trunk(le,back); P=bbsq_shift(D,x,y,z)
     for s in('.R','.L'): plant(D,P,s,np.array(feet[s][0]),feet[s][1],0.,feet[s][2])
     return D,fk(D,P[IDX['root']])
-def bbsq_soft(u): return .9999-.004*bbsq_e(u/.12)*(1-bbsq_e((u-.88)/.12))      # his knees give a little before a foot leaves the floor
+def bbsq_soft(u): return 1.5*bbsq_e(u/.18)*(1-bbsq_e((u-.82)/.18))
 def bbsq_tall():
     if 'tall' not in _BBSQ: _BBSQ['tall']=(bbsq_lean(*bbsq_way(0.)),bbsq_hip(*bbsq_way(0.)[:2],0.,BBSQ_ST0))
     return _BBSQ['tall']
@@ -113,7 +118,7 @@ def bbsq_reach(D,P,g=1.,k=0.,squeeze=0.):      # both hands on the bar in the ho
     c=bbsq_hooked(); T=D['spine01']; bl=BBSQ_BLADE[0]+(BBSQ_BLADE[1]-BBSQ_BLADE[0])*squeeze
     for s,sg in(('.R',1.),('.L',-1.)): p=(BBSQ_FACE*(1-k)+T@(BBSQ_POLE*[1,1,1])*k)*[1,1,sg]; P,_=bbsq_fist(D,P,s,c,BBSQ_HAND,p,lean=BBSQ_IN,blade=bl,g=g)
     return P
-BBSQ_ARC=(-3.,5.,3.)      # how far each hand swings back, up and out on its way to the bar
+BBSQ_ARC=(-6.,15.,3.)      # how far each hand swings back, up and out on its way to the bar
 def bbsqgrip(u):      # his hands come up from his sides to the bar (.62) and shut round it (1)
     D,P=bbsq_before(); r=bbsq_e(u/.62); g=bbsq_e((u-.62)/.38); E={k:v.copy() for k,v in D.items()}; Q=su_hang(E,P,15.) if r<1 else P; D0={k:v.copy() for k,v in D.items()}; Q1=bbsq_reach(D,P,g)
     if r<1:
@@ -128,7 +133,7 @@ def bbsqgrip(u):      # his hands come up from his sides to the bar (.62) and sh
     return D,P,bbsq_kitup(D)
 def bbsqsqueeze(u):      # hands on the bar, his shoulder blades squeezed together (1)
     s=bbsq_e(u); D,P=bbsq_before(s); P=bbsq_reach(D,P,1.,0.,s); return D,P,bbsq_kitup(D)
-BBSQ_DUCK=dict(le=((0.,None),(.13,18.),(.32,58.),(.54,58.),(.78,27.),(1.,None)),x=((0.,None),(.13,12.),(.32,-2.),(.54,16.),(.78,38.),(1.,None)),y=((0.,None),(.13,87.),(.32,69.),(.54,66.),(.78,76.),(1.,None)),bow=((0.,0.),(.2,8.),(.45,20.),(.62,18.),(.85,2.),(1.,0.)))      # u, and how far his chest leans, where his hips are (forward, over the floor), how far he bows his head
+BBSQ_DUCK=dict(le=((0.,None),(.14,22.),(.24,44.),(.34,60.),(.54,58.),(.78,27.),(1.,None)),x=((0.,None),(.14,-2.),(.24,-8.),(.34,-6.),(.54,16.),(.78,38.),(1.,None)),y=((0.,None),(.14,81.),(.24,70.),(.34,67.),(.54,66.),(.78,76.),(1.,None)),bow=((0.,0.),(.2,18.),(.45,24.),(.62,18.),(.85,2.),(1.,0.)))      # u, and how far his chest leans, where his hips are (forward, over the floor), how far he bows his head
 def bbsqduck(u):      # from there under the bar: his head goes down and under it, his feet follow one at a time, and he comes up till it lies on the shelf (1)
     if 'duck' not in _BBSQ:
         v=bbsq_low(); sh,th,o=bbsq_way(v); h1=np.array(bbsq_hip(sh,th,o,BBSQ_ST0))+[BBSQ_BACK,-FL]; h0=np.array(bbsq_hip(*BBSQ_FREE[1],0.,BBSQ_ST0))+[BBSQ_FRONT,-FL]; ends=dict(le=(BBSQ_FREE[0],bbsq_lean(sh,th,o)),x=(h0[0],h1[0]),y=(h0[1],h1[1]),bow=(0.,0.)); _BBSQ['duck']={}
@@ -144,17 +149,18 @@ def bbsq_spline(x,y):      # a smooth way through the knots, at rest at both end
     for i in range(1,len(x)-1):
         if d[i-1]*d[i]>0: a,b=2*h[i]+h[i-1],h[i]+2*h[i-1]; m[i]=(a+b)/(a/d[i-1]+b/d[i])
     def at_(u): i=int(np.clip(np.searchsorted(x,u)-1,0,len(h)-1)); t=(u-x[i])/h[i]; return float(y[i]*(1+2*t)*(1-t)**2+m[i]*h[i]*t*(1-t)**2+y[i+1]*t*t*(3-2*t)+m[i+1]*h[i]*t*t*(t-1))
-    return at_
+    return lambda u:sum(w*at_(u+k*min(.045,u,1-u)) for k,w in((-1,.1),(-.6,.2),(0,.4),(.6,.2),(1,.1)))      # its corners taken off
 # ---- the rack being set, the bar being loaded
 def bbsqhooks(u):      # stood before the empty rack: the hooks slide up to just under his shoulders
-    D,P=bbsq_before(); P=su_hang(D,P,15.); h,a=bbsq_heights(); D['bbsqc']=bbsq_hooked(); return D,P,[rck_at(BBSQ_X+BBSQ_BACK,h-32.*(1-bbsq_e(u)),a)]
+    D,P=bbsq_before(); P=su_hang(D,P,15.); h,a=bbsq_heights(); D['bbsqc']=bbsq_hooked(); return D,P,[rck_at(BBSQ_X+BBSQ_BACK,h-32.*(1-bbsq_e(u)),a,tall=BBSQ_TALL)]
 def bbsqarms(u):      # at the bottom of a squat: the safety arms slide up to just under the bar
-    D,P,pr=bbsqrep(1.); h,a=bbsq_heights(); return D,P,[pr[0],rck_at(BBSQ_X+BBSQ_BACK,h,a-26.*(1-bbsq_e(u)))]
+    D,P,pr=bbsqrep(1.); h,a=bbsq_heights(); return D,P,[pr[0],rck_at(BBSQ_X+BBSQ_BACK,h,a-26.*(1-bbsq_e(u)),tall=BBSQ_TALL)]
 def bbsqload(u):      # the bar in the hooks: a plate slides on at each end at once, then a collar
     D,P=bbsq_before(); P=su_hang(D,P,15.); c=bbsq_hooked(); D['bbsqc']=c; return D,P,[rck_load(c,(0,0,1.),BBSQ_R,29.*(1-bbsq_e(u/.62)),36.5*(1-bbsq_e((u-.45)/.55))),bbsq_rack()]
 # ---- the mistake
-BBSQ_WRONG=(3.,68.)      # how far his shins, and his thighs, lean by then: his hips have shot up and back, the bar has hardly risen
-def bbsqfault(u): e=bbsq_e(u); a,b,_=bbsq_way(1.); D,P,_=bbsq_body(a+(BBSQ_WRONG[0]-a)*e,b+(BBSQ_WRONG[1]-b)*e,1-.55*e); return D,P,bbsq_kit(D,P)
+BBSQ_WRONG=(9.,57.)      # how far his shins, and his thighs, lean by then: his hips have shot up and back, the bar has hardly risen
+BBSQ_DRIFT=5.      # and how far forward the bar has gone, his chest tipping
+def bbsqfault(u): e=bbsq_e(u); a,b,_=bbsq_way(1.); a,b,o=a+(BBSQ_WRONG[0]-a)*e,b+(BBSQ_WRONG[1]-b)*e,1-.55*e; D,P,_=bbsq_body(a,b,o,bbsq_lean(a,b,o,BBSQ_X+BBSQ_DRIFT*e)); return D,P,bbsq_kit(D,P)
 # ---- his skin: the bar's bed in the muscle, the edges of his shoulder blades, hips, armpits
 def bbsq_dent(D,P,X):      # where the bar would be in him the muscle gives way forward, softly, and lies against it
     c=D['bbsqc']; T=D['spine01']; Y=(X-c)@T; own=WB[:,[i for n,i in IDX.items() if n.startswith(('wrist','meta','finger','lowerarm'))]].sum(1)<.3; m=own&(np.abs(Y[:,0])<6)&(np.abs(Y[:,1])<BBL_SHAFT)&(np.abs(Y[:,2])<BBSQ_HAND)

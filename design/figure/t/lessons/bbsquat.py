@@ -6,7 +6,7 @@ BEATS=[
  B([('setup0',.15)],[('hooks','plain',0,0,.3),('hooks','plain',0,1,1.9),('hooks','plain',1,1,3.2)],[C(.25,2.9,'Hooks','just below shoulders'),('below',1.9,2.9),C(3.,5.2,'So you lift off','by standing up'),('below',3.,5.2)]),
  B([('setup1',.15)],[('arms','plain',0,0,.3),('arms','plain',0,1,2.),('arms','plain',1,1,3.)],[C(.25,2.7,'Safety arms','just below the bar'),('gap',2.2,5.1),C(2.8,5.1,'They catch it','if you get stuck')]),
  B([('setup2',.15)],[('load','plain',0,0,.2),('load','plain',0,1,3.4),('load','plain',1,1,1.25)],[C(.25,2.2,'Load both sides','evenly'),('sides',.3,1.8),C(2.3,4.7,'Then collars','to hold the plates'),('collars',3.4,4.7)]),
- B([('setup3',.15)],[('grip','plain',.2,.2,.1),('grip','plain',.2,1,1.7),('grip','plain',1,1,.65)],[C(.2,2.35,'Hands','just wider than shoulders'),('hands',1.5,2.35)]),
+ B([('setup3',.15)],[('grip','plain',.2,.2,.1),('grip','plain',.2,1,1.8),('grip','plain',1,1,.65)],[C(.2,2.35,'Hands','just wider than shoulders'),('hands',1.5,2.35)]),
  B([('setup4',.15)],[('blades','plain',0,0,.3),('blades','plain',0,1,1.4),('blades','plain',1,1,2.55)],[C(.25,2.,'Squeeze','your shoulder blades'),('squeeze',.3,2.),C(2.1,4.1,'A firm shelf','for the bar'),('shelf',2.3,4.1)]),
  B([('setup5',.1)],[('duck','plain',0,1,2.55),('off','plain',0,1,3.1),('off','plain',1,1,.15)],[C(.2,1.4,'Duck under'),C(1.5,2.7,'Bar on the shelf','not on your neck'),C(2.8,3.7,'Stand up'),C(3.8,5.7,'Small steps back')]),
  B([('setup6',.15)],[('feet','plain',0,0,.1),('feet','plain',0,1,1.9),('feet','plain',1,1,1.6)],[C(.2,1.9,'Feet','shoulder-width apart'),C(2.,3.5,'Toes','turned slightly out'),('toes',2.05,3.5)]),

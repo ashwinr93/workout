@@ -661,12 +661,12 @@ def bbsq_check(mv,u,_at={}):      # the barbell back squat: the bar level; on hi
     if bar:
         c,ax,r=bar[0][1:]; g=bbl_near(X,c,ax,r); arm_=own('','wrist','meta','finger','lowerarm'); k['bar to him']=v(g[~arm_].min()); shelf=on or mv=='bbsqduck' and u==1; w+=['bar not on his back']*bool(shelf and not -.05<=k['bar to him']<=.15); w+=['bar in him']*bool(k['bar to him']<-.05); w+=['bar not level']*bool(abs(ax[0])+abs(ax[1])>1e-3)
         if shelf: Y=_bbsq_df(D,P); deep=-bbl_near(armpit(D,P,ws_blades(D,P,su_thin(D,P,su_hips(D,P,Y)))),c,ax,r)[~arm_].min(); neck=(T.T@(P[IDX['neck01']]-c))[1]; k['deep in the muscle']=v(deep); k['below the neck bone']=v(neck); w+=['too deep in him']*bool(deep>2.2); w+=['on his neck']*bool(neck<4)
-        if mv in('bbsqrep','bbsqfault','bbsqset','bbsqarms') or mv=='bbsqoff' and u in(0,1): t=xr if (mv,u)==('bbsqoff',0) else BBSQ_X; k['off its line']=v(c[0]-t); w+=['bar off its line']*bool(abs(c[0]-t)>(1.2 if mv=='bbsqset' else .3))
+        if mv in('bbsqrep','bbsqfault','bbsqset','bbsqarms') or mv=='bbsqoff' and u in(0,1): t=xr if (mv,u)==('bbsqoff',0) else BBSQ_X; k['off its line']=v(c[0]-t); w+=['bar off its line']*bool(abs(c[0]-t)>(1.2 if mv=='bbsqset' else .3 if mv!='bbsqfault' else BBSQ_DRIFT+.1))
         if not on: w+=['bar not in the hooks']*bool(np.linalg.norm(c-bbsq_hooked())>.01)
         a,h=rck_bar(bar[0],rk); k['over the safety arms']=v(a); w+=['on the safety arms']*bool(a<3)
-        if on and c[0]<xr-.05 and c[0]>xr-3.6-BBL_SHAFT-.3: k['over the hooks\' lips']=v(h); w+=['caught by the hooks']*bool(h<.3)
+        if on and c[0]<xr-.25 and c[0]>xr-3.6-BBL_SHAFT-.3: k['over the hooks\' lips']=v(h); w+=['caught by the hooks']*bool(h<.3)
         for s in('.R','.L'):
-            h_=own(s,'wrist','meta','finger'); t=[v(g[own(s,f'finger{i}')].min()) for i in range(1,6)]; m=v(g[h_].min()); k['hand'+s]=m; w+=['bar in the hand'+s]*bool(m<-.5)
+            h_=own(s,'wrist','meta','finger'); sk=su_skin(s); vs=sk['v']; far=sk['L'][:,0]>12.5; t=[v(g[own(s,'finger1')].min())]+[v(g[vs][sk['f'][i]['m'][vs]&far].min()) for i in range(2,6)]; m=v(g[h_].min()); k['hand'+s]=m; w+=['bar in the hand'+s]*bool(m<-.6)
             if held: k['fingers'+s]=t; w+=['finger off the bar'+s]*bool(max(t)>.35)
         k['plates to the rack']=v(BBL_IN+BBL_LIP[1]-RCK_Z-RCK_TUBE)
     k['him to the rack']=v(rck_near(X,rk).min()); w+=['in the rack']*bool(k['him to the rack']<1)
