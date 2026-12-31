@@ -10,7 +10,7 @@ BEATS=[
  B([('move0',.3),('move1',3.15)],[('lift~','plain',0,0,.4),('lift~','plain',0,1,2.3),('lift~','plain',1,1,.4),('lift~','real',1,1,2.7)],[C(.3,2.9,'Breathe out','and lift the pad'),('up',.4,2.6),C(3.15,5.6,'Squeeze','your thighs'),('muscle',3.4,5.5)]),
  B([('move2',.2),('move3',2.9)],[('work~','plain',1,1,.2),('work~','plain',1,0,2.4),('stack~','plain',1,0,1.6),('stack~','plain',0,0,1.4)],[C(.2,2.5,'Breathe in','and lower the pad'),('down',.7,2.4),C(2.7,5.4,'Weights','stay apart'),('gap',3.9,5.4)]),
  B([('feel0',.3)],[('near~','real',0,0,.2),('near~','real',0,1,1.6),('near~','real',1,1,.6),('near~','real',1,0,1.6)],[C(.3,3.7,'Quads','front of your thighs')]),
- B([('watch0',.4)],[('out~','plain',0,1,1.9),('out~','plain',1,1,.9),('fix~','plain',0,1,1.),('fix~','plain',1,1,1.8)],[C(.6,2.75,'Not this','legs turning out',True),('feet',1.7,2.8),('caps',3.95,5.4),C(2.95,5.5,'This','knees pointing up')]),
+ B([('watch0',.4)],[('out~','plain',0,1,1.6),('out~','plain',1,1,1.4),('fix~','plain',0,1,.9),('fix~','plain',1,1,1.7)],[C(.5,2.95,'Not this','legs turning out',True),('feet',1.72,3.),('caps',3.95,5.4),C(3.1,5.5,'This','knees pointing up')]),
  B([('remember',.2),('key',1.1)],[('work~','plain',0,0,.6),('work~','plain',0,1,1.7),('work~','plain',1,1,.3),('work~','plain',1,0,2.2),('work~','plain',0,0,.2)],[C(1.1,4.7,'Slow and steady','no swinging'),('up',1.1,2.2),('down',3.05,4.5)]),
 ]
 REP=[('work~','real',0,0,.2),('work~','real',0,1,1.6),('work~','real',1,1,.9),('work~','real',1,0,2.5),('work~','real',0,0,.3)]
@@ -34,5 +34,5 @@ def gap(m):      # one long ring round the gap
 def caps(m):      # round each kneecap, which faces up at us
     for n in('lxcap','lxcapL'): ring(m,n,.042)
 def feet(m):      # past his toes, on the way they point: out to the sides
-    for n in('','L'): a,b=m.at('lxheel'+n),m.at('lxtoe'+n); v=(b-a)*m.z; v=v/np.linalg.norm(v)/m.z; m.arrow([b+v*.055,b+v*(.075+.065*m.grow(.5))],AMBER)
+    for n in('','L'): a,b=m.at('lxheel'+n),m.at('lxtoe'+n); v=(b-a)*m.z; v=v/np.linalg.norm(v)/m.z; m.arrow([b+v*.062,b+v*(.082+.065*m.grow(.5))],AMBER)
 MARKS.update({None:lambda m:None}); MARKS.update(ring=ring,muscle=muscle,slide=slide,lower=lower,apart=apart,up=up,down=down,gap=gap,caps=caps,feet=feet); ON.update(ring='bk',caps='bk',muscle='b',gap='k',apart='k')

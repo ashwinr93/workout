@@ -159,6 +159,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - **Kneecaps up** is seen from in front and above, with a ring round each. An arrow up from the knee, from the side, was read as "lift your knees"; arrows out of the kneecaps from above ran together in his lap.
   - **The mistake** needs his legs rolled out a long way (`LX_ROLLED`, 41): at 34, from lower down, a fresh viewer could hardly tell it from the right way.
   - **Side handles:** the ring is on the empty handle first and his hand comes into it, as a shut hand hides the handle.
+  - Best small list picture: 23.1 s into its `loop.mp4`, half-way up, no words or marks. His own box is 64, 139 to 558, 624 in the film's own pixels; the weight stack is beside him, to the right.
 - **The dead bug** (`t/deadbug.py`): `bug(aR,aL,lR,lL)` puts each arm and leg anywhere from straight up (0) to reached out (1); how far they reach is worked out so hand and heel hover `HOVER` cm up.
   - Its reps take turns: a lesson file can give `REPS` (one rep per side, equally long) instead of `REP`, with an even number of reminders so the loop joins. The lesson itself alternates too.
   - Lying still, his skin settles on to the mat (`deform` in that file), so the lower back really touches it. Only poses that set `D['bug']` get this.
