@@ -754,4 +754,24 @@ def lc_check(mv,u,_at={}):      # the seated leg curl: his seat and back on the 
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('lcrep',21),('lccurl',5),('lcfit',9),('lcpad',9),('lcpin',3),('lclow',9),('lcout',13),('lcfix',9)):
     for u in np.linspace(0,1,n): lc_check(mv,float(u))
+def chp_check(mv,u,_at={}):      # the machine chest press: his seat on the seat and his back on the pad, never deep in them (sat up or with his shoulders forward, his back may be off); both hands shut round the handles once he has them, palms not through them, and clear of them before; nothing of him in the machine or in himself; both feet flat and still; the handles level with the middle of his chest once the seat is right; the stack up by what the arms have turned, never touching in a rep; nothing but his arms moves in a rep
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; q=pr[0][1]; mat=lambda p:p[4] if p[0]=='box' else p[-1]; by=lambda m:[p for p in q if mat(p)==m]; a,dy,back,shrug,g=D['chp']; soft=~HANDSB; pads=by('gympad'); v2=lambda x:round(float(x),2); rep=mv in('chprep','chpfirst','chpshrug','chpdrop','chpset')
+    d=np.min([gym_near(X,p) for p in pads],0); k['deepest in a pad']=v2(d.min()); w+=['sunk in a pad']*bool(d.min()<-CHP_GIVE-.3)
+    for n,z,p in(('seat',soft&own('','root','pelvis','upperleg01'),pads[0]),('back',soft&own('','spine','root'),pads[1])): v=float(gym_near(X[z],p).min()); k[n]=v2(v); w+=[n+' off its pad']*bool((n=='seat' or back==1) and v>.1)
+    grips=[p for p in by('gymgrip') if p[0]=='turned' and p[3][2]**2>.9 and min(np.linalg.norm(p[2]+p[3]*p[1][-1][0]/2-chp_handle(a,s)) for s in('.R','.L'))<.5]; k['handles']=len(grips); w+=['handles not found']*bool(len(grips)!=2); rest=[p for p in q if mat(p) in('gymframe','gymsteel','gymcable','gymstack')]; bars=[p for p in rest if p[0]=='turned' and p[3][2]**2>.9 and abs(max(r for _,r in p[1])-1.1)<.01]; rest=[p for p in rest if not any(p is b for b in bars)]
+    for s in('.R','.L'):
+        H=X[own(s,'wrist','meta','finger')]; t=min(float(gym_near(H,p).min()) for p in grips); z=[v2(min(float(gym_near(X[own(s,f'finger{i}')],p).min()) for p in grips)) for i in range(1,6)]; k['hand'+s]=v2(t)
+        if g==1: k['fingers'+s]=z; w+=['hand'+s]*bool(t<-1.2 or t>.1); w+=['finger off the handle'+s]*bool(max(z[1:])>.45 or z[0]>.9)
+        elif mv!='chpgrab': w+=['hand on the handle already'+s]*bool(t<2)
+        else: w+=['hand through the handle'+s]*bool(t<-1.2)
+        A=X[own(s,'upperarm','lowerarm')&~own(s,'upperarm01')]; v=min(float(gym_near(A,p).min()) for p in grips); k['arm to the handle'+s]=v2(v); w+=['arm in the handle'+s]*bool(v<-.1)
+        T=BVHTree.FromPolygons([tuple(x) for x in X],[h for h in quadsB.tolist() if own('','root','pelvis','spine','upperleg','lowerleg')[h].all()]); z=[]
+        for x in X[own(s,'lowerarm','wrist','meta','finger')][::4]: h,nn,_,_=T.find_nearest(Vector(x)); v=x-np.array(h); z.append(float(np.linalg.norm(v)*(-1. if v@np.array(nn)<-.7*np.linalg.norm(v) else 1.)))
+        k['arm to him'+s]=v2(min(z)); w+=['arm in him'+s]*bool(min(z)<-.4); f=X[own(s,'foot','toe')]; v=float(f[:,1].min()-FL); k['sole'+s]=v2(v); w+=['foot off the floor'+s]*bool(abs(v)>.4); m=P[IDX['foot'+s]]-np.array([CHP_FEET[0],FL+AY,CHP_FEET[1]*(1 if s=='.R' else -1)]); w+=['foot moves'+s]*bool(np.abs(m).max()>.05)
+    v=min(float(gym_near(X,p).min()) for p in rest); k['frame to him']=v2(v); w+=['in the frame']*bool(v<-.15); Y=chp_spots(D,P,X)['chpmid'][1]-chp_handle(0.)[1]; k['chest above the handles']=v2(Y); w+=['handles not level with his chest']*bool(dy==0 and back==1 and not shrug and abs(Y)>1.); w+=['level too soon']*bool(mv=='chpfit' and u==0 and Y>-6)
+    y=sorted((p[1][1] for p in q if p[0]=='box' and p[4]=='gymstack'),reverse=True); h=max(p_-n_ for p_,n_ in zip(y,y[1:]))-GYM_ST['thick']-GYM_ST['gap']; k['stack apart']=v2(h); w+=['stack out of step']*bool(abs(h-chp_rise(a))>.01); w+=['weights touch']*bool(rep and mv!='chpfirst' and h<1.5)
+    if mv in('chprep','chpfirst'): still=[n for n in IDX if not n.startswith(('clavicle','shoulder','upperarm','lowerarm','wrist','meta','finger'))]; P0=_at.setdefault(mv,pose(mv,0.)[1]); z=max(float(np.abs(P[IDX[n]]-P0[IDX[n]]).max()) for n in still); k['body moves']=round(z,6); w+=['more than his arms moves']*bool(z>1e-6)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('chprep',21),('chpfirst',3),('chpfit',7),('chppin',2),('chpback',7),('chpgrab',21),('chpshrug',11),('chpdrop',7),('chpset',7)):
+    for u in np.linspace(0,1,n): chp_check(mv,float(u))
 print('LOG',bad,'off')
