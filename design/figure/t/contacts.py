@@ -734,4 +734,26 @@ def bnp_check(mv,u,_at={}):      # the barbell bench press: the bar level; it to
     bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in BNP_MOVES:
     for u in np.linspace(0,1,n): bnp_check(mv,float(u))
+OBP_MOVES=(('obprep',41),('obpdrift',21),('obpsqueeze',9),('obphooks',5),('obpgrip',21),('obpin',31),('obpoff',31),('obpset',21))
+def obp_check(mv,u,_at={}):      # the barbell overhead press: the bar level; at his chest it lies on him and is in no part of him, and everywhere on its way past his face it keeps its distance; every finger round it; both feet flat and still, but while one steps; his knees do not move in a rep; the bar clears the lips of the hooks and lies in them until then; nothing of him, and no plate, in the rack; his forearms and hands clear of his head and trunk
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; v=lambda x:round(float(x),2); bar=[p for p in pr if p[0]=='bblbar']; rk=[p for p in pr if p[0]=='rack']; hung=mv in('obpgrip','obpin') or (mv,u)==('obpoff',0); step=mv in('obpoff','obpset','obpin')
+    if bar:
+        c,ax,r=bar[0][1:]; g=bbl_near(X,c,ax,r); hd,bd=(g[own('',*b)].min() for b in(('head','neck'),('spine','shoulder','clavicle','upperarm','lowerarm','pelvis','root','upperleg'))); k['bar to his head']=v(hd); k['bar to him']=v(bd); w+=['bar too near his face']*bool(hd<.9); w+=['bar in him']*bool(bd<-.15); w+=['bar not level']*bool(abs(ax[0])+abs(ax[1])>1e-3); w+=['bar not in the hooks']*bool(hung and np.linalg.norm(c-obp_hung())>.02)
+        if mv in('obpoff','obpset','obpsqueeze') or (mv,u) in(('obprep',0),('obpdrift',0),('obpin',1)): w+=['bar not on his chest']*bool(bd>.2)
+        if rk:
+            h=rck_bar(bar[0],rk[0])[1]; k['over the hooks\' lips']=v(h); w+=['caught by the hooks']*bool(not hung and obp_hung()[0]-3.6-BBL_SHAFT-.3<c[0]<obp_hung()[0]-.25 and h<.3); q=np.array([[c[0],c[1],z] for z in np.linspace(RCK_Z-RCK_TUBE,RCK_Z+RCK_TUBE,9)]); w+=['bar in the rack']*bool(rck_near(q,rk[0]).min()-BBL_SHAFT<-.06)
+        for s in('.R','.L'):
+            h_=own(s,'wrist','meta','finger'); sk=su_skin(s); vs=sk['v']; far=sk['L'][:,0]>12.5; t=[v(g[own(s,'finger1')].min())]+[v(g[vs][sk['f'][i]['m'][vs]&far].min()) for i in range(2,6)]; m=v(g[h_].min()); k['hand'+s]=m; w+=['bar in the hand'+s]*bool(m<-.6)
+            if mv!='obpgrip' or u==1: k['fingers'+s]=t; w+=['finger off the bar'+s]*bool(max(t)>.35)
+    if rk: k['him to the rack']=v(rck_near(X,rk[0]).min()); w+=['in the rack']*bool(k['him to the rack']<1)
+    f0=[]
+    for s in('.R','.L'):
+        m=own(s,'foot'); r_=RESTB[:,0]; z=r_-r_[m].min(); f=[v(X[m&n][:,1].min()-FL) for n in(z<6,z>14)]; f0.append(min(f)); k['foot'+s]=f; w+=['foot in the floor'+s]*bool(min(f)<-.4)
+        if not step: w+=['foot'+s]*bool(max(f)>.3); w+=['foot moved'+s]*bool(np.linalg.norm(P[IDX['foot'+s]]-_at.setdefault((mv,s),P[IDX['foot'+s]].copy()))>.05)
+        if mv in('obprep','obpdrift'): j=P[IDX['lowerleg01'+s]]; d=v(np.linalg.norm(j-_at.setdefault(('knee',s),j.copy()))); k['knee moved'+s]=d; w+=['knee not still'+s]*bool(d>.8)
+    w+=['both feet off the floor']*bool(min(f0)>.4)
+    tr=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own('','root','pelvis','spine','upperleg','neck','head')[q].all()]); k['forearms from him']=[v(xb_near(tr,X[own(s,'lowerarm','wrist','meta','finger')]).min()) for s in('.R','.L')]; w+=['a hand or forearm in him']*bool(min(k['forearms from him'])<-.3)
+    bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in OBP_MOVES:
+    for u in np.linspace(0,1,n): obp_check(mv,float(u))
 print('LOG',bad,'off')

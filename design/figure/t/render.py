@@ -71,6 +71,7 @@ SET.update({k:(k,(['lats','upperback'],[]),{}) for k in BBRW_ALL}); SET['bbrwarm
 SET.update({k:(k,(['bqquads','gmax'],[]),{}) for k in BBSQ_ALL}); CAMS.update({k:((4,8,0),112,8,640) for k in BBSQ_ALL})      # the barbell back squat (bbsquat.py), in the bodyweight squat's red
 SET.update({k:(k,(['lxquads'],[]),{}) for k in LX_ALL}); CAMS.update({k:((0,8,0),55,8,640) for k in LX_ALL})      # the leg extension (legext.py)
 SET.update({k:(k,(['chest','triceps'],[]),{}) for k in BNP_ALL}); CAMS.update({k:((0,-22,0),50,24,640) for k in BNP_ALL})      # the barbell bench press (benchpress.py): the whole chest and the triceps
+SET.update({k:(k,(['shoulders','triceps'],[]),{}) for k in OBP_ALL}); SET['obpglute']=('obpsqueeze',(['gmax'],[]),{}); CAMS.update({k:((0,20,0),120,10,640) for k in(*OBP_ALL,'obpglute')})      # the barbell overhead press (ohp.py), in the seated press's red; for its Focus, his glutes
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
