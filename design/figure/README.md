@@ -133,6 +133,8 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - **His arms** are taken a little shorter or longer than hanging, by how far he leans (`DLB_LONG`), or the elbow you see bends backwards.
   - **Taking hold** (`dlbreach`): open hands come down just in front of the bar and then back on to it, or the thumbs go through it.
   - **The red** of the lower back is drawn again for this exercise (`dlb_red`): the scan's own patch is one flat strip, which looked stuck on. It is two long swells with the furrow of the spine between them. The scrap between his thighs is filled in and the thin tendons behind the knees left out.
+  - **The far plate** is beside his hips when he stands, so marks there fade out before the top (`low` in `t/lessons/deadlift.py`).
+  - Best small list picture: 25.3 s into its `loop.mp4`, a third of the way up, no words or marks. `tools/film_thumbs.py` takes the steel bar for him too (he is only off the middle then); his own box is 379, 212 to 624, 706 in the film's own pixels.
   - The first Romanian deadlift trial had the name `deadlift` in `t/shots.py` and `t/reveal.py`; it is `rdlreveal` now.
 - **The dead bug** (`t/deadbug.py`): `bug(aR,aL,lR,lL)` puts each arm and leg anywhere from straight up (0) to reached out (1); how far they reach is worked out so hand and heel hover `HOVER` cm up.
   - Its reps take turns: a lesson file can give `REPS` (one rep per side, equally long) instead of `REP`, with an even number of reminders so the loop joins. The lesson itself alternates too.

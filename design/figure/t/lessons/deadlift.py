@@ -15,7 +15,7 @@ BEATS=[
  B([('remember',.1),('key',1.05)],[('side','plain',0,0,.4),('side','plain',0,1,1.8),('close','plain',1,1,.2),('close','plain',1,0,2.2),('close','plain',0,0,.4)],[C(1.05,2.15,'Back flat'),('stick',1.05,2.15),C(2.25,4.8,'Bar close','to your legs')]),
 ]
 REP=[('work','real',1,1,.7),('work','real',1,0,2.1),('work','real',0,0,.5),('work','real',0,1,2.3),('work','real',1,1,.4)]      # up, down; starts and ends with the plates on the floor, as every rep does
-REMIND=[('Push','the floor away',.3,2.9,'push',.6),('Rise together','hips and shoulders',.4,2.9,'rise',.8),('Hips back first','then bend your knees',2.9,5.6,'hips',3.3),('Back flat','all the way',.3,5.6,'flat',.4),None]
+REMIND=[('Push','the floor away',.3,2.4,'push',.6),('Rise together','hips and shoulders',.4,2.9,'rise',.8),('Hips back first','then bend your knees',2.9,5.6,'hips',3.3),('Back flat','all the way',.3,5.6,'flat',.4),None]
 SAME={'Push':'move0','Rise together':'move1','Hips back first':'move3','Back flat':'key'}
 def from_(m,n,x,y): point(m,n,x,y,.10)
 def mid(m):      # from the bar straight down to the middle of each foot
@@ -25,13 +25,15 @@ def hipwide(m):      # each foot under its hip
 def toes(m):
     for s in('','L'): a,b=m.at('toe'+s),m.at('way'+s); m.arrow([a+(b-a)*.55,a+(b-a)*(1.3+.5*m.grow())])
 def low(m,a=.24,b=.36): u=m.i/m.last if m.p in('work','side','close') else 1.; return float(np.clip((u-a)/(b-a),0,1))      # gone while he stands with the bar: its far plate is then where the mark would be
-def hips(m): c=m.reach(m.at('glu'),(-1,-.1)); m.arrow([c,c+np.array([-.05-.06*m.grow(),0])/m.z],a=low(m))
+def hips(m):      # a little higher in the loop, whose far plate comes nearer
+    c=m.reach(m.at('glu'),(-1,-.1))-[0,.035*(m.p=='work')]; m.arrow([c,c+np.array([-.05-.06*m.grow(),0])/m.z],a=low(m,.4,.52) if m.p=='work' else low(m))
 def flat(m): m.line(traced(m.p,'tail','neck',1,.013,-.04,1.02,0,True)[m.i],a=low(m))
 def hands(m):
     for s in('','L'): c=m.at('grip'+s); m.line([c+np.array([np.cos(g),np.sin(g)])*.066/m.z for g in np.linspace(0,2*np.pi,60)],w=.0065)
 def above(m):      # a level line at the height of his hip, and how far his knee is below it
     a,b=m.at('hipj'),m.at('knee'); c=np.array([b[0],a[1]]); m.line([a,c],a=.6); m.line([c,b]); m.dot(a,.013); m.dot(b,.013)
-def over(m): a,b=m.at('sho'),m.at('grip'); m.line([a,[a[0],b[1]]]); m.dot(a,.013)
+def over(m):      # from his shoulder, clear of his chin, down to the bar
+    a,b=m.at('sho')+[-.012,.024],m.at('grip'); m.line([a,[a[0],b[1]]]); m.dot(a,.013)
 def lift(m): c=m.reach(m.at('chest'),(1,0),.05)+[0,.035]; k=.05+.04*m.grow(); m.arrow([c+[0,k/2],c-[0,k/2]])
 def arms(m): a,b=m.at('sho'),m.at('grip'); m.line([a,a+(b-a)*.93])
 def push(m):      # into the floor, under his near foot
