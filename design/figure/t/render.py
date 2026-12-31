@@ -65,6 +65,7 @@ SET.update({k:(k,(['calves','shoulders'],[]),{}) for k in LJ_ALL}); CAMS.update(
 SET.update({k:(k,(['lats','upperback'],[]),{}) for k in BR_ALL}); CAMS.update({k:((34,-28,0),112,20,560) for k in BR_ALL})      # the band seated row (bandrow.py)
 SET.update({k:(k,(['abs'],[]),{}) for k in CQ_ALL}); CAMS.update({k:((-30,-62,0),90,8,560) for k in CQ_ALL})      # the curl-up (curlup.py)
 SET.update({k:(k,(['chest'],[]),{}) for k in DW_ALL}); CAMS.update({k:((8,-8,0),20,10,640) for k in DW_ALL})      # the doorway chest stretch (doorway.py)
+SET.update({k:(k,(['gmax','hams','lowerback'],[]),{}) for k in DLB_ALL}); CAMS.update({k:((-4,-8,0),120,8,620) for k in DLB_ALL})      # the barbell deadlift (deadlift.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

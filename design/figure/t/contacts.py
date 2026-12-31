@@ -625,4 +625,16 @@ def dw_check(mv,u,_at={}):      # the doorway stretch: each forearm along the fa
     k['forearms from his trunk and head']=round(float(d),1); w+=['arm in him']*bool(d<.5); o=~np.isin(big,[i for n,i in IDX.items() if n.startswith(('upperarm','lowerarm','wrist','meta','finger'))]); k['the rest of him from the posts']=round(float(DW_HALF-np.abs(X[o&(X[:,0]>DW_WALL-3)][:,2]).max()),1) if (o&(X[:,0]>DW_WALL-3)).any() else None; w+=['in a post']*bool(k['the rest of him from the posts'] is not None and k['the rest of him from the posts']<2); bad+=len(w); print('LOG',mv,round(u,2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('dwhands',13),('dwstep',9),('dwlean',7),('dwhold',3),('dwroll',5)):
     for u in np.linspace(0,1,n): dw_check(mv,float(u))
+def bar_check(mv,u,_at={}):      # the barbell deadlift: the plates stand exactly on the floor or are plainly off it, never in it; the bar level, over the middle of his feet and never off that line; neither it nor a plate in him (his thighs give a little when he stands with it); it stays close to his legs; both hands shut round it (open ones may brush it); both feet flat and still, but while they step; his head and trunk nowhere near his arms' way
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); q=pr[0]; g=bbl_near(X,*q[1:]); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; held=mv in('dlbpull','dlbset','dlbfault') or mv=='dlbreach' and u==1; down=mv in('dlbreach','dlbstep','dlbset') or u==1 and mv=='dlbpull' or u==0 and mv=='dlbfault'; low=bbl_low(q); r=RESTB[:,0]
+    k['plates over the floor']=round(low,3); w+=['plates']*bool(abs(low)>.01 if down else low<.3); w+=['bar not level']*bool(abs(q[2][1])>1e-3 or abs(q[2][0])>1e-3); w+=['bar off its line']*bool(abs(q[1][0]-DLB_X)>.01 or abs(q[1][2])>.01)
+    for s in('.R','.L'):
+        h=own(s,'wrist','meta','finger'); v=float(g[h].min()); k['hand'+s]=round(v,2); w+=['hand'+s]*bool(v<-.5 or held and v>.1)
+        if held: t=[round(float(g[own(s,f'finger{i}')].min()),2) for i in range(1,6)]; k['fingers'+s]=t; w+=['finger off the bar'+s]*bool(max(t[:4])>.3)
+        m=own(s,'foot'); z=r-r[m].min(); f=[round(float(X[m&n][:,1].min()-FL),2) for n in(z<6,z>14)]; k['foot'+s]=f; steps=mv=='dlbstep' and u<1; w+=['foot'+s]*bool(min(f)<-.3 or not steps and max(f)>.3); w+=['foot moved'+s]*bool(not steps and np.linalg.norm(P[IDX['foot'+s]]-_at.setdefault(s,pose('dlbpull',0.)[1][IDX['foot'+s]]))>.05)
+    b=~HANDS; k['bar to him']=round(float(g[b].min()),2); w+=['bar in him']*bool(k['bar to him']<(-.35 if mv=='dlbpull' and u<.05 else 0)); w+=['bar far from his legs']*bool(mv in('dlbpull','dlbset') and k['bar to him']>2.8); k['plate to him']=round(float(BBL_IN-np.abs(X[:,2]).max()),1); w+=['plate in him']*bool(k['plate to him']<5)
+    k['hands to legs']=round(min(float(np.linalg.norm(X[own(s,'upperleg','lowerleg')]-a,axis=1).min()) for s in('.R','.L') for a in X[own(s,'wrist','meta','finger','lowerarm')][::4]),1); w+=['arm in his leg']*bool(k['hands to legs']<.15)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('dlbstep',9),('dlbreach',21),('dlbset',3),('dlbpull',21),('dlbfault',5)):
+    for u in np.linspace(0,1,n): bar_check(mv,float(u))
 print('LOG',bad,'off')
