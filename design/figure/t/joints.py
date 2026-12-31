@@ -145,6 +145,7 @@ def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine:
     if mains==['shoulders','triceps']: keep=so_keep()
     if mains==['scobl','forearms']: sc_red(o)
     if mains==['bqquads','gmax']: keep=bq_red()
+    if mains==['gmax','hams','lowerback']: PLAIN or dlb_red(o)
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
 def swell_press(o,D,P,key,ex='press'):      # the press's muscles as they shorten, by the same rule: the chest from the breastbone to the upper arm bone, the triceps from the top of the arm round the back of the elbow. Straight lines on this figure, not a published model's
@@ -231,6 +232,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'cg' in D: r.update(cg_spots(D,P))
     if 'bq' in D: r.update(bq_spots(D,P))
     if 'bp' in D: r.update(bp_spots(D,P))
+    if 'dlb' in D: r.update(dlb_spots(D,P))
     if 'lj' in D: r.update(lj_spots(D,P))
     if 'br' in D: r.update(br_spots(D,P))
     if 'cq' in D: r.update(cq_spots(D,P))
@@ -240,7 +242,7 @@ def spots(D,P):      # places worth naming, in the picture
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
 def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
-    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall')},rim=0)
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:kit for n in BBL_KINDS},**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall')},rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN
@@ -266,6 +268,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'cq' in D: cq_red(o)
     if 'tw' in D: tw_under(); tw_red(o); 'real' in looks and swell_row(o,D,P,key,'twrow',0)
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
+    if 'dlb' in D and 'real' in looks: dlb_swell(o,D,P,key)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
     main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
