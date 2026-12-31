@@ -667,4 +667,26 @@ def bbrw_check(mv,u,_at={}):      # the barbell bent-over row: nothing but his a
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('bbrwlift',13),('bbrwhinge',9),('bbrwrow',21),('bbrwfault',11)):
     for u in np.linspace(0,1,n): bbrw_check(mv,float(u))
+BBSQ_MOVES=(('bbsqrep',21),('bbsqfault',11),('bbsqoff',25),('bbsqset',11),('bbsqduck',41),('bbsqgrip',21),('bbsqsqueeze',5),('bbsqhooks',3),('bbsqarms',5),('bbsqload',5))
+def bbsq_check(mv,u,_at={}):      # the barbell back squat: the bar level; on his back it lies on the muscle, never on the bone of his neck, no deeper in than flesh gives, and never leaves the line over the middle of his feet; in the hooks it does not move, and nothing of him is in it on his way under it; every finger round it; both feet flat and still, but while one steps; it clears the lips of the hooks before it leaves them and stays over the safety arms; no part of him, and no plate, in the rack; his forearms and hands clear of his head and trunk
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; v=lambda x:round(float(x),2); bar=[p for p in pr if p[0]=='bblbar']; rk=[p for p in pr if p[0]=='rack'][0]; T=D['spine01']; xr=BBSQ_X+BBSQ_BACK
+    on=mv in('bbsqrep','bbsqfault','bbsqoff','bbsqset','bbsqarms'); held=on or mv in('bbsqsqueeze','bbsqduck') or mv=='bbsqgrip' and u==1
+    if bar:
+        c,ax,r=bar[0][1:]; g=bbl_near(X,c,ax,r); arm_=own('','wrist','meta','finger','lowerarm'); k['bar to him']=v(g[~arm_].min()); shelf=on or mv=='bbsqduck' and u==1; w+=['bar not on his back']*bool(shelf and not -.05<=k['bar to him']<=.15); w+=['bar in him']*bool(k['bar to him']<-.05); w+=['bar not level']*bool(abs(ax[0])+abs(ax[1])>1e-3)
+        if shelf: Y=_bbsq_df(D,P); deep=-bbl_near(armpit(D,P,ws_blades(D,P,su_thin(D,P,su_hips(D,P,Y)))),c,ax,r)[~arm_].min(); neck=(T.T@(P[IDX['neck01']]-c))[1]; k['deep in the muscle']=v(deep); k['below the neck bone']=v(neck); w+=['too deep in him']*bool(deep>2.2); w+=['on his neck']*bool(neck<4)
+        if mv in('bbsqrep','bbsqfault','bbsqset','bbsqarms') or mv=='bbsqoff' and u in(0,1): t=xr if (mv,u)==('bbsqoff',0) else BBSQ_X; k['off its line']=v(c[0]-t); w+=['bar off its line']*bool(abs(c[0]-t)>(1.2 if mv=='bbsqset' else .3 if mv!='bbsqfault' else BBSQ_DRIFT+.1))
+        if not on: w+=['bar not in the hooks']*bool(np.linalg.norm(c-bbsq_hooked())>.01)
+        a,h=rck_bar(bar[0],rk); k['over the safety arms']=v(a); w+=['on the safety arms']*bool(a<3)
+        if on and c[0]<xr-.25 and c[0]>xr-3.6-BBL_SHAFT-.3: k['over the hooks\' lips']=v(h); w+=['caught by the hooks']*bool(h<.3)
+        for s in('.R','.L'):
+            h_=own(s,'wrist','meta','finger'); sk=su_skin(s); vs=sk['v']; far=sk['L'][:,0]>12.5; t=[v(g[own(s,'finger1')].min())]+[v(g[vs][sk['f'][i]['m'][vs]&far].min()) for i in range(2,6)]; m=v(g[h_].min()); k['hand'+s]=m; w+=['bar in the hand'+s]*bool(m<-.6)
+            if held: k['fingers'+s]=t; w+=['finger off the bar'+s]*bool(max(t)>.35)
+        k['plates to the rack']=v(BBL_IN+BBL_LIP[1]-RCK_Z-RCK_TUBE)
+    k['him to the rack']=v(rck_near(X,rk).min()); w+=['in the rack']*bool(k['him to the rack']<1)
+    for s in('.R','.L'):
+        m=own(s,'foot'); r_=RESTB[:,0]; z=r_-r_[m].min(); f=[v(X[m&n][:,1].min()-FL) for n in(z<6,z>14)]; k['foot'+s]=f; steps=mv in('bbsqoff','bbsqset','bbsqduck') and 0<u<1; w+=['foot'+s]*bool(min(f)<-.3 or not steps and max(f)>.3); w+=['foot moved'+s]*bool(not steps and np.linalg.norm(P[IDX['foot'+s]]-_at.setdefault((mv,s,u if mv in('bbsqoff','bbsqset','bbsqduck') else 0),P[IDX['foot'+s]].copy()))>.05)
+    tr=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own('','root','pelvis','spine','upperleg','neck','head')[q].all()]); k['forearms from him']=[v(xb_near(tr,X[own(s,'lowerarm','wrist','meta','finger')]).min()) for s in('.R','.L')]; w+=['a forearm in him']*bool(min(k['forearms from him'])<-.3)
+    bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in BBSQ_MOVES:
+    for u in np.linspace(0,1,n): bbsq_check(mv,float(u))
 print('LOG',bad,'off')
