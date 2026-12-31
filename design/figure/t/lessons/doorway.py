@@ -9,14 +9,14 @@ BEATS=[
  B([('move1',.3)],[('held','plain',0,1,1.5),('held','plain',1,0,1.8)],[C(.3,3.2,'Stay upright','look straight ahead'),('upright',.4,3.2)]),
  B([('feel0',.6)],[('near','plain',0,0,.5),('near','real',0,0,.5),('near','real',0,1,1.7),('near','real',1,0,2.)],[C(.7,4.6,'Feel it here','across your chest'),('chest',.9,4.5)]),
  B([('watch0',.4)],[('open','plain',0,0,.7),('roll','plain',0,1,1.7),('roll','plain',1,1,1.4),('roll','plain',1,0,1.4),('open','plain',0,0,.9),('near','plain',0,0,.3),('near','real',0,1,1.8)],[C(.7,3.8,'Not this','shoulders rolled forward',True),('rolled',.9,3.8),C(4.6,8.,'This','shoulder blades back')]),
- B([('remember',.2),('key',1.1)],[('work','plain',0,0,.7),('work','real',0,1,2.),('work','real',1,0,2.3),('work','real',0,0,.2)],[C(1.1,4.8,'Gentle stretch','no shoulder pain')]),
+ B([('remember',.2),('key',1.1)],[('work','plain',0,0,.7),('work','real',0,1,2.),('work','real',1,0,2.3),('work','real',0,0,.2)],[C(1.1,4.8,'Stay gentle','no shoulder pain')]),
 ]
 # getting in, silent: from standing with his hands free to the first picture of the hold, at a pace to follow
 GETIN=[('arms','plain',0,0,.4),('arms','plain',0,1,2.8),('arms','plain',1,1,.9),('foot','plain',0,1,2.5),('foot','plain',1,1,.5),('go','plain',0,1,3.5),('work','real',0,0,1.4)]
-GETWORDS=[('Forearms flat','elbows shoulder high',.4,4.),('One foot in front',None,4.2,6.7),('Lean gently','until you feel it',7.,11.4)]
+GETWORDS=[('Forearms flat','upper arms level',.4,4.),('One foot in front',None,4.2,6.7),('Lean gently','until you feel it',7.,11.4)]
 REP=[('work','real',0,1,2.6),('work','real',1,0,3.2),('work','real',0,0,.2)]      # one breath, a little longer out than in; starts and ends breathed out
-REMIND=[('Shoulders back','not rolled forward',.6,5.4,None,0),None,('Gentle stretch','no shoulder pain',.6,5.4,None,0),None]
-SAME={'Shoulders back':'watch0','Gentle stretch':'key','Forearms flat':'setup0','One foot in front':'setup1','Lean gently':'move0'}
+REMIND=[('Shoulders back','not rolled forward',.6,5.4,None,0),None,('Stay gentle','no shoulder pain',.6,5.4,None,0),None]
+SAME={'Shoulders back':'watch0','Stay gentle':'key','Forearms flat':'setup0','One foot in front':'setup1','Lean gently':'move0'}
 def chest(m):      # an arrow up to the outer edge of each half of his chest
     for s,sg in(('R',-1),('L',1)): c=m.at('dwch'+s); v=np.array([sg*.75,.9]); v/=np.linalg.norm(v); m.arrow([c+v*.16/m.z,c+v*(.05-.025*m.grow(.4))/m.z])
 def stepped(m): a,b=m.at('dwgo0',0),m.at('dwgo1',0); m.arrow([a,a+(b-a)*(.35+.65*m.grow(1.6))])      # on the floor beside the foot that steps
