@@ -174,10 +174,10 @@ def deform(D,P):
     X=su_thin(D,P,su_hips(D,P,X)); X=armpit(D,P,ws_blades(D,P,X)); return bbsq_dent(D,P,X) if 'bbsqc' in D else X
 def bbsq_spots(D,P):      # places the lesson points at
     X=POSED['X']; q=X[np.isin(np.argmax(WB,1),[IDX['root'],IDX['pelvis.R'],IDX['upperleg01.R']])&(X[:,2]>4)&(X[:,2]<14)]; r={'bqglute':q[q[:,0]<q[:,0].min()+1.5].mean(0)}; c=D['bbsqc']; T=D['spine01']; hk,ar=bbsq_heights(); xr=BBSQ_X+BBSQ_BACK
-    h,k=P[IDX['upperleg01.R']],P[IDX['lowerleg01.R']]; r['bqquad']=h+(k-h)*.6+D['upperleg02.R']@np.array([7.,0,1.]); r['inner']=h+(k-h)*.45+D['upperleg02.R']@np.array([0.,0,-7.])
+    h,k=P[IDX['upperleg01.R']],P[IDX['lowerleg01.R']]; r['bqquad']=h+(k-h)*.6+D['upperleg02.R']@np.array([7.,0,1.]); r.update({'inner'+n:(lambda h,k:h+(k-h)*.5+D['upperleg02'+s]@np.array([0.,0,-6.*sg]))(P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]]) for s,n,sg in(('.R','',1.),('.L','L',-1.))})
     for s,n,sg in(('.R','',1.),('.L','L',-1.)):
         S_=P[IDX['upperarm01'+s]]; J=IDX['shoulder01'+s]; b=(np.array([-7.,52.,sg*6.])-HEADS[J])@D['shoulder01'+s].T+P[J]      # the inner edge of the shoulder blade, half way up
-        r.update({'bqknee'+n:P[IDX['lowerleg01'+s]]+np.array([4.,0,0]),'fist'+n:P[IDX['finger3-1'+s]],'grip'+n:c+np.array([0,0,sg*BBSQ_HAND]),'shoT'+n:S_+np.array([0,7.,0]),'shoO'+n:S_+np.array([0,2.,sg*5.]),'shoB'+n:np.array([c[0],c[1],sg*22.]),'edge'+n:b,'hook'+n:np.array([xr,FL+hk,sg*RCK_Z]),'armT'+n:np.array([c[0],FL+ar,sg*(RCK_Z-7.)]),'armB'+n:np.array([c[0],c[1]-BBL_SHAFT,sg*(RCK_Z-7.)]),'plate'+n:c+np.array([0,0,sg*(BBL_IN+6.)]),'end'+n:c+np.array([0,0,sg*BBL_LONG/2])})
+        r.update({'bqknee'+n:P[IDX['lowerleg01'+s]]+np.array([4.,0,0]),'hipj'+n:P[IDX['upperleg01'+s]],'shoj'+n:S_,'ank'+n:P[IDX['foot'+s]],'fist'+n:P[IDX['finger3-1'+s]],'grip'+n:c+np.array([0,0,sg*BBSQ_HAND]),'shoT'+n:S_+np.array([0,7.,0]),'shoO'+n:S_+np.array([0,2.,sg*5.]),'shoB'+n:np.array([c[0],c[1],sg*22.]),'edge'+n:b,'hook'+n:np.array([xr,FL+hk,sg*RCK_Z]),'armT'+n:np.array([c[0],FL+ar,sg*(RCK_Z-7.)]),'armB'+n:np.array([c[0],c[1]-BBL_SHAFT,sg*(RCK_Z-7.)]),'plate'+n:c+np.array([0,0,sg*(BBL_IN+6.)]),'end'+n:c+np.array([0,0,sg*BBL_LONG/2])})
     r.update({'bar':c,'barF':np.array([c[0],FL+1.,0]),'shelf':c+T@np.array([0,1.5,0]),'chestF':P[IDX['spine01']]+T@np.array([13.,2.,0])}); return r
 BBSQ_ALL=('bbsqrep','bbsqoff','bbsqset','bbsqgrip','bbsqsqueeze','bbsqduck','bbsqhooks','bbsqarms','bbsqload','bbsqfault')
 MOVES.update({k:globals()[k] for k in BBSQ_ALL})
