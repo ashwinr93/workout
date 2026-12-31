@@ -24,7 +24,7 @@ def lc_body(shift=0.,off=0.):      # sat down, his back on the pad and his seat 
     if off:
         l=tuple(a+b*off for a,b in zip(lc_lean(),LC_FAULT[0])); D=ip_trunk(l); r=r+np.array([LC_FAULT[1][0],LC_FAULT[1][1],0.])*off
     D['lc']=np.array([shift]); return D,fk(D,r)
-LC_FAULT=((-22.,-18.,-14.,-6.,-2.),(-.5,9.5))      # the mistake: how much further each part of him leans forward (-), degrees; how far his hips slide forward and come up, cm
+LC_FAULT=((-20.,-17.,-14.,-6.,-2.),(-1.8,9.5))      # the mistake: how much further each part of him leans forward (-), degrees; how far his hips slide forward and come up, cm
 LC_RISE=20.      # how far his thighs rise from level: enough to show their backs over a short seat, and still resting on it
 lc_rise=lambda:LC_RISE
 def lc_pivot():      # where the lever turns: his knee, once he sits as he should
@@ -45,7 +45,7 @@ LC_RAIL=40.      # how high the rail the seat slides along is, off the floor
 LC_POST=5.      # where the post under the seat stands: back, so that his heels have room
 LC_TPAD=(15.,15.,34.,7.5)      # the thigh pad: how far short of the pivot its middle is, how long it is along the thighs, how wide, how thick
 LC_UP=11.      # how high over his thighs it waits before it is lowered, cm
-LC_GRIP=(12.,8.,.16)      # its two handles: how far each is from the middle, how high over the bar that carries the pad its middle is, how far it is tipped forward
+LC_GRIP=(12.,8.,-.4)      # its two handles: how far each is from the middle, how high over the bar that carries the pad its middle is, how far it is tipped forward (-: back to him, square to his forearms)
 def lc_top():      # where the thigh pad's face lies when it is snug: on top of his thighs, and how far they rise there
     if 'top' not in _LC:
         D,P=lc_body(); P=lx_leg(D,P,'.R',lc_rise(),60.); t=np.radians(lc_rise()); u=np.array([np.cos(t),np.sin(t),0.]); X=quick(D,P,np.isin(np.argmax(WB,1),[IDX[b+'.R'] for b in('upperleg01','upperleg02','lowerleg01')])); K=lc_pivot(); x=(X-K)@u; q=X[(np.abs(x+LC_TPAD[0])<LC_TPAD[1]/2)]; y=q[:,1]; best=None
