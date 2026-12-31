@@ -9,7 +9,7 @@ CHP_PIV=(46.,20.,50.)      # where the press arms turn: ahead of the crease, off
 CHP_Z=37.      # the middle of each handle, and so of each fist, from the middle, the weights down
 CHP_IN=17.      # the pivots are set at an angle, as on many of these machines, so the handles come this much towards each other as they go forward, degrees: his elbows can then really close in
 CHP_ARM=(8.4,15.)      # from the middle of a handle outwards: where the tube that carries it begins, and its corner
-CHP_X=(24.5,29.2,56.5)      # how far ahead of the crease the handles are: resting, the weights down; at the start of a rep, the weights just apart; pressed out
+CHP_X=(25.5,30.,56.5)      # how far ahead of the crease the handles are: resting, the weights down; at the start of a rep, the weights just apart; pressed out
 CHP_MID=14.5      # the middle of his chest: this far down from the line of his shoulder joints, on his body
 CHP_CAM=33.      # it lifts the stack this much for each radian the arms turn, cm
 CHP_TOWER=-82.      # the middle of the weight stack's tower, behind him
@@ -111,10 +111,11 @@ def chp_fit(u): return chp_at(CHP_X[0],CHP_LOW*(1-chp_e(u)),0.)      # the seat 
 def chp_pinned(u): return chp_at(CHP_X[0],0.,0.,pin=CHP_OUT*(1-chp_e(u)))      # the pin goes all the way in
 def chp_back(u): return chp_at(CHP_X[0],0.,0.,back=chp_e(u))      # he sits back against the pad
 def chp_grab(u): return chp_at(CHP_X[0],0.,{'.R':min(1.,max(0.,u/.92)),'.L':min(1.,max(0.,(u-.08)/.92))})      # and takes the handles
-def chp_shrugged(u): return chp_at(chp_x(chp_e(u)),shrug=chp_e(u,.1,1.))      # the mistake: his shoulders climb toward his ears as he presses
-def chp_drop(u): return chp_at(CHP_X[2],shrug=1-chp_e(u))      # and come down again, back on the pad
+CHP_UP,CHP_MIDWAY=.82,.4      # how far through the press he is with his shoulders up (they reach further, so his elbows would lock before the end), and while he draws them back
+def chp_shrugged(u): return chp_at(chp_x(CHP_UP*chp_e(u)),shrug=chp_e(u,.1,1.))      # the mistake: his shoulders climb toward his ears as he presses
+def chp_drop(u): return chp_at(chp_x(CHP_UP),shrug=1-chp_e(u))      # and come down again, back on the pad
 CHP_FWD=(-24.,.5)      # before he draws his shoulders back: how far forward his collarbones are, degrees, and how much of the way back against the pad he is
-def chp_set(u): return chp_at(CHP_X[1],back=float(chp_mix(CHP_FWD[1],1.,chp_e(u))),blades=float(chp_mix(CHP_FWD[0],CHP_BLADE[0],chp_e(u))))      # his shoulders go back against the pad
+def chp_set(u): return chp_at(chp_x(CHP_MIDWAY),back=float(chp_mix(CHP_FWD[1],1.,chp_e(u))),blades=float(chp_mix(CHP_FWD[0],chp_mix(*CHP_BLADE,CHP_MIDWAY),chp_e(u))))      # his shoulders go back against the pad
 CHP_ALL=('chprep','chpfirst','chpfit','chppin','chpback','chpgrab','chpshrug','chpdrop','chpset')
 MOVES.update(chprep=chp_rep,chpfirst=chp_first,chpfit=chp_fit,chppin=chp_pinned,chpback=chp_back,chpgrab=chp_grab,chpshrug=chp_shrugged,chpdrop=chp_drop,chpset=chp_set)
 _chp_df=deform
