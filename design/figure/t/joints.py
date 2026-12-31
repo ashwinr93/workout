@@ -146,6 +146,7 @@ def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine:
     if mains==['scobl','forearms']: sc_red(o)
     if mains==['bqquads','gmax']: keep=bq_red()
     if mains==['lxquads']: keep=bq_red()
+    if mains==['lchams']: keep=lc_red()
     if mains==['gmax','hams','lowerback']: PLAIN or dlb_red(o)
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
