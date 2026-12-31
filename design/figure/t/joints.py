@@ -145,6 +145,7 @@ def paint(o,mains,*a,**k):      # cat-cow's red runs up both sides of his spine:
     if mains==['shoulders','triceps']: keep=so_keep()
     if mains==['scobl','forearms']: sc_red(o)
     if mains==['bqquads','gmax']: keep=bq_red()
+    if mains==['lxquads']: keep=bq_red()
     if mains==['gmax','hams','lowerback']: PLAIN or dlb_red(o)
     if keep is not None:
         for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',v*keep)
@@ -240,11 +241,12 @@ def spots(D,P):      # places worth naming, in the picture
     if 'cq' in D: r.update(cq_spots(D,P))
     if 'dw' in D: r.update(dw_spots(D,P))
     if 'tw' in D: r.update(tw_spots(D,P))
+    if 'lx' in D: r.update(lx_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
 def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
-    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:kit for n in(*BBL_KINDS,*RCK_KINDS)},**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall')},rim=0)
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:kit for n in(*BBL_KINDS,*RCK_KINDS)},**{n:flat((0,0,0)) if n=='gympad' else kit for n in GYM_KINDS},**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall')},rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN
@@ -264,6 +266,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'tb' in D and 'real' in looks: tb_swell(o,D,P,key)
     if 'bq' in D or 'bbsq' in D: bq_smooth(o)
     if('bq' in D or 'bbsq' in D) and 'real' in looks: bq_swell(o,D,P,key)
+    if 'lx' in D: bq_smooth(o)
+    if 'lx' in D and 'real' in looks: lx_swell(o,D,P,key)
     if 'bp' in D and 'real' in looks: swell_row(o,D,P,key,'bppull',0,('lats',))
     if 'lj' in D: bq_smooth(o); lj_red(o)
     if 'br' in D and 'real' in looks: swell_row(o,D,P,key,'brrow',0)

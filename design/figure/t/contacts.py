@@ -689,4 +689,24 @@ def bbsq_check(mv,u,_at={}):      # the barbell back squat: the bar level; on hi
     bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in BBSQ_MOVES:
     for u in np.linspace(0,1,n): bbsq_check(mv,float(u))
+def lx_check(mv,u,_at={}):      # the leg extension: his seat, thighs and back on the pads and never deep in them; both knees on the line the lever turns about; the roller just touching both shins, just above the ankles; both hands shut round the handles (or lying on his thighs) and nothing of him in the machine; his feet clear of the floor; the stack up by what the lever has turned, never touching in a rep; nothing but his legs and the lever moves in a rep
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; q=pr[0][1]; by=lambda m:[p for p in q if p[-1]==m or p[0]=='box' and p[4]==m]; near=lambda m,Y:np.min([gym_near(Y,p) for p in by(m)],0); shift,a,r,bend=D['lx'][:4]; K=lx_pivot(); c,e,m=lx_seat(); b,n=ip_dir(LX_BACK); soft=~HANDSB
+    far=max(float(np.linalg.norm((P[IDX['lowerleg01'+s]]-K)[:2])) for s in('.R','.L')); k['knees off the pivot']=round(far,3); w+=['knees off the pivot']*bool(abs(far-abs(shift))>.05)
+    Y=X-c; d=near('gympad',X); k['deepest in a pad']=round(float(d.min()),2); w+=['sunk in a pad']*bool(d.min()<-LX_GIVE-.25)
+    f=Y@e; on={'seat':soft&(f<12)&own('','root','pelvis','upperleg01'),'thighs':soft&(f>18)&(f<LX_LONG-3)&own('','upperleg'),'back':soft&own('','spine','root')}
+    for g,z in on.items(): v=float(near('gympad',X[z]).min()); k[g]=round(v,2); w+=[g+' off its pad']*bool(v>.1)
+    for s in('.R','.L'):
+        v=float(near('gymroll',X[own(s,'lowerleg','foot','toe')]).min()); k['shin'+s]=round(v,2); w+=['shin'+s]*bool(not -.6<=v<=.15); A,J_=P[IDX['foot'+s]],P[IDX['lowerleg01'+s]]; o=float((A-lx_roller(a,r))@unit(A-J_)); k['pad above the ankle'+s]=round(o,1); w+=['pad not just above the ankle'+s]*bool(mv not in('lxfit','lxpad') and not 6<=o<=12)
+        h=own(s,'wrist','meta','finger'); t=min(float(gym_near(X[h],p).min()) for p in by('gymgrip') if p[0]=='turned'); k['hand'+s]=round(t,2); held=mv not in('lxfit','lxpad','lxgrab') or mv=='lxgrab' and u==1; w+=['hand'+s]*bool(t<-1.2 or held and t>.1)
+        if held: z=[round(min(float(gym_near(X[own(s,f'finger{i}')],p).min()) for p in by('gymgrip') if p[0]=='turned'),2) for i in range(1,6)]; k['fingers'+s]=z; w+=['finger off the handle'+s]*bool(max(z[:4])>.45)
+        T=BVHTree.FromPolygons([tuple(x) for x in X],[g for g in quadsB.tolist() if own('','root','pelvis','spine','upperleg','lowerleg')[g].all()]); z=[]
+        for x in X[own(s,'lowerarm','wrist','meta','finger')][::4]: g,nn,_,_=T.find_nearest(Vector(x)); v=x-np.array(g); z.append(float(np.linalg.norm(v)*(-1. if v@np.array(nn)<-.7*np.linalg.norm(v) else 1.)))
+        k['arm to him'+s]=round(min(z),2); w+=['arm in him'+s]*bool(min(z)<-.3); w+=['hand off his thigh'+s]*bool((mv in('lxfit','lxpad') or mv=='lxgrab' and u==0) and min(z)>.5)
+    v=near('gymgrip',X)>.05; v=min(float(gym_near(X[v],p).min()) for p in q if (p[4] if p[0]=='box' else p[-1]) in('gymframe','gymsteel','gymcable','gymstack')); k['frame to him']=round(v,2); w+=['in the frame']*bool(v<-.15)
+    v=float(X[:,1].min()-FL); k['feet over the floor']=round(v,1); w+=['feet on the floor']*bool(v<3)
+    y=sorted((p[1][1] for p in q if p[0]=='box' and p[4]=='gymstack'),reverse=True); g=max(p_-n_ for p_,n_ in zip(y,y[1:]))-GYM_ST['thick']-GYM_ST['gap']; k['stack apart']=round(float(g),2); w+=['stack out of step']*bool(abs(g-np.radians(a-LX_TURN[0])*LX_CAM)>.01); w+=['weights touch']*bool(mv in('lxrep','lxout','lxfix') and g<1.5)
+    if mv in('lxrep','lxlift'): still=[n for n in IDX if not n.startswith(('upperleg','lowerleg','foot','toe'))]; P0=_at.setdefault(mv,pose(mv,0.)[1]); z=max(float(np.abs(P[IDX[n]]-P0[IDX[n]]).max()) for n in still); k['body moves']=round(z,6); w+=['more than his legs moves']*bool(z>1e-6)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('lxrep',21),('lxlift',5),('lxfit',9),('lxpad',9),('lxgrab',25),('lxout',13),('lxfix',7)):
+    for u in np.linspace(0,1,n): lx_check(mv,float(u))
 print('LOG',bad,'off')
