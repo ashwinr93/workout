@@ -1,17 +1,17 @@
 # bbrow.py: the barbell bent-over row. Read at the end of moves.py. The bar and the hand round it are barbell.py's, the feet, the flat back and the way up from the floor the barbell deadlift's (deadlift.py). Every name of its own starts with bbrw.
 # Nothing moves in a rep but his arms and shoulder blades: the body is worked out once for each lean (bbrw_body). u: 0 the bar hanging from long arms, 1 the bar against his lower ribs.
-BBRW_LEAN=55.      # how far his hips and back lean in the rep, degrees
+BBRW_LEAN=62.      # how far his hips and back lean in the rep, degrees
 BBRW_SHIN=4.      # how far his shins lean then: soft knees
 BBRW_NECK=(.93,.98)      # his neck and head lean this much of the way his back does: in line with it, his eyes on the floor a little ahead of his feet
 BBRW_KG=60.      # the bar's weight, for his balance
 BBRW_OVER=9.5      # where his weight and the bar's together are, in front of his ankles, cm: a little toward his toes with the bar hanging, a little toward his heels with it at his ribs
 BBRW_HANG=-2.     # how far behind the point straight under his shoulders the bar hangs, cm: his back holds it in a little
 BBRW_LONG=.1      # how much longer than SU_ALEN his hanging arm is, so that it looks straight (measure.py)
-BBRW_RIB=115.      # the height, on the scan stood up, of the place the bar touches: his lower ribs
-BBRW_YAW=(-4.,6.)      # how far his fingers point in, arms hanging and at the ribs: his forearms come in a little on their way down to the bar
+BBRW_RIB=114.      # the height, on the scan stood up, of the place the bar touches: his lower ribs
+BBRW_YAW=(-4.,2.)      # how far his fingers point in, arms hanging and at the ribs: his forearms come in a little on their way down to the bar
 BBRW_BLADE=((-12.,14.),(0.,-3.),(.16,.30))      # his shoulder blades, hanging and at the ribs: how far back, how far up, degrees; and how much of the arm's movement each follows
-BBRW_POLE=((-1.,0.,.35),(-.80,.50,.50))      # which way his elbows bend, hanging and at the ribs: back past his sides, not out
-BBRW_IN=11.      # how the bar goes up: over the last of the way it comes in to his ribs from this far in front of them, so it never scrapes up his stomach, cm
+BBRW_POLE=((-1.,0.,.35),(-.80,.50,.12))      # which way his elbows bend, hanging and at the ribs: back past his sides, not out
+BBRW_IN=5.      # how the bar goes up: over the last of the way it comes in to his ribs from this far in front of them, so it never scrapes up his stomach, cm
 BBRW_OFF=.35      # his sculpted skin lies this far outside the one the pose moves, where the bar touches it, cm
 _BBRW={}
 bbrw_e=lambda x:su_sez(x)
