@@ -1994,7 +1994,7 @@ const EX = {
   },
   bbrow: {
     name: "Barbell Bent-Over Row", sets: 3, reps: "8–10", unit: "reps", rest: 90,
-    kit: ["barbell"],
+    kit: ["barbell"], film: true,
     muscles: { main: ["upperback", "lats"], help: ["biceps", "reardelts", "lowerback", "forearms"] },
     type: "pull", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["csrow"],
     key: "Flat back; pull to your lower ribs",
