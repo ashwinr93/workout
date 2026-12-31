@@ -6,11 +6,11 @@ BEATS=[
  B([('setup0',.15)],[('hooks','plain',0,0,.2),('hooks','plain',0,1,1.6),('hooks','plain',1,1,1.2),('off','plain',0,0,.3),('off','plain',0,.3,1.4),('off','plain',.3,.3,.7)],[C(.25,2.9,'Hooks','just below shoulders'),('below',1.5,2.9),C(3.05,5.3,'So you lift off','by standing up'),('up',3.3,5.3)]),
  B([('setup1',.15)],[('arms','plain',0,0,.3),('arms','plain',0,1,1.9),('arms','plain',1,1,3.1)],[C(.25,2.7,'Safety arms','just below the bar'),('under',1.75,2.7),C(2.8,5.1,'They catch it','if you get stuck'),('catch',2.9,5.1)]),
  B([('setup2',.15)],[('load','plain',0,0,.2),('load','plain',0,.62,2.05),('clip','plain',0,0,.1),('clip','plain',0,1,1.5),('clip','plain',1,1,1.)],[C(.25,2.15,'Load both sides','evenly'),('sides',.3,2.15),C(2.3,4.7,'Then collars','to hold the plates'),('collar',2.4,4.7)]),
- B([('setup3',.15)],[('grip','plain',.2,.2,.1),('grip','plain',.2,1,1.7),('grip','plain',1,1,.75)],[C(.2,2.4,'Hands','just wider than shoulders'),('hands',1.2,2.4)]),
+ B([('setup3',.15)],[('grip','plain',.2,.2,.1),('grip','plain',.2,1,1.7),('grip','plain',1,1,.75)],[C(.2,2.4,'Hands','just past shoulders'),('hands',1.2,2.4)]),
  B([('setup4',.15)],[('blades','plain',0,0,.3),('blades','plain',0,1,1.4),('blades','plain',1,1,2.55)],[C(.25,2.,'Squeeze','your shoulder blades'),('squeeze',.3,2.),C(2.1,4.1,'A firm shelf','for the bar'),('shelf',2.3,4.1)]),
- B([('setup5',.1)],[('duck','plain',0,1,1.8),('close','plain',0,1,.6),('close','plain',1,1,1.),('off','plain',0,1,2.75),('off','plain',1,1,.15)],[C(.2,1.4,'Duck under'),C(1.6,3.35,'Bar on the shelf','not on your neck'),('rest',2.,3.35),C(3.45,4.3,'Stand up'),('up',3.45,4.3),C(4.35,6.2,'Small steps back'),('back',4.4,6.)]),
- B([('setup6',.15)],[('stand','plain',0,0,.1),('stand','plain',0,1,1.7),('stand','plain',1,1,.3),('toe','plain',1,1,1.5)],[C(.2,2.,'Feet','shoulder-width apart'),('wide',.85,2.),C(2.1,3.5,'Toes','slightly out'),('toes',2.15,3.5)]),
- B([('move0',.15)],[('work','plain',0,0,.9),('work','plain',0,1,2.2),('work','plain',1,1,.1)],[C(.2,1.4,'Breathe in, brace'),C(1.5,3.1,'Hips back','and down'),('hips',1.7,2.9)]),
+ B([('setup5',.1)],[('duck','plain',0,1,1.8),('close','plain',0,1,.6),('close','plain',1,1,1.),('off','plain',0,1,2.75),('off','plain',1,1,.15)],[C(.2,1.4,'Duck under'),C(1.6,3.35,'On the shelf','not on your neck'),('rest',2.,3.35),C(3.45,4.3,'Stand up'),('up',3.45,4.3),C(4.35,6.2,'Small steps back'),('back',4.4,6.)]),
+ B([('setup6',.15)],[('stand','plain',0,0,.1),('stand','plain',0,1,1.7),('stand','plain',1,1,.3),('toe','plain',1,1,1.5)],[C(.2,2.,'Feet','shoulder-width apart'),('wide',1.05,2.),C(2.1,3.5,'Toes','slightly out'),('toes',2.15,3.5)]),
+ B([('move0',.15)],[('work','plain',0,0,.9),('work','plain',0,1,2.2),('work','plain',1,1,.1)],[C(.2,1.4,'Breathe in, brace'),('brace',.25,1.4),C(1.5,3.1,'Hips back','and down'),('hips',1.7,2.9)]),
  B([('move1',.1)],[('work','plain',1,1,.1),('work','plain',1,0,1.9),('work','plain',0,0,.4),('work','plain',0,1,2.9),('work','plain',1,1,.2)],[C(.2,2.4,'Eyes ahead','or slightly up'),('gaze',.3,2.4),C(2.5,5.4,'Head in line','with your back'),('neck',2.6,5.4)]),
  B([('move2',.1)],[('work','plain',1,1,2.4),('work','real',1,1,2.5)],[C(.2,2.3,'Thighs level','with the floor'),('thigh',.3,2.3),C(2.4,4.8,'Any deeper','works your glutes more'),('glute',2.6,4.7)]),
  B([('move3',.1)],[('work','plain',1,1,.3),('work','plain',1,0,2.3),('work','plain',0,0,.4)],[C(.2,2.9,'Push','with your whole foot'),('press',.25,2.2)]),
@@ -32,13 +32,15 @@ def at_him(m,n,x,y,size=.10,**k): c,v=edge(m,n,(x,y),**k); m.arrow([c+v*size,c+v
 def quad(m): at_him(m,'bqquad',1.,.6)
 def glute(m): at_him(m,'bqglute',-1.,.45)
 def below(m):      # a level line at the top of his shoulder and how far under it the hooks are
-    a,b=m.at('shoT'),m.at('hook'); x=b[0]-.05; m.line([[a[0]+.06,a[1]],[b[0]+.05,a[1]]]); y=a[1]+.012; m.arrow([[x,y],[x,y+(b[1]-y)*m.grow()]],size=.022)
+    a,b=m.at('shoT'),m.at('hook'); x=b[0]-.05; m.line([[a[0]+.06,a[1]],[b[0]+.05,a[1]]]); y=a[1]+.012; m.arrow([[x,y],[x,y+(b[1]-y)*max(.3,m.grow())]],size=.022)
 def up(m,d=-1): c=m.at('plate')-[0,.135]; k=(.05+.04*m.grow())/2*d; m.arrow([c-[0,k],c+[0,k]])      # over the near plate: the bar rises
 def down(m): up(m,1)
 def under(m):      # from below, at each safety arm
     for s in('','L'): c=m.at('armT'+s)+[0,.075]; m.arrow([c+[0,.03+.05*m.grow()],c])
 def catch(m):      # the bar coming down on them
     for s in('','L'): c=m.at('armB'+s)-[0,.035]; m.arrow([c-[0,.09],c-[0,.09-.09*max(.3,m.grow())]])
+def brace(m):      # round his middle, like a belt
+    c=(m.at('stomach')+m.at('belly'))/2; l,k=edge(m,'stomach',(-1,0),-.012)[0][0],edge(m,'stomach',(1,0),-.012)[0][0]; x=(l+k)/2; h=(k-l)/2*max(.3,m.grow()); m.line([[x+h*t,c[1]+.014*(1-t*t)] for t in np.linspace(-1,1,16)],w=.013)
 def rest(m): a,b=m.at('bar'),m.at('shoB'); c=a+(b-a)*.62-[0,.03]; m.arrow([c-[0,.13],c-[0,.13-.13*max(.4,m.grow())]])      # where the bar lies: on the muscle beside his neck
 def back(m,d=-1): c=m.at('barF')+[.02 if d<0 else -.05,.075]; m.arrow([c-[.01*d,0],c+[(.06+.06*m.grow())*d,0]])
 def ahead(m): back(m,1)
@@ -59,7 +61,7 @@ def wide(m):      # each foot under its shoulder
 def toes(m):
     for s in('','L'): a,b=m.at('toe'+s),m.at('way'+s); m.arrow([a+(b-a)*.35,a+(b-a)*(1.+.4*m.grow())])
 def hips(m): c,_=edge(m,'bqglute',(-1,.15)); m.arrow([c-[.0,.03],c+np.array([-.035,.03])/m.z*m.grow()+[0,.05*m.grow()]])
-def gaze(m): c,_=edge(m,'eye',(1,0)); m.arrow([c,c+[.04+.09*m.grow(),0]])
+def gaze(m): c,_=edge(m,'eye',(1,0)); m.arrow([c,c+[.04+.065*m.grow(),0]])
 def spine(m,col=WHITE,w=.011,a=1.,j=None): t,n,k=(m.at(q,j) for q in('tail','neck','crown')); m.line([t+(n-t)*x for x in np.linspace(0,1,12)],col,w,a)
 def neck(m):      # one straight line from his lower back to his head
     t,n,k=(m.at(q) for q in('tail','neck','crown')); m.line([t,n+(k-n)*.6],w=.011)
@@ -80,5 +82,5 @@ def fault(m):      # the white line stays where his back was; his hips shoot up 
     if u>.15: spine(m,tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER)),.013,min(1,u*3-.45))
     a,b=m.at('bqglute',0),m.at('bqglute')
     if a[1]-b[1]>.04: x=min(edge(m,'bqglute',(-1,0),.045)[0][0],a[0]-.06); m.arrow([[x,a[1]],[x,b[1]]],AMBER,.0095,min(1,u*2.5))
-MARKS.update({None:lambda m:None}); MARKS.update(quad=quad,glute=glute,below=below,up=up,down=down,under=under,catch=catch,rest=rest,back=back,ahead=ahead,sides=sides,collar=collar,hands=hands,squeeze=squeeze,shelf=shelf,wide=wide,toes=toes,hips=hips,gaze=gaze,neck=neck,thigh=thigh,press=press,inner=inner,knees=knees,rise=rise,fault=fault)
-ON.update(quad='k',rest='bk',thigh='bk',hands='b',squeeze='b',shelf='b',wide='b',toes='b',gaze='k',neck='bk',inner='b',knees='b',rise='bk',fault='bk',below='k')
+MARKS.update({None:lambda m:None}); MARKS.update(quad=quad,glute=glute,below=below,up=up,down=down,under=under,catch=catch,rest=rest,brace=brace,back=back,ahead=ahead,sides=sides,collar=collar,hands=hands,squeeze=squeeze,shelf=shelf,wide=wide,toes=toes,hips=hips,gaze=gaze,neck=neck,thigh=thigh,press=press,inner=inner,knees=knees,rise=rise,fault=fault)
+ON.update(brace='bk',quad='k',rest='bk',thigh='bk',hands='b',squeeze='b',shelf='b',wide='bk',toes='b',gaze='k',neck='bk',inner='b',knees='b',rise='bk',fault='bk',below='k')
