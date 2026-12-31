@@ -1,0 +1,345 @@
+{
+ "name": "Barbell deadlift",
+ "seconds": 68.7,
+ "loop": 30.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.52,
+   "clip": "name",
+   "text": "Barbell deadlift."
+  },
+  {
+   "at": 2.6,
+   "until": 5.65,
+   "clip": "works",
+   "text": "This one works your glutes, hamstrings and lower back."
+  },
+  {
+   "at": 6.3,
+   "until": 7.97,
+   "clip": "kit",
+   "text": "You need a barbell with plates."
+  },
+  {
+   "at": 8.15,
+   "until": 11.64,
+   "clip": "setup0",
+   "text": "Stand with the bar over the middle of your feet, shins close to it."
+  },
+  {
+   "at": 12.1,
+   "until": 15.27,
+   "clip": "setup1",
+   "text": "Feet about hip-width apart, toes turned slightly out."
+  },
+  {
+   "at": 15.75,
+   "until": 18.68,
+   "clip": "setup2",
+   "text": "Push your hips back and bend your knees to reach the bar."
+  },
+  {
+   "at": 19.0,
+   "until": 25.21,
+   "clip": "setup3",
+   "text": "Grip it just outside your legs, both palms facing you: an underhand grip risks tearing a biceps."
+  },
+  {
+   "at": 25.6,
+   "until": 28.84,
+   "clip": "setup4",
+   "text": "Hips a little higher than your knees, shoulders over the bar."
+  },
+  {
+   "at": 29.15,
+   "until": 34.66,
+   "clip": "setup5",
+   "text": "Lift your chest and pull your shoulders down to take the slack out: that keeps your lower back steady."
+  },
+  {
+   "at": 35.2,
+   "until": 37.76,
+   "clip": "move0",
+   "text": "Breathe in, brace, and push the floor away."
+  },
+  {
+   "at": 37.95,
+   "until": 39.97,
+   "clip": "move1",
+   "text": "Hips and shoulders rise together."
+  },
+  {
+   "at": 40.25,
+   "until": 43.0,
+   "clip": "move2",
+   "text": "Breathe out as you stand tall and squeeze your glutes."
+  },
+  {
+   "at": 43.35,
+   "until": 47.15,
+   "clip": "move3",
+   "text": "Lower it by pushing your hips back first, then bending your knees."
+  },
+  {
+   "at": 47.45,
+   "until": 50.81,
+   "clip": "move4",
+   "text": "Pause at the bottom and brace again before the next rep."
+  },
+  {
+   "at": 51.4,
+   "until": 53.53,
+   "clip": "feel0",
+   "text": "Your glutes and the backs of your thighs."
+  },
+  {
+   "at": 54.35,
+   "until": 56.69,
+   "clip": "feel1",
+   "text": "Your grip: your forearms hold the bar."
+  },
+  {
+   "at": 57.2,
+   "until": 62.48,
+   "clip": "watch0",
+   "text": "A common mistake is hips shooting up before your chest. Lift your chest and hips together."
+  },
+  {
+   "at": 63.8,
+   "until": 64.63,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 64.75,
+   "until": 67.18,
+   "clip": "key",
+   "text": "Back flat, bar stays close to your legs."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.35,
+   "until": 4.05,
+   "title": "Glutes"
+  },
+  {
+   "at": 4.1,
+   "until": 4.75,
+   "title": "Hamstrings"
+  },
+  {
+   "at": 4.8,
+   "until": 5.9,
+   "title": "Lower back"
+  },
+  {
+   "at": 6.3,
+   "until": 7.95,
+   "title": "A barbell",
+   "sub": "with plates"
+  },
+  {
+   "at": 8.2,
+   "until": 9.95,
+   "title": "Step in",
+   "sub": "up to the bar"
+  },
+  {
+   "at": 10.05,
+   "until": 11.75,
+   "title": "Bar over mid-foot",
+   "sub": "shins close to it"
+  },
+  {
+   "at": 12.15,
+   "until": 13.6,
+   "title": "Feet",
+   "sub": "hip-width apart"
+  },
+  {
+   "at": 13.7,
+   "until": 15.35,
+   "title": "Toes",
+   "sub": "turned slightly out"
+  },
+  {
+   "at": 15.8,
+   "until": 18.7,
+   "title": "Hips back",
+   "sub": "and bend your knees"
+  },
+  {
+   "at": 19.1,
+   "until": 21.6,
+   "title": "Hold the bar",
+   "sub": "just outside your legs"
+  },
+  {
+   "at": 21.75,
+   "until": 23.2,
+   "title": "Palms facing you",
+   "sub": "both hands"
+  },
+  {
+   "at": 23.3,
+   "until": 25.25,
+   "title": "Not underhand",
+   "sub": "safer for your biceps"
+  },
+  {
+   "at": 25.65,
+   "until": 27.15,
+   "title": "Hips",
+   "sub": "just above your knees"
+  },
+  {
+   "at": 27.25,
+   "until": 28.9,
+   "title": "Shoulders",
+   "sub": "over the bar"
+  },
+  {
+   "at": 29.2,
+   "until": 31.1,
+   "title": "Chest up",
+   "sub": "shoulders down"
+  },
+  {
+   "at": 31.2,
+   "until": 32.6,
+   "title": "Arms pulled tight",
+   "sub": "the bar stays down"
+  },
+  {
+   "at": 32.7,
+   "until": 34.8,
+   "title": "Back held firm",
+   "sub": "before you lift"
+  },
+  {
+   "at": 35.25,
+   "until": 36.25,
+   "title": "Breathe in, brace"
+  },
+  {
+   "at": 36.35,
+   "until": 37.85,
+   "title": "Push",
+   "sub": "the floor away"
+  },
+  {
+   "at": 37.95,
+   "until": 40.1,
+   "title": "Rise together",
+   "sub": "hips and shoulders"
+  },
+  {
+   "at": 40.25,
+   "until": 41.4,
+   "title": "Breathe out"
+  },
+  {
+   "at": 41.5,
+   "until": 43.1,
+   "title": "Stand tall",
+   "sub": "squeeze your glutes"
+  },
+  {
+   "at": 43.4,
+   "until": 45.5,
+   "title": "Hips back first"
+  },
+  {
+   "at": 45.6,
+   "until": 47.25,
+   "title": "Then bend",
+   "sub": "your knees"
+  },
+  {
+   "at": 47.5,
+   "until": 48.7,
+   "title": "Pause",
+   "sub": "plates on the floor"
+  },
+  {
+   "at": 48.8,
+   "until": 50.9,
+   "title": "Brace again",
+   "sub": "before you lift again"
+  },
+  {
+   "at": 51.45,
+   "until": 53.9,
+   "title": "Glutes",
+   "sub": "and backs of thighs"
+  },
+  {
+   "at": 54.3,
+   "until": 56.8,
+   "title": "Your grip",
+   "sub": "forearms hold the bar"
+  },
+  {
+   "at": 58.0,
+   "until": 60.3,
+   "title": "Not this",
+   "sub": "hips shooting up first",
+   "bad": true
+  },
+  {
+   "at": 61.0,
+   "until": 63.5,
+   "title": "This",
+   "sub": "chest and hips together"
+  },
+  {
+   "at": 64.75,
+   "until": 65.85,
+   "title": "Back flat"
+  },
+  {
+   "at": 65.95,
+   "until": 68.5,
+   "title": "Bar close",
+   "sub": "to your legs"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 2.4,
+   "title": "Push",
+   "sub": "the floor away",
+   "line": "move0"
+  },
+  {
+   "at": 6.4,
+   "until": 8.9,
+   "title": "Rise together",
+   "sub": "hips and shoulders",
+   "line": "move1"
+  },
+  {
+   "at": 14.9,
+   "until": 17.6,
+   "title": "Hips back first",
+   "sub": "then bend your knees",
+   "line": "move3"
+  },
+  {
+   "at": 18.3,
+   "until": 23.6,
+   "title": "Back flat",
+   "sub": "all the way",
+   "line": "key"
+  }
+ ]
+}

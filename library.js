@@ -1888,7 +1888,7 @@ const EX = {
   },
   deadlift: {
     name: "Barbell Deadlift", sets: 3, reps: "5", unit: "reps", rest: 180,
-    kit: ["barbell"],
+    kit: ["barbell"], film: true,
     muscles: { main: ["glutes", "hams", "lowerback"], help: ["quads", "traps", "forearms", "upperback"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["lowerback"], easier: ["rdl"],
     key: "Back flat; bar stays close to your legs",
