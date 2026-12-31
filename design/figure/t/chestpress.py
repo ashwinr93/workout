@@ -14,13 +14,13 @@ CHP_MID=14.5      # the middle of his chest: this far down from the line of his 
 CHP_CAM=33.      # it lifts the stack this much for each radian the arms turn, cm
 CHP_TOWER=-82.      # the middle of the weight stack's tower, behind him
 CHP_PIN=3      # how many plates are picked under the top one: a light weight
-CHP_LOW=-9.      # before he sets it: how far too low the seat is, cm
+CHP_LOW=-12.      # before he sets it: how far too low the seat is, cm
 CHP_BENT=10.      # how far his wrists are bent back, degrees
 CHP_BLADE=(10.,5.)      # how far his collarbones are drawn back, at the start of a press and at its end, degrees
 CHP_DOWN=-4.      # and how far down
 CHP_POLE=((-.6,-.7,1.25),(-.2,-1.,.35))      # which way his right elbow points from the line between shoulder and hand, at the start and pressed out
-CHP_SIT=(-3.,-6.,-8.,-4.,-5.)      # sat up off the back pad, before he sits back: how far each part leans back, degrees
-CHP_SHRUG=(30.,20.)      # the mistake: how far his collarbones lift and how far his head sinks between them, degrees
+CHP_SIT=(-6.,-9.,-10.,-5.,-4.)      # sat up off the back pad, before he sits back: how far each part leans back, degrees
+CHP_SHRUG=(36.,24.)      # the mistake: how far his collarbones lift and how far his head sinks between them, degrees
 _CHP={}
 chp_e=lambda x,a=0.,b=1.:(lambda x:x*x*(3-2*x))(min(1.,max(0.,(x-a)/(b-a))))
 chp_mix=lambda a,b,t:np.asarray(a,float)+(np.asarray(b,float)-np.asarray(a,float))*t
@@ -83,18 +83,19 @@ def chp_grip(D,P,s,a0,pole,back,up):      # where the wrist is and how the hand 
 def chp_poles(u,s): p=unit(chp_mix(*map(unit,map(np.array,CHP_POLE)),u)); return p*[1,1,1. if s=='.R' else -1.]
 CHP_LAP=(24.,1.,16.)      # his hands before he takes the handles, resting on his thighs: how far from the hip joint the middle of the palm is, how far out, and how far the fingers point in, degrees
 CHP_LAPPOLE=np.array([-1.,-.3,.6])
-def chp_lap(D,P,s):      # a hand lying on its thigh, given from the hip joint
+def chp_lap(D,P,s):      # a hand lying on its thigh, given from the hip joint and along the thigh, so that it tips up with it when the seat is low
+    def on(P): t=unit(P[IDX['lowerleg01'+s]]-P[IDX['upperleg01'+s]]); y=unit(np.array([0,1.,0])-t*t[1]); return np.stack([t,y,np.cross(t,y)],1)
     if ('lap',s) not in _CHP:
-        sg=1. if s=='.R' else -1.; D,P=chp_body(); H,K=P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]]; t=unit(K-H); y=np.array([0,1.,0]); x,o,i=CHP_LAP; hd=unit(about(y,sg*i)@t-.12*y); W_=basis(hd,np.array([0,-1.,-.12*sg]))@basis(HAND[s]['hd'],HAND[s]['pn']).T
-        T=quick(D,P,np.isin(np.argmax(WB,1),[IDX[b+s] for b in('upperleg01','upperleg02','lowerleg01')])); T=T[T[:,1]>H[1]]; wr=H+t*x-W_@HAND[s]['hd']*HAND[s]['len']*.8+np.array([0,12.,sg*o]); P=chp_reach(D,P,s,wr,CHP_LAPPOLE*[1,1,sg],0.,0.); P=chp_put(D,P,s,W_,0.); h=quick(D,P,np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith(s) and n.startswith(('wrist','meta','finger'))]))[::3]
-        d=np.hypot(h[:,None,0]-T[None,:,0],h[:,None,2]-T[None,:,2]); near=d.argmin(1); gap=h[:,1]-T[near,1]; gap=gap[d.min(1)<1.5]; _CHP['lap',s]=(wr-H-np.array([0,float(gap.min())-.05,0]),W_)
-    w,W_=_CHP['lap',s]; return w+P[IDX['upperleg01'+s]],W_
+        sg=1. if s=='.R' else -1.; D0,P0=chp_body(); H,K=P0[IDX['upperleg01'+s]],P0[IDX['lowerleg01'+s]]; t=unit(K-H); y=np.array([0,1.,0]); x,o,i=CHP_LAP; hd=unit(about(y,sg*i)@t-.12*y); W_=basis(hd,np.array([0,-1.,-.12*sg]))@basis(HAND[s]['hd'],HAND[s]['pn']).T
+        T=quick(D0,P0,np.isin(np.argmax(WB,1),[IDX[b+s] for b in('upperleg01','upperleg02','lowerleg01')])); T=T[T[:,1]>H[1]]; wr=H+t*x-W_@HAND[s]['hd']*HAND[s]['len']*.8+np.array([0,12.,sg*o]); P0=chp_reach(D0,P0,s,wr,CHP_LAPPOLE*[1,1,sg],0.,0.); P0=chp_put(D0,P0,s,W_,0.); h=quick(D0,P0,np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith(s) and n.startswith(('wrist','meta','finger'))]))[::3]
+        d=np.hypot(h[:,None,0]-T[None,:,0],h[:,None,2]-T[None,:,2]); near=d.argmin(1); gap=h[:,1]-T[near,1]; gap=gap[d.min(1)<1.5]; F_=on(P0); _CHP['lap',s]=(F_.T@(wr-H-np.array([0,float(gap.min())-.35,0])),F_.T@W_)
+    w,W_=_CHP['lap',s]; F_=on(P); return F_@w+P[IDX['upperleg01'+s]],F_@W_
 def chp_hand(D,P,s,a,u,g=1.,shrug=0.,back=None):      # one hand; g: 0 on his thigh, 1 shut round its handle
     sg=1. if s=='.R' else -1.; bk=float(chp_mix(*CHP_BLADE,u)) if back is None else back; up=CHP_DOWN+(CHP_SHRUG[0]-CHP_DOWN)*shrug; pole=chp_poles(u,s)
     if g<=0: wr,W_=chp_lap(D,P,s); P=chp_reach(D,P,s,wr,CHP_LAPPOLE*[1,1,sg],0.,0.); return chp_put(D,P,s,W_,0.)
     if g>=1: wr,W_,P=chp_grip(D,P,s,a,pole,bk,up); return chp_put(D,P,s,W_,1.)
-    w1,W1,_=chp_grip({k:v.copy() for k,v in D.items()},P.copy(),s,a,pole,bk,up); w0,W0=chp_lap(D,P,s); q=chp_e(g,0.,.62); r=chp_e(g,.5,.78); lag=np.array([-7.,1.5,0.]); h=np.sin(np.pi*q)
-    wr=w0+(w1+lag-w0)*q-lag*r+np.array([-2.*h,3.*h,sg*7.*h]); P=chp_reach(D,P,s,wr,unit(chp_mix(CHP_LAPPOLE*[1,1,sg],pole,q)),bk*q,up*q); return chp_put(D,P,s,slerp(W0,W1,q),chp_e(g,.74,1.))
+    w1,W1,_=chp_grip({k:v.copy() for k,v in D.items()},P.copy(),s,a,pole,bk,up); w0,W0=chp_lap(D,P,s); q=chp_e(g,0.,.6); r=chp_e(g,.58,.8); lag=np.array([-2.5,0.,0.])-W1@HAND[s]['pn']*5.; k=np.array([q,chp_e(g,0.,.42),chp_e(g,.12,.6)]); h=np.sin(np.pi*q)      # up between his legs and the handle, out over it, and down onto it: the open fingers never pass through it
+    wr=w0+(w1+lag-w0)*k-lag*r+np.array([-4.*h,2.*h,0.]); P=chp_reach(D,P,s,wr,unit(chp_mix(CHP_LAPPOLE*[1,1,sg],pole,q)),bk*q,up*q); return chp_put(D,P,s,slerp(W0,W1,q),chp_e(g,.74,1.))
 def chp_neck(D,shrug):      # his head sinks between his shoulders, as the shrugs of the arm circles and the W do
     for n,w in(('neck01',4.),('neck02',7.),('neck03',4.)): D[n]=rz(-w*CHP_SHRUG[1]/5*shrug)@D[n]
 def chp_at(x,dy=0.,g=1.,shrug=0.,back=1.,pin=0.,blades=None):      # the handles x ahead of the crease
@@ -112,7 +113,7 @@ def chp_back(u): return chp_at(CHP_X[0],0.,0.,back=chp_e(u))      # he sits back
 def chp_grab(u): return chp_at(CHP_X[0],0.,{'.R':min(1.,max(0.,u/.92)),'.L':min(1.,max(0.,(u-.08)/.92))})      # and takes the handles
 def chp_shrugged(u): return chp_at(chp_x(chp_e(u)),shrug=chp_e(u,.1,1.))      # the mistake: his shoulders climb toward his ears as he presses
 def chp_drop(u): return chp_at(CHP_X[2],shrug=1-chp_e(u))      # and come down again, back on the pad
-CHP_FWD=(-24.,.35)      # before he draws his shoulders back: how far forward his collarbones are, degrees, and how much of the way back against the pad he is
+CHP_FWD=(-24.,.5)      # before he draws his shoulders back: how far forward his collarbones are, degrees, and how much of the way back against the pad he is
 def chp_set(u): return chp_at(CHP_X[1],back=float(chp_mix(CHP_FWD[1],1.,chp_e(u))),blades=float(chp_mix(CHP_FWD[0],CHP_BLADE[0],chp_e(u))))      # his shoulders go back against the pad
 CHP_ALL=('chprep','chpfirst','chpfit','chppin','chpback','chpgrab','chpshrug','chpdrop','chpset')
 MOVES.update(chprep=chp_rep,chpfirst=chp_first,chpfit=chp_fit,chppin=chp_pinned,chpback=chp_back,chpgrab=chp_grab,chpshrug=chp_shrugged,chpdrop=chp_drop,chpset=chp_set)
