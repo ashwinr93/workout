@@ -152,14 +152,14 @@
   {
    "at": 20.8,
    "until": 23.0,
-   "title": "Chest up",
-   "sub": "shoulders down, back"
+   "title": "Shoulders",
+   "sub": "down and back"
   },
   {
    "at": 23.4,
    "until": 27.6,
-   "title": "Upper stomach",
-   "sub": "below the chest"
+   "title": "Pull in",
+   "sub": "to your upper stomach"
   },
   {
    "at": 28.0,
@@ -212,8 +212,8 @@
   {
    "at": 48.8,
    "until": 51.0,
-   "title": "Arms move",
-   "sub": "back stays still"
+   "title": "Arms only",
+   "sub": "your back stays still"
   }
  ],
  "loopWords": [

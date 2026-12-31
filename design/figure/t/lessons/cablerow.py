@@ -5,14 +5,14 @@ BEATS=[
  B([('kit',.25),('setup0',2.3)],[('work','plain',0,0,2.1),('feet','plain',0,0,.7),('feet','plain',0,1,1.7),('feet','plain',1,1,2.6)],[C(.3,2.,'The machine','a cable row'),C(2.3,3.9,'Feet on plates','heels too'),('soles',2.4,3.9),C(4.1,7.,'Knees bent','only slightly'),('bent',4.4,7.)]),
  B([('setup1',.25)],[('pin','plain',0,0,.3),('pin','plain',0,1,1.1),('pin','plain',1,1,.9)],[C(.3,2.2,'Light weight','pin near the top'),('pinned',1.1,2.2)]),
  B([('setup2',.25)],[('reach','plain',0,0,.2),('reach','plain',0,1,2.2),('up','plain',0,0,.2),('up','plain',0,1,1.7),('up','plain',1,1,.5)],[C(.3,2.5,'Lean forward','with a flat back'),('flat',.5,2.5),C(2.65,4.7,'Sit back up','arms stay straight'),('flat',2.75,4.7)]),
- B([('setup3',.25)],[('tall','plain',0,0,.3),('tall','plain',0,1,1.4),('tall','plain',1,1,.9)],[C(.3,2.5,'Chest up','shoulders down, back'),('lower',.4,2.5)]),
- B([('move0',.25)],[('front','plain',0,0,.9),('front','plain',0,1,2.1),('front','plain',1,1,1.6)],[C(.3,4.5,'Upper stomach','below the chest'),('goal',.9,4.5)]),
+ B([('setup3',.25)],[('tall','plain',0,0,.3),('tall','plain',0,1,1.4),('tall','plain',1,1,.9)],[C(.3,2.5,'Shoulders','down and back'),('lower',.4,2.5)]),
+ B([('move0',.25)],[('front','plain',0,0,.9),('front','plain',0,1,2.1),('front','plain',1,1,1.6)],[C(.3,4.5,'Pull in','to your upper stomach'),('goal',2.5,4.5)]),
  B([('move1',.25)],[('elbows','plain',.25,.25,.2),('elbows','plain',.25,1,1.7),('elbows','plain',1,1,.8)],[C(.3,2.6,'Elbows close','to your sides'),('close',1.2,2.6)]),
  B([('move2',.25)],[('near','plain',.35,.35,.1),('near','plain',.35,1,1.4),('near','plain',1,1,1.6)],[C(.3,3.,'Squeeze','your shoulder blades'),('blades',.5,3.)]),
  B([('move3',.25)],[('work','plain',1,1,.3),('work','plain',1,0,2.7),('work','plain',0,0,.4)],[C(.3,3.3,'Breathe in','straighten arms slowly'),('way',.4,2.9)]),
  B([('feel0',.2)],[('near','real',.4,.4,.2),('near','real',.4,1,1.4),('near','real',1,1,.8),('near','real',1,.5,1.4)],[C(.25,1.95,'Feel it here','between the blades'),('land',.3,1.95,'up'),C(2.,3.7,'And here','sides of your back'),('land',2.05,3.7,'lat')]),
  B([('watch0',.35)],[('fault','plain',0,0,.2),('fault','plain',0,1,1.6),('fault','plain',1,1,.95),('fix','plain',0,1,1.3),('fix','plain',1,1,1.45)],[C(.4,2.7,'Not this','shoulders by your ears',True),('hunched',.8,2.7),C(2.85,5.4,'This','shoulders down'),('down',2.95,5.4)]),
- B([('remember',.2),('key',1.1)],[('side','plain',0,0,.7),('side','plain',0,1,1.6),('side','plain',1,1,.4),('side','plain',1,0,1.9),('side','plain',0,0,.3)],[C(1.05,2.55,'Sit tall'),('still',1.,4.7),C(2.6,4.8,'Arms move','back stays still')]),
+ B([('remember',.2),('key',1.1)],[('side','plain',0,0,.7),('side','plain',0,1,1.6),('side','plain',1,1,.4),('side','plain',1,0,1.9),('side','plain',0,0,.3)],[C(1.05,2.55,'Sit tall'),('still',1.,4.7),C(2.6,4.8,'Arms only','your back stays still')]),
 ]
 REP=[('work','real',0,0,.4),('work','real',0,1,1.6),('work','real',1,1,1.),('work','real',1,0,2.8),('work','real',0,0,.2)]      # in, a pause, slowly out
 REMIND=[('Pull','to your upper stomach',.2,2.4,None,.4),('Squeeze','your shoulder blades',1.6,3.2,'pinch',1.8),('Breathe in','straighten arms slowly',2.9,5.8,'way',3.),('Sit tall','only your arms move',.2,5.6,'still',.3),None]
@@ -41,8 +41,9 @@ def flat(m):      # the straight line of his back, just clear of it
             if 0<=x<w_ and 0<=y<h and T[int(y),int(x)]: far=e; break
     o=o*(far+.016)/m.z; m.line([a+o,b+o])
 def lower(m):      # down to the top of his near shoulder
-    c=m.at('cwrtopR',-1)+[-.045,-.012]; m.arrow([c-[0,.17],c-[0,.05*(1-m.grow(1.))]])
-def goal(m): ring(m,m.at('cwrbelly',-1),.06)      # the place on his skin the handle comes to
+    c=m.at('cwrtopR',-1)+[-.055,-.035]; m.arrow([c-[0,.17],c-[0,.05*(1-m.grow(1.))]])
+def goal(m):      # the way he pulls: in along the cable, just above it, once his arms are out of the way (a ring on his stomach lay on his near forearm)
+    g=m.at('cwrgrip',-1); a,b=g+[.335,.033],g+[.17,-.027]; m.arrow([a,a+(b-a)*(.4+.6*m.grow(.6))])
 def close(m):      # in to each elbow from outside
     for s,sg in(('R',1),('L',-1)): c,k=edge(m,'cwrelb'+s,(sg,0),.016,.2); m.arrow([c+k*.165,c+k*.04*(1-m.grow(.4))])
 def blades(m):      # from each shoulder blade in to the spine
