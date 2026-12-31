@@ -194,6 +194,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - **The mistake** (`obpdrift`): the bar goes 17 cm in front of its line (`OBP_OUT`) while his head stays back; the line stays put.
   - **The Focus** has its own red, his glutes (`obpglute`), on `obpsqueeze`: from leaning back with his hips pushed forward to one straight line.
   - **Tried and dropped:** the up and down arrows beside the bar's end (off the frame's edge; now under the near plate); dots and a line between arm and ear (they looked like earrings), then arrows at his arms from outside; the head-back arrow behind his head (it lay on the far plate; now over his head); the stay-tall line from ankle to shoulder as they stand in the picture (it tilted, which looked like a lean; now drawn upright).
+  - Best small list picture: 24.6 s into its `loop.mp4`, the bar nearly overhead, no words or marks. His own box is 521, 138 to 692, 776 in the film's own pixels; the bar with its plates is 409, 94 to 822, 221.
 - **The dead bug** (`t/deadbug.py`): `bug(aR,aL,lR,lL)` puts each arm and leg anywhere from straight up (0) to reached out (1); how far they reach is worked out so hand and heel hover `HOVER` cm up.
   - Its reps take turns: a lesson file can give `REPS` (one rep per side, equally long) instead of `REP`, with an even number of reminders so the loop joins. The lesson itself alternates too.
   - Lying still, his skin settles on to the mat (`deform` in that file), so the lower back really touches it. Only poses that set `D['bug']` get this.

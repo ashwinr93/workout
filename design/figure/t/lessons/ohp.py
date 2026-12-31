@@ -18,7 +18,7 @@ BEATS=[
  B([('remember',.1),('key',1.)],[('tall','real',0,0,.6),('tall','real',0,1,1.3),('tall','real',1,1,1.6),('work','real',0,0,.4)],[C(1.,2.1,'Squeeze','your glutes'),('glute',1.,2.1),C(2.2,3.5,'Stay tall',"don't lean back"),('tall',2.2,3.45)]),
 ]
 REP=[('work','real',0,0,.4),('work','real',0,1,1.9),('work','real',1,1,.4),('work','real',1,0,2.7),('work','real',0,0,.3)]      # up, still for a moment, slowly down; starts and ends at his chest, so it joins the lesson and itself
-REMIND=[('Squeeze','your glutes',.2,2.3,'glute',.3),('Breathe out','and press up',.2,2.4,'up',.4),('Knees still','only your arms move',.2,5.2,'still',.4),('Lower slowly','breathing in',2.7,5.4,'down',2.8),None]
+REMIND=[('Squeeze','your glutes',.2,2.3,'glute',.3),('Breathe out','and press up',.2,2.4,'up',.4),('Knees still','only arms move',.2,5.2,'still',.4),('Lower slowly','breathing in',2.7,5.4,'down',2.8),None]
 SAME={'Squeeze':'key','Breathe out':'move1','Knees still':'move4','Lower slowly':'move3'}
 SPOT={'deltF':('deltR',(-1.,.6)),'delt':('deltR',(.15,-1.)),'tri':('triR',(-1.,.7)),'plate':('plateR',(-.55,1.)),'post':('lowR',(-1.,.2))}
 def tip(m,n,x,y,size=.10,gap=.012,**k): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); m.arrow([c+v*(gap+size)/m.z,c+v*(gap+size*.35*(1-m.grow(.4)))/m.z],**k)      # an arrow whose point is on a place, coming from (x right, y down)
@@ -50,7 +50,7 @@ def backed(m): c,_=edge(m,'crown',(0,-1),.05); m.arrow([c+[.08,0],c+[.03-.07*m.g
 def arms(m):
     for s in'RL': a,b=m.at('sho'+s),m.at('wri'+s); m.line([a,a+(b-a)*max(.1,m.grow())],w=.011)
 def ears(m): circle(m,(m.at('bicR')+m.at('earR'))/2,.075)      # his ear and the arm beside it
-def still(m): circle(m,(m.at('kneeR')+m.at('kneeL'))/2,.05)      # both knees, from the side
+def still(m): circle(m,m.at('kneeR') if m.p=='work' else (m.at('kneeR')+m.at('kneeL'))/2,.05)      # both knees, from the side; in the loop the near one
 def path(m):      # the line the bar should keep to, and where the bar is
     a,b=m.at('line0R'),m.at('line1R'); m.behind(a,b); c=m.at('hubR'); g=0.
     if m.p=='drift': g=min(1.,max(0.,(abs(c[0]-a[0])-.012)/.03))
