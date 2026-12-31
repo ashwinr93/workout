@@ -376,6 +376,7 @@ const Film = {
   tail: null,                                     // the last sentence of a lesson you've moved on from: { el, key, until }
   heard: {},                                      // key → the lines its lesson has said aloud this session
   still: false, hushed: false, refused: false,    // paused by you; the browser refused its sound; or playing at all
+  stuck: false,                                   // the loop or the getting-in has stood still so long that a tap is asked for
   timer: null, since: 0, lastT: 0, movedAt: 0,    // since: when what's next was wanted
 
   get el() { return this.lessons[0]; },
@@ -478,7 +479,7 @@ const Film = {
   silent(el, t) {
     this.source(el, this.film[this.playing]);
     el.classList.toggle("mirror", !!Workout.part()?.second);
-    this.movedAt = Date.now(); el.muted = true;
+    this.stuck = false; this.movedAt = Date.now(); el.muted = true;
     this.seek(el, t); this.play(el);
   },
   // Before a hold the picture gets into position, wherever the clock says it should be: at its end with "Go.". Until
@@ -608,8 +609,15 @@ const Film = {
   // Paused by the device (or by a browser that won't let it speak), or standing still: it's asked to play again, and in the end the YouTube demo takes over
   watch(el) {
     const now = Date.now();
-    if (this.still || this.refused || this.run?.holding || document.hidden || el.currentTime !== this.lastT) { this.lastT = el.currentTime; this.movedAt = now; return; }
-    if (now - this.movedAt > this.STUCK * 1000) return this.run ? this.fail("stood still") : Video.hint("Tap the picture to play it");
+    if (this.still || this.refused || this.run?.holding || document.hidden || el.currentTime !== this.lastT) {
+      this.lastT = el.currentTime; this.movedAt = now;
+      if (this.stuck) { this.stuck = false; Video.hint(null); }   // it moves again
+      return;
+    }
+    if (now - this.movedAt > this.STUCK * 1000) {
+      if (this.run) return this.fail("stood still");
+      this.stuck = true; return Video.hint("Tap the picture to play it");
+    }
     if (el.paused && now - this.movedAt > 700) this.play(el);
   },
   coachBusy() { return Voice.playing || !!this.tail || Voice.queue.some((l) => l.opening); },
@@ -699,7 +707,7 @@ const Film = {
     const el = this.now, t = Workout.timer;
     if (this.hushed) { this.hushed = false; Video.hint(null); return this.applySound(); }
     if (this.run && !this.run.going) return;
-    if (this.refused) { Video.hint(null); return this.play(el); }   // held back until now
+    if (this.refused || this.stuck) { this.stuck = false; this.movedAt = Date.now(); Video.hint(null); return this.play(el); }   // held back until now
     if (this.still) this.resume(); else this.pause();
     if (t.phase) { t.paused = this.still; UI.pauseButton(); }
   },

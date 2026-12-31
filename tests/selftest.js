@@ -1286,6 +1286,14 @@
     check(!Film.el.paused && Film.el.muted && !$("video-hint").hidden, `${name}: no silent film, or no hint`);
     FM.refuse = false; $("film-tap").click(); await settle(12); check(T.said.some((x) => x.film) && $("video-hint").hidden, `${name}: a tap didn't bring it`);
 
+    // the loop stands still: it asks for a tap, a tap plays it (never pauses it), and the hint goes once the picture moves
+    name = "a loop that stands still"; await open(); await until(() => W.step().type === "work" && looping() && !Film.run, 300); await settle(2);
+    const hinted = () => !$("video-hint").hidden;
+    Film.loop.frozen = true; await settle(8); check(hinted(), `${name}: it doesn't ask for a tap`);
+    Film.loop.frozen = false; await settle(2); check(!hinted() && filmOn(), `${name}: the hint stays although it plays again`);
+    Film.loop.frozen = true; await settle(8); $("film-tap").click(); Film.loop.frozen = false; await settle(2);
+    check(!hinted() && !Film.still && !Film.loop.paused, `${name}: a tap paused it, or left the hint`);
+
     // 8. words over the picture, when the film leaves them to the app
     name = "words";
     const had = f.words; f.words = [{ at: 10, until: 14, title: "One", sub: "two" }, { at: 14, until: 18, title: "Three", bad: true }];
