@@ -2,17 +2,17 @@
 # Parts: 'work' (all of him and the machine, from behind and to the side: arms straight 0, the handle at his upper stomach 1: the view he trains beside), 'near' (his back, closer), 'feet' (sat well forward, his feet on the plates 0, slid back until his knees are only slightly bent 1), 'pin' (the stack, its pin out 0, in 1), 'reach' (leaning forward from his hips, his hands on their way 0, shut round the handle 1), 'up' (from there 0, sat back up 1), 'tall' (his chest low and his shoulders up 0, chest up and shoulders down 1), 'front' (a rep from in front, for where the handle goes), 'elbows' (a rep from behind and above), 'fault' (the mistake: pulled in with his shoulders up by his ears 1), 'fix' (from there 0, his shoulders down again 1), 'side' (a rep from the side).
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.75)],[('work','real',0,0,.4),('work','real',0,1,1.7),('work','real',1,1,.6),('near','real',1,1,2.),('near','real',1,.5,1.6)],[C(3.3,4.45,'Upper back','between the blades'),('land',3.3,4.45,'up'),C(4.5,6.2,'Lats','sides of your back'),('land',4.55,6.2,'lat')]),
- B([('kit',.25),('setup0',2.3)],[('work','plain',0,0,2.1),('feet','plain',0,0,.7),('feet','plain',0,1,1.7),('feet','plain',1,1,2.6)],[C(.3,2.,'The machine','a cable row'),C(2.3,3.9,'Feet on the plates','heels too'),('soles',2.4,3.9),C(4.1,7.,'Knees bent','only slightly'),('bent',4.4,7.)]),
+ B([('kit',.25),('setup0',2.3)],[('work','plain',0,0,2.1),('feet','plain',0,0,.7),('feet','plain',0,1,1.7),('feet','plain',1,1,2.6)],[C(.3,2.,'The machine','a cable row'),C(2.3,3.9,'Feet on plates','heels too'),('soles',2.4,3.9),C(4.1,7.,'Knees bent','only slightly'),('bent',4.4,7.)]),
  B([('setup1',.25)],[('pin','plain',0,0,.3),('pin','plain',0,1,1.1),('pin','plain',1,1,.9)],[C(.3,2.2,'Light weight','pin near the top'),('pinned',1.1,2.2)]),
  B([('setup2',.25)],[('reach','plain',0,0,.2),('reach','plain',0,1,2.2),('up','plain',0,0,.2),('up','plain',0,1,1.7),('up','plain',1,1,.5)],[C(.3,2.5,'Lean forward','with a flat back'),('flat',.5,2.5),C(2.65,4.7,'Sit back up','arms stay straight'),('flat',2.75,4.7)]),
  B([('setup3',.25)],[('tall','plain',0,0,.3),('tall','plain',0,1,1.4),('tall','plain',1,1,.9)],[C(.3,2.5,'Chest up','shoulders down, back'),('lower',.4,2.5)]),
- B([('move0',.25)],[('front','plain',0,0,.9),('front','plain',0,1,2.1),('front','plain',1,1,1.6)],[C(.3,4.5,'Upper stomach','just below your chest'),('goal',.9,4.5)]),
+ B([('move0',.25)],[('front','plain',0,0,.9),('front','plain',0,1,2.1),('front','plain',1,1,1.6)],[C(.3,4.5,'Upper stomach','below the chest'),('goal',.9,4.5)]),
  B([('move1',.25)],[('elbows','plain',.25,.25,.2),('elbows','plain',.25,1,1.7),('elbows','plain',1,1,.8)],[C(.3,2.6,'Elbows close','to your sides'),('close',1.2,2.6)]),
  B([('move2',.25)],[('near','plain',.35,.35,.1),('near','plain',.35,1,1.4),('near','plain',1,1,1.6)],[C(.3,3.,'Squeeze','your shoulder blades'),('blades',.5,3.)]),
  B([('move3',.25)],[('work','plain',1,1,.3),('work','plain',1,0,2.7),('work','plain',0,0,.4)],[C(.3,3.3,'Breathe in','straighten arms slowly'),('way',.4,2.9)]),
  B([('feel0',.2)],[('near','real',.4,.4,.2),('near','real',.4,1,1.4),('near','real',1,1,.8),('near','real',1,.5,1.4)],[C(.25,1.95,'Feel it here','between the blades'),('land',.3,1.95,'up'),C(2.,3.7,'And here','sides of your back'),('land',2.05,3.7,'lat')]),
  B([('watch0',.35)],[('fault','plain',0,0,.2),('fault','plain',0,1,1.6),('fault','plain',1,1,.95),('fix','plain',0,1,1.3),('fix','plain',1,1,1.45)],[C(.4,2.7,'Not this','shoulders by your ears',True),('hunched',.8,2.7),C(2.85,5.4,'This','shoulders down'),('down',2.95,5.4)]),
- B([('remember',.2),('key',1.1)],[('side','plain',0,0,.7),('side','plain',0,1,1.6),('side','plain',1,1,.4),('side','plain',1,0,1.9),('side','plain',0,0,.3)],[C(1.05,2.55,'Sit tall'),('still',1.,4.7),C(2.6,4.8,'Only arms move','your back stays still')]),
+ B([('remember',.2),('key',1.1)],[('side','plain',0,0,.7),('side','plain',0,1,1.6),('side','plain',1,1,.4),('side','plain',1,0,1.9),('side','plain',0,0,.3)],[C(1.05,2.55,'Sit tall'),('still',1.,4.7),C(2.6,4.8,'Arms move','back stays still')]),
 ]
 REP=[('work','real',0,0,.4),('work','real',0,1,1.6),('work','real',1,1,1.),('work','real',1,0,2.8),('work','real',0,0,.2)]      # in, a pause, slowly out
 REMIND=[('Pull','to your upper stomach',.2,2.4,None,.4),('Squeeze','your shoulder blades',1.6,3.2,'pinch',1.8),('Breathe in','straighten arms slowly',2.9,5.8,'way',3.),('Sit tall','only your arms move',.2,5.6,'still',.3),None]
@@ -54,7 +54,7 @@ def way(m):      # the handle's way out, from his stomach to where his arms are 
     q=np.array(A(m.p)['cwrgrip']); o=np.array([.02,-.085]); a,b=q[-1]+o,q[0]+o; m.arrow([a,a+(b-a)*(.4+.6*m.grow(.8))])
 def ears(m,col,up):      # beside his neck on each side: up as his shoulders climb, down as they sink
     for s,sg in(('R',1),('L',-1)):
-        c=np.array([m.at('cwrear')[0]*0+(m.at('cwrtopR',0)[0]+m.at('cwrtopL',0)[0])/2+sg*.155,m.at('cwrtop'+s,0 if up else -1)[1]-.095]); g=.165*(.4+.6*m.grow(.8)); m.arrow([c,c-[0,g]] if up else [c-[0,.165],c-[0,.165-g]],col)
+        c=np.array([m.at('cwrear')[0]*0+(m.at('cwrtopR',0)[0]+m.at('cwrtopL',0)[0])/2+sg*.172,m.at('cwrtop'+s,0 if up else -1)[1]-.095]); g=.165*(.4+.6*m.grow(.8)); m.arrow([c,c-[0,g]] if up else [c-[0,.165],c-[0,.165-g]],col)
 def hunched(m): ears(m,AMBER,True)
 def down(m): ears(m,WHITE,False)
 def still(m):      # upright behind him: it stays where it is while his arms move

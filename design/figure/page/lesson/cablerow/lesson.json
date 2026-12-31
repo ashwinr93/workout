@@ -1,0 +1,249 @@
+{
+ "name": "Seated cable row",
+ "seconds": 51.1,
+ "loop": 30.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.67,
+   "clip": "name",
+   "text": "Seated cable row."
+  },
+  {
+   "at": 2.75,
+   "until": 4.85,
+   "clip": "works",
+   "text": "This one works your upper back and lats."
+  },
+  {
+   "at": 6.55,
+   "until": 8.22,
+   "clip": "kit",
+   "text": "You need a cable row machine."
+  },
+  {
+   "at": 8.6,
+   "until": 13.09,
+   "clip": "setup0",
+   "text": "Feet on the footplates, knees slightly bent: locked knees strain the joints."
+  },
+  {
+   "at": 13.65,
+   "until": 14.88,
+   "clip": "setup1",
+   "text": "Set a light weight."
+  },
+  {
+   "at": 15.95,
+   "until": 19.53,
+   "clip": "setup2",
+   "text": "Lean forward from your hips to take the handle, then sit back up."
+  },
+  {
+   "at": 20.75,
+   "until": 22.82,
+   "clip": "setup3",
+   "text": "Chest up, shoulders down and back."
+  },
+  {
+   "at": 23.35,
+   "until": 27.37,
+   "clip": "move0",
+   "text": "Breathe out and pull the handle to your upper stomach, just below your chest."
+  },
+  {
+   "at": 27.95,
+   "until": 29.89,
+   "clip": "move1",
+   "text": "Keep your elbows close to your sides."
+  },
+  {
+   "at": 30.65,
+   "until": 33.14,
+   "clip": "move2",
+   "text": "Squeeze your shoulder blades together and pause."
+  },
+  {
+   "at": 33.75,
+   "until": 35.95,
+   "clip": "move3",
+   "text": "Breathe in and straighten your arms slowly."
+  },
+  {
+   "at": 37.1,
+   "until": 40.34,
+   "clip": "feel0",
+   "text": "Between your shoulder blades and down the sides of your back."
+  },
+  {
+   "at": 41.05,
+   "until": 45.93,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging your shoulders up. Keep them down, away from your ears."
+  },
+  {
+   "at": 46.4,
+   "until": 47.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 47.3,
+   "until": 49.73,
+   "clip": "key",
+   "text": "Sit tall, move your arms, not your back."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.3,
+   "until": 4.45,
+   "title": "Upper back",
+   "sub": "between the blades"
+  },
+  {
+   "at": 4.5,
+   "until": 6.2,
+   "title": "Lats",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 6.6,
+   "until": 8.3,
+   "title": "The machine",
+   "sub": "a cable row"
+  },
+  {
+   "at": 8.6,
+   "until": 10.2,
+   "title": "Feet on plates",
+   "sub": "heels too"
+  },
+  {
+   "at": 10.4,
+   "until": 13.3,
+   "title": "Knees bent",
+   "sub": "only slightly"
+  },
+  {
+   "at": 13.7,
+   "until": 15.6,
+   "title": "Light weight",
+   "sub": "pin near the top"
+  },
+  {
+   "at": 16.0,
+   "until": 18.2,
+   "title": "Lean forward",
+   "sub": "with a flat back"
+  },
+  {
+   "at": 18.35,
+   "until": 20.4,
+   "title": "Sit back up",
+   "sub": "arms stay straight"
+  },
+  {
+   "at": 20.8,
+   "until": 23.0,
+   "title": "Chest up",
+   "sub": "shoulders down, back"
+  },
+  {
+   "at": 23.4,
+   "until": 27.6,
+   "title": "Upper stomach",
+   "sub": "below the chest"
+  },
+  {
+   "at": 28.0,
+   "until": 30.3,
+   "title": "Elbows close",
+   "sub": "to your sides"
+  },
+  {
+   "at": 30.7,
+   "until": 33.4,
+   "title": "Squeeze",
+   "sub": "your shoulder blades"
+  },
+  {
+   "at": 33.8,
+   "until": 36.8,
+   "title": "Breathe in",
+   "sub": "straighten arms slowly"
+  },
+  {
+   "at": 37.15,
+   "until": 38.85,
+   "title": "Feel it here",
+   "sub": "between the blades"
+  },
+  {
+   "at": 38.9,
+   "until": 40.6,
+   "title": "And here",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 41.1,
+   "until": 43.4,
+   "title": "Not this",
+   "sub": "shoulders by your ears",
+   "bad": true
+  },
+  {
+   "at": 43.55,
+   "until": 46.1,
+   "title": "This",
+   "sub": "shoulders down"
+  },
+  {
+   "at": 47.25,
+   "until": 48.75,
+   "title": "Sit tall"
+  },
+  {
+   "at": 48.8,
+   "until": 51.0,
+   "title": "Arms move",
+   "sub": "back stays still"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.2,
+   "until": 2.4,
+   "title": "Pull",
+   "sub": "to your upper stomach",
+   "line": "move0"
+  },
+  {
+   "at": 7.6,
+   "until": 9.2,
+   "title": "Squeeze",
+   "sub": "your shoulder blades",
+   "line": "move2"
+  },
+  {
+   "at": 14.9,
+   "until": 17.8,
+   "title": "Breathe in",
+   "sub": "straighten arms slowly",
+   "line": "move3"
+  },
+  {
+   "at": 18.2,
+   "until": 23.6,
+   "title": "Sit tall",
+   "sub": "only your arms move",
+   "line": "key"
+  }
+ ]
+}
