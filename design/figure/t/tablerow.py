@@ -13,7 +13,7 @@ TW_WIDE=2.      # each wrist this far outside its shoulder joint, cm
 TW_BLADE=((-13.,4.),(17.,-5.))      # his collarbones: how far back round his ribs and up, arms straight (let go) and at the top (drawn together), degrees
 TW_GIRD=(.30,.14)
 TW_POLE=((.30,-1.,.42),(.55,-.75,.62))      # which way his elbows lie, arms straight and pulled
-TW_NECK=((-21.,-31.),(-9.,-18.))      # arms straight and at the top: neck and head against the line of his back, degrees: his chin a little in, so his head neither hangs to the floor nor reaches up
+TW_NECK=((-25.,-37.),(-15.,-30.))      # arms straight and at the top: neck and head against the line of his back, degrees: his chin a little in, so his head neither hangs to the floor nor reaches up
 TW_FLATS=np.array(CC_FLAT)
 _TW={}
 tw_e=lambda x,a=0.,b=1.:(lambda x:x*x*(3-2*x))(min(1.,max(0.,(x-a)/(b-a))))
@@ -200,7 +200,7 @@ def tw_axis(D,P): a=HEADS[IDX['spine01']]; return P[IDX['spine01']]+D['spine01']
 def tw_spots(D,P):      # places the marks need: the middle of his shoulders, hips, knees and ankles (the straight line); each fist, elbow and shoulder; the place on his chest that meets the edge, the edge's lower corner over it and the floor under it; on the skin of his back the upper back, lats, blades and spine; the biceps; the underside of his seat and the floor under it; each sole, and the floor under the table's legs
     X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; H=HEADS; r={'tws':tw_axis(D,P),'twh':tw_mid(P,'upperleg01'),'twk':tw_mid(P,'lowerleg01'),'twa':tw_mid(P,'foot'),'twhead':P[IDX['head']]+D['head']@np.array([0,8.,0]),'twchest':X[tw_touch()],'twedge':np.array([TW_E,FL+TW_H-TW_T,0.]),'twunder':np.array([TW_E,FL,0.]),'twfall':np.array([tw_mid(P,'upperarm01')[0]-2.,FL,0.])}
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
-        a=H[IDX['upperarm01'+s]]; f=P[IDX['foot'+s]]; arm=(H[IDX['upperarm01'+s]]+H[IDX['lowerarm01'+s]])/2; r.update({'twhand'+n:np.array([TW_E+.5,FL+TW_H+1.5,P[IDX['wrist'+s]][2]]),'twel'+n:P[IDX['lowerarm01'+s]],'twsh'+n:P[IDX['upperarm01'+s]],'twhip'+n:P[IDX['upperleg01'+s]],'twkn'+n:P[IDX['lowerleg01'+s]],'twan'+n:f,'twheel'+n:np.array([f[0]-5.,FL,f[2]]),'twtoe'+n:np.array([f[0]+20.,FL,f[2]]),'twlat'+n:near(np.array([a[0]-7.,a[1]-17.,sg*12.5])),'twup'+n:near(np.array([-12.,52.,sg*6.])),'twblade'+n:X[tw_skin('blade'+s)],'twspine'+n:X[tw_skin('spine'+s)],'twbi'+n:near(arm+np.array([6.,-2.,0.]))})
+        a=H[IDX['upperarm01'+s]]; f=P[IDX['foot'+s]]; arm=(H[IDX['upperarm01'+s]]+H[IDX['lowerarm01'+s]])/2; r.update({'twhand'+n:np.array([TW_E+.5,FL+TW_H+1.5,P[IDX['wrist'+s]][2]]),'twel'+n:P[IDX['lowerarm01'+s]],'twsh'+n:P[IDX['upperarm01'+s]],'twhip'+n:P[IDX['upperleg01'+s]],'twkn'+n:P[IDX['lowerleg01'+s]],'twan'+n:f,'twheel'+n:np.array([f[0]-5.,FL,f[2]]),'twtoe'+n:np.array([f[0]+20.,FL,f[2]]),'twlat'+n:near(np.array([a[0]-7.,a[1]-15.5,sg*10.])),'twup'+n:near(np.array([-12.,52.,sg*6.])),'twblade'+n:X[tw_skin('blade'+s)],'twspine'+n:X[tw_skin('spine'+s)],'twbi'+n:near(arm+np.array([6.,-2.,0.]))})
     q=near(H[IDX['upperleg01.R']]*[1,1,0]+np.array([-13.,-2.,7.])); r.update(twseat=q,twfloor=np.array([q[0],FL,q[2]])); l,z,d=TW_LEG,TW_Z,TW_D
     for n,(a,b) in enumerate(((TW_E+4.,-z[1]+4.),(TW_E+4.,z[0]-4.-l),(TW_E+d-4.-l,-z[1]+4.),(TW_E+d-4.-l,z[0]-4.-l))): r[f'twleg{n}']=np.array([a+l/2,FL,b+l/2])
     return r
@@ -210,7 +210,7 @@ def tw_under():      # a look from beneath the floor sees through it, with a lam
     for o in f: o.hide_render=under
     if under and 'lamp' not in _TW: e=max(o.data.energy for o in sc.objects if o.type=='LIGHT'); old=set(sc.objects); area((-150,-260,120),(0,-20,0),190,1,(1,.985,.96)); _TW['lamp']=[o for o in sc.objects if o not in old]; [setattr(o.data,'energy',TW_LAMP*e) for o in _TW['lamp']]
     for o in _TW.get('lamp',()): o.hide_render=not under
-TW_RED=(102.,.30,9.)      # where the lats' red has gone at its foot, cm off the floor standing, how much higher away from the middle of its tip, and over how much it fades
+TW_RED=(102.,.30,9.,0.,4.)      # where the lats' red has gone at its foot, cm off the floor standing, how much higher away from the middle of its tip, and over how much it fades; and where it fades toward his front, cm
 def tw_red(o):      # seen whole from beneath, the foot of the lats' red would end in a hard, square-cut edge: it fades out in a tongue
-    t,b,n_=TW_RED; x=np.clip((_H[:,1]-t-b*(np.abs(np.abs(_H[:,2])-10.))**1.5)/n_,0,1); x=x*x*(3-2*x)
+    t,b,n_,f0,f1=TW_RED; x=np.clip((_H[:,1]-t-b*(np.abs(np.abs(_H[:,2])-10.))**1.5)/n_,0,1); x=x*x*(3-2*x)*(1-np.clip((_H[:,0]-f0)/(f1-f0),0,1))      # from the side, what comes over the top of his shoulder would look like a bib
     for n in('main','bulk'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',(v*x).astype('f4'))
