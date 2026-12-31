@@ -176,11 +176,16 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - Best small list picture: 23.1 s into its `loop.mp4`, half-way up, no words or marks. His own box is 64, 139 to 558, 624 in the film's own pixels; the weight stack is beside him, to the right.
 - **The seated leg curl** (not yet seen by the owner). The poses are in `t/legcurl.py` (every name starts with `lc`); one leg is the leg extension's, his trunk on the pad the incline press's.
   - **Everything hangs from how far the lever has turned**, as in the leg extension, but the roller is behind his legs and the weights rise as it goes down. `lc_check` (contacts) and `t/measure.py` see that the knee stays on the pivot and never goes past straight.
-  - **The backs of his thighs** are what a seat hides. They show because the seat is short (`LC_LONG`, 21 cm ahead of the crease), his thighs rise 20 degrees (`LC_RISE`), and the camera is low (pitch -4 for all of him, -9 close up). At a level thigh the red was a thin strip; at 30 degrees his thighs left the seat.
-  - **So that it isn't taken for the leg extension:** the tower stands in front of his feet, the thigh pad is a flat cushion with two upright handles on its bar, and his legs start out straight.
+  - **The backs of his thighs** are what a seat hides. They show because the seat is short (`LC_LONG`, 21 cm ahead of the crease), his thighs rise 20 degrees (`LC_RISE`), and the camera is low (pitch -4 for all of him, -7 close up). At a level thigh the red was a thin strip; at 30 degrees his thighs left the seat.
+  - **So that it isn't taken for the leg extension:** the tower stands in front of his feet, the thigh pad is a flat cushion with two handles on its bar, and his legs start out almost straight.
   - **His hands stay on the handles** from the start, also while the seat and the pads are set: the handles ride on the thigh pad, and come down with it.
   - **The lever is on his far side**, and on the camera's side only where the seat and the leg pad are set (`lcfit`, `lcpad`).
+  - **The handles tip back towards him** (`LC_GRIP`), square to his forearms. Tipped forward they bent his wrists 28 to 44 degrees, which `t/measure.py` caught and the eye had not.
+  - **The red ends above the knee** (`lc_red`): the tendons beside a bent knee made a pale knob there.
+  - **The pin is seen from the seat's side** (yaw 140, mirrored), so that the tower stands on the right and the words keep their corner.
+  - **The mistake** is his hips well off the seat and his back off the pad (`LC_FAULT`), under a thigh pad left 6 cm too high (`LC_LOOSE`), with a ring on the gap. "This" comes up only once he sits again: a fresh viewer took the first moment of the fix for the mistake. The arrow beside the pad stays close to it, or it says "push the knee down".
   - `gym_pin(stack, out)` in `t/gym.py` draws the stack's pin out by so many cm.
+  - Best small list picture: 24.1 s into its `loop.mp4`, the legs part-way under, no words or marks. His own box is 286, 145 to 733, 525 in the film's own pixels; the weight stack stands apart from him, to the left.
 - **The dead bug** (`t/deadbug.py`): `bug(aR,aL,lR,lL)` puts each arm and leg anywhere from straight up (0) to reached out (1); how far they reach is worked out so hand and heel hover `HOVER` cm up.
   - Its reps take turns: a lesson file can give `REPS` (one rep per side, equally long) instead of `REP`, with an even number of reminders so the loop joins. The lesson itself alternates too.
   - Lying still, his skin settles on to the mat (`deform` in that file), so the lower back really touches it. Only poses that set `D['bug']` get this.
