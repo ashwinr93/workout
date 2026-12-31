@@ -2181,7 +2181,7 @@ const EX = {
   },
   legcurl: {
     name: "Seated Leg Curl", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["legcurl"],
+    kit: ["legcurl"], film: true,
     muscles: { main: ["hams"], help: ["calves"] },
     type: "legs", level: "beginner", easyOn: [], loads: [],
     key: "Slow on the way back up",

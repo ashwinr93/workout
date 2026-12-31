@@ -1,0 +1,238 @@
+{
+ "name": "Seated leg curl",
+ "seconds": 60.8,
+ "loop": 29.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.5,
+   "clip": "name",
+   "text": "Seated leg curl."
+  },
+  {
+   "at": 2.65,
+   "until": 4.4,
+   "clip": "works",
+   "text": "This one works your hamstrings."
+  },
+  {
+   "at": 6.15,
+   "until": 7.75,
+   "clip": "kit",
+   "text": "You need a leg curl machine."
+  },
+  {
+   "at": 8.25,
+   "until": 11.53,
+   "clip": "setup0",
+   "text": "Move the seat so your knees line up with the machine's pivot."
+  },
+  {
+   "at": 12.2,
+   "until": 15.29,
+   "clip": "setup1",
+   "text": "Set the leg pad so it sits just above your ankles."
+  },
+  {
+   "at": 15.8,
+   "until": 20.17,
+   "clip": "setup2",
+   "text": "Put the pin fully in at a light weight: a half-in pin can let the weights drop."
+  },
+  {
+   "at": 20.7,
+   "until": 25.43,
+   "clip": "setup3",
+   "text": "Lower the thigh pad until it's snug: that stops your thighs lifting as you curl."
+  },
+  {
+   "at": 25.8,
+   "until": 30.43,
+   "clip": "move0",
+   "text": "Hold the handles and breathe out as you curl your heels down and back under the seat."
+  },
+  {
+   "at": 30.8,
+   "until": 32.25,
+   "clip": "move1",
+   "text": "Pause there for a moment."
+  },
+  {
+   "at": 32.8,
+   "until": 38.12,
+   "clip": "move2",
+   "text": "Breathe in and let your legs rise until almost straight: so your knees don't overstraighten."
+  },
+  {
+   "at": 38.45,
+   "until": 42.19,
+   "clip": "move3",
+   "text": "Keep your feet relaxed: pulling your toes up brings your calves in."
+  },
+  {
+   "at": 42.7,
+   "until": 47.69,
+   "clip": "feel0",
+   "text": "The backs of your thighs: sitting stretches them, which grows them more than lying down."
+  },
+  {
+   "at": 48.3,
+   "until": 54.8,
+   "clip": "watch0",
+   "text": "A common mistake is your hips or back moving as you curl. Make the thigh pad snug and use less weight."
+  },
+  {
+   "at": 55.4,
+   "until": 56.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 56.3,
+   "until": 57.83,
+   "clip": "key",
+   "text": "Slow on the way back up."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.95,
+   "until": 5.6,
+   "title": "Hamstrings",
+   "sub": "backs of your thighs"
+  },
+  {
+   "at": 6.2,
+   "until": 8.0,
+   "title": "The machine",
+   "sub": "a seated leg curl"
+  },
+  {
+   "at": 8.25,
+   "until": 9.85,
+   "title": "Seat",
+   "sub": "slide it to fit you"
+  },
+  {
+   "at": 9.95,
+   "until": 11.8,
+   "title": "Knees",
+   "sub": "in line with the pivot"
+  },
+  {
+   "at": 12.2,
+   "until": 15.4,
+   "title": "Leg pad",
+   "sub": "just above your ankles"
+  },
+  {
+   "at": 15.8,
+   "until": 20.2,
+   "title": "Start light",
+   "sub": "pin pushed fully in"
+  },
+  {
+   "at": 20.7,
+   "until": 25.3,
+   "title": "Thigh pad",
+   "sub": "lower it until snug"
+  },
+  {
+   "at": 25.7,
+   "until": 26.85,
+   "title": "Hold",
+   "sub": "the handles"
+  },
+  {
+   "at": 27.1,
+   "until": 30.3,
+   "title": "Breathe out",
+   "sub": "curl your heels under"
+  },
+  {
+   "at": 30.8,
+   "until": 32.4,
+   "title": "Pause",
+   "sub": "for a moment"
+  },
+  {
+   "at": 32.8,
+   "until": 35.5,
+   "title": "Breathe in",
+   "sub": "and let your legs rise"
+  },
+  {
+   "at": 35.7,
+   "until": 38.2,
+   "title": "Almost straight",
+   "sub": "knees still a little bent"
+  },
+  {
+   "at": 38.45,
+   "until": 42.2,
+   "title": "Feet relaxed",
+   "sub": "don't pull your toes up"
+  },
+  {
+   "at": 42.7,
+   "until": 47.7,
+   "title": "Hamstrings",
+   "sub": "backs of your thighs"
+  },
+  {
+   "at": 48.4,
+   "until": 51.55,
+   "title": "Not this",
+   "sub": "hips and back moving",
+   "bad": true
+  },
+  {
+   "at": 52.45,
+   "until": 55.0,
+   "title": "This",
+   "sub": "pad snug, sitting still"
+  },
+  {
+   "at": 56.3,
+   "until": 60.5,
+   "title": "Slow",
+   "sub": "on the way back up"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.15,
+   "until": 1.9,
+   "title": "Breathe out",
+   "sub": "curl your heels under",
+   "line": "move0"
+  },
+  {
+   "at": 7.4,
+   "until": 8.8,
+   "title": "Pause",
+   "sub": "for a moment",
+   "line": "move1"
+  },
+  {
+   "at": 14.2,
+   "until": 17.2,
+   "title": "Breathe in",
+   "sub": "and let your legs rise",
+   "line": "move2"
+  },
+  {
+   "at": 20.0,
+   "until": 23.0,
+   "title": "Slow",
+   "sub": "on the way back up",
+   "line": "key"
+  }
+ ]
+}
