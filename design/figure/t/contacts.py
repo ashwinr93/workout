@@ -610,4 +610,21 @@ def cq_check(mv,u,_at={}):      # the curl-up: his seat, his lower back, his han
     bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('cqrise',9),('cqriseb',5),('cqhold',3),('cqholdb',2),('cqpush',5),('cqhands',13),('cqknee',9),('cqswap',13)):
     for u in np.linspace(0,1,n): cq_check(mv,float(u))
+def tw_check(mv,u,_at={}):      # the table row: both hands shut on the table's edge, flesh sinking into it no more than flesh does and never moving once there; nothing else of him in the wood or its legs, his face well clear of it; in the rep only his hands and feet touch anything; both soles flat and still; nothing in the floor
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); v=lambda x:round(float(x),2); w=[]; k={}; y=X[:,1]-FL; T=tw_out(X); hand=own('','wrist','meta','finger'); on=mv!='twlie' or u>=1; rep=mv in('twrow','twsag'); arm=own('','upperarm','lowerarm')
+    k['lowest']=v(y.min()); w+=['in the floor']*bool(y.min()<-.05); k['hands from the wood']=[v(T[hand&own(s,'')].min()) for s in('.R','.L')]; k['body']=v(T[~hand&~arm].min()); k['arms']=v(T[arm].min()); k['head']=v(T[own('','head','neck','jaw')].min()); w+=['body in the table']*bool(k['body']<.1)+['an arm in the table']*bool(k['arms']<.3)+['head at the table']*bool(k['head']<8)+['a hand in the wood']*bool(min(k['hands from the wood'])<(-.45 if on else -.9))
+    for a in(TW_E+4.,TW_E+TW_D-4.-TW_LEG):
+        for b in(-TW_Z[1]+4.,TW_Z[0]-4.-TW_LEG): q=np.maximum(np.stack([a-X[:,0],X[:,0]-a-TW_LEG,b-X[:,2],X[:,2]-b-TW_LEG],1).max(1),-9); k.setdefault('to its legs',[]).append(v(q.min())); w+=['a leg of the table in him']*bool(q.min()<5)
+    if on:
+        k['fingers on top, thumb under']=[[v(min(T[q].min() for q in xb_seg(s)[i])) for i in(2,3,4,5)]+[v(T[own(s,'finger1')].min())] for s in('.R','.L')]; w+=['a hand off the edge']*bool(max(max(q) for q in k['fingers on top, thumb under'])>.35)
+        for s in('.R','.L'): q=P[IDX['wrist'+s]]; w+=[f'hand{s} moves']*bool(np.linalg.norm(q-_at.setdefault(s,q.copy()))>.15); f=X[own(s,'finger2','finger3','finger4','finger5')]; t=X[own(s,'finger1')]; w+=['fingers not over the top'+s]*bool((f[:,1]>FL+TW_H-.4).mean()<.3)+['thumb not under'+s]*bool(t[:,1].min()>FL+TW_H-TW_T+.3)
+    if rep or mv=='twhips' and u==1: k['the rest of him above the floor']=v(y[~own('','foot','toe','lowerleg')].min()); w+=['touches the floor']*bool(k['the rest of him above the floor']<1.)
+    if mv=='twrow' and u==1: w+=['chest not at the edge']*bool(k['body']>.6)
+    for s in('.R','.L'):
+        F_=own(s,'foot'); r=RESTB[F_][:,0]; h=[v(y[F_][q].min()) for q in(r<r.min()+7,r>r.max()-10)]; k['heel, toes'+s]=h; flat=rep or mv=='twhips' or mv=='twknees' and u==1; w+=['foot off the floor'+s]*bool(min(h)>.5)+['foot not flat'+s]*bool(flat and max(h)>.6)
+        if flat: q=P[IDX['foot'+s]]; w+=[f'foot{s} moves']*bool(np.linalg.norm(q-_at.setdefault('f'+s,q.copy()))>.05)
+    tr=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own('','root','pelvis','spine','upperleg')[q].all()]); k['forearms from him']=[v(xb_near(tr,X[own(s,'lowerarm','wrist','meta','finger')]).min()) for s in('.R','.L')]; w+=['a forearm in him']*bool(min(k['forearms from him'])<-.3)
+    bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('twrow',21),('twsag',9),('twlie',25),('twknees',13),('twhips',9)):
+    for u in np.linspace(0,1,n): tw_check(mv,float(u))
 print('LOG',bad,'off')
