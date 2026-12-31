@@ -1925,7 +1925,7 @@ const EX = {
   },
   benchpress: {
     name: "Barbell Bench Press", sets: 3, reps: "6–8", unit: "reps", rest: 180,
-    kit: ["barbell", "bench", "rack"],
+    kit: ["barbell", "bench", "rack"], film: true,
     muscles: { main: ["chest", "triceps"], help: ["delts"] },
     type: "push", level: "intermediate", easyOn: [], loads: ["shoulders", "elbows"], easier: ["chestpress"],
     key: "Shoulder blades squeezed together, feet planted",

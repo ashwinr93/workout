@@ -11,7 +11,7 @@ One place to look. Kept up to date by the session that runs the project; last up
 | 1 | **One version of the app**, the live one and the working copy joined | Done, live |
 | 2 | **The format:** two finished lessons, playing in the app | Done, approved, live |
 | 3 | **The warm-up, the cool-down and the ready-made plans done at home** | Done. The newest of them are on staging, waiting for the next release |
-| 4 | **The barbell exercises** | Deadlift, row and squat on staging; the bench press and the overhead press follow |
+| 4 | **The barbell exercises** | Deadlift, row, squat and bench press on staging; the overhead press is being made |
 | 5 | **The six gym machines**, which share one set of machine parts | The leg extension is done; the seated leg curl is next |
 | 6 | **The older lessons again**, with the softer body lines the newer ones have, and the weak spots noted on the way | After the machines |
 | 7 | **The six exercises no ready-made plan uses:** pullover, triceps stretch, hamstring stretch, wall push-up, push-up, Nordic curl | Last; they keep their YouTube demo until then |
