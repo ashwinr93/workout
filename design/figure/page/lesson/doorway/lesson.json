@@ -2,7 +2,7 @@
  "name": "Doorway chest stretch",
  "seconds": 45.8,
  "loop": 24.0,
- "getin": 12.0,
+ "getin": 15.2,
  "lines": [
   {
    "at": 0.3,
@@ -142,20 +142,20 @@
  "getinWords": [
   {
    "at": 0.4,
-   "until": 4.0,
+   "until": 5.3,
    "title": "Forearms flat",
    "sub": "upper arms level",
    "line": "setup0"
   },
   {
-   "at": 4.2,
-   "until": 6.7,
+   "at": 5.7,
+   "until": 9.2,
    "title": "One foot in front",
    "line": "setup1"
   },
   {
-   "at": 7.0,
-   "until": 11.4,
+   "at": 9.6,
+   "until": 14.6,
    "title": "Lean gently",
    "sub": "until you feel it",
    "line": "move0"

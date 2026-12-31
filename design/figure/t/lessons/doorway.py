@@ -12,8 +12,8 @@ BEATS=[
  B([('remember',.2),('key',1.1)],[('work','plain',0,0,.7),('work','real',0,1,2.),('work','real',1,0,2.3),('work','real',0,0,.2)],[C(1.1,4.8,'Stay gentle','no shoulder pain')]),
 ]
 # getting in, silent: from standing with his hands free to the first picture of the hold, at a pace to follow
-GETIN=[('arms','plain',0,0,.4),('arms','plain',0,1,2.8),('arms','plain',1,1,.9),('foot','plain',0,1,2.5),('foot','plain',1,1,.5),('go','plain',0,1,3.5),('work','real',0,0,1.4)]
-GETWORDS=[('Forearms flat','upper arms level',.4,4.),('One foot in front',None,4.2,6.7),('Lean gently','until you feel it',7.,11.4)]
+GETIN=[('arms','plain',0,0,1.),('arms','plain',0,1,3.2),('arms','plain',1,1,1.4),('foot','plain',0,1,2.9),('foot','plain',1,1,1.),('go','plain',0,1,3.9),('work','real',0,0,1.8)]
+GETWORDS=[('Forearms flat','upper arms level',.4,5.3),('One foot in front',None,5.7,9.2),('Lean gently','until you feel it',9.6,14.6)]
 REP=[('work','real',0,1,2.6),('work','real',1,0,3.2),('work','real',0,0,.2)]      # one breath, a little longer out than in; starts and ends breathed out
 REMIND=[('Shoulders back','not rolled forward',.6,5.4,None,0),None,('Stay gentle','no shoulder pain',.6,5.4,None,0),None]
 SAME={'Shoulders back':'watch0','Stay gentle':'key','Forearms flat':'setup0','One foot in front':'setup1','Lean gently':'move0'}
