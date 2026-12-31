@@ -689,4 +689,29 @@ def bbsq_check(mv,u,_at={}):      # the barbell back squat: the bar level; on hi
     bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in BBSQ_MOVES:
     for u in np.linspace(0,1,n): bbsq_check(mv,float(u))
+BNP_MOVES=(('bnprep',21),('bnpflare',11),('bnpoff',21),('bnpback',21),('bnpgrip',21),('bnplie',31),('bnphooks',3),('bnparms',3),('bnpblades',5))
+def bnp_check(mv,u,_at={}):      # the barbell bench press: the bar level; it touches his chest at the bottom, in the middle, and is in no part of him anywhere on its way; every finger round it; head, shoulder blades and seat on the bench and both feet flat and still through every rep; the bar clears the lips of the hooks both ways, lies on them or touches the uprights but is never in them, and stays over the safety arms; no part of him in the rack or in the bench's side; his forearms and hands clear of his head and trunk
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; v=lambda x:round(float(x),2); bar=[p for p in pr if p[0]=='bblbar']; rk=[p for p in pr if p[0]=='rack'][0]; a_,b_,wd=BNP_PAD; top=bnp_y()
+    lying_=mv!='bnplie' or u==1; held=mv not in('bnplie','bnphooks','bnpgrip') or mv=='bnpgrip' and u==1; hung=mv in('bnpgrip','bnplie')
+    if bar:
+        c,ax,r=bar[0][1:]; g=bbl_near(X,c,ax,r); k['bar to him']=v(g[~own('','wrist','meta','finger')].min()); w+=['bar in him']*bool(k['bar to him']<-.05); w+=['bar not level']*bool(abs(ax[0])+abs(ax[1])>1e-3); w+=['bar not in the hooks']*bool(hung and np.linalg.norm(c-bnp_hung())>.01)
+        if (mv,u)==('bnprep',0) or mv=='bnparms': w+=['bar not on his chest']*bool(k['bar to him']>.12)
+        a,h=rck_bar(bar[0],rk); k['over the safety arms']=v(a); w+=['on the safety arms']*bool(a<2.5)
+        if BNP_HX+.25<c[0]<BNP_HX+3.6+BBL_SHAFT+.3: k['over the hooks\' lips']=v(h); w+=['caught by the hooks']*bool(h<.3)
+        q=np.array([[c[0],c[1],z] for z in np.linspace(RCK_Z-RCK_TUBE,RCK_Z+RCK_TUBE,9)]); k['bar to the rack']=v(rck_near(q,rk).min()-BBL_SHAFT); w+=['bar in the rack']*bool(k['bar to the rack']<-.06)
+        if mv=='bnpback' and .56<=u<=.64: k['to the uprights']=v(c[0]-BNP_HX+BNP_TOUCH); w+=['uprights not touched']*bool(abs(k['to the uprights'])>.15)
+        for s in('.R','.L'):
+            h_=own(s,'wrist','meta','finger'); sk=su_skin(s); vs=sk['v']; far=sk['L'][:,0]>12.5; t=[v(g[own(s,'finger1')].min())]+[v(g[vs][sk['f'][i]['m'][vs]&far].min()) for i in range(2,6)]; m=v(g[h_].min()); k['hand'+s]=m; w+=['bar in the hand'+s]*bool(m<-.6)
+            if held: k['fingers'+s]=t; w+=['finger off the bar'+s]*bool(max(t)>.35)
+    k['him to the rack']=v(rck_near(X,rk).min()); w+=['in the rack']*bool(k['him to the rack']<1)
+    on=(np.abs(X[:,2])<wd)&(X[:,0]>a_)&(X[:,0]<b_)
+    for n,b in(('head',('head',)),('upper back',('spine01','spine02')),('seat',('root','pelvis','upperleg01'))):
+        d=v(X[own('',*b)&on][:,1].min()-top); k[n]=d; w+=[n+' off the bench']*bool(d>.15 and(lying_ or n=='seat')); w+=[n+' in the bench']*bool(d<-.75)
+    q=X[(np.abs(X[:,2])<wd-.5)&(X[:,0]>a_+.5)&(X[:,0]<b_-.5)]; m=int(((q[:,1]<top-1)&(q[:,1]>top-7.5)).sum()); w+=['%d points in the pad'%m]*bool(m)
+    for s in('.R','.L'):
+        m=own(s,'foot'); r_=RESTB[:,0]; z=r_-r_[m].min(); f=[v(X[m&n][:,1].min()-FL) for n in(z<6,z>14)]; k['foot'+s]=f; w+=['foot'+s]*bool(min(f)<-.3 or max(f)>.3); w+=['foot moved'+s]*bool(np.linalg.norm(P[IDX['foot'+s]]-_at.setdefault(s,P[IDX['foot'+s]].copy()))>.05)
+    tr=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if own('','root','pelvis','spine','upperleg','neck','head')[q].all()]); k['forearms from him']=[v(xb_near(tr,X[own(s,'lowerarm','wrist','meta','finger')]).min()) for s in('.R','.L')]; w+=['a forearm in him']*bool(min(k['forearms from him'])<-.3)
+    bad+=len(w); print('LOG',mv,round(float(u),3),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in BNP_MOVES:
+    for u in np.linspace(0,1,n): bnp_check(mv,float(u))
 print('LOG',bad,'off')
