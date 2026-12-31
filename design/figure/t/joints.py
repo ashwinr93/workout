@@ -270,6 +270,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'tw' in D: tw_under(); tw_red(o); 'real' in looks and swell_row(o,D,P,key,'twrow',0)
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
     if 'dlb' in D and 'real' in looks: dlb_swell(o,D,P,key)
+    if 'bbrw' in D: bbrw_red(o)
     if 'bbrw' in D and 'real' in looks: swell_row(o,D,P,key,'bbrwrow',0)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
