@@ -6,14 +6,14 @@ LPD_LEAN=((3.,1.,0.,0.,0.),(15.,14.,13.,5.,1.))      # how far each part of him 
 LPD_OPEN=0.      # his chest open (trunk_at's last number)
 LPD_FEET=(22.,17.,0.,12.,0.)      # his ankles: ahead of his hips, from the middle, off the floor, toes out, heel up. Under his knees or a little behind them
 LPD_TOP=(8.,.2)      # the bar at the top of a rep: how far ahead of his hips; how much nearer than his arms can reach (they look straight, never locked), cm
-LPD_LOW=(8.4,2.4)      # at the bottom: how far the bar's middle is above his shoulder joints, and its gap to the skin of his upper chest, cm
-LPD_BOW=5.5      # half way down the bar passes his face: how much further forward it is there than on a straight line, cm
-LPD_WIDE=27.5      # how far from the middle each hand holds it: his forearms are then upright at the bottom, seen from behind
+LPD_LOW=(7.6,1.9)      # at the bottom: how far the bar's middle is above his shoulder joints, and its gap to the skin of his upper chest, cm
+LPD_BOW=7.      # half way down the bar passes his face: how much further forward it is there than on a straight line, cm
+LPD_WIDE=25.      # how far from the middle each hand holds it: his forearms are then upright at the bottom, seen from behind
 LPD_WX=9.      # where the cable comes down from the front wheel
 LPD_TOWER=90.      # the middle of the weight stack's tower
 LPD_BLADE=((-5.,13.),(13.,-12.))      # his collarbones: how far back round his ribs and up, at the top and at the bottom, degrees
 LPD_GIRD=(.44,.20)      # how much of the arm's turn his shoulder blade takes, at the top and at the bottom
-LPD_POLE=((.6,-.6,.42),(0.,-1.,.35),(-.3,-1.,.85))      # which way his right elbow goes, as his chest sees it: at the top, half way and at the bottom
+LPD_POLE=((.6,-.6,.42),(0.,-1.,.35),(.1,-1.,1.05))      # which way his right elbow goes, as his chest sees it: at the top, half way and at the bottom
 LPD_BACK=3.      # how far his wrists are bent back, degrees
 _LPD={}
 lpd_e=lambda x,a=0.,b=1.:(lambda x:x*x*(3-2*x))(min(1.,max(0.,(x-a)/(b-a))))
@@ -103,9 +103,11 @@ def lpd_set(u):      # sat up tall, both hands on the little bar: the rollers co
     for s,m in(('.R',np.ones(3)),('.L',np.array([1,1,-1.]))): P=lpd_fist(D,P,s,k,18.5,T@(unit(np.array([-.5,-1.,.3]))*m),.12,-6.,0.,low=-150.)
     return lpd_held(D,P,lpd_rest(),0.,lift)
 LPD_STAND=((2.,85.5),(1.,25.,0.,14.,0.),(1.,0.,-1.,6.,8.))      # stood over the seat to take the bar: his hip joints, his feet, the lean of each part
-LPD_FROM=(17.,-38.)      # where his hands come from, seen from the bar, cm
+LPD_IN=(.05,.6)      # when they come in from ahead of the bar
+LPD_NEAR=1.2      # how far behind the bar his open palm stays until it shuts, cm
+LPD_FROM=(17.,-34.)      # where his hands come from, seen from the bar, cm
 def lpd_grip(u):      # stood up, his open hands rise to the bar (0) and close round it (1)
-    h,f,l=LPD_STAND; D,P=lpd_body(0.,h,f,l); c=lpd_rest(); a=1-lpd_e(u,0.,.66); w=1-lpd_e(u,.12,.7); g=lpd_e(u,.62,1.); at=c+np.array([LPD_FROM[0]*w-1.2*(1-g),LPD_FROM[1]*a,0.])
+    h,f,l=LPD_STAND; D,P=lpd_body(0.,h,f,l); c=lpd_rest(); a=1-lpd_e(u,0.,.66); w=1-lpd_e(u,*LPD_IN); g=lpd_e(u,.62,1.); at=c+np.array([LPD_FROM[0]*w-LPD_NEAR*(1-g),LPD_FROM[1]*a,0.])
     P=lpd_hands(D,P,at,.12,g,pole=(.3,-1.,.2)); return lpd_held(D,P,c,.12,0.,g)
 LPD_DOWN=((-9.,76.),(-10.,-12.,-13.,-4.,2.))      # on his way down to the seat: his hip joints, the lean of each part
 def lpd_sit(u):      # holding the bar he lowers himself onto the seat, his thighs going in under the rollers; the bar comes with him once his arms are straight
@@ -123,7 +125,7 @@ def deform(D,P):      # his fingers mended, his armpits smooth, his shoulder bla
     q=X-lpd_roll(float(D['lpd'][3])); q[:,2]=0; d=np.linalg.norm(q,axis=1); r=LPD_PAD[1]; k=LPD_THIGH&(d<r)&(d>r-4)&(np.abs(np.abs(X[:,2])-LPD_PAD[3])<LPD_PAD[2]/2); return X+np.where(k,(r-d)/np.maximum(d,.1),0.)[:,None]*q
 # ---- for the pictures
 def lpd_spots(D,P):      # places the marks need: the middle of the bar; each hand on it, wrist, elbow and shoulder; the lats; his hip, his ear, his upper chest and the back of his neck; the line up his back; the roller, its little bar; his far and near soles; the weights
-    X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; H=HEADS; c=D['lpd'][:3]; lift=float(D['lpd'][3]); q=lpd_roll(lift); rise=lpd_cable(c)[2]; g=GYM_ST; r={'lpdbar':c,'lpdear':P[IDX['head']]+D['head']@np.array([0,5.,8.]),'lpdhip':lpd_mid(P,'upperleg01')+[0,0,14.],'lpdchest':near(H[IDX['spine01']]+np.array([14.,2.,0])),'lpdnape':near(H[IDX['neck01']]+np.array([-9.,3.,0])),'lpdbackA':P[IDX['root']]+D['root']@np.array([-11.,0,0]),'lpdbackB':P[IDX['spine01']]+D['spine01']@np.array([-12.,8.,0]),'lpdroll':q+[0,LPD_PAD[1],LPD_PAD[3]],'lpdrollend':q+[0,0,LPD_PAD[3]+LPD_PAD[2]/2],'lpdknob':q+[*LPD_SET,0],'lpdstack':lpd_at(LPD_TOWER,g['shelf']+g['n']*(g['thick']+g['gap'])/2+rise,g['half'][1]),'lpdseat':lpd_at(0,LPD_SEAT[0],LPD_SEAT[3])}
+    X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; H=HEADS; c=D['lpd'][:3]; lift=float(D['lpd'][3]); q=lpd_roll(lift); rise=lpd_cable(c)[2]; g=GYM_ST; r={'lpdbar':c,'lpdear':P[IDX['head']]+D['head']@np.array([0,5.,8.]),'lpdhip':lpd_mid(P,'upperleg01')+[0,0,14.],'lpdchest':near(H[IDX['spine01']]+np.array([14.,2.,0])),'lpdnape':near(H[IDX['neck01']]+np.array([-9.,3.,0])),'lpdbackA':P[IDX['root']]+D['root']@np.array([-11.,0,0]),'lpdbackB':P[IDX['spine01']]+D['spine01']@np.array([-12.,8.,0]),'lpdroll':q+[0,LPD_PAD[1],LPD_PAD[3]],'lpdrollend':q+[0,0,LPD_PAD[3]+LPD_PAD[2]/2],'lpdrollfar':q-[0,0,LPD_PAD[3]+LPD_PAD[2]/2],'lpdknob':q+[*LPD_SET,0],'lpdstack':lpd_at(LPD_TOWER,g['shelf']+g['n']*(g['thick']+g['gap'])/2+rise,g['half'][1]),'lpdseat':lpd_at(0,LPD_SEAT[0],LPD_SEAT[3])}
     for s,n,sg in(('.R','',1.),('.L','L',-1.)):
         a=H[IDX['upperarm01'+s]]; A=P[IDX['foot'+s]]; r.update({'lpdhand'+n:c+[0,0,sg*LPD_WIDE],'lpdfist'+n:P[IDX['finger3-1'+s]],'lpdwrist'+n:P[IDX['wrist'+s]],'lpdelb'+n:P[IDX['lowerarm01'+s]],'lpdsho'+n:P[IDX['upperarm01'+s]],'lpdlat'+n:near(np.array([a[0]-7.,a[1]-17.,sg*15.])),'lpdfoot'+n:np.array([A[0]+7.,FL+1.,A[2]+sg*2.])})
     return r
