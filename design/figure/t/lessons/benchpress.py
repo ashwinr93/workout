@@ -6,7 +6,7 @@ BEATS=[
  B([('kit',.15)],[('kit~','plain',0,0,3.1)],[C(.2,.95,'A bench'),('here',.2,.95,'pad'),C(1.,1.95,'A barbell','with plates'),('here',1.,1.95,'plate'),C(2.,3.05,'A rack','to hold the bar'),('here',2.,3.05,'post')]),
  B([('setup0',.15)],[('hooks~','plain',0,0,.2),('hooks~','plain',0,1,1.6),('hooks~','plain',1,1,1.1),('off~','plain',0,0,.4),('off~','plain',0,.4,1.4),('off~','plain',.4,.4,.55)],[C(.2,2.8,'Hooks','just below your reach'),('below',1.3,2.8),C(2.95,5.2,'So it lifts off','without sitting up'),('up',3.2,5.1)]),
  B([('setup1',.15)],[('arms~','plain',0,0,.3),('arms~','plain',0,1,1.7),('arms~','plain',1,1,3.9)],[C(.2,2.75,'Safety arms','just below your chest'),('under',1.7,2.75),C(2.85,5.85,'They catch it','if you get stuck'),('catch',2.95,5.8)]),
- B([('setup2',.1)],[('lie~','plain',.25,1,1.75),('lie~','plain',1,1,.45),('feet~','plain',1,1,1.35)],[C(.15,2.15,'Eyes','under the bar'),('eyes',1.45,2.15),C(2.25,3.5,'Feet flat','on the floor'),('ring',2.3,3.5)]),
+ B([('setup2',.1)],[('lie~','plain',.3,1,1.4),('lie~','plain',1,1,.8),('feet~','plain',1,1,1.35)],[C(.15,2.15,'Eyes','under the bar'),('eyes',1.05,2.17),C(2.25,3.5,'Feet flat','on the floor'),('ring',2.3,3.5)]),
  B([('setup3',.15)],[('grip~','plain',0,1,1.9),('grip~','plain',1,1,.6),('thumb~','plain',0,0,.2),('thumb~','plain',0,1,1.),('thumb~','plain',1,1,1.5)],[C(.2,2.45,'Grip','just past shoulders'),('hands',1.1,2.45),C(2.55,5.15,'Thumbs round','braces your wrists'),('thumb',3.4,5.1)]),
  B([('setup4',.1)],[('off~','plain',0,0,.2),('off~','plain',0,.4,1.5),('off~','plain',.4,1,1.7),('off~','plain',1,1,.8)],[C(.15,1.9,'Straight arms','lift the bar off'),('up',.3,1.85),C(2.,4.15,'Over','your shoulders'),('over',2.9,4.15)]),
  B([('move0',.1)],[('work~','plain',1,1,.2),('work~','plain',1,.3,1.75),('touch~','plain',.3,0,.75),('touch~','plain',0,0,.95)],[C(.15,1.75,'Breathe in','and lower slowly'),('down',.3,1.75),C(1.85,3.6,'Touch','the middle of your chest'),('touch',2.6,3.6)]),
@@ -49,9 +49,9 @@ def hands(m):      # as wide as his shoulders: a line from the outside of each s
 def thumb(m): tip(m,'tipR',-1.,.0,gap=.03)
 def over(m):      # straight up from the front of each shoulder to the bar
     for s in'RL': a,b=m.at('front'+s),m.at('above'+s); m.line([a,a+(b-a)*max(.2,m.grow())]); m.dot(a,.011); m.dot(b,.011)
-def touch(m): circle(m,'mid')
+def touch(m): circle(m,'mid',.062 if m.p.startswith('touch') else .048)      # smaller from further off
 def home(m): c=m.at('plateR'); d=m.at('hung')-m.at('over'); d=d/np.linalg.norm(d*m.z); c=c-[.03,.13]; m.arrow([c-d*.06,c+d*(.01+.05*m.grow())])      # over the near plate, the way the bar goes back
-def circle(m,n): m.line([m.at(n)+np.array([np.cos(g),np.sin(g)])*.062*(1.3-.3*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,50)])
+def circle(m,n,r=.062): m.line([m.at(n)+np.array([np.cos(g),np.sin(g)])*r*(1.3-.3*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,50)])
 def meet(m): circle(m,'meet')      # where the bar meets the upright
 def angle(m):      # the line of his side, which stays, and the line of his upper arm, which leaves it
     g=sm((m.i/m.last-.3)*2.) if m.p.startswith('flare') else 0.; col=tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER))
