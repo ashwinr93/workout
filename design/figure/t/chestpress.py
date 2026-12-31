@@ -49,7 +49,7 @@ def chp_turn(x):      # how far the arms have turned when the handles are this f
     if ('turn',x) not in _CHP: _CHP['turn',x]=0. if abs(x-CHP_X[0])<1e-9 else halve(0.,45.,26,lambda a:chp_handle(a)[0]>=x)
     return _CHP['turn',x]
 chp_rise=lambda a:np.radians(max(0.,a))*CHP_CAM
-def chp_machine(a,dy=0.,pin=0.):      # the press arms turned so far, the seat so far from its height; pin: how far out it is drawn
+def chp_machine(a,dy=0.,pin=0.,tower=True):      # the press arms turned so far, the seat so far from its height; pin: how far out it is drawn; tower: False leaves the weights out, for the view from in front, where their post stood up behind him as if it grew out of his head
     c,e,m=chp_seat(); q=c+[0,dy,0]; b,n=ip_dir(CHP_BACK); z=np.array([0,0,1.]); pt=lambda x,h,w=0.: np.array([x,FL+h,w]); o=[]; px,ph,pz=CHP_PIV
     o+=gym_pad(q+e*.8,e,m,CHP_LONG-.8,2*CHP_SEAT[2],6.5)+gym_pad(c-b*10.,b,n,81.,31.,7.)
     # the seat's post: a wide tube from the floor, a narrower one that slides in it, the sleeve and knob that hold it
@@ -61,7 +61,8 @@ def chp_machine(a,dy=0.,pin=0.):      # the press arms turned so far, the seat s
         s='.R' if sg>0 else '.L'; k0,Q=chp_swing(a,s); ax=unit(np.array([sg*np.sin(np.radians(CHP_IN)),0.,np.cos(np.radians(CHP_IN))]))*sg; h,u=chp_on(a,s),unit(chp_on(a,s,1.)-chp_on(a,s))
         o+=gym_beam(pt(x+2.,3.,sg*w),pt(px+13.,3.,sg*w),5.,5.6,bev=1.4)+gym_beam(pt(px,4.,sg*w),pt(px,ph+3.,sg*w),4.4,6.,up=(1.,0,0))+gym_hub(k0+ax*7.6,ax,3.4,2.2)+gym_cyl(k0-ax*3.2,k0+ax*5.,2.9,'gymsteel',.4)
         o+=gym_tube([k0,chp_on(a,s,CHP_ARM[1]),chp_on(a,s,CHP_ARM[0])],2.1,bend=8.)+gym_cyl(h-u*8.6,h+u*9.,1.1,'gymframe',.3)+gym_handle(h,u,17.,1.4)
-    o+=gym_pin(gym_stack(pt(CHP_TOWER,0.),chp_rise(a),CHP_PIN),pin)+gym_cable(pt(CHP_TOWER+18,8.),pt(x-3.,8.)); return('gym',o)
+    if tower: o+=gym_pin(gym_stack(pt(CHP_TOWER,0.),chp_rise(a),CHP_PIN),pin)+gym_cable(pt(CHP_TOWER+18,8.),pt(x-3.,8.))
+    return('gym',o)
 CHP_OUT=11.      # how far out the pin is before, cm
 # ---- his arms and hands
 def chp_arm(D,P,s,d1,d2,back,up,gird=.2):      # bbsquat.py's arm, the collarbone and the blade turned back and up first
@@ -106,6 +107,7 @@ def chp_at(x,dy=0.,g=1.,shrug=0.,back=1.,pin=0.,blades=None):      # the handles
 # ---- what he does
 chp_x=lambda u:float(chp_mix(CHP_X[1],CHP_X[2],u))
 def chp_rep(u): return chp_at(chp_x(u))      # the weights just apart (0), pressed out (1)
+def chp_fore(u): D,P,_=chp_rep(u); return D,P,[chp_machine(D['chp'][0],tower=False)]      # the same, seen from in front: the weights left out
 def chp_first(u): return chp_at(float(chp_mix(CHP_X[0],CHP_X[2],u)))      # the first one: from the weights resting
 def chp_fit(u): return chp_at(CHP_X[0],CHP_LOW*(1-chp_e(u)),0.)      # the seat goes up and he with it, until the handles are level with the middle of his chest
 def chp_pinned(u): return chp_at(CHP_X[0],0.,0.,pin=CHP_OUT*(1-chp_e(u)))      # the pin goes all the way in
@@ -116,8 +118,8 @@ def chp_shrugged(u): return chp_at(chp_x(CHP_UP*chp_e(u)),shrug=chp_e(u,.1,1.)) 
 def chp_drop(u): return chp_at(chp_x(CHP_UP),shrug=1-chp_e(u))      # and come down again, back on the pad
 CHP_FWD=(-24.,.5)      # before he draws his shoulders back: how far forward his collarbones are, degrees, and how much of the way back against the pad he is
 def chp_set(u): return chp_at(chp_x(CHP_MIDWAY),back=float(chp_mix(CHP_FWD[1],1.,chp_e(u))),blades=float(chp_mix(CHP_FWD[0],chp_mix(*CHP_BLADE,CHP_MIDWAY),chp_e(u))))      # his shoulders go back against the pad
-CHP_ALL=('chprep','chpfirst','chpfit','chppin','chpback','chpgrab','chpshrug','chpdrop','chpset')
-MOVES.update(chprep=chp_rep,chpfirst=chp_first,chpfit=chp_fit,chppin=chp_pinned,chpback=chp_back,chpgrab=chp_grab,chpshrug=chp_shrugged,chpdrop=chp_drop,chpset=chp_set)
+CHP_ALL=('chprep','chpfore','chpfirst','chpfit','chppin','chpback','chpgrab','chpshrug','chpdrop','chpset')
+MOVES.update(chprep=chp_rep,chpfore=chp_fore,chpfirst=chp_first,chpfit=chp_fit,chppin=chp_pinned,chpback=chp_back,chpgrab=chp_grab,chpshrug=chp_shrugged,chpdrop=chp_drop,chpset=chp_set)
 _chp_df=deform
 def deform(D,P):      # his seat, his thighs and his back pressed flat on the pads; shrugged, the muscle beside his neck heaps up
     X=_chp_df(D,P)

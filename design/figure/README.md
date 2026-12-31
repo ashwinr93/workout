@@ -209,6 +209,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - **"Shoulders back"** starts with his shoulders forward and his back a little off the pad (`CHP_FWD`), seen from the side. Its arrow ends in front of his shoulders: beside his hands it pointed at them, and on the pad it said "move the pad".
   - **"Don't lock" is seen from just behind square on** (`CHO`, yaw 100), where the elbow stands clear of his body. From yaw 76 it was grey on grey and a viewer couldn't find it.
   - Best small list picture: 23.6 s into its `loop.mp4`, pressed out, no words or marks. His own box is 183, 177 to 533, 808 in the film's own pixels; the weight stack stands apart from him, to the right.
+  - **The weights are left out of the view from in front** (`chpfore`): their post stood up behind him as if it grew out of the top of his head. It is the same rep otherwise.
 - **The dead bug** (`t/deadbug.py`): `bug(aR,aL,lR,lL)` puts each arm and leg anywhere from straight up (0) to reached out (1); how far they reach is worked out so hand and heel hover `HOVER` cm up.
   - Its reps take turns: a lesson file can give `REPS` (one rep per side, equally long) instead of `REP`, with an even number of reminders so the loop joins. The lesson itself alternates too.
   - Lying still, his skin settles on to the mat (`deform` in that file), so the lower back really touches it. Only poses that set `D['bug']` get this.
