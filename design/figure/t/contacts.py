@@ -654,4 +654,17 @@ def bar_check(mv,u,_at={}):      # the barbell deadlift: the plates stand exactl
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('dlbstep',9),('dlbreach',21),('dlbset',3),('dlbpull',21),('dlbfault',5)):
     for u in np.linspace(0,1,n): bar_check(mv,float(u))
+def bbrw_check(mv,u,_at={}):      # the barbell bent-over row: nothing but his arms and shoulder blades moves in the rep; the bar level, both hands shut round it, clear of his knees and thighs all the way and just touching his lower ribs at the top, never in him; the plates off the floor but before he lifts it; both feet flat and still; his arms clear of his sides
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); c,ax,_=pr[0][1:]; g=bbl_near(X,c,ax); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; k={}; low=bbl_low(pr[0]); r=RESTB[:,0]; top=mv in('bbrwrow','bbrwfault') and u==1
+    k['plates over the floor']=round(low,2); w+=['plates']*bool(abs(low)>.01 if (mv,u)==('bbrwlift',0.) else low<.3); w+=['bar not level']*bool(abs(ax[1])>1e-3 or abs(ax[0])>1e-3 or abs(c[2])>.01)
+    for s in('.R','.L'):
+        v=float(g[own(s,'wrist','meta','finger')].min()); f=[round(float(g[own(s,f'finger{i}')].min()),2) for i in range(1,6)]; k['hand'+s]=round(v,2); k['fingers'+s]=f; w+=['hand'+s]*bool(not -.6<=v<=.1); w+=['finger off the bar'+s]*bool(max(f[:4])>.45)
+        m=own(s,'foot'); z=r-r[m].min(); f=[round(float(X[m&n][:,1].min()-FL),2) for n in(z<6,z>14)]; k['foot'+s]=f; w+=['foot'+s]*bool(min(f)<-.3 or max(f)>.3); w+=['foot moved'+s]*bool(np.linalg.norm(P[IDX['foot'+s]]-_at.setdefault(s,pose('bbrwrow',0.)[1][IDX['foot'+s]]))>.05)
+    b=own('','root','pelvis','spine','upperleg','lowerleg')&~own('','lowerarm'); T=BVHTree.FromPolygons([tuple(x) for x in X],[q for q in quadsB.tolist() if b[q].all()]); far=lambda q:(lambda h:float(np.linalg.norm(np.array(q)-np.array(h[0]))*np.sign((np.array(q)-np.array(h[0]))@np.array(h[1]) or 1.)))(T.find_nearest(Vector(q)))
+    gap=min(far(c+[0,0,z]) for z in np.arange(-26,26.1,1.))-BBL_SHAFT; k['bar to him']=round(gap,2); w+=['bar in him']*bool(gap<-.4); w+=['bar not at his ribs']*bool(top and gap>.4); w+=['bar far from him']*bool(gap>(10. if mv!='bbrwfault' else 13.)); k['plate to him']=round(float(BBL_IN-np.abs(X[:,2]).max()),1); w+=['plate in him']*bool(k['plate to him']<5)
+    a=min(far(x) for s in('.R','.L') for x in X[own(s,'lowerarm','wrist','meta','finger')][::5]); k['forearms to him']=round(a,1); w+=['a forearm in him']*bool(a<-.3)
+    if mv=='bbrwrow': still=[n for n in IDX if not n.endswith(('.R','.L')) or n.startswith(('upperleg','lowerleg','foot','toe','pelvis'))]; D0,P0,_=pose(mv,0.); d=max(float(np.abs(P[IDX[n]]-P0[IDX[n]]).max()) for n in still); e=max(float(np.abs(D[n]-D0[n]).max()) for n in still if n in D and n in D0); k['body moves']=round(d,6); w+=['more than his arms moves']*bool(d>1e-6 or e>1e-6)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('bbrwlift',13),('bbrwhinge',9),('bbrwrow',21),('bbrwfault',11)):
+    for u in np.linspace(0,1,n): bbrw_check(mv,float(u))
 print('LOG',bad,'off')
