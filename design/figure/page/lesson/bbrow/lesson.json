@@ -1,0 +1,259 @@
+{
+ "name": "Barbell bent over row",
+ "seconds": 52.75,
+ "loop": 27.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.78,
+   "clip": "name",
+   "text": "Barbell bent over row."
+  },
+  {
+   "at": 2.85,
+   "until": 4.95,
+   "clip": "works",
+   "text": "This one works your upper back and lats."
+  },
+  {
+   "at": 6.25,
+   "until": 7.92,
+   "clip": "kit",
+   "text": "You need a barbell with plates."
+  },
+  {
+   "at": 8.1,
+   "until": 11.79,
+   "clip": "setup0",
+   "text": "Lift the bar off the rack, or from the floor as you would a deadlift."
+  },
+  {
+   "at": 12.4,
+   "until": 16.93,
+   "clip": "setup1",
+   "text": "Feet hip-width apart, hands just wider than your hips, palms facing you."
+  },
+  {
+   "at": 17.7,
+   "until": 20.61,
+   "clip": "setup2",
+   "text": "Bend your knees a little and hinge forward from your hips."
+  },
+  {
+   "at": 21.2,
+   "until": 25.55,
+   "clip": "setup3",
+   "text": "Look at the floor just ahead of your feet: that keeps your head in line with your back."
+  },
+  {
+   "at": 25.85,
+   "until": 27.68,
+   "clip": "setup4",
+   "text": "Breathe in and brace your stomach."
+  },
+  {
+   "at": 28.25,
+   "until": 31.57,
+   "clip": "move0",
+   "text": "Breathe out and pull, elbows going back toward your hips."
+  },
+  {
+   "at": 32.35,
+   "until": 36.02,
+   "clip": "move1",
+   "text": "Breathe in and lower the bar slowly until your arms are straight."
+  },
+  {
+   "at": 36.9,
+   "until": 40.09,
+   "clip": "feel0",
+   "text": "Around and between your shoulder blades, and your biceps."
+  },
+  {
+   "at": 41.1,
+   "until": 46.41,
+   "clip": "watch0",
+   "text": "A common mistake is standing up more as you pull. Hold your lean and use a lighter weight."
+  },
+  {
+   "at": 48.05,
+   "until": 48.88,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 48.95,
+   "until": 51.03,
+   "clip": "key",
+   "text": "Flat back, pull to your lower ribs."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.5,
+   "until": 4.4,
+   "title": "Upper back"
+  },
+  {
+   "at": 4.45,
+   "until": 5.7,
+   "title": "Lats"
+  },
+  {
+   "at": 6.25,
+   "until": 7.95,
+   "title": "A barbell",
+   "sub": "with plates"
+  },
+  {
+   "at": 8.1,
+   "until": 11.8,
+   "title": "Lift the bar",
+   "sub": "from rack or floor"
+  },
+  {
+   "at": 12.45,
+   "until": 13.75,
+   "title": "Feet",
+   "sub": "hip-width apart"
+  },
+  {
+   "at": 13.85,
+   "until": 15.45,
+   "title": "Hands",
+   "sub": "just wider than hips"
+  },
+  {
+   "at": 15.65,
+   "until": 17.2,
+   "title": "Palms",
+   "sub": "facing you"
+  },
+  {
+   "at": 17.75,
+   "until": 18.8,
+   "title": "Knees",
+   "sub": "bent a little"
+  },
+  {
+   "at": 18.9,
+   "until": 20.8,
+   "title": "Hips back",
+   "sub": "lean forward"
+  },
+  {
+   "at": 21.3,
+   "until": 23.1,
+   "title": "Eyes",
+   "sub": "on the floor ahead"
+  },
+  {
+   "at": 23.2,
+   "until": 25.55,
+   "title": "Head",
+   "sub": "in line with your back"
+  },
+  {
+   "at": 25.9,
+   "until": 27.8,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 28.3,
+   "until": 29.4,
+   "title": "Breathe out",
+   "sub": "and pull"
+  },
+  {
+   "at": 29.5,
+   "until": 31.95,
+   "title": "Elbows back",
+   "sub": "toward your hips"
+  },
+  {
+   "at": 32.4,
+   "until": 34.6,
+   "title": "Breathe in",
+   "sub": "lower slowly"
+  },
+  {
+   "at": 34.7,
+   "until": 36.35,
+   "title": "Arms",
+   "sub": "straight again"
+  },
+  {
+   "at": 37.1,
+   "until": 39.15,
+   "title": "Shoulder blades",
+   "sub": "squeezing together"
+  },
+  {
+   "at": 39.25,
+   "until": 40.7,
+   "title": "Biceps",
+   "sub": "help to pull"
+  },
+  {
+   "at": 41.8,
+   "until": 44.4,
+   "title": "Not this",
+   "sub": "standing up more",
+   "bad": true
+  },
+  {
+   "at": 45.0,
+   "until": 47.8,
+   "title": "This",
+   "sub": "hold your lean"
+  },
+  {
+   "at": 48.2,
+   "until": 49.85,
+   "title": "Flat back"
+  },
+  {
+   "at": 50.0,
+   "until": 52.65,
+   "title": "Pull",
+   "sub": "to your lower ribs"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 2.6,
+   "title": "Elbows back",
+   "sub": "toward your hips",
+   "line": "move0"
+  },
+  {
+   "at": 5.8,
+   "until": 10.7,
+   "title": "Hold your lean",
+   "sub": "back flat",
+   "line": "watch0"
+  },
+  {
+   "at": 12.0,
+   "until": 14.0,
+   "title": "Shoulder blades",
+   "sub": "squeeze together",
+   "line": "feel0"
+  },
+  {
+   "at": 19.0,
+   "until": 21.6,
+   "title": "Lower",
+   "sub": "slowly",
+   "line": "move1"
+  }
+ ]
+}

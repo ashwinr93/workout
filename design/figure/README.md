@@ -145,6 +145,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - **Views:** 128 degrees for his back and both elbows, 114 for his lean, 42 and nearly level for the bar at his ribs (from higher up the bar hid the touch), 64 with floor ahead of him for his eyes, and 150 from above for his shoulder blades: from 128 their squeeze is too small to see on a phone.
   - **The red** (`bbrw_red`): the scan has a bare band of tendon between the shoulder blades, just where the coach says it is felt, and a square step under it. It is red there now but for the line of the spine, and the lats fade out at the foot. `bbrwarm` is the same rep with only the biceps in red.
   - **An arrow along the elbow's own way** pointed up at his shoulder, and a fresh viewer read it as the opposite of "toward your hips". It now goes from the elbow toward the hip.
+  - Best small list picture: 24.2 s into its `loop.mp4`, the bar at his ribs, no words or marks. His own box is 323, 178 to 641, 749 in the film's own pixels.
 - **The dead bug** (`t/deadbug.py`): `bug(aR,aL,lR,lL)` puts each arm and leg anywhere from straight up (0) to reached out (1); how far they reach is worked out so hand and heel hover `HOVER` cm up.
   - Its reps take turns: a lesson file can give `REPS` (one rep per side, equally long) instead of `REP`, with an even number of reminders so the loop joins. The lesson itself alternates too.
   - Lying still, his skin settles on to the mat (`deform` in that file), so the lower back really touches it. Only poses that set `D['bug']` get this.

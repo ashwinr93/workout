@@ -21,7 +21,7 @@ def hipwide(m):      # each foot under its hip
 def hands(m): [ring(m,m.at('fist'+s),.055) for s in'RL']
 def hips(m): c=m.reach(m.at('glute'),(-1,-.1)); m.arrow([c,c+np.array([-.05-.06*m.grow(),0])/m.z])
 def gaze(m):      # from his eyes to the place on the floor they rest on
-    e,g=m.at('eyes'),m.at('sees'); k=m.grow(.8); m.arrow([e+(g-e)*.12,e+(g-e)*(.35+.57*k)],w=.007,size=.024)
+    e,g=m.at('eyes'),m.at('sees'); k=m.grow(.5); m.arrow([e+(g-e)*.12,e+(g-e)*(.35+.57*k)],w=.007,size=.024)
     if k>.9: m.line([g+np.array([np.cos(a)*.045,np.sin(a)*.016])/m.z for a in np.linspace(0,2*np.pi,50)],w=.0065)
 def brace(m): m.dot(m.at('rib')*.8+m.at('waist')*.2)
 def trail(m):      # from his near elbow toward his hip, the way the coach says it goes
