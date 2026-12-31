@@ -1755,7 +1755,7 @@ const EX = {
   },
   latpulldown: {
     name: "Lat Pulldown", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["latpulldown"],
+    kit: ["latpulldown"], film: true,
     muscles: { main: ["lats"], help: ["biceps", "upperback", "reardelts"] },
     type: "pullup", level: "beginner", easyOn: [], loads: [], easier: ["bandpulldown"],
     key: "Pull to your chest, never behind your neck",
