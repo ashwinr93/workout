@@ -10,16 +10,15 @@ BEATS=[
  B([('move2',.2),('move3',2.4)],[('work','plain',1,1,2.4),('work','plain',1,0,3.1),('work','plain',0,0,.7)],[C(.2,2.2,'Hold','for a count'),C(2.45,6.1,'Breathe in','let your arms rise'),('rise',2.6,5.4)]),
  B([('feel0',.3)],[('near','real',.4,.4,.3),('near','real',.4,1,1.4),('near','real',1,1,1.2),('near','real',1,.4,1.3)],[C(.3,4.1,'Feel it here','sides of your back'),('lats',.5,4.1)]),
  B([('watch0',.4)],[('fault','plain',0,1,1.4),('fault','plain',1,1,.6),('fault','plain',1,0,1.1),('pull','plain',0,0,.2),('pull','plain',0,1,1.8),('pull','plain',1,1,1.2)],[C(.4,3.,'Not this','swinging your body',True),('leaned',.4,3.),C(3.2,6.2,'This','body stays still'),('still',3.3,6.2)]),
- B([('remember',.2),('key',1.1)],[('front','plain',0,0,.7),('front','plain',0,1,2.1),('front','plain',1,1,1.7)],[C(1.05,4.4,'To your chest','not behind your neck'),('goal',1.15,4.4)]),
+ B([('remember',.2),('key',1.1)],[('front','plain',0,0,.4),('front','plain',0,1,2.1),('front','plain',1,1,2.)],[C(1.05,4.4,'To your chest','not behind your neck'),('goal',1.15,4.4)]),
 ]
 REP=[('work','real',0,0,.3),('work','real',0,1,1.8),('work','real',1,1,.9),('work','real',1,0,3.),('work','real',0,0,.3)]      # down, a count at the bottom, slowly up
 REMIND=[('Elbows down','as you breathe out',.2,2.1,'elbow',.3),('Hold','for a count',1.8,3.2,None,2.05),('Breathe in','let your arms rise',2.8,6.,'rise',3.),('Body still','only your arms move',.2,3.,None,.3),None]
 SAME={'Elbows down':'move0','Hold':'move2','Breathe in':'move3','Body still':'watch0'}
 def ring(m,c,r,col=WHITE): m.line([c+np.array([np.cos(g),np.sin(g)])*r*(1.3-.3*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,60)],col)
-def way(m,q,down,gap=0.):      # an arrow along what is left of a way
-    q=np.array(q); q=q[m.i:] if down else q[:m.i+1][::-1]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0)*m.z,axis=1))]
-    if L[-1]-gap<.07: return
-    t=np.linspace(gap,L[-1],16); m.arrow([(np.interp(x,L,q[:,0]),np.interp(x,L,q[:,1])) for x in t],a=min(1.,(L[-1]-gap-.07)/.05))
+def way(m,q,down):      # an arrow along what is left of a way, drawn straight
+    q=np.array(q); a,b=(q[m.i],q[-1]) if down else (q[m.i],q[0]); L=np.linalg.norm((b-a)*m.z)
+    if L>.07: m.arrow([a,b],a=min(1.,(L-.07)/.05))
 def lower(m):      # beside the far roller, down
     c=np.array(A(m.p)['lpdrollfar'])[-1]+[.06,.03]; m.arrow([c+[0,-.12],c+[0,-.12+.13*max(.3,m.grow(1.))]])
 def plumb(m):      # straight up beside each forearm
