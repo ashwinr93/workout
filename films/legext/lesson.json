@@ -1,0 +1,226 @@
+{
+ "name": "Leg extensions",
+ "seconds": 50.95,
+ "loop": 27.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.58,
+   "clip": "name",
+   "text": "Leg extensions."
+  },
+  {
+   "at": 2.65,
+   "until": 4.27,
+   "clip": "works",
+   "text": "This one works your quads."
+  },
+  {
+   "at": 6.2,
+   "until": 8.03,
+   "clip": "kit",
+   "text": "You need a leg extension machine."
+  },
+  {
+   "at": 8.3,
+   "until": 11.96,
+   "clip": "setup0",
+   "text": "Move the back pad so your knees line up with the machine's pivot."
+  },
+  {
+   "at": 12.85,
+   "until": 15.45,
+   "clip": "setup1",
+   "text": "Set the shin pad just above your ankles."
+  },
+  {
+   "at": 16.25,
+   "until": 19.79,
+   "clip": "setup2",
+   "text": "Hold the handles at your sides: they keep you firmly in the seat."
+  },
+  {
+   "at": 20.45,
+   "until": 24.64,
+   "clip": "setup3",
+   "text": "Point your knees straight up: that's kinder to the knee and works your thighs better."
+  },
+  {
+   "at": 25.25,
+   "until": 27.96,
+   "clip": "move0",
+   "text": "Breathe out and straighten your legs to lift the pad."
+  },
+  {
+   "at": 28.1,
+   "until": 30.45,
+   "clip": "move1",
+   "text": "Squeeze your thighs for a moment at the top."
+  },
+  {
+   "at": 30.95,
+   "until": 32.56,
+   "clip": "move2",
+   "text": "Breathe in and lower the pad."
+  },
+  {
+   "at": 33.65,
+   "until": 35.59,
+   "clip": "move3",
+   "text": "Stop just before the weights touch."
+  },
+  {
+   "at": 36.65,
+   "until": 39.69,
+   "clip": "feel0",
+   "text": "The front of your thighs: those muscles straighten your knee."
+  },
+  {
+   "at": 40.75,
+   "until": 44.63,
+   "clip": "watch0",
+   "text": "A common mistake is legs turning out. Keep your knees pointing up."
+  },
+  {
+   "at": 46.15,
+   "until": 46.98,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 47.05,
+   "until": 49.4,
+   "clip": "key",
+   "text": "Lift and lower slowly, no swinging."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.95,
+   "until": 5.6,
+   "title": "Quads",
+   "sub": "front of your thighs"
+  },
+  {
+   "at": 6.25,
+   "until": 8.05,
+   "title": "The machine",
+   "sub": "a leg extension"
+  },
+  {
+   "at": 8.3,
+   "until": 10.05,
+   "title": "Back pad",
+   "sub": "slide it to fit you"
+  },
+  {
+   "at": 10.15,
+   "until": 12.45,
+   "title": "Knees",
+   "sub": "in line with the pivot"
+  },
+  {
+   "at": 12.85,
+   "until": 15.85,
+   "title": "Shin pad",
+   "sub": "just above your ankles"
+  },
+  {
+   "at": 16.25,
+   "until": 20.05,
+   "title": "Side handles",
+   "sub": "to stay in your seat"
+  },
+  {
+   "at": 20.45,
+   "until": 24.75,
+   "title": "Knees",
+   "sub": "pointing straight up"
+  },
+  {
+   "at": 25.25,
+   "until": 27.85,
+   "title": "Breathe out",
+   "sub": "and lift the pad"
+  },
+  {
+   "at": 28.1,
+   "until": 30.55,
+   "title": "Squeeze",
+   "sub": "your thighs"
+  },
+  {
+   "at": 30.95,
+   "until": 33.25,
+   "title": "Breathe in",
+   "sub": "and lower the pad"
+  },
+  {
+   "at": 33.45,
+   "until": 36.15,
+   "title": "Weights",
+   "sub": "stay apart"
+  },
+  {
+   "at": 36.65,
+   "until": 40.05,
+   "title": "Quads",
+   "sub": "front of your thighs"
+  },
+  {
+   "at": 40.85,
+   "until": 43.3,
+   "title": "Not this",
+   "sub": "legs turning out",
+   "bad": true
+  },
+  {
+   "at": 43.45,
+   "until": 45.85,
+   "title": "This",
+   "sub": "knees pointing up"
+  },
+  {
+   "at": 47.05,
+   "until": 50.65,
+   "title": "Slow and steady",
+   "sub": "no swinging"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.15,
+   "until": 1.8,
+   "title": "Breathe out",
+   "sub": "and lift the pad",
+   "line": "move0"
+  },
+  {
+   "at": 7.1,
+   "until": 8.6,
+   "title": "Squeeze",
+   "sub": "your thighs",
+   "line": "move1"
+  },
+  {
+   "at": 13.7,
+   "until": 16.2,
+   "title": "Breathe in",
+   "sub": "and lower the pad",
+   "line": "move2"
+  },
+  {
+   "at": 19.8,
+   "until": 21.9,
+   "title": "Weights",
+   "sub": "stay apart",
+   "line": "move3"
+  }
+ ]
+}

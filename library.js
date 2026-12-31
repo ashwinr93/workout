@@ -2215,7 +2215,7 @@ const EX = {
   },
   legext: {
     name: "Leg Extension", sets: 3, reps: "10–12", unit: "reps", rest: 60,
-    kit: ["legext"],
+    kit: ["legext"], film: true,
     muscles: { main: ["quads"], help: [] },
     type: "legs", level: "beginner", easyOn: [], loads: ["knees"],
     key: "Lift and lower slowly, no swinging",

@@ -12,7 +12,7 @@ One place to look. Kept up to date by the session that runs the project; last up
 | 2 | **The format:** two finished lessons, playing in the app | Done, approved, live |
 | 3 | **The warm-up, the cool-down and the ready-made plans done at home** | Done. The newest of them are on staging, waiting for the next release |
 | 4 | **The barbell exercises** | Deadlift, row and squat on staging; the bench press and the overhead press follow |
-| 5 | **The six gym machines**, which share one set of machine parts | Started with the leg extension |
+| 5 | **The six gym machines**, which share one set of machine parts | The leg extension is done; the seated leg curl is next |
 | 6 | **The older lessons again**, with the softer body lines the newer ones have, and the weak spots noted on the way | After the machines |
 | 7 | **The six exercises no ready-made plan uses:** pullover, triceps stretch, hamstring stretch, wall push-up, push-up, Nordic curl | Last; they keep their YouTube demo until then |
 | 8 | **The woman's body** in the same lessons | Not started, not decided |
