@@ -248,6 +248,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'lc' in D: r.update(lc_spots(D,P))
     if 'lpd' in D: r.update(lpd_spots(D,P))
     if 'chp' in D: r.update(chp_spots(D,P))
+    if 'lgp' in D: r.update(lgp_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -264,6 +265,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
     if 'bnp' in D and 'real' in looks: swell_press(o,D,P,key,'bnprep')
     if 'chp' in D and 'real' in looks: swell_press(o,D,P,key,'chprep')
+    if 'lgp' in D: bq_smooth(o)
+    if 'lgp' in D and 'real' in looks: bq_swell(o,D,P,key)
     if 'hc' in D and 'real' in looks: hc_swell(o,D,P,key)
     if 'tr' in D and 'real' in looks: swell_press(o,D,P,key,'trext')
     if 'cz' in D and 'real' in looks: cz_swell(o,D,P,key)

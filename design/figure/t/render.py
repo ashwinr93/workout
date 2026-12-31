@@ -75,6 +75,7 @@ SET.update({k:(k,(['lchams'],[]),{}) for k in LC_ALL}); CAMS.update({k:((40,-8,0
 SET.update({k:(k,(['shoulders','triceps'],[]),{}) for k in OBP_ALL}); SET['obpglute']=('obpsqueeze',(['gmax'],[]),{}); CAMS.update({k:((0,20,0),120,10,640) for k in(*OBP_ALL,'obpglute')})      # the barbell overhead press (ohp.py), in the seated press's red; for its Focus, his glutes
 SET.update({k:(k,(['lats'],[]),{}) for k in LPD_ALL}); CAMS.update({k:((40,20,0),130,10,760) for k in LPD_ALL})      # the lat pulldown (latpulldown.py)
 SET.update({k:(k,(['chest','triceps'],[]),{}) for k in CHP_ALL}); CAMS.update({k:((0,0,0),40,18,600) for k in CHP_ALL})      # the machine chest press (chestpress.py)
+SET.update({k:(k,(['bqquads','gmax'],[]),{}) for k in LGP_ALL}); CAMS.update({k:((20,-5,0),60,14,430) for k in LGP_ALL})      # the leg press (legpress.py): the fronts of the thighs and the seat
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
