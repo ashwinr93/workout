@@ -193,7 +193,7 @@ def spots(D,P):      # places worth naming, in the picture
         T=D['spine01']; on=lambda x:np.array([x[0],FL,x[2]])
         for s,n,sg in(('.R','R',1.),('.L','L',-1.)): S_,E_=P[IDX['upperarm01'+s]],P[IDX['lowerarm01'+s]]; r.update({'sho'+n:S_,'elb'+n:E_,'elbF'+n:on(E_),'side'+n:np.array([P[IDX['upperleg01'+s]][0],E_[1],S_[2]]),'hand'+n:P[IDX['finger3-1'+s]],'w'+n:np.array(PROPS['w' if n=='R' else 'w2'])})
         a_,e_=(HEADS[IDX[b+'.R']] for b in('upperarm01','lowerarm01')); near=lambda q:POSED['X'][np.argmin(((RESTB-q)**2).sum(1))]; r.update({'chest':near(np.array([a_[0]+13.,a_[1]-8.,2.])),'deltR':near(a_+np.array([8.,0.,3.])),'triR':near(a_+(e_-a_)*.5+np.array([-9.,0,0]))})
-    if 'bug' in D and 'sb' not in D:      # the dead bug: each shoulder, hand, hip, knee, ankle; the lowest of each hand and heel and the floor under it; the middle of his abs on the skin; the floor along the near side of his lower back
+    if 'bug' in D and 'sb' not in D and 'hmd' not in D:      # the dead bug: each shoulder, hand, hip, knee, ankle; the lowest of each hand and heel and the floor under it; the middle of his abs on the skin; the floor along the near side of his lower back
         X=POSED['X']; big=np.argmax(WB,1); on=lambda x:np.array([x[0],FL,x[2]]); low_=lambda s,*b:(lambda q:q[np.argmin(q[:,1])])(X[np.isin(big,[i for n,i in IDX.items() if n.endswith(s) and n.startswith(b)])])
         for s,n in(('.R','R'),('.L','L')): h_,f_=low_(s,'meta','finger'),low_(s,'foot'); r.update({'sho'+n:P[IDX['upperarm01'+s]],'hand'+n:P[IDX['finger3-1'+s]],'wr'+n:P[IDX['wrist'+s]],'hip'+n:P[IDX['upperleg01'+s]],'knee'+n:P[IDX['lowerleg01'+s]],'ank'+n:P[IDX['foot'+s]],'low'+n:h_,'lowF'+n:on(h_),'heel'+n:f_,'heelF'+n:on(f_)})
         a_,b_=(HEADS[IDX[b]] for b in('spine05','spine01')); near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r['abs']=near(np.array([a_[0]+14.,(a_[1]+b_[1])/2,1.5]))
@@ -258,11 +258,12 @@ def spots(D,P):      # places worth naming, in the picture
     if 'gsq' in D: r.update(gsq_spots(D,P))
     if 'bxs' in D: r.update(bxs_spots(D,P))
     if 'pul' in D: r.update(pul_spots(D,P))
+    if 'hmd' in D: r.update(hmd_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
 def mask_shot(path,o,slot):      # him in red, the kit in green, what he lies on in black. The flat colour glows but lights nothing ('NONE'): otherwise every triangle of him is sorted as a lamp, 1.1 s a picture and not .3
-    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:kit for n in(*BBL_KINDS,*RCK_KINDS)},**{n:flat((0,0,0)) if n=='gympad' else kit for n in GYM_KINDS},**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall')},rim=0)
+    if 'mask' not in MT: him,kit=flat((1,0,0)),flat((0,1,0)); MT['mask']=dict(body=him,eye=him,iron=kit,chrome=kit,frame=kit,cloth=kit,wstowel=kit,pad=flat((0,0,0)),wall=flat((0,0,0)),scfloor=flat((0,0,0)),bpband=kit,bpstrap=kit,bpstop=kit,**{n:kit for n in(*BBL_KINDS,*RCK_KINDS)},**{n:flat((0,0,0)) if n=='gympad' else kit for n in GYM_KINDS},**{n:flat((0,0,0)) for n in('bpwall','bpdoor','bpframe','bpknob','dwwall','hmdwallnear','hmdwallfar','hmdleaf')},rim=0)
     put(MT['mask'],o,slot,rims); sc.cycles.samples=1; sc.cycles.use_denoising=False; shot(path); sc.cycles.samples=SPP; sc.cycles.use_denoising=True
 def three(key,k,path,looks=('plain','real','bone')):      # one moment, three ways: plain, with its muscles, its bones alone; and where the names go
     global PLAIN

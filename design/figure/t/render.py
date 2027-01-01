@@ -82,6 +82,7 @@ SET.update({k:('sumodl',([m],[]),{}) for k,m in(('ug','gmax'),('ua','adductors')
 SET.update({k:(k,(['bqquads','gmax'],[]),{}) for k in BXS_ALL}); CAMS.update({k:((-14,-3,0),58,5,555) for k in BXS_ALL})      # the box squat (boxsq.py), in the same red
 SET.update({k:(q,([m],[]),dict(side=1)) for k,q,m in(('kq','couchhold','quads'),('kh','couchhold','hipflexors'),('kg','couchtuck','gmax'))}); CAMS.update({k:CAMS['c'] for k in('kq','kh','kg')})      # the couch stretch's muscles one at a time, and the glute that tucks
 SET.update({k:(k,(['chest','lats'],[]),{}) for k in PUL_ALL}); CAMS.update({k:((-45,-45,0),75,18,450) for k in PUL_ALL})      # the floor pullover (pullover.py)
+SET.update({k:(k,(['lhhams'],[]),dict(side=1)) for k in HMD_ALL}); CAMS.update({k:((20,-45,0),65,16,560) for k in HMD_ALL})      # the doorway hamstring stretch (hamstring.py): its red is the raised leg's, in the lying one's
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
