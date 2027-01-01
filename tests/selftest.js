@@ -179,10 +179,11 @@
     try { return await f(); } finally { T.onTick = null; Workout.exit(); had.forEach(([k, film, data]) => { delete EX[k].film; delete FM.data[k]; if (film) { EX[k].film = film; FM.data[k] = data; } }); FM.reset(); }
   };
   // The other way round: f runs on the YouTube demos alone, whichever exercises have films by now
-  const withoutFilms = async (f) => {
-    const had = Object.keys(EX).filter((k) => EX[k].film).map((k) => [k, EX[k].film]);
+  const filmed = () => Object.keys(EX).filter((k) => EX[k].film);
+  const withoutFilms = async (f, keys = filmed()) => {    // these exercises with their YouTube demo only
+    const had = keys.map((k) => [k, EX[k].film]);
     had.forEach(([k]) => { delete EX[k].film; }); Workout.exit(); Video.key = null;
-    try { return await f(); } finally { Workout.exit(); had.forEach(([k, film]) => { EX[k].film = film; }); Video.key = null; }
+    try { return await f(); } finally { Workout.exit(); had.forEach(([k, film]) => { if (film) EX[k].film = film; }); Video.key = null; }
   };
   const realTick = Workout.tick;
   Workout.tick = function () { realTick.call(this); if (this.tickId) T.onTick?.(); };
@@ -1102,8 +1103,11 @@
   /* ---------- our own films: the lesson in Up next, the loop beside the exercise, and what happens when a person,
      a slow network or the browser gets in the way (docs/decisions.md, Our own lessons) */
   async function lessonsCheck() {
-    const fails = [], K = "rdl", check = (ok, msg) => { if (!ok) fails.push(msg); };
-    const films = Object.keys(EX).filter((k) => EX[k].film), W = Workout;
+    const films = filmed(), K = "rdl", plain = Object.keys(EX).find((k) => k !== K && EX[k].reps && EX[k].rest && !EX[k].videos[0].voice);    // what comes next: a silent demo, no film for now
+    return withoutFilms(() => filmsCheck(films, K, plain), [plain]);
+  }
+  async function filmsCheck(films, K, plain) {
+    const fails = [], W = Workout, check = (ok, msg) => { if (!ok) fails.push(msg); };
     // the films say what the library says now, in order, in recorded clips
     for (const key of films) {
       const f = FM.data[key], at = `${key}'s film`, from = f.lines.findIndex((l) => !Film.OPENING.includes(l.clip)), d = describe(key, 0);
@@ -1139,7 +1143,6 @@
       check(cut || !T.cuts.length, `${name}: cut off ${T.cuts.join("; ")}`);
       check(!T.overlaps.length && !T.overVideo.length && !T.beepsOver.length, `${name}: ${[...T.overlaps, ...T.overVideo, ...T.beepsOver].join("; ")}`);
     };
-    const plain = Object.keys(EX).find((k) => !EX[k].film && EX[k].reps && EX[k].rest && !EX[k].videos[0].voice);    // what comes next: no film, a silent demo
     const open = async (o = {}, plan = `${K}.4x6-8,${plain}.3x10`, mode = "coach") => {
       W.exit(); await settle(1);
       demoIs(); FY.reset(); FM.reset(o); useSound("coach");
