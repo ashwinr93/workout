@@ -22,7 +22,7 @@ REMIND=[('Breathe in','a small dip first',.2,3.2,'belly',.4),('Breathe out','a s
 SAME={'Breathe in':'move0','Breathe out':'move1','Sit back':'move3','Come back up':'move3'}
 def edge_at(m,x,side):      # where his outline is above (-1) or below (1) a place in the picture
     b=np.asarray(body(m.p,m.i))>128; h,w=b.shape; c=b[:,max(0,round(x*w)-3):round(x*w)+4].any(1); y=np.where(c)[0]; return y.min()/h
-def onto(m,n): c=m.at(n); c=c+(m.at('bdtop')-c)*.2 if n=='bdwaist' else c; m.arrow([c-[0,.17],c-[0,.045-.03*m.grow(.4)]])      # from above, its head on the muscle itself
+def onto(m,n): c=m.at(n); c=c+(m.at('bdtop')-c)*.06 if n=='bdwaist' else c; m.arrow([c-[0,.17],c-[0,.045-.03*m.grow(.4)]])      # from above, its head on the muscle itself
 def above(m,a,b): p,q=m.at(a+'R'),m.at(b+'R'); m.line([p,q]); m.dot(p,.012); m.dot(q,.012)      # the near shoulder over its hand, the near hip over its knee
 def under(m): c=m.at('abs'); m.arrow([c+[0,.16],c+[0,.05-.02*m.grow(.4)]])      # up at his stomach
 def flat(m): q=np.array(traced(m.p,'bdtail','bdtop',1,.010,.0,1.0,0,True)[m.i]); a,b=q[0],q[-1]; g=max(.03,m.grow(.7)); m.line([a,a+(b-a)*g],w=.0095)      # one straight line laid along his back

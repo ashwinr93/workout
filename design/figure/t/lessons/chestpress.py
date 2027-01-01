@@ -12,7 +12,7 @@ BEATS=[
  B([('move2',.15),('move3',4.3)],[('work~','plain',1,1,.2),('work~','plain',1,0,3.4),('gap~','plain',1,0,1.6),('gap~','plain',0,0,1.4)],[C(.2,3.5,'Breathe in','bring them back slowly'),('home',.4,3.4),C(3.8,6.5,'Stop','before they touch'),('ring1',5.1,6.5,'chpgapA',.10)]),
  B([('feel0',.15)],[('near~','real',0,0,.2),('near~','real',0,1,1.5),('near~','real',1,1,1.3)],[C(.2,1.4,'Feel it here','across your chest'),('land',.3,1.4,'chest'),C(1.5,2.9,'And here','backs of your arms'),('land',1.6,2.9,'tri')]),
  B([('watch0',.15)],[('fault~','plain',0,0,.4),('fault~','plain',0,1,1.7),('fault~','plain',1,1,.9),('fix~','plain',0,1,1.1),('fix~','plain',1,1,1.6)],[C(.5,2.95,'Not this','shoulders by your ears',True),('hunch',1.,2.95),('drop',3.1,5.),C(4.05,5.6,'This','shoulders down')]),
- B([('remember',.1),('key',1.)],[('set~','plain',0,0,.6),('set~','plain',0,1,1.),('set~','plain',1,1,.3),('soft~','plain',.4,1,1.4),('soft~','plain',1,1,1.3),('work~','real',0,0,.7)],[C(.6,1.85,'Shoulders back'),('rear',.6,1.85),C(2.,4.5,"Don't lock",'keep your elbows soft'),('ring1',3.,4.5,'chpelbR',.085,.035)]),
+ B([('remember',.1),('key',1.)],[('set~','plain',0,0,.6),('set~','plain',0,1,1.),('set~','plain',1,1,.3),('soft~','plain',.4,1,1.4),('soft~','plain',1,1,1.3),('work~','real',0,0,.7)],[C(.6,1.85,'Shoulders back'),('nearback',.6,1.85),C(2.,4.5,"Don't lock",'keep your elbows soft'),('ring1',3.,4.5,'chpelbR',.085,.035)]),
 ]
 REP=[('work~','real',0,0,.2),('work~','real',0,1,1.6),('work~','real',1,1,.4),('work~','real',1,0,2.9),('work~','real',0,0,.3)]      # out, and slowly back; starts and ends with the weights just apart, so it joins the lesson and itself
 REMIND=[('Breathe out','press the handles away',.15,1.95,'away',.25),('Breathe in','bring them back slowly',2.1,5.1,'home',2.25),("Don't lock",'keep your elbows soft',1.,2.8,'ring1',1.6,'chpelbR',.07),('Shoulders down','keep them low',.2,4.,'sink',.6),None]
@@ -51,5 +51,6 @@ def hunch(m): over(m,AMBER,1)
 def drop(m): over(m,WHITE,0)
 def sink(m): c=m.at('chpshoL')-[.04,.045]; m.arrow([c-[0,.045+.03*m.grow(.6)],c])      # over his far shoulder, down
 def rear(m): c,k=edge(m,'chptopL',(-1.,0.)); m.arrow([c+k*.17,c+k*(.17-.15*max(.35,m.grow(1.)))])      # from in front of his shoulders, back toward the pad
-MARKS.update({None:lambda m:None}); MARKS.update(land=land,ring1=ring1,hands=hands,lift=lift,level=level,push=push,ring=ring,away=away,home=home,inward=inward,hunch=hunch,drop=drop,sink=sink,rear=rear)
-ON.update(land='k',ring1='bk',hands='bk',level='bk',ring='k',rear='k')
+def nearback(m): c=m.at('chpfrontR')+[.022,-.022]; m.arrow([[.48,c[1]-.012],c])      # its head on the front of his near shoulder, going back with it
+MARKS.update({None:lambda m:None}); MARKS.update(land=land,ring1=ring1,hands=hands,lift=lift,level=level,push=push,ring=ring,away=away,home=home,inward=inward,hunch=hunch,drop=drop,sink=sink,rear=rear,nearback=nearback)
+ON.update(land='k',ring1='bk',hands='bk',level='bk',ring='k',rear='k',nearback='b')

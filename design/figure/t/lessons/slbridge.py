@@ -22,14 +22,13 @@ def press(m): c=(m.at('sbheelR')+m.at('sbtoeR'))/2; m.arrow([c+[0,.03],c+[0,.04+
 def line(m):      # shoulder, hip and knee
     p=[m.at(n) for n in('sblS','sblH','sblK')]; m.line(p)
     for q in p: m.dot(q,.012)
-def brace(m): m.dot(m.at('sbbelly'))
-GLU=('tail','knee',-1,.02,-.14,.36,1,True)      # the underside of his buttock
-def glutes(m): m.line(traced(m.p,*GLU)[m.i])
-def squeeze(m):      # two arrows meeting: the muscle shortens
-    e=np.array(traced(m.p,*GLU[:3],.024,-.02,.46,1,True)[m.i]); k=len(e)//2
-    for g in(e[:k-2],e[:k+1:-1]): m.arrow(g,size=.024)
+def brace(m): c=m.at('sbbelly')+[-.036,-.033]; m.line([c+np.array([np.cos(g),np.sin(g)])*.036*(1.3-.3*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,50)])      # a ring on the middle of his stomach, clear of the fold of his hip
+def glutes(m): c=m.at('gmax')+[.022,-.005]; v=np.array([.75,.66]); m.arrow([c+v*.16/m.z,c+v*.10*(1-m.grow(.4))/m.z])      # from the open ground under his thigh, its head on the red
+def squeeze(m):      # two arrows meeting on the red: the muscle shortens
+    c=m.at('gmax')+[.002,-.005]; v=np.array([1.,-.5])/np.hypot(1.,.5); g=m.grow(.5)
+    for s in(-1,1): m.arrow([c+v*s*.125/m.z,c+v*s*(.06-.034*g)/m.z],size=.022)
 def fault(m):      # the straight line stays where it was; his hips leave it
     j=0 if m.p=='high' else m.i; a,b=m.at('sblS',j),m.at('sblK',j); h=m.at('sblH'); d=np.interp(h[0],[a[0],b[0]],[a[1],b[1]])-h[1]; g=min(1,max(0,d)/.03) if m.p=='high' else 0; m.line([a,b],a=1-.25*g)
     if g>.2: m.line([m.at('sblS'),h,m.at('sblK')],AMBER,.0095,g); m.dot(h,.012,AMBER,g)
     for q in(a,b): m.dot(q,.012)
-MARKS.update({None:lambda m:None}); MARKS.update(up=up,slide=slide,press=press,line=line,brace=brace,glutes=glutes,squeeze=squeeze,fault=fault); ON.update(brace='b',line='b',fault='b',slide='k',press='k')
+MARKS.update({None:lambda m:None}); MARKS.update(up=up,slide=slide,press=press,line=line,brace=brace,glutes=glutes,squeeze=squeeze,fault=fault); ON.update(glutes='b',squeeze='b',brace='b',line='b',fault='b',slide='k',press='k')

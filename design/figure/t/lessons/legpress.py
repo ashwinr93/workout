@@ -27,7 +27,7 @@ def edge(m,n,way,off=.024,far=.35):      # just outside him, coming from (x righ
 def land(m,n): c,k=edge(m,*SPOT[n]); m.arrow([c+k*.10,c+k*.035*(1-m.grow(.4))])
 def ring1(m,n,r,up=0.,col=WHITE,left=0.): c=m.at(n)-np.array([left,up])/m.z; m.line([c+np.array([np.cos(g),np.sin(g)])*r*(1.3-.3*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,60)],col)
 def apart(m): c=m.at('lgpgap')*.55+m.at('lgpgapA')*.45; m.line([c+np.array([np.cos(g),np.sin(g)])*.085*(1.3-.3*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,60)])      # round the gap between the weights, beside the pin
-def slide(m): c=m.at('lgpunder')+[0,.075]; m.arrow([c,c+[.05+.09*m.grow(1.2),0]])      # under the seat, the way it slides
+def slide(m): c=m.at('lgpunder')+[.065,0]; m.arrow([c,c+[.05+.075*m.grow(1.2),0]])      # on the rail, from the seat's own carriage, the way it slides
 def angle(m):      # from his knee along his thigh and his shin, and the square corner between them
     h,k,a=(m.at(n) for n in('lgphip','lgpknee','lgpank')); g=max(.2,m.grow()); m.line([k+(h-k)*.8*g,k,k+(a-k)*.8*g]); u,v=((x-k)*m.z/np.linalg.norm((x-k)*m.z)*.045/m.z for x in(h,a)); m.line([k+u,k+u+v,k+v])
 def bend(m): h,k,a=(m.at(n) for n in('lgphip','lgpknee','lgpank')); g=max(.3,m.grow()); m.line([k+(h-k)*.8*g,k,k+(a-k)*.8*g])      # along his thigh and his shin: a corner, not a straight line

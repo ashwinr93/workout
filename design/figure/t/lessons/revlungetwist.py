@@ -18,10 +18,10 @@ SAME={'Step back':'key','Turn your chest':'move1','Push':'move2','Front knee':'w
 def shin(m): a,b=m.at('rlshinA'),m.at('rlshinB'); m.line([a,a+(b-a)*max(.05,m.grow(.6))])      # an upright line from the front ankle: the shin stays on it
 def bent(m):      # each leg from hip to knee to ankle: two right angles
     for s in('','L'): h,k,a=m.at('hip'+s),m.at('knee'+s),m.at('ankle'+s); g=max(.05,m.grow(.6)); m.line([k+(h-k)*.8*g,k,k+(a-k)*.85*g]); m.dot(k,.012)
-def turn(m):      # over his head, round the way he turns, drawn as he goes
-    q=np.array([m.at(f'rlarc{i}') for i in range(9)]); u=m.i/m.last if m.p=='twist' else 0.; n=(.3+.7*u)*8; t=np.linspace(0,n,30); m.arrow([[np.interp(x,range(9),q[:,j]) for j in(0,1)] for x in t])
+def turn(m):      # round the front of his chest, the way it turns, drawn as it goes: over his head it said "turn your head"
+    u=m.i/m.last if m.p=='twist' else 0.; t=np.radians(np.linspace(12,12+45+90*u,30)); c=(m.at('shoulder',0)+m.at('shoulderL',0))/2+[0,-.015]; m.arrow([c+np.array([np.cos(a)*.145,np.sin(a)*.05])/m.z for a in t])
 def press(m): c=m.at('sole')+[0,.03]; m.arrow([c,c+np.array([0,.03+.02*m.grow()])])      # down into the floor under the front foot
 def fault(m):      # the line from his ankle up to where the front knee belongs stays; the knee leaves it
     k,n,t=m.at('kneeT'),m.at('knee'),m.at('ankle'); d=min(1.,abs(n[0]-k[0])/.03); m.line([k,t]); m.dot(k,.012)
     if d>.3: m.line([n,t],AMBER,.0095,d); m.dot(n,.012,AMBER,d)
-MARKS.update({None:lambda m:None}); MARKS.update(shin=shin,bent=bent,turn=turn,press=press,fault=fault); ON.update(shin='b',bent='b',fault='b')
+MARKS.update({None:lambda m:None}); MARKS.update(shin=shin,bent=bent,turn=turn,press=press,fault=fault); ON.update(turn='b',shin='b',bent='b',fault='b')

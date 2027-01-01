@@ -21,7 +21,7 @@ REP=[('work','real',0,1,2.6),('work','real',1,0,3.2),('work','real',0,0,.2)]    
 REMIND=[('Back heel','on the floor',.6,5.4,'heel',.6),None,('Breathe normally','slow and steady',.6,5.4,None,0),None]
 SAME={'Back heel':'key','Breathe normally':'move1','Hands on the wall':'setup0','One foot back':'setup1','Lean in slowly':'move0'}
 def ways(m):      # along the floor from the toes of each foot, straight at the wall
-    for s in('','L'): a,b=m.at('wctoe'+s),m.at('wcway'+s); m.arrow([a,a+(b-a)*max(.3,m.grow(.5))])
+    for s in('','L'): a,b=m.at('wctoe'+s),m.at('wcway'+s); m.arrow([a,a+(b-a)*.68*max(.4,m.grow(.5))],size=.024)      # short enough that the near one stops before the far one begins
 def leg(m): h,k,a=m.at('hip'),m.at('knee'),m.at('ankle'); g=max(.05,m.grow(.6)); m.line([k+(h-k)*.75*g,k,k+(a-k)*.95*g]); m.dot(k,.012)      # hip to knee to ankle: one straight line
 def down_leg(m,*n):      # a smooth line down the back of the near leg, a little off it
     q=np.array([m.at(x) for x in n]); t=np.linspace(0,len(q)-1,30); c=[np.polyfit(range(len(q)),q[:,j],min(3,len(q)-1)) for j in(0,1)]; return np.stack([np.polyval(k,t) for k in c],1)

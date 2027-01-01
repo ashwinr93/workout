@@ -21,7 +21,7 @@ def elbow(m):      # behind the near elbow, pushing it along its own path, gone 
 def lower(m):
     c=m.at('wR'); left=m.i/m.last; left>0 and m.arrow([c+[.095,-.09],c+[.095,.005]],a=min(1.,left/.2))      # straight down beside the near dumbbell, on clear ground, while it has some way to go (the other goes out of sight behind him)
 def land(m,n,x,y): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); m.arrow([c+v*.15/m.z,c+v*(.045-.03*m.grow(.4))/m.z])      # an arrow whose head is on the muscle itself
-def delts(m): c=m.at('deltR')+[-.004,-.02]; v=np.array([.9,.42]); m.arrow([c+v*.15/m.z,c+v*(.045-.03*m.grow(.4))/m.z])      # onto the back of the near shoulder, from below his face
+def delts(m): c=m.at('deltR')+[-.006,-.012]; v=np.array([-.28,-1.])/np.hypot(.28,1.); m.arrow([c+v*.15/m.z,c+v*(.045-.03*m.grow(.4))/m.z])      # onto the back of the near shoulder, from behind him: from below his face it named the front
 def pair(m):      # a ring round each dumbbell
     for s in'RL': c=m.at('w'+s); m.line([c+np.array([np.cos(g),np.sin(g)])*.075*(1.25-.25*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,50)])
 def tilt(m):      # how far the bench's back is raised: level, the pad's own line, and the angle between them, drawn just under the pad

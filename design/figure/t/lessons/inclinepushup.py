@@ -30,7 +30,7 @@ def back(m): h=[m.at(n) for n in('heelR','heelL')]; c=min(h,key=lambda q:q[0]); 
 def heel(m): c=m.at('heelR')+[-.05,.05]; m.arrow([c,c-[0,.06+.10*m.grow(.5)]])
 def down(m): v=np.array(UPBACK); c=m.reach(m.at('shoR')*.6+m.at('iuhip')*.4,v,.03); m.arrow([c+v*.15/m.z,c])      # down on to his upper back, going down with it
 def up(m): v=np.array(UPBACK); c=m.reach(m.at('shoR'),v,.03); m.arrow([c,c+v*(.05+.10*m.grow(.4))/m.z])
-def gap(m): c=(m.at('iuchest')+m.at('iuedge'))/2; v=np.array([-.32,.95]); m.arrow([c+v*.27/m.z,c+v*(.10-.045*m.grow(.4))/m.z])      # up into the space between his chest and the edge
+def gap(m): c=m.at('chest')+[.006,-.008]; v=np.array([.96,-.27]); m.arrow([c+v*.17/m.z,c+v*.05*(1-m.grow(.4))/m.z])      # on to the front of his chest, from the open ground between his face and his hands: from under the edge it named his stomach
 def arm(m): a,b=m.at('shoR'),m.at('wriR'); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)      # a straight line from his shoulder to his wrist
 def angle(m):      # along each upper arm, from the shoulder and on past the elbow: back and out, not straight out to the side
     for s in'RL': a,e=m.at('sho'+s),m.at('elb'+s); m.dot(a,.010); m.arrow([a,a+(e-a)*(1+.5*m.grow(.5))])

@@ -4,7 +4,7 @@ BEATS=[
  B([('next',.3),('name',1.3),('works',3.07)],[('work','real',0,0,.5),('work','real',0,1,2.4),('work','real',1,1,2.7)],[C(3.37,5.40,'Glutes'),('tip',3.47,5.40,'dgglu',.35,1.)]),
  B([('kit',.35),('setup0',2.1)],[('on','plain',0,0,4.75),('sit','plain',0,1,2.6),('sit','plain',1,1,.5)],[C(.35,1.95,'One dumbbell'),C(2.1,4.5,'Across your hips','not your stomach'),('across',2.4,4.5),C(4.85,7.7,'Lie back','knees bent, feet flat')]),
  B([('setup1',.4)],[('hold','plain',0,0,4.4)],[C(.5,4.2,'Hold it','with both hands'),('grip',.9,4.2)]),
- B([('setup2',.2)],[('lift','plain',0,1,.8),('towel','plain',0,0,.75),('towel','plain',0,1,.9),('towel','plain',1,1,1.95)],[C(.3,4.2,'Folded towel','if it digs in'),('tip',1.3,4.2,'dgtowel',-.35,1.)]),
+ B([('setup2',.2)],[('lift','plain',0,1,.8),('towel','plain',0,0,.75),('towel','plain',0,1,.9),('towel','plain',1,1,1.95)],[C(.3,4.2,'Folded towel','if it digs in'),('towel',1.3,4.2)]),
  B([('setup3',.3)],[('feet','plain',0,0,.5),('feet','plain',0,1,2.),('feet','plain',1,1,2.6)],[C(.4,4.9,'Feet','close to your hips'),('slide',.5,4.9)]),
  B([('setup4',.3)],[('brace','plain',0,0,4.2)],[C(.4,3.9,'Brace','your stomach'),('ring',.5,3.9)]),
  B([('move0',.2),('move1',3.2)],[('rep','plain',0,0,.9),('rep','plain',0,1,2.3),('rep','plain',1,1,3.9)],[C(.4,3.,'Breathe out','press through your feet'),('press',.4,3.),C(3.2,6.9,'Stop','in a straight line'),('line',3.2,6.9)]),
@@ -18,6 +18,7 @@ REP=[('work','real',0,0,1.4),('work','real',0,1,1.7),('work','real',1,1,.9),('wo
 REMIND=[('Press','through your feet',0,3.1,'press',0),('Stop','in a straight line',1.4,4.4,'line',2.8),('Squeeze','your glutes at the top',1.4,4.,'tip',2.4,'dgglu',.35,1.),('Lower','slowly',3.2,6.8,'lower',4.),None]
 SAME={'Press':'move0','Stop':'move1','Squeeze':'key','Lower':'move2'}
 def tip(m,n,x,y,gap=.02,size=.15): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); c=m.reach(c,(x,y),gap); m.arrow([c+v*size/m.z,c+v*size*.35*(1-m.grow(.4))/m.z])      # an arrow whose point comes up to a place, from (x right, y down)
+def towel(m): c=m.at('dgtowel')+[.030,.048]; v=np.array([-.45,1.])/np.hypot(.45,1.); m.arrow([c+v*.17/m.z,c+v*.05*(1-m.grow(.4))/m.z])      # from the mat, its head on the towel's near corner
 def oval(m,a,b,more,wide):      # a ring round a long thing, from a to b and a little more
     c=(a+b)/2; d=(b-a)*m.z; t=np.arctan2(d[1],d[0]); l=np.hypot(*d)/2+more; s=1.3-.3*m.grow(.4); p=np.linspace(0,2*np.pi,70); x,y=l*s*np.cos(p),wide*s*np.sin(p); m.line([c+np.array([np.cos(t)*i-np.sin(t)*j,np.sin(t)*i+np.cos(t)*j])/m.z for i,j in zip(x,y)])
 def grip(m): oval(m,m.at('fistR')+[0,.006],m.at('fistL')+[0,.006],.055,.058)      # both his hands
@@ -36,4 +37,4 @@ def fault(m):      # the straight line stays where it was; his hips leave it
     a,b=m.at('shoulder',0),m.at('knee',0); h=m.at('hip'); d=np.interp(h[0],[a[0],b[0]],[a[1],b[1]])-h[1]; g=min(1,max(0,d)/.04); m.line([a,b],a=1-.25*g)
     if g>.2: m.line([a,h,b],AMBER,.0095,g); m.dot(h,.012,AMBER,g)
     for q in(a,b): m.dot(q,.012)
-MARKS.update(tip=tip,grip=grip,across=across,ring=ring,slide=slide,press=press,line=line,lower=lower,fault=fault); ON.update(line='b',fault='b',grip='bk',across='bk',ring='b')
+MARKS.update(tip=tip,towel=towel,grip=grip,across=across,ring=ring,slide=slide,press=press,line=line,lower=lower,fault=fault); ON.update(towel='bk',line='b',fault='b',grip='bk',across='bk',ring='b')

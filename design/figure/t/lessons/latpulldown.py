@@ -32,7 +32,7 @@ def elbow(m): way(m,np.array(A(m.p)['lpdelbL'])+[-.06,.02],True)      # what is 
 def held(m): ring(m,m.at('lpdelb',-1)+[.008,-.02],.062)
 def rise(m): way(m,np.array(A(m.p)['lpdhandL'])+[-.115,0.],False)
 def lats(m):      # an arrow to the muscle on each side of his back
-    for n,sg in(('',1),('L',-1)): c=m.at('lpdlat'+n); v=np.array([sg*.45,.9]); v/=np.linalg.norm(v); m.arrow([c+v*.15/m.z,c+v*(.055-.02*m.grow(.4))/m.z])
+    for n,sg in(('',1),('L',-1)): c=m.at('lpdlat'+n)-[sg*.022,0]; v=np.array([sg*.45,.9]); v/=np.linalg.norm(v); m.arrow([c+v*.15/m.z,c+v*(.045-.03*m.grow(.4))/m.z])
 def back(m,col,j=None): a,b=m.at('lpdbackA',j),m.at('lpdbackB',j); d=(b-a)*m.z; d/=np.linalg.norm(d); o=np.array([d[1],-d[0]])*.022/m.z; m.line([a+o,b+o+d*.03/m.z],col)
 def leaned(m):      # the line of his back as it was, and as it is now
     back(m,AMBER)

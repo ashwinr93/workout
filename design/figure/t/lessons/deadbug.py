@@ -27,10 +27,10 @@ def hover(m):      # the floor under his hand and his heel, and the gap
     h,f=sides(m)
     if m.p.startswith('rep') and m.i<m.last*.93: return
     for a,b in(('low'+h,'lowF'+h),('heel'+f,'heelF'+f)): p,c=m.at(a),m.at(b); m.line([c-[.03,0],c+[.03,0]],w=.0095); m.line([p+[0,.006],c],w=.006)
-def loin(m):      # where his lower back meets the mat: a line that follows the under edge of him there
+def loin(m):      # where his lower back meets the mat: a straight line along the under edge of him there, none of it on him
     a,b=m.at('loinA'),m.at('loinB'); him=np.asarray(body(m.p,m.i))>127; H,W=him.shape; c,g=(a+b)/2,max(.05,m.grow(.5)); xs=np.linspace(c[0]-abs(a-b)[0]*.9*g,c[0]+abs(a-b)[0]*.9*g,24); top=int((min(a[1],b[1])-.10)*H); ys=[]
     for x in xs: q=np.where(him[top:int((max(a[1],b[1])+.06)*H),int(x*W)])[0]; ys.append((top+q.max())/H if len(q) else np.nan)
-    ys=np.array(ys); ok=~np.isnan(ys); f=np.polyfit(xs[ok]-c[0],ys[ok],2 if g>.5 else 1); m.line([[x,np.polyval(f,x-c[0])+.013] for x in xs],w=.0115)
+    ys=np.array(ys); ok=~np.isnan(ys); f=np.polyfit(xs[ok]-c[0],ys[ok],1); f[1]+=(ys[ok]-np.polyval(f,xs[ok]-c[0])).max()+.010; m.line([[x,np.polyval(f,x-c[0])] for x in xs],w=.0115)
 def over(m):      # each hand above its shoulder
     for s in'RL': a,b=m.at('sho'+s),m.at('wr'+s); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def square(m):      # hip, knee, ankle, and the right angle between them

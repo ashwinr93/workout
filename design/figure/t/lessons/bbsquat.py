@@ -7,7 +7,7 @@ BEATS=[
  B([('setup1',.15)],[('arms','plain',0,0,.3),('arms','plain',0,1,1.9),('arms','plain',1,1,3.1)],[C(.25,2.7,'Safety arms','just below the bar'),('under',1.75,2.7),C(2.8,5.1,'They catch it','if you get stuck'),('catch',2.9,5.1)]),
  B([('setup2',.15)],[('load','plain',0,0,.2),('load','plain',0,.62,2.05),('clip','plain',0,0,.1),('clip','plain',0,1,1.5),('clip','plain',1,1,1.)],[C(.25,2.15,'Load both sides','evenly'),('sides',.3,2.15),C(2.3,4.7,'Then collars','to hold the plates'),('collar',2.4,4.7)]),
  B([('setup3',.15)],[('grip','plain',.2,.2,.1),('grip','plain',.2,1,1.7),('grip','plain',1,1,.75)],[C(.2,2.4,'Hands','just past shoulders'),('hands',1.2,2.4)]),
- B([('setup4',.15)],[('blades','plain',0,0,.3),('blades','plain',0,1,1.4),('blades','plain',1,1,2.55)],[C(.25,2.,'Squeeze','your shoulder blades'),('squeeze',.3,2.),C(2.1,4.1,'A firm shelf','for the bar'),('shelf',2.3,4.1)]),
+ B([('setup4',.15)],[('blades','plain',0,0,.3),('blades','plain',0,1,1.4),('blades','plain',1,1,2.55)],[C(.25,2.,'Squeeze','your shoulder blades'),('squeeze',.3,4.1),C(2.1,4.1,'A firm shelf','for the bar')]),
  B([('setup5',.1)],[('duck','plain',0,1,1.8),('close','plain',0,1,.6),('close','plain',1,1,1.),('off','plain',0,1,2.75),('off','plain',1,1,.15)],[C(.2,1.4,'Duck under'),C(1.6,3.35,'On the shelf','not on your neck'),('rest',2.,3.35),C(3.45,4.3,'Stand up'),('up',3.45,4.3),C(4.35,6.2,'Small steps back'),('back',4.4,6.)]),
  B([('setup6',.15)],[('stand','plain',0,0,.1),('stand','plain',0,1,1.7),('stand','plain',1,1,.3),('toe','plain',1,1,1.5)],[C(.2,2.,'Feet','shoulder-width apart'),('wide',1.05,2.),C(2.1,3.5,'Toes','slightly out'),('toes',2.15,3.5)]),
  B([('move0',.15)],[('work','plain',0,0,.9),('work','plain',0,1,2.2),('work','plain',1,1,.1)],[C(.2,1.4,'Breathe in, brace'),('brace',.25,1.4),C(1.5,3.1,'Hips back','and down'),('hips',1.7,2.9)]),
@@ -54,8 +54,6 @@ def hands(m):      # from the outside of each shoulder out to each hand
 def squeeze(m):
     a,b=m.at('edge'),m.at('edgeL'); c=(a+b)/2
     for q in(a,b): v=np.array([np.sign((q-c)[0]),0.]); g=m.grow(1.3); m.arrow([c+v*(.20-.05*g),c+v*(.11-.05*g)])
-def shelf(m):      # along the muscle the bar will lie on, 8 cm below the bone of his neck
-    n,t=m.at('neck'),m.at('tail'); c=n+(t-n)*.15; v=(m.at('shoBL')-m.at('shoB'))*.36*m.grow(); m.line([c-v,c+v],w=.012)
 def wide(m):      # each foot under its shoulder
     for s in('','L'): a,b=m.at('shoj'+s),m.at('ank'+s); m.line([a,a+(b-a)*max(.2,m.grow())]); m.dot(a,.012)
 def toes(m):
@@ -82,5 +80,5 @@ def fault(m):      # the white line stays where his back was; his hips shoot up 
     if u>.15: spine(m,tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER)),.013,min(1,u*3-.45))
     a,b=m.at('bqglute',0),m.at('bqglute')
     if a[1]-b[1]>.04: x=min(edge(m,'bqglute',(-1,0),.045)[0][0],a[0]-.06); m.arrow([[x,a[1]],[x,b[1]]],AMBER,.0095,min(1,u*2.5))
-MARKS.update({None:lambda m:None}); MARKS.update(quad=quad,glute=glute,below=below,up=up,down=down,under=under,catch=catch,rest=rest,brace=brace,back=back,ahead=ahead,sides=sides,collar=collar,hands=hands,squeeze=squeeze,shelf=shelf,wide=wide,toes=toes,hips=hips,gaze=gaze,neck=neck,thigh=thigh,press=press,inner=inner,knees=knees,rise=rise,fault=fault)
-ON.update(brace='bk',quad='k',rest='bk',thigh='bk',hands='b',squeeze='b',shelf='b',wide='bk',toes='b',gaze='k',neck='bk',inner='b',knees='b',rise='bk',fault='bk',below='k')
+MARKS.update({None:lambda m:None}); MARKS.update(quad=quad,glute=glute,below=below,up=up,down=down,under=under,catch=catch,rest=rest,brace=brace,back=back,ahead=ahead,sides=sides,collar=collar,hands=hands,squeeze=squeeze,wide=wide,toes=toes,hips=hips,gaze=gaze,neck=neck,thigh=thigh,press=press,inner=inner,knees=knees,rise=rise,fault=fault)
+ON.update(brace='bk',quad='k',rest='bk',thigh='bk',hands='b',squeeze='b',wide='bk',toes='b',gaze='k',neck='bk',inner='b',knees='b',rise='bk',fault='bk',below='k')
