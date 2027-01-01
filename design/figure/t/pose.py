@@ -24,23 +24,8 @@ db_axis=lambda D,s:np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn'
 def leg_skin(D,P): return deform(D,P)[np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('upperleg','lowerleg','root','pelvis','spine05','spine04'))])]
 def db_gap(X,c,ax):      # how far forward of the legs a dumbbell is, in cm: less than 0 is sunk in
     v=X-c; ax=unit(ax); t=v@ax; L=26 if BODY=='man' else 23; r=np.where(np.abs(t)<L/2-8,1.6,DB); m=(np.abs(t)<L/2)&(np.abs(v[:,1])<r); return float((-v[m,0]-np.sqrt(np.maximum(r[m]**2-v[m,1]**2,0))).min()) if m.any() else 5.
-_R={}; SLUMP=DRIFT=0.      # for the lesson (lesson.py): shoulders hanging forward before he sets them (1), and how far forward of his legs the weights have strayed, in cm
-ROUND=0.      # 0 the back long, 1 rounded with the hips bent less: the mistake to show
 BENT={'root':20.,'pelvis.L':20.,'pelvis.R':20.,'spine05':14.,'spine04':5.,'spine03':-8.,'spine02':-24.,'spine01':-34.,'neck01':-36.,'neck02':-36.,'neck03':-36.,'head':-36.}
 LOOSE={'spine02':-5.,'spine01':-11.,'neck01':-14.,'neck02':-9.,'neck03':-4.}
-DEEP=(5.,-6.5,5.)      # the deadlift's lowest position against the app's old data, degrees: how much further he hinges, and the thigh and shin turned back for softer knees. lengths.mjs has the same three
-def rdl_off(D):      # how far forward the weights are carried, by how far he has bent: worked out once for the whole rep, the same for both arms, smooth, and never sunk into the legs
-    b=np.degrees(np.arctan2(-D['root'][0,1],D['root'][1,1]))-20.*ROUND
-    if 'try' in _R: return _R['try']
-    if 'off' not in _R:
-        X_,Y_=[],[]
-        for k in range(0,41,2):
-            F=FR['rdl']['f'][k]; lo,hi=-9.,9.; _R['try']=0.; D_,P_,_=pose('rdl',F); G_=leg_skin(D_,P_)
-            for _i in range(7):
-                m=(lo+hi)/2; _R['try']=m; D_,P_,q=pose('rdl',F); lo,hi=(lo,m) if min(db_gap(G_,*w[1:3]) for w in q)>=.4 else (m,hi)
-            X_.append(np.degrees(np.arctan2(-D_['root'][0,1],D_['root'][1,1]))); Y_.append(hi)
-        del _R['try']; Y_=np.pad(Y_,2,'edge'); Y_=np.array([Y_[i:i+3].max() for i in range(len(Y_)-2)]); Y_=np.array([Y_[i:i+3].mean() for i in range(len(Y_)-2)]); o=np.argsort(X_); _R['off']=(np.array(X_)[o],Y_[o]); print('LOG weights carried forward by',Y_.round(1))
-    return float(np.interp(b,*_R['off']))
 CHEST=None; DB=5.8 if BODY=='man' else 4.9; L_DB=26 if BODY=='man' else 23
 def db_depth(X,c,ax,up,r,L=L_DB,h=6.4):      # how far each point is from a dumbbell's surface, cm: less than 0 is inside it. Its heads are six-sided, a flat side towards up
     v=X-c; a=np.abs(v@ax); p=v@up; q=v@np.cross(ax,up); six=np.max([np.abs(p),np.abs(p*.5+q*.866),np.abs(p*.5-q*.866)],0)-r*1.06*.866; return np.minimum(np.maximum(six,np.abs(a-(L-h)/2)-h/2),np.maximum(np.hypot(p,q)-1.5,a-L/2))
@@ -58,27 +43,6 @@ def pose(ex,F):
             pc=T+np.array([.6,-1.2,sg*(DB-.1)]); wr=pc-(D['wrist'+s]@(H['hd']*H['len']*.80+H['pn']*1.7)); sh=P[IDX['upperarm01'+s]]
             arm_to(D,P,s,wr,pole=np.array([-.15,-1.,.28*sg])); P=fk(D,P[IDX['root']]); settle(D,P,s); curlset(D,s,8,22,14,10,3)
         P=fk(D,P[IDX['root']]); props=[('db',T-np.array([0,10.,0]),(0,1,0))]
-    elif ex=='rdl':
-        g_=min(1.,abs(np.degrees(np.arctan2(-D['root'][0,1],D['root'][1,1])))/84)      # soft knees, not a squat, and as deep a hinge as takes the weights to about mid-shin with the back flat
-        for b_ in D: v_=DEEP[1 if b_.startswith('upperleg') else 2] if b_.startswith(('upperleg','lowerleg')) else 0. if b_.startswith(('foot','toe')) else -DEEP[0]; D[b_]=rz(v_*g_)@D[b_]
-        for b_,v_ in BENT.items(): D[b_]=rz(v_*ROUND)@D[b_]
-        P=fk(D,np.zeros(3))
-        P=P+np.array([-np.mean([P[IDX['foot'+s]][0] for s in('.L','.R')]),FL+AY-np.mean([P[IDX['foot'+s]][1] for s in('.L','.R')]),0])
-        g_=min(1.,abs(np.degrees(np.arctan2(-D['root'][0,1],D['root'][1,1])))/45); up_={'spine03':1.5,'spine02':4.,'spine01':6.,'neck01':6.,'neck02':6.,'neck03':6.,'head':6.}      # back long, shoulders drawn back and down (library.js): the lower back keeps its standing shape, the chest opens a little
-        T0=D['spine01'].copy()
-        for b_,v_ in up_.items(): D[b_]=rz(v_*g_)@D[b_]
-        for b_,v_ in LOOSE.items(): D[b_]=rz(v_*SLUMP)@D[b_]
-        T1=D['spine01']
-        for s,sg in(('.R',1),('.L',-1)):
-            for b_ in('clavicle','shoulder01'): D[b_+s]=T1@ry(-sg*14.*g_+sg*22.*SLUMP)@slerp(T0.T@D[b_+s],EYE3,.6*g_)
-        P=fk(D,P[IDX['root']]);
-        for s,sg in(('.R',1),('.L',-1)):      # the weights just clear of the front of the legs, all the way down
-            H=HAND[s]; sh,kn_,an_,hp_=(P[IDX[b+s]] for b in('upperarm01','lowerleg01','foot','upperleg01')); w0=P[IDX['wrist'+s]]; gy=w0[1]-H['len']; f=(gy-an_[1])/(kn_[1]-an_[1]); g2=(gy-kn_[1])/(hp_[1]-kn_[1]); lx=an_[0]+f*(kn_[0]-an_[0]) if f<1 else kn_[0]+np.clip(g2,0,1)*(hp_[0]-kn_[0]); rad=5.2+max(0,min(1,f))*1.6+np.clip(g2,0,1)*1.6
-            gx=lx+rad+DB-.6; z=max((26 if BODY=='man' else 23)/2+5.,abs(an_[2])+(abs(sh[2])-abs(an_[2]))*.55)*sg; l1,l2=(np.linalg.norm(P[IDX[q+s]]-P[IDX['lowerarm01'+s]]) for q in('upperarm01','wrist')); L_=np.sqrt(l1*l1+l2*l2+2*l1*l2*np.cos(np.radians(35.)))      # his base mesh's arm looks straight when its joints are bent 32 degrees: straighter than that and the elbow looks bent backwards (measure.py)
-            wx=gx+2.4+rdl_off(D)+DRIFT; dy=np.sqrt(max(0,L_**2-(wx-sh[0])**2-(z-sh[2])**2)); arm_to(D,P,s,np.array([wx,sh[1]-dy,z]),pole=np.array([-1.,0,.3*sg])); P=fk(D,P[IDX['root']])
-            down=unit(P[IDX['wrist'+s]]-P[IDX['upperarm01'+s]]); set_hand(D,s,down,np.array([-1.,0,-.25*sg]))
-            settle(D,P,s); curlset(D,s,62,88,52,30)
-        P=fk(D,P[IDX['root']]); props=[('db',palm(D,P,s),np.cross(D['wrist'+s]@HAND[s]['hd'],D['wrist'+s]@HAND[s]['pn'])) for s in('.R','.L')]
     return D,P,props
 EY=[]
 for s in('L','R'):

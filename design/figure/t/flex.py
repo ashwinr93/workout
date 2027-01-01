@@ -35,7 +35,7 @@ def flexed(o,k):      # the skin itself stretches a little (4 to 12 per cent at 
 SPP=int(os.environ.get('SPP',24)); LOOKS['today']=dict(LOOKS['real']); MT={'today':tmats('today')}; ALONG=(.30,.26); LOOKS['real']=_red('#7c2420','#cc5548')      # the same clear red, its fibres a little plainer, so their slide can be seen
 MT.update({n:tmats(n) for n in('plain','real')}); rims=RIMS(); VIEW=eval(os.environ.get('VIEW','((6,-10,0),118,8,345)')); CAMS[VK]=VIEW
 def one_(k,path,looks):
-    o,ob,slot=stage(VK,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(VK,o); a.update(spots(D,P)); a.update(ends_(o)); push=flexed(o,k); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main); pq=o.data.attributes['push'].data
+    o,ob,slot=stage(VK,k); D,P=POSED['D'],POSED['P']; pose_bones(D,P); a=anchors(VK,o); a.update(spots(D,P)); a.update(ends_(o)); 'rn' in D and (bq_smooth(o),rn_red(o)); ('dg' in D or 'pn' in D) and (bq_smooth(o),dg_red(o,SET[VK][1][0])); push=flexed(o,k); main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main); pq=o.data.attributes['push'].data
     now=np.empty(NV,'f4'); aq,fq=(o.data.attributes[n].data for n in('along','phase')); aq.foreach_get('value',now)
     for l in looks:      # today: the film as it was, a fixed muscle, for comparing
         if l=='mask': pq.foreach_set('value',push.astype('f4')); o.data.update(); mask_shot(path(l),o,slot); continue
