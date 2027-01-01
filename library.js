@@ -2123,7 +2123,7 @@ const EX = {
   // ---------- Injury prevention for field sports ----------
   nordic: {
     name: "Nordic Hamstring Curl", sets: 1, reps: "5", unit: "reps", rest: 90,
-    kit: ["anchor", "cushion"],
+    kit: ["anchor", "cushion"], film: true,
     muscles: { main: ["hams"], help: ["glutes", "calves"] },
     type: "hinge", level: "intermediate", easyOn: [], loads: ["knees"],
     key: "Lower as slowly as you can",
