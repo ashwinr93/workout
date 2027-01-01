@@ -1,0 +1,250 @@
+{
+ "name": "Leg press",
+ "seconds": 58.05,
+ "loop": 27.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.28,
+   "clip": "name",
+   "text": "Leg press."
+  },
+  {
+   "at": 2.65,
+   "until": 4.71,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 6.2,
+   "until": 7.81,
+   "clip": "kit",
+   "text": "You need a leg press machine."
+  },
+  {
+   "at": 8.1,
+   "until": 14.11,
+   "clip": "setup0",
+   "text": "Move the seat so your knees bend to about a right angle: a deeper start can lift your hips off the pad."
+  },
+  {
+   "at": 14.5,
+   "until": 18.87,
+   "clip": "setup1",
+   "text": "Put the pin fully in at a light weight: a half-in pin can let the weights drop."
+  },
+  {
+   "at": 19.2,
+   "until": 23.16,
+   "clip": "setup2",
+   "text": "Feet flat in the middle of the platform, a little wider than your hips."
+  },
+  {
+   "at": 23.5,
+   "until": 28.32,
+   "clip": "setup3",
+   "text": "Press your back and head into the pad and hold the handles: that keeps your upper body still."
+  },
+  {
+   "at": 28.6,
+   "until": 30.41,
+   "clip": "move0",
+   "text": "Breathe out and push through your heels."
+  },
+  {
+   "at": 31.35,
+   "until": 35.28,
+   "clip": "move1",
+   "text": "Stop with your knees slightly bent: locking them stresses the joint."
+  },
+  {
+   "at": 35.7,
+   "until": 38.79,
+   "clip": "move2",
+   "text": "Breathe in and bend your knees to bring the platform back."
+  },
+  {
+   "at": 39.25,
+   "until": 43.26,
+   "clip": "move3",
+   "text": "Stop just before the weights touch: that keeps the work on your muscles."
+  },
+  {
+   "at": 43.6,
+   "until": 45.68,
+   "clip": "feel0",
+   "text": "The front of your thighs and your glutes."
+  },
+  {
+   "at": 47.3,
+   "until": 53.43,
+   "clip": "watch0",
+   "text": "A common mistake is heels lifting off the platform. Place your feet a little higher and keep them flat."
+  },
+  {
+   "at": 54.05,
+   "until": 54.88,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 54.95,
+   "until": 56.73,
+   "clip": "key",
+   "text": "Lower back stays on the pad."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.7,
+   "until": 4.1,
+   "title": "Quads",
+   "sub": "fronts of your thighs"
+  },
+  {
+   "at": 4.2,
+   "until": 5.7,
+   "title": "Glutes",
+   "sub": "your bottom"
+  },
+  {
+   "at": 6.25,
+   "until": 7.85,
+   "title": "The machine",
+   "sub": "a leg press"
+  },
+  {
+   "at": 8.1,
+   "until": 10.6,
+   "title": "Seat",
+   "sub": "slide it to fit you"
+  },
+  {
+   "at": 10.7,
+   "until": 14.15,
+   "title": "Knees",
+   "sub": "at a right angle"
+  },
+  {
+   "at": 14.55,
+   "until": 18.9,
+   "title": "Start light",
+   "sub": "pin fully in"
+  },
+  {
+   "at": 19.25,
+   "until": 21.25,
+   "title": "Feet flat",
+   "sub": "in the middle"
+  },
+  {
+   "at": 21.35,
+   "until": 23.2,
+   "title": "A little wider",
+   "sub": "than your hips"
+  },
+  {
+   "at": 23.55,
+   "until": 25.75,
+   "title": "Back and head",
+   "sub": "into the pad"
+  },
+  {
+   "at": 25.85,
+   "until": 28.3,
+   "title": "Hold",
+   "sub": "the handles"
+  },
+  {
+   "at": 28.65,
+   "until": 31.15,
+   "title": "Breathe out",
+   "sub": "push with your heels"
+  },
+  {
+   "at": 31.45,
+   "until": 35.4,
+   "title": "Stop",
+   "sub": "knees slightly bent"
+  },
+  {
+   "at": 35.75,
+   "until": 38.75,
+   "title": "Breathe in",
+   "sub": "bring it back slowly"
+  },
+  {
+   "at": 39.25,
+   "until": 43.3,
+   "title": "Stop",
+   "sub": "before weights touch"
+  },
+  {
+   "at": 43.65,
+   "until": 45.15,
+   "title": "Feel it here",
+   "sub": "fronts of your thighs"
+  },
+  {
+   "at": 45.25,
+   "until": 47.05,
+   "title": "And here",
+   "sub": "your glutes"
+  },
+  {
+   "at": 47.65,
+   "until": 50.25,
+   "title": "Not this",
+   "sub": "heels lifting off",
+   "bad": true
+  },
+  {
+   "at": 50.45,
+   "until": 53.85,
+   "title": "This",
+   "sub": "a bit higher, and flat"
+  },
+  {
+   "at": 54.55,
+   "until": 57.45,
+   "title": "Lower back",
+   "sub": "stays on the pad"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.15,
+   "until": 1.95,
+   "title": "Breathe out",
+   "sub": "push with your heels",
+   "line": "move0"
+  },
+  {
+   "at": 7.5,
+   "until": 10.5,
+   "title": "Breathe in",
+   "sub": "bring it back slowly",
+   "line": "move2"
+  },
+  {
+   "at": 11.8,
+   "until": 13.6,
+   "title": "Stop",
+   "sub": "knees slightly bent",
+   "line": "move1"
+  },
+  {
+   "at": 18.4,
+   "until": 21.4,
+   "title": "Heels flat",
+   "sub": "on the platform",
+   "line": "watch0"
+  }
+ ]
+}
