@@ -1722,7 +1722,7 @@ const EX = {
   // ---------- Gym machines and barbells (batch 2) ----------
   legpress: {
     name: "Leg Press", sets: 3, reps: "10–12", unit: "reps", rest: 90,
-    kit: ["legpress"],
+    kit: ["legpress"], film: true,
     muscles: { main: ["quads", "glutes"], help: ["hams", "adductors", "calves"] },
     type: "squat", level: "beginner", easyOn: ["lowerback"], loads: ["knees"],
     key: "Lower back stays on the pad",
