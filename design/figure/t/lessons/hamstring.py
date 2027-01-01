@@ -3,6 +3,7 @@
 # Lying down and changing sides are seen from behind his head, where the whole doorway shows: the parts with w are his first side ('wsit': sat, rolled down; 'wslide': one leg out through the doorway; 'wback': up to the frame in one slide; 'wup': the knee straightened; 'wmove': across, sat), those with o~ the other, where he has really gone: they are made at the first side with the doorway turned round, and shown mirrored.
 # The change of side comes after everything about the stretch, and the lesson ends over there, so that it never goes back to the first leg.
 MID=15/18; EVEN=('shuffle','wback','wslide','wmove','oback~','oslide~')      # EVEN: these ease by themselves
+SHADE=('wsit','wslide','wback','wup','wmove','osit','oslide','oback','oup','low')      # the door frame or the door stands behind the words in these: dimmed there
 BEATS=[
  B([('next',.3),('name',1.3),('works',3.05)],[('into','real',0,0,.5),('into','real',0,1,4.),('work','real',0,1,1.9)],[C(3.3,6.2,'Hamstrings'),('point',3.5,6.2,'hmdham',-1.,-.45)]),
  B([('kit',.2),('setup0',1.75)],[('wsit','plain',0,0,1.6),('wsit','plain',0,1,2.2),('wslide','plain',0,1,1.5),('wslide','plain',1,1,.6)],[C(.2,1.55,'A doorway'),C(1.8,5.7,'Lie on your back','one leg through it')]),
