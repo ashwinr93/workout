@@ -1171,7 +1171,7 @@ const EX = {
     name: "Hamstring Doorway Stretch", sets: 1, time: 60, perSide: true, rest: 10, getIn: 20, swap: 15,
     muscles: { main: ["hams"], help: ["calves"] },
     type: "stretch", level: "beginner", easyOn: [], loads: [],
-    kit: ["doorway"],
+    kit: ["doorway"], film: true,
     key: "Keep your hips and lower back still",
     // sources for every reason and mistake: docs/sources.md
     setup: [

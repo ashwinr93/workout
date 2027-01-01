@@ -1,0 +1,258 @@
+{
+ "name": "Hamstring doorway stretch",
+ "seconds": 63.2,
+ "loop": 24.0,
+ "getin": 15.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.92,
+   "clip": "name",
+   "text": "Hamstring doorway stretch."
+  },
+  {
+   "at": 3.05,
+   "until": 4.96,
+   "clip": "works",
+   "text": "This one stretches your hamstrings."
+  },
+  {
+   "at": 6.6,
+   "until": 7.86,
+   "clip": "kit",
+   "text": "You need a doorway."
+  },
+  {
+   "at": 8.15,
+   "until": 11.7,
+   "clip": "setup0",
+   "text": "Lie on your back in a doorway, one leg along the floor through it."
+  },
+  {
+   "at": 12.5,
+   "until": 14.86,
+   "clip": "setup1",
+   "text": "Shuffle your bottom close to the door frame."
+  },
+  {
+   "at": 16.8,
+   "until": 21.39,
+   "clip": "move0",
+   "text": "Rest your other leg up the frame, then breathe out as you slowly straighten the knee."
+  },
+  {
+   "at": 21.9,
+   "until": 24.62,
+   "clip": "move1",
+   "text": "Keep your other leg straight on the floor, heel down."
+  },
+  {
+   "at": 25.35,
+   "until": 30.58,
+   "clip": "move2",
+   "text": "Let your foot relax, neither pointed nor pulled back: pulling it back tightens the nerve."
+  },
+  {
+   "at": 31.9,
+   "until": 35.01,
+   "clip": "move3",
+   "text": "Shuffle closer for more stretch, or back if it hurts."
+  },
+  {
+   "at": 36.8,
+   "until": 39.83,
+   "clip": "move4",
+   "text": "Then move to the other side of the doorway for the other leg."
+  },
+  {
+   "at": 49.1,
+   "until": 51.71,
+   "clip": "feel0",
+   "text": "Feel a gentle stretch down the back of your thigh."
+  },
+  {
+   "at": 53.9,
+   "until": 57.83,
+   "clip": "watch0",
+   "text": "A common mistake is bending either knee. Keep both legs straight."
+  },
+  {
+   "at": 59.5,
+   "until": 60.33,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 60.45,
+   "until": 62.4,
+   "clip": "key",
+   "text": "Keep your hips and lower back still."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.3,
+   "until": 6.2,
+   "title": "Hamstrings"
+  },
+  {
+   "at": 6.6,
+   "until": 7.95,
+   "title": "A doorway"
+  },
+  {
+   "at": 8.2,
+   "until": 12.1,
+   "title": "Lie on your back",
+   "sub": "one leg through it"
+  },
+  {
+   "at": 12.6,
+   "until": 16.2,
+   "title": "Shuffle up",
+   "sub": "bottom near the frame"
+  },
+  {
+   "at": 16.9,
+   "until": 18.0,
+   "title": "Heel on the frame"
+  },
+  {
+   "at": 18.2,
+   "until": 21.5,
+   "title": "Slowly straighten",
+   "sub": "as you breathe out"
+  },
+  {
+   "at": 22.0,
+   "until": 24.9,
+   "title": "Other leg straight",
+   "sub": "heel down"
+  },
+  {
+   "at": 25.4,
+   "until": 28.0,
+   "title": "Foot relaxed",
+   "sub": "let it go loose"
+  },
+  {
+   "at": 28.3,
+   "until": 30.2,
+   "title": "Not this",
+   "sub": "toes pulled back",
+   "bad": true
+  },
+  {
+   "at": 30.4,
+   "until": 31.6,
+   "title": "Relaxed"
+  },
+  {
+   "at": 32.0,
+   "until": 33.55,
+   "title": "Closer",
+   "sub": "for more stretch"
+  },
+  {
+   "at": 33.7,
+   "until": 35.7,
+   "title": "Back",
+   "sub": "if it hurts"
+  },
+  {
+   "at": 36.9,
+   "until": 42.9,
+   "title": "Then switch",
+   "sub": "across the doorway"
+  },
+  {
+   "at": 43.3,
+   "until": 45.1,
+   "title": "Lie down again",
+   "sub": "by the other side"
+  },
+  {
+   "at": 45.4,
+   "until": 47.9,
+   "title": "Other leg up",
+   "sub": "same stretch"
+  },
+  {
+   "at": 49.9,
+   "until": 53.3,
+   "title": "Feel it here",
+   "sub": "back of your thigh"
+  },
+  {
+   "at": 54.2,
+   "until": 56.5,
+   "title": "Not this",
+   "sub": "the knees bending",
+   "bad": true
+  },
+  {
+   "at": 56.7,
+   "until": 59.1,
+   "title": "This",
+   "sub": "both legs straight"
+  },
+  {
+   "at": 59.7,
+   "until": 63.0,
+   "title": "Keep these still",
+   "sub": "hips and lower back"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.4,
+   "until": 4.7,
+   "title": "Lie on your back",
+   "sub": "one leg through it",
+   "line": "setup0"
+  },
+  {
+   "at": 5.0,
+   "until": 9.2,
+   "title": "Shuffle up",
+   "sub": "bottom near the frame",
+   "line": "setup1"
+  },
+  {
+   "at": 10.2,
+   "until": 14.1,
+   "title": "Slowly straighten",
+   "sub": "as you breathe out",
+   "line": "move0"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Keep still",
+   "sub": "hips and lower back",
+   "line": "key"
+  },
+  {
+   "at": 6.6,
+   "until": 11.4,
+   "title": "Legs straight",
+   "sub": "other heel down",
+   "line": "move1"
+  },
+  {
+   "at": 18.6,
+   "until": 23.4,
+   "title": "Then switch",
+   "sub": "to the other leg",
+   "line": "move4"
+  }
+ ]
+}
