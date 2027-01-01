@@ -924,4 +924,15 @@ def nrd_check(mv,u,_at={}):      # the Nordic curl: knees sunk a little in the c
     q=P[[IDX[b+s] for b in('lowerleg01','foot') for s in('.R','.L')]]; w+=['knees or feet move']*bool(np.abs(q-_at.setdefault('q',q)).max()>.02); r['bar over floor']=round(y-FL,1); bad+=len(w); print('LOG',mv,round(float(u),3),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('nrdkneel',1),('nrdhands',9),('nrdlean',13),('nrdcatch',15),('nrdup',21),('nrdbend',7)):
     for u in np.linspace(0,1,n): nrd_check(mv,u)
+def wpu_check(mv,u):      # the wall push-up: both palms flat on the wall (their flesh gives up to .8 cm) and nothing else in it, his feet flat except the one that steps, his face near the wall at the bottom and clear of it, no hand or arm in his body
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); w_=pr[0][1]; big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); k={'right hand':w_-X[ends_of('.R')][:,0].max(),'left hand':w_-X[ends_of('.L')][:,0].max(),'rest of him':w_-X[~HANDS][:,0].max(),'right foot':X[own('foot.R')][:,1].min()-FL,'left foot':X[own('foot.L')][:,1].min()-FL}; w=[]
+    on=mv!='wpuon' or u==1
+    for n in('right hand','left hand'): w+=[n]*bool(not -.8<=k[n]<=.1 if on else k[n]<-.8)
+    if on: k['skin of each hand on it']=min(float((X[ends_of(s)][:,0]>w_-.35).mean()) for s in('.R','.L')); w+=['palms not flat']*bool(k['skin of each hand on it']<.1)
+    w+=['in the wall']*bool(k['rest of him']<2)+[n for n in('right foot','left foot') if not -.6<=k[n]<=(4.5 if mv=='wpustep' else .8)]+['both feet up']*bool(min(k['right foot'],k['left foot'])>.3)
+    k['face']=w_-X[PBD_FACE][:,0].max(); w+=['face']*bool(not 2.5<=k['face']<=(5. if mv=='wpurep' and u==1 else 99))
+    k['arm to ribs']=float(np.abs(P[IDX['lowerarm01.R']][2]))      # how far out his elbow is from the middle
+    w+=['elbow in his side']*bool(k['arm to ribs']<17); bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(float(v),2) for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
+for mv,n in(('wpuon',13),('wpustep',17),('wpurep',13),('wpudip',7)):
+    for u in np.linspace(0,1,n): wpu_check(mv,u)
 print('LOG',bad,'off')
