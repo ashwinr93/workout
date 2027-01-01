@@ -54,8 +54,6 @@ def hands(m):      # from the outside of each shoulder out to each hand
 def squeeze(m):
     a,b=m.at('edge'),m.at('edgeL'); c=(a+b)/2
     for q in(a,b): v=np.array([np.sign((q-c)[0]),0.]); g=m.grow(1.3); m.arrow([c+v*(.20-.05*g),c+v*(.11-.05*g)])
-def shelf(m):      # along the muscle the bar will lie on, 8 cm below the bone of his neck
-    n,t=m.at('neck'),m.at('tail'); c=n+(t-n)*.15; v=(m.at('shoBL')-m.at('shoB'))*.36*m.grow(); m.line([c-v,c+v],w=.012)
 def wide(m):      # each foot under its shoulder
     for s in('','L'): a,b=m.at('shoj'+s),m.at('ank'+s); m.line([a,a+(b-a)*max(.2,m.grow())]); m.dot(a,.012)
 def toes(m):
@@ -82,5 +80,5 @@ def fault(m):      # the white line stays where his back was; his hips shoot up 
     if u>.15: spine(m,tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER)),.013,min(1,u*3-.45))
     a,b=m.at('bqglute',0),m.at('bqglute')
     if a[1]-b[1]>.04: x=min(edge(m,'bqglute',(-1,0),.045)[0][0],a[0]-.06); m.arrow([[x,a[1]],[x,b[1]]],AMBER,.0095,min(1,u*2.5))
-MARKS.update({None:lambda m:None}); MARKS.update(quad=quad,glute=glute,below=below,up=up,down=down,under=under,catch=catch,rest=rest,brace=brace,back=back,ahead=ahead,sides=sides,collar=collar,hands=hands,squeeze=squeeze,shelf=shelf,wide=wide,toes=toes,hips=hips,gaze=gaze,neck=neck,thigh=thigh,press=press,inner=inner,knees=knees,rise=rise,fault=fault)
-ON.update(brace='bk',quad='k',rest='bk',thigh='bk',hands='b',squeeze='b',shelf='b',wide='bk',toes='b',gaze='k',neck='bk',inner='b',knees='b',rise='bk',fault='bk',below='k')
+MARKS.update({None:lambda m:None}); MARKS.update(quad=quad,glute=glute,below=below,up=up,down=down,under=under,catch=catch,rest=rest,brace=brace,back=back,ahead=ahead,sides=sides,collar=collar,hands=hands,squeeze=squeeze,wide=wide,toes=toes,hips=hips,gaze=gaze,neck=neck,thigh=thigh,press=press,inner=inner,knees=knees,rise=rise,fault=fault)
+ON.update(brace='bk',quad='k',rest='bk',thigh='bk',hands='b',squeeze='b',wide='bk',toes='b',gaze='k',neck='bk',inner='b',knees='b',rise='bk',fault='bk',below='k')

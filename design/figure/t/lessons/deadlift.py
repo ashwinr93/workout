@@ -42,10 +42,10 @@ def rise(m):      # hips and chest, up together
     k=.05+.03*m.grow()
     for n,d,o,e in(('glu',-1,.035,-.02-k),('chest',1,.065,0)): c=m.reach(m.at(n),(d,0),o)+[0,e]; m.arrow([c+[0,k],c-[0,k]],a=low(m,.3,.42))
 def fore(m): point(m,'fore',-1.,-.1,.10); point(m,'foreL',.8,-1.,.10)
-def fault(m):      # the white line stays where his back was; his hips shoot up and his back tips over
+def fault(m):      # the white line, where his back was, goes as the amber one comes; his hips shoot up and his back tips over
     u=m.i/m.last if m.p=='fault' else 0.
     if m.p!='fault': return
-    B_=traced('fault','tail','neck',1,.013,-.04,1.02,0,True); g=min(1,u*1.6); m.line(B_[0],a=1-.4*u)
+    B_=traced('fault','tail','neck',1,.013,-.04,1.02,0,True); g=min(1,u*1.6); m.line(B_[0],a=max(0.,1-2.2*u))
     if u>.15: m.line(B_[m.i],tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER)),.0095,min(1,u*3-.45))
     a,b=m.at('glu',0),m.at('glu')
     if a[1]-b[1]>.05: T=taken(m.p,m.i); h,w=T.shape; x=np.argmax(T[int(b[1]*h-.06*h):int(a[1]*h)].any(0))/w-.035; m.arrow([[x,a[1]],[x,b[1]]],AMBER,.0095,min(1,u*2.5))

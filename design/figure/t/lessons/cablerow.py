@@ -51,8 +51,8 @@ def blades(m):      # from each shoulder blade in to the spine
     L=.13 if m.p=='work' else .165
     for q in(a,b): v=q-c; u=v/np.linalg.norm(v*m.z); m.arrow([c+v*.75+u*L,c+v*(.75+.5*(1-m.grow(.6)))])
 def pinch(m): blades(m)
-def way(m):      # the handle's way out, from his stomach to where his arms are straight, drawn just above it
-    q=np.array(A(m.p)['cwrgrip']); o=np.array([.02,-.085]); a,b=q[-1]+o,q[0]+o; m.arrow([a,a+(b-a)*(.4+.6*m.grow(.8))])
+def way(m):      # the handle's way out to where his arms are straight, drawn just above it, from clear of his shoulder
+    q=np.array(A(m.p)['cwrgrip']); o=np.array([.02,-.085]); a,b=q[-1]+o,q[0]+o; a=a+(b-a)*.4; m.arrow([a,a+(b-a)*(.65+.35*m.grow(.8))])
 def ears(m,col,up):      # beside his neck on each side: up as his shoulders climb, down as they sink
     for s,sg in(('R',1),('L',-1)):
         c=np.array([m.at('cwrear')[0]*0+(m.at('cwrtopR',0)[0]+m.at('cwrtopL',0)[0])/2+sg*.172,m.at('cwrtop'+s,0 if up else -1)[1]-.095]); g=.165*(.4+.6*m.grow(.8)); m.arrow([c,c-[0,g]] if up else [c-[0,.165],c-[0,.165-g]],col)

@@ -27,8 +27,8 @@ def tilt(m):      # how far the bench's back is raised: level, the pad's own lin
     v=m.at('hcv'); m.line([v,m.at('hch')],a=.75); m.line([v,m.at('hcp')]); m.line([m.at(f'hca{i}') for i in range(9)],w=.006); m.P.text(m.at('hct')+[0,-.02],'60°',size=.04,anchor='m',a=m.a)
 def soles(m):      # the floor under his feet; one line, since the far foot's would cross the near foot
     c=m.at('soleR'); g=.01+.065*m.grow(.5); m.line([c-[g,-.008],c+[g,.008]],w=.0095)
-def into(m):      # his shoulder and his ribs, back into the pad
-    for i in(0,1): a,b=m.at(f'into{i}'),m.at(f'onto{i}'); m.arrow([a,a+(b-a)*(.55+.4*m.grow(.6))])
+def into(m):      # his shoulder, back into the pad
+    a,b=m.at('into0'),m.at('onto0'); m.arrow([a,a+(b-a)*(.55+.4*m.grow(.6))])
 def plumb(m):      # his arm straight down from the shoulder, and the line of his side in front of it
     a,b,h=m.at('shoR'),m.at('wR'),m.at('hip'); m.line([a,a+(h-a)*.95],a=.7); m.line([a,b],w=.0105); m.dot(a,.013); m.dot(b,.013)
 def palms(m): c=m.at('handR'); s=np.sign(m.at('chest')[0]-c[0]); m.arrow([c+[s*.055,0],c+[s*(.10+.045*m.grow(.4)),0]],size=.024)      # the way the palm faces: in, towards the middle of him
