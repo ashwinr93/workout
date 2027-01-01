@@ -28,15 +28,25 @@ def pbd_far(D,P,wr,blade,s='.R'):      # how much further the wrist is than a lo
     Q={k:v.copy() for k,v in D.items()}; P1=cc_arm(Q,P.copy(),s,wr[s],iu_pole(D,s,PBD_ELB),blade,PBD_GIRD); return np.linalg.norm(P1[IDX['upperarm01'+s]]-wr[s])-pbd_long(P1,s)
 PBD_FACE=np.isin(np.argmax(WB,1),[IDX['head']])&(np.abs(RESTB[:,2])<5)
 PBD_CHEST=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('spine','clavicle','shoulder'))])&(RESTB[:,0]>HEADS[IDX['spine03']][0]+2)
+PBD_LIP=(-8.,-9.5,-3.,5.,13.)      # behind each armpit: where it is from the shoulder joint, cm (ahead, up, out), all of it within the first distance and none past the second
+def pbd_back(X):      # as his shoulder blades come together the skin behind each armpit is pushed up into a lip, a hard step in the line of his back from the side: drawn smooth there
+    if 'pbdlip' not in _D:
+        q=np.zeros(len(RESTB)); dx,dy,dz,r0,r1=PBD_LIP
+        for s,sg in(('.R',1.),('.L',-1.)): r=np.linalg.norm(RESTB-HEADS[IDX['upperarm01'+s]]-np.array([dx,dy,dz*sg]),axis=1); x=np.clip((r1-r)/(r1-r0),0,1); q=np.maximum(q,x*x*(3-2*x))
+        _D['pbdlip']=q[:,None]
+    q=_D['pbdlip']
+    for _ in range(PBD_LIPN): X=X+.6*q*(nbr(X)-X); X=X-.45*q*(nbr(X)-X)
+    return X
+PBD_LIPN=60
 _pbd_df=deform
 def deform(D,P):
-    X=_pbd_df(D,P); return su_fingers(D,P,X) if 'pbd' in D else X      # whole fingers (sumo.py)
+    X=_pbd_df(D,P); return su_fingers(D,P,pbd_back(X)) if 'pbd' in D else X      # and whole fingers (sumo.py)
 def pbd_spots(D,P,p):      # places the marks need, whatever he pushes: his line from head to heels, his arms and hands, and the middles of the muscles. p: what the line's own places are called
     X=POSED['X']; big=np.argmax(WB,1); near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r={}; m=lambda b:pbd_mid(P,b)
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
         f=big==IDX['foot'+s]; a_,e_=(HEADS[IDX[b+s]] for b in('upperarm01','lowerarm01')); r.update({'sho'+n:P[IDX['upperarm01'+s]],'elb'+n:P[IDX['lowerarm01'+s]],'wri'+n:P[IDX['wrist'+s]],'hand'+n:(P[IDX['wrist'+s]]+P[IDX['finger3-1'+s]])/2,'heel'+n:X[f][np.argmin(RESTB[f][:,0])],'toe'+n:X[f][np.argmax(RESTB[f][:,0])],'ank'+n:P[IDX['foot'+s]],'tri'+n:near(a_+(e_-a_)*.5+np.array([-9.,0,0])),'delt'+n:near(a_+np.array([8.,0.,sg*3.])),'chest'+n:near(np.array([a_[0]+12.,a_[1]-7.,sg*9.]))})
     r.update({p+'head':P[IDX['head']]+D['head']@np.array([1.,6.,0]),p+'sho':m('upperarm01'),p+'hip':m('upperleg01'),p+'knee':m('lowerleg01'),p+'ank':m('foot'),p+'heel':(r['heelR']+r['heelL'])/2,p+'belly':P[IDX['spine04']]+D['spine04']@np.array([11.,0,0]),p+'bum':P[IDX['upperleg01.R']]+D['root']@np.array([-11.,-4.,0]),'chest':near(np.array([HEADS[IDX['upperarm01.R']][0]+13.,HEADS[IDX['upperarm01.R']][1]-8.,2.]))}); return r
-PBD_TRI=((8.,6.2,-40.,14.6),(23.4,7.,60.))      # the triceps' red, as floorpr.py's FPN_TRI, its elbow end rounder: these films see it square on, where a straight cut across the arm showed
+PBD_TRI=((8.,6.2,-40.,14.6),(23.4,4.2,48.))      # the triceps' red, as floorpr.py's FPN_TRI, its elbow end rounder: these films see it square on, where a straight cut across the arm showed
 def pbd_red(o):      # the chest and the triceps, one calm shape each (fpn_red), with that end
     global FPN_TRI
     was=FPN_TRI,_co.pop('fpnred',None); FPN_TRI=PBD_TRI
