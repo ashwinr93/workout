@@ -1,6 +1,6 @@
 {
  "name": "Romanian deadlift",
- "seconds": 68.52,
+ "seconds": 68.12,
  "loop": 30.5,
  "lines": [
   {
@@ -70,32 +70,32 @@
    "text": "Breathe out as you squeeze your glutes and drive your hips forward to stand tall."
   },
   {
-   "at": 45.52,
-   "until": 50.71,
+   "at": 45.12,
+   "until": 50.31,
    "clip": "feel0",
    "text": "A stretch down the back of your thighs as you lower: your hamstrings work hard at full stretch."
   },
   {
-   "at": 51.32,
-   "until": 53.22,
+   "at": 50.92,
+   "until": 52.82,
    "clip": "feel1",
    "text": "Your glutes squeezing as you stand."
   },
   {
-   "at": 55.82,
-   "until": 61.21,
+   "at": 55.42,
+   "until": 60.81,
    "clip": "watch0",
    "text": "A common mistake is rounding your back to reach lower. A flat back matters more than depth."
   },
   {
-   "at": 62.92,
-   "until": 63.75,
+   "at": 62.52,
+   "until": 63.35,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 63.82,
-   "until": 65.72,
+   "at": 63.42,
+   "until": 65.32,
    "clip": "key",
    "text": "Hinge at the hips with soft knees."
   }
@@ -127,10 +127,10 @@
    "at": 10.07,
    "until": 12.57,
    "title": "Weights",
-   "sub": "on your thighs"
+   "sub": "against your thighs"
   },
   {
-   "at": 13.27,
+   "at": 13.22,
    "until": 14.42,
    "title": "Brace",
    "sub": "your stomach"
@@ -162,19 +162,19 @@
   {
    "at": 25.82,
    "until": 28.47,
-   "title": "Not this",
-   "sub": "weights too far forward",
+   "title": "Further away",
+   "sub": "strains your lower back",
    "bad": true
   },
   {
    "at": 29.42,
-   "until": 33.02,
-   "title": "Down",
-   "sub": "until your hamstrings stop you"
+   "until": 32.92,
+   "title": "Lower",
+   "sub": "to about mid-shin"
   },
   {
-   "at": 35.22,
-   "until": 37.32,
+   "at": 35.02,
+   "until": 37.42,
    "title": "Eyes",
    "sub": "follow the floor"
   },
@@ -185,44 +185,45 @@
    "sub": "in line with your back"
   },
   {
-   "at": 40.42,
-   "until": 42.02,
-   "title": "Squeeze",
-   "sub": "your glutes"
+   "at": 40.12,
+   "until": 41.92,
+   "title": "Breathe out",
+   "sub": "squeeze your glutes"
   },
   {
    "at": 42.02,
-   "until": 44.12,
-   "title": "Hips forward"
+   "until": 44.52,
+   "title": "Hips forward",
+   "sub": "stand tall"
   },
   {
-   "at": 45.62,
-   "until": 50.97,
+   "at": 45.22,
+   "until": 50.57,
    "title": "Hamstrings",
-   "sub": "working as they lengthen"
+   "sub": "stretch as you lower"
   },
   {
-   "at": 51.22,
-   "until": 53.72,
+   "at": 50.82,
+   "until": 53.32,
    "title": "Glutes",
-   "sub": "working as they shorten"
+   "sub": "squeeze as you stand"
   },
   {
-   "at": 57.22,
-   "until": 59.52,
+   "at": 56.62,
+   "until": 59.12,
    "title": "Not this",
    "sub": "back rounded",
    "bad": true
   },
   {
-   "at": 60.22,
-   "until": 61.92,
+   "at": 60.12,
+   "until": 62.22,
    "title": "This",
    "sub": "back flat"
   },
   {
-   "at": 63.82,
-   "until": 65.92,
+   "at": 63.42,
+   "until": 65.57,
    "title": "Hinge at the hips",
    "sub": "with soft knees"
   }
@@ -237,7 +238,7 @@
   },
   {
    "at": 6.1,
-   "until": 11.8,
+   "until": 10.5,
    "title": "Weights close",
    "sub": "to your legs",
    "line": "move1"
