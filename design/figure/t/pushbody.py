@@ -50,7 +50,7 @@ def pbd_smooth(o):      # that crease, smoothed on the finished skin (o): it is 
     j,e,q=_co['pbdcrease']; c=np.empty(3*NV,'f4'); o.data.vertices.foreach_get('co',c); c=c.reshape(-1,3); x=c[j].astype('f8'); d=np.maximum(np.bincount(e.ravel(),minlength=len(j)),1)
     for _ in range(PBD_CREASE[5]): x=x+.6*q*(np.stack([(np.bincount(e[:,0],x[e[:,1],i],len(j))+np.bincount(e[:,1],x[e[:,0],i],len(j)))/d for i in range(3)],1)-x)
     c[j]=x; o.data.vertices.foreach_set('co',c.ravel()); o.data.update()
-    v=np.empty(NV,'f4'); g=o.data.attributes['margin'].data; g.foreach_get('value',v); v[j]+=q[:,0]*np.maximum(0,1-v[j]); g.foreach_set('value',v)      # and the lines between the muscles there, which crowd into a small triangle that reads as a fold
+    v=np.empty(NV,'f4'); g=o.data.attributes['dist'].data; g.foreach_get('value',v); v[j]+=q[:,0]*np.maximum(0,4-v[j]); g.foreach_set('value',v)      # and the lines between the muscles there, which crowd into a small triangle that reads as a fold
 def pbd_spots(D,P,p):      # places the marks need, whatever he pushes: his line from head to heels, his arms and hands, and the middles of the muscles. p: what the line's own places are called
     X=POSED['X']; big=np.argmax(WB,1); near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; r={}; m=lambda b:pbd_mid(P,b)
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
