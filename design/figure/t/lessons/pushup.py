@@ -1,7 +1,7 @@
 # The push-up, on the floor. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'work' (low, from his front corner, the muscles red: the loop), 'feel' (the same, close), 'front' (from ahead, the fronts of his shoulders red: from his front corner they were a thin strip), 'arms' (from behind his near side, where the backs of his arms are whole: from in front they were a small triangle by the elbow), 'rep' (from the side) and 'over' (from above, his head to the right as in every other view: from above his head he was upside down) parts go from the top, his arms long (0), to the bottom, his chest nearly at the floor (1).
 # Parts: 'fours' (on hands and knees, from his front corner), 'back' (one foot back, then the other), 'head' (close on his head at the top), 'near' (close on his chest and the floor, from NEAR of the way down), 'pike' (the mistake).
 NEAR=.6
-CHEST_,TRI_,DELT_=(.25,1.),(1.,.42),(-1.,-.45)      # the way each muscle's arrow comes in
+CHEST_,TRI_,DELT_=(.25,1.),(1.,.9),(-1.,-.45)      # the way each muscle's arrow comes in
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.5)],[('work','real',1,1,.5),('work','real',1,0,2.1),('work','real',0,0,1.35),('arms','real',0,0,.15),('arms','real',0,.7,1.7)],[C(2.8,3.95,'Chest'),('land',2.85,3.95,'chest',*CHEST_),C(4.,5.6,'Triceps','the backs of your arms'),('land',4.05,5.6,'triR',*TRI_,.155)]),
  B([('setup0',.3)],[('fours','plain',0,0,5.)],[C(.35,1.35,'On all fours'),C(1.4,2.75,'Hands','under your shoulders'),('under',1.45,4.8),C(2.85,4.8,'Not wider','easier on the shoulder')]),
