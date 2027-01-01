@@ -259,6 +259,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'bxs' in D: r.update(bxs_spots(D,P))
     if 'pul' in D: r.update(pul_spots(D,P))
     if 'hmd' in D: r.update(hmd_spots(D,P))
+    if 'tcs' in D: r.update(tcs_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -281,6 +282,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'hc' in D and 'real' in looks: hc_swell(o,D,P,key)
     if 'tr' in D and 'real' in looks: swell_press(o,D,P,key,'trext')
     if 'tr' in D and 'real' in looks: fpn_red(o,False)
+    if 'tcs' in D and 'real' in looks: tcs_red(o,D,P)
     if 'cz' in D and 'real' in looks: cz_swell(o,D,P,key)
     if 'fq' in D and 'real' in looks: swell_row(o,D,P,key,'fqpull',0,('upperback',))
     if 'xr' in D and 'real' in looks: swell_row(o,D,P,key,'xrturn',1,('upperback',))

@@ -253,6 +253,20 @@ def cross_check(mv,u,_at={}):      # the cross-body stretch: the hand that holds
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('xbraise',17),('xbtake',21),('xbinto',21),('xbpull',5),('xbhold',3),('xbroll',5),('xbshrug',5)):
     for u in np.linspace(0,1,n): cross_check(mv,u)
+def tcs_check(mv,u,_at={}):      # the overhead triceps stretch: the hand on his back lies on it, not in it; the other hand is round the arm with its palm and every finger, and not in it; its forearm is clear of his head; the stretched arm is beside his head, not in it; no hand goes through him on its way; both feet flat and still
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:tcs_bones(big,*b,s=s); F=quadsB.tolist(); T=lambda m:BVHTree.FromPolygons([tuple(x) for x in X],[q for q in F if m[q].all()]); w=[]; r={}; gap=lambda a,t:(lambda g:round(float(g[np.abs(g)<8].min(initial=8.)),1))(xb_near(t,X[a])); on=lambda a,t:[round(float(np.sort(xb_near(t,X[v]))[:3].mean()),1) for v in a]
+    head=T(own('','neck','head','jaw')); back=T(own('','spine','neck','clavicle','shoulder01','pelvis','root')); trunk=T(~(own('.R','upperarm','lowerarm','wrist','meta','finger')|own('.L','upperarm','lowerarm','wrist','meta','finger')))
+    laid=mv in('tcstake','tcspull','tcshold','tcsribs','tcsshrug') or mv in('tcsfold','tcsinto') and u==1; held=mv in('tcspull','tcshold','tcsribs','tcsshrug') or mv in('tcstake','tcsinto') and u==1
+    for s in('.R','.L'):
+        r['hand'+s]=min(gap(own(s,'wrist','meta','finger'),head),gap(own(s,'wrist','meta','finger'),back)); r['forearm'+s]=min(gap(own(s,'lowerarm'),head),gap(own(s,'lowerarm'),back)); w+=['a hand in him']*bool(r['hand'+s]<-.8)+['a forearm in him']*bool(r['forearm'+s]<-.3)
+    up=own('.R','upperarm')&(((X-P[IDX['upperarm01.R']])@unit(P[IDX['lowerarm01.R']]-P[IDX['upperarm01.R']]))>14); r['upper arm to head']=gap(up,T(own('','head','jaw'))); w+=['upper arm in his head']*bool(r['upper arm to head']<-.6)
+    if laid: r['on his back']=on([v[2] for v in xb_seg('.R').values()],back); w+=['a finger off his back']*bool(max(r['on his back'])>(1.2 if mv=='tcsshrug' else .8))
+    if held: A_=T(own('.R','upperarm','lowerarm')); r['round the arm']=on([own('.L','finger1-2','finger1-3'),own('.L','meta'),*[v[2] for v in xb_seg('.L').values()]],A_); r['in the arm']=gap(own('.L','wrist','meta','finger'),A_); w+=['a finger off the arm']*bool(max(r['round the arm'])>(1.2 if mv=='tcsshrug' else .8))+['hand in the arm']*bool(r['in the arm']<-.9)+['forearm in the arm']*bool(gap(own('.L','lowerarm'),A_)<-.3)
+    for s in('.R','.L'):
+        f=float(X[own(s,'foot','toe')][:,1].min()-FL); q=_at.setdefault(s,P[IDX['foot'+s]].copy()); w+=['foot']*bool(not -1.7<=f<=.8)+['foot moved']*bool(np.abs(P[IDX['foot'+s]]-q).max()>.1)
+    bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('tcsstand',2),('tcsraise',13),('tcsfold',13),('tcstake',21),('tcspull',5),('tcshold',5),('tcsribs',4),('tcsshrug',5),('tcsinto',31)):
+    for u in np.linspace(0,1,n): tcs_check(mv,u)
 def wall_check(mv,u):      # the wall calf stretch: the front foot flat and never moving; the back foot flat, heel and ball, except while it steps; both palms and every finger flat on the wall, never in it, never moving; nothing else of him near it
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; q={}; wall=pr[0][1]
     for s in('.R','.L'):      # the heel and the ball of each foot, off the floor
