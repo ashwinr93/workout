@@ -12,7 +12,7 @@ HMD_SOFT=2.; HMD_OUT=11.; HMD_LEGZ=13.      # the other leg along the floor: its
 HMD_FEET=37.; HMD_FOOTZ=11.      # sat: his feet from his hips, and from his middle, cm
 HMD_HAND=(-9.,32.); HMD_YAW=16.      # his hands on the floor: each wrist from his hip joint and from his middle, cm; how far his fingers point out, degrees
 HMD_FAULT=(44.,62.)      # the mistake: how far the raised knee and the other bend, degrees
-HMD_SHUFFLE=(9.,-3.)      # how much further off and nearer than in the stretch he shuffles, cm
+HMD_SHUFFLE=(15.,-3.)      # how much further off and nearer than in the stretch he shuffles, cm
 _HMD={}
 hmd_e=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 hmd_mix=lambda a,b,u:a+(b-a)*u
@@ -122,13 +122,14 @@ def deform(D,P):
     return X
 def hmd_spots(D,P):      # places the marks need: his raised leg's joints and the middle of the back of that thigh; his other leg's; the floor beside him, from where he lies down to the frame; the frame's far edge at the height of his heel; where his hips and lower back rest; the floor behind him, from one side of the doorway to the other
     H,K_,A=(P[IDX[b+'.R']] for b in('upperleg01','lowerleg01','foot')); a=unit(K_-H); b=-(D['upperleg02.R']@np.array([1.,0,0])); w=hmd_wall(); up=np.array([0,1.,0]); X=POSED['X']; big=np.argmax(WB,1)
-    r={'hmdhip':H,'hmdknee':K_,'hmdank':A,'hmdham':H+a*np.linalg.norm(K_-H)*.5+b*7.,'hmdhipL':P[IDX['upperleg01.L']],'hmdkneeL':P[IDX['lowerleg01.L']],'hmdankL':P[IDX['foot.L']],'hmdoverL':P[IDX['lowerleg01.L']]+up*15.,'hmdheelL':P[IDX['foot.L']]+up*15.,'hmdtoe':A+D['foot.R']@np.array([17.,-5.,0]),'hmdball':A+D['foot.R']@np.array([11.,-9.,0]),'hmdrise':np.array([w+HMD_DEEP,A[1],HMD_EDGE+HMD_TRIM])}
-    for i,x in enumerate((-72.,-10.,-44.,-24.)): r[f'hmdgo{i}']=np.array([w+x,FL,62.])
-    for i in(0,1): r[f'hmdside{i}']=np.array([w-HMD_BACK-112.,FL,-i*(HMD_OPEN-2*HMD_EDGE)])
+    r={'hmdhip':H,'hmdknee':K_,'hmdank':A,'hmdham':H+a*np.linalg.norm(K_-H)*.72+b*7.,'hmdhipL':P[IDX['upperleg01.L']],'hmdkneeL':P[IDX['lowerleg01.L']],'hmdankL':P[IDX['foot.L']],'hmdoverL':P[IDX['lowerleg01.L']]+up*15.,'hmdheelL':P[IDX['foot.L']]+up*15.,'hmdtoe':A+D['foot.R']@np.array([26.,-5.,0]),'hmdrise':np.array([w+HMD_DEEP,A[1],HMD_EDGE+HMD_TRIM])}
+    for i,x in enumerate((-72.,-10.,-56.,-22.)): r[f'hmdgo{i}']=np.array([w+x,FL,62.])
+    for i in(0,1): r[f'hmdside{i}']=np.array([w-HMD_BACK-92.,FL,-i*(HMD_OPEN-2*HMD_EDGE)])
     trunk=~np.isin(big,[i for m,i in IDX.items() if m.startswith(('upperarm','lowerarm','wrist','meta','finger','upperleg02','lowerleg','foot'))])
     for n,b_ in(('hmdseat','root'),('hmdloin','spine03')): x_=P[IDX[b_]][0]; q=X[(np.abs(X[:,0]-x_)<2)&(X[:,1]<FL+7)&trunk]; r[n]=np.array([x_,FL,q[:,2].max(initial=14.)])
     return r
 # ---- the doorway he lies through: ('hmddoor', the face turned to him along x, which wall is left out of the picture: 'near', his raised leg's; '', neither; 'far', neither and the whole doorway turned round)
+HMD_STUB=3.      # how much is left of a wall that is cut away, cm
 HMD_AJAR=14.      # how far past square its door stands open, degrees
 HMD_WALLS=(26.,70.)      # how far past the frame the wall is all there, and gone into the dark, cm
 def hmd_wallmat(side):      # calf.py's wall, fading away from the frame
@@ -139,18 +140,19 @@ def hmd_wallmat(side):      # calf.py's wall, fading away from the frame
         lo,hi=sorted((a[ax],b[ax])); r.inputs['From Min'].default_value=lo; r.inputs['From Max'].default_value=hi; r.inputs['To Min'].default_value,r.inputs['To Max'].default_value=(1.,0.) if a[ax]<b[ax] else (0.,1.)
         K_.new(g.outputs['Position'],s.inputs[0]); K_.new(s.outputs[ax],r.inputs['Value']); K_.new(r.outputs['Result'],mx.inputs[0]); K_.new(t.outputs[0],mx.inputs[1]); K_.new(face,mx.inputs[2]); K_.new(mx.outputs[0],out.inputs['Surface'])
     return _BP[k]
-BP_COL['hmdleaf']=('#56626e',.6); BP_KINDS+=('hmdwallnear','hmdwallfar','hmdleaf')      # they keep their own colour whatever the scheme, as the other walls do
+BP_COL.update(hmdleaf=('#56626e',.6),hmdknob=('#98a3ae',.35)); BP_KINDS+=('hmdwallnear','hmdwallfar','hmdleaf','hmdknob')      # they keep their own colour whatever the scheme, as the other walls do
 _hmd_mk=make
 def make(props,iron,chrome,pad):
     out=_hmd_mk([p for p in props if p[0]!='hmddoor'],iron,chrome,pad)
     for p in props:
         if p[0]=='hmddoor':
-            x,cut=p[1:]; T,t,h,y=HMD_DEEP,HMD_TRIM,HMD_HIGH,FL; z1,z0=HMD_EDGE,HMD_EDGE-HMD_OPEN; fr,dr,kn=(bp_mat(n) for n in('bpframe','hmdleaf','bpknob')); q=[]; W=HMD_WALLS[1]+2; f=(lambda v:z1+z0-v) if cut=='far' else (lambda v:v); bx=lambda lo,hi,m,bv:box((lo[0],lo[1],min(f(lo[2]),f(hi[2]))),(hi[0],hi[1],max(f(lo[2]),f(hi[2]))),m,bv)      # 'far': the whole doorway turned round, left for right
+            x,cut=p[1:]; T,t,h,y=HMD_DEEP,HMD_TRIM,HMD_HIGH,FL; z1,z0=HMD_EDGE,HMD_EDGE-HMD_OPEN; fr,dr,kn=(bp_mat(n) for n in('bpframe','hmdleaf','hmdknob')); q=[]; W=HMD_WALLS[1]+2; f=(lambda v:z1+z0-v) if cut=='far' else (lambda v:v); bx=lambda lo,hi,m,bv:box((lo[0],lo[1],min(f(lo[2]),f(hi[2]))),(hi[0],hi[1],max(f(lo[2]),f(hi[2]))),m,bv)      # 'far': the whole doorway turned round, left for right
             for side,a,b in(('near',z1+t,z1+t+W),('far',z0-t-W,z0-t)):
                 if side=='far' or cut!='near':
-                    m=hmd_wallmat('near' if f(a)>z0 else 'far'); v=bx((x+1.5,y,a),(x+T-1.5,y+262,b),m,.05)
+                    m=hmd_wallmat('near' if f(a)>z0 else 'far'); v=bx((x+1.5,y,a),(x+T-1.5,y+(262 if cut!='near' else h+t-1),b),m,.05)
                     for o in v: o.modifiers.clear(); o.data.shade_flat()
                     q+=v+bx((x+.3,y,a),(x+T-.3,y+8,b),m,.3)
+            if cut=='near': q+=bx((x+1.5,y,z1+t),(x+T-1.5,y+HMD_STUB,z1+t+W),hmd_wallmat('near'),.2)      # where that wall stands, cut off low
             for a,b in((z1,z1+t),(z0-t,z0)): q+=bx((x,y,a),(x+T,y+h,b),fr,.4)
             q+=bx((x,y+h,z0-t),(x+T,y+h+t,z1+t),fr,.4)
             if cut!='near':      # the wall over the door
