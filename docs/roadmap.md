@@ -14,7 +14,7 @@ One place to look. Kept up to date by the session that runs the project; last up
 | 4 | **The barbell exercises** | Done, live: the deadlift, the row, the squat, the bench press and the overhead press |
 | 5 | **The six gym machines**, which share one set of machine parts | Done, live: the leg extension, the seated leg curl, the lat pulldown, the chest press, the cable row and the leg press |
 | 6 | **The older lessons again**, with the softer body lines the newer ones have, and the weak spots noted on the way | Done, all ten. Live: the one-arm row, the goblet squat, the floor press, the Romanian deadlift and the two glute bridges. On staging, waiting for the next release: the box squat, the sumo deadlift, the incline push-up and the couch stretch |
-| 7 | **The six exercises no ready-made plan uses:** pullover, triceps stretch, hamstring stretch, wall push-up, push-up, Nordic curl | The pullover and the doorway hamstring stretch are on staging, waiting for the next release. The triceps stretch and the wall push-up are being made; the push-up and the Nordic curl follow, and keep their YouTube demo until then |
+| 7 | **The six exercises no ready-made plan uses:** pullover, triceps stretch, hamstring stretch, wall push-up, push-up, Nordic curl | The pullover, the doorway hamstring stretch and the overhead triceps stretch are on staging, waiting for the next release. The wall push-up and the Nordic curl are being made; the push-up follows, and keep their YouTube demo until then |
 | 8 | **The woman's body** in the same lessons | Not started, not decided |
 
 Which exercises have a lesson: the ones with `film: true` in `library.js`.

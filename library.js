@@ -1144,7 +1144,7 @@ const EX = {
     name: "Overhead Triceps Stretch", sets: 1, time: 30, perSide: true, rest: 10, getIn: 8, swap: 5,
     muscles: { main: ["triceps"], help: ["lats"] },
     type: "stretch", level: "beginner", easyOn: [], loads: [],
-    kit: [],
+    kit: [], film: true,
     key: "Gentle pressure; keep your ribs down",
     // sources for every reason and mistake: docs/sources.md
     setup: [
