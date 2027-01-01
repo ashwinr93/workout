@@ -78,7 +78,7 @@ def pose_bones(D,P):
         o.data.vertices.foreach_set('co',theirs(x).astype('f4').ravel()); o.data.update()
 POSED={}; PROPS={}
 _make=make
-def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['w2']=w[1] if len(w)>1 else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['cushion']=next((q for q in pr if q[0]=='cushion'),None); PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); PROPS['edge']=next((np.array([q[1],q[5],q[4]]) for q in pr if q[0]=='seat'),None); return _make(pr,*a)
+def make(pr,*a): w=[q[1] for q in pr if q[0]=='db']; PROPS['w']=w[0] if w else None; PROPS['w2']=w[1] if len(w)>1 else None; PROPS['kinds']=[q[0] for q in pr]; PROPS['couch']=next((q for q in pr if q[0]=='couch'),None); PROPS['cushion']=next((q for q in pr if q[0]=='cushion'),None); PROPS['rail']=next((np.array([q[1]-2,q[3],q[2]]) for q in pr if q[0]=='chair'),None); PROPS['edge']=next((np.array([q[1],q[5],q[4]]) for q in pr if q[0]=='seat'),None); return _make(pr,*a)
 _dp=deform
 def deform(D,P): POSED.update(D={k:v.copy() for k,v in D.items()},P=P.copy()); POSED['X']=_dp(D,P); return POSED['X']
 def bones_shot(path,others,key):
@@ -188,6 +188,7 @@ def spots(D,P):      # places worth naming, in the picture
         s1,s2=P[IDX['upperarm01.R']],P[IDX['upperarm01.L']]; n_=D['spine01']@np.array([-1.,0,0]); m_=(s1+s2)/2*np.array([1,0,1])+np.array([0,s2[1]+2.,0])+n_*21; z_=D['spine01']@np.array([0,0,27.]); r.update({'shoulderL':s2,'palmL':(P[IDX['wrist.L']]+P[IDX['finger3-1.L']])/2,'levR':m_+z_,'levL':m_-z_,'flank':P[IDX['spine03']]+D['spine03']@np.array([5.,-3.,11.])})
     if 'couch' in PROPS['kinds']:      # the couch stretch: the cushion's near front corner, the middle of the foot on the couch, his hands on his thigh
         cu=PROPS['cushion']; f_=POSED['X'][WB[:,IDX['foot.R']]>.6]; r.update({'pad':np.array([cu[1]+11.,FL+7.,cu[2]+11.]),'footTop':f_.mean(0),'palms':(P[IDX['finger3-1.R']]+P[IDX['finger3-1.L']])/2})
+        q_=PROPS['couch']; h_=HEADS[IDX['upperleg01.R']]; k_=HEADS[IDX['lowerleg01.R']]; near=lambda q:POSED['X'][np.argmin(((RESTB-q)**2).sum(1))]; r.update({'seatM':np.array([q_[1]-24.,q_[2]+4.,8.]),'thighM':near(h_*.45+k_*.55+np.array([9.,0,1.])),'flexor':near(h_+np.array([9.,3.,2.]))})      # the middle of the couch's seat; the middle of his back thigh's front, and the front of that hip
     if 'fp' in D:      # the floor press: his other arm, the floor under each elbow, the line down each side of him, the front of the near shoulder
         T=D['spine01']; on=lambda x:np.array([x[0],FL,x[2]])
         for s,n,sg in(('.R','R',1.),('.L','L',-1.)): S_,E_=P[IDX['upperarm01'+s]],P[IDX['lowerarm01'+s]]; r.update({'sho'+n:S_,'elb'+n:E_,'elbF'+n:on(E_),'side'+n:np.array([P[IDX['upperleg01'+s]][0],E_[1],S_[2]]),'hand'+n:P[IDX['finger3-1'+s]],'w'+n:np.array(PROPS['w' if n=='R' else 'w2'])})
@@ -253,6 +254,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'oa' in D: r.update(oa_spots(D,P))
     if 'fpn' in D: r.update(fpn_spots(D,P))
     if 'gsq' in D: r.update(gsq_spots(D,P))
+    if 'bxs' in D: r.update(bxs_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -265,7 +267,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if any(q=='bench' for q in PROPS['kinds']): a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key)
     if 'cr' in D: a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key,*(('ytt',0,('upperback',)) if 'yt' in D else('crrow',0)))
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
-    if 'fpn' in D and 'real' in looks: fpn_red(o)
+    if ('fpn' in D or 'iu' in D) and 'real' in looks: fpn_red(o)
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
     if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
     if 'bnp' in D and 'real' in looks: swell_press(o,D,P,key,'bnprep')
@@ -280,8 +282,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'ep' in D and 'real' in looks: ep_swell(o,D,P,key)
     if 'sb' in D and 'real' in looks: sb_swell(o,D,P,key)
     if 'tb' in D and 'real' in looks: tb_swell(o,D,P,key)
-    if 'bq' in D or 'bbsq' in D or 'gsq' in D: bq_smooth(o)
-    if('bq' in D or 'bbsq' in D or 'gsq' in D) and 'real' in looks: bq_swell(o,D,P,key)
+    if 'bq' in D or 'bbsq' in D or 'gsq' in D or 'bxs' in D: bq_smooth(o)
+    if('bq' in D or 'bbsq' in D or 'gsq' in D or 'bxs' in D) and 'real' in looks: bq_swell(o,D,P,key)
     if 'lx' in D: bq_smooth(o)
     if 'lx' in D and 'real' in looks: lx_swell(o,D,P,key)
     if 'lc' in D: bq_smooth(o)
@@ -297,6 +299,8 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'cq' in D: cq_red(o)
     if 'tw' in D: tw_under(); tw_red(o); 'real' in looks and swell_row(o,D,P,key,'twrow',0)
     if 'sumo' in D and 'real' in looks: swell_sumo(o,D,P,key)
+    if 'sumo' in D and 'real' in looks: su_red(o,SET[key][1][0])
+    if key in('kh','kg') and 'real' in looks: co_red(o,SET[key][1][0][0])
     if 'dlb' in D and 'real' in looks: dlb_swell(o,D,P,key)
     if 'bbrw' in D and key!='bbrwarm': bbrw_red(o)
     if 'bbrw' in D and key!='bbrwarm' and 'real' in looks: swell_row(o,D,P,key,'bbrwrow',0)

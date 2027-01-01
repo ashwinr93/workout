@@ -16,10 +16,12 @@ IU_MTP={s:(head('toe1-1'+s),head('toe5-1'+s)) for s in('.R','.L')}      # the jo
 def iu_foot(D,s,pitch,yaw=None):      # his foot up on its toes: the heel lifted pitch degrees round the line his toes bend at, the toes left flat (deform, below); gives where the ankle is from the middle of that line
     F0=ry((-4. if s=='.R' else 4.) if yaw is None else yaw)@EYE3; a,b=IU_MTP[s]; ax=unit(F0@((a-b) if s=='.L' else (b-a))); ax=unit(ax*[.5,0,1]); F=about(ax,-pitch)@F0; c=(a+b)/2; D['foot'+s]=F; D['toes'+s]=np.vstack([F0,c,ax,[pitch,0,0]]); return F@(HEADS[IDX['foot'+s]]-c)
 def iu_ball(s): return (IU_MTP[s][0]+IU_MTP[s][1])/2
-def iu_legs(D,P,feet):      # both legs to where the balls of his feet are (x, how far off the floor, how far the heel is up); a planted heel comes up by itself if the leg is too short to leave it down
+def iu_legs(D,P,feet,soft=None):      # both legs to where the balls of his feet are (x, how far off the floor, how far the heel is up); a planted heel comes up by itself if the leg is too short to leave it down
     for s,sg in(('.R',1.),('.L',-1.)):
         x,up,pitch=feet[s]; H=P[IDX['upperleg01'+s]]; L=(SEG[s]+SEG2[s])*.9985
         def ankle(p): o=iu_foot(D,s,p); return np.array([x,iu_ball(s)[1]+up,sg*IU_FEET+o[2]*0])+o*[1,1,0]
+        if soft:      # walking back: a leg comes near its full length gently, its heel lifting a little early, so the knee never snaps
+            q=np.linalg.norm(ankle(pitch)-H)/L; L=min(L,L*(q-.007*np.logaddexp(0,(q-soft)/.007)))
         if np.linalg.norm(ankle(pitch)-H)>L: pitch=halve(pitch,70.,12,lambda p:np.linalg.norm(ankle(p)-H)<=L)
         leg_to(D,P,s,ankle(pitch)); P=fk(D,P[IDX['root']])
     return P
@@ -72,17 +74,17 @@ IU_NEAR0=(12.,30.)      # stood with his hands on the edge: how far his arms lea
 def iu_rise(u):      # in the straight line, his heels still down (0), then up on his toes (1, where the push-up starts); his weight comes forward over his hands
     g=iu_place(IU_TABLE); p=g['pit'](g['top'])*u; th=g['top'] if u>=1 else halve(g['rest']-12,g['top']+12,12,lambda t:(lambda D,P:iu_reach(P,'.R',iu_wrist('.R',g))-iu_long(P,'.R'))(*iu_line(t,p))>=0)
     D,P=iu_line(th,p); P=iu_hands(D,P,g); D['iu']=np.array([g['edge'],IU_TABLE]); return D,P,iu_kit(IU_TABLE)
-def iu_stood(ps,lean,feet,g,hip=0.):      # leaning on the edge with long arms: ps, how far they lean from hanging
+def iu_stood(ps,lean,feet,g,hip=0.,soft=None):      # leaning on the edge with long arms: ps, how far they lean from hanging
     pe=lean+hip; D=iu_trunk(lean,pe,pe,lean*.8,lean*.7); P=fk(D,np.zeros(3)); w=iu_wrist(max(('.R','.L'),key=lambda s:g.get('out',{}).get(s,(0,0))[0]),g)*[1,1,1]; w[2]=abs(w[2]); w[1]=FL+g['h']+iu_flat('.R')[1]-.3; a=np.radians(ps); dz=w[2]-P[IDX['upperarm01.R']][2]; L=np.sqrt((iu_long(P,'.R')-1.6*min(1.,max(0.,(41.-ps)/29.)))**2-dz**2); sh=(P[IDX['upperarm01.R']]+P[IDX['upperarm01.L']])/2; P=fk(D,P[IDX['root']]+np.array([w[0]-L*np.sin(a),w[1]+L*np.cos(a),0])-sh*[1,1,0])
     for n in('upperleg01','upperleg02','lowerleg01','lowerleg02'):
         for s in('.R','.L'): D[n+s]=rz(6. if n[0]=='u' else -6.)@rz(pe)@D[n+s]      # hanging straight, the knees soft and pointing ahead
-    P=fk(D,P[IDX['root']]); return D,iu_legs(D,P,feet)
+    P=fk(D,P[IDX['root']]); return D,iu_legs(D,P,feet,soft)
 def iu_ends():      # his arms and his lean at both ends of the walk, and where his feet start
     if 'ends' not in _IU:
         g=iu_place(IU_TABLE); D,P,_=iu_rise(0.); w=iu_wrist('.R',g); S_=P[IDX['upperarm01.R']]; ps1=np.degrees(np.arctan2(w[0]-S_[0],S_[1]-w[1])); D0=iu_trunk(IU_NEAR0[1]); P0=fk(D0,np.zeros(3)); hx=(P0[IDX['upperleg01.R']]-P0[IDX['upperarm01.R']])[0]+w[0]-iu_long(P0,'.R')*np.sin(np.radians(IU_NEAR0[0])); _IU['ends']=(ps1,90.-g['rest'],hx+16.)
         print('LOG incline walk: arms lean',round(float(ps1),1),'body leans',round(float(90-g['rest']),1),'his feet start at',round(float(hx+16.),1))
     return _IU['ends']
-IU_STEPS=(('.R',.03,.27,.55),('.L',.25,.50,.55),('.R',.48,.74,1.),('.L',.72,.98,1.))      # which foot, from when, until when, and how much of the way back it has gone by then
+IU_STEPS=(('.R',.02,.30,.55),('.L',.24,.54,.55),('.R',.48,.77,1.),('.L',.71,.99,1.))      # which foot, from when, until when, and how much of the way back it has gone by then
 def iu_walk(u):      # his hands on the edge, his feet walked back a step at a time (0 to 1, where iu_rise(0) starts)
     if u>=1: return iu_rise(0.)
     g=iu_place(IU_TABLE); ps1,l1,x0=iu_ends(); feet={}
@@ -90,9 +92,16 @@ def iu_walk(u):      # his hands on the edge, his feet walked back a step at a t
         done=0.; up=pt=0.
         for f,a,b,to in IU_STEPS:
             if f!=s or u<=a: continue
-            v=min(1.,(u-a)/(b-a)); fr=done; done=fr+(to-fr)*iu_ez(v); up=4.5*np.sin(np.pi*v)**1.3; pt=16.*np.sin(np.pi*v)
+            v=min(1.,(u-a)/(b-a)); fr=done; done=fr+(to-fr)*iu_ez(v); up=4.5*np.sin(np.pi*v)**2; pt=16.*np.sin(np.pi*v)**2
         feet[s]=(x0*(1-done),up,pt)
-    w=iu_ez(u); D,P=iu_stood(IU_NEAR0[0]+(ps1-IU_NEAR0[0])*w,IU_NEAR0[1]+(l1-IU_NEAR0[1])*w,feet,g); P=iu_hands(D,P,g); D['iu']=np.array([g['edge'],IU_TABLE]); return D,P,iu_kit(IU_TABLE)
+    w=iu_ez(u); D,P=iu_stood(IU_NEAR0[0]+(ps1-IU_NEAR0[0])*w,IU_NEAR0[1]+(l1-IU_NEAR0[1])*w,feet,g,soft=.985); P=iu_hands(D,P,g); D['iu']=np.array([g['edge'],IU_TABLE]); z=iu_ez((u-.8)/.2)
+    if z>0:      # the last of it runs into the pose the rise starts from, to the millimetre: two nearly straight legs can have their knees centimetres apart
+        if 'rise0' not in _IU: _IU['rise0']=iu_rise(0.)
+        D1,P1,_=_IU['rise0']; rt=IDX['root']; g_=P[rt]+(P1[rt]-P[rt])*z
+        for n in D:
+            if n in D1 and D[n].shape==(3,3) and n!='iu': D[n]=slerp(D[n],D1[n],z)
+        P=fk(D,g_)
+    return D,P,iu_kit(IU_TABLE)
 IU_SPREAD=17.      # hands too wide: how far out each has gone, cm
 def iu_wide(u):      # leaning on the edge where the walk starts: his hands under his shoulders (0), then moved out wide one after the other (1), the thing not to do
     g=dict(iu_place(IU_TABLE)); _,_,x0=iu_ends(); g['out']={s:(IU_SPREAD*iu_ez(v),3.*np.sin(np.pi*min(1.,max(0.,v)))**1.3) for s,v in(('.R',u/.5),('.L',(u-.5)/.5))}
@@ -105,7 +114,7 @@ def iu_on(u):      # stood at the table, arms by his sides (0), then leaning in,
         for s in('.R','.L'): D[n+s]=rz(6. if n[0]=='u' else -6.)@rz(IU_NEAR0[1]*a)@D[n+s]
     P=fk(D,np.zeros(3)); an=mid(P1,'foot'); h1=mid(P1,'upperleg01'); h0=np.array([an[0]+3.5,an[1]+.992*(SEG['.R']+SEG2['.R']),0]); P=fk(D,P[IDX['root']]+(h0+(h1-h0)*a-mid(P,'upperleg01'))*[1,1,0]); P=iu_legs(D,P,{s:(x0,0.,0.) for s in('.R','.L')})
     for s,sg in(('.R',1.),('.L',-1.)):
-        Q={k:v.copy() for k,v in D.items()}; P0=reach_out(Q,P.copy(),s,*IU_HANG); fw=unit(P0[IDX['wrist'+s]]-P0[IDX['lowerarm01'+s]]); set_hand(Q,s,fw,np.array([.25,0,-sg])); curlset(Q,s,10,16,10,6); W0,W1=P0[IDX['wrist'+s]],P1[IDX['wrist'+s]]; e0=P0[IDX['lowerarm01'+s]]-(P0[IDX['upperarm01'+s]]+W0)/2
+        Q={k:v.copy() for k,v in D.items()}; P0=reach_out(Q,P.copy(),s,*IU_HANG); fw=unit(P0[IDX['wrist'+s]]-P0[IDX['lowerarm01'+s]]); W_=basis(fw,np.array([-.25,0,-sg]))@basis(HAND[s]['hd'],HAND[s]['pn']).T; Q.update({n+s:W_@m for n,m in {**easy_hand(s,.4,1.7),**{q:m for q,m in bd_long(s).items() if q.startswith('finger1')}}.items()}); W0,W1=P0[IDX['wrist'+s]],P1[IDX['wrist'+s]]; e0=P0[IDX['lowerarm01'+s]]-(P0[IDX['upperarm01'+s]]+W0)/2
         to=W0+(W1-W0)*w+np.sin(np.pi*w)*np.array([-7.,10.,2.*sg])*(1 if w<1 else 0); P=arm_ik(D,P,s,to,(1-w)*unit(e0)+w*iu_pole(D,s,IU_ELB[0]),IU_GIRD); q=iu_ez(w*1.1)
         for n in['wrist']+[f'metacarpal{i}' for i in range(1,5)]+FING: D[n+s]=slerp(Q[n+s],D1[n+s],q)
         settle(D,P,s); P=fk(D,P[IDX['root']])
@@ -141,5 +150,5 @@ def iu_spots(D,P):      # places the marks need: his line from head to heels, hi
         S_,E_,W_=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); f=X[(big==IDX['foot'+s])]; heel=f[np.argmin((RESTB[big==IDX['foot'+s]][:,0]))]; r.update({'sho'+n:S_,'elb'+n:E_,'wri'+n:W_,'hand'+n:(W_+P[IDX['finger3-1'+s]])/2,'fing'+n:P[IDX['finger3-1'+s]],'side'+n:S_-T[:,1]*30.,'heel'+n:heel,'ball'+n:np.array([P[IDX['foot'+s]][0]+(D['foot'+s]@(iu_ball(s)-HEADS[IDX['foot'+s]]))[0],FL,P[IDX['foot'+s]][2]]),'ank'+n:P[IDX['foot'+s]]})
     c=X[IU_SKIN]; e=c-[edge,y,0]; k=np.where(np.abs(RESTB[IU_SKIN][:,2])<3.,np.where(e[:,0]<0,np.where(e[:,1]<0,-e[:,0],np.hypot(e[:,0],e[:,1])),e[:,1]),99.).argmin()
     a_,e_=(HEADS[IDX[b+'.R']] for b in('upperarm01','lowerarm01')); m=lambda b:(P[IDX[b+'.R']]+P[IDX[b+'.L']])/2
-    r.update({'iuhead':P[IDX['head']]+D['head']@np.array([1.,6.,0]),'iusho':m('upperarm01'),'iuhip':m('upperleg01'),'iuknee':m('lowerleg01'),'iuank':m('foot'),'iuheel':(r['heelR']+r['heelL'])/2,'iuchest':c[k],'iuedge':np.array([edge,y,0]),'iupress':np.array([edge+27,y,15.]),'edgeR':np.array([edge,y,IU_TOP[0]]),'edgeL':np.array([edge,y,-IU_TOP[0]]),'iubelly':P[IDX['spine04']]+D['spine04']@np.array([11.,0,0]),'iubum':P[IDX['upperleg01.R']]+D['root']@np.array([-11.,-4.,0]),'iufoot':np.array([edge+6.5,FL,IU_TOP[0]-6.5]),'iufar':np.array([edge+IU_TOP[1]-6.5,FL,IU_TOP[0]-6.5]),'chest':near(np.array([a_[0]+13.,a_[1]-8.,2.])),'chestR':near(np.array([a_[0]+12.,a_[1]-7.,9.])),'deltR':near(a_+np.array([8.,0.,3.])),'triR':near(a_+(e_-a_)*.5+np.array([-9.,0,0]))}); return r
+    r.update({'iuhead':P[IDX['head']]+D['head']@np.array([1.,6.,0]),'iusho':m('upperarm01'),'iuhip':m('upperleg01'),'iuknee':m('lowerleg01'),'iuank':m('foot'),'iuheel':(r['heelR']+r['heelL'])/2,'iuchest':c[k],'iuedge':np.array([edge,y,0]),'iupress':np.array([edge+27,y,15.]),'edgeR':np.array([edge,y,IU_TOP[0]]),'edgeL':np.array([edge,y,-IU_TOP[0]]),'iubelly':P[IDX['spine04']]+D['spine04']@np.array([11.,0,0]),'iubum':P[IDX['upperleg01.R']]+D['root']@np.array([-11.,-4.,0]),'iutall':np.array([edge-7.,y,0]),'iutallF':np.array([edge-7.,FL,0]),'iufoot':np.array([edge+6.5,FL,IU_TOP[0]-6.5]),'iufar':np.array([edge+IU_TOP[1]-6.5,FL,IU_TOP[0]-6.5]),'chest':near(np.array([a_[0]+13.,a_[1]-8.,2.])),'chestR':near(np.array([a_[0]+12.,a_[1]-7.,9.])),'deltR':near(a_+np.array([8.,0.,3.])),'triR':near(a_+(e_-a_)*.5+np.array([-9.,0,0]))}); return r
 MOVES.update(iupush=iu_at,iulow=iu_lower,iuflare=iu_flare,iusag=iu_sag,iurise=iu_rise,iuwalk=iu_walk,iuwide=iu_wide,iuon=iu_on)

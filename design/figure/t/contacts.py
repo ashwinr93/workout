@@ -91,7 +91,7 @@ def bare(ex,u):      # the bridge without a weight: back, head, feet, palms and 
 for ex,n in(('gb',5),('gbsit',7),('gbarms',7),('gbfeet',5),('gbfar',4),('gbwalk',4),('gbhigh',3)):
     for u in np.linspace(0,1,n): bare(ex,u)
 def squat_check(mv,u):      # a squat: both feet flat on the floor all the way (one at a time while he steps back), his seat just reaching the bench at the bottom and never in it, and his hands and any weight clear of his legs and the bench
-    global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); own=lambda *b:np.isin(a,[i for n,i in IDX.items() if n.startswith(b)]); f=[float(X[own('foot'+s,'toe')&(X[:,2]*g>0)][:,1].min()-FL) for s,g in(('.R',1),('.L',-1))]; w=[]; step=mv.startswith('boxstep')
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); own=lambda *b:np.isin(a,[i for n,i in IDX.items() if n.startswith(b)]); f=[float(X[own('foot'+s,'toe')&(X[:,2]*g>0)][:,1].min()-FL) for s,g in(('.R',1),('.L',-1))]; w=[]; step=mv.startswith('bxsstep')
     if min(f)<-1. or max(f)>(5. if step and 0<u<1 else .6) or step and min(f)>.8: w.append('feet')
     hd=own('wrist','meta','finger'); lg=X[own('upperleg','lowerleg')]; h=min(float(np.linalg.norm(lg-x,axis=1).min()) for x in X[hd][::9]); r={'hand to leg':h}
     if h<1.2: w.append('hand in his leg')
@@ -99,14 +99,16 @@ def squat_check(mv,u):      # a squat: both feet flat on the floor all the way (
     for q in pr:
         if q[0]=='seat':
             x0,x1,z0,z1,y=q[1:]; m=(X[:,0]>x0)&(X[:,0]<x1)&(np.abs(X[:,2])<z1); g=float(X[m&own('root','pelvis','upperleg','spine')][:,1].min()-y) if (m&own('root','pelvis','upperleg','spine')).any() else 99.; r['seat']=g; low=m&(X[:,1]<y-1)&(X[:,1]>y-7.5)
-            if g<-.8 or u==1 and mv=='boxsquat' and g>.1: w.append('seat')
+            if g<-.8 or u==1 and mv in('bxsrep','bxsdb') and g>.1: w.append('seat')
             if low.any(): w.append('in the bench: '+' '.join(sorted({n for n,i in IDX.items() if (a[low]==i).any()})))
         if q[0]=='db':
             g=db_depth(X,*q[1:4],DB) if len(q)>3 else db_depth(X,q[1],unit(q[2]),unit(np.cross(q[2],[0,0,1.])),DB); b=float(g[~hd].min()); r['weight to him']=min(r.get('weight to him',9),b); w+=['weight in him']*(b<-.35)
             if mv.startswith('goblet'):      # both hands close round its top without sinking in, all through the rep; while it is lifted, only never in it
                 for s in('.R','.L'): x=float(g[ends_of(s)].min()); r['hand'+s]=x; w+=['hand'+s+' in the weight']*(x<-1.5)+['hand'+s+' off the weight']*(x>.2 and (mv!='gobletup' or u==1))
+    if mv in('bxsdb','bxsstepdb'):      # a dumbbell in each hand: each hand shut on its own, not in it
+        for q,s in zip([q for q in pr if q[0]=='db'],('.R','.L')): x=float((db_depth(X,*q[1:4],DB) if len(q)>3 else db_depth(X,q[1],unit(q[2]),unit(np.cross(q[2],[0,0,1.])),DB))[ends_of(s)].min()); r['hand'+s]=x; w+=['hand'+s+' in the weight']*(x<-1.5)+['hand'+s+' off the weight']*(x>.2)
     bad+=len(w); print('LOG',mv,round(float(u),2),'feet',np.round(f,1),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
-for mv,n in(('boxsquat',11),('boxsquatdb',5),('boxstep',13),('boxseat',5),('boxcave',5),('gobletsquat',21),('gobletup',26),('gobletcave',9)):
+for mv,n in(('bxsrep',21),('bxsdb',9),('bxsstep',21),('bxsstepdb',5),('bxsseat',7),('bxscave',9),('gobletsquat',21),('gobletup',26),('gobletcave',9)):
     for u in np.linspace(0,1,n): squat_check(mv,u)
 def edge_check(mv,u):      # the incline push-up: both hands flat on the table or the bench (their flesh gives up to 1.3 cm), nothing else in it, the balls of his feet or both soles on the floor except the foot that steps, his chest near the edge at the bottom and clear of it
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); e,h=pr[0][1:]; big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); top=X[:,1]-FL-h; over=(X[:,0]>e)&(np.abs(X[:,2])<IU_TOP[0])&(top>-14); w=[]
@@ -120,8 +122,8 @@ for mv,n in(('iuon',11),('iuwide',5),('iuwalk',9),('iurise',4),('iupush',7),('iu
     for u in np.linspace(0,1,n): edge_check(mv,u)
 def sumo_check(mv,u):      # the sumo deadlift: both feet flat (one may be off the floor while it steps), both hands shut on the handle and clear of each other, the dumbbell on the floor, nearly on it or lifted, and never in his legs
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); q=pr[0]; g=db_depth(X,*q[1:]); own=np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(('foot','toe'))]); low=float(q[1][1]-SU_SR*1.06*.866-FL)
-    r=dict(feet=float(part(X,'foot')[:,1].min()-FL),hands=float(g[HANDS].min()),body=float(g[~HANDS].min()),apart=float(X[ends_of('.R')][:,2].min()-X[ends_of('.L')][:,2].max()),low=low); shut=mv not in('sumofeet',) and not(mv=='sumotake' and u<1)
-    w=[n for n,q_ in(('feet',not -1.6<=r['feet']<=.8),('hands',shut and not -1.2<=r['hands']<=.1 or r['hands']<-1.2),('body',r['body']<-1.3),('hands in each other',shut and r['apart']<-1),('dumbbell',low<-.1 or mv in('sumofeet','sumotake','sumoset') and low>.5 or mv=='sumodl' and u==1 and not 2<low<7)) if q_]
+    r=dict(feet=float(part(X,'foot')[:,1].min()-FL),hands=float(g[HANDS].min()),body=float(g[~HANDS].min()),apart=float(X[ends_of('.R')][:,2].min()-X[ends_of('.L')][:,2].max()),low=low); shut=mv not in('sumofeet',) and not(mv=='sumotake' and u<1); k=np.argmax(WB,1); r['finger']=float(min(g[k==i].min() for n,i in IDX.items() if n.startswith('finger') and (k==i).any()))
+    w=[n for n,q_ in(('feet',not -1.6<=r['feet']<=.8),('hands',shut and not -1.2<=r['hands']<=.1 or r['hands']<-1.2),('body',r['body']<-1.3),('a finger in the handle',shut and r['finger']<-.35),('hands in each other',shut and r['apart']<-1),('dumbbell',low<-.1 or mv in('sumofeet','sumotake','sumoset') and low>.5 or mv=='sumodl' and u==1 and not 2<low<7)) if q_]
     bad+=len(w); print('LOG ',mv,round(float(u),2),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
 for mv,n in(('sumofeet',7),('sumotake',9),('sumoset',3),('sumolift',5),('sumodl',7),('sumofault',3)):
     for u in np.linspace(0,1,n): sumo_check(mv,u)
