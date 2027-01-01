@@ -207,6 +207,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'press' in D: c_,F_=D['press'][0],D['press'][1:4]; r['lap']=c_+F_@np.array([3.,-5.,15.])      # the fold of his hip on the near side, just under the weight
     if 'iu' in D: r.update(iu_spots(D,P))
     if 'wpu' in D: r.update(wpu_spots(D,P))
+    if 'fpu' in D: r.update(fpu_spots(D,P))
     if 'bd' in D: r.update(bd_spots(D,P))
     if 'ip' in D: r.update(ip_spots(D,P))
     if 'tn' in D: r.update(tn_spots(D,P))
@@ -278,6 +279,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
     if 'pbd' in D: pbd_smooth(o)
     if 'wpu' in D and 'real' in looks: key=='wpufront' or pbd_red(o); swell_press(o,D,P,key,'wpurep')
+    if 'fpu' in D and 'real' in looks: key=='fpufront' or pbd_red(o); swell_press(o,D,P,key,'fpurep')
     if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
     if 'bnp' in D and 'real' in looks: swell_press(o,D,P,key,'bnprep')
     if 'chp' in D and 'real' in looks: swell_press(o,D,P,key,'chprep')
