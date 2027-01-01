@@ -1,50 +1,47 @@
-# The sumo deadlift with one dumbbell. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'rep' (from the side), 'front', 'work' (from behind) and 'inner' (front, muscles in red) parts go from standing (0) to the dumbbell nearly at the floor (1).
-HOVER=.6      # of the 'take' part: his open hands are just above the handle
+# The sumo deadlift with one dumbbell. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'rep' (near the side), 'front', 'work' (from behind) and 'inner' (between front and side: the loop) parts go from standing (0) to the dumbbell nearly at the floor (1).
+# Parts: 'feet' (steps out over the dumbbell), 'toes' (close, from above), 'take' (squats down until his open hands are just above the handle), 'grip' (close on his hands, from there to shut), 'set' (shoulders hanging, then set), 'lift', 'low' (close on a foot and the dumbbell: the last bit of the way down), 'fault' (his hips shooting up). 'glutes', 'inners' and 'hams' are the way up in three pieces, one muscle red in each.
+G1,G2=.7,.35      # where on the way up the red passes from the glutes to the inner thighs, and on to the hamstrings
+LOW=.85      # where 'low' starts
 BEATS=[
- B([('next',.3),('name',1.3),('works',2.81)],[('inner','real',0,0,0.42),('inner','real',0,1,2.44),('work','real',1,1,0.42),('work','real',1,0,2.55),('work','real',0,0,0.54)],[C(3.11,4.00,'Glutes'),('from_',3.21,4.00,'glute',-1.0,-0.25),C(4.05,5.13,'Adductors','your inner thighs'),C(5.18,6.17,'Hamstrings'),('from_',5.28,6.17,'ham',1.0,0.15)]),
- B([('kit',.35),('setup0',2.1)],[('feet','plain',0,0,1.8),('feet','plain',0,1,2.3),('feet','plain',1,1,4.3)],[C(.35,1.9,'One dumbbell'),C(2.1,4.1,'Feet wide'),('wide',3.6,4.6),C(4.2,6.,'Toes','turned slightly out'),('toes',4.7,6.),C(6.1,8.2,'Wide stance','keeps you more upright'),('wide',6.1,8.2)]),
- B([('setup1',.3)],[('take','plain',0,0,.2),('take','plain',0,HOVER,2.5),('take','plain',HOVER,1,1.9),('take','plain',1,1,.4)],[C(.4,2.65,'Squat down','hips back, back flat'),C(2.8,4.9,'Both hands','on the handle')]),
- B([('setup2',.2)],[('round','plain',0,0,.35),('round','plain',0,1,.8),('set','plain',0,0,.35),('set','plain',0,1,1.3),('set','plain',1,1,2.)],[C(.3,1.45,'Brace','your stomach'),C(1.55,2.95,'Shoulders','down and back'),('roll',1.6,2.95),C(3.05,4.7,'Held firm','it steadies your lower back'),('stick',3.05,4.7)]),
- B([('setup3',.2)],[('lift','plain',0,1,2.1),('lift','plain',1,1,.6)],[C(.3,2.6,'Stand up','arms long'),('arms',.9,2.6)]),
- B([('move0',.3)],[('rep','plain',0,0,1.),('rep','plain',0,.55,2.6),('rep','plain',.55,.55,.5)],[C(.35,1.15,'Breathe in'),C(1.25,4.,'Hips back','and bend your knees'),('hips',1.35,3.7)]),
- B([('move1',.2)],[('rep','plain',.55,.75,1.3),('front','plain',.55,.85,2.3),('front','plain',.85,.85,2.2)],[C(.25,1.25,'Keep it close'),('close',.25,1.25),C(1.4,3.4,'Straight down','between your legs'),('drop',1.4,5.6),C(3.5,5.6,'Close to you','easier on your back')]),
- B([('move2',.15)],[('front','plain',.85,1,1.3),('front','plain',1,1,1.),('rep','plain',1,1,2.3)],[C(.25,2.3,'Lower','nearly to the floor'),('floor',.9,2.25),C(2.4,4.4,'Only as far','as your back stays flat'),('stick',2.4,4.4)]),
- B([('move3',.1)],[('rep','plain',1,1,.9),('rep','plain',1,0,3.),('rep','plain',0,0,.7)],[C(.15,.95,'Breathe out'),C(1.,2.1,'Push','through your heels'),('heel',1.,2.1),C(2.2,3.25,'Hips forward'),('push',2.2,3.25),C(3.35,4.5,'Stand tall')]),
- B([('feel0',.5),('feel1',5.45)],[('back','plain',0,1,.9),('work','real',0,0,.2),('work','real',0,1,1.9),('work','real',1,1,.6),('work','real',1,0,1.7),('inner','real',0,.6,1.5),('inner','real',.6,.6,1.3),('inner','real',.6,0,1.2)],[C(.9,3.2,'Glutes and thighs','do the lifting'),('from_',1.2,3.2,'glute',-1.,-.25),('from_',1.2,3.2,'ham',1.,.15),C(3.3,5.2,'Not your back'),C(5.5,8.8,'Inner thighs','work in a wide stance')]),
- B([('watch0',1.3)],[('rep','plain',0,1,1.3),('fault','plain',0,0,.2),('fault','plain',0,1,1.6),('fault','plain',1,1,1.4),('fault','plain',1,0,.7),('rep','plain',1,1,.3),('rep','plain',1,0,1.9),('rep','plain',0,0,.3)],[('fault',1.4,4.9),C(2.,4.5,'Not this','hips rising first',True),C(5.05,7.3,'This','chest and hips together'),('rise',5.05,6.9)]),
- B([('remember',.1),('key',1.05)],[('front','plain',0,0,1.9),('front','plain',0,1,2.),('front','plain',1,1,.4),('front','plain',1,0,1.7),('front','plain',0,0,.2)],[C(1.05,2.05,'Wide stance'),('wide',1.05,2.05),C(2.15,5.7,'Knees','follow your toes'),('knees',2.2,5.7)]),
+ B([('next',.3),('name',1.3),('works',2.75)],[('inner','real',0,0,.2),('inner','real',0,1,1.6),('inner','real',1,0,1.25),('glutes','real',0,0,.3),('glutes','real',0,1,.8),('inners','real',0,.7,.5),('inners','real',.7,0,.5),('hams','real',1,0,1.05),('hams','real',0,0,.2)],[C(3.1,4.1,'Glutes'),('from_',3.15,4.1,'glute',-1.,-.25),C(4.2,5.1,'Adductors','your inner thighs'),C(5.15,6.4,'Hamstrings','backs of your thighs'),('from_',5.2,6.4,'ham',1.,.15)]),
+ B([('kit',.35),('setup0',2.1)],[('feet','plain',0,0,1.8),('feet','plain',0,1,2.67),('toes','plain',0,0,1.63),('feet','plain',1,1,2.4)],[C(.35,1.9,'One dumbbell'),C(2.1,4.35,'Feet wide'),C(4.45,6.05,'Toes','turned slightly out'),('toes',4.5,6.05),C(6.15,8.4,'Wide stance','keeps you more upright'),('wide',6.2,8.4)]),
+ B([('setup1',.3)],[('take','plain',0,0,.2),('take','plain',0,1,2.4),('grip','plain',0,1,1.6),('grip','plain',1,1,.8)],[C(.4,2.55,'Squat down','hips back, back flat'),C(2.7,4.9,'Both hands','on the handle')]),
+ B([('setup2',.3)],[('set','plain',0,0,1.4),('set','plain',0,1,1.2),('set','plain',1,1,2.3)],[C(.35,1.4,'Brace','your stomach'),C(1.5,2.9,'Shoulders','down and back'),('roll',1.5,2.9),C(3.,4.8,'Held firm','steadies your back'),('stick',3.,4.8)]),
+ B([('setup3',.3)],[('lift','plain',0,1,2.2),('lift','plain',1,1,.5)],[C(.35,2.6,'Stand up','arms long')]),
+ B([('move0',.3)],[('rep','plain',0,0,.9),('rep','plain',0,.55,2.6),('rep','plain',.55,.55,.5)],[C(.35,1.15,'Breathe in'),C(1.25,3.9,'Hips back','and bend your knees'),('hips',1.35,3.7)]),
+ B([('move1',.2)],[('rep','plain',.55,.62,1.2),('front','plain',.62,LOW,2.),('rep','plain',LOW,LOW,2.5)],[C(.25,1.15,'Keep it close'),('close',.25,1.15),C(1.25,3.15,'Straight down','between your legs'),('drop',1.3,3.15),C(3.25,5.6,'Close to you','easier on your back')]),
+ B([('move2',.15)],[('low','plain',0,1,1.2),('low','plain',1,1,1.),('rep','plain',1,1,2.4)],[C(.25,2.15,'Lower','nearly to the floor'),('floor',.9,2.15),C(2.25,4.5,'Only as far','as your back stays flat'),('stick',2.3,4.5)]),
+ B([('move3',.1)],[('rep','plain',1,1,.9),('low','plain',1,0,1.3),('rep','plain',LOW,0,2.1),('rep','plain',0,0,.7)],[C(.15,.85,'Breathe out'),C(.95,2.15,'Push','through your heels'),('press',.95,2.15),C(2.25,3.5,'Hips forward'),('push',2.3,3.5),C(3.6,4.9,'Stand tall')]),
+ B([('feel0',.4),('feel1',5.4)],[('work','real',0,0,.4),('work','real',0,.5,1.7),('work','real',.5,.5,.9),('work','real',.5,0,1.5),('work','real',0,0,.8),('inner','real',0,.6,1.4),('inner','real',.6,.6,.9),('inner','real',.6,0,1.3)],[C(.5,3.1,'Glutes and thighs','do the lifting'),('from_',.7,3.1,'glute',-1.,-.25),('from_',.7,3.1,'ham',1.,.15),C(3.2,5.2,'Not your back'),C(5.4,8.8,'Inner thighs','work in a wide stance')]),
+ B([('watch0',.4)],[('fault','plain',0,0,.5),('fault','plain',0,1,1.5),('fault','plain',1,1,1.2),('fault','plain',1,0,.6),('rep','plain',1,1,.2),('rep','plain',1,0,1.9),('rep','plain',0,0,.4)],[('fault',.5,3.7),C(.6,3.3,'Not this','hips rising first',True),C(3.9,6.2,'This','chest and hips together'),('rise',4.,5.7)]),
+ B([('remember',.1),('key',1.05)],[('front','plain',0,0,1.5),('front','plain',0,1,1.9),('front','plain',1,1,.4),('front','plain',1,0,1.7),('front','plain',0,0,.2)],[C(1.05,2.05,'Wide stance'),C(2.15,5.6,'Knees','follow your toes'),('knees',2.2,5.6)]),
 ]
-REP=[('inner','real',0,0,1.1),('inner','real',0,1,2.5),('inner','real',1,1,.2),('inner','real',1,0,1.8),('inner','real',0,0,.3)]      # down, up; starts and ends standing, so it joins the lesson and itself; from in front, where his knees and his toes show
-REMIND=[('Knees','follow your toes',.3,5.5,'knees',1.),('Straight down','between your legs',.3,3.8,'drop',.5),('Lower','nearly to the floor',.3,3.9,'floor',2.8),('Chest and hips','rise together',3.3,5.15,'together',3.6),None]
+REP=[('inner','real',0,0,1.1),('inner','real',0,1,2.5),('inner','real',1,1,.2),('inner','real',1,0,1.8),('inner','real',0,0,.3)]      # down, up; starts and ends standing, so it joins the lesson and itself
+REMIND=[('Knees','follow your toes',.6,5.3,'knees',1.1),('Straight down','between your legs',.8,3.8,'drop',1.85),('Lower','nearly to the floor',.8,3.9,None,99),('Chest and hips','rise together',3.3,5.3,None,99),None]
 SAME={'Knees':'key','Straight down':'move1','Lower':'move2','Chest and hips':'watch0'}
-def from_(m,n,x,y): point(m,n,x,y,.10)
+def from_(m,n,x,y): point(m,n,x,y,.13)
 def wide(m):      # straight down from the outside of each shoulder: his feet are outside it
-    for s in('','L'): h,f=m.at('side'+s),m.at('sideF'+s); m.line([h,[h[0],f[1]]]); m.dot(h,.012)
-def toes(m):
-    for s in('','L'): a,b=m.at('toe'+s),m.at('way'+s); m.arrow([a+(b-a)*.55,a+(b-a)*(1.3+.5*m.grow())])
+    for s in('','L'): h,f=m.at('side'+s),m.at('sideF'+s); e=np.array([h[0],f[1]]); m.line([h,h+(e-h)*max(.1,m.grow(.6))],a=.6,w=.006); m.dot(h,.012); m.dot(e,.012)
+def toes(m):      # on the floor, the way each foot points
+    for s in('','L'): a,b=m.at('toe'+s),m.at('way'+s); m.arrow([a+(b-a)*.75,a+(b-a)*(1.3+.9*m.grow())])
 def roll(m): c=m.at('shoulder'); m.arrow([c+np.array([np.cos(r)*.085,-np.sin(r)*.085])/m.z for r in np.radians(np.linspace(20,20+165*max(.05,m.grow()),24))])
-def arms(m): a,b=m.at('shoulder'),m.at('weight'); m.line([a,a+(b-a)*.93])
-def hips(m): c=m.reach(m.at('glute'),(-1,-.1)); m.arrow([c,c+np.array([-.05-.06*m.grow(),0])/m.z])
+def hips(m): c=m.reach(m.at('glute'),(-1,-.1),.03); m.arrow([c,c+np.array([-.05-.09*m.grow(),.02])/m.z])
 def drop(m):      # the way the dumbbell goes, straight down to the floor; gone when there is no room left for an arrow
-    a,b=m.at('under'),m.at('pathB'); a=np.array([b[0],a[1]+.02]); b[1]>a[1]+.05 and m.arrow([a,b])
-def floor(m): a,b=m.at('floor'),m.at('floorL'); m.line([a+(b-a)*k for k in(-.12,1.12)])      # the floor under the dumbbell, with a little left between
-def close(m): c=m.reach(m.at('weight'),(1,0)); m.arrow([c+[.11,0],c+[.09*(1-m.grow(.4)),0]])
-def heel(m): c=m.at('heel')+[.004,.022]; m.arrow([c,c+np.array([0,.03+.018*m.grow()])])
-def push(m): c=m.reach(m.at('glute'),(-1,0)); m.arrow([c+np.array([-.12,0])/m.z,c+np.array([-.12+.115*m.grow(),0])/m.z])
-def fault(m):      # the white line stays where his back was; his hips shoot up and his back tips over
-    u=m.i/m.last if m.p=='fault' else 0.
+    a,b=m.at('under'),m.at('pathB'); a=np.array([b[0],a[1]+.02]); b[1]>a[1]+.06 and m.arrow([a,b])
+def floor(m): a,b=m.at('floor'),m.at('floorL'); c=a+[0,.012]; m.line([c-[.045,0],c+[.13,0]])      # the floor under the near end of the dumbbell, with a little left between
+def close(m): c=m.reach(m.at('weight'),(1,0),.03); m.arrow([c+[.15,0],c+[.05*(1-m.grow(.4)),0]])
+def press(m): c=m.at('heel')*.95+m.at('toe')*.05+[.0,.05]; m.arrow([c,c+[0,.05+.08*m.grow()]])      # under his heel, down into the floor
+def push(m): c=m.reach(m.at('glute'),(-1,0),.02); m.arrow([c+np.array([-.16,0])/m.z,c+np.array([-.13+.11*m.grow(),0])/m.z])
+def fault(m):      # the white line, where his back was, fades as the amber one leaves it, so that one line is left to read; his hips shoot up and his back tips over
     if m.p!='fault': return
-    B_=traced('fault','tail','neck',1,.013,-.04,1.02,0,True); g=min(1,u*1.6); m.line(B_[0],a=1-.4*u)
+    u=m.i/m.last; B_=traced('fault','tail','neck',1,.013,-.04,1.02,0,True); g=min(1,u*1.6); u<.6 and m.line(B_[0],a=1-u/.6)
     if u>.04: m.line(B_[m.i],tuple(round(a+(b-a)*g) for a,b in zip(WHITE,AMBER)),.0095,min(1,u*2.5))
     a,b=m.at('glute',0),m.at('glute')
     if a[1]-b[1]>.05: x=m.reach(b,(-1,0),.03)[0]; m.arrow([[x,a[1]],[x,b[1]]],AMBER,.0095,min(1,u*2.5))
 def rise(m):      # hips and chest, up together
     k=.05+.03*m.grow()
     for n,d,o in(('glute',-1,.035),('chest',1,.065)): c=m.reach(m.at(n),(d,0),o); m.arrow([c+[0,k],c-[0,k]])
-def together(m):      # from in front: one arrow beside his shoulder and one beside his hip, the same side and the same length, clear of him (the hip's stands outside his knee, which is wider), going up as one
-    k=.055+.02*m.grow(); s=m.at('sideL'); h=[m.at('kneeL')[0]+.05,m.at('hipL')[1]]
-    for x,y in((s[0]+.04,s[1]+.005),(h[0],h[1]+.02)): m.arrow([[x,y],[x,y-k]])
 def knees(m):      # each knee over its toes
     for s in('','L'): k,t=m.at('knee'+s),m.at('toe'+s); m.line([k,t]); m.dot(k,.014)
-MARKS.update(from_=from_,wide=wide,toes=toes,roll=roll,arms=arms,hips=hips,drop=drop,floor=floor,close=close,heel=heel,push=push,fault=fault,rise=rise,together=together,knees=knees)
-ON.update(roll='b',arms='bk',knees='bk',toes='b',wide='bk',floor='b',fault='b')
+MARKS.update({None:lambda m:None}); MARKS.update(from_=from_,wide=wide,toes=toes,roll=roll,hips=hips,drop=drop,floor=floor,close=close,press=press,push=push,fault=fault,rise=rise,knees=knees)
+ON.update(roll='b',knees='bk',toes='b',wide='bk',floor='b',fault='b')

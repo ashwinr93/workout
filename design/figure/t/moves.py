@@ -316,7 +316,7 @@ def hang_arm(D,N,s):      # an arm hanging clear of the thigh
     sg=1 if s=='.R' else -1; A_=np.array([[1,0,0],[0,.985,.174*sg],[0,-.174*sg,.985]])
     for k in arms_of(D):
         if k.endswith(s): D[k]=(A_ if not k.startswith(('clavicle','shoulder')) else EYE3)@D['spine01']@N[k]
-    curlset(D,s,10,16,8,8)
+    W_=D['wrist'+s]; D.update({n+s:W_@m for n,m in {**easy_hand(s,.4,1.7),**{q:m for q,m in bd_long(s).items() if q.startswith('finger1')}}.items()})      # an easy hand, as the box squat's
 def foot_on_seat(D,P,a,lift=0.):      # the back foot on the seat, toes where they end up, the instep down as far as his ankle points: with the shin level only his toes and knuckles touch, and the foot lies flat as the knee comes down
     fj=IDX['foot.R']; m=WB[:,fj]>.5; toe=tail('foot.R')-HEADS[fj]; F0=rz(FOOTB)@rotations(stand(),None)['foot.R']; shin0=P[fj]*0; end_=_I['foot']; T=end_+F0@toe; ank=end_.copy()
     for _ in range(4):
@@ -739,3 +739,5 @@ exec(open(S+'t/floorpr.py').read())
 exec(open(S+'t/goblet.py').read())
 exec(open(S+'t/romanian.py').read())
 exec(open(S+'t/bridges.py').read())
+exec(open(S+'t/boxsq.py').read())
+exec(open(S+'t/couchred.py').read())

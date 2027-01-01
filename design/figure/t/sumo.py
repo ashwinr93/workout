@@ -2,40 +2,48 @@
 # Everything hangs from one number, u: 0 stood tall with it, 1 with it on the floor. The rep goes only to SU_LOW, where it nearly touches; taking it and standing up with it use the last bit too.
 SU_ST,SU_TO=31.,26.      # each ankle from the middle, cm (his hip joints are 10.8, his shoulder joints 18); toes turned out, degrees
 SU_SR,SU_SL,SU_SH=5.8,33.4,6.2      # the dumbbell: half its height, its length, how thick each head is: its handle is long enough for two hands side by side
-SU_LEAN=58.      # how far his chest leans at the floor, degrees
+SU_LEAN=56.      # how far his chest leans at the floor, degrees
 SU_AHEAD=16.5      # how far in front of his ankles the dumbbell goes straight up and down: just clear of his thighs when he stands, over the balls of his feet
 SU_LOW=.93      # where a rep turns round: the dumbbell about 5 cm off the floor
 SU_OPEN={'spine03':1.5,'spine02':5.,'spine01':9.,'neck01':9.,'neck02':8.,'neck03':7.,'head':6.}      # the chest a little open as he leans, so a straight back looks straight, degrees
+SU_TALL=dict(spine03=3.,spine02=9.,spine01=15.,neck01=15.,neck02=14.,neck03=13.,head=10.)      # the same for this exercise since it was drawn again: a taller chest, and eyes ahead
 _S={}
 su_sez=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
-def su_leg(D,P,s,ankle,toes,cave=0.,heel=0.):      # one leg from the hip, where it is, to an ankle: the knee over the line the toes point along, the kneecap facing the way the knee bends (the box squat's)
+def su_over_toes(out):      # how far to turn a bent leg for its knee to be over the toe line. A nearly straight one may not reach that line at any turn: then the nearest it comes, where a search for the crossing alone would leap to the end of its range (the knee jumped up to 4 cm)
+    q=np.linspace(-60,80,29); v=np.array([out(a) for a in q]); k=next((i for i in range(28) if v[i]<0<=v[i+1]),None)
+    if k is not None: return halve(q[k],q[k+1],12,lambda a:out(a)>=0)
+    i=int(np.abs(v).argmin()); lo,hi=q[max(0,i-1)],q[min(28,i+1)]
+    for _ in range(14): a,b=lo+(hi-lo)/3,hi-(hi-lo)/3; lo,hi=(lo,b) if abs(out(a))<abs(out(b)) else (a,hi)
+    return (lo+hi)/2
+def su_leg(D,P,s,ankle,toes,cave=0.,heel=0.,own=False):      # one leg from the hip, where it is, to an ankle: the knee over the line the toes point along, the kneecap facing the way the knee bends (the box squat's)
     sg=1. if s=='.R' else -1.; H=P[IDX['upperleg01'+s]]; A=np.array(ankle,float); t=np.radians(toes); toe=np.array([np.cos(t),0,sg*np.sin(t)]); n=unit(A-H); l1,l2=SEG[s],SEG2[s]; L=min(np.linalg.norm(A-H),l1+l2-.02); c=(l1*l1+L*L-l2*l2)/(2*l1*L); r=l1*np.sqrt(max(0,1-c*c)); m0=unit(toe-(toe@n)*n); knee=lambda m:H+l1*c*n+r*m; to=lambda a:about(n,a*sg)@m0
-    out=lambda a:sg*(knee(to(a))[2]-A[2])-np.tan(t)*(knee(to(a))[0]-A[0]); bend=np.degrees(np.arcsin(min(1,r/l1)))+np.degrees(np.arcsin(min(1,r/l2))); a=halve(-60,80,16,lambda a:out(a)>=0)*su_sez(bend/45); m=to(a)      # nearly straight, there is no telling where a knee points, so there it goes the way the toes do
+    out=lambda a:sg*(knee(to(a))[2]-A[2])-np.tan(t)*(knee(to(a))[0]-A[0]); bend=np.degrees(np.arcsin(min(1,r/l1)))+np.degrees(np.arcsin(min(1,r/l2))); a=72*np.tanh(su_over_toes(out)/72)*su_sez((bend-8)/37) if own else halve(-60,80,16,lambda a:out(a)>=0)*su_sez(bend/45); m=to(a)      # nearly straight, there is no telling where a knee points, so there it goes the way the toes do
     k=knee(m); X=lambda y:unit(m-(m@y)*y); y1,y2=unit(H-k),unit(k-A); f1,f2=(np.stack([X(y),y,np.cross(X(y),y)],1) for y in(y1,y2)); fe,ti=f1@A0['fem'+s],f2@A0['tib'+s]; b=unit(head('lowerleg01'+s)-head('upperleg01'+s)); sw=aim(D['root'],D['root']@b,fe@b)
     D['upperleg01'+s]=slerp(sw,fe,.5); D['upperleg02'+s]=fe; D['lowerleg01'+s]=D['lowerleg02'+s]=ti; foot_flat(D,s,toes-17.); D['foot'+s]=rz(-heel)@D['foot'+s]
-def su_plant(D,P,s,ankle,toes=SU_TO,heel=0.):      # the same, and the ankle ends exactly there
+def su_plant(D,P,s,ankle,toes=SU_TO,heel=0.,own=False):      # the same, and the ankle ends exactly there
     to=np.array(ankle,float); a=to.copy()
-    for _ in range(3): su_leg(D,P,s,to,toes,0.,heel); to=to+a-fk(D,P[IDX['root']])[IDX['foot'+s]]
-def su_trunk(le,sag=0.,back=1.):      # hips and back leaning le degrees as one; sag: shoulders hanging, before he sets them
+    for _ in range(3): su_leg(D,P,s,to,toes,0.,heel,own); to=to+a-fk(D,P[IDX['root']])[IDX['foot'+s]]
+def su_trunk(le,sag=0.,back=1.,open=None):      # hips and back leaning le degrees as one; sag: shoulders hanging, before he sets them
     R=stand(); turn(R,['pelvis','lumbar','thorax']+ARM('R')+ARM('L'),rz(-le)); turn(R,['neck'],rz(-.80*le)); turn(R,['head'],rz(-.62*le)); D=rotations(R,None); g=le/45
-    for b,v in SU_OPEN.items(): D[b]=rz(v*min(1.3,g)*back)@D[b]
+    for b,v in (open or SU_OPEN).items(): D[b]=rz(v*min(1.3,g)*back)@D[b]
     for b,v in LOOSE.items(): D[b]=rz(v*sag)@D[b]
     for s,sg in(('.R',1.),('.L',-1.)):
-        for b in('clavicle','shoulder01'): D[b+s]=rz(SU_OPEN['spine01']*min(1.3,g)*back+LOOSE['spine01']*sag)@ry(-sg*(7.-24.*sag))@D[b+s]
+        for b in('clavicle','shoulder01'): D[b+s]=rz((open or SU_OPEN)['spine01']*min(1.3,g)*back+LOOSE['spine01']*sag)@ry(-sg*(7.-24.*sag))@D[b+s]
     D['sumo']=np.array([SU_TO,SU_TO]); return D
 def su_stand(D,hip,st=None,ax=0.):      # hips put there (the middle of the two joints), both feet flat and wide
     P=fk(D,np.zeros(3)); P=fk(D,np.array([hip[0],hip[1],0.])-(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2*[1,1,0]+P[IDX['root']]*0)
-    for s,sg in(('.R',1.),('.L',-1.)): su_plant(D,P,s,(ax,FL+AY,sg*(SU_ST if st is None else st)))
+    for s,sg in(('.R',1.),('.L',-1.)): su_plant(D,P,s,(ax,FL+AY,sg*(SU_ST if st is None else st)),own=True)
     return fk(D,P[IDX['root']])
 SU_GRIPS=(0.,14.,5.4)      # as GRASP: his palm straight over the handle; his forearms come in towards the middle; each hand from the middle
 SU_SHUT={2:(43.,56.,50.),3:(68.,56.,62.),4:(68.,56.,44.),5:(63.,56.,50.)}      # how far each finger bends at its three joints to lie round the handle, its pads against it, degrees
+SU_OWN={2:(29.5,50.,56.),3:(66.5,44.,63.5),4:(68.,44.,44.),5:(60.,39.5,59.)}      # this film's own, fitted to its handle: every finger lies on it from end to end, no more than .1 cm in it (SU_SHUT, which others use, puts the fingertips half a centimetre in)
 SU_LIE={2:-5.,3:-1.,4:3.,5:9.}      # which way each points once shut, from straight across the handle, degrees: a little towards the others, so they press together
 SU_THUMB=(40.,38.,72.,0.,5.)      # the thumb over the top of the handle and down on his fingertips: how far each of its joints is past pointing straight out from his palm, then sideways, and rolled, degrees
-def su_shut(s,G_):      # his fingers and thumb round the handle, given how the hand lies on it
+def su_shut(s,G_,shut=None):      # his fingers and thumb round the handle, given how the hand lies on it (shut: bends of their own, as SU_SHUT)
     H=HAND[s]; W_=G_['wrist']; ax=np.cross(H['hd'],H['pn']); sg=1. if s=='.R' else -1.; h=W_.T@np.array([0,0,1.]); h=h*np.sign(h@ax); al=unit(np.cross(H['pn'],h)); al=al*np.sign(al@H['hd']); at=lambda v:np.degrees(np.arctan2(v@ax,v@H['hd'])); F=su_skin(s)['f']
     for i in range(2,6):
         d=sg*(F[i]['fan']-SU_LIE[i])-at(al); q=min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(at(q@H['hd'])+d))
-        for k,c in enumerate(np.cumsum(SU_SHUT[i])): G_[f'finger{i}-{k+1}']=W_@about(h,c)@q
+        for k,c in enumerate(np.cumsum((shut or SU_SHUT)[i])): G_[f'finger{i}-{k+1}']=W_@about(h,c)@q
     t=unit(HEADS[IDX['finger1-3'+s]]-HEADS[IDX['finger1-2'+s]]); *th,la,roll=SU_THUMB; l=np.radians(la); M=[]
     for a in np.radians(th): u=unit(np.cos(l)*(np.cos(a)*H['pn']+np.sin(a)*al)+np.sin(l)*h*sg); v=np.cross(t,u); n=np.linalg.norm(v); M.append(about(u,sg*roll)@about(v/n,np.degrees(np.arctan2(n,t@u))))
     M[0]=slerp(EYE3,M[0],.5)
@@ -44,7 +52,7 @@ def su_grip(s):      # both hands on the handle (the bridge's grasp puts the pal
     global BDB,BL,BH,GRASP
     if ('su',s) not in _B:
         was,keep=(BDB,BL,BH,GRASP),{k:_B.pop(k) for k in('.R','.L','close') if k in _B}; BDB,BL,BH,GRASP=SU_SR,SU_SL,SU_SH,SU_GRIPS
-        for q in('.R','.L'): G_,wr=grasp(q); G_={n:m.copy() for n,m in G_.items()}; su_shut(q,G_); _B['su',q]=(G_,wr.copy())
+        for q in('.R','.L'): G_,wr=grasp(q); G_={n:m.copy() for n,m in G_.items()}; su_shut(q,G_,SU_OWN); _B['su',q]=(G_,wr.copy())
         BDB,BL,BH,GRASP=was; [_B.pop(k,None) for k in('.R','.L','close')]; _B.update(keep)
     return _B['su',s]
 def su_open(s,g):      # his hand part-way open (0; curled enough to pass under the handle without going into the floor) to closed (1): each joint opens by its own share; the bones as the wrist sees them
@@ -77,7 +85,7 @@ def su_lean_at(u): return 1.5+(SU_LEAN-1.5)*(1-(1-min(1.,u))**1.7)      # he lea
 SU_FULL=.996      # stood: how nearly straight his legs are
 def su_hip(): return FL+AY+np.sqrt((SU_FULL*(SEG['.R']+SEG2['.R']))**2-(SU_ST-10.8)**2)      # how high his hips are when he stands
 def su_body(le,hy,sag=0.,db=16.):      # leaning le, hips at height hy: they go as far back as keeps him balanced
-    D=su_trunk(le,sag); P0=None
+    D=su_trunk(le,sag,open=SU_TALL); P0=None
     def at_(x): E={k:v.copy() for k,v in D.items()}; return E,su_stand(E,(x,hy))
     lo,hi=-48.,14.
     for _ in range(9):
@@ -128,17 +136,18 @@ def sumotake(u):      # stood wide over it with empty hands (0), squatting down 
     return D,P,[su_db(SU_FLOORC)]
 SU_ARMB=['clavicle','shoulder01','upperarm01','upperarm02','lowerarm01','lowerarm02']
 SU_BACK,SU_NARROW,SU_NTOE=-25.,12.,8.      # where he stands before he steps in over it: behind the dumbbell, feet under his hips
+def su_over_it():      # where his hips are, front to back, when he stands over the dumbbell: where sumotake starts
+    if 'over' not in _S: P=sumotake(0.)[1]; _S['over']=float((P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])[0]/2)
+    return _S['over']
 def sumofeet(u):      # from behind the dumbbell he steps out and forward, one foot either side of it: feet wide, toes out
-    a,b=su_sez((u-.06)/.36),su_sez((u-.54)/.36); st=dict(R=a,L=b); up=dict(R=np.sin(np.pi*a)*6.,L=np.sin(np.pi*b)*6.); D=su_trunk(1.5+3*np.sin(np.pi*su_sez(u))); F_={}
+    a,b=su_sez((u-.06)/.36),su_sez((u-.54)/.36); st=dict(R=a,L=b); up=dict(R=np.sin(np.pi*a)*6.,L=np.sin(np.pi*b)*6.); D=su_trunk(1.5+3*np.sin(np.pi*su_sez(u)),open=SU_TALL); F_={}
     for q,sg in(('R',1.),('L',-1.)): t=st[q]; F_['.'+q]=(np.array([SU_BACK*(1-t),FL+AY+up[q],sg*(SU_NARROW+(SU_ST-SU_NARROW)*t)]),SU_NTOE+(SU_TO-SU_NTOE)*t,18.*np.sin(np.pi*t)*(1-t))
-    m=(F_['.R'][0]+F_['.L'][0])/2; sw=-7.*np.sin(np.pi*su_sez(u/.46))+10.*np.sin(np.pi*su_sez((u-.42)/.5)); x=m[0]+2.5+(3.*np.sin(np.pi*su_sez((u-.45)/.5))); z=m[2]+sw
+    m=(F_['.R'][0]+F_['.L'][0])/2; sw=-7.*np.sin(np.pi*su_sez(u/.46))+10.*np.sin(np.pi*su_sez((u-.42)/.5)); e=su_sez((u-.5)/.5); x=(m[0]+2.5)*(1-e)+su_over_it()*e+(3.*np.sin(np.pi*su_sez((u-.45)/.5))); z=m[2]+sw
     def far(y):
-        r=0
-        for s,sg in(('.R',1.),('.L',-1.)):
-            f=F_[s][0]; r=max(r,np.linalg.norm(np.array([x,y,z+sg*10.8])-np.array([f[0],FL+AY,f[2]]))/(SEG[s]+SEG2[s]))
-        return r
-    y=halve(FL+60,FL+110,16,lambda y:far(y)>=SU_FULL); P=fk(D,np.zeros(3)); P=fk(D,np.array([x,y,z])-(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2)
-    for s in('.R','.L'): su_plant(D,P,s,*F_[s])
+        q=[np.linalg.norm(np.array([x,y,z+sg*10.8])-np.array([F_[s][0][0],FL+AY,F_[s][0][2]]))/(SEG[s]+SEG2[s]) for s,sg in(('.R',1.),('.L',-1.))]; return (sum(v**40 for v in q)/2)**(1/40)      # the longer leg counts most, but the one takes over from the other smoothly: a plain maximum made his knee snap
+    y=halve(FL+60,FL+110,16,lambda y:far(y)>=SU_FULL-.026*(1-abs(2*su_sez((u-.02)/.96)-1)**4))      # knees softer on the way than where he starts and ends
+    P=fk(D,np.zeros(3)); P=fk(D,np.array([x,y,z])-(P[IDX['upperleg01.R']]+P[IDX['upperleg01.L']])/2)
+    for s in('.R','.L'): su_plant(D,P,s,*F_[s],own=True)
     D['sumo']=np.array([F_['.R'][1],F_['.L'][1]]); P=fk(D,P[IDX['root']]); P=su_hang(D,P,11.+6.*max(a,b)+9.*max(np.sin(np.pi*a),np.sin(np.pi*b))); return D,P,[su_db(SU_FLOORC)]
 MOVES.update(sumodl=sumodl,sumolift=sumolift,sumoset=sumoset,sumofault=sumofault,sumotake=sumotake,sumofeet=sumofeet)
 # ---- the skin round wide, deep hips. Plain skinning lets the seat sink to a thin wedge and hangs the skin between the thighs in a flat sheet; here the seat turns round the hip joint at its own distance, and the skin on the midline stays with the pelvis
@@ -205,3 +214,21 @@ def su_spots(D,P):      # places the lesson points at: each toe and the way it p
     for s,n,sg,t in(('.R','',1.,D['sumo'][0]),('.L','L',-1.,D['sumo'][1])):
         A,S_=P[IDX['foot'+s]],P[IDX['upperarm01'+s]]; w=np.array([np.cos(np.radians(t)),0,sg*np.sin(np.radians(t))]); g=np.array([A[0],A[1]-AY,A[2]]); r.update({'toe'+n:g+w*17+np.array([0,2.5,0]),'way'+n:g+w*28,'heel'+n:g-w*5,'side'+n:S_+np.array([0,0,sg*4.]),'sideF'+n:np.array([A[0]+8,FL,S_[2]+sg*4.]),'sho'+n:S_,'ham'+n:P[IDX['upperleg01'+s]]+D['upperleg02'+s]@np.array([-7.,-26.,sg*2.])})
     r['chest']=P[IDX['spine01']]+D['spine01']@np.array([12.,-6.,0]); w=PROPS.get('w'); w is not None and r.update({'under':np.array([w[0],w[1]-SU_SR*1.06*.866,SU_SL/2]),'floor':np.array([w[0],FL,SU_SL/2]),'floorL':np.array([w[0],FL,-SU_SL/2])}); return r
+SU_ROUND={'gmax':(26,.50,.66),'hams':(26,.46,.62),'adductors':(18,.44,.60)}      # how far each muscle's outline is rounded, and how deep inside it the red starts and is whole: a little in from its edge, so that two neighbours keep a pale seam between them
+SU_INNER=((81.,76.),(42.,50.))      # the inner thigh's red up the scan's leg, cm: gone here at the groin and whole here; gone here above the knee and whole here
+_SUR={}
+def su_red(o,mains):      # joints.py: each muscle as one shape with calm edges. The scan's own ends are combs of tendon: torn at the back of the knee, a thread down the inside of the shin, a scrap at the groin; and the three together were one patch
+    k=tuple(mains)
+    if k not in _SUR:
+        st=lambda x,a,b:(lambda x:x*x*(3-2*x))(np.clip((x-a)/(b-a),0,1)); y=_H[:,1]; out=np.zeros(NV)
+        for m in mains:
+            n,lo,hi=SU_ROUND[m]; x=st(bulk([m]),.36,.62)
+            if m=='adductors': x=x*(1-st(y,SU_INNER[0][1],SU_INNER[0][0]))*st(y,*SU_INNER[1])
+            if m=='hams': x=x*st(y,42.,49.)
+            if m=='gmax': x=x*(1-st(_H[:,0],0.,4.))      # no red thread down the side of his hip from in front
+            for _ in range(n): x=.35*x+.65*nbf(x)
+            out=np.maximum(out,st(x,lo,hi))
+        for _ in range(4): out=.35*out+.65*nbf(out)
+        _SUR[k]=out.astype('f4')
+    x=_SUR[k]
+    for n in('main','bulk','tendon'): v=np.empty(NV,'f4'); q=o.data.attributes[n].data; q.foreach_get('value',v); q.foreach_set('value',(x if n!='tendon' else v*(1-np.clip(x*4,0,1))).astype('f4'))
