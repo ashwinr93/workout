@@ -935,4 +935,15 @@ def wpu_check(mv,u):      # the wall push-up: both palms flat on the wall (their
     w+=['elbow in his side']*bool(k['arm to ribs']<17); bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(float(v),2) for n,v in k.items()},'OFF: '+', '.join(w) if w else '')
 for mv,n in(('wpuon',13),('wpustep',17),('wpurep',13),('wpudip',7)):
     for u in np.linspace(0,1,n): wpu_check(mv,u)
+def fpu_check(mv,u,_at={}):      # the push-up: both palms flat on the floor and never moving, the balls of his feet down but for the foot that steps, which passes over the floor; nothing else of him near it but his knees while he is on them; his chest near it at the bottom, his elbows clear of his sides
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); X0=_fpu_df(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X0[m][:,1].min()-FL); w=[]; r={}; into=mv=='fpuin'
+    for s,i in(('.R',0),('.L',1)):
+        h,f,k=y(pk_hand(s)),y(own(s,'foot')),y(own(s,'upperleg02','lowerleg')); flat=float((X0[pk_hand(s)][:,1]<FL+.5).mean()); r[s]=[round(v,2) for v in(h,f,k,flat)]; q=_at.setdefault(s,P[IDX['wrist'+s]].copy()); a,b=FPU_LEGS[i]; moving=into and a<u<b; down=into and u<=a
+        w+=['hand']*bool(not -1.<=h<=.1)+['palm not flat']*bool(flat<.1)+['a hand moved']*bool(np.linalg.norm(P[IDX['wrist'+s]]-q)>.2)+['foot']*bool(f<-.3 or not moving and f>.2)+['knee']*bool(k<-1.4 or down and k>.2 or not into and k<4)
+        v=P[IDX['foot'+s]]; r['heel'+s]=round(float(v[1]-FL),1); w+=['heel down']*bool(v[1]-FL<14)
+    r['trunk']=round(y(own('','spine','root','pelvis','clavicle','shoulder')),1); r['face']=round(y(PBD_FACE),1); w+=['trunk']*bool(r['trunk']<(3 if mv=='fpurep' else 20))+['face']*bool(r['face']<2.5)+['not low enough']*bool(mv=='fpurep' and u==1 and r['trunk']>7)
+    T=D['spine01']; v=T.T@(P[IDX['lowerarm01.R']]-P[IDX['upperarm01.R']]); r['elbow out from his side']=round(float(P[IDX['lowerarm01.R']][2]),1); w+=['elbow in his side']*bool(r['elbow out from his side']<20)
+    bad+=len(w); print('LOG',mv,round(float(u),2),'hand, foot, knee above the floor, part of the hand on it',r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('fpurep',17),('fpuin',25),('fpupike',9)):
+    for u in np.linspace(0,1,n): fpu_check(mv,u)
 print('LOG',bad,'off')

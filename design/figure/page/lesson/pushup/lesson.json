@@ -1,0 +1,265 @@
+{
+ "name": "Push ups",
+ "seconds": 54.5,
+ "loop": 30.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.17,
+   "clip": "name",
+   "text": "Push ups."
+  },
+  {
+   "at": 2.5,
+   "until": 4.79,
+   "clip": "works",
+   "text": "This one works your chest and triceps."
+  },
+  {
+   "at": 6.1,
+   "until": 10.21,
+   "clip": "setup0",
+   "text": "On all fours, hands under your shoulders: wider strains the shoulder."
+  },
+  {
+   "at": 11.1,
+   "until": 14.4,
+   "clip": "setup1",
+   "text": "Step your feet back so your body is straight from head to heels."
+  },
+  {
+   "at": 16.4,
+   "until": 20.29,
+   "clip": "setup2",
+   "text": "Brace your stomach and squeeze your glutes: that holds your body rigid."
+  },
+  {
+   "at": 21.0,
+   "until": 23.75,
+   "clip": "setup3",
+   "text": "Head in line with your body, eyes on the floor."
+  },
+  {
+   "at": 25.0,
+   "until": 28.63,
+   "clip": "move0",
+   "text": "Breathe in and lower your chest as far as you can with good form."
+  },
+  {
+   "at": 29.9,
+   "until": 33.49,
+   "clip": "move1",
+   "text": "Elbows angled back: flared out, they can pinch the shoulder."
+  },
+  {
+   "at": 34.5,
+   "until": 37.66,
+   "clip": "move2",
+   "text": "Breathe out and push the floor away to straighten your arms."
+  },
+  {
+   "at": 38.7,
+   "until": 42.56,
+   "clip": "feel0",
+   "text": "Feel it in your chest, the backs of your arms and the fronts of your shoulders."
+  },
+  {
+   "at": 43.6,
+   "until": 48.33,
+   "clip": "watch0",
+   "text": "A common mistake is your hips piking up. Lower them in line with your shoulders."
+  },
+  {
+   "at": 49.6,
+   "until": 50.43,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 50.5,
+   "until": 52.88,
+   "clip": "key",
+   "text": "Keep your hips in line, don't let them sag."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.8,
+   "until": 3.95,
+   "title": "Chest"
+  },
+  {
+   "at": 4.0,
+   "until": 5.6,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 6.15,
+   "until": 7.15,
+   "title": "On all fours"
+  },
+  {
+   "at": 7.2,
+   "until": 8.55,
+   "title": "Hands",
+   "sub": "under your shoulders"
+  },
+  {
+   "at": 8.65,
+   "until": 10.6,
+   "title": "Not wider",
+   "sub": "easier on the shoulder"
+  },
+  {
+   "at": 11.15,
+   "until": 14.0,
+   "title": "Step back",
+   "sub": "one foot, then the other"
+  },
+  {
+   "at": 14.15,
+   "until": 16.0,
+   "title": "Straight",
+   "sub": "from head to heels"
+  },
+  {
+   "at": 16.45,
+   "until": 17.7,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 17.8,
+   "until": 18.95,
+   "title": "Squeeze",
+   "sub": "your glutes"
+  },
+  {
+   "at": 19.05,
+   "until": 20.6,
+   "title": "Body held firm",
+   "sub": "from head to heels"
+  },
+  {
+   "at": 21.05,
+   "until": 22.45,
+   "title": "Head",
+   "sub": "in line with your body"
+  },
+  {
+   "at": 22.55,
+   "until": 24.6,
+   "title": "Eyes",
+   "sub": "on the floor"
+  },
+  {
+   "at": 25.0,
+   "until": 26.7,
+   "title": "Lower",
+   "sub": "breathing in"
+  },
+  {
+   "at": 26.9,
+   "until": 29.5,
+   "title": "As low as you can",
+   "sub": "with good form"
+  },
+  {
+   "at": 29.95,
+   "until": 31.7,
+   "title": "Elbows",
+   "sub": "angled back"
+  },
+  {
+   "at": 31.8,
+   "until": 34.1,
+   "title": "Not flared out",
+   "sub": "spares the shoulder"
+  },
+  {
+   "at": 34.55,
+   "until": 36.7,
+   "title": "Push",
+   "sub": "breathing out"
+  },
+  {
+   "at": 36.8,
+   "until": 38.2,
+   "title": "Arms straight",
+   "sub": "at the top"
+  },
+  {
+   "at": 38.8,
+   "until": 39.95,
+   "title": "Chest"
+  },
+  {
+   "at": 40.0,
+   "until": 41.25,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 41.35,
+   "until": 43.0,
+   "title": "Shoulders",
+   "sub": "the fronts"
+  },
+  {
+   "at": 43.8,
+   "until": 46.45,
+   "title": "Not this",
+   "sub": "hips piking up",
+   "bad": true
+  },
+  {
+   "at": 46.7,
+   "until": 49.5,
+   "title": "This",
+   "sub": "in line with shoulders"
+  },
+  {
+   "at": 50.5,
+   "until": 54.4,
+   "title": "Hips in line",
+   "sub": "don't let them sag"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 4.2,
+   "title": "Hips in line",
+   "sub": "don't let them sag",
+   "line": "key"
+  },
+  {
+   "at": 7.0,
+   "until": 10.2,
+   "title": "As low as you can",
+   "sub": "with good form",
+   "line": "move0"
+  },
+  {
+   "at": 13.4,
+   "until": 16.8,
+   "title": "Elbows",
+   "sub": "angled back",
+   "line": "move1"
+  },
+  {
+   "at": 22.3,
+   "until": 24.2,
+   "title": "Push",
+   "sub": "to straight arms",
+   "line": "move2"
+  }
+ ]
+}
