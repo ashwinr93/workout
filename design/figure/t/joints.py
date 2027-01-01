@@ -267,7 +267,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if any(q=='bench' for q in PROPS['kinds']): a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key)
     if 'cr' in D: a.update(courses(o)); 'real' in looks and swell_row(o,D,P,key,*(('ytt',0,('upperback',)) if 'yt' in D else('crrow',0)))
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
-    if ('fpn' in D or 'iu' in D) and 'real' in looks: fpn_red(o)
+    if ('fpn' in D or 'iu' in D and key!='iufront') and 'real' in looks: fpn_red(o)
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
     if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
     if 'bnp' in D and 'real' in looks: swell_press(o,D,P,key,'bnprep')
