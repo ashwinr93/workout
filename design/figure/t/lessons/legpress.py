@@ -2,7 +2,7 @@
 # Every part is shown mirrored (~), but for 'pin' and 'gap': the weight stack is to the right, so the words keep their corner over the platform. Both sides of him do the same, so nothing is lost.
 # Parts: 'work' (all of him: knees at a right angle, the weights just apart 0, pressed out 1), 'first' (the same, from the weights resting), 'fit' (his side: the seat too near 0, his knees at a right angle 1), 'pin' (the pin half out 0, in 1), 'place' (from above and behind him: feet low and close together 0, in the middle and wider than his hips 1), 'grab' (sat up a little, hands on his thighs 0, pressed back and holding the handles 1), 'soft' (his knee, close: pressing out), 'in' (a rep, closer), 'gap' (the weights, close: just apart 0, up 1), 'near' (his thighs and seat, closer, for the red), 'fault' (feet low, heels lifting as his knees bend), 'fix' (his feet go up a little and flat, one after the other), 'flat' (and stay flat as he presses), 'back' (his lower back, close, seen past his arm).
 BEATS=[
- B([('next',.3),('name',1.3),('works',2.65)],[('work~','real',0,0,.4),('work~','real',0,1,1.7),('work~','real',1,1,1.4),('work~','real',1,0,1.3),('work~','real',0,0,1.15)],[C(2.7,4.1,'Quads','fronts of your thighs'),('land',2.7,3.6,'quad'),C(4.2,5.7,'Glutes','your bottom'),('land',4.7,5.7,'glute')]),
+ B([('next',.3),('name',1.3),('works',2.65)],[('work~','real',0,0,.4),('work~','real',0,1,1.7),('work~','real',1,1,1.4),('work~','real',1,0,1.3),('work~','real',0,0,1.15)],[C(2.7,4.1,'Quads','fronts of your thighs'),('land',2.7,3.6,'quad'),C(4.2,5.7,'Glutes','your bottom'),('land',4.7,5.7,'under')]),
  B([('kit',.25),('setup0',2.15)],[('work~','plain',0,0,2.),('fit~','plain',0,0,.8),('fit~','plain',0,1,1.9),('fit~','plain',1,1,3.7)],[C(.3,1.9,'The machine','a leg press'),C(2.15,4.65,'Seat','slide it to fit you'),('slide',2.5,4.6),C(4.75,8.2,'Knees','at a right angle'),('angle',4.75,8.2)]),
  B([('setup1',.15)],[('pin','plain',0,0,.6),('pin','plain',0,1,1.1),('pin','plain',1,1,3.)],[C(.2,4.55,'Start light','pin fully in'),('push',.3,1.9)]),
  B([('setup2',.15)],[('place~','plain',0,0,.2),('place~','plain',0,1,2.),('place~','plain',1,1,2.1)],[C(.2,2.2,'Feet flat','in the middle'),C(2.3,4.15,'A little wider','than your hips'),('apart2',2.3,4.15)]),
@@ -15,9 +15,9 @@ BEATS=[
  B([('remember',.1),('key',1.)],[('back~','plain',1,1,.4),('back~','plain',1,0,2.2),('back~','plain',0,0,1.),('work~','real',0,0,.5)],[C(.6,3.5,'Lower back','stays on the pad'),('stay',.8,3.5)]),
 ]
 REP=[('work~','real',0,0,.2),('work~','real',0,1,1.6),('work~','real',1,1,.4),('work~','real',1,0,2.9),('work~','real',0,0,.3)]      # out, and slowly back; starts and ends with the weights just apart, so it joins the lesson and itself
-REMIND=[('Breathe out','push with your heels',.15,1.95,'away',.25),('Breathe in','bring it back slowly',2.1,5.1,'home',2.25),('Stop','knees slightly bent',1.,2.8,'bend',1.6),('Lower back','stays on the pad',2.2,5.2,'stay',2.4),None]
-SAME={'Breathe out':'move0','Breathe in':'move2','Stop':'move1','Lower back':'key'}
-SPOT={'quad':('lgpquad',(0.,-1.)),'glute':('lgpglute',(-1.,.1)),'under':('lgpglute',(-1.,-.25))}
+REMIND=[('Breathe out','push with your heels',.15,1.95,'away',.25),('Breathe in','bring it back slowly',2.1,5.1,'home',2.25),('Stop','knees slightly bent',1.,2.8,'bend',1.6),('Heels flat','on the platform',2.2,5.2,'ring1',2.4,'lgpheel',.055,.018),None]
+SAME={'Breathe out':'move0','Breathe in':'move2','Stop':'move1','Heels flat':'watch0'}
+SPOT={'quad':('lgpquad',(0.,-1.)),'under':('lgpglute',(-1.,-.25))}
 def edge(m,n,way,off=.024,far=.35):      # just outside him, coming from (x right, y down) to a place on him: an arrow stops there and never lies over him
     T=np.asarray(mask(m.p,m.i).getchannel('R'))>128; h,w_=T.shape; v=np.array(way,float); v/=np.linalg.norm(v); c=m.at(n)
     for d in np.arange(0,far,.003):
@@ -40,7 +40,7 @@ def path(m,back):      # over the platform's top edge, along the way it goes
     q=np.array(A(m.p)['lgpplateB']); a,b=q[0]-[0,.075],q[-1]-[0,.075]; d=b-a; a,b=a-d*.25,b; a,b=(b,a) if back else (a,b); m.arrow([a,a+(b-a)*max(.4,m.grow(1.2))])
 def away(m): path(m,0)
 def home(m): path(m,1)
-def gap(m): ring1(m,'lgpheel',.085,0.,AMBER)
+def gap(m): ring1(m,'lgpheel',.08,.008,AMBER)
 def sole(m): ring1(m,'lgpheel',.085)
 def stay(m): q=[m.at(f'lgplow{i}') for i in range(8)]; m.line(q[:max(2,round(8*m.grow()))])      # where his lower back meets the pad
 MARKS.update({None:lambda m:None}); MARKS.update(land=land,ring1=ring1,apart=apart,slide=slide,angle=angle,bend=bend,push=push,apart2=apart2,higher=higher,rear=rear,away=away,home=home,gap=gap,sole=sole,stay=stay)
