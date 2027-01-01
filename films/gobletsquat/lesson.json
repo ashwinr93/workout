@@ -1,7 +1,7 @@
 {
  "name": "Goblet squat",
- "seconds": 56.05,
- "loop": 27.0,
+ "seconds": 52.7,
+ "loop": 25.0,
  "lines": [
   {
    "at": 0.3,
@@ -16,8 +16,8 @@
    "text": "Goblet squat."
   },
   {
-   "at": 2.75,
-   "until": 4.81,
+   "at": 2.65,
+   "until": 4.71,
    "clip": "works",
    "text": "This one works your quads and glutes."
   },
@@ -28,239 +28,240 @@
    "text": "You need a dumbbell."
   },
   {
-   "at": 7.9,
-   "until": 11.19,
+   "at": 7.8,
+   "until": 11.09,
    "clip": "setup0",
    "text": "Feet a little wider than your hips, toes turned slightly out."
   },
   {
-   "at": 11.8,
-   "until": 18.37,
+   "at": 11.7,
+   "until": 18.27,
    "clip": "setup1",
    "text": "Hold one dumbbell upright against your chest, just under your chin: the weight in front helps you stay upright."
   },
   {
-   "at": 18.9,
-   "until": 22.78,
+   "at": 18.8,
+   "until": 22.68,
    "clip": "setup2",
    "text": "Tuck your elbows in and brace your core: that keeps your spine steady."
   },
   {
-   "at": 24.0,
-   "until": 26.37,
+   "at": 23.2,
+   "until": 25.57,
    "clip": "move0",
    "text": "Breathe in and send your hips back and down."
   },
   {
-   "at": 26.9,
-   "until": 31.92,
+   "at": 26.0,
+   "until": 31.02,
    "clip": "move1",
    "text": "Lower until your thighs pass level with the floor: going deeper works your glutes more."
   },
   {
-   "at": 32.7,
-   "until": 35.92,
+   "at": 31.5,
+   "until": 34.72,
    "clip": "move2",
    "text": "Breathe out and push both feet into the floor to stand tall."
   },
   {
-   "at": 36.9,
-   "until": 38.98,
+   "at": 36.0,
+   "until": 38.08,
    "clip": "feel0",
    "text": "The front of your thighs and your glutes."
   },
   {
-   "at": 40.2,
-   "until": 42.72,
+   "at": 38.65,
+   "until": 41.17,
    "clip": "feel1",
    "text": "Your core and upper back, holding the weight up."
   },
   {
-   "at": 44.35,
-   "until": 48.63,
+   "at": 41.9,
+   "until": 46.18,
    "clip": "watch0",
    "text": "A common mistake is knees caving in. Push them out in line with your toes."
   },
   {
-   "at": 50.55,
-   "until": 51.38,
+   "at": 47.0,
+   "until": 47.83,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 51.5,
-   "until": 53.95,
+   "at": 48.0,
+   "until": 50.45,
    "clip": "key",
    "text": "Chest tall, elbows inside your knees."
   }
  ],
  "words": [
   {
-   "at": 3.05,
-   "until": 4.2,
-   "title": "Quads"
+   "at": 2.95,
+   "until": 4.05,
+   "title": "Quads",
+   "sub": "front of your thighs"
   },
   {
-   "at": 4.25,
+   "at": 4.1,
    "until": 5.4,
    "title": "Glutes"
   },
   {
-   "at": 6.0,
-   "until": 7.3,
-   "title": "Dumbbell",
-   "sub": "just one"
+   "at": 5.95,
+   "until": 7.6,
+   "title": "One dumbbell"
   },
   {
-   "at": 7.95,
-   "until": 9.4,
+   "at": 7.8,
+   "until": 9.45,
    "title": "Feet",
-   "sub": "a little wider than hips"
+   "sub": "just past hip width"
   },
   {
-   "at": 9.45,
-   "until": 11.4,
+   "at": 9.55,
+   "until": 11.2,
    "title": "Toes",
    "sub": "turned slightly out"
   },
   {
-   "at": 11.85,
-   "until": 14.15,
-   "title": "Dumbbell upright",
+   "at": 11.75,
+   "until": 13.9,
+   "title": "Hold it upright",
    "sub": "against your chest"
   },
   {
-   "at": 14.25,
-   "until": 16.0,
+   "at": 14.0,
+   "until": 16.2,
    "title": "Under your chin",
-   "sub": "hands cupping the top"
+   "sub": "hands cup the top"
   },
   {
-   "at": 16.1,
-   "until": 18.5,
-   "title": "Weight in front",
-   "sub": "helps you stay upright"
+   "at": 16.4,
+   "until": 18.4,
+   "title": "The weight",
+   "sub": "keeps you upright"
   },
   {
-   "at": 18.95,
-   "until": 20.1,
+   "at": 18.85,
+   "until": 20.0,
    "title": "Elbows in"
   },
   {
    "at": 20.2,
-   "until": 22.8,
-   "title": "Core braced",
-   "sub": "keeps your spine steady"
+   "until": 22.7,
+   "title": "Brace",
+   "sub": "steadies your spine"
   },
   {
-   "at": 24.1,
-   "until": 26.6,
+   "at": 23.25,
+   "until": 25.8,
    "title": "Hips back",
    "sub": "and down"
   },
   {
-   "at": 26.95,
-   "until": 29.85,
+   "at": 26.0,
+   "until": 28.8,
    "title": "Thighs level",
-   "sub": "then just past it"
+   "sub": "with the floor"
   },
   {
-   "at": 29.95,
-   "until": 32.2,
+   "at": 28.9,
+   "until": 31.1,
    "title": "Going deeper",
    "sub": "works your glutes more"
   },
   {
-   "at": 33.25,
-   "until": 34.85,
-   "title": "Push both feet",
-   "sub": "into the floor"
+   "at": 31.55,
+   "until": 33.0,
+   "title": "Both feet",
+   "sub": "push into the floor"
   },
   {
-   "at": 34.95,
-   "until": 36.2,
-   "title": "Stand tall"
+   "at": 33.15,
+   "until": 35.5,
+   "title": "Breathe out",
+   "sub": "and stand tall"
   },
   {
-   "at": 37.0,
-   "until": 38.15,
-   "title": "Front thighs"
+   "at": 36.05,
+   "until": 37.2,
+   "title": "Quads",
+   "sub": "front of your thighs"
   },
   {
-   "at": 38.2,
-   "until": 39.9,
+   "at": 37.25,
+   "until": 38.45,
    "title": "Glutes"
   },
   {
-   "at": 40.25,
-   "until": 41.05,
+   "at": 38.65,
+   "until": 39.45,
    "title": "Core"
   },
   {
-   "at": 41.1,
-   "until": 42.9,
+   "at": 39.5,
+   "until": 41.4,
    "title": "Upper back",
    "sub": "holding the weight up"
   },
   {
-   "at": 45.35,
-   "until": 46.75,
+   "at": 42.1,
+   "until": 44.1,
    "title": "Not this",
    "sub": "knees caving in",
    "bad": true
   },
   {
-   "at": 46.95,
-   "until": 48.95,
+   "at": 44.4,
+   "until": 46.6,
    "title": "This",
-   "sub": "knees in line with toes"
+   "sub": "knees over your toes"
   },
   {
-   "at": 51.5,
-   "until": 52.35,
+   "at": 47.95,
+   "until": 49.05,
    "title": "Chest tall"
   },
   {
-   "at": 52.4,
-   "until": 54.45,
-   "title": "Elbows in",
+   "at": 49.1,
+   "until": 50.75,
+   "title": "Elbows",
    "sub": "inside your knees"
   }
  ],
  "loopWords": [
   {
    "at": 0.3,
-   "until": 3.1,
+   "until": 2.5,
    "title": "Hips back",
    "sub": "and down",
    "line": "move0"
   },
   {
-   "at": 6.9,
-   "until": 9.3,
-   "title": "Thighs level",
-   "sub": "then just past it",
-   "line": "move1"
+   "at": 5.6,
+   "until": 8.0,
+   "title": "Chest tall",
+   "line": "key"
   },
   {
-   "at": 11.1,
-   "until": 15.8,
+   "at": 10.8,
+   "until": 13.2,
    "title": "Knees",
-   "sub": "in line with your toes",
+   "sub": "over your toes",
    "line": "watch0"
   },
   {
-   "at": 16.8,
-   "until": 20.6,
-   "title": "Elbows in",
+   "at": 15.8,
+   "until": 18.2,
+   "title": "Elbows",
    "sub": "inside your knees",
    "line": "key"
   },
   {
-   "at": 24.7,
-   "until": 26.8,
-   "title": "Push both feet",
-   "sub": "into the floor",
+   "at": 22.7,
+   "until": 24.5,
+   "title": "Both feet",
+   "sub": "push into the floor",
    "line": "move2"
   }
  ]

@@ -13,7 +13,7 @@ One place to look. Kept up to date by the session that runs the project; last up
 | 3 | **The warm-up, the cool-down and the ready-made plans done at home** | Done. The newest of them are on staging, waiting for the next release |
 | 4 | **The barbell exercises** | All five (deadlift, row, squat, bench press, overhead press) on staging |
 | 5 | **The six gym machines**, which share one set of machine parts | Done: the leg extension, the seated leg curl, the lat pulldown, the chest press, the cable row and the leg press |
-| 6 | **The older lessons again**, with the softer body lines the newer ones have, and the weak spots noted on the way | After the machines |
+| 6 | **The older lessons again**, with the softer body lines the newer ones have, and the weak spots noted on the way | Being redrawn, ten in all: the one-arm row and the goblet squat are done |
 | 7 | **The six exercises no ready-made plan uses:** pullover, triceps stretch, hamstring stretch, wall push-up, push-up, Nordic curl | Last; they keep their YouTube demo until then |
 | 8 | **The woman's body** in the same lessons | Not started, not decided |
 
