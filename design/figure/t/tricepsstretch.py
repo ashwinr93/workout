@@ -1,17 +1,17 @@
-# tricepsstretch.py: the overhead triceps stretch, a hold with two sides. Read at the end of moves.py, after arms.py (ac_body), cross.py (xb_near, xb_seg), ytw.py (yt_frame, yt_turn, yt_girdle) and sumo.py (the hanging arms). Every name of its own starts with tcs.
+# tricepsstretch.py: the overhead triceps stretch, a hold with two sides. Read at the end of moves.py, after arms.py (ac_body), cross.py (xb_near, xb_seg), ytw.py (yt_frame, yt_turn) and sumo.py (the hanging arms). Every name of its own starts with tcs.
 # He faces +x, stood tall. His right arm reaches up, folds, and its hand lies down his upper back; his left hand comes up and over behind his head and holds that arm just below the point of the elbow.
 # What is fixed is where the two hands lie: each is fitted once (tcs_fit). The elbow is then found from the hand on the back, and how far it is drawn toward his head (TCS_LEAN).
-TCS_WR=(-10.,62.,2.)      # the wrist of the hand on his back, stretched: about here before it is laid on, cm
-TCS_HAND=(.1,-1.,.12)      # and which way that hand points
+TCS_WR=(-12.5,67.,4.5)      # the wrist of the hand on his back, stretched: about here before it is laid on, cm
+TCS_HAND=(.08,-.9,-.5)      # and which way that hand points
 TCS_ROLLS=range(5,16,5)      # how far it may be turned about its own length to lie flat, degrees
-TCS_SLIDE=4.      # how much higher it lies before the pull, cm
-TCS_TIP=.05      # and how far it tips back behind his ear
-TCS_LEAN=(20.,5.)      # which way the elbow points, degrees from straight up: out from his head as it is taken hold of, in toward it once pulled
-TCS_GIRD=.5; TCS_UP=(13.,12.)      # how much of the arm's movement the shoulder blade follows; the collarbone of a raised arm: up, and back, degrees
-TCS_UPL=(11.,14.)      # the same, the arm that holds
-TCS_GRIP=dict(down=7.5,back=3.,tilt=16.,turn=12.)      # the hand that holds: its palm this far down the arm from the elbow joint and behind it, cm; its fingers point this far down from level, and this far forward from straight across, degrees
-TCS_POLE=(-.35,.8,-.55)      # which way the holding arm's elbow goes
-TCS_SHRUG=40.; TCS_BOTH=24.; TCS_RIDE=5.      # the mistake: how much further that collarbone goes up, degrees, and the other one, so that the wrist that holds isn't folded over, and how far the hand on his back is drawn up with it, cm
+TCS_SLIDE=3.      # how much higher it lies before the pull, cm
+TCS_TIP=.1      # and how far it tips back behind his ear
+TCS_LEAN=(18.,6.)      # which way the elbow points, degrees from straight up: out from his head as it is taken hold of, in toward it once pulled
+TCS_GIRD={'.R':.05,'.L':0.}; TCS_UP=(5.,15.)      # how much of the arm's movement the shoulder blade follows: little, or a fold stands up in front of the armpit (and a share of a turn near half round can flip to the other way); the collarbone of a raised arm: up, and back, degrees
+TCS_UPL=(0.,0.)      # the same, the arm that holds
+TCS_GRIP=dict(down=7.,back=5.,tilt=5.,turn=0.)      # the hand that holds: its palm this far down the arm from the elbow joint and behind it, cm; its fingers point this far down from level, and this far forward from straight across, degrees
+TCS_POLE=(.1,.2,-1.)      # which way the holding arm's elbow goes
+TCS_SHRUG=33.; TCS_BOTH=20.; TCS_RIDE=4.      # the mistake: how much further that collarbone goes up, degrees, and the other one, so that the wrist that holds isn't folded over, and how far the hand on his back is drawn up with it, cm
 _TCS={}
 tcs_e=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 tcs_ez=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1))
@@ -52,23 +52,25 @@ def tcs_fit(s,T,at,hd0,pn0,roll,tip,m0,lim,thumb,shut=1.2,keep=.015,press=.15,fo
         thumb_(y); g=xb_near(T,hand_()[th]).min(); v=abs(g)+4*max(0,-.2-g)+.01*abs(y-ins)
         if best is None or v<best[0]: best=(v,y,round(float(g),2))
     thumb_(best[1]); print('LOG tcs: hand',s,'turned',a,b,'off',round(c_,2),'fingers',{i:(B_[i].round().tolist(),c[1][i].round(1).tolist()) for i in off},'thumb',best[1:]); return {k:Q[k+s].copy() for k in TCS_BONES},wr
-TCS_BY=(-.15,0.,.99)      # the shoulder blade follows the arm up by this way: out to the side, which keeps the round of the shoulder. Taken from the arm's own shortest turn it would flip, since straight up is as far from hanging as it gets
-TCS_CUT=-90.; TCS_ROUND=(40.,165.)      # the arm's own turn in the shoulder is shared between its two halves; counted from here on, so it can't flip, degrees. Overhead the skin lies better with the first half turned the other way round: it goes over to that while the arm rises between these, degrees up from hanging
+TCS_CUT=-90.; TCS_HALF=.35      # the arm's own turn in the shoulder is shared between its two halves, this much of it in the first; counted from here on, so it can't flip, degrees
+TCS_WAY=(.15,.2); TCS_CLAV={'.R':.05,'.L':.3}      # a raised arm is turned to where it points by way of a place at least this far forward and this far out (of 1), and its collarbone follows this much of it: the helping side's more, or its chest pulls to an edge; much more and that shoulder ends up under his chin
+def tcs_way(v): k=tcs_e(v[1]/.7); f=lambda x,lo:lo+.08*np.log1p(np.exp(min(50.,(x-lo)/.08))); return unit(np.array([v[0]+k*(f(v[0],TCS_WAY[0])-v[0]),v[1],f(v[2],TCS_WAY[1])]))
 def tcs_set(D,P,s,F,bend,up,hand,rel=True):      # an arm by its upper arm's frame (the way it points, the way its elbow folds), how far it is bent, its collarbone (tcs_up), and its hand: each bone as the forearm sees it (rel) or as the room does
-    H,E_,A=(HEADS[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); a,b=unit(E_-H),unit(A-E_); n=np.cross(a,b); d1=F[:,0]; d2,c2=yt_turn(F,bend); m=np.cross(d1,d2); R1,R2=frame_of(d1,m)@frame_of(a,n).T,frame_of(d2,m)@frame_of(b,n).T; T=D['spine01']; sg=1. if s=='.R' else -1.; n_=T@unit(np.cross(a,np.array(TCS_BY)*[1,1,sg])); t=float(np.degrees(np.arccos(np.clip((T@a)@d1,-1,1)))); S_=about(n_,up[2]*t)@T; sw=aim(S_,S_@a,d1)
-    D['clavicle'+s]=T.copy(); D['shoulder01'+s]=S_; q=sw.T@R1; x=T@a; v=sw.T@d1; ro=float(np.degrees(np.arctan2(np.array([q[2,1]-q[1,2],q[0,2]-q[2,0],q[1,0]-q[0,1]])@v,np.trace(q)-1)))*sg; ro=(ro-TCS_CUT)%360+TCS_CUT; ro=ro*.5-180*tcs_e((t-TCS_ROUND[0])/(TCS_ROUND[1]-TCS_ROUND[0])); _TCS['roll'+s]=ro; D['upperarm01'+s]=about(d1,sg*ro)@sw; D['upperarm02'+s]=R1; D['lowerarm01'+s]=R2.copy(); D['lowerarm02'+s]=R2.copy(); P=yt_girdle(D,P,s,up[1],up[0]); W_=yt_frame(d2,c2) if rel else EYE3
+    H,E_,A=(HEADS[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); a,b=unit(E_-H),unit(A-E_); n=np.cross(a,b); d1=F[:,0]; d2,c2=yt_turn(F,bend); m=np.cross(d1,d2); R1,R2=frame_of(d1,m)@frame_of(a,n).T,frame_of(d2,m)@frame_of(b,n).T; T=D['spine01']; sg=1. if s=='.R' else -1.; m_=np.array([1,1,sg]); v=T@(tcs_way((T.T@d1)*m_)*m_); sw=aim(T,T@a,v); sw=aim(sw,v,d1); c_=sg*up[1],sg*up[0]; G=T@ry(-c_[0])@rx(-c_[1])@T.T
+    D['clavicle'+s]=G@slerp(T,sw,TCS_CLAV[s]); D['shoulder01'+s]=G@slerp(T,sw,up[2]); q=sw.T@R1; v=sw.T@d1; ro=float(np.degrees(np.arctan2(np.array([q[2,1]-q[1,2],q[0,2]-q[2,0],q[1,0]-q[0,1]])@v,np.trace(q)-1)))*sg; ro=(ro-TCS_CUT)%360+TCS_CUT; _TCS['roll'+s]=ro; D['upperarm01'+s]=about(d1,sg*ro*TCS_HALF)@sw; D['upperarm02'+s]=R1; D['lowerarm01'+s]=R2.copy(); D['lowerarm02'+s]=R2.copy(); W_=yt_frame(d2,c2) if rel else EYE3
     for n_,m_ in hand.items(): D[n_+s]=W_@m_
     P=fk(D,P[IDX['root']]); settle(D,P,s); return fk(D,P[IDX['root']])
 def tcs_to(D,P,s,wr,pole,up,hand):      # the same, its wrist put at a place and its elbow towards pole. Gives the frame and the bend it came to
+    k=D['spine01']@unit(np.array([.15,1.,.25 if s=='.R' else -.25])); P=tcs_set(D,P,s,yt_frame(k,D['spine01']@np.array([-.6,-.4,-.6 if s=='.R' else .6])),110.,up,hand,rel=False)      # from a raised arm: begun from a hanging shoulder, the place can look out of reach
     for _ in range(8): S_,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); k=ik2(S_,wr,np.linalg.norm(E_-S_),np.linalg.norm(A-E_),np.array(pole,float)); d1,d2=unit(k-S_),unit(wr-k); F=yt_frame(d1,d2); b=float(np.degrees(np.arccos(np.clip(d1@d2,-1,1)))); P=tcs_set(D,P,s,F,b,up,hand,rel=False)
     return P,F,b
-def tcs_up(s,r=1.,shrug=0.): u=TCS_UP if s=='.R' else TCS_UPL; return ((u[0]+(TCS_SHRUG if s=='.R' else TCS_BOTH)*shrug)*r,u[1]*r,.25+(TCS_GIRD-.25)*r)
+def tcs_up(s,r=1.,shrug=0.): u=TCS_UP if s=='.R' else TCS_UPL; return ((u[0]+(TCS_SHRUG if s=='.R' else TCS_BOTH)*shrug)*r,u[1]*r,.25+(TCS_GIRD[s]-.25)*r)
 def tcs_pole(pull): a=np.radians(tcs_mix(TCS_LEAN,pull)); return np.array([TCS_TIP,np.cos(a),np.sin(a)])
 def tcs_back(pull=1.):      # his right hand on his upper back: each bone's turn and the wrist's place, as his chest sees them
     if 'back' not in _TCS:
         D,P=ac_body(); H={n:EYE3 for n in TCS_BONES}; w=np.array(TCS_WR); hd=unit(np.array(TCS_HAND)); H={n:basis(hd,(1.,0,0))@basis(HAND['.R']['hd'],HAND['.R']['pn']).T@m for n,m in {'wrist':EYE3,**{f'metacarpal{i}':EYE3 for i in range(1,5)},**easy_hand('.R',.2,1.)}.items()}
         P,F,b=tcs_to(D,P,'.R',w,tcs_pole(1.),tcs_up('.R'),H); D['tcs']=np.zeros(1); T=tcs_skin(D,P,lambda big:tcs_bones(big,'spine','neck','shoulder01','clavicle')); c=D['spine01']; j=P[IDX['spine01']]; r=[]
-        Q,wr=tcs_fit('.R',T,w+hd*HAND['.R']['len']*.72,hd,(1.,0,0),TCS_ROLLS,range(-24,25,4),(-6.,6.,4.),(-16.,0.,0.),(28.,2.,4.),shut=1.,press=.4,flat=.06,sweep=(0,41),apart=10.); pn=Q['wrist']@HAND['.R']['pn']; hd=Q['wrist']@HAND['.R']['hd']
+        Q,wr=tcs_fit('.R',T,w+hd*HAND['.R']['len']*.72,hd,(1.,0,0),TCS_ROLLS,range(-8,25,4),(-6.,6.,4.),(-16.,0.,0.),(28.,2.,4.),shut=1.,press=.4,flat=.06,sweep=(0,41),apart=10.); pn=Q['wrist']@HAND['.R']['pn']; hd=Q['wrist']@HAND['.R']['hd']
         D_={k:EYE3.copy() for k in KEEP}; D_.update({n+'.R':m for n,m in Q.items()}); P_=fk(D_,np.zeros(3)); Y=su_fingers(D_,P_,skin(D_,P_))-P_[IDX['wrist.R']]+wr; big=np.argmax(WB,1); Y=Y[tcs_bones(big,'meta','finger2','finger3','finger4','finger5',s='.R')]; up=-hd*TCS_SLIDE; tips=[i for i in range(2,6)]; seg=xb_seg('.R'); best=None
         Y_=su_fingers(D_,P_,skin(D_,P_))-P_[IDX['wrist.R']]; own=tcs_bones(big,'meta','finger2','finger3','finger4','finger5',s='.R')
         for a in range(-24,25,4):      # higher up, his back has another slope: turned about its own length until its four fingertips lie alike
@@ -77,7 +79,7 @@ def tcs_back(pull=1.):      # his right hand on his upper back: each bone's turn
         v,a,x,R,g=best; _TCS['back']=({n:c.T@m for n,m in Q.items()},c.T@(wr-j),c.T@(up+pn*x),c.T@R@c); print('LOG tcs: higher on his back, turned',a,'moved in',round(float(x),2),'fingertips off',np.round(g,1).tolist())
     return _TCS['back']
 def tcs_right(D,P,pull=1.,shrug=0.):      # his right arm in the stretch
-    G_,w,o,R=tcs_back(); T=D['spine01']; R=slerp(EYE3,R,1-pull); return tcs_to(D,P,'.R',P[IDX['spine01']]+T@(w+o*(1-pull)+np.array([-.2,1.,0])*TCS_RIDE*shrug),T@tcs_pole(pull),tcs_up('.R',1.,shrug),{n:T@R@m for n,m in G_.items()})
+    G_,w,o,R=tcs_back(); T=D['spine01']; R=slerp(EYE3,R,1-pull); return tcs_to(D,P,'.R',P[IDX['spine01']]+T@(w+o*(1-pull)+np.array([.24,1.,0])*TCS_RIDE*shrug),T@tcs_pole(pull),tcs_up('.R',1.,shrug),{n:T@R@m for n,m in G_.items()})
 def tcs_held():      # his left hand round that arm just below the elbow: as the upper arm sees it
     if 'held' not in _TCS:
         D,P=ac_body(); D['tcs']=np.zeros(1); P,F,b=tcs_right(D,P); T=tcs_skin(D,P,lambda big:tcs_bones(big,'upperarm','lowerarm',s='.R')); q=TCS_GRIP; e=P[IDX['lowerarm01.R']]; a=unit(P[IDX['upperarm01.R']]-e); f=unit(P[IDX['wrist.R']]-e); t,g=np.radians(q['tilt']),np.radians(q['turn']); hd=np.array([np.sin(g)*np.cos(t),-np.sin(t),np.cos(g)*np.cos(t)]); pn=np.array([np.cos(g),0,-np.sin(g)]); at=e+unit(a+f)*q['down']+np.array([-q['back'],0,0])
@@ -111,10 +113,14 @@ def tcs_path(D,P,s,r,b=0.):      # an arm on its way: r, from hanging to up (the
     else: F=bz(F0,M,F2,r); be=b0+(b2-b0)*r; h=tcs_e((r-TCS_TURN)/(1-TCS_TURN))
     o=tcs_e(r/.45); return tcs_set(D,P,s,T@F,be+up,tcs_up(s,r),{n:slerp(slerp(H0[n],Ho[n],o),H2[n],h) for n in TCS_BONES})
 TCS_RIBS=dict(spine05=2.,spine04=5.,spine03=9.,spine02=12.,spine01=13.,neck01=11.,neck02=7.,neck03=3.,head=1.); TCS_TENSE=9.      # his ribs let up before they ease down (tcsribs), degrees back, joint by joint; his collarbones before he lets his shoulders go, degrees up
+TCS_NOD=(7.,3.)      # his head goes a little forward and to the side, out of the way of the arm that comes over, degrees
 def tcs_at(r=1.,b=1.,t=1.,pull=0.,breath=0.,shrug=0.,ribs=0.):      # r: his right arm up; b: folded, its hand on his back; t: the other hand on it; pull: the elbow drawn in
     D,P=ac_body(breath); D['tcs']=np.array([shrug])
     if ribs:
         for n,a in TCS_RIBS.items(): D[n]=rz(a*ribs)@D[n]
+        P=fk(D,P[IDX['root']])
+    if t>0:
+        for n,w in(('neck01',.3),('neck02',.6),('neck03',.8),('head',1.)): D[n]=rx(TCS_NOD[1]*w*tcs_e(t/.7))@rz(-TCS_NOD[0]*w*tcs_e(t/.7))@D[n]
         P=fk(D,P[IDX['root']])
     P=tcs_right(D,P,pull,shrug)[0] if b>=1 else tcs_path(D,P,'.R',r,b); P=tcs_left(D,P,shrug)[0] if t>=1 else tcs_path(D,P,'.L',t); return D,P,[]
 def tcsraise(u): return tcs_at(r=u,b=0.,t=0.)      # from standing to one arm straight up
@@ -129,52 +135,20 @@ def tcsstand(u):      # stood, arms by his sides, his shoulders a little tense (
     for s,sg in(('.R',-1.),('.L',1.)):
         for b in('clavicle','shoulder01'): D[b+s]=rx(sg*k)@D[b+s]
     return D,fk(D,P[IDX['root']]),q
-def tcsshrug(u): return tcs_at(pull=.15+.85*tcs_e(u),shrug=tcs_e(u))      # the mistake: that shoulder up by his ear (1). Held right (0), his elbow is still a little out, so that there is room to see between his shoulder and his ear: fully drawn in, the two looked alike on a phone
+def tcsshrug(u): return tcs_at(pull=.15+.35*tcs_e(u),shrug=tcs_e(u))      # the mistake: that shoulder up by his ear (1). Held right (0), his elbow is still a little out, so that there is room to see between his shoulder and his ear: fully drawn in, the two looked alike on a phone
 MOVES.update(tcsraise=tcsraise,tcsfold=tcsfold,tcstake=tcstake,tcspull=tcspull,tcshold=tcshold,tcsshrug=tcsshrug,tcsribs=tcsribs,tcsinto=tcsinto,tcsstand=tcsstand)
 def tcs_raised(D,P,s,lo=35.,by=45.): a=unit(P[IDX['lowerarm01'+s]]-P[IDX['upperarm01'+s]]); return float(tcs_e((np.degrees(np.arccos(np.clip(a@(D['spine01']@np.array([0,-1.,0])),-1,1)))-lo)/by))      # how far that arm has gone up, for its skin: 0 until it is a third of the way to level, 1 just short of level
-TCS_PIT=dict(arm=(.55,.8),rib=(9.,14.),n=24,soft=40,keep=.45,stay=.02,fill=(.05,.3,.95),last=4)      # a raised arm's armpit: the skin that is laid afresh: the arm's, all of it up to this much of its length and none past that, and the ribs' this near the crease, cm; rounds; how far the scan's own folds are smoothed out of what it remembers, rounds, and how much of each round is given back so the arm keeps its thickness; how hard it holds to where the bones put it; then the arm is given back its thickness near the shoulder, where it was drawn thin: from here along it, all of it from there, and how much
-TCS_FROM=(120.,35.,-.6)      # from this far up, over this many degrees, the armpit is worked out from how it lies in the hold before the pull: starting from the bones alone, the last degrees toward his head turned it inside out, a pouch through the front of the armpit
-def tcs_lap(n,E_): A=np.zeros((n,n)); i,j=E_.T; np.add.at(A,(i,i),1.); np.add.at(A,(j,j),1.); np.add.at(A,(i,j),-1.); np.add.at(A,(j,i),-1.); return A
-def tcs_two(D,P,s): return (D['spine01'],P[IDX['spine01']]),(D['upperarm02'+s],P[IDX['upperarm02'+s]])      # the two things a raised arm's armpit hangs between
-def tcs_pit(D,P,X):      # the scan's ribs are sewn straight to the far half of the upper arm, which has turned half round by the time the arm is up: the skin between is wrung to a point, and stands up in a fin that no smoothing takes off (armpit, deadbug.py). So it is laid afresh between what holds still on both sides: every patch keeps its own shape and size as nearly as it can, and they share the turn between them
-    f=TCS_PIT
-    if 'soft' not in _TCS:
-        Z=RESTB
-        for _ in range(f['soft']): Z=Z+.6*(nbr(Z)-Z); Z=Z-f['keep']*(nbr(Z)-Z)
-        _TCS['soft']=Z
-    Z=_TCS['soft']
-    for s,sg in(('.R',1.),('.L',-1.)):
-        k=tcs_raised(D,P,s)
-        if k<=0: continue
-        J=HEADS[IDX['upperarm01'+s]]
-        if 'pit'+s not in _TCS:
-            big=np.argmax(WB,1); F_=np.array(quadsB); e=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); arm=tcs_bones(big,'upperarm',s=s); rib=tcs_bones(big,'spine','clavicle','shoulder01','breast','neck')&(RESTB[:,2]*J[2]>0); cr=np.unique(F_[arm[F_].any(1)&rib[F_].any(1)]); a=HEADS[IDX['lowerarm01'+s]]-J; q=np.zeros(len(RESTB)); q[arm]=e((f['arm'][1]-(RESTB[arm]-J)@a/(a@a))/(f['arm'][1]-f['arm'][0])); n=np.where(rib)[0]; q[n]=e((f['rib'][1]-np.linalg.norm(RESTB[n][:,None]-RESTB[cr][None],axis=2).min(1))/(f['rib'][1]-f['rib'][0]))
-            n=np.where(q>.001)[0]; E_=np.unique(np.sort(np.concatenate([F_[:,[0,1]],F_[:,[1,2]],F_[:,[2,3]],F_[:,[3,0]],F_[:,[0,2]],F_[:,[1,3]]]),1),axis=0); E_=E_[E_[:,0]!=E_[:,1]]; E_=E_[np.isin(E_,n).any(1)]; m=np.unique(E_); at=np.full(len(RESTB),-1); at[m]=np.arange(len(m)); E_=at[E_]; hold=q[m]<=.001
-            w=f['stay']+(1-q[m])**2*1.; A=np.diag(w+hold*1e3); np.add.at(A,(E_[:,0],E_[:,0]),1.); np.add.at(A,(E_[:,1],E_[:,1]),1.); np.add.at(A,(E_[:,0],E_[:,1]),-1.); np.add.at(A,(E_[:,1],E_[:,0]),-1.); _TCS['pit'+s]=m,E_,np.linalg.inv(A),w+hold*1e3,q[m][:,None]; print('LOG tcs: armpit',s,len(m))
-        m,E_,Ai,w,q=_TCS['pit'+s]; Y0=X[m]; Y=Y0.copy(); i,j=E_.T; g_=tcs_raised(D,P,s,*TCS_FROM[:2])
-        if g_>0 and 'held' in _TCS and 'from' not in _TCS: _TCS['from']={}; deform(*tcs_at(pull=TCS_FROM[2])[:2]); _TCS['from']['set']=1
-        old=_TCS.get('from',{})
-        if g_>0 and 'set' in old: Y=Y+g_*(sum(b_[:,None]*(y@R_.T+c_) for (R_,c_),y,b_ in zip(tcs_two(D,P,s),*old[s]))-Y)
-        e0=Z[m][i]-Z[m][j]
-        for _ in range(f['n']):
-            e1=Y[i]-Y[j]; S_=np.zeros((len(m),3,3)); o=np.einsum('ea,eb->eab',e0,e1); np.add.at(S_,i,o); np.add.at(S_,j,o); U,_s2,V=np.linalg.svd(S_); V=V.transpose(0,2,1); dt=np.linalg.det(V@U.transpose(0,2,1)); V[:,:,2]*=np.sign(dt)[:,None]; R=V@U.transpose(0,2,1); g=.5*np.einsum('eab,eb->ea',R[i]+R[j],e0); b=w[:,None]*Y0; np.add.at(b,i,g); np.add.at(b,j,-g); Y=Ai@b
-        if 'from' in _TCS and 'set' not in old: h_=w[:]*(w>900); b_=np.linalg.solve(np.diag(h_+1e-9)+tcs_lap(len(m),E_),h_*(RESTB[m]@np.array([0,0,1.])*np.sign(J[2])>abs(J[2])+2.)); old[s]=[(Y-c_)@R_ for R_,c_ in tcs_two(D,P,s)],(1-b_,b_)
-        X=X.copy(); X[m]=Y0+(Y-Y0)*k*np.clip(q*4,0,1); g0,g1,g2=f['fill']
-        if g2:
-            n=_TCS.setdefault('arm'+s,np.where(tcs_bones(np.argmax(WB,1),'upperarm',s=s))[0]); h=P[IDX['upperarm01'+s]]; a=P[IDX['lowerarm01'+s]]-h; v=X[n]-h; u=v@a/(a@a); c=u[:,None]*a; w=v-c; r=np.linalg.norm(w,axis=1); R=float(np.median(r[np.abs(u-.62)<.08]))*g2; d=R-r; d=np.where(d>0,d,0)*tcs_ez((u-g0)/(g1-g0))*tcs_ez((.8-u)/.2)*k; X[n]+=w/np.maximum(r,1e-6)[:,None]*d[:,None]
-            for _ in range(f['last']): Y0=X[m]; X[m]=Y0+.5*k*np.clip(q*4,0,1)*(nbr(X)[m]-Y0)
-    return X
 _tcs_df=deform
 def deform(D,P):
     X=_tcs_df(D,P)
     if 'tcs' not in D: return X
-    X=tcs_pit(D,P,armpit(D,P,su_fingers(D,P,X))); k=float(D['tcs'][0]); q=yt_neck()*np.where(RESTB[:,2:]>0,tcs_raised(D,P,'.R',90.),tcs_raised(D,P,'.L',90.))
+    X=armpit(D,P,su_fingers(D,P,X)); k=float(D['tcs'][0]); q=yt_neck()*np.where(RESTB[:,2:]>0,tcs_raised(D,P,'.R',90.),tcs_raised(D,P,'.L',90.))
     for _ in range(14): X=X+.6*q*(nbr(X)-X)      # a raised arm pinches the skin where its shoulder meets the neck
     if k<=0: return X
     Y=ac_trap({'ac':[k]},P,X); X=np.where(X[:,2:]>P[IDX['neck01']][2],Y,X); q=yt_neck()*k*np.clip((RESTB[:,2:]-1)/3,0,1)
     for _ in range(40): X=X+.6*q*(nbr(X)-X)
     return X      # shrugged, the muscle beside his neck heaps up on that side (arms.py, ytw.py)
-TCS_RED=(15.,11.5,42.,5.6,7.)      # its red, as it lies in the hold: the middle of it along the upper arm and half its length, cm from the shoulder joint; which way it faces, degrees from his front toward that side, and half its width, cm straight across: counted in degrees round the arm it came to a point where the arm thins out; how far behind the joint the middle of the arm lies there, cm
+TCS_RED=(13.,12.5,52.,5.6,7.)      # its red, as it lies in the hold: the middle of it along the upper arm and half its length, cm from the shoulder joint; which way it faces, degrees from his front toward that side, and half its width, cm straight across: counted in degrees round the arm it came to a point where the arm thins out; how far behind the joint the middle of the arm lies there, cm
 def tcs_red(o,D,P):      # the back of the stretched arm only, as one rounded shape, drawn where that skin lies in the hold. The scan's own triceps, and the floor lessons' bounds for it (fpn_red, floorpr.py), run on into the armpit, which a raised arm pulls to a long point down his side
     if 'tcsred' not in _co:
         course('lats'); R_=_co['rest']; a,e=head('upperarm01.R'),head('lowerarm01.R'); u=unit(e-a); v=R_-a; g=v@u; arm=(np.linalg.norm(v-g[:,None]*u,axis=1)<16.)*(g>-14)*(g<np.linalg.norm(e-a)+3.)*(R_[:,2]>0)
