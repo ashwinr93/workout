@@ -76,6 +76,7 @@ SET.update({k:(k,(['shoulders','triceps'],[]),{}) for k in OBP_ALL}); SET['obpgl
 SET.update({k:(k,(['lats'],[]),{}) for k in LPD_ALL}); CAMS.update({k:((40,20,0),130,10,760) for k in LPD_ALL})      # the lat pulldown (latpulldown.py)
 SET.update({k:(k,(['chest','triceps'],[]),{}) for k in CHP_ALL}); CAMS.update({k:((0,0,0),40,18,600) for k in CHP_ALL})      # the machine chest press (chestpress.py)
 SET.update({k:(k,(['lats','upperback'],[]),{}) for k in CWR_ALL}); CAMS.update({k:((40,20,0),130,10,760) for k in CWR_ALL})      # the seated cable row (cablerow.py)
+SET.update({k:(q,(['bqquads','gmax'],[]),{}) for k,q in(('v','gobletsquat'),('vu','gobletup'),('vc','gobletcave'))})      # the goblet squat (goblet.py), in the bodyweight squat's red
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
