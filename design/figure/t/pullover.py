@@ -35,7 +35,7 @@ def pul_swing(D,P,ph,tip,k):      # the dumbbell in both hands, the wrists ph de
 def pul_rep(u):      # over his chest (0) to lightly on the floor behind his head (1)
     D,P=pul_body(); m=lambda ab:ab[0]+(ab[1]-ab[0])*u; P,c,F_=pul_swing(D,P,m(PUL_SWING),m(PUL_TIP),min(1.,max(0.,m(PUL_SWING)/88.))); return D,P,[pul_db(c,F_),PUL_MAT]
 # ---- how he gets it there: sat with it hugged upright to his chest, both hands cupped round its head (the goblet squat's hold); rolled down on to his back, the weight lying along him; stood on its end on his chest; his hands turned under the head one after the other; and pressed up to where the rep starts
-PUL_SAT=(58.,50.,34.,21.,2.); PUL_WHEN=((0,.42),(.05,.30),(.18,.10),(.30,0),(.36,0))      # sat: how far each part leans back; rolling down: how long each part waits, and how long before the end it is there
+PUL_SAT=(58.,50.,34.,26.,16.); PUL_WHEN=((0,.42),(.05,.30),(.18,.10),(.30,0),(.36,0))      # sat: how far each part leans back; rolling down: how long each part waits, and how long before the end it is there
 PUL_STAND=(-44.,.3)      # stood on his chest: where its middle is, and how far its foot is above his skin, cm
 def pul_cups(s): G_,w=gsq_cup(s); return G_,w
 PUL_LOW=(-.3,-3.5,0.)      # how much lower on his chest than the squat's hold, so its top stays clear of his chin, cm
@@ -55,7 +55,7 @@ def pul_stood():      # where it stands on his chest
 PUL_EL=(.25,-1.,.55); PUL_EW=(.3,-.62,1.1)      # which way his elbows point with the weight stood on his chest: in the first hold, and with his hands under it
 def pul_side(v): return {'.R':np.array(v),'.L':np.array(v)*[1,1,-1]}
 def pul_stand(u):      # from along his body (0) to upright on his chest (1)
-    D,P=pul_body(); c0,F0=pul_at(D,P); c1=pul_stood(); x=pul_ez(u); F_=slerp(F0,EYE3,x); c=c0+(c1-c0)*x+np.array([0,2.5,0])*np.sin(np.pi*x); T=D['spine01']; a,b=T@np.array([.1,-1.,.1]),unit(np.array(PUL_EL)); po=pul_side(unit(a)*(1-x)+b*x); P=pul_arms(D,P,{s:c+F_@pul_cups(s)[1] for s in po},F_,po,0.,{s:pul_cups(s)[0] for s in po}); return D,P,[pul_db(c,F_),PUL_MAT]
+    D,P=pul_body(); c0,F0=pul_at(D,P); c1=pul_stood(); x=pul_ez(u); F_=slerp(F0,EYE3,x); c=c0+(c1-c0)*x+np.array([0,3.,0])*np.sin(np.pi*x); T=D['spine01']; a,b=T@np.array([.1,-1.,.1]),unit(np.array(PUL_EL)); po=pul_side(unit(a)*(1-x)+b*x); P=pul_arms(D,P,{s:c+F_@pul_cups(s)[1] for s in po},F_,po,0.,{s:pul_cups(s)[0] for s in po}); return D,P,[pul_db(c,F_),PUL_MAT]
 def pul_turn(u):      # his hands turned from round the sides of its head (0) to under it (1), one a little after the other, so that one always steadies it
     D,P=pul_body(); c=pul_stood(); w,h,po={},{},{}
     for s,sg,x in(('.R',1.,u/.66),('.L',-1.,(u-.34)/.66)):
@@ -66,17 +66,17 @@ def pul_up(u):      # pressed up from his chest (0) to where the rep starts (1)
     D1,P1,pr=pul_rep(0.); c1=pr[0][1]; c0=pul_stood(); c=c0+(c1-c0)*u+np.array([2.,0,0])*np.sin(np.pi*u); q=np.radians(PUL_SWING[0]); a,b=unit(np.array(PUL_EW)),unit(np.array([np.cos(q),np.sin(q),PUL_POLE])); po=pul_side(a*(1-u)+b*u); D,P=pul_body(); P=pul_arms(D,P,{s:c+rz(PUL_TIP[0])@pul_hand(s)[1] for s in po},rz(PUL_TIP[0]),po,0.); return D,P,[pul_db(c,rz(PUL_TIP[0])),PUL_MAT]
 # ---- the mistake: from where he should have stopped (0), on down to the floor with his lower back arched off the mat to get there (1). His seat and his upper back stay down
 PUL_STOP=.62      # how far down the rep he stops, done right, when his back wants to lift
-PUL_ARCH=(-40.,-24.)      # degrees at its worst: pelvis tipped forward, and lower back; his ribs come up as far as it takes to keep his upper back down
+PUL_ARCH=(-44.,-30.)      # degrees at its worst: pelvis tipped forward, and lower back; his ribs come up as far as it takes to keep his upper back down
 def pul_fault(u):
     x=pul_ez(u); D,P=pul_trunk(x); at=PUL_STOP+(1-PUL_STOP)*u; m=lambda ab:ab[0]+(ab[1]-ab[0])*at; P,c,F_=pul_swing(D,P,m(PUL_SWING)+PUL_MORE*x,m(PUL_TIP),min(1.,max(0.,m(PUL_SWING)/88.))); return D,P,[pul_db(c,F_),PUL_MAT]
-PUL_MORE=-2.7      # his shoulders ride lower with his back arched, so his arms turn a little less to reach the floor, degrees
-PUL_LOOSE=.5      # how arched he is before he draws his ribs down, of the mistake's worst: an easy, everyday arch
+PUL_MORE=-3.1      # his shoulders ride lower with his back arched, so his arms turn a little less to reach the floor, degrees
+PUL_LOOSE=.45      # how arched he is before he draws his ribs down, of the mistake's worst: an easy, everyday arch
 def pul_flat(u):      # the weight over his chest: from his back's easy arch (0) to ribs down and lower back flat (1)
     D,P=pul_trunk(PUL_LOOSE*(1-pul_ez(u))); P,c,F_=pul_swing(D,P,PUL_SWING[0],PUL_TIP[0],0.); return D,P,[pul_db(c,F_),PUL_MAT]
 def pul_trunk(x):      # his trunk with the arch x of its worst: seat and upper back both on the mat, his feet where they were
     if x<=0: return pul_body()
     D0,P0=pul_body(); pe,lu,tx,ne,he,up=lying(_B['down'],_B['hddown'])
-    def at(t,h=he): D=trunk_at(pe+PUL_ARCH[0]*x,lu+PUL_ARCH[1]*x,t,ne+(h-he),h,up); P=fk(D,np.zeros(3)); return D,P+np.array([P0[IDX['upperleg01.R']][0]-P[IDX['upperleg01.R']][0],FL-1.1-low(D,P,SEATED),0])
+    def at(t,h=he): D=trunk_at(pe+PUL_ARCH[0]*x,lu+PUL_ARCH[1]*x,t,ne+(h-he),h,up); P=fk(D,np.zeros(3)); return D,P+np.array([P0[IDX['upperleg01.R']][0]-P[IDX['upperleg01.R']][0],FL-1.1+.46*(1-x)**2-low(D,P,SEATED),0])      # lying flat, his seat rides 4.6 mm higher than this puts it: let down gently, or the picture hitches
     t=halve(tx-10,tx+45,11,lambda t:low(*at(t),('spine01','spine02'))<FL-1.1); h=halve(he-40,he+40,10,lambda h:low(*at(t,h),('head',))<FL-.3); D,P=at(t,h); P=feet_at(D,P,(_B['ax']+PFEET,)*2); D['pul']=np.array([x]); return D,P
 _pul_df=deform
 def deform(D,P):      # lying, his back settles on the mat, whole fingers and a smooth armpit (the dead bug's)
@@ -90,8 +90,9 @@ def pul_spots(D,P):      # places the marks need: each shoulder, elbow and wrist
     lo=c-ax*(PUL_DB[1]/2); dn=np.array([0,-1.,0]); dn=dn-(dn@ax)*ax; lo=lo+dn/max(np.linalg.norm(dn),1e-6)*PUL_DB[0]*1.06; a_=HEADS[IDX['upperarm01.R']]; b_=HEADS[IDX['spine01']]
     r.update({'pulhold':c+ax*(PUL_DB[1]/2-PUL_DB[2]/2),'pulfree':c-ax*(PUL_DB[1]/2-PUL_DB[2]/2),'pullow':lo,'pulfloor':np.array([lo[0],FL,lo[2]]),'pullat':near(np.array([a_[0]-5.,a_[1]-21.,15.])),'pulchest':near(np.array([a_[0]+13.,a_[1]-8.,8.])),'pulhead':P[IDX['head']]+D['head']@np.array([0,20.,0])})
     big=np.argmax(WB,1); on=np.isin(big,[i for n,i in IDX.items() if n.startswith(('spine','root','pelvis'))])
-    for n,b,f in(('pulA','root',0.),('pulB','spine05',.5),('pulC','spine04',.5),('pulD','spine03',.5),('pulE','spine02',.5)):
-        k=P[IDX[b]]; x=k[0]-3.; q=X[on&(np.abs(X[:,0]-x)<2.)&(np.abs(X[:,2])<12)]; r[n]=np.array([x,q[:,1].min(),9.]); r[n+'F']=np.array([x,FL,9.])
+    a0,a1=P[IDX['root']][0]-2.,P[IDX['spine01']][0]-2.; r['pulrib']=near(HEADS[IDX['spine03']]+np.array([20.,5.,0]))
+    for k,n in enumerate('ABCDE'):      # from his seat to his upper back
+        x=a0+(a1-a0)*k/4; q=X[on&(np.abs(X[:,0]-x)<2.)&(np.abs(X[:,2])<12)]; r['pul'+n]=np.array([x,q[:,1].min(),9.]); r['pul'+n+'F']=np.array([x,FL,9.])
     for n,b in(('pulG','root'),('pulH','spine02')): r[n]=np.array([P[IDX[b]][0]-(3. if n=='pulG' else -3.),FL,17.])
     return r
 PUL_ROUND=(90,60)      # how far the chest's and the lats' corners are rounded, passes over the skin
