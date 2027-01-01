@@ -1,0 +1,272 @@
+{
+ "name": "Wall Push-Up",
+ "seconds": 55.4,
+ "loop": 30.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.4,
+   "clip": "name",
+   "text": "Wall Push-Up."
+  },
+  {
+   "at": 2.6,
+   "until": 4.89,
+   "clip": "works",
+   "text": "This one works your chest and triceps."
+  },
+  {
+   "at": 6.05,
+   "until": 7.15,
+   "clip": "kit",
+   "text": "You need a wall."
+  },
+  {
+   "at": 7.45,
+   "until": 11.04,
+   "clip": "setup0",
+   "text": "Stand facing a wall at arm's length, feet hip-width apart."
+  },
+  {
+   "at": 11.8,
+   "until": 15.31,
+   "clip": "setup1",
+   "text": "Hands flat on the wall at chest height, shoulder-width apart."
+  },
+  {
+   "at": 16.4,
+   "until": 20.57,
+   "clip": "setup2",
+   "text": "Take a small step back: the further back your feet are, the harder it gets."
+  },
+  {
+   "at": 21.4,
+   "until": 25.29,
+   "clip": "setup3",
+   "text": "Brace your stomach and squeeze your glutes: that holds your body rigid."
+  },
+  {
+   "at": 26.0,
+   "until": 29.39,
+   "clip": "move0",
+   "text": "Breathe in and bend your arms to bring your chest close to the wall."
+  },
+  {
+   "at": 30.8,
+   "until": 34.8,
+   "clip": "move1",
+   "text": "Keep your elbows close to your sides: flared out, they strain the shoulder."
+  },
+  {
+   "at": 35.4,
+   "until": 38.83,
+   "clip": "move2",
+   "text": "Breathe out and push the wall away until your arms are straight."
+  },
+  {
+   "at": 39.6,
+   "until": 43.46,
+   "clip": "feel0",
+   "text": "Feel it in your chest, the backs of your arms and the fronts of your shoulders."
+  },
+  {
+   "at": 44.4,
+   "until": 49.7,
+   "clip": "watch0",
+   "text": "A common mistake is your hips dipping toward the wall. Squeeze your glutes and brace your stomach."
+  },
+  {
+   "at": 50.5,
+   "until": 51.33,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 51.4,
+   "until": 53.98,
+   "clip": "key",
+   "text": "Body in one straight line from head to heels."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.9,
+   "until": 4.05,
+   "title": "Chest"
+  },
+  {
+   "at": 4.1,
+   "until": 5.5,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 6.05,
+   "until": 7.35,
+   "title": "A wall",
+   "sub": "is all you need"
+  },
+  {
+   "at": 7.5,
+   "until": 9.5,
+   "title": "Arm's length",
+   "sub": "from the wall"
+  },
+  {
+   "at": 9.65,
+   "until": 11.4,
+   "title": "Feet",
+   "sub": "hip-width apart"
+  },
+  {
+   "at": 11.85,
+   "until": 13.8,
+   "title": "Hands flat",
+   "sub": "at chest height"
+  },
+  {
+   "at": 13.95,
+   "until": 16.0,
+   "title": "Hands",
+   "sub": "shoulder-width apart"
+  },
+  {
+   "at": 16.45,
+   "until": 19.0,
+   "title": "A small step back",
+   "sub": "one foot, then the other"
+  },
+  {
+   "at": 19.15,
+   "until": 21.0,
+   "title": "Further back",
+   "sub": "makes it harder"
+  },
+  {
+   "at": 21.45,
+   "until": 22.7,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 22.8,
+   "until": 23.95,
+   "title": "Squeeze",
+   "sub": "your glutes"
+  },
+  {
+   "at": 24.05,
+   "until": 25.6,
+   "title": "Body held firm",
+   "sub": "from head to heels"
+  },
+  {
+   "at": 26.0,
+   "until": 27.7,
+   "title": "Bend your arms",
+   "sub": "breathing in"
+  },
+  {
+   "at": 27.9,
+   "until": 30.4,
+   "title": "Chest close",
+   "sub": "to the wall"
+  },
+  {
+   "at": 30.85,
+   "until": 32.6,
+   "title": "Elbows",
+   "sub": "close to your sides"
+  },
+  {
+   "at": 32.7,
+   "until": 35.0,
+   "title": "Not out wide",
+   "sub": "spares the shoulder"
+  },
+  {
+   "at": 35.45,
+   "until": 37.6,
+   "title": "Push away",
+   "sub": "breathing out"
+  },
+  {
+   "at": 37.7,
+   "until": 39.1,
+   "title": "Arms straight",
+   "sub": "at the top"
+  },
+  {
+   "at": 39.7,
+   "until": 40.85,
+   "title": "Chest"
+  },
+  {
+   "at": 40.9,
+   "until": 42.15,
+   "title": "Triceps",
+   "sub": "the backs of your arms"
+  },
+  {
+   "at": 42.25,
+   "until": 43.9,
+   "title": "Shoulders",
+   "sub": "the fronts"
+  },
+  {
+   "at": 44.6,
+   "until": 47.25,
+   "title": "Not this",
+   "sub": "hips dipping in",
+   "bad": true
+  },
+  {
+   "at": 47.5,
+   "until": 50.3,
+   "title": "This",
+   "sub": "squeeze and brace"
+  },
+  {
+   "at": 51.4,
+   "until": 55.3,
+   "title": "One straight line",
+   "sub": "from head to heels"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 4.2,
+   "title": "One straight line",
+   "sub": "from head to heels",
+   "line": "key"
+  },
+  {
+   "at": 7.0,
+   "until": 10.2,
+   "title": "Chest close",
+   "sub": "to the wall",
+   "line": "move0"
+  },
+  {
+   "at": 13.4,
+   "until": 16.8,
+   "title": "Elbows",
+   "sub": "close to your sides",
+   "line": "move1"
+  },
+  {
+   "at": 22.3,
+   "until": 24.2,
+   "title": "Push",
+   "sub": "to straight arms",
+   "line": "move2"
+  }
+ ]
+}

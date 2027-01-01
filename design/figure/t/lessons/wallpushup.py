@@ -9,7 +9,7 @@ BEATS=[
  B([('setup2',.3)],[('step','plain',0,0,.2),('step','plain',0,1,2.8),('step','plain',1,1,2.)],[C(.35,2.9,'A small step back','one foot, then the other'),('back',.45,2.9),C(3.05,4.9,'Further back','makes it harder'),('farther',3.1,4.9)]),
  B([('setup3',.3)],[('rep','plain',0,0,4.6)],[C(.35,1.6,'Brace','your stomach'),('point',.4,1.6,'wpubelly',.95,.1),C(1.7,2.85,'Squeeze','your glutes'),('point',1.75,2.85,'wpubum',-1.,-.1),C(2.95,4.5,'Body held firm','from head to heels'),('straight',3.,4.5)]),
  B([('move0',.3)],[('rep','plain',0,0,.3),('rep','plain',0,NEAR,1.8),('near','plain',0,1,1.3),('near','plain',1,1,1.4)],[C(.3,2.,'Bend your arms','breathing in'),('lean',.4,2.),C(2.2,4.7,'Chest close','to the wall'),('gap',2.8,4.7)]),
- B([('move1',.3)],[('over','plain',0,0,.2),('over','plain',0,1,1.8),('over','plain',1,1,2.6)],[C(.35,2.1,'Elbows','close to your sides'),('tuck',1.5,4.5),C(2.2,4.5,'Not out wide','spares your shoulders')]),
+ B([('move1',.3)],[('over','plain',0,0,.2),('over','plain',0,1,1.8),('over','plain',1,1,2.6)],[C(.35,2.1,'Elbows','close to your sides'),('tuck',1.5,4.5),C(2.2,4.5,'Not out wide','spares the shoulder')]),
  B([('move2',.3)],[('rep','plain',1,1,.4),('rep','plain',1,0,2.2),('rep','plain',0,0,1.5)],[C(.35,2.5,'Push away','breathing out'),('away',.5,2.4),C(2.6,4.,'Arms straight','at the top'),('arm',2.65,4.)]),
  B([('feel0',.4)],[('feel','real',0,0,.2),('feel','real',0,.65,1.6),('feel','real',.65,.35,1.1),('front','real',.35,.65,1.),('front','real',.65,.65,.9)],[C(.5,1.65,'Chest'),('land',.55,1.65,'chestR',*CHEST_),C(1.7,2.95,'Triceps','the backs of your arms'),('land',1.75,2.95,'triR',*TRI_),C(3.05,4.7,'Shoulders','the fronts'),('land',3.1,4.7,'deltR',*DELT_)]),
  B([('watch0',.4)],[('dip','plain',0,0,.6),('dip','plain',0,1,1.4),('dip','plain',1,1,1.3),('dip','plain',1,0,1.3),('dip','plain',0,0,1.8)],[('dipping',.4,6.3),C(.6,3.25,'Not this','hips dipping in',True),C(3.5,6.3,'This','squeeze and brace')]),
@@ -32,7 +32,7 @@ def away(m): c=m.reach(m.at('wpusho'),(-1.,.1),.03); v=np.array([-1.,.1]); m.arr
 def gap(m): a,b=(m.at(n)*.42+m.at(k)*.58 for n,k in(('chest','wpufront'),('chestW','wpufrontW'))); d=b-a; m.arrow([a+d*.1,a+d*(.3+.32*m.grow(.5))],size=.022)      # from the front of his chest toward the wall, in the gap over his forearms
 def arm(m): a,b=m.at('shoR'),m.at('wriR'); m.line([a,b]); m.dot(a,.012); m.dot(b,.012)
 def tuck(m):      # at the outside of each elbow, in toward his side. Not along the upper arms: pointing down and out, that read as elbows going out
-    for s in'RL': e=m.at('elb'+s); x=np.sign((e-m.at('wpusho'))[0]); c=m.reach(e,(x,0.),.02); v=np.array([x,0.]); m.arrow([c+v*.11/m.z,c+v*.11*(1-m.grow(.4))*.8/m.z])
+    for s in'RL': e=m.at('elb'+s); x=np.sign((e-m.at('wpusho'))[0]); c=m.reach(e,(x,0.),.016); v=np.array([x,0.]); m.arrow([c+v*.086/m.z,c+v*.086*(1-m.grow(.4))*.8/m.z])
 def straight(m): a,b=m.at('wpuhead'),m.at('wpuheel'); m.line([a,b],w=.0095); m.dot(a,.012); m.dot(b,.012)
 def dipping(m):      # the straight line stays where it was; his hips leave it
     a,b=m.at('wpuhead',0),m.at('wpuheel',0); m.line([a,b]); m.dot(a,.012); m.dot(b,.012); g=sm((m.i/m.last-.25)*2.5); h=m.at('wpuhip')
