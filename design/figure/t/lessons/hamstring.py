@@ -11,24 +11,24 @@ BEATS=[
  B([('move1',.2)],[('work','plain',0,1,1.5),('work','plain',1,0,1.9)],[C(.3,3.2,'Other leg straight','heel down'),('along',.5,3.2)]),
  B([('move2',.25)],[('foot','plain',1,1,3.1),('foot','plain',1,0,.7),('foot','plain',0,0,1.3),('foot','plain',0,1,.9),('foot','plain',1,1,.6)],[C(.3,2.9,'Foot relaxed','let it go loose'),C(3.2,5.1,'Not this','toes pulled back',True),('pull',3.2,5.1),C(5.3,6.5,'Relaxed')]),
  B([('move3',.2)],[('closer','plain',MID,MID,.3),('closer','plain',MID,1,1.2),('closer','plain',1,1,.4),('closer','plain',1,0,1.6),('closer','plain',0,0,.3),('closer','plain',0,MID,1.1)],[C(.3,1.85,'Closer','for more stretch'),('go',.3,1.85,2,3),C(2.,4.,'Back','if it hurts'),('go',2.,4.,3,2)]),
- B([('feel0',.9)],[('work','real',0,0,.5),('zoom','real',0,1,1.),('feel','real',0,1,1.8),('feel','real',1,0,1.6)],[C(1.5,4.7,'Feel it here','the back of your thigh'),('point',1.6,4.7,'hmdham',-1.,-.45)]),
+ B([('feel0',.9)],[('work','real',0,0,.5),('zoom','real',0,1,1.),('feel','real',0,1,1.8),('feel','real',1,0,1.6)],[C(1.5,4.7,'Feel it here','back of your thigh'),('point',1.6,4.7,'hmdham',-1.,-.45)]),
  B([('watch0',.3)],[('fault','plain',0,0,.4),('fault','plain',0,1,1.8),('fault','plain',1,1,.8),('fault','plain',1,0,1.3),('work','plain',0,1,1.3)],[C(.6,2.9,'Not this','the knees bending',True),('kinks',.7,2.9),C(3.1,5.5,'This','both legs straight'),('kinks',3.5,5.5,1)]),
- B([('move4',.2)],[('wup','plain',1,1,.4),('wup','plain',1,0,.7),('wback','plain',1,0,1.1),('wslide','plain',1,0,.7),('wsit','plain',1,0,1.1),('wmove','plain',0,1,2.4),('osit~','plain',0,1,1.1),('oslide~','plain',0,1,.7),('oback~','plain',0,1,1.1),('oup~','plain',0,1,.9),('oup~','plain',1,1,1.2)],[C(.3,6.3,'Then switch sides','across the doorway'),('across',3.9,6.3),C(6.7,8.5,'Lie down again','by the other side'),C(8.8,11.3,'Other leg up','same stretch')]),
+ B([('move4',.2)],[('wup','plain',1,1,.4),('wup','plain',1,0,.7),('wback','plain',1,0,1.1),('wslide','plain',1,0,.7),('wsit','plain',1,0,1.1),('wmove','plain',0,1,2.4),('osit~','plain',0,1,1.1),('oslide~','plain',0,1,.7),('oback~','plain',0,1,1.1),('oup~','plain',0,1,.9),('oup~','plain',1,1,1.2)],[C(.3,6.3,'Then switch','across the doorway'),('across',3.9,6.3),C(6.7,8.5,'Lie down again','by the other side'),C(8.8,11.3,'Other leg up','same stretch')]),
  B([('remember',.3),('key',1.25)],[('low~','plain',0,1,1.6),('low~','bone',1,0,2.1),('low~','bone',0,0,.3)],[C(.5,3.8,'Keep these still','hips and lower back')]),
 ]
 # getting in, silent, as long as the app gives to change sides; no marks, since the app mirrors it
 GETIN=[('wsit','plain',0,0,.7),('wsit','plain',0,1,2.5),('wslide','plain',0,1,1.6),('wslide','plain',1,1,.3),('shuffle','plain',0,1,3.7),('come','plain',0,1,.8),('rest','plain',0,1,.9),('into','plain',0,0,.2),('into','plain',0,1,3.4),('work','real',0,0,.9)]
 GETWORDS=[('Lie on your back','one leg through it',.4,4.7),('Shuffle up','bottom near the frame',5.,9.2),('Slowly straighten','as you breathe out',10.2,14.1)]
 REP=[('work','real',0,1,2.6),('work','real',1,0,3.2),('work','real',0,0,.2)]      # one breath, a little longer out than in; starts and ends breathed out
-REMIND=[('Keep still','hips and lower back',.6,5.4,None,0),('Both legs straight','the other heel down',.6,5.4,'along',.6),None,('Then switch sides','across the doorway',.6,5.4,None,0)]
-SAME={'Keep still':'key','Both legs straight':'move1','Then switch sides':'move4','Lie on your back':'setup0','Shuffle up':'setup1','Slowly straighten':'move0'}
+REMIND=[('Keep still','hips and lower back',.6,5.4,None,0),('Legs straight','other heel down',.6,5.4,'along',.6),None,('Then switch','to the other leg',.6,5.4,None,0)]
+SAME={'Keep still':'key','Legs straight':'move1','Then switch':'move4','Lie on your back':'setup0','Shuffle up':'setup1','Slowly straighten':'move0'}
 def go(m,i,j): a,b=m.at(f'hmdgo{i}'),m.at(f'hmdgo{j}'); g=max(.15,m.grow(.7)); m.arrow([a,a+(b-a)*g])      # on the floor beside him, the way he shuffles
 def rise(m):      # beside the frame, as high as his heel has come
     q=np.array([m.at('hmdrise',j) for j in range(m.i+1)]) if m.p=='into' else []; len(q)>1 and q[0][1]-q[-1][1]>.05 and m.arrow(q+[.035,0])
 def along(m):      # the leg on the floor, from the frame to the heel
     h,k,b=(m.at(n+'L') for n in('hmdhip','hmdknee','hmdank')); a=k+(h-k)*.55; g=max(.05,m.grow(.6)); m.line([a,a+(k-a)*min(1,2*g)]); g>.5 and m.line([k,k+(b-k)*(2*g-1)]); m.dot(a,.012); g>=1 and m.dot(b,.012)
-def pull(m):      # the way the toes are pulled
-    q=np.array([m.at('hmdtoe',j) for j in range(m.last,m.i-1,-1)]); d=q[-1]-q[0]; np.linalg.norm(d*m.z)>.03 and m.arrow(q,AMBER)
+def pull(m):      # the way the toes are pulled, just above them
+    q=np.array([m.at('hmdtoe',j) for j in range(m.last,m.i-1,-1)]); d=q[-1]-q[0]; np.linalg.norm(d*m.z)>.03 and m.arrow(q+[0,-.045],AMBER)
 def across(m): a,b=m.at('hmdside0'),m.at('hmdside1'); g=max(.15,m.grow(.8)); m.arrow([a,a+(b-a)*g])      # on the floor, from one side of the doorway to the other
 def kinks(m,ok=0):      # hip, knee and ankle of both legs
     g=max(.05,m.grow(.6))
