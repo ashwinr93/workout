@@ -31,3 +31,21 @@ def fpn_spots(D,P):      # places the marks need: the floor all along under each
     for s,n,sg in(('.R','R',1.),('.L','L',-1.)):
         S_,E_=P[IDX['upperarm01'+s]],P[IDX['lowerarm01'+s]]; a_,e_=(HEADS[IDX[b+s]] for b in('upperarm01','lowerarm01')); r.update({'fpnA'+n:np.array([S_[0]-3.,FL,E_[2]+sg*7.]),'fpnB'+n:np.array([E_[0]+6.,FL,E_[2]+sg*7.]),'fpnT'+n:near(a_+(e_-a_)*.55+np.array([-9.,0,0])),'fpnD'+n:near(a_+np.array([8.,0.,sg*3.])),'fpnC'+n:near(np.array([a_[0]+13.,a_[1]-8.,sg*8.]))})
     return r
+FPN_TRI=((8.,6.2,-40.,14.6),(23.4,2.6,45.))      # the triceps' red along the upper arm, cm down from the shoulder joint: where it begins (least, more round the arm from this angle, most), and where it ends over the elbow
+def fpn_red(o):      # the chest and the triceps with calm edges. With his arms up the scan's triceps sends a torn flap down his side from the armpit, and its pale tendon cuts a notch into the red over the elbow: here it is one shape, rounded at both ends; the chest's lower corner is rounded too
+    if 'fpnred' not in _co:
+        st=lambda x,a,b:(lambda x:x*x*(3-2*x))(np.clip((x-a)/(b-a),0,1)); course('lats'); X=_co['rest']; t=bulk(['triceps']); k=np.zeros(NV); (lo,up,mid,most),(end,dn,at_)=FPN_TRI
+        for s in('.R','.L'):
+            a,e=head('upperarm01'+s),head('lowerarm01'+s); u=unit(e-a); d=np.array([0,0,-1. if s=='.R' else 1.]); d=unit(d-(d@u)*u); b=unit(np.cross(u,d)); b=b*np.sign(b[0]); v=X-a; g=v@u; r=np.degrees(np.arctan2(v@d,-(v@b)))      # r: round the arm, from its back towards his side
+            k=np.maximum(k,(X[:,2]*a[2]>0)*st(g-np.minimum(lo+up*((r-mid)/80)**2,most),-.3,2.2)*(1-st(g-(end-dn*((r-at_)/90)**2),-2.2,.3)))
+        x=0.
+        for m,n in((bulk(['chest']),FPN_ROUND),(t*k,FPN_ROUND//2)):
+            c=st(m,.36,.62)
+            for _ in range(n): c=.35*c+.65*nbf(c)
+            x=np.maximum(x,m*st(c,.3,.52))
+        for _ in range(6): x=.35*x+.65*nbf(x)
+        _co['fpnred']=x,1-st(t,.1,.3)
+    x,q_=_co['fpnred']
+    for n in('main','bulk'): o.data.attributes[n].data.foreach_set('value',x.astype('f4'))
+    v=np.empty(NV,'f4'); q=o.data.attributes['tendon'].data; q.foreach_get('value',v); q.foreach_set('value',(v*q_).astype('f4'))
+FPN_ROUND=90      # how far the chest's corners are rounded, passes over the skin; the triceps' half as far
