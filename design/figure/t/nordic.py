@@ -3,7 +3,7 @@
 NRD_CUSH=(-25.,14.,23.,8.5)      # the cushion: from, to (along him), half its width, how thick, cm
 NRD_SINK=2.4      # how far his knees go into it, cm
 NRD_OFF=.5      # his shoulder joints this far ahead of the straight line through knees and hips, cm
-NRD_NECK=(-4.,-6.)      # neck and head against that line, degrees up
+NRD_NECK=(-7.,-12.)      # neck and head against that line, degrees up
 NRD_BLADE=7.      # his shoulder blades a little apart
 NRD_LOW=84.      # how far he has leaned at the bottom, degrees from upright
 NRD_WRX=-9.      # where each hand lands: its wrist from under his shoulder joint at the bottom, cm ahead
@@ -11,7 +11,7 @@ NRD_WRZ=3.      # and how far out
 NRD_SOFT=1.5      # the arms as the hands land: how much shorter than long, cm
 NRD_ELB=(30.,38.)      # how far out his elbows point, ready and at the bottom, degrees
 NRD_READY=(18.,-9.,0.)      # the hands in front of his chest: each wrist from its shoulder joint, in his trunk's frame: ahead, up, out
-NRD_TILT=24.      # and how far the fingers tip forward there, degrees: nearer in line with the forearm than a flat palm
+NRD_TILT=14.      # and how far the fingers tip forward there, degrees: nearer in line with the forearm than a flat palm
 NRD_GO=(34.,10.)      # the lean at which the hands start for the floor on the way down, and at which they are back in front of his chest on the way up, degrees: pushed off at speed they would fly back otherwise
 NRD_PAD=(6.,21.,-38.5,.7)      # the thick pad round the bar: its radius, half its length, where it lies along his shins, how far it presses in, cm
 NRD_BAR=(57.,3,4.6,90.)      # half the bar's bare length; how many plates on each side and how thick each; half the whole bar, cm
@@ -41,6 +41,8 @@ def nrd_body(a,fold=0.):      # leaned a degrees forward from the knees; fold: t
     for n in D:
         if n not in NRD_LEGS: D[n]=M@D[n]
     D['nrd']=np.ones(1); return D,fk(D,r)
+NRD_OPEN=.6      # how near his open hand is to one laid flat: with the bird dog's loose fingers, hands held up ready hung like paws
+def nrd_open(s): e,(F,_,_)=easy_hand(s,*BD_OPEN),bd_flat(s); return {n:slerp(e[n],F[n],NRD_OPEN) for n in F}
 def nrd_floor():      # where his hands land, and the lean at which they do: arms all but long
     if 'floor' not in _NRD:
         D,P=nrd_body(NRD_LOW); y=FL+bd_flat('.R')[2]-BD_HGIVE; S_=P[IDX['upperarm01.R']]; w={s:np.array([S_[0]+NRD_WRX,y,sg*(abs(S_[2])+NRD_WRZ)]) for s,sg in(('.R',1.),('.L',-1.))}
@@ -49,7 +51,7 @@ def nrd_floor():      # where his hands land, and the lean at which they do: arm
 def nrd_arms(D,P,a,go=NRD_GO[0]):      # ready in front of his chest, going to the floor as he nears it, and flat on it from then on, his elbows bending with him
     W_,ac=nrd_floor(); k=nrd_e((a-go)/(ac-go)); T=D['spine01']
     for s,sg in(('.R',1.),('.L',-1.)):
-        F,W0,_=bd_flat(s); Wf=ry(BD_YAW*sg)@W0; Wr=T@rz(90.-NRD_TILT)@Wf; E_=easy_hand(s,*BD_OPEN); S_=P[IDX['upperarm01'+s]].copy(); w1=S_+T@(np.array(NRD_READY)*[1,1,sg]); wr=w1+(W_[s]-w1)*k; lim=long_arm(P,s)-NRD_SOFT*.5
+        F,W0,_=bd_flat(s); Wf=ry(BD_YAW*sg)@W0; Wr=T@rz(90.-NRD_TILT)@Wf; E_=nrd_open(s); S_=P[IDX['upperarm01'+s]].copy(); w1=S_+T@(np.array(NRD_READY)*[1,1,sg]); wr=w1+(W_[s]-w1)*k; lim=long_arm(P,s)-NRD_SOFT*.5
         for _ in range(4):
             d=wr-P[IDX['upperarm01'+s]]; r=np.linalg.norm(d); wr=P[IDX['upperarm01'+s]]+d*min(1.,lim/r) if a<ac else wr; P=cc_arm(D,P,s,wr,bd_pole(D,s,NRD_ELB[0]+(NRD_ELB[1]-NRD_ELB[0])*k),NRD_BLADE*k,BD_GIRD)
         H_=slerp(Wr,Wf,k)
@@ -59,8 +61,9 @@ def nrd_arms(D,P,a,go=NRD_GO[0]):      # ready in front of his chest, going to t
 NRD_HANG=(4.,3.,1.5)      # kneeling tall with his hands down: each wrist ahead of its shoulder joint, out from it, and how far short of straight the arm is, cm
 def nrd_hands(D,P,u):      # his hands from beside his thighs (0) to ready in front of his chest (1), the forearms folding up ahead of him
     W_,_=nrd_floor(); k=nrd_e(u); f,o,sh=NRD_HANG
+    T=D['spine01']
     for s,sg in(('.R',1.),('.L',-1.)):
-        F,W0,_=bd_flat(s); Wr=rz(90.-NRD_TILT)@ry(BD_YAW*sg)@W0; Wd=basis((.12,-1,0),(0,0,-sg))@basis(HAND[s]['hd'],HAND[s]['pn']).T; E_=easy_hand(s,*BD_OPEN); S_=P[IDX['upperarm01'+s]].copy(); L=long_arm(P,s); a_=np.array([f,-np.sqrt((L-sh)**2-f*f-o*o),o*sg]); b_=np.array(NRD_READY)*[1,1,sg]; l,m=np.linalg.norm(a_),np.linalg.norm(b_); q=slerp(EYE3,aim(EYE3,unit(a_),unit(b_)),k); wr=S_+q@unit(a_)*(l+(m-l)*k); pole=bd_pole(D,s,NRD_ELB[0]); pole=unit(unit(np.array([-1.,-.2,.25*sg]))*(1-k)+unit(pole)*k)
+        F,W0,_=bd_flat(s); Wr=T@rz(90.-NRD_TILT)@ry(BD_YAW*sg)@W0; Wd=basis((.12,-1,0),(0,0,-sg))@basis(HAND[s]['hd'],HAND[s]['pn']).T; E_=nrd_open(s); S_=P[IDX['upperarm01'+s]].copy(); L=long_arm(P,s); a_=np.array([f,-np.sqrt((L-sh)**2-f*f-o*o),o*sg]); b_=T@(np.array(NRD_READY)*[1,1,sg]); l,m=np.linalg.norm(a_),np.linalg.norm(b_); q=slerp(EYE3,aim(EYE3,unit(a_),unit(b_)),k); wr=S_+q@unit(a_)*(l+(m-l)*k); pole=bd_pole(D,s,NRD_ELB[0]); pole=unit(unit(np.array([-1.,-.2,.25*sg]))*(1-k)+unit(pole)*k)
         for _ in range(4): P=cc_arm(D,P,s,wr,pole,0.,BD_GIRD)
         H_=slerp(Wd,Wr,nrd_e(u/.9))
         for n in F: D[n+s]=H_@E_[n]
