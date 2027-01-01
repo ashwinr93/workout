@@ -913,4 +913,15 @@ def hmd_check(mv,u,_at={}):      # the doorway hamstring stretch: once he lies, 
     bad+=len(w); print('LOG',mv,round(float(u),3),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('hmdsit',13),('hmdslide',9),('hmdshuffle',17),('hmdrest',5),('hmdup',13),('hmdhold',3),('hmdfoot',5),('hmdnear',7),('hmdbend',9),('hmdback',9),('hmdmove',25),('hmdoup',5),('hmdoslide',5),('hmdoback',5)):
     for u in np.linspace(0,1,n): hmd_check(mv,u)
+def nrd_check(mv,u,_at={}):      # the Nordic curl: knees sunk a little in the cushion, feet on the floor, the pad lying on both lower legs and pressing them, and none of it ever moving; the bar's plates on the floor; hands flat on the floor and still from the moment they land, clear of it before; chest and face never near it; no arm in him
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); w=[]; r={}; gap=lambda A,B:min(float(np.linalg.norm(X[A][::2]-q,axis=1).min()) for q in X[B][::4]); x,y=nrd_bar(); v=X-np.array([x,y,0]); side=np.abs(X[:,2]); pd=np.hypot(v[:,0],v[:,1])-NRD_PAD[0]; still=own('','lowerleg','foot')
+    for s in('.R','.L'):
+        kn=own(s,'lowerleg01','upperleg02')&(np.abs(X[:,0])<9); r['knee over floor'+s]=a=round(float(X[kn][:,1].min()-FL),2); w+=['knee not in the cushion']*bool(not 3.5<=a<=NRD_CUSH[3]-.8); r['foot'+s]=f=round(float(X[own(s,'foot')][:,1].min()-FL),2); w+=['foot']*bool(not -.3<=f<=.3); r['pad on leg'+s]=g=round(float(pd[own(s,'lowerleg','foot')&(side<NRD_PAD[1])].min()),2); w+=['pad']*bool(not -1.3<=g<=-.05)
+        hd=own(s,'wrist','meta','finger'); h=round(float(X[hd][:,1].min()-FL),2); r['hand'+s]=h; down=mv in('nrdcatch','nrdup') and P[IDX['wrist'+s]][1]<FL+bd_flat(s)[2]-BD_HGIVE+.02; w+=['hand']*bool(h<-.3 or down and h>.3)
+        if down: q=P[IDX['wrist'+s]].copy(); w+=['hand slides']*bool(np.linalg.norm(q-_at.setdefault('w'+s,q))>.15)
+        a=round(gap(own('','spine','root','pelvis','head')|own(s,'upperleg'),own(s,'lowerarm','wrist','meta','finger')),1); r['arm to him'+s]=a; w+=['arm in him']*bool(a<.5)
+    r['thighs to pad']=t=round(float(pd[own('','upperleg','root','pelvis')].min()),1); w+=['thigh in the pad']*bool(t<1.); r['trunk, face up']=t=[round(float(X[m][:,1].min()-FL),1) for m in(own('','spine','pelvis','root','breast'),own('','head'))]; w+=['chest on the floor']*bool(t[0]<3.)+['face']*bool(t[1]<6.)
+    q=P[[IDX[b+s] for b in('lowerleg01','foot') for s in('.R','.L')]]; w+=['knees or feet move']*bool(np.abs(q-_at.setdefault('q',q)).max()>.02); r['bar over floor']=round(y-FL,1); bad+=len(w); print('LOG',mv,round(float(u),3),r,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('nrdkneel',1),('nrdhands',9),('nrdlean',13),('nrdcatch',15),('nrdup',21),('nrdbend',7)):
+    for u in np.linspace(0,1,n): nrd_check(mv,u)
 print('LOG',bad,'off')
