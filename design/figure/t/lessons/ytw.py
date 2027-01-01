@@ -44,7 +44,7 @@ def spine(m):      # one line from his hips along his back and through his head
     a,b,c=m.at('lineH'),m.at('lineS'),m.at('skull'); g=m.grow(.6); m.line([a,a+(b-a)*g]); m.line([b,b+(c-b)*g]) if g>.5 else None; m.dot(a,.010); m.dot(c,.012)
 def level(m):      # the line of his body, run on past his head: his arm comes up to it and no further
     a,b=m.at('lineH'),m.at('on'); m.line([a,a+(b-a)*max(.03,m.grow(.7))])
-def thumb(m): c=m.at('thumbL'); m.line([c+np.array([np.cos(g),np.sin(g)])*.052*(1.25-.25*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,50)])      # a ring round the thumb, wrapped over his fingers at the top of the handle
+def thumb(m): c=m.at('fistL')+[-.008,-.004]; t=m.at('fistL')+[-.008,-.10]; m.arrow([t,t-[0,.05+.06*m.grow()]]); m.line([c+np.array([np.cos(g),np.sin(g)])*.056*(1.25-.25*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,50)])      # a ring round his hand, the thumb at the top of the handle, and a short arrow up over it
 def ears(m):      # his shoulders going up toward his ears
     for s in'RL': a,b=m.at('top'+s),m.at('ear'+s); d=np.array([.028*(1 if s=='R' else -1),0.]); u=(m.at('mid')-m.at('tail'))*m.z; u/=np.linalg.norm(u); m.arrow([a+d+u*.02/m.z,a+d+u*.12/m.z],AMBER)
 def down(m):      # each shoulder blade in toward the other and down his back
