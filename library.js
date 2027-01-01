@@ -1370,7 +1370,7 @@ const EX = {
   },
   wallpushup: {
     name: "Wall Push-Up", sets: 3, reps: "8–10", unit: "reps", rest: 60,
-    kit: ["wall"],
+    kit: ["wall"], film: true,
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
     type: "push", level: "beginner", easyOn: ["wrists", "shoulders"], loads: [], harder: ["inclinepushup"],
     key: "Body in one straight line from head to heels",
