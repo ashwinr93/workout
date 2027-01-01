@@ -78,6 +78,7 @@ SET.update({k:(k,(['chest','triceps'],[]),{}) for k in CHP_ALL}); CAMS.update({k
 SET.update({k:(k,(['lats','upperback'],[]),{}) for k in CWR_ALL}); CAMS.update({k:((40,20,0),130,10,760) for k in CWR_ALL})      # the seated cable row (cablerow.py)
 SET.update({k:(k,(['bqquads','gmax'],[]),{}) for k in LGP_ALL}); CAMS.update({k:((20,-5,0),60,14,430) for k in LGP_ALL})      # the leg press (legpress.py): the fronts of the thighs and the seat
 SET.update({k:(q,(['bqquads','gmax'],[]),{}) for k,q in(('v','gobletsquat'),('vu','gobletup'),('vc','gobletcave'))})      # the goblet squat (goblet.py), in the bodyweight squat's red
+SET.update({k:(k,(['chest','lats'],[]),{}) for k in PUL_ALL}); CAMS.update({k:((-45,-45,0),75,18,450) for k in PUL_ALL})      # the floor pullover (pullover.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 
