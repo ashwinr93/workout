@@ -9,7 +9,7 @@ BEATS=[
  B([('setup2',.1)],[('lie~','plain',.3,1,1.4),('lie~','plain',1,1,.8),('feet~','plain',1,1,1.35)],[C(.15,2.15,'Eyes','under the bar'),('eyes',1.05,2.17),C(2.25,3.5,'Feet flat','on the floor'),('ring',2.3,3.5)]),
  B([('setup3',.15)],[('grip~','plain',0,1,1.9),('grip~','plain',1,1,.6),('thumb~','plain',0,0,.2),('thumb~','plain',0,1,1.),('thumb~','plain',1,1,1.5)],[C(.2,2.45,'Grip','just past shoulders'),('hands',1.1,2.45),C(2.55,5.15,'Thumbs round','braces your wrists'),('thumb',3.4,5.1)]),
  B([('setup4',.1)],[('off~','plain',0,0,.2),('off~','plain',0,.4,1.5),('off~','plain',.4,1,1.7),('off~','plain',1,1,.8)],[C(.15,1.9,'Straight arms','lift the bar off'),('up',.3,1.85),C(2.,4.15,'Over','your shoulders'),('over',2.9,4.15)]),
- B([('move0',.1)],[('work~','plain',1,1,.2),('work~','plain',1,.3,1.75),('touch~','plain',.3,0,.75),('touch~','plain',0,0,.95)],[C(.15,1.75,'Breathe in','and lower slowly'),('down',.3,1.75),C(1.85,3.6,'Touch','the middle of your chest'),('touch',2.6,3.6)]),
+ B([('move0',.1)],[('work~','plain',1,1,.2),('work~','plain',1,.3,1.75),('touch~','plain',.3,0,.75),('touch~','plain',0,0,.95)],[C(.15,1.75,'Breathe in','and lower slowly'),('down',.3,1.75),C(1.85,3.6,'Touch','mid-chest'),('touch',2.6,3.6)]),
  B([('move1',.1)],[('work~','plain',0,0,.2),('work~','plain',0,1,1.9),('work~','plain',1,1,.9)],[C(.15,1.5,'Breathe out','and press up'),('rise',.3,1.5),C(1.6,2.95,'Over','your shoulders'),('over',2.,2.95)]),
  B([('rep',.15)],[('back~','plain',0,0,.4),('back~','plain',0,.6,2.2),('inhook~','plain',.05,.33,.8),('inhook~','plain',.33,.4,.45),('inhook~','plain',.4,1,1.2),('inhook~','plain',1,1,.8)],[C(.2,3.75,'At the end','back to the uprights'),('home',.5,2.55),('meet',3.1,3.75),C(3.85,5.8,'Then down','onto the hooks'),('down2',3.9,5.3)]),
  B([('feel0',.15)],[('low~','real',1,1,.2),('low~','real',1,0,1.5),('low~','real',0,0,.15),('low~','real',0,1,1.2)],[C(.2,1.35,'Feel it here','across your chest'),('land',.35,1.35,'chest'),C(1.45,2.95,'And here','backs of your arms'),('land',1.5,2.95,'tri')]),
@@ -17,7 +17,7 @@ BEATS=[
  B([('remember',.1),('key',1.)],[('blades~','plain',0,0,.2),('blades~','bone',0,0,.5),('blades~','bone',0,1,1.),('blades~','bone',1,1,.8),('feet~','plain',1,1,1.5),('work~','real',1,1,.8)],[C(.7,2.45,'Squeeze','your shoulder blades'),('blades',.9,2.45),C(2.55,4.,'Feet planted'),('ring',2.6,4.)]),
 ]
 REP=[('work~','real',1,1,.4),('work~','real',1,0,2.6),('work~','real',0,0,.3),('work~','real',0,1,1.9),('work~','real',1,1,.4)]      # slowly down, up a little quicker; starts and ends with his arms straight, so it joins the lesson and itself
-REMIND=[('Lower slowly','breathing in',.4,3.1,'down',.5),('Touch','the middle of your chest',1.8,4.,'touch',2.6),('Breathe out','and press up',3.1,5.3,'rise',3.2),('Feet planted',None,.3,3.,'ring',.4),None]
+REMIND=[('Lower slowly','breathing in',.4,3.1,'down',.5),('Touch','mid-chest',1.8,4.,'touch',2.6),('Breathe out','and press up',3.1,5.3,'rise',3.2),('Feet planted',None,.3,3.,'ring',.4),None]
 SAME={'Lower slowly':'move0','Touch':'move0','Breathe out':'move1','Feet planted':'key'}
 SPOT={'chest':('chestL',(-.75,-.7)),'tri':('triR',(-.2,1.)),'pad':('padR',(-.3,1.)),'plate':('plateR',(-.3,1.)),'post':('lowR',(-1.,.25))}
 def tip(m,n,x,y,size=.10,gap=.012,**k): c=m.at(n); v=np.array([x,y])/np.hypot(x,y); m.arrow([c+v*(gap+size)/m.z,c+v*(gap+size*.35*(1-m.grow(.4)))/m.z],**k)      # an arrow whose point is on a place, coming from (x right, y down)

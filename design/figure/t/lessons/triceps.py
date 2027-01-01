@@ -1,7 +1,7 @@
 # The floor triceps extension. Read by lesson.py, which says what B, C, REP, REMIND and the marks' m are. The 'work', 'side', 'angle', 'feel' and 'top' parts bend the elbows from long arms (0) to a little past a right angle (1).
 # Every part is shown mirrored (~), like the floor press: his head to the right, so the words keep their corner. Both sides of him do the same, so nothing is lost.
 BEATS=[
- B([('next',.3),('name',1.3),('works',3.2)],[('work~','real',0,0,.4),('work~','real',0,1,2.2),('work~','real',1,1,.4),('work~','real',1,0,1.8),('work~','real',0,0,1.2)],[C(3.6,5.7,'Triceps','back of your upper arms'),('land',3.8,5.7,'triR',.35,.94)]),
+ B([('next',.3),('name',1.3),('works',3.2)],[('work~','real',0,0,.4),('work~','real',0,1,2.2),('work~','real',1,1,.4),('work~','real',1,0,1.8),('work~','real',0,0,1.2)],[C(3.6,5.7,'Triceps','backs of your arms'),('land',3.8,5.7,'triR',.35,.94)]),
  B([('kit',.35),('setup0',1.9)],[('round~','plain',0,0,1.6),('round~','plain',0,1,1.),('sit~','plain',0,1,2.6),('take~','plain',0,1,1.),('take~','plain',1,1,.5)],[C(.35,1.8,'Two dumbbells'),('pair',.45,1.6),C(1.9,4.6,'Lie back','knees bent, feet flat'),C(4.7,6.5,'One dumbbell','in each hand')]),
  B([('setup1',.4)],[('lift~','plain',0,1,1.3),('up~','plain',0,1,1.7),('palm~','plain',0,1,.9),('palm~','plain',1,1,1.7)],[C(.4,2.8,'Press up','over your chest'),C(2.9,5.4,'Palms','facing each other'),('palms',3.95,5.4)]),
  B([('setup2',.4)],[('back~','plain',0,0,.5),('back~','plain',0,1,1.7),('back~','plain',1,1,2.4)],[C(.4,2.2,'Tip your arms','back a little'),C(2.3,4.4,'Weights','over your eyes'),('eyes',2.4,4.4)]),
@@ -9,7 +9,7 @@ BEATS=[
  B([('move1',.4)],[('angle~','plain',.45,1,1.7),('angle~','plain',1,1,3.2)],[C(1.5,4.7,'Stop','a little past a right angle'),('corner',1.7,4.7)]),
  B([('move2',.4)],[('work~','plain',1,1,.5),('work~','plain',1,0,2.),('work~','plain',0,0,1.2)],[C(.4,3.5,'Straighten','breathing out'),('path',.5,2.2,0)]),
  B([('feel0',.7)],[('near~','plain',0,1,1.),('feel~','real',0,0,.4),('feel~','real',0,1,1.9),('feel~','real',1,0,1.8),('feel~','real',0,0,.2)],[C(1.1,5.1,'Back of the arms','above the elbow'),('land',1.3,5.1,'triR',.35,.94)]),
- B([('watch0',.4)],[('side~','plain',0,0,.6),('drift~','plain',0,1,2.2),('drift~','plain',1,1,1.2),('drift~','plain',1,0,1.3),('side~','plain',0,1,2.),('side~','plain',1,1,1.1)],[C(.7,4.,'Not this','upper arms drifting back',True),('gap',.8,4.),C(5.2,8.2,'This','upper arms stay still'),('lie',5.2,8.2)]),
+ B([('watch0',.4)],[('side~','plain',0,0,.6),('drift~','plain',0,1,2.2),('drift~','plain',1,1,1.2),('drift~','plain',1,0,1.3),('side~','plain',0,1,2.),('side~','plain',1,1,1.1)],[C(.7,4.,'Not this','upper arms drift back',True),('gap',.8,4.),C(5.2,8.2,'This','upper arms stay still'),('lie',5.2,8.2)]),
  B([('remember',.1),('key',1.)],[('top~','plain',0,0,.4),('top~','plain',0,1,2.2),('top~','plain',1,1,.5),('top~','plain',1,0,1.7),('home~','plain',0,1,1.3),('home~','plain',1,1,.4)],[C(1.,4.1,'Elbows','tucked in'),('tuck',1.8,4.1)]),
 ]
 REP=[('work~','real',0,0,.7),('work~','real',0,1,3.),('work~','real',1,1,.3),('work~','real',1,0,1.8),('work~','real',0,0,.4)]      # long arms, slowly down, up again; starts and ends long, so it joins the lesson and itself
