@@ -6,7 +6,7 @@ const {solve,muscleLength}=await imp("engine.mjs"),{EXERCISES}=await imp("exerci
 const rz=(d)=>{const c=Math.cos(d*Math.PI/180),s=Math.sin(d*Math.PI/180);return[[c,-s,0],[s,c,0],[0,0,1]]}, mul=(a,b)=>a.map(r=>[0,1,2].map(j=>r[0]*b[0][j]+r[1]*b[1][j]+r[2]*b[2][j])), ap=(a,v)=>a.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
 const e=EXERCISES.find(e=>e.id==="rdl"), KEYS={bf:"bifem",st:"semiten",sm:"semimem",gmax:"glutmax"}, out={};
 const trunk=(F)=>Math.abs(Math.atan2(-F.R.pelvis[0][1],F.R.pelvis[1][1])*180/Math.PI);
-const DEEP=[5,-6.5,5], rows=[];      // as in pose.py
+const DEEP=[5,-6.5,5], rows=[];      // how much further than the app's old data he hinges at the bottom, degrees: romanian.py goes as low to within a few
 for(let k=0;k<=40;k++){
   const F=solve(e.pose(k/40)), g=Math.min(1,trunk(F)/84), [o,a,b]=[-DEEP[0],DEEP[1],DEEP[2]].map(d=>rz(d*g)), h=F.P.femurR, kn=F.P.tibiaR, d=ap(a,[0,1,2].map(i=>kn[i]-h[i])), u=ap(o,[0,1,2].map(i=>F.P.pelvis[i]-h[i]));
   F.R.pelvis=mul(o,F.R.pelvis); F.P.pelvis=[0,1,2].map(i=>h[i]+u[i]); F.R.femurR=mul(a,F.R.femurR); F.P.tibiaR=[0,1,2].map(i=>h[i]+d[i]); F.R.tibiaR=mul(b,F.R.tibiaR); F.knee.R-=(DEEP[2]-DEEP[1])*g; rows.push(F);

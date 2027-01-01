@@ -37,10 +37,7 @@ _a=np.argmax(WB,1); own=lambda *b:np.isin(_a,[i for n,i in IDX.items() if n.ends
 for mv,u in[('couchup',u) for u in(0,.25,.5,.75,1)]+[('couchin',u) for u in(.08,.16)]:
     X=deform(*pose(mv,u)[:2]); T=BVHTree.FromPolygons([tuple(x) for x in X],LF); g=min(T.find_nearest(Vector(x))[3] for x in X[own('wrist','meta','finger','lowerarm')][::3]); bad+=g<1; print('LOG free hand',mv,u,round(g,1),'OFF' if g<1 else '')
 for u in np.linspace(0,.75,6): pose('couchin',u); m=_I['miss']; bad+=m>1; print('LOG chair in reach',round(u,2),round(m,1),'OFF' if m>1 else '')
-for k in(40,37,34,31,28,25,22,19,16,13,10,7,4,1):      # deadlift: both weights slide down within 3 cm of the legs (minus = clear of them), never into them; feet flat
-    D,P,pr=pose('rdl',mixF('rdl',k)); X=deform(D,P); G_=leg_skin(D,P); say('rdl',k/40,right=-db_gap(G_,*pr[0][1:3]),left=-db_gap(G_,*pr[1][1:3]),feet=part(X,'foot')[:,1].min()-FL)
-for u in np.linspace(0,1,5):      # the mistakes shown before the fix
-    D,P,pr=pose('rounded',u); X=deform(D,P); G_=leg_skin(D,P); say('rounded',u,right=-db_gap(G_,*pr[0][1:3]),left=-db_gap(G_,*pr[1][1:3]),feet=part(X,'foot')[:,1].min()-FL)
+for u in np.linspace(0,1,5):      # the mistake shown before the fix
     D,P,pr=pose('toohigh',u); X=deform(D,P); y=lambda *b:part(X,*b)[:,1].min()-FL; say('toohigh',u,head=y('head'),back=y('spine03','spine02','spine01','shoulder'),feet=y('foot'),elbow=y('upperarm','lowerarm')); weight('toohigh',u,X,pr[0])
 def row_check(mv,u):      # the row: knee, shin and flat hand on the pad (they give up to 1.6 cm), all of the hand on it, the standing foot on the floor unless it is stepping, the hand shut on the weight, and the weight clear of him and the bench
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); a=np.argmax(WB,1); db,be=pr[0],pr[1]; top=FL+BENCH[0]; own=lambda *b:np.isin(a,[IDX[n] for n in b]); L=[i for n,i in IDX.items() if n.endswith('.L') and n.startswith(('wrist','meta','finger'))]; hl,hr=np.isin(a,L),ends_of('.R')
@@ -855,4 +852,23 @@ def lgp_check(mv,u,_at={}):      # the leg press: his seat on the seat, his lowe
     bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('lgprep',21),('lgpfirst',5),('lgpfit',9),('lgppin',2),('lgpplace',13),('lgpgrab',25),('lgpfault',13),('lgpfix',13),('lgpflat',7)):
     for u in np.linspace(0,1,n): lgp_check(mv,float(u))
+def rn_check(mv,u,_at={}):      # the Romanian deadlift: both feet flat and never moving; each hand shut round its handle; the dumbbells close to his legs all the way down (but where they stray), never in them, in him, in each other or in the floor
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); own=lambda *b:np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.startswith(b)]); sid=lambda s:np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith(s)]); legs=own('upperleg','lowerleg','foot','toe','root','pelvis','spine05'); k={'feet':[round(float(X[own('foot','toe')&own_s][:,1].min()-FL),2) for own_s in(sid('.R'),sid('.L'))]}; w=['feet']*(not -.6<=min(k['feet'])<=max(k['feet'])<=.5)
+    ft=np.array([P[IDX[b+s]] for b in('foot',) for s in('.R','.L')]+[D['foot'+s][0]*20 for s in('.R','.L')]); f0=_at.setdefault('feet',ft); k['feet move']=round(float(np.abs(ft-f0).max()),3); w+=['feet move']*(k['feet move']>.05); k['hand on handle'],k['to his legs'],k['to the rest of him'],k['off the floor']=[],[],[],[]
+    for s,db in zip(('.R','.L'),pr):
+        g=db_depth(X,db[1],db[2],np.array(db[3],float),DB); h=ends_of(s); q=[float(v) for v in(g[h].min(),g[legs].min(),g[~h&~legs].min(),db[1][1]-DB*1.06-FL)]; [k[n].append(round(v,1)) for n,v in zip(('hand on handle','to his legs','to the rest of him','off the floor'),q)]
+        w+=['grip '+s]*(not -1.3<=q[0]<=.1)+['dumbbell in his legs '+s]*(q[1]<-.1)+['dumbbell far from his legs '+s]*(mv!='strayed' and q[1]>(3.5 if mv=='rounded' else 2.5))+['does not stray '+s]*((mv,u)==('strayed',1.) and q[1]<15)+['dumbbell in him '+s]*(q[2]<0)+['dumbbell in the floor '+s]*(q[3]<1)
+    k['between them']=round(float(abs(pr[0][1][2]-pr[1][1][2])-L_DB*abs(pr[0][2][2])),1); w+=['dumbbells meet']*(k['between them']<1.5); bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('rdl',21),('rounded',9),('slumped',5),('strayed',7)):
+    for u in np.linspace(0,1,n): rn_check(mv,float(u))
+def dg_check(mv,u,_at={}):      # both glute bridges, all through each path: feet flat and never moving unless they are walked in; the back of his head and his shoulders down; the dumbbell shut in both hands, never in him, never off him but when it is lifted for the towel; with no weight, both palms on the floor and staying where they were laid
+    global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); sid=lambda s:np.isin(big,[i for n,i in IDX.items() if n.endswith(s)]); low=lambda q:round(float(X[q][:,1].min()-FL),2); walk=mv in('bridgefeet','gbfeet','gbwalk'); k={'feet':[low(own('foot','toe')&sid(s)) for s in('.R','.L')],'rest':low(~own('foot','toe','wrist','meta','finger'))}; w=['feet in the floor']*(min(k['feet'])<-.6)+['feet off the floor']*(max(k['feet'])>(2.6 if walk and 0<u<1 else .5))+['in the floor']*(k['rest']<-1.6)
+    if mv not in('bridgesit','gbsit'): k['head']=low(own('head')); k['shoulders']=low(own('spine01','spine02','shoulder','clav')); w+=['head off the floor']*(k['head']>.4)+['shoulders off the floor']*(k['shoulders']>.3)
+    if not walk: q=np.array([P[IDX['foot'+s]] for s in('.R','.L')]+[D['foot'+s][0]*20 for s in('.R','.L')]); k['feet move']=round(float(np.abs(q-_at.setdefault((mv,'feet'),q)).max()),2); w+=['feet move']*(k['feet move']>.05)
+    if pr[0][0]=='db':
+        g=db_depth(X,*pr[0][1:]); h=[round(float(g[ends_of(s)].min()),2) for s in('.R','.L')]; r=round(float(g[~HANDS].min()),2); k['hands on handle'],k['weight to him']=h,r; free=mv=='bridgetowel' or mv=='bridgelift' and u>0; w+=['grip']*(not -1.3<=min(h)<=max(h)<=.1)+['weight in him']*(r<-1.3)+['weight off him']*(not free and r>.1); tips=[round(float(np.linalg.norm(np.cross(P[IDX['finger3-3'+s]]-pr[0][1],unit(np.array(pr[0][2]))))),1) for s in('.R','.L')]; k['fingertips from the middle of the handle']=tips; w+=['fingers open']*(max(tips)>4.2)
+    elif mv in('gb','gbhigh','gbfar','gbfeet','gbwalk') or (mv,u)==('gbarms',1): k['hands']=[low(HANDS&sid(s)) for s in('.R','.L')]; q=np.array([P[IDX['wrist'+s]] for s in('.R','.L')]); k['hands move']=round(float(np.abs(q-_at.setdefault('palms',q)).max()),2); w+=['hands off the floor']*(not -.9<=min(k['hands'])<=max(k['hands'])<=.4)+['hands move']*(k['hands move']>.1)
+    bad+=len(w); print('LOG',mv,round(float(u),2),k,'OFF: '+', '.join(w) if w else '')
+for mv,n in(('bridge',21),('bridgesit',17),('bridgelift',7),('bridgetowel',5),('bridgefeet',13),('toohigh',9),('gb',21),('gbsit',17),('gbarms',13),('gbfeet',13),('gbfar',9),('gbwalk',9),('gbhigh',5)):
+    for u in np.linspace(0,1,n): dg_check(mv,float(u))
 print('LOG',bad,'off')
