@@ -92,6 +92,8 @@ def mixF(ex,k):
 def one(key,k,path,cam=None):
     ex,g,kw=SET[key]; D,P,pr=pose(ex,mixF(ex,k)); set_base(deform(D,P)); o=build(); o.data.materials.clear(); o.data.materials.append(M); paint(o,*g,**kw); eyes(D,P,eye); ob=make(pr,iron,chrome,pad); camera(*(cam or CAMS[key])); shot(path)
     for q in[o]+ob: bpy.data.meshes.remove(q.data)
+TCS_ALL=('tcsstand','tcsraise','tcsfold','tcstake','tcspull','tcshold','tcsribs','tcsshrug','tcsinto'); SET.update({k:(k,(['triceps'],[]),dict(side=1)) for k in TCS_ALL}); CAMS.update({k:((6,66,-5),55,6,385) for k in TCS_ALL})      # the overhead triceps stretch (tricepsstretch.py): its red is that of the arm that is stretched
+SET.update({k:(k,(['hams'],[]),{}) for k in NRD_ALL}); CAMS.update({k:((20,-30,0),100,10,680) for k in NRD_ALL})      # the Nordic hamstring curl (nordic.py)
 if __name__=='__main__':
     a=sys.argv[-1].split(',')
     if a[0]=='film':        # film,<key>,<from>,<to>,<n>,<part>,<parts>

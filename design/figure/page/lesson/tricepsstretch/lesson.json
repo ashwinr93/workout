@@ -1,0 +1,185 @@
+{
+ "name": "Overhead triceps stretch",
+ "seconds": 49.6,
+ "loop": 24.0,
+ "getin": 5.7,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.94,
+   "clip": "name",
+   "text": "Overhead triceps stretch."
+  },
+  {
+   "at": 3.2,
+   "until": 5.07,
+   "clip": "works",
+   "text": "This one stretches your triceps."
+  },
+  {
+   "at": 5.8,
+   "until": 9.15,
+   "clip": "setup0",
+   "text": "Stand or sit tall, shoulders relaxed down and back."
+  },
+  {
+   "at": 9.7,
+   "until": 14.12,
+   "clip": "setup1",
+   "text": "Reach one arm up, then bend the elbow and drop your hand down your upper back."
+  },
+  {
+   "at": 15.2,
+   "until": 19.19,
+   "clip": "setup2",
+   "text": "Hold that arm with your other hand, just above the elbow, not on it."
+  },
+  {
+   "at": 20.0,
+   "until": 24.47,
+   "clip": "move0",
+   "text": "Gently pull the elbow toward your head: that sends your hand further down your back."
+  },
+  {
+   "at": 25.2,
+   "until": 28.5,
+   "clip": "move1",
+   "text": "Stop at a mild stretch and hold it there, breathing freely."
+  },
+  {
+   "at": 29.4,
+   "until": 33.22,
+   "clip": "feel0",
+   "text": "Feel it along the back of your upper arm, and sometimes your shoulder."
+  },
+  {
+   "at": 34.0,
+   "until": 38.88,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging the raised shoulder. Keep it down, away from your ear."
+  },
+  {
+   "at": 40.4,
+   "until": 41.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 41.4,
+   "until": 43.7,
+   "clip": "key",
+   "text": "Gentle pressure, keep your ribs down."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.3,
+   "until": 5.2,
+   "title": "Triceps",
+   "sub": "back of your upper arm"
+  },
+  {
+   "at": 5.8,
+   "until": 9.2,
+   "title": "Stand or sit tall",
+   "sub": "shoulders relaxed"
+  },
+  {
+   "at": 9.6,
+   "until": 11.4,
+   "title": "Reach one arm up"
+  },
+  {
+   "at": 12.2,
+   "until": 14.7,
+   "title": "Drop your hand",
+   "sub": "down your upper back"
+  },
+  {
+   "at": 15.2,
+   "until": 19.5,
+   "title": "Hold that arm",
+   "sub": "near the elbow, not on it"
+  },
+  {
+   "at": 20.0,
+   "until": 22.1,
+   "title": "Gently pull",
+   "sub": "toward your head"
+  },
+  {
+   "at": 22.4,
+   "until": 24.7,
+   "title": "The hand slides",
+   "sub": "down your back"
+  },
+  {
+   "at": 25.2,
+   "until": 28.8,
+   "title": "Mild stretch",
+   "sub": "and breathe freely"
+  },
+  {
+   "at": 29.5,
+   "until": 33.3,
+   "title": "Feel it here",
+   "sub": "back of your upper arm"
+  },
+  {
+   "at": 34.7,
+   "until": 37.1,
+   "title": "Not this",
+   "sub": "shoulder by your ear",
+   "bad": true
+  },
+  {
+   "at": 37.3,
+   "until": 39.9,
+   "title": "This",
+   "sub": "away from your ear"
+  },
+  {
+   "at": 41.4,
+   "until": 44.4,
+   "title": "Gentle pressure",
+   "sub": "and ribs down"
+  }
+ ],
+ "getinWords": [
+  {
+   "at": 0.2,
+   "until": 2.9,
+   "title": "One arm up",
+   "sub": "then bend the elbow",
+   "line": "setup1"
+  },
+  {
+   "at": 3.8,
+   "until": 5.15,
+   "title": "Hold that arm",
+   "sub": "near the elbow, not on it",
+   "line": "setup2"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.6,
+   "until": 5.4,
+   "title": "Shoulder down",
+   "sub": "away from your ear",
+   "line": "watch0"
+  },
+  {
+   "at": 12.6,
+   "until": 17.4,
+   "title": "Then switch",
+   "sub": "to your other side"
+  }
+ ]
+}
