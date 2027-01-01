@@ -26,7 +26,7 @@ def bend(m): m.line([m.at('shoR'),m.at('elbR'),m.at('wriR')],w=.0105); m.dot(m.a
 def elbow(m): circle(m,m.at('elbR'),.055*(1.3-.3*m.grow(.4)))      # the near elbow, in the loop: seen from above and the side, lines along his arm would seem to straighten and bend
 def ground(m): a,b=m.at('pulAF'),m.at('pulEF'); m.line([a,a+(b-a)*m.grow(.5)],w=.0115)      # the floor his lower back lies on
 def ribs(m): c=m.at('pulrib'); m.arrow([c-[0,.19]/m.z,c-[0,.03+.05*(1-m.grow(1.2))]/m.z])      # his ribs, drawn down
-def side(m): a,b=m.at('pulG'),m.at('pulH'); m.line([a,a+(b-a)*m.grow(.5)],w=.0115)      # the same, on his near side
+def side(m): a,b=m.at('pulG')-[0,.015],m.at('pulH')-[0,.015]; m.line([a,a+(b-a)*m.grow(.5)],w=.0115)      # the same, right along his near side
 def gap(m):      # his lower back, off the floor: one curve along its underside
     q=np.array([m.at('pul'+n) for n in'ABCDE']); t=np.linspace(0,4,40); m.line(np.stack([np.polyval(np.polyfit(range(5),q[:,j],4),t) for j in(0,1)],1),AMBER,.0125)
 def touch(m):      # a ring lying on the floor, round the place where the weight meets it

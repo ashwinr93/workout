@@ -28,7 +28,7 @@ def ahead(m,n,to,k=None,least=.075,gap=.05,w=.0095):      # an arrow along what 
     a,b=m.at(n),(m.at(n,-1 if to else 0) if k is None else k); d=(b-a)*m.z; l=np.linalg.norm(d); g=gap+(l-gap)*m.grow(.5)
     if l>gap+least: m.arrow([a+d/l*gap/m.z,a+d/l*max(gap+.05,g)/m.z],w=w,a=min(1.,(l-gap-least)/.03))
 def elbow(m): ahead(m,'elbow',1)
-def hipat(m): return m.at('oahip')
+def hipat(m): return m.at('belly')+[-.014,.014]      # the fold at the front of his hip, where the dumbbell ends up under
 def tohip(m):      # a ring on his hip, and an arrow from the dumbbell to it
     c=hipat(m); ring(m,c,.035); v=(c-m.at('weight'))*m.z; l=np.linalg.norm(v); ahead(m,'weight',1,c-v/l*.045/m.z,gap=.10)
 def lower(m):      # under the dumbbell, straight down, as long all the way; it rides with it and goes as it arrives
