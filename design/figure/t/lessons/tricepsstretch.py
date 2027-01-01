@@ -27,9 +27,9 @@ def grip(m): m.dot(m.at('tcGrip'))      # the hand that holds
 def pull(m): a,b=m.at('tcElb',0),m.at('tcElb'); y=min(a[1],m.at('tcElb',-1)[1])-.015; x=a[0]+.05; m.arrow([[x,y],[x-.03-.1*m.grow(1.4),y]])      # above the elbow, the way it is drawn in
 def slid(m): a,b=m.at('tcTips',0),m.at('tcTips',-1); c=b+[0,.03]; m.arrow([c,c+[0,.04+.06*m.grow(.7)]])      # on from his fingertips, down his back
 def along(m):      # pulled long: both ways along the back of that arm
-    a,b=m.at('tcRedA',0),m.at('tcRedB',0); g=.4+.6*m.grow(.7); c=(a+b)/2; q=[c+(a-b)/2*g,c,c+(b-a)/2*g]; m.arrow(q); m.P.head(q[0],(q[0]-q[1])*m.z,WHITE,.026,m.a)
+    a,b=m.at('tcRedA',0)+[.045,.085],m.at('tcRedB',0)+[.03,.2]; g=.4+.6*m.grow(.7); c=(a+b)/2; q=[c+(a-b)/2*g,c,c+(b-a)/2*g]; m.arrow(q); m.P.head(q[0],(q[0]-q[1])*m.z,WHITE,.026,m.a)
 def shrugs(m): c=m.at('tcSho',0)+[.115,0]; y=m.at('tcSho')[1]; m.arrow([[c[0],c[1]],[c[0],min(c[1]-.03,y-.04)]],AMBER)      # beside that shoulder, up with it
-def lowered(m): c=m.at('tcSho',-1)+[.2,0]; y=m.at('tcSho',0)[1]; m.arrow([[c[0],c[1]-.04],[c[0],c[1]-.04+max(.03,(y-c[1]+.04)*m.grow(.8))]])
+def lowered(m): c=m.at('tcSho',-1)+[.185,0]; y=m.at('tcSho',0)[1]; m.arrow([[c[0],c[1]-.04],[c[0],c[1]-.04+max(.03,(y-c[1]+.04)*m.grow(.8))]])
 def down(m): c=m.at('tcSho',0)+[.12,0]; m.arrow([[c[0],c[1]-.05],[c[0],c[1]-.05+.1*max(.3,m.grow(.7))]])      # beside that shoulder, down
 def ribs(m): c=m.at('tcRib',-1)-[.07,0]; m.arrow([[c[0],c[1]-.05],[c[0],c[1]-.05+.13*max(.25,m.grow(1.2))]])      # in front of his ribs, down
 MARKS.update({None:lambda m:None,'onto':onto,'letgo':letgo,'grip':grip,'pull':pull,'slid':slid,'along':along,'shrugs':shrugs,'lowered':lowered,'down':down,'ribs':ribs}); ON.update(grip='b',slid='b',along='b')
