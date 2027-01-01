@@ -1,6 +1,6 @@
 {
  "name": "Hamstring doorway stretch",
- "seconds": 62.5,
+ "seconds": 63.2,
  "loop": 24.0,
  "getin": 15.0,
  "lines": [
@@ -65,32 +65,32 @@
    "text": "Shuffle closer for more stretch, or back if it hurts."
   },
   {
-   "at": 37.5,
-   "until": 40.11,
-   "clip": "feel0",
-   "text": "Feel a gentle stretch down the back of your thigh."
-  },
-  {
-   "at": 41.8,
-   "until": 45.73,
-   "clip": "watch0",
-   "text": "A common mistake is bending either knee. Keep both legs straight."
-  },
-  {
-   "at": 47.3,
-   "until": 50.33,
+   "at": 36.8,
+   "until": 39.83,
    "clip": "move4",
    "text": "Then move to the other side of the doorway for the other leg."
   },
   {
-   "at": 58.8,
-   "until": 59.63,
+   "at": 49.1,
+   "until": 51.71,
+   "clip": "feel0",
+   "text": "Feel a gentle stretch down the back of your thigh."
+  },
+  {
+   "at": 53.9,
+   "until": 57.83,
+   "clip": "watch0",
+   "text": "A common mistake is bending either knee. Keep both legs straight."
+  },
+  {
+   "at": 59.5,
+   "until": 60.33,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 59.75,
-   "until": 61.7,
+   "at": 60.45,
+   "until": 62.4,
    "clip": "key",
    "text": "Keep your hips and lower back still."
   }
@@ -166,45 +166,45 @@
    "sub": "if it hurts"
   },
   {
-   "at": 38.1,
-   "until": 41.3,
+   "at": 36.9,
+   "until": 42.9,
+   "title": "Then switch",
+   "sub": "across the doorway"
+  },
+  {
+   "at": 43.3,
+   "until": 45.1,
+   "title": "Lie down again",
+   "sub": "by the other side"
+  },
+  {
+   "at": 45.4,
+   "until": 47.9,
+   "title": "Other leg up",
+   "sub": "same stretch"
+  },
+  {
+   "at": 49.9,
+   "until": 53.3,
    "title": "Feel it here",
    "sub": "back of your thigh"
   },
   {
-   "at": 42.1,
-   "until": 44.4,
+   "at": 54.2,
+   "until": 56.5,
    "title": "Not this",
    "sub": "the knees bending",
    "bad": true
   },
   {
-   "at": 44.6,
-   "until": 47.0,
+   "at": 56.7,
+   "until": 59.1,
    "title": "This",
    "sub": "both legs straight"
   },
   {
-   "at": 47.4,
-   "until": 53.4,
-   "title": "Then switch",
-   "sub": "across the doorway"
-  },
-  {
-   "at": 53.8,
-   "until": 55.6,
-   "title": "Lie down again",
-   "sub": "by the other side"
-  },
-  {
-   "at": 55.9,
-   "until": 58.4,
-   "title": "Other leg up",
-   "sub": "same stretch"
-  },
-  {
-   "at": 59.0,
-   "until": 62.3,
+   "at": 59.7,
+   "until": 63.0,
    "title": "Keep these still",
    "sub": "hips and lower back"
   }

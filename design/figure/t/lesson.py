@@ -42,7 +42,7 @@ def picture(shots,t):
     if j and t-T<FADE:      # what changes while the camera stands still (muscles, bones, a towel) fades in; a change of place is a straight cut, and so is a part that carries on from the last one's picture: a fade would leave that picture standing behind him as he moves
         _,_,p0,l0,_,v0=shots[j-1]
         if (p0,l0)!=(p,l) and np.abs(view(p0,v0)-view(p,u0)).max()<.01 and not(l0==l and carries_on(p0,at(p0,v0),p,at(p,u0))): im=Image.blend(pic(p0,l0,at(p0,v0)),im,sm((t-T)/FADE))
-    if p.rstrip('~') in globals().get('SHADE',()): m,dark=corner(im.size); im=Image.composite(dark,im,m)
+    if p in globals().get('SHADE',()): m,dark=corner(im.size); im=Image.composite(dark,im,m)
     return im,p,i
 FADE=.45
 @functools.lru_cache(None)
