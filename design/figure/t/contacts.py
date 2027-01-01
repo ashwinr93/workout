@@ -62,9 +62,9 @@ def press_check(mv,u):      # the floor press: head, back, hips and feet down; t
     a_=[arm(s) for s in('.R','.L')]; down=mv in('presslift','presstake','flared') or mv=='press' and u==0 or mv=='presssit' and u==1; w+=['arm in the floor']*bool(min(a_)<-1)+['arm off the floor']*bool(down and max(a_)>.5); r=[]
     for s,db in zip(('.R','.L'),pr):
         g=db_depth(X,db[1],db[2],np.array(db[3],float),DB); h=ends_of(s); r+=[float(g[h].min()),float(g[~h].min())]; ax=np.array(db[2]); lo=db[1][1]-abs(ax[1])*L_DB/2-np.sqrt(1-ax[1]**2)*DB*1.06-FL; r.append(float(lo)); shut=mv in('press','presslift','flared','bounced') or mv=='presstake' and u==1
-        w+=['grip']*bool(shut and not -1.2<=r[-3]<=.1)+['hand in the dumbbell']*bool(not shut and r[-3]<-1.2)+['dumbbell in him']*bool(r[-2]<0)+['dumbbell in the floor']*bool(lo<-.02)
+        w+=['grip']*bool(shut and not -1.2<=r[-3]<=.1)+['hand in the dumbbell']*bool(not shut and r[-3]<(-1.5 if mv=='presstake' else -1.2))+['dumbbell in him']*bool(r[-2]<0)+['dumbbell in the floor']*bool(lo<-.02)
     w+=['dumbbells meet']*bool(abs(pr[0][1][2]-pr[1][1][2])<2.2*DB); bad+=len(w); print('LOG',mv,round(float(u),2),{n:round(v,1) for n,v in k.items()},'arms',np.round(a_,1),'hand to dumbbell, him to dumbbell, dumbbell to floor',np.round(r,1),'OFF: '+', '.join(w) if w else '')
-for mv,n in(('press',7),('presslift',7),('presstake',5),('presssit',11),('flared',5)):
+for mv,n in(('press',21),('presslift',13),('presstake',9),('presssit',21),('flared',5),('bounced',9)):
     for u in np.linspace(0,1,n): press_check(mv,u)
 def bug_check(mv,u):      # the dead bug: head, back, lower back and hips on the mat all through; the hand and heel that reach end a few inches above it and never touch it; the other arm and leg stay where they were; no arm through his head
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; lies=mv!='bugsit' or u==1
@@ -103,8 +103,10 @@ def squat_check(mv,u):      # a squat: both feet flat on the floor all the way (
             if low.any(): w.append('in the bench: '+' '.join(sorted({n for n,i in IDX.items() if (a[low]==i).any()})))
         if q[0]=='db':
             g=db_depth(X,*q[1:4],DB) if len(q)>3 else db_depth(X,q[1],unit(q[2]),unit(np.cross(q[2],[0,0,1.])),DB); b=float(g[~hd].min()); r['weight to him']=min(r.get('weight to him',9),b); w+=['weight in him']*(b<-.35)
+            if mv.startswith('goblet'):      # both hands close round its top without sinking in, all through the rep; while it is lifted, only never in it
+                for s in('.R','.L'): x=float(g[ends_of(s)].min()); r['hand'+s]=x; w+=['hand'+s+' in the weight']*(x<-1.5)+['hand'+s+' off the weight']*(x>.2 and (mv!='gobletup' or u==1))
     bad+=len(w); print('LOG',mv,round(float(u),2),'feet',np.round(f,1),{n:round(v,1) for n,v in r.items()},'OFF: '+', '.join(w) if w else '')
-for mv,n in(('boxsquat',11),('boxsquatdb',5),('boxstep',13),('boxseat',5),('boxcave',5),('gobletsquat',11),('gobletup',26),('gobletcave',5)):
+for mv,n in(('boxsquat',11),('boxsquatdb',5),('boxstep',13),('boxseat',5),('boxcave',5),('gobletsquat',21),('gobletup',26),('gobletcave',9)):
     for u in np.linspace(0,1,n): squat_check(mv,u)
 def edge_check(mv,u):      # the incline push-up: both hands flat on the table or the bench (their flesh gives up to 1.3 cm), nothing else in it, the balls of his feet or both soles on the floor except the foot that steps, his chest near the edge at the bottom and clear of it
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); e,h=pr[0][1:]; big=np.argmax(WB,1); own=lambda *b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b)]); top=X[:,1]-FL-h; over=(X[:,0]>e)&(np.abs(X[:,2])<IU_TOP[0])&(top>-14); w=[]

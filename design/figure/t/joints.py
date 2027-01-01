@@ -250,6 +250,9 @@ def spots(D,P):      # places worth naming, in the picture
     if 'chp' in D: r.update(chp_spots(D,P))
     if 'cwr' in D: r.update(cwr_spots(D,P))
     if 'lgp' in D: r.update(lgp_spots(D,P))
+    if 'oa' in D: r.update(oa_spots(D,P))
+    if 'fpn' in D: r.update(fpn_spots(D,P))
+    if 'gsq' in D: r.update(gsq_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -276,14 +279,15 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'ep' in D and 'real' in looks: ep_swell(o,D,P,key)
     if 'sb' in D and 'real' in looks: sb_swell(o,D,P,key)
     if 'tb' in D and 'real' in looks: tb_swell(o,D,P,key)
-    if 'bq' in D or 'bbsq' in D: bq_smooth(o)
-    if('bq' in D or 'bbsq' in D) and 'real' in looks: bq_swell(o,D,P,key)
+    if 'bq' in D or 'bbsq' in D or 'gsq' in D: bq_smooth(o)
+    if('bq' in D or 'bbsq' in D or 'gsq' in D) and 'real' in looks: bq_swell(o,D,P,key)
     if 'lx' in D: bq_smooth(o)
     if 'lx' in D and 'real' in looks: lx_swell(o,D,P,key)
     if 'lc' in D: bq_smooth(o)
     if 'lc' in D and 'real' in looks: lc_swell(o,D,P,key)
     if 'lpd' in D: bq_smooth(o)
     if 'cwr' in D: bq_smooth(o); cwr_red(o)
+    if 'oa' in D: oa_red(o)
     if 'cwr' in D and 'real' in looks: swell_row(o,D,P,key,'cwrrep',0)
     if 'lpd' in D and 'real' in looks: swell_row(o,D,P,key,'lpdrep',0,('lats',))
     if 'bp' in D and 'real' in looks: swell_row(o,D,P,key,'bppull',0,('lats',))
