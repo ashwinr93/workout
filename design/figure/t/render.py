@@ -81,6 +81,7 @@ SET.update({k:(q,(['bqquads','gmax'],[]),{}) for k,q in(('v','gobletsquat'),('vu
 SET.update({k:('sumodl',([m],[]),{}) for k,m in(('ug','gmax'),('ua','adductors'),('uh','hams'))}); CAMS.update({k:((0,-6,0),40,8,560) for k in('ug','ua','uh')})      # the sumo deadlift's muscles one at a time, as they are named
 SET.update({k:(k,(['bqquads','gmax'],[]),{}) for k in BXS_ALL}); CAMS.update({k:((-14,-3,0),58,5,555) for k in BXS_ALL})      # the box squat (boxsq.py), in the same red
 SET.update({k:(q,([m],[]),dict(side=1)) for k,q,m in(('kq','couchhold','quads'),('kh','couchhold','hipflexors'),('kg','couchtuck','gmax'))}); CAMS.update({k:CAMS['c'] for k in('kq','kh','kg')})      # the couch stretch's muscles one at a time, and the glute that tucks
+SET.update({k:(k,(['chest','lats'],[]),{}) for k in PUL_ALL}); CAMS.update({k:((-45,-45,0),75,18,450) for k in PUL_ALL})      # the floor pullover (pullover.py)
 def mixF(ex,k):
     if ex in MOVES: return k/40
     k0=int(k); f=k-k0; a=FR[ex]['f'][k0]; 

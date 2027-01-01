@@ -257,6 +257,7 @@ def spots(D,P):      # places worth naming, in the picture
     if 'fpn' in D: r.update(fpn_spots(D,P))
     if 'gsq' in D: r.update(gsq_spots(D,P))
     if 'bxs' in D: r.update(bxs_spots(D,P))
+    if 'pul' in D: r.update(pul_spots(D,P))
     r={n:x for n,x in r.items() if x is not None}
     return {n:[round(q.x,4),round(1-q.y,4)] for n,x in r.items() for q in[wtc(sc,CAM,vec(x))]}
 def flat(c): m=bpy.data.materials.new('flat'); m.cycles.emission_sampling='NONE'; m.use_nodes=True; t=m.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); e=t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*c,1); t.links.new(e.outputs[0],o.inputs[0]); return m
@@ -311,6 +312,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'bbrw' in D and key!='bbrwarm' and 'real' in looks: swell_row(o,D,P,key,'bbrwrow',0)
     if 'dl' in D and 'real' in looks: dl_swell(o,D,P,key)
     if 'ss' in D and 'real' in looks: swell_split(o,D,P,key)
+    if 'pul' in D and 'real' in looks: pul_swell(o,D,P,key); pul_red(o)
     main=np.empty(NV,'f4'); q=o.data.attributes['bulk'].data; q.foreach_get('value',main)
     for l in looks:      # 'real' is the red in use; 'muted' and 'deep' are the others in tissue.py's LOOKS
         if l=='bone': sc.cycles.samples=24; bones_shot(path(l),[o]+ob+[e for e,_ in EY],key); sc.cycles.samples=SPP; continue

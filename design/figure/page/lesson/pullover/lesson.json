@@ -1,0 +1,228 @@
+{
+ "name": "Floor Pullovers",
+ "seconds": 58.4,
+ "loop": 30.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.52,
+   "clip": "name",
+   "text": "Floor Pullovers."
+  },
+  {
+   "at": 2.7,
+   "until": 4.71,
+   "clip": "works",
+   "text": "This one works your lats and chest."
+  },
+  {
+   "at": 6.15,
+   "until": 7.35,
+   "clip": "kit",
+   "text": "You need a dumbbell."
+  },
+  {
+   "at": 7.55,
+   "until": 10.16,
+   "clip": "setup0",
+   "text": "Lie on your back, knees bent and feet flat."
+  },
+  {
+   "at": 10.7,
+   "until": 14.46,
+   "clip": "setup1",
+   "text": "Hold one dumbbell over your chest, both hands cupping one end."
+  },
+  {
+   "at": 17.3,
+   "until": 22.53,
+   "clip": "setup2",
+   "text": "Draw your ribs down, lower back flat on the floor: that keeps the movement in your shoulders."
+  },
+  {
+   "at": 23.2,
+   "until": 25.79,
+   "clip": "move0",
+   "text": "Breathe in and lower the weight behind your head."
+  },
+  {
+   "at": 27.1,
+   "until": 32.71,
+   "clip": "move1",
+   "text": "Keep the bend in your elbows the same: bending them more turns it into a triceps exercise."
+  },
+  {
+   "at": 33.4,
+   "until": 38.76,
+   "clip": "move2",
+   "text": "Lower until the weight lightly touches the floor: the floor limits how far your arms go."
+  },
+  {
+   "at": 39.4,
+   "until": 42.28,
+   "clip": "move3",
+   "text": "Breathe out and pull it back until it's over your chest."
+  },
+  {
+   "at": 43.0,
+   "until": 45.88,
+   "clip": "feel0",
+   "text": "Feel it in your chest and down the sides of your back."
+  },
+  {
+   "at": 47.3,
+   "until": 53.2,
+   "clip": "watch0",
+   "text": "A common mistake is your lower back arching as the weight goes back. Stop lowering at that point."
+  },
+  {
+   "at": 54.4,
+   "until": 55.23,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 55.3,
+   "until": 57.77,
+   "clip": "key",
+   "text": "Soft elbows, comfortable range only."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.9,
+   "until": 4.2,
+   "title": "Lats",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 4.25,
+   "until": 5.6,
+   "title": "Chest"
+  },
+  {
+   "at": 6.15,
+   "until": 7.4,
+   "title": "One dumbbell"
+  },
+  {
+   "at": 7.55,
+   "until": 10.2,
+   "title": "Lie back",
+   "sub": "knees bent, feet flat"
+  },
+  {
+   "at": 12.1,
+   "until": 14.8,
+   "title": "Cup one end",
+   "sub": "with both hands"
+  },
+  {
+   "at": 15.0,
+   "until": 16.8,
+   "title": "Press up",
+   "sub": "over your chest"
+  },
+  {
+   "at": 17.3,
+   "until": 19.4,
+   "title": "Ribs down"
+  },
+  {
+   "at": 19.6,
+   "until": 22.7,
+   "title": "Lower back",
+   "sub": "flat on the floor"
+  },
+  {
+   "at": 23.2,
+   "until": 26.6,
+   "title": "Lower it",
+   "sub": "behind your head"
+  },
+  {
+   "at": 27.1,
+   "until": 32.8,
+   "title": "Elbows",
+   "sub": "keep the same bend"
+  },
+  {
+   "at": 34.3,
+   "until": 38.8,
+   "title": "Touch the floor",
+   "sub": "lightly"
+  },
+  {
+   "at": 39.4,
+   "until": 42.3,
+   "title": "Pull it back",
+   "sub": "over your chest"
+  },
+  {
+   "at": 43.4,
+   "until": 44.7,
+   "title": "Chest"
+  },
+  {
+   "at": 44.8,
+   "until": 46.7,
+   "title": "Lats",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 48.1,
+   "until": 51.1,
+   "title": "Not this",
+   "sub": "lower back arches",
+   "bad": true
+  },
+  {
+   "at": 51.9,
+   "until": 54.2,
+   "title": "This",
+   "sub": "stop before it lifts"
+  },
+  {
+   "at": 55.3,
+   "until": 58.3,
+   "title": "Soft elbows",
+   "sub": "comfortable range"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 5.5,
+   "title": "Soft elbows",
+   "sub": "keep the same bend",
+   "line": "key"
+  },
+  {
+   "at": 6.3,
+   "until": 11.5,
+   "title": "Lower back",
+   "sub": "flat on the floor",
+   "line": "setup2"
+  },
+  {
+   "at": 12.6,
+   "until": 16.2,
+   "title": "Touch the floor",
+   "sub": "lightly",
+   "line": "move2"
+  },
+  {
+   "at": 21.5,
+   "until": 23.7,
+   "title": "Pull it back",
+   "sub": "over your chest",
+   "line": "move3"
+  }
+ ]
+}
