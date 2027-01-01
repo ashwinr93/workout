@@ -12,6 +12,7 @@ WPU_YAW=3.      # his fingers point up and this much out, degrees
 WPU_UP=(1.5,1.)      # stood: his hips ahead of his ankles, cm, and his lean, degrees
 WPU_TRUE=(1.3,-.7)      # his standing body has his hips a little behind the line from ankles to head: his legs leaned this much more, and his trunk this much less, put them on it, degrees
 WPU_KIT=('wcwall',WPU_WALL,-290.,27.5,265.)      # the wall ends just past his near hand, so it never comes between him and the camera
+WPU_EDGE=('wcwall',WPU_WALL,-290.,26.3,265.)      # and for the views that look past the edge at his chest, a wall that ends level with the outer edge of his near hand: any further and it hides the thickness of his fingers, which then look sunk into it
 WPU_WIDE=('wcwall',WPU_WALL,-290.,290.,265.)      # and for the views from behind, a wall that goes on past both sides of the picture
 _WPU={}
 def wpu_trunk(lean,pe=None,lu=None,ch=None): ch=lean if ch is None else ch; return iu_trunk(ch,pe if pe is not None else lean,lu if lu is not None else lean,lean*(1-WPU_NECK[0])+IU_NECK[0],lean*(1-WPU_NECK[1])+IU_NECK[1])
@@ -60,6 +61,6 @@ def wpudip(u):      # at the top of the push-up: in line (0), his hips dipped to
 def wpu_spots(D,P):      # and the wall: level with his face, with his chest, and the floor in front of his toes and at the wall's foot
     r=pbd_spots(D,P,'wpu'); X=POSED['X']; f=X[PBD_FACE]; f=f[f[:,0].argmax()]; c=X[PBD_CHEST]; c=c[np.where(np.abs(RESTB[PBD_CHEST][:,2])<3,c[:,0],-99.).argmax()]; w=WPU_WALL
     r.update({'chestW':np.array([w,*r['chest'][1:]]),'wpuface':f,'wpufaceW':np.array([w,f[1],f[2]]),'wpufront':c,'wpufrontW':np.array([w,c[1],c[2]]),'wpufoot':np.array([w,FL,0.]),'hipR':P[IDX['upperleg01.R']],'hipL':P[IDX['upperleg01.L']],'wpuarmA':P[IDX['upperarm01.R']]+np.array([11.,0,0]),'wpuarmB':np.array([w,P[IDX['upperarm01.R']][1],P[IDX['upperarm01.R']][2]])}); return r
-WPU_ALL=('wpurep','wpustep','wpuon','wpudip','wpurepw','wpuonw')      # w: with the wide wall
-wpu_wide=lambda f:lambda u:(*f(u)[:2],[WPU_WIDE])
-MOVES.update(wpurep=wpurep,wpustep=wpustep,wpuon=wpuon,wpudip=wpudip,wpurepw=wpu_wide(wpurep),wpuonw=wpu_wide(wpuon))
+WPU_ALL=('wpurep','wpustep','wpuon','wpudip','wpurepw','wpuonw','wpurepe')      # w: with the wide wall; e: with the one that ends at his hand
+wpu_with=lambda f,kit:lambda u:(*f(u)[:2],[kit])
+MOVES.update(wpurep=wpurep,wpustep=wpustep,wpuon=wpuon,wpudip=wpudip,wpurepw=wpu_with(wpurep,WPU_WIDE),wpuonw=wpu_with(wpuon,WPU_WIDE),wpurepe=wpu_with(wpurep,WPU_EDGE))
