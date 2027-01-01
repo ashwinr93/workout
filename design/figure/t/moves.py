@@ -148,7 +148,7 @@ def towel(D,P,db):      # laid over his hips where the weight goes: one long str
     return('towel',[(V,Q)]),lay
 def bridge_lift(u,cloth=False):      # lying, feet still out: the weight held up off his hips (1) and put back (0), with a folded towel under it or without
     if 'far' not in _B: _B['far']=(*sat_at(1),None)
-    D,P,pr=_B['far']; D={k:v.copy() for k,v in D.items()}; db=laid(D,P); t,lay=towel(D,P,db) if cloth else(None,0.); up=lay+(12-lay)*u; db=(db[0],db[1]+weight_frame(D)[:,1]*up)+db[2:]; D['press']=np.vstack([db[1],weight_frame(D)]); D={k:v for k,v in D.items() if k!='press' or not cloth}; return D,held(D,P,db),[db,MAT]+([t] if cloth else [])
+    D,P,pr=_B['far']; D={k:v.copy() for k,v in D.items()}; db=laid(D,P); t,lay=towel(D,P,db) if cloth else(None,0.); up=lay+(9-lay)*u; db=(db[0],db[1]+weight_frame(D)[:,1]*up)+db[2:]; D['press']=np.vstack([db[1],weight_frame(D)]); D={k:v for k,v in D.items() if k!='press' or not cloth}; return D,held(D,P,db),[db,MAT]+([t] if cloth else [])
 def bridge_towel(u): return bridge_lift(u,True)
 def bridge_feet(u):      # lying: his feet walked in towards his hips, one after the other, the far one first
     D,P=bridge_at(0); ez=lambda x:(lambda x:x*x*(3-2*x))(min(1,max(0,x))); g=[ez((u-.48)/.52),ez(u/.52)]
