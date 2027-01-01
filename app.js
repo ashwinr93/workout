@@ -369,7 +369,7 @@ const Film = {
   OPENING: ["next", "name"],                      // the clips the app's coach says itself
   // two for lessons, so one you've moved on from can finish its sentence while the next one starts
   lessons: [$("film-lesson"), $("film-lesson-2")], getin: $("film-getin"), loop: $("film-loop"),
-  held: new Map(),                                // key → { data, lesson, getin, loop, failed }: what's in memory
+  held: new Map(),                                // key → { data, lesson, getin, loop, failed, first }: what's in memory
   key: null, film: null,                          // the one in the demo panel
   run: null,                                      // its lesson under way: { from, going, gate, open, holding, line, heardFrom, endAt }
   getting: false, looping: false,                 // or getting into a hold, or the loop
@@ -401,7 +401,9 @@ const Film = {
   need(key) {
     let film = this.held.get(key);
     if (film && !film.failed) return film;
-    this.held.set(key, film = { data: null, lesson: null, getin: null, loop: null, failed: null });
+    // first: the lesson's first frame as a picture, small enough to be there while the film is still on its way
+    const first = Object.assign(new Image(), { alt: "", src: `films/${key}/first.jpg?v=${BUILD}` });
+    this.held.set(key, film = { data: null, lesson: null, getin: null, loop: null, failed: null, first });
     const put = (field, name) => this.get(key, name).then((x) => { film[field] = x; });
     Promise.all([put("data", "lesson.json"), put("lesson", "lesson.mp4"), put("loop", "loop.mp4"), ...(EX[key].time ? [put("getin", "getin.mp4")] : [])])
       .catch((e) => { film.failed = e.message || "not loaded"; });
@@ -426,6 +428,7 @@ const Film = {
   show(key) {
     this.leave();
     this.key = key; this.film = this.need(key); this.since = Date.now();
+    $("film").querySelector("img").replaceWith(this.film.first);
     $("film").hidden = false;
   },
   // Play the lesson: from the first thing after its opening, or (Again) from the movement. Until its first line is

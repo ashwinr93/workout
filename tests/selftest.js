@@ -614,6 +614,8 @@
       check(rows.every((src) => src.startsWith(`films/${k}/thumb.jpg`)), `${k}: a list shows ${rows.join(" and ")}, not its lesson's picture`);
       const im = new Image(); im.src = rows[0]; await im.decode().catch(() => {});
       check(im.naturalWidth === 288 && im.naturalHeight === 288, `films/${k}/thumb.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
+      const first = new Image(); first.src = `films/${k}/first.jpg`; await first.decode().catch(() => {});
+      check(first.naturalWidth === 904 && first.naturalHeight === 832, `films/${k}/first.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
     }
     const noFilm = store.get("noFilm", {}); store.set("noFilm", { [filmed[0]]: true });
     check(/ytimg/.test(pic(UI.libraryRow(filmed[0]))), "a list shows the lesson's picture for someone who chose a YouTube demo over it");
@@ -1278,7 +1280,12 @@
       check($("film").hidden && FY.state === 1, `${name}: the YouTube demo isn't on`);
       whole(name, { twice: !!during, cut: !!during });
     }
-    name = "a film a little late"; await open({ delay: 6000 }); await until(() => W.step().type === "work", 200); check(filmOn(), `${name}: given up on`); whole(name);
+    // until it's there its first frame is on screen, as a picture; then the film itself
+    name = "a film a little late"; await open({ delay: 6000 }); await settle(1);
+    const first = $("film").querySelector("img"), playing = () => !!$("film").querySelector("video.now");
+    check(filmOn() && !playing() && first.src.includes(`films/${K}/first.jpg`) && getComputedStyle(first).opacity === "1", `${name}: nothing to see meanwhile`);
+    await until(playing, 20); check(playing(), `${name}: the picture stays`);
+    await until(() => W.step().type === "work", 200); check(filmOn(), `${name}: given up on`); whole(name);
     // slow clips: the film waits for the coach to finish its opening
     name = "slow clips"; await open(); T.delay = 2500; W.render(); T.said = []; T.cuts = []; await until(() => W.step().type === "work", 300); T.delay = 0; whole(name);
     // the browser refuses its sound: it plays on without, and a tap on the picture brings it

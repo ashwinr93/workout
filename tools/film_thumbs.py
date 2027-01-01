@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""The small picture of each of our own lessons, for the exercise rows: films/<key>/thumb.jpg.
+"""The two pictures of each of our own lessons.
 
-One moment of the loop, cut square and close around the person. AT says which: the pose people know the
+films/<key>/first.jpg: the lesson's first frame, which the app shows while the film is still on its way.
+films/<key>/thumb.jpg: the small picture for the exercise rows. One moment of the loop, cut square and close around the person. AT says which: the pose people know the
 exercise by, at a moment with no line or arrow in the picture. A new film needs its moment here.
 
     python3 tools/film_thumbs.py [key ...]     (all of them if none is named; needs ffmpeg, numpy, Pillow)
@@ -17,8 +18,8 @@ BOX = {"bandpulldown": (205, 290, 535, 772), "doorway": (397, 158, 694, 455), "d
 LIFT = .72      # the dark room a little lighter: as dark as the film, a picture this small fades into its row
 FILMS = pathlib.Path(__file__).resolve().parent.parent / "films"
 
-def still(key):
-    png = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(AT[key]), "-i", FILMS / key / "loop.mp4", "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
+def still(key, film="loop", at=None):
+    png = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(AT[key] if at is None else at), "-i", FILMS / key / f"{film}.mp4", "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"],
                          check=True, capture_output=True).stdout
     return Image.open(io.BytesIO(png)).convert("RGB")
 
@@ -44,3 +45,4 @@ def cut(key, im):
 for key in sys.argv[1:] or sorted(p.parent.name for p in FILMS.glob("*/loop.mp4")):
     if key not in AT: sys.exit(f"{key}: say in AT which moment of its loop to use")
     out = FILMS / key / "thumb.jpg"; cut(key, still(key)).save(out, quality=84, optimize=True, progressive=True); print(key, out.stat().st_size)
+    still(key, "lesson", 0).save(FILMS / key / "first.jpg", quality=72, optimize=True, progressive=True)

@@ -343,10 +343,11 @@ h1, h2, h3, p { margin: 0; }
 /* our own film: whole, never cropped, as big as the height allows. Its studio carries on into the space beside it (the
    films' own edge colours, top to bottom, and an edge that melts into them) */
 .film { position: absolute; inset: 0; container-type: size; background: linear-gradient(#0f1319, #10141a 25%, #13181d 54%, #14181d 68%, #171c21 82%, #191e24 93%, #161b21); }
-.film video { --w: min(100cqw, 100cqh * 904 / 832); position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 832 / 904);
-  transform: translate(-50%, -50%); opacity: 0; transition: opacity .3s;
+.film video, .film img { --w: min(100cqw, 100cqh * 904 / 832); position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 832 / 904);
+  transform: translate(-50%, -50%); transition: opacity .3s;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.film video.now { opacity: 1; }
+.film video:not(.now) { opacity: 0; }
+.film:has(video.now) img { opacity: 0; transition: opacity 0s .3s; }     /* covered by the film's own first frame by then */
 .film video.mirror { transform: translate(-50%, -50%) scaleX(-1); }     /* the second side */
 /* the words over it, top left where the picture is empty: real text, sized with the picture */
 .film-words { position: absolute; left: max(12px, 3cqw); top: max(10px, 4cqh); max-width: 46cqw; display: flex; flex-direction: column; gap: .15em;
