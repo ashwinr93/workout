@@ -711,7 +711,7 @@ const EX = {
     name: "Pullovers", sets: 3, reps: "12", unit: "reps", rest: 60,
     muscles: { main: ["lats", "chest"], help: ["triceps", "abs"] },
     type: "pullup", level: "intermediate", easyOn: ["lowerback"], loads: ["shoulders"],
-    kit: ["dumbbell"],
+    kit: ["dumbbell"], film: true,
     key: "Soft elbows; comfortable range only",
     // sources for every reason and mistake: docs/sources.md
     setup: [
