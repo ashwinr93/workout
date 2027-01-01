@@ -1,8 +1,8 @@
 {
  "name": "Couch stretch",
- "seconds": 59.66,
+ "seconds": 57.5,
  "loop": 24.0,
- "getin": 19.5,
+ "getin": 20.0,
  "lines": [
   {
    "at": 0.3,
@@ -23,221 +23,233 @@
    "text": "This one stretches your quads and hip flexors."
   },
   {
-   "at": 6.31,
-   "until": 8.4,
+   "at": 6.55,
+   "until": 8.64,
    "clip": "kit",
    "text": "You need a couch or wall and a cushion."
   },
   {
-   "at": 9.06,
-   "until": 12.42,
+   "at": 9.1,
+   "until": 12.46,
    "clip": "setup0",
    "text": "Rest the top of one foot on the couch or wall behind you."
   },
   {
-   "at": 13.46,
-   "until": 17.04,
+   "at": 13.2,
+   "until": 16.78,
    "clip": "setup1",
    "text": "Hold a chair or a wall as you get in: it helps you balance."
   },
   {
-   "at": 17.56,
-   "until": 20.91,
+   "at": 17.2,
+   "until": 20.55,
    "clip": "setup2",
    "text": "Lower that knee onto a cushion: padding spares your kneecap."
   },
   {
-   "at": 21.56,
-   "until": 24.94,
+   "at": 21.2,
+   "until": 24.58,
    "clip": "setup3",
    "text": "Step the other foot forward so its knee is over the ankle."
   },
   {
-   "at": 25.46,
-   "until": 28.74,
+   "at": 25.2,
+   "until": 28.48,
    "clip": "setup4",
    "text": "Rest your hands on your front thigh, a chair or the floor."
   },
   {
-   "at": 29.36,
-   "until": 34.35,
+   "at": 29.2,
+   "until": 34.19,
    "clip": "move0",
    "text": "Tuck your tailbone slightly under: it keeps the stretch in your hip, not your lower back."
   },
   {
-   "at": 34.76,
-   "until": 37.24,
+   "at": 34.7,
+   "until": 37.18,
    "clip": "move1",
    "text": "Rise only as far as you can keep it tucked."
   },
   {
-   "at": 38.76,
-   "until": 42.33,
+   "at": 38.0,
+   "until": 41.57,
    "clip": "move2",
    "text": "Breathe slowly, and let the stretch ease a little on each breath out."
   },
   {
-   "at": 42.96,
-   "until": 46.01,
+   "at": 42.1,
+   "until": 45.15,
    "clip": "feel0",
    "text": "Feel it at the front of the hip and thigh of your back leg."
   },
   {
-   "at": 47.46,
-   "until": 54.01,
+   "at": 45.8,
+   "until": 52.35,
    "clip": "watch0",
    "text": "A common mistake is arching your lower back to sit upright. Stay lower, with your hands on your thigh or a chair."
   },
   {
-   "at": 54.56,
-   "until": 55.39,
+   "at": 52.8,
+   "until": 53.63,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 55.46,
-   "until": 57.35,
+   "at": 53.7,
+   "until": 55.59,
    "clip": "key",
    "text": "Squeeze the glute of your back leg."
   }
  ],
  "words": [
   {
-   "at": 2.99,
-   "until": 4.28,
+   "at": 3.05,
+   "until": 4.3,
    "title": "Quads"
   },
   {
-   "at": 4.33,
-   "until": 5.76,
-   "title": "Hip flexors"
+   "at": 4.4,
+   "until": 6.1,
+   "title": "Hip flexors",
+   "sub": "front of your hip"
   },
   {
-   "at": 6.31,
-   "until": 7.51,
+   "at": 6.6,
+   "until": 7.6,
    "title": "A couch or wall"
   },
   {
-   "at": 7.56,
-   "until": 8.86,
-   "title": "A cushion",
-   "sub": "in front of the couch"
+   "at": 7.7,
+   "until": 8.7,
+   "title": "And a cushion"
   },
   {
-   "at": 9.06,
-   "until": 12.96,
-   "title": "Foot up",
-   "sub": "top of it on the couch"
+   "at": 9.1,
+   "until": 12.7,
+   "title": "Top of one foot",
+   "sub": "on the couch"
   },
   {
-   "at": 13.46,
-   "until": 17.06,
+   "at": 13.2,
+   "until": 16.7,
    "title": "Hold on",
    "sub": "to a chair or a wall"
   },
   {
-   "at": 17.56,
-   "until": 21.16,
+   "at": 17.2,
+   "until": 20.7,
    "title": "Knee down",
-   "sub": "onto the cushion"
+   "sub": "on to the cushion"
   },
   {
-   "at": 21.56,
-   "until": 25.06,
-   "title": "Other foot forward",
+   "at": 21.2,
+   "until": 24.8,
+   "title": "Foot forward",
    "sub": "knee over the ankle"
   },
   {
-   "at": 25.46,
-   "until": 28.66,
+   "at": 25.2,
+   "until": 26.8,
    "title": "Hands",
-   "sub": "on your thigh, a chair or the floor"
+   "sub": "on your front thigh"
   },
   {
-   "at": 29.46,
-   "until": 34.36,
+   "at": 26.95,
+   "until": 28.7,
+   "title": "Or a chair",
+   "sub": "or the floor"
+  },
+  {
+   "at": 29.3,
+   "until": 31.8,
    "title": "Tuck",
-   "sub": "your tailbone slightly under"
+   "sub": "your tailbone under"
   },
   {
-   "at": 34.76,
-   "until": 37.66,
+   "at": 31.9,
+   "until": 34.4,
+   "title": "Hips level",
+   "sub": "spares your lower back"
+  },
+  {
+   "at": 34.7,
+   "until": 37.6,
    "title": "Rise",
-   "sub": "only while it stays tucked"
+   "sub": "while it stays tucked"
   },
   {
-   "at": 38.86,
-   "until": 42.56,
+   "at": 38.05,
+   "until": 41.7,
    "title": "Breathe slowly",
    "sub": "ease on each breath out"
   },
   {
-   "at": 43.06,
-   "until": 46.36,
+   "at": 42.2,
+   "until": 45.4,
    "title": "Feel it here",
-   "sub": "front of the hip and thigh"
+   "sub": "front of hip and thigh"
   },
   {
-   "at": 48.66,
-   "until": 50.96,
+   "at": 46.1,
+   "until": 49.0,
    "title": "Not this",
    "sub": "lower back arched",
    "bad": true
   },
   {
-   "at": 51.86,
-   "until": 54.36,
+   "at": 49.3,
+   "until": 52.7,
    "title": "This",
    "sub": "stay lower, hips level"
   },
   {
-   "at": 55.46,
-   "until": 57.56,
+   "at": 53.7,
+   "until": 56.9,
    "title": "Squeeze",
-   "sub": "the glute of your back leg"
+   "sub": "your back glute"
   }
  ],
  "getinWords": [
   {
    "at": 0.7,
-   "until": 2.2,
+   "until": 2.4,
    "title": "Hold on",
    "sub": "to a chair or a wall",
    "line": "setup1"
   },
   {
-   "at": 2.4,
-   "until": 5.6,
+   "at": 2.6,
+   "until": 6.1,
    "title": "Foot up",
    "sub": "top of it on the couch",
    "line": "setup0"
   },
   {
-   "at": 6.0,
-   "until": 9.8,
+   "at": 6.4,
+   "until": 10.4,
    "title": "Knee down",
-   "sub": "onto the cushion",
+   "sub": "on to the cushion",
    "line": "setup2"
   },
   {
-   "at": 10.1,
-   "until": 12.2,
+   "at": 10.7,
+   "until": 13.1,
    "title": "Foot forward",
    "sub": "knee over the ankle",
    "line": "setup3"
   },
   {
-   "at": 12.5,
-   "until": 14.4,
+   "at": 13.3,
+   "until": 15.1,
    "title": "Hands",
    "sub": "on your front thigh",
    "line": "setup4"
   },
   {
-   "at": 14.6,
-   "until": 18.4,
+   "at": 15.3,
+   "until": 19.3,
    "title": "Tuck, then rise",
-   "sub": "only while it stays tucked",
+   "sub": "while it stays tucked",
    "line": "move0"
   }
  ],
@@ -246,7 +258,7 @@
    "at": 0.6,
    "until": 5.4,
    "title": "Squeeze",
-   "sub": "the glute of your back leg",
+   "sub": "your back glute",
    "line": "key"
   },
   {
