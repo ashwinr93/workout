@@ -7,7 +7,7 @@ BEATS=[
  B([('kit',.35),('setup0',2.6)],[('kit','plain',0,0,6.1)],[C(.4,2.4,'A sturdy table','or a bench or counter'),('table',.5,2.4),C(2.6,5.9,'Sturdy',"it won't slide"),]),
  B([('setup1',.3)],[('rep','plain',0,0,1.7),('low','plain',0,0,1.6),('rep','plain',0,0,1.8)],[C(.35,1.6,'A higher one','to start'),('tall',.45,1.6),C(1.75,3.2,'A lower one','is harder'),('tall',1.8,3.2),C(3.35,5.,'A higher one','is easier'),('tall',3.4,5.)]),
  B([('setup2',.5)],[('on','plain',0,0,.4),('on','plain',0,1,1.9),('on','plain',1,1,2.4)],[C(.5,2.2,'Hands','on its edge'),C(2.35,3.45,'Under','your shoulders'),('under',2.4,4.6),C(3.55,4.6,'Not wider','easier on the shoulder')]),
- B([('setup3',.5)],[('walk','plain',0,1,3.3),('rise','plain',0,1,1.),('rise','plain',1,1,.7)],[C(.4,3.1,'Walk back','a few steps'),('back',.45,3.),C(3.3,4.9,'Up','on to your toes'),('heel',3.35,4.9)]),
+ B([('setup3',.5)],[('walk','plain',0,1,3.5),('rise','plain',0,1,.9),('rise','plain',1,1,.7)],[C(.4,3.3,'Walk back','a few steps'),('back',.45,3.2),C(3.45,5.,'Up','on to your toes'),('heel',3.5,5.)]),
  B([('setup4',.3)],[('rep','plain',0,0,4.5)],[C(.35,1.6,'Brace','your stomach'),('point',.4,1.6,'iubelly',.4,.92),C(1.7,2.85,'Squeeze','your glutes'),('point',1.75,2.85,'iubum',-.9,-.45),C(2.95,4.4,'Held firm','from head to heels'),('straight',3.,4.4)]),
  B([('move0',.3)],[('rep','plain',0,0,.3),('rep','plain',0,NEAR,2.),('near','plain',0,1,1.3),('near','plain',1,1,1.4)],[C(.3,2.2,'Lower','breathing in'),('down',.4,2.2),C(2.4,4.9,'Nearly touching','chest to the edge'),('gap',3.2,4.9)]),
  B([('move1',.3)],[('over','plain',0,1,1.7),('over','plain',1,1,2.4)],[C(.35,1.8,'Elbows','angled back'),('angle',.8,4.),C(1.9,4.,'Angled back','spares your shoulders')]),
