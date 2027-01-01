@@ -276,6 +276,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'fp' in D and 'real' in looks: swell_press(o,D,P,key)
     if ('fpn' in D or 'bnp' in D or 'iu' in D and key!='iufront') and 'real' in looks: fpn_red(o)
     if 'iu' in D and 'real' in looks: swell_press(o,D,P,key,'iupush')
+    if 'pbd' in D: pbd_smooth(o)
     if 'wpu' in D and 'real' in looks: key=='wpufront' or pbd_red(o); swell_press(o,D,P,key,'wpurep')
     if 'ip' in D and 'real' in looks: swell_press(o,D,P,key,'ippress')
     if 'bnp' in D and 'real' in looks: swell_press(o,D,P,key,'bnprep')
