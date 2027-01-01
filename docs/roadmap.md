@@ -1,8 +1,8 @@
 # What's being worked on, in order
 
-One place to look. Kept up to date by the session that runs the project; last updated 2026-12-31. Detail lives in the files named here, not in this one.
+One place to look. Kept up to date by the session that runs the project; last updated 2027-01-02. Detail lives in the files named here, not in this one.
 
-**The aim:** each exercise taught by our own film: a lesson of about a minute that follows the coach's voice, then a calm silent loop to train beside. YouTube demos stay until an exercise has its own.
+**The aim:** each exercise taught by our own film: a lesson of about a minute that follows the coach's voice, then a calm silent loop to train beside. Every exercise has one since 2027-01-02; the YouTube demos stay behind ‹ ›.
 
 ## The path
 
@@ -14,7 +14,7 @@ One place to look. Kept up to date by the session that runs the project; last up
 | 4 | **The barbell exercises** | Done, live: the deadlift, the row, the squat, the bench press and the overhead press |
 | 5 | **The six gym machines**, which share one set of machine parts | Done, live: the leg extension, the seated leg curl, the lat pulldown, the chest press, the cable row and the leg press |
 | 6 | **The older lessons again**, with the softer body lines the newer ones have, and the weak spots noted on the way | Done, all ten. Live: the one-arm row, the goblet squat, the floor press, the Romanian deadlift and the two glute bridges. On staging, waiting for the next release: the box squat, the sumo deadlift, the incline push-up and the couch stretch |
-| 7 | **The six exercises no ready-made plan uses:** pullover, triceps stretch, hamstring stretch, wall push-up, push-up, Nordic curl | The pullover, the doorway hamstring stretch, the overhead triceps stretch, the Nordic curl and the wall push-up are on staging, waiting for the next release. The push-up is being made and keeps its YouTube demo until then |
+| 7 | **The six exercises no ready-made plan uses:** pullover, triceps stretch, hamstring stretch, wall push-up, push-up, Nordic curl | The pullover, the doorway hamstring stretch, the overhead triceps stretch, the Nordic curl, the wall push-up and the push-up are on staging, waiting for the next release. With these every exercise in the library has its own lesson |
 | 8 | **The woman's body** in the same lessons | Not started, not decided |
 
 Which exercises have a lesson: the ones with `film: true` in `library.js`.

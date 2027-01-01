@@ -1433,7 +1433,7 @@ const EX = {
   },
   pushup: {
     name: "Push-Up", sets: 3, reps: "8–10", unit: "reps", rest: 90,
-    kit: [],
+    kit: [], film: true,
     muscles: { main: ["chest", "triceps"], help: ["delts", "abs"] },
     type: "push", level: "intermediate", easyOn: [], loads: ["wrists", "shoulders"], easier: ["inclinepushup"],
     key: "Keep your hips in line; don't let them sag",
