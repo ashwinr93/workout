@@ -278,7 +278,7 @@ def three(key,k,path,looks=('plain','real','bone')):      # one moment, three wa
     if 'hc' in D and 'real' in looks: hc_swell(o,D,P,key)
     if 'tr' in D and 'real' in looks: swell_press(o,D,P,key,'trext')
     if 'tr' in D and 'real' in looks: fpn_red(o,False)
-    if 'tcs' in D and 'real' in looks: tcs_red(o)
+    if 'tcs' in D and 'real' in looks: tcs_red(o,D,P)
     if 'cz' in D and 'real' in looks: cz_swell(o,D,P,key)
     if 'fq' in D and 'real' in looks: swell_row(o,D,P,key,'fqpull',0,('upperback',))
     if 'xr' in D and 'real' in looks: swell_row(o,D,P,key,'xrturn',1,('upperback',))
