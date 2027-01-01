@@ -91,16 +91,16 @@ def hmdslide(u):      # lying, both feet flat (0); the far leg slid out straight
     at=(HMD_BACK,0.); D,P=hmd_sat(1.,at,hmd_stand(HMD_BACK),[hmd_palm(s,at) for s in('.R','.L')]); b0=180.-np.degrees(np.arccos(np.clip(unit(P[IDX['upperleg01.L']]-P[IDX['lowerleg01.L']])@unit(P[IDX['foot.L']]-P[IDX['lowerleg01.L']]),-1,1))); P=hmd_along(D,P,hmd_reach(P,hmd_mix(b0,HMD_SOFT,hmd_e(u))),hmd_e(u/.9)); return hmd_done(D,P)
 HMD_HOPS=3      # how many shuffles bring him up to the frame
 def hmd_hops(u,n=HMD_HOPS): u=min(1.,max(0.,u)); i=min(n-1,int(u*n)); return (i+hmd_e((u*n-i)/.85))/n
-def hmdshuffle(u,n=HMD_HOPS):      # one leg along the floor; the other foot lifted, the knee over him, his bottom shuffled up to the frame (1, where hmdrest starts)
+def hmdshuffle(u,n=HMD_HOPS,off=4.):      # one leg along the floor; the other foot lifted, the knee over him, his bottom shuffled up to the frame (1, where hmdrest starts: the heel still off the frame)
     b=HMD_BACK*(1-hmd_hops((u-.12)/.88,n)); at=(b,0.); D,P=hmd_trunk(1.,at); P=hmd_arms(D,P,1.,[hmd_palm(s,at) for s in('.R','.L')]); P=hmd_along(D,P,hmd_reach(P,HMD_SOFT),1.); k=hmd_e(u/(.55 if n>1 else .85))
-    E=hmd_copy(D); Q=hmd_up(E,hmd_trunk(1.)[1],HMD_BENT+4.,gap=4.); rel=Q[IDX['foot.R']]-Q[IDX['upperleg01.R']]; H=P[IDX['upperleg01.R']]; a0=np.array([hmd_stand(HMD_BACK)[0][0],FL+AY,HMD_FOOTZ]); F1=hmd_copy(D); hmd_leg(F1,P,'.R',H+rel,lambda sh:sh@rz(HMD_FOOT))
+    E=hmd_copy(D); Q=hmd_up(E,hmd_trunk(1.)[1],HMD_BENT+off,gap=off); rel=Q[IDX['foot.R']]-Q[IDX['upperleg01.R']]; H=P[IDX['upperleg01.R']]; a0=np.array([hmd_stand(HMD_BACK)[0][0],FL+AY,HMD_FOOTZ]); F1=hmd_copy(D); hmd_leg(F1,P,'.R',H+rel,lambda sh:sh@rz(HMD_FOOT))
     A=hmd_mix(a0,H+rel,k)+np.array([-5.,2.,0])*np.sin(np.pi*k); P=hmd_leg(D,P,'.R',A,lambda sh:slerp(hmd_flat('.R'),sh@rz(HMD_FOOT),hmd_e(k))); return hmd_done(D,P)
 # ---- to the other side of the doorway, sat, hands and feet first and his bottom after them
 HMD_STEPS=4      # so that neither arm has to reach further than it is long
 def hmdmove(u):
     Z=-(HMD_OPEN-2*HMD_EDGE); g=Z/HMD_STEPS; u=min(1.,max(0.,u))*HMD_STEPS; i=min(HMD_STEPS-1,int(u)); t=u-i; p=lambda a,b:hmd_e((t-a)/(b-a)); l,b,r=p(0.,.5),p(.1,.9),p(.5,1.); hop=lambda v:np.sin(np.pi*v) if 0<v<1 else 0.
     z=(i+b)*g; zl,zr=(i+l)*g,(i+r)*g; x=hmd_stand(HMD_BACK); at=lambda q:(HMD_BACK,q); D,P=hmd_sat(0.,at(z),[(x[0][0],x[0][1]+zr),(x[1][0],x[1][1]+zl)],[hmd_palm('.R',at(zr)),hmd_palm('.L',at(zl))],(3.*hop(r),3.*hop(l)),(4.*hop(r),4.*hop(l)),2.5*hop(b)); return hmd_done(D,P,0.)
-def hmdback(u): return hmdshuffle(u,1)      # the same in one smooth slide, for the change of side
+def hmdback(u): return hmdshuffle(u,1,4.*(1-hmd_e(u)))      # the same in one smooth slide that brings the heel to the frame too (1, where hmdup starts), for the change of side
 def hmd_seen(f,cut):      # the same with both walls there ('' : seen from his side of the wall), or for the other side of the doorway ('far'): that is shown mirrored, so its door stands at the other end
     def g(u): D,P,q=f(u); return D,P,[(*q[0][:2],cut)]
     return g
