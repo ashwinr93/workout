@@ -35,6 +35,9 @@ jobs:
             sed -i "s/?v=dev/?v=$v/g; s/name=\"build\" content=\"dev\"/name=\"build\" content=\"$v\"/" "$dir/index.html"
           done
           rm -rf site/.git site/.github site/staging/.git site/staging/.github
+          # the design folder (film and body workings, half the repo) isn't part of the app, and two copies
+          # of it put the upload over GitHub Pages' 1 GB limit
+          rm -rf site/staging/design
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -286,6 +286,8 @@ Owner-approved Sep 2026, launch tracking for this and future projects in one Uma
 ## Releases
 The Pages workflow stamps each copy's commit into `index.html` (`?v=` on every script and the stylesheet, and `<meta name="build">`, which the app appends to the JSON it fetches), so a phone never mixes a new page with old cached files. Locally it's `dev`. GitHub Pages serves every file with `max-age=600` and new dates on each deploy (it can't be changed), so photos are re-checked after 10 minutes.
 
+**What is published** (owner, 2027-01-02): the live copy and the staging copy together came to 1.10 GB, over GitHub Pages' 1 GB limit (each deploy warned it might fail), and about half was `design/`, which the app never loads. The workflow leaves `design/` out of staging, as the first step; the live copy follows when the owner says so. The folder stays in the repo; design pages are opened from a local server. A finished deploy can take half a minute more to show.
+
 ## Link preview card
 `docs/share.jpg`, built by `tests/e2e/screenshots.mjs`: 1200×630, under 300 KB (WhatsApp drops bigger images). Everything centred, because WhatsApp on a phone shows only the middle square; `SHARE_CROP=<file>` also writes that square to check. The icon's ring (not its dark square) sets the spacing and alignment. Bump `?v=` on `og:image` when the card changes, or chat apps keep the old one.
 
