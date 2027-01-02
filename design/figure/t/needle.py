@@ -4,7 +4,8 @@ TN_UNDER=(0.,1.,3.,9.,14.,15.,5.,5.,4.,4.)      # threaded: the turn at each joi
 TN_OPEN=(0.,-1.,-3.,-11.,-17.,-18.,-16.,-16.,-16.,-16.)      # opened: his chest 50, his head 114, so that he looks up past his elbow
 TN_SHARE=np.array([0.,.1,.2,.25,.25,.2,0.,0.,0.,0.])      # his supporting arm never changes length, so as he turns, his back rounds or straightens a little to let that shoulder stay over its hand: how each joint shares that
 TN_BLADE=15.      # how far the supporting shoulder goes round his ribs at the end of each turn, degrees
-TN_SOFT=(1.6,1.6)      # how much more that elbow gives, threaded and opened, cm
+TN_SOFT=(1.6,-1.7)      # how much more that elbow gives, threaded and opened, cm; opened it is a little straighter than on all fours: his chest then faces the side, and from there any bow in that arm looks like an elbow bent the wrong way
+TN_OUT=24.      # and how much further out to the side that elbow points, opened, degrees: for the same reason
 TN_THRU=(-15.,3.7,-46.)      # the wrist, threaded: from the supporting wrist along him, above the mat, and from his middle, cm
 _TN={}
 tn_mix=lambda a,b,u:np.array(a,float)*(1-u)+np.array(b,float)*u
@@ -12,8 +13,8 @@ def tn_trunk(tw,f,b):      # his trunk on all fours, each joint turned by tw, hi
     D=cc_spine(np.array(CC_FLAT)+f*TN_SHARE,b)
     for n,t in zip(CC_CHAIN,np.cumsum(tw)): D[n]=about(unit(D[n]@np.array([0,1.,0])),t)@D[n]
     return D
-def tn_prop(D,P,t,out=BD_ELB):      # the supporting arm: its hand flat where it always is; t: how far his chest has turned
-    s='.L'; g=bd_places(); F,W0,_=bd_flat(s); W0=ry(-BD_YAW)@W0; T=D['spine01']; a=np.radians(out); pole=about(unit(T@np.array([0,1.,0])),-t)@T@np.array([0,-np.cos(a),-np.sin(a)]); P=cc_arm(D,P,s,g['wrist'][s],pole,TN_BLADE*t/45.)
+def tn_prop(D,P,t,out=None):      # the supporting arm: its hand flat where it always is; t: how far his chest has turned
+    s='.L'; g=bd_places(); F,W0,_=bd_flat(s); W0=ry(-BD_YAW)@W0; T=D['spine01']; a=np.radians(BD_ELB+TN_OUT*bd_e(-t/50) if out is None else out); pole=about(unit(T@np.array([0,1.,0])),-t)@T@np.array([0,-np.cos(a),-np.sin(a)]); P=cc_arm(D,P,s,g['wrist'][s],pole,TN_BLADE*t/45.)
     for n,m in F.items(): D[n+s]=W0@m
     settle(D,P,s); return fk(D,P[IDX['root']])
 def tn_body(tw,soft=0.,dx=None):      # trunk, legs and the supporting arm; dx: his hips ahead of his knees
@@ -68,10 +69,10 @@ def tn_onhead():      # his right hand resting on the back of his head, worked o
         if log['thumb'][1]>-.1: break
     wr=wr-n*.45      # and the whole hand settled against him
     print('LOG needle: hand on head, fingers and gaps',log,'palm',round(float(gap(hand_(wr)[pal]).min()),2)); _TN['head']=({n_:D[n_+s].copy() for n_ in SUHA},wr-HEADS[IDX['head']]); return _TN['head']
-TN_KEYS=((25.,-11.,1.),(20.,0.,20.),(0.,21.,14.))      # on the way from under him to his head the wrist passes these places, the last of them wide of his ear and well clear of his shoulder, or his arm would fold up tight and the elbow whip round: from his shoulder joint as his chest sees it (forward of him, up, out), cm
-TN_AT=(0.,.36,.58,.8,1.)      # and when
-TN_ELB=((-.5,-.8,.3),(.07,-.74,.67),(-.15,-.42,.9),(-.35,.05,.93),(-.46,.51,.73))      # which way his elbow points at each: threaded as the room sees it, then as his chest sees it. All but the first are where the elbow itself then is, so it moves evenly
-TN_HANDS=(((-.12,-.05,-1.),(.1,1.,0.)),((.45,.05,-.9),(-.85,.1,-.42)),((.75,.6,-.15),(-.35,.2,-.9)),((.72,.65,-.25),(.05,-.4,-.92)))      # which way his hand points and his palm faces at all but the last: the room's, then his chest's
+TN_KEYS=((25.,-11.,1.),(20.,0.,20.),(-8.,26.,23.),(-25.,26.,4.))      # on the way from under him to his head the wrist passes these places: ahead of his shoulder; out to the side; up beside his head, a forearm's length clear of it, the hand held up; and behind his head, from where it comes in to rest on it. So it never crosses his face, which turns towards that side as he opens. From his shoulder joint as his chest sees it, before the shoulder has gone with the arm (forward of him, up, out), cm
+TN_AT=(0.,.36,.56,.76,.9,1.)      # and when
+TN_ELB=((-.5,-.8,.3),(.07,-.74,.67),(-.15,-.42,.9),(-.42,-.08,.9),(-.46,.33,.82),(-.46,.51,.73))      # which way his elbow points at each: threaded as the room sees it, then as his chest sees it. All but the first are where the elbow itself then is, so it moves evenly
+TN_HANDS=(((-.12,-.05,-1.),(.1,1.,0.)),((.45,.05,-.9),(-.85,.1,-.42)),((.75,.6,-.15),(-.35,.2,-.9)),((.3,.92,-.25),(.3,-.25,-.9)),((.05,.42,-.9),(1.,-.1,0.)))      # which way his hand points and his palm faces at all but the last: the room's, then his chest's
 def tn_spline(x,ks=TN_AT):      # how much of each place there is at x: a smooth curve through them all
     n=len(ks); j=int(np.clip(np.searchsorted(ks,x)-1,0,n-2)); h=ks[j+1]-ks[j]; t=(x-ks[j])/h; E_=np.eye(n); m=lambda i:np.zeros(n) if i in(0,n-1) else (E_[i+1]-E_[i-1])/(ks[i+1]-ks[i-1])
     return (2*t**3-3*t*t+1)*E_[j]+(t**3-2*t*t+t)*h*m(j)+(3*t*t-2*t**3)*E_[j+1]+(t**3-t*t)*h*m(j+1)

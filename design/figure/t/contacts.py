@@ -201,6 +201,19 @@ def needle_check(mv,u):      # thread the needle: the supporting hand, both knee
     bad+=len(w); print('LOG',mv,round(float(u),2),r,'OFF: '+', '.join(w) if w else '')
 for mv,n in(('tnthread',11),('tnturn',17),('tndrift',3)):
     for u in np.linspace(0,1,n): needle_check(mv,u)
+def needle_path(n=49):      # the whole way of his hand from the mat to the back of his head, in small steps: hand and forearm keep a finger's width clear of his face and ears, and come nearer only from behind; nothing on the way jumps
+    global bad; big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); R_,A_,hd=own('.R','wrist','meta','finger'),own('.R','lowerarm'),own('','head'); q_=[q for q in quadsB.tolist() if (hd|own('','neck01','neck02','neck03'))[q].all()]; prev=last=None
+    for u in np.linspace(0,1,n):
+        D,P,pr=pose('tnturn',u); X=deform(D,P); T_=BVHTree.FromPolygons([tuple(x) for x in X],q_); c=X[hd].mean(0); w=[]; d=[]
+        for m in(R_,A_):
+            e_=[]
+            for x in X[m]: p,_,_,e=T_.find_nearest(Vector(x)); e_.append(e if np.linalg.norm(x-c)>np.linalg.norm(np.array(p)-c) else -e)
+            d.append(min(e_))
+        back=float(((X[R_]-c)@D['head'])[:,0].max()); J=[P[IDX[b+'.R']] for b in('lowerarm01','wrist','finger3-1')]; step=[float(np.linalg.norm(a-b)) for a,b in zip(J,prev)] if prev else [0.]*3; prev=J; jerk=max(abs(a-b) for a,b in zip(step,last)) if last else 0.; last=step
+        w+=['hand at his face or ear']*bool(d[0]<1.5 and back>0)+['hand in his head']*bool(d[0]<-.6)+['forearm at his head']*bool(d[1]<1.5)+['jump']*bool(jerk>TN_JERK)
+        bad+=len(w); print('LOG tnturn path',round(float(u),3),'hand to head',round(d[0],1),'forearm to head',round(d[1],1),'foremost of the hand, ahead of the middle of his head',round(back,1),'elbow, wrist, knuckle moved',np.round(step,1).tolist(),'OFF: '+', '.join(w) if w else '')
+TN_JERK=2.      # how much further, or less far, his elbow, wrist or knuckle may go in one of those steps than in the one before, cm
+needle_path()
 def hip_check(mv,u):      # the hip swivels: he sits on the mat, each heel stays on its spot and each hand on its own, no foot, knee or thigh goes into the mat or into the other leg, and only a pushed knee nears it
     global bad; D,P,pr=pose(mv,u); X=deform(D,P); big=np.argmax(WB,1); own=lambda s,*b:np.isin(big,[i for n,i in IDX.items() if n.startswith(b) and n.endswith(s)]); y=lambda m:float(X[m][:,1].min()-FL); w=[]; k={}; free=mv=='hnsit'
     for s in('.R','.L'):
