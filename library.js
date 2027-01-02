@@ -315,9 +315,9 @@ const EX = {
     stop: "If your elbow or shoulder hurts at the bottom, use a lighter weight and slow the lowering down.",
     videos: [
       { id: "oqnNivBhveM", end: 10.3, voice: true,
-        sync: { reps: [0.9, 9], at: { move: [[1.1, 5], [2.2, 6.1], [3.6, 7.2]] } } },
+        sync: { reps: [0.9, 9], at: { move: [[1.1, 5], [2.2, 6.1], [3.6, 7.2]], rep: [[1.1]] } } },
       { id: "IaY4EncHDHU", label: "Alternate", start: 4, end: 17.5, voice: true,
-        sync: { setup: [4, 16.6], reps: [8.6, 16.6], at: { setup: [4, null], move: [[10.6, 13], [11.2, 13.5], [12, 14]] } } }
+        sync: { setup: [4, 16.6], reps: [8.6, 16.6], at: { setup: [4, null], move: [[10.6, 13], [11.2, 13.5], [12, 14]], rep: [[10.6]] } } }
     ]
   },
   csrow: {
@@ -907,7 +907,8 @@ const EX = {
         kit: ["band", "door", "towel"], muscles: { main: ["reardelts"], help: [] },
         setup: [
           ["Check the band for nicks or tears", "a damaged band can snap"],
-          "Fix the band at elbow height, round a sturdy post or with a door anchor on a closed door that opens away from you",
+          "Fix it at elbow height, round a sturdy post or with a door anchor",
+          ["Make sure the door is closed and opens away from you", "so the band can't pull it open"],
           "Stand side-on to it, holding the band in the hand farther away",
           EXTROT.towel,
           "Bend your elbow to a right angle",
@@ -919,7 +920,7 @@ const EX = {
           ["Breathe in and let it back slowly", "so the band can't snap back"],
         ],
         feel: EXTROT.feel, watch: [EXTROT.shrug, ["Twisting your body to turn further", "keep your chest still"]],
-        sync: { setup: [5, 21.6], reps: [20.5, 39.8], at: { setup: [5, null, null, null, null, null], move: [[21.4, 27.1, 34.2], [22.7, 28.5, 35.5], [24.3, 30, 37.3]] } } }
+        sync: { setup: [5, 21.6], reps: [20.5, 39.8], at: { setup: [5, null, null, null, null, null, null], move: [[21.4, 27.1, 34.2], [22.7, 28.5, 35.5], [24.3, 30, 37.3]] } } }
     ]
   },
 
@@ -1991,7 +1992,7 @@ const EX = {
     stop: "If your lower back arches or your shoulder pinches, use a lighter weight.",
     videos: [
       { id: "afR3tPH6y_g", end: 42.5, voice: true,
-        sync: { setup: [0, 24.8], reps: [10, 32.2], at: { setup: [0, null, 6.4, null, null], move: [[10.1, 14.3, 19.2, 24.4], [10.7, 15.4, 20.3, 26.4], [11.8, 16.6, 21.7, 28.2], [13, 17.8, 22.9, 29.4], [10.7, 15.4, 20.3, 26.4]] } } }
+        sync: { setup: [0, 24.8], reps: [10, 32.2], at: { setup: [0, null, 6.4, null, null], move: [[10.1, 14.3, 19.2, 24.4], [10.7, 15.4, 20.3, 26.4], [11.8, 16.6, 21.7, 28.2], [13, 17.8, 22.9, 29.4], [10.7, 15.4, 20.3, 26.4]], rep: [[13, 17.8, 22.9]] } } }
     ]
   },
   bbrow: {

@@ -1,6 +1,6 @@
 {
  "name": "Floor Pullovers",
- "seconds": 58.4,
+ "seconds": 58.9,
  "loop": 30.0,
  "lines": [
   {
@@ -59,37 +59,37 @@
   },
   {
    "at": 33.4,
-   "until": 38.76,
+   "until": 39.13,
    "clip": "move2",
-   "text": "Lower until the weight lightly touches the floor: the floor limits how far your arms go."
+   "text": "Lower until the weight lightly touches the floor, or stop sooner if your lower back starts to lift."
   },
   {
-   "at": 39.4,
-   "until": 42.28,
+   "at": 39.9,
+   "until": 42.78,
    "clip": "move3",
    "text": "Breathe out and pull it back until it's over your chest."
   },
   {
-   "at": 43.0,
-   "until": 45.88,
+   "at": 43.5,
+   "until": 46.38,
    "clip": "feel0",
    "text": "Feel it in your chest and down the sides of your back."
   },
   {
-   "at": 47.3,
-   "until": 53.2,
+   "at": 47.8,
+   "until": 53.7,
    "clip": "watch0",
    "text": "A common mistake is your lower back arching as the weight goes back. Stop lowering at that point."
   },
   {
-   "at": 54.4,
-   "until": 55.23,
+   "at": 54.9,
+   "until": 55.73,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 55.3,
-   "until": 57.77,
+   "at": 55.8,
+   "until": 58.27,
    "clip": "key",
    "text": "Soft elbows, comfortable range only."
   }
@@ -154,43 +154,49 @@
   },
   {
    "at": 34.3,
-   "until": 38.8,
+   "until": 36.3,
    "title": "Touch the floor",
    "sub": "lightly"
   },
   {
-   "at": 39.4,
-   "until": 42.3,
+   "at": 36.4,
+   "until": 39.4,
+   "title": "Or stop sooner",
+   "sub": "if your back lifts"
+  },
+  {
+   "at": 39.9,
+   "until": 42.8,
    "title": "Pull it back",
    "sub": "over your chest"
   },
   {
-   "at": 43.4,
-   "until": 44.7,
+   "at": 43.9,
+   "until": 45.2,
    "title": "Chest"
   },
   {
-   "at": 44.8,
-   "until": 46.7,
+   "at": 45.3,
+   "until": 47.2,
    "title": "Lats",
    "sub": "sides of your back"
   },
   {
-   "at": 48.1,
-   "until": 51.1,
+   "at": 48.6,
+   "until": 51.6,
    "title": "Not this",
    "sub": "lower back arches",
    "bad": true
   },
   {
-   "at": 51.9,
-   "until": 54.2,
+   "at": 52.4,
+   "until": 54.7,
    "title": "This",
    "sub": "stop before it lifts"
   },
   {
-   "at": 55.3,
-   "until": 58.3,
+   "at": 55.8,
+   "until": 58.8,
    "title": "Soft elbows",
    "sub": "comfortable range"
   }

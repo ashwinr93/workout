@@ -30,15 +30,15 @@
   },
   {
    "at": 9.1,
-   "until": 12.46,
+   "until": 12.68,
    "clip": "setup0",
-   "text": "Rest the top of one foot on the couch or wall behind you."
+   "text": "Hold a chair or a wall as you get in: it helps you balance."
   },
   {
    "at": 13.2,
-   "until": 16.78,
+   "until": 16.56,
    "clip": "setup1",
-   "text": "Hold a chair or a wall as you get in: it helps you balance."
+   "text": "Rest the top of one foot on the couch or wall behind you."
   },
   {
    "at": 17.2,
@@ -126,14 +126,14 @@
   {
    "at": 9.1,
    "until": 12.7,
-   "title": "Top of one foot",
-   "sub": "on the couch"
+   "title": "Hold on",
+   "sub": "to a chair or a wall"
   },
   {
    "at": 13.2,
    "until": 16.7,
-   "title": "Hold on",
-   "sub": "to a chair or a wall"
+   "title": "Top of one foot",
+   "sub": "on the couch"
   },
   {
    "at": 17.2,
@@ -215,14 +215,14 @@
    "until": 2.4,
    "title": "Hold on",
    "sub": "to a chair or a wall",
-   "line": "setup1"
+   "line": "setup0"
   },
   {
    "at": 2.6,
    "until": 6.1,
    "title": "Foot up",
    "sub": "top of it on the couch",
-   "line": "setup0"
+   "line": "setup1"
   },
   {
    "at": 6.4,

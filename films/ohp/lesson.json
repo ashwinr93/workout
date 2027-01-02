@@ -1,6 +1,6 @@
 {
  "name": "Barbell overhead press",
- "seconds": 60.3,
+ "seconds": 64.5,
  "loop": 28.5,
  "lines": [
   {
@@ -89,25 +89,31 @@
   },
   {
    "at": 46.8,
-   "until": 50.32,
+   "until": 50.66,
+   "clip": "rep",
+   "text": "After your last rep, walk forward and set the bar back in the hooks."
+  },
+  {
+   "at": 51.0,
+   "until": 54.52,
    "clip": "feel0",
    "text": "The fronts and sides of your shoulders, and the backs of your arms."
   },
   {
-   "at": 50.5,
-   "until": 55.52,
+   "at": 54.7,
+   "until": 59.72,
    "clip": "watch0",
    "text": "A common mistake is the bar drifting forward. Press it straight up and bring your head through."
   },
   {
-   "at": 56.5,
-   "until": 57.33,
+   "at": 60.7,
+   "until": 61.53,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 57.4,
-   "until": 59.29,
+   "at": 61.6,
+   "until": 63.49,
    "clip": "key",
    "text": "Squeeze your glutes, don't lean back."
   }
@@ -237,45 +243,57 @@
    "sub": "only your arms move"
   },
   {
-   "at": 46.85,
-   "until": 48.6,
+   "at": 46.9,
+   "until": 49.2,
+   "title": "When you finish",
+   "sub": "walk forward"
+  },
+  {
+   "at": 49.4,
+   "until": 50.8,
+   "title": "Set the bar",
+   "sub": "in the hooks"
+  },
+  {
+   "at": 51.05,
+   "until": 52.8,
    "title": "Shoulders",
    "sub": "front and sides"
   },
   {
-   "at": 48.7,
-   "until": 50.3,
+   "at": 52.9,
+   "until": 54.5,
    "title": "And here",
    "sub": "backs of your arms"
   },
   {
-   "at": 50.9,
-   "until": 52.85,
+   "at": 55.1,
+   "until": 57.05,
    "title": "Not this",
    "sub": "bar drifting forward",
    "bad": true
   },
   {
-   "at": 53.45,
-   "until": 54.9,
+   "at": 57.65,
+   "until": 59.1,
    "title": "This",
    "sub": "straight up"
   },
   {
-   "at": 54.95,
-   "until": 56.3,
+   "at": 59.15,
+   "until": 60.5,
    "title": "Head through",
    "sub": "under the bar"
   },
   {
-   "at": 57.4,
-   "until": 58.5,
+   "at": 61.6,
+   "until": 62.7,
    "title": "Squeeze",
    "sub": "your glutes"
   },
   {
-   "at": 58.6,
-   "until": 59.9,
+   "at": 62.8,
+   "until": 64.1,
    "title": "Stay tall",
    "sub": "don't lean back"
   }

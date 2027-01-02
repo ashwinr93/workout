@@ -1,6 +1,6 @@
 {
  "name": "Leg extensions",
- "seconds": 50.95,
+ "seconds": 52.45,
  "loop": 27.5,
  "lines": [
   {
@@ -29,73 +29,73 @@
   },
   {
    "at": 8.3,
-   "until": 11.96,
+   "until": 13.14,
    "clip": "setup0",
-   "text": "Move the back pad so your knees line up with the machine's pivot."
+   "text": "Move the back pad so your knees line up with the point the machine's arm turns on."
   },
   {
-   "at": 12.85,
-   "until": 15.45,
+   "at": 13.65,
+   "until": 16.25,
    "clip": "setup1",
    "text": "Set the shin pad just above your ankles."
   },
   {
-   "at": 16.25,
-   "until": 19.79,
+   "at": 17.05,
+   "until": 20.59,
    "clip": "setup2",
    "text": "Hold the handles at your sides: they keep you firmly in the seat."
   },
   {
-   "at": 20.45,
-   "until": 24.64,
+   "at": 21.25,
+   "until": 26.22,
    "clip": "setup3",
-   "text": "Point your knees straight up: that's kinder to the knee and works your thighs better."
+   "text": "Keep your kneecaps facing the ceiling: that's kinder to the knee and works your thighs better."
   },
   {
-   "at": 25.25,
-   "until": 27.96,
+   "at": 26.75,
+   "until": 29.46,
    "clip": "move0",
    "text": "Breathe out and straighten your legs to lift the pad."
   },
   {
-   "at": 28.1,
-   "until": 30.45,
+   "at": 29.6,
+   "until": 31.95,
    "clip": "move1",
    "text": "Squeeze your thighs for a moment at the top."
   },
   {
-   "at": 30.95,
-   "until": 32.56,
+   "at": 32.45,
+   "until": 34.06,
    "clip": "move2",
    "text": "Breathe in and lower the pad."
   },
   {
-   "at": 33.65,
-   "until": 35.59,
+   "at": 35.15,
+   "until": 37.09,
    "clip": "move3",
    "text": "Stop just before the weights touch."
   },
   {
-   "at": 36.65,
-   "until": 39.69,
+   "at": 38.15,
+   "until": 41.19,
    "clip": "feel0",
    "text": "The front of your thighs: those muscles straighten your knee."
   },
   {
-   "at": 40.75,
-   "until": 44.63,
+   "at": 42.25,
+   "until": 46.77,
    "clip": "watch0",
-   "text": "A common mistake is legs turning out. Keep your knees pointing up."
+   "text": "A common mistake is legs turning out. Keep your kneecaps facing the ceiling."
   },
   {
-   "at": 46.15,
-   "until": 46.98,
+   "at": 47.65,
+   "until": 48.48,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 47.05,
-   "until": 49.4,
+   "at": 48.55,
+   "until": 50.9,
    "clip": "key",
    "text": "Lift and lower slowly, no swinging."
   }
@@ -121,74 +121,74 @@
   },
   {
    "at": 10.15,
-   "until": 12.45,
+   "until": 13.25,
    "title": "Knees",
-   "sub": "in line with the pivot"
+   "sub": "where the arm turns"
   },
   {
-   "at": 12.85,
-   "until": 15.85,
+   "at": 13.65,
+   "until": 16.65,
    "title": "Shin pad",
    "sub": "just above your ankles"
   },
   {
-   "at": 16.25,
-   "until": 20.05,
+   "at": 17.05,
+   "until": 20.85,
    "title": "Side handles",
    "sub": "to stay in your seat"
   },
   {
-   "at": 20.45,
-   "until": 24.75,
-   "title": "Knees",
-   "sub": "pointing straight up"
+   "at": 21.25,
+   "until": 26.25,
+   "title": "Kneecaps",
+   "sub": "facing the ceiling"
   },
   {
-   "at": 25.25,
-   "until": 27.85,
+   "at": 26.75,
+   "until": 29.35,
    "title": "Breathe out",
    "sub": "and lift the pad"
   },
   {
-   "at": 28.1,
-   "until": 30.55,
+   "at": 29.6,
+   "until": 32.05,
    "title": "Squeeze",
    "sub": "your thighs"
   },
   {
-   "at": 30.95,
-   "until": 33.25,
+   "at": 32.45,
+   "until": 34.75,
    "title": "Breathe in",
    "sub": "and lower the pad"
   },
   {
-   "at": 33.45,
-   "until": 36.15,
+   "at": 34.95,
+   "until": 37.65,
    "title": "Weights",
    "sub": "stay apart"
   },
   {
-   "at": 36.65,
-   "until": 40.05,
+   "at": 38.15,
+   "until": 41.55,
    "title": "Quads",
    "sub": "front of your thighs"
   },
   {
-   "at": 40.85,
-   "until": 43.3,
+   "at": 42.35,
+   "until": 44.8,
    "title": "Not this",
    "sub": "legs turning out",
    "bad": true
   },
   {
-   "at": 43.45,
-   "until": 45.85,
+   "at": 44.95,
+   "until": 47.35,
    "title": "This",
-   "sub": "knees pointing up"
+   "sub": "kneecaps facing up"
   },
   {
-   "at": 47.05,
-   "until": 50.65,
+   "at": 48.55,
+   "until": 52.15,
    "title": "Slow and steady",
    "sub": "no swinging"
   }
