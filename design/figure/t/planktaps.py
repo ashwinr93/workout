@@ -9,8 +9,8 @@ PK_BLADE=7.      # his shoulder blades a little apart, as they are when he press
 PK_FLAT=1.25      # how much of his standing back's hollow is taken out (CC_FLAT)
 PK_NECK=(-9.,-15.)      # neck and head against the line of his back, degrees up: he looks at the floor
 PK_HIP=2.5      # his hip joints this far above the line from ankles to shoulders, cm: the seat is thicker than the belly, and it is his outline that has to look straight
-PK_SOFT=1.      # how much further than an arm that looks straight his elbows are from locked, cm
-PK_ELB=30.      # how far out his elbows point, degrees from straight back
+PK_SOFT=.1      # how much further than an arm that looks straight his elbows are from locked, cm
+PK_ELB=45.      # how far out his elbows point, degrees from straight back: at 30 a straight arm still looked bowed from the side, since the elbow's joint lies well behind the line from shoulder to wrist
 _PK={}
 pk_mid=lambda P,b:(P[IDX[b+'.R']]+P[IDX[b+'.L']])/2
 pk_L=lambda s:(SEG[s]+SEG2[s])*.9985      # his leg, straight but not locked
@@ -43,9 +43,12 @@ def pk_places():      # how steep the line is and where his hands go, worked out
     print('LOG plank: slopes',round(th,1),'trunk past level',round(_PK['b',None],1),'hips up',round(float(P[IDX['upperleg01.R']][1]-FL),1),'shoulders up',round(float(P[IDX['upperarm01.R']][1]-FL),1),'and',round(float(P[IDX['upperarm01.R']][2]),1),'from the middle; wrist',(w-[0,FL,0]).round(1).tolist()); _PK['at']=g; return g
 def pk_flat(D,P,s,wr=None):      # one hand flat on the mat, its arm long
     F,W0,_=bd_flat(s); W0=ry(BD_YAW*(1. if s=='.R' else -1.))@W0; wr=pk_places()['wrist'][s] if wr is None else wr
-    for _ in range(2): P=cc_arm(D,P,s,wr,pk_pole(D,s),PK_BLADE)
-    for n,m in F.items(): D[n+s]=W0@m
-    settle(D,P,s); return fk(D,P[IDX['root']])
+    at=np.array(wr,float)
+    for _ in range(3):      # sharing the forearm's twist shifts the wrist by half a millimetre: aimed that much past its place, so that a hand on the mat never creeps
+        for _ in range(2): P=cc_arm(D,P,s,at,pk_pole(D,s),PK_BLADE)
+        for n,m in F.items(): D[n+s]=W0@m
+        settle(D,P,s); P=fk(D,P[IDX['root']]); at=at+wr-P[IDX['wrist'+s]]
+    return P
 PK_SWING=5.9      # how far his shoulders and hips go to the side together to bring his weight over one hand, cm: he slides over and never turns, so his hips stay square
 def pk_swing(D,P,sh): return fk(D,P[IDX['root']]+np.array([0.,0.,PK_SWING*sh])) if sh else P      # sh: + to his right
 def pk_body(sh=0.,feet=None,hip=PK_HIP,bend=None,z=PK_FEET):
