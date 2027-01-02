@@ -1,6 +1,6 @@
 {
  "name": "Tibialis raises",
- "seconds": 56.85,
+ "seconds": 57.05,
  "loop": 24.0,
  "lines": [
   {
@@ -35,61 +35,61 @@
   },
   {
    "at": 13.0,
-   "until": 15.99,
+   "until": 16.62,
    "clip": "setup1",
-   "text": "Hinge forward a little and rest your hands on your knees."
+   "text": "Hinge forward a little and rest your hands just above your knees."
   },
   {
-   "at": 16.9,
-   "until": 18.96,
+   "at": 17.1,
+   "until": 19.16,
    "clip": "setup2",
    "text": "Keep your legs straight or nearly straight."
   },
   {
-   "at": 20.2,
-   "until": 25.6,
+   "at": 20.4,
+   "until": 25.8,
    "clip": "setup3",
    "text": "Step your feet nearer the wall to make it easier: further out, they move through a bigger range."
   },
   {
-   "at": 27.1,
-   "until": 30.84,
+   "at": 27.3,
+   "until": 31.04,
    "clip": "move0",
    "text": "Keep your heels on the floor and pull your toes up toward your shins."
   },
   {
-   "at": 31.9,
-   "until": 35.07,
+   "at": 32.1,
+   "until": 35.27,
    "clip": "move1",
    "text": "Only your ankles move, your knees and hips stay still."
   },
   {
-   "at": 35.5,
-   "until": 38.88,
+   "at": 35.7,
+   "until": 39.08,
    "clip": "move2",
    "text": "Pause at the top, then bring your feet back down to the floor."
   },
   {
-   "at": 39.8,
-   "until": 43.04,
+   "at": 40.0,
+   "until": 43.24,
    "clip": "feel0",
    "text": "Feel it in the front of your shins and the tops of your feet."
   },
   {
-   "at": 44.6,
-   "until": 50.68,
+   "at": 44.8,
+   "until": 50.84,
    "clip": "watch0",
-   "text": "A common mistake is swinging your toes up with momentum. Lift them under control, all the way up."
+   "text": "A common mistake is rocking your hips to swing your toes up. Lift them under control, all the way up."
   },
   {
-   "at": 51.25,
-   "until": 52.08,
+   "at": 51.45,
+   "until": 52.28,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 52.15,
-   "until": 54.74,
+   "at": 52.35,
+   "until": 54.94,
    "clip": "key",
    "text": "Lift your toes high and lower them slowly."
   }
@@ -126,88 +126,88 @@
   },
   {
    "at": 14.9,
-   "until": 16.6,
+   "until": 16.7,
    "title": "Hands rest",
-   "sub": "above the knees"
+   "sub": "above your knees"
   },
   {
-   "at": 17.0,
-   "until": 19.1,
+   "at": 17.2,
+   "until": 19.3,
    "title": "Legs straight",
    "sub": "or nearly"
   },
   {
-   "at": 20.4,
-   "until": 23.0,
+   "at": 20.6,
+   "until": 23.2,
    "title": "Nearer",
    "sub": "is easier"
   },
   {
-   "at": 23.3,
-   "until": 25.9,
+   "at": 23.5,
+   "until": 26.1,
    "title": "Further out",
    "sub": "is a bigger range"
   },
   {
-   "at": 27.5,
-   "until": 28.8,
+   "at": 27.7,
+   "until": 29.0,
    "title": "Heels down"
   },
   {
-   "at": 29.0,
-   "until": 31.6,
+   "at": 29.2,
+   "until": 31.8,
    "title": "Toes up",
    "sub": "toward your shins"
   },
   {
-   "at": 32.1,
-   "until": 35.1,
+   "at": 32.3,
+   "until": 35.3,
    "title": "Only ankles",
    "sub": "knees, hips still"
   },
   {
-   "at": 35.6,
-   "until": 36.8,
+   "at": 35.8,
+   "until": 37.0,
    "title": "Pause",
    "sub": "at the top"
   },
   {
-   "at": 37.0,
-   "until": 39.1,
+   "at": 37.2,
+   "until": 39.3,
    "title": "Back down",
    "sub": "to the floor"
   },
   {
-   "at": 40.0,
-   "until": 41.8,
+   "at": 40.2,
+   "until": 42.0,
    "title": "Front of shins"
   },
   {
-   "at": 42.0,
-   "until": 43.6,
+   "at": 42.2,
+   "until": 43.8,
    "title": "Tops of feet"
   },
   {
-   "at": 44.5,
-   "until": 47.5,
+   "at": 44.7,
+   "until": 47.7,
    "title": "Not this",
    "sub": "from the hips",
    "bad": true
   },
   {
-   "at": 47.6,
-   "until": 51.1,
+   "at": 47.8,
+   "until": 51.3,
    "title": "This",
    "sub": "hips stay still"
   },
   {
-   "at": 52.15,
-   "until": 53.85,
+   "at": 52.35,
+   "until": 54.05,
    "title": "Toes high"
   },
   {
-   "at": 54.05,
-   "until": 56.45,
+   "at": 54.25,
+   "until": 56.65,
    "title": "Lower slowly"
   }
  ],

@@ -1,6 +1,6 @@
 {
  "name": "Seated leg curl",
- "seconds": 60.8,
+ "seconds": 61.7,
  "loop": 29.0,
  "lines": [
   {
@@ -29,73 +29,73 @@
   },
   {
    "at": 8.25,
-   "until": 11.53,
+   "until": 12.66,
    "clip": "setup0",
-   "text": "Move the seat so your knees line up with the machine's pivot."
+   "text": "Move the seat so your knees line up with the point the machine's arm turns on."
   },
   {
-   "at": 12.2,
-   "until": 15.29,
+   "at": 13.1,
+   "until": 16.19,
    "clip": "setup1",
    "text": "Set the leg pad so it sits just above your ankles."
   },
   {
-   "at": 15.8,
-   "until": 20.17,
+   "at": 16.7,
+   "until": 21.07,
    "clip": "setup2",
    "text": "Put the pin fully in at a light weight: a half-in pin can let the weights drop."
   },
   {
-   "at": 20.7,
-   "until": 25.43,
+   "at": 21.6,
+   "until": 26.33,
    "clip": "setup3",
    "text": "Lower the thigh pad until it's snug: that stops your thighs lifting as you curl."
   },
   {
-   "at": 25.8,
-   "until": 30.43,
+   "at": 26.7,
+   "until": 31.33,
    "clip": "move0",
    "text": "Hold the handles and breathe out as you curl your heels down and back under the seat."
   },
   {
-   "at": 30.8,
-   "until": 32.25,
+   "at": 31.7,
+   "until": 33.15,
    "clip": "move1",
    "text": "Pause there for a moment."
   },
   {
-   "at": 32.8,
-   "until": 38.12,
+   "at": 33.7,
+   "until": 39.02,
    "clip": "move2",
    "text": "Breathe in and let your legs rise until almost straight: so your knees don't overstraighten."
   },
   {
-   "at": 38.45,
-   "until": 42.19,
+   "at": 39.35,
+   "until": 43.09,
    "clip": "move3",
    "text": "Keep your feet relaxed: pulling your toes up brings your calves in."
   },
   {
-   "at": 42.7,
-   "until": 47.69,
+   "at": 43.6,
+   "until": 48.59,
    "clip": "feel0",
    "text": "The backs of your thighs: sitting stretches them, which grows them more than lying down."
   },
   {
-   "at": 48.3,
-   "until": 54.8,
+   "at": 49.2,
+   "until": 55.7,
    "clip": "watch0",
    "text": "A common mistake is your hips or back moving as you curl. Make the thigh pad snug and use less weight."
   },
   {
-   "at": 55.4,
-   "until": 56.23,
+   "at": 56.3,
+   "until": 57.13,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 56.3,
-   "until": 57.83,
+   "at": 57.2,
+   "until": 58.73,
    "clip": "key",
    "text": "Slow on the way back up."
   }
@@ -121,86 +121,86 @@
   },
   {
    "at": 9.95,
-   "until": 11.8,
+   "until": 12.7,
    "title": "Knees",
-   "sub": "in line with the pivot"
+   "sub": "where the arm turns"
   },
   {
-   "at": 12.2,
-   "until": 15.4,
+   "at": 13.1,
+   "until": 16.3,
    "title": "Leg pad",
    "sub": "just above your ankles"
   },
   {
-   "at": 15.8,
-   "until": 20.2,
+   "at": 16.7,
+   "until": 21.1,
    "title": "Start light",
    "sub": "pin pushed fully in"
   },
   {
-   "at": 20.7,
-   "until": 25.3,
+   "at": 21.6,
+   "until": 26.2,
    "title": "Thigh pad",
    "sub": "lower it until snug"
   },
   {
-   "at": 25.7,
-   "until": 26.85,
+   "at": 26.6,
+   "until": 27.75,
    "title": "Hold",
    "sub": "the handles"
   },
   {
-   "at": 27.1,
-   "until": 30.3,
+   "at": 28.0,
+   "until": 31.2,
    "title": "Breathe out",
    "sub": "curl your heels under"
   },
   {
-   "at": 30.8,
-   "until": 32.4,
+   "at": 31.7,
+   "until": 33.3,
    "title": "Pause",
    "sub": "for a moment"
   },
   {
-   "at": 32.8,
-   "until": 35.5,
+   "at": 33.7,
+   "until": 36.4,
    "title": "Breathe in",
    "sub": "and let your legs rise"
   },
   {
-   "at": 35.7,
-   "until": 38.2,
+   "at": 36.6,
+   "until": 39.1,
    "title": "Almost straight",
    "sub": "knees still a little bent"
   },
   {
-   "at": 38.45,
-   "until": 42.2,
+   "at": 39.35,
+   "until": 43.1,
    "title": "Feet relaxed",
    "sub": "don't pull your toes up"
   },
   {
-   "at": 42.7,
-   "until": 47.7,
+   "at": 43.6,
+   "until": 48.6,
    "title": "Hamstrings",
    "sub": "backs of your thighs"
   },
   {
-   "at": 48.4,
-   "until": 51.55,
+   "at": 49.3,
+   "until": 52.45,
    "title": "Not this",
    "sub": "hips and back moving",
    "bad": true
   },
   {
-   "at": 52.45,
-   "until": 55.0,
+   "at": 53.35,
+   "until": 55.9,
    "title": "This",
    "sub": "pad snug, sitting still"
   },
   {
-   "at": 56.3,
-   "until": 60.5,
+   "at": 57.2,
+   "until": 61.4,
    "title": "Slow",
    "sub": "on the way back up"
   }

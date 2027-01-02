@@ -1,6 +1,6 @@
 {
  "name": "Lat pulldown",
- "seconds": 52.1,
+ "seconds": 52.3,
  "loop": 31.5,
  "lines": [
   {
@@ -35,61 +35,61 @@
   },
   {
    "at": 11.7,
-   "until": 16.81,
+   "until": 17.84,
    "clip": "setup1",
-   "text": "Grip the handles so your forearms are upright at the bottom: that gives you a full range."
+   "text": "Stand and take hold wide enough that your forearms are upright at the bottom: that gives you a full range."
   },
   {
-   "at": 18.2,
-   "until": 20.52,
+   "at": 18.4,
+   "until": 20.72,
    "clip": "setup2",
    "text": "Sit down, feet flat, arms straight."
   },
   {
-   "at": 21.4,
-   "until": 25.89,
+   "at": 21.6,
+   "until": 26.09,
    "clip": "move0",
    "text": "Lean back slightly and breathe out as you drive your elbows down to your sides."
   },
   {
-   "at": 26.3,
-   "until": 30.67,
+   "at": 26.5,
+   "until": 30.87,
    "clip": "move1",
    "text": "Stop when your elbows start going back: going further strains your shoulders."
   },
   {
-   "at": 31.1,
-   "until": 33.01,
+   "at": 31.3,
+   "until": 33.21,
    "clip": "move2",
    "text": "Hold for a count at the bottom."
   },
   {
-   "at": 33.3,
-   "until": 36.9,
+   "at": 33.5,
+   "until": 37.1,
    "clip": "move3",
    "text": "Breathe in and let your arms rise slowly until they're straight."
   },
   {
-   "at": 37.4,
-   "until": 40.9,
+   "at": 37.6,
+   "until": 41.1,
    "clip": "feel0",
    "text": "Down the sides of your back: those muscles do most of the work."
   },
   {
-   "at": 41.7,
-   "until": 47.09,
+   "at": 41.9,
+   "until": 47.29,
    "clip": "watch0",
    "text": "A common mistake is swinging your body to pull. Use a lighter weight and keep your body still."
   },
   {
-   "at": 47.8,
-   "until": 48.63,
+   "at": 48.0,
+   "until": 48.83,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 48.7,
-   "until": 51.25,
+   "at": 48.9,
+   "until": 51.45,
    "clip": "key",
    "text": "Pull to your chest, never behind your neck."
   }
@@ -126,68 +126,68 @@
    "sub": "when the bar is down"
   },
   {
-   "at": 18.2,
-   "until": 19.7,
+   "at": 18.4,
+   "until": 19.9,
    "title": "Sit down",
    "sub": "feet flat"
   },
   {
-   "at": 19.9,
-   "until": 21.0,
+   "at": 20.1,
+   "until": 21.2,
    "title": "Arms straight"
   },
   {
-   "at": 21.4,
-   "until": 22.9,
+   "at": 21.6,
+   "until": 23.1,
    "title": "Lean back",
    "sub": "just a little"
   },
   {
-   "at": 23.1,
-   "until": 25.9,
+   "at": 23.3,
+   "until": 26.1,
    "title": "Elbows down",
    "sub": "as you breathe out"
   },
   {
-   "at": 26.4,
-   "until": 30.8,
+   "at": 26.6,
+   "until": 31.0,
    "title": "Stop here",
    "sub": "elbows at your sides"
   },
   {
-   "at": 31.1,
-   "until": 33.1,
+   "at": 31.3,
+   "until": 33.3,
    "title": "Hold",
    "sub": "for a count"
   },
   {
-   "at": 33.35,
-   "until": 37.0,
+   "at": 33.55,
+   "until": 37.2,
    "title": "Breathe in",
    "sub": "let your arms rise"
   },
   {
-   "at": 37.4,
-   "until": 41.2,
+   "at": 37.6,
+   "until": 41.4,
    "title": "Feel it here",
    "sub": "sides of your back"
   },
   {
-   "at": 41.7,
-   "until": 44.3,
+   "at": 41.9,
+   "until": 44.5,
    "title": "Not this",
    "sub": "swinging your body",
    "bad": true
   },
   {
-   "at": 44.5,
-   "until": 47.5,
+   "at": 44.7,
+   "until": 47.7,
    "title": "This",
    "sub": "body stays still"
   },
   {
-   "at": 48.65,
-   "until": 52.0,
+   "at": 48.85,
+   "until": 52.2,
    "title": "To your chest",
    "sub": "not behind your neck"
   }

@@ -1,6 +1,6 @@
 {
  "name": "Overhead triceps stretch",
- "seconds": 49.6,
+ "seconds": 49.0,
  "loop": 24.0,
  "getin": 5.7,
  "lines": [
@@ -36,45 +36,45 @@
   },
   {
    "at": 15.2,
-   "until": 19.19,
+   "until": 19.74,
    "clip": "setup2",
-   "text": "Hold that arm with your other hand, just above the elbow, not on it."
+   "text": "Hold that arm near the elbow with your other hand, without pressing on the joint."
   },
   {
-   "at": 20.0,
-   "until": 24.47,
+   "at": 20.3,
+   "until": 24.77,
    "clip": "move0",
    "text": "Gently pull the elbow toward your head: that sends your hand further down your back."
   },
   {
-   "at": 25.2,
-   "until": 28.5,
+   "at": 25.5,
+   "until": 28.8,
    "clip": "move1",
    "text": "Stop at a mild stretch and hold it there, breathing freely."
   },
   {
-   "at": 29.4,
-   "until": 33.22,
+   "at": 29.7,
+   "until": 33.52,
    "clip": "feel0",
    "text": "Feel it along the back of your upper arm, and sometimes your shoulder."
   },
   {
-   "at": 34.0,
-   "until": 38.88,
+   "at": 34.3,
+   "until": 39.18,
    "clip": "watch0",
    "text": "A common mistake is shrugging the raised shoulder. Keep it down, away from your ear."
   },
   {
-   "at": 40.4,
-   "until": 41.23,
+   "at": 40.7,
+   "until": 41.53,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 41.4,
-   "until": 43.7,
+   "at": 41.7,
+   "until": 43.38,
    "clip": "key",
-   "text": "Gentle pressure, keep your ribs down."
+   "text": "Gentle pressure is enough."
   }
  ],
  "words": [
@@ -103,52 +103,52 @@
   },
   {
    "at": 15.2,
-   "until": 19.5,
+   "until": 19.8,
    "title": "Hold that arm",
    "sub": "near the elbow, not on it"
   },
   {
-   "at": 20.0,
-   "until": 22.1,
+   "at": 20.3,
+   "until": 22.4,
    "title": "Gently pull",
    "sub": "toward your head"
   },
   {
-   "at": 22.4,
-   "until": 24.7,
+   "at": 22.7,
+   "until": 25.0,
    "title": "The hand slides",
    "sub": "down your back"
   },
   {
-   "at": 25.2,
-   "until": 28.8,
+   "at": 25.5,
+   "until": 29.1,
    "title": "Mild stretch",
    "sub": "and breathe freely"
   },
   {
-   "at": 29.5,
-   "until": 33.3,
+   "at": 29.8,
+   "until": 33.6,
    "title": "Feel it here",
    "sub": "back of your upper arm"
   },
   {
-   "at": 34.7,
-   "until": 37.1,
+   "at": 35.0,
+   "until": 37.4,
    "title": "Not this",
    "sub": "shoulder by your ear",
    "bad": true
   },
   {
-   "at": 37.3,
-   "until": 39.9,
+   "at": 37.6,
+   "until": 40.2,
    "title": "This",
    "sub": "away from your ear"
   },
   {
-   "at": 41.4,
-   "until": 44.4,
+   "at": 41.7,
+   "until": 44.0,
    "title": "Gentle pressure",
-   "sub": "and ribs down"
+   "sub": "is enough"
   }
  ],
  "getinWords": [

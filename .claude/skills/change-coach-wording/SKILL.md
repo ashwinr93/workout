@@ -19,11 +19,11 @@ Every line the coach can say is a pre-recorded clip, so a text change isn't fini
 
 ## 3. Re-record only the changed phrases
 ```
-.venv/bin/python tools/make_audio.py --models <dir with kokoro-v1.0.onnx and voices-v1.0.bin>
+.venv/bin/python tools/make_audio.py --models ~/.cache/kokoro-onnx
 ```
 It records only phrases without a clip (`--fresh` redoes all). Voice `af_heart`, speed 0.95; clips go to `audio/` named by `clipId(text)`, with `audio/manifest.json`.
 
-If the venv or models are gone (they were kept in `/private/tmp/claude-501/tts`, which a restart clears): see the header of `tools/make_audio.py` (kokoro-onnx, soundfile; model files from github.com/thewh1teagle/kokoro-onnx releases, `model-files-v1.0`).
+If the venv or models are gone (the models are kept in `~/.cache/kokoro-onnx`): see the header of `tools/make_audio.py` (kokoro-onnx, soundfile; model files from github.com/thewh1teagle/kokoro-onnx releases, `model-files-v1.0`).
 
 ## 4. Check
 Run the self-test (CLAUDE.md, Testing): its Wording check enforces the rules above, and it fails on "no recording for …" if any phrase lacks a clip. Listen to one or two new clips if a word might be mispronounced (fix with `SPOKEN_NAMES`, then re-record).

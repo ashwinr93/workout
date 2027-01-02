@@ -1,6 +1,6 @@
 {
  "name": "Dumbbell floor press",
- "seconds": 49.3,
+ "seconds": 55.6,
  "loop": 31.0,
  "lines": [
   {
@@ -58,26 +58,32 @@
    "text": "Breathe out and press back up over your shoulders."
   },
   {
-   "at": 32.6,
-   "until": 36.48,
+   "at": 32.5,
+   "until": 38.01,
+   "clip": "rep",
+   "text": "After your last rep, rest your upper arms on the floor, then lower the dumbbells beside your hips."
+  },
+  {
+   "at": 38.9,
+   "until": 42.78,
    "clip": "feel0",
    "text": "Feel it in your chest, the fronts of your shoulders and the backs of your arms."
   },
   {
-   "at": 37.2,
-   "until": 43.17,
+   "at": 43.5,
+   "until": 49.47,
    "clip": "watch0",
    "text": "A common mistake is bouncing your arms off the floor. Touch down lightly, then press with control."
   },
   {
-   "at": 44.3,
-   "until": 45.13,
+   "at": 50.6,
+   "until": 51.43,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 45.2,
-   "until": 47.59,
+   "at": 51.5,
+   "until": 53.89,
    "clip": "key",
    "text": "Palms in, the floor limits the range."
   }
@@ -160,44 +166,56 @@
    "sub": "over your shoulders"
   },
   {
-   "at": 32.6,
-   "until": 33.75,
+   "at": 32.5,
+   "until": 35.1,
+   "title": "When you finish",
+   "sub": "arms to the floor"
+  },
+  {
+   "at": 35.3,
+   "until": 38.4,
+   "title": "Dumbbells down",
+   "sub": "beside your hips"
+  },
+  {
+   "at": 38.9,
+   "until": 40.05,
    "title": "Chest"
   },
   {
-   "at": 33.8,
-   "until": 35.15,
+   "at": 40.1,
+   "until": 41.45,
    "title": "Shoulders",
    "sub": "the fronts"
   },
   {
-   "at": 35.25,
-   "until": 36.6,
+   "at": 41.55,
+   "until": 42.9,
    "title": "Triceps",
    "sub": "backs of your arms"
   },
   {
-   "at": 37.0,
-   "until": 39.45,
+   "at": 43.3,
+   "until": 45.75,
    "title": "Not this",
    "sub": "bouncing off the floor",
    "bad": true
   },
   {
-   "at": 39.6,
-   "until": 44.0,
+   "at": 45.9,
+   "until": 50.3,
    "title": "This",
    "sub": "touch down lightly"
   },
   {
-   "at": 45.2,
-   "until": 46.55,
+   "at": 51.5,
+   "until": 52.85,
    "title": "Palms in",
    "sub": "facing each other"
   },
   {
-   "at": 46.7,
-   "until": 49.3,
+   "at": 53.0,
+   "until": 55.6,
    "title": "The floor",
    "sub": "is your limit"
   }
