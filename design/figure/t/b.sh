@@ -27,7 +27,7 @@ run() {
   while :; do
     rm -f $ME.pid $ME.way
     if [[ -n $FILM ]]; then while wanted; do sleep 1; done; giveway & w=$!; fi
-    /usr/bin/lockf -k $LOCK /bin/sh -c 'echo $$ > "$0"; exec "$@"' $ME.pid $BLENDER -b --factory-startup --disable-autoexec $B/bundle/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend --python ${1:A} -- ${@:2} 2>&1 | grep -E '^(SHOT|RIG|LOG|Traceback|  File|[A-Za-z]*Error)'
+    /usr/bin/lockf -k $LOCK /bin/sh -c 'echo $$ > "$0"; exec "$@"' $ME.pid $BLENDER -b --factory-startup --disable-autoexec --python-exit-code 3 $B/bundle/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend --python ${1:A} -- ${@:2} 2>&1 | grep -E '^(SHOT|RIG|LOG|Traceback|  File|[A-Za-z]*Error)'
     r=${pipestatus[1]}; [[ -n $w ]] && kill $w 2>/dev/null
     [[ -e $ME.way ]] || break
     echo 'LOG gave way to a still, and carries on after it'

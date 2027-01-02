@@ -1,5 +1,5 @@
 # contacts.py: do the parts that should rest on something do so all through the rep, and does nothing else sink in? (cm above the floor; the couch's knee above its cushion)
-exec(open(__import__('os').environ['FIG']+'/t/render.py').read().split("if __name__=='__main__'")[0])
+_F={'__name__':'figure'}; exec(open(__import__('os').environ['FIG']+'/t/render.py').read().split("if __name__=='__main__'")[0],_F); globals().update({k:v for k,v in _F.items() if k[:2]!='__'})      # a space of its own, as in measure.py
 from mathutils import Vector; from mathutils.bvhtree import BVHTree
 def part(X,*b): a=np.argmax(WB,1); return X[np.isin(a,[i for n,i in IDX.items() if n.startswith(b)])]
 bad=0

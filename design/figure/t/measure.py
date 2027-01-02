@@ -1,5 +1,5 @@
 # measure.py: is every label true of the pose it sits on? b.sh measure.py
-exec(open(__import__('os').environ['FIG']+'/t/joints.py').read().split("\nif __name__=='__main__' and")[0])
+_F={'__name__':'figure'}; exec(open(__import__('os').environ['FIG']+'/t/joints.py').read().split("\nif __name__=='__main__' and")[0],_F); globals().update({k:v for k,v in _F.items() if k[:2]!='__'})      # the figure keeps a space of its own: a name used here (low=...) must not replace one of its functions (it did, and the run stopped half-way, 2027-01-02)
 def at_(ex,k): F=mixF(ex,k); D,P,pr=pose(ex,F); X=deform(D,P); return D,P,pr,X
 an=lambda a,b,c:round(float(np.degrees(np.arccos(np.clip(unit(a-b)@unit(c-b),-1,1)))),1)
 J=lambda P,b:P[IDX[b+'.R']]
