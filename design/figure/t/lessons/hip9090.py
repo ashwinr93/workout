@@ -16,7 +16,7 @@ BEATS=[
 # the loop: a small swing over and back, a wider one, then two whole ones. Each turn is one swing
 def _sw(p,d=2.75): return go(p,'real',d)
 REPS=[_sw(p) for p in('g0','g1','g2','g3','back','over','back','g4')]
-REMIND=[('Start small','a small swing',.1,2.6,None,0),None,('A little wider','each time',.1,2.6,None,0),None,('Back knee first','then both',.1,2.6,'lead',.1,'R'),('Feet stay planted','heels stay put',.1,2.6,'pins',.1),('Sit tall','no slumping',.1,2.6,None,0),None]
+REMIND=[('Start small','a small swing',.1,2.6,None,0),None,('A little wider','each time',.1,2.6,None,0),None,('Back knee first','then to the other side',.1,2.6,'lead',.1,'R'),('Feet stay planted','heels stay put',.1,2.6,'pins',.1),('Sit tall','no slumping',.1,2.6,None,0),None]
 SAME={'Start small':'move1','A little wider':'move1','Back knee first':'move0','Feet stay planted':'key','Sit tall':'setup2'}
 def pins(m):      # a ring on the mat round the spot each foot keeps to; only what he does not cover
     g=m.grow(.5); T=taken(m.p,m.i,3); h,w=T.shape
