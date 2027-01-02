@@ -24,7 +24,7 @@ def letgo(m):      # both shoulders down
     for n,x in(('xbTop',-1),('xbTopL',1)): c=m.at(n,-1)+[x*.02,-.02]; m.arrow([c-[0,.075],c-[0,.075-.055*max(.25,m.grow(.6))]])
 def height(m): y=m.at('xbSho',-1)[1]; x=m.at('xbSho',-1)[0]-.12; g=max(.03,m.grow(.6)); m.behind([x,y],[x+(.915-x)*g,y])      # shoulder height, there for his arm to come up to
 def pull(m): a,b=m.at('xbElb0'),m.at('xbElb'); v=(b-a); m.arrow([a,a+v*(.45+.4*m.grow(.6))])      # in front of the elbow, the way it is drawn in
-def cap(m,*q): return m.at('xbSho',*q)+[-.012,-.075]      # the point of the shoulder, above where the arm hangs from it
+def cap(m,*q): return m.at('xbSho',*q)+[-.012,-.03]      # the point of the shoulder, where the arm hangs from it
 def rolls(m): a,b=cap(m,0),cap(m); m.dot(a,.012,WHITE,.6); np.hypot(*((b-a)*m.z))>.03 and m.arrow([a,b],AMBER)
 def backed(m): a,b=cap(m,-1),cap(m); np.hypot(*((b-a)*m.z))>.03 and m.arrow([a,b])
 def down(m):      # from beside his ear down to the shoulder, its tip riding on the shoulder as it sinks
