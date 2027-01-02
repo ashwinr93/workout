@@ -656,6 +656,7 @@ const Film = {
     if (el.paused) return;
     const due = [...(r ? [r.open ? r.endAt : r.gate - 0.08, ...d.lines.map((l) => l.at)] : []), ...list.flatMap((w) => [w.at, w.until])].filter((x) => x > t + 0.02);
     const next = Math.min(...due) - t;
+    clearTimeout(this.timer);                     // play() above may have come back in here and set one
     if (next < 0.3) this.timer = setTimeout(() => this.follow(), next * 1000 + 10);   // sooner than the next tick
   },
 

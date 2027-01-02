@@ -2,7 +2,7 @@
 
 One place to look. Kept up to date by the session that runs the project; last updated 2027-01-02. Detail lives in the files named here, not in this one.
 
-**The aim:** each exercise taught by our own film: a lesson of about a minute that follows the coach's voice, then a calm silent loop to train beside. Every exercise has one since 2027-01-02; the YouTube demos stay behind ‹ ›.
+**The aim:** each exercise taught by our own film: a lesson of about a minute that follows the coach's voice, then a calm silent loop to train beside. Every exercise has one since 2027-01-02 (but the band pull-aparts, which became an exercise of their own that day); the YouTube demos stay behind ‹ ›.
 
 ## The path
 

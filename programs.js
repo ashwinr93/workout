@@ -86,11 +86,11 @@ const PROGRAMS = [
       + "/wed:Day-B:deadlift.3x5,ohp.3x5,latpulldown.3x8-10,curlup.2x6"
       + "/fri:Day-A:bbsquat.3x5,benchpress.3x5,bbrow.3x6-8,suitcase.3x40"
       + "/sat:Walk:walk.30m" },
-  { id: "posture", versions: "oour23", photo: { img: "1758611971431-c876c0a21346", by: "Vitaly Gariev", page: "07mA-tEIJ6A" }, title: "Desk Worker: Posture and Back", goals: ["move"], level: "beginner", gear: "Resistance bands", mins: 40,
+  { id: "posture", versions: "oour23 jrw4jl", photo: { img: "1758611971431-c876c0a21346", by: "Vitaly Gariev", page: "07mA-tEIJ6A" }, title: "Desk Worker: Posture and Back", goals: ["move"], level: "beginner", gear: "Resistance bands", mins: 40,
     about: "For desk days, a stiff back and rounded shoulders: upper-back and core work that's kind to your spine.",
     link: "v1/t:Desk-Worker-Posture-and-Back"
-      + "/mon:Upper-Back:bandrow.3x12-15,facepull.3x15-20,wallslide.2x10,curlup.2x6,birddog.2x8,doorway.2x45s"
-      + "/wed:Hips-and-Core:glutebridge.3x12,deadbug.2x8,sideplank.2x20s,ytw.2x10,couch.2x45s"
+      + "/mon:Upper-Back:bandrow.3x12-15,pullapart.3x15-20,wallslide.2x10,curlup.2x6,birddog.2x8,doorway.2x45s"
+      + "/wed:Hips-and-Core:wallslide.2x10,glutebridge.3x12,deadbug.2x8,sideplank.2x20s,couch.2x45s"
       + "/fri:Pull-and-Core:bandpulldown.3x12-15,bandrow.3x12-15,curlup.2x6,birddog.2x8,sideplank.2x20s,crossbody.1x30s" },
   { id: "joint", versions: "1f0duts ik8v9v lavjbw g6akxw 6bdina idauli", photo: { img: "1660155002587-3b0efeeec64f", by: "Michael Faix", page: "z9VbZ4tM3Zc" }, goals: ["strong", "move"], level: "intermediate", gear: "Dumbbells and a bench", mins: 55,
     about: "The author's own week: an upper/lower split that protects the shoulders and knees, built around a football match.",

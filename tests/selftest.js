@@ -707,6 +707,12 @@
     for (const p of PROGRAMS) {
       const r = parsePlan(p.link);
       check(!r.problems.length && !r.fixes.length && r.plan?.link === p.link, `${p.id}: plan link isn't clean (${[...r.problems, ...r.fixes].join("; ")})`);
+      // the card names the kit its exercises need, bar what a home has anyway (a wall, a chair, a towel…): a plan "for bands" can't ask for a bench
+      const cardSays = { dumbbells: /dumbbell|\bgym\b/i, bands: /band/i, gym: /\bgym\b/i, bench: /bench|\bgym\b/i };
+      for (const d of parsePlan(p.link).plan.days) for (const e of d.items || []) for (const k of variant(e.key).kit) {
+        const kind = /bench$/.test(k) ? "bench" : KIT[k].gear;
+        check(!kind || cardSays[kind].test(p.gear), `${p.id}: ${d.name}'s ${EX[e.key].name} needs ${KIT[k].name}, but the card says "${p.gear}"`);
+      }
       check(p.versions.split(" ").at(-1) === planId(p), `${p.id}: its link changed: add ${planId(p)} to the end of its versions, so phones following the old one are offered the new`);
       check(p.goals.every((g) => GOALS[g]) && ["beginner", "intermediate"].includes(p.level), `${p.id}: goals or level missing`);
       check(p.photo?.img && p.photo.by && p.photo.page, `${p.id}: no card photo (with its photographer, for the README credits)`);

@@ -916,7 +916,7 @@ a source: getting the dumbbell into place on the floor version; where the head g
 rule the sources agree on. Couldn't read: NASM's pullover page (404); Teixeira 2022 and Marchetti &
 Uchida 2011 beyond their abstracts.
 
-## `facepull`: Face Pulls, and the Band Pull-Aparts demo
+## `facepull`: Face Pulls
 
 Read 2026-11-30 (session C, third batch).
 
@@ -936,11 +936,6 @@ Sources:
 | Feel: backs of the shoulders, between the shoulder blades | NASM (rear deltoid; rhomboids); ACE 2015. |
 | Watch: pulling back past the ears → that moves the work to the back | ACE #34 ("If the dumbbells are raised to an end position behind the head rather than in line with the ears, the emphasis shifts… onto the latissimus dorsi"); the demo ("don't pull them back because that's no longer rear delts and more back activation"). |
 | Watch (both): shrugging → keep the neck long, shoulders down | NASM ("Allowing the shoulders to shrug"); Kaiser ("Do not pull your shoulders up toward your ears"); Hinge Health; Prehab Guys. |
-| Band set-up: stand tall, palms down, hands shoulder-width; arms straight out in front, level with the shoulders | Kaiser (palms down, hands about shoulder-width, arms straight); Hinge Health ("palms should be facing down"); the demo ("about parallel to the floor"). Kaiser and Hinge say chest height; the line follows the demo. |
-| Band set-up: brace, but keep breathing: holding the breath raises blood pressure | The demo ("engage the core but maintain a nice comfortable breathing rhythm"); General principles (Linsenbardt 1992, Narloch 1995). |
-| Band movement: breathe out and pull the hands apart, arms straight; stop when the arms line up with the shoulders | General principles; Kaiser ("pull the arms straight out to the sides"); Prehab Guys ("your arms should at least be in-line with your shoulder"); the demo. |
-| Band movement: hold a second or two, then let the band back slowly | Kaiser ("Hold 1 to 2 seconds; return slowly"); the demo ("hold that for a few seconds and slowly release"). |
-| Band feel: between the shoulder blades, backs of the shoulders | Prehab Guys ("You should feel your shoulder blades and the back of your shoulder muscles working"); Hinge Health. |
 
 The dumbbell Focus ("Light weight; stop at eye level") is kept and flagged: "light" is supported
 (NASM: too much weight "compromises form"; WebMD: start light), and the demo stops "just around eye
@@ -955,6 +950,21 @@ black. Unanswered for want of a source: why light, beyond form; what bending the
 the pull-apart; where the head goes. Not used: turning the hands up at the top gives the shoulder
 more room (Longo 2017 [27776926]), as the demo doesn't show it. Couldn't read: Mayo Clinic's
 reverse-fly page (refuses automated reading); the fitness blogs seen only in search results.
+
+## `pullapart`: Band Pull-Aparts
+
+Read 2026-11-30 as the face pull's second demo; an exercise of its own since 2027-01-02, its text
+unchanged. The sources are listed under `facepull`, and so are the notes on its Focus, its safety
+line and what went unanswered.
+
+| Line | Source |
+|---|---|
+| Set-up: stand tall, palms down, hands shoulder-width; arms straight out in front, level with the shoulders | Kaiser (palms down, hands about shoulder-width, arms straight); Hinge Health ("palms should be facing down"); the demo ("about parallel to the floor"). Kaiser and Hinge say chest height; the line follows the demo. |
+| Set-up: brace, but keep breathing: holding the breath raises blood pressure | The demo ("engage the core but maintain a nice comfortable breathing rhythm"); General principles (Linsenbardt 1992, Narloch 1995). |
+| Movement: breathe out and pull the hands apart, arms straight; stop when the arms line up with the shoulders | General principles; Kaiser ("pull the arms straight out to the sides"); Prehab Guys ("your arms should at least be in-line with your shoulder"); the demo. |
+| Movement: hold a second or two, then let the band back slowly | Kaiser ("Hold 1 to 2 seconds; return slowly"); the demo ("hold that for a few seconds and slowly release"). |
+| Feel: between the shoulder blades, backs of the shoulders | Prehab Guys ("You should feel your shoulder blades and the back of your shoulder muscles working"); Hinge Health. |
+| Watch: shrugging → keep the shoulders down and back | As for the face pull: Kaiser; Hinge Health; Prehab Guys. |
 
 ## `sumodl`: Sumo / Goblet Deadlift, both demos
 

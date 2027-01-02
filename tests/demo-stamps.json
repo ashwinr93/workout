@@ -155,11 +155,6 @@
   "compared": "2026-12-22",
   "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
  },
- "facepull/stwYTTPXubo": {
-  "stamp": "5dcd16bc",
-  "compared": "2026-12-22",
-  "note": "Session C batch 3: written to the new standard, compared with the demo frames and narration"
- },
  "floorpress/IaY4EncHDHU": {
   "stamp": "6647255a",
   "compared": "2027-01-02"
@@ -267,6 +262,11 @@
   "stamp": "e2073d9a",
   "compared": "2026-11-30",
   "note": "Matches: high plank, shift and tap, hips level. End trimmed 13 → 12.4 (watermark at about 12.7)."
+ },
+ "pullapart/stwYTTPXubo": {
+  "stamp": "5dcd16bc",
+  "compared": "2027-01-02",
+  "note": "Moved from facepull to its own exercise, text unchanged; compared again with its frames"
  },
  "pullover/FK4rHfWKEac": {
   "stamp": "2b2bdc90",

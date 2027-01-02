@@ -351,7 +351,7 @@ const EX = {
     ]
   },
   facepull: {
-    name: "Face Pulls / Band Pull-Aparts", sets: 3, reps: "15–20", unit: "reps", rest: 60,
+    name: "Face Pulls", sets: 3, reps: "15–20", unit: "reps", rest: 60,
     muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
     kit: ["dumbbells"], film: true,
@@ -374,27 +374,37 @@ const EX = {
     ],
     stop: "If anything pinches, go lighter.",
     videos: [
-      { id: "nzTY7j9ocR8", name: "Face Pulls", label: "Dumbbells", end: 9, voice: true,
-        sync: { reps: [0, 8.1], at: { move: [[0.8, 3.1, 5.4], [1.8, 4, 6.3]] } } },
-      { id: "stwYTTPXubo", name: "Band Pull-Aparts", kit: ["band"], label: "Band", start: 8, end: 44, voice: true,
-        sync: { setup: [8, 16], reps: [14.9, 29.9], at: { setup: [8, null, null], move: [[15.1, 25.8], [15.9, 26.7], [20.4]] } },
-        key: "Light band; squeeze your shoulder blades",
-        setup: [
-          "Stand tall, palms down, holding the band with your hands shoulder-width apart",
-          "Raise your arms straight out in front, level with your shoulders",
-          ["Brace your stomach, but keep breathing", "holding your breath raises your blood pressure"],
-        ],
-        move: [
-          "Breathe out and pull your hands apart, out to the sides, arms straight",
-          "Stop when your arms line up with your shoulders",
-          "Hold a second or two, then breathe in and let the band back slowly",
-        ],
-        feel: [
-          "Feel it between your shoulder blades and in the backs of your shoulders",
-        ],
-        watch: [
-          ["Shrugging your shoulders up toward your ears", "keep them down and back"],
-        ] }
+      { id: "nzTY7j9ocR8", end: 9, voice: true,
+        sync: { reps: [0, 8.1], at: { move: [[0.8, 3.1, 5.4], [1.8, 4, 6.3]] } } }
+    ]
+  },
+  pullapart: {
+    name: "Band Pull-Aparts", sets: 3, reps: "15–20", unit: "reps", rest: 60,
+    muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
+    type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
+    kit: ["band"],
+    key: "Light band; squeeze your shoulder blades",
+    // sources for every reason and mistake: docs/sources.md
+    setup: [
+      "Stand tall, palms down, holding the band with your hands shoulder-width apart",
+      "Raise your arms straight out in front, level with your shoulders",
+      ["Brace your stomach, but keep breathing", "holding your breath raises your blood pressure"],
+    ],
+    move: [
+      "Breathe out and pull your hands apart, out to the sides, arms straight",
+      "Stop when your arms line up with your shoulders",
+      "Hold a second or two, then breathe in and let the band back slowly",
+    ],
+    feel: [
+      "Feel it between your shoulder blades and in the backs of your shoulders",
+    ],
+    watch: [
+      ["Shrugging your shoulders up toward your ears", "keep them down and back"],
+    ],
+    stop: "If anything pinches, go lighter.",
+    videos: [
+      { id: "stwYTTPXubo", start: 8, end: 44, voice: true,
+        sync: { setup: [8, 16], reps: [14.9, 29.9], at: { setup: [8, null, null], move: [[15.1, 25.8], [15.9, 26.7], [20.4]] } } }
     ]
   },
 

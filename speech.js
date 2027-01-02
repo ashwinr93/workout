@@ -6,7 +6,7 @@ const SPOKEN_NAMES = {
   hip9090: "Ninety ninety hip swivels", revlungetwist: "Reverse lunge with a twist",
   inclinepress: "Neutral grip incline press", sarow: "Single arm dumbbell row",
   floorpress: "Dumbbell floor press", csrow: "Chest supported incline row",
-  facepull: "Face pulls, or band pull aparts", rdl: "Romanian deadlift",
+  facepull: "Face Pulls", pullapart: "Band Pull-Aparts", rdl: "Romanian deadlift",
   boxsquat: "Box squat to the bench", slbridge: "Single leg glute bridge",
   calfraise: "Standing calf raises", planktaps: "Plank with shoulder taps",
   couch: "Couch stretch", doorway: "Doorway chest stretch",
