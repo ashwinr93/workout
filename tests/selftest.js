@@ -620,6 +620,8 @@
     check(FY.state === 1 && FY.loads === 1, `a demo whose start was held back wasn't nudged to play (state ${FY.state}, ${FY.loads} loads)`);
     Workout.exit(); await settle(0.5); demoIs();
     // an exercise with a lesson shows the lesson's own picture in every list, and YouTube's once you chose a YouTube demo over it
+    const bare = Object.keys(EX).filter((k) => !EX[k].film);
+    check(!bare.length, `no film of our own for ${bare.join(", ")}: every exercise has one (docs/decisions.md, Our own lessons); ask the owner before putting one out without`);
     const filmed = Object.keys(EX).filter((k) => EX[k].film), pic = (html) => html.match(/<img src="([^"]+)"/)[1];
     for (const k of filmed) {
       const rows = [UI.libraryRow(k), UI.exRow({ key: k, dose: dose(k, {}) })].map(pic); UI.rows.pop();

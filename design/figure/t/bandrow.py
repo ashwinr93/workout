@@ -39,15 +39,15 @@ def br_tail(low,a,n):      # an end hanging out below a fist, laid along the mat
     dn=np.array([0,-1.,0]); q=unit(-a*.8+dn); p=low+q*3.; out=[low,p]; n-=3.; fall=max(0.,p[1]-FL-1.5); d=unit(q*.3*[1,1,1]+dn); m=min(n,fall/max(.2,-d[1])); out.append(p+d*m)
     if n-m>1.: out.append(out[-1]+unit(np.array([-.75,0,.55*np.sign(low[2])]))*(n-m))
     return out[1:]
-def br_held(D,P,hands,rest=None,tail=None,shut=1.,over=False):      # hands: for each fist (its middle, which way its thumb end points), right first. rest: how much lies slack from the middle of his soles to a fist; left out, it is only just taut. Gives the band; what the checks need is in _BP['now']
-    E_=[c+a*BP_KNUCK for c,a in hands]; on,e3=br_round(D,P,E_,over); q=[E_[0],*on,E_[1]]; far=sum(np.linalg.norm(a-b) for a,b in zip(q,q[1:]))/2; tail=BR_LONG/2-2*BP_KNUCK-min(far,rest or far) if tail is None else tail; path=[]
+def br_held(D,P,hands,rest=None,tail=None,shut=1.,over=False,on=None,side=None,wide=9.):      # wide: how far out of a fist the band has its full width again. on: what it runs round instead of his feet (points, and which way its width points there); side: which way its width points in each fist and below it. hands: for each fist (its middle, which way its thumb end points), right first. rest: how much lies slack from the middle of his soles to a fist; left out, it is only just taut. Gives the band; what the checks need is in _BP['now']
+    E_=[c+a*BP_KNUCK for c,a in hands]; on,e3=on or br_round(D,P,E_,over); q=[E_[0],*on,E_[1]]; far=sum(np.linalg.norm(a-b) for a,b in zip(q,q[1:]))/2; tail=BR_LONG/2-2*BP_KNUCK-min(far,rest or far) if tail is None else tail; path=[]
     for k,(c,a) in enumerate(hands): low=c-a*BP_KNUCK*.95; t=br_tail(low,a,tail); p=bp_corner([*t[::-1],low,E_[k],on[0 if k==0 else -1] if on else (E_[0]+E_[1])/2],2.2); path.append((p,low,E_[k]))
     A,B=path[0][0],path[1][0][::-1]; mid=np.array(on) if on else np.zeros((0,3)); C=bp_even(np.concatenate([A[:-1],mid,B[1:]]) if len(mid) else np.concatenate([A[:-1],B]),.4)
     l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]; at=lambda p:l[np.linalg.norm(C-p,axis=1).argmin()]; aR0,aR1,aL1,aL0=at(path[0][1]),at(E_[0]),at(E_[1]),at(path[1][1]); free=(aL1-aR1)/2; lam=max(1.,free/rest) if rest else 1.; st=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); g=1/np.sqrt(lam)
-    fist=np.maximum(st((l-aR0+4.5)/4.)*(1-st((l-aR1-.3)/9.)),st((aL0+4.5-l)/4.)*(1-st((aL1-.3-l)/9.)))*shut; go=np.where((l>(aR0+aR1)/2)&(l<(aL0+aL1)/2),g,1.); w=(1-fist)*BP_WIDE*go+fist*BP_FIST[0]; t=np.maximum((1-fist)*BP_THICK*go+fist*BP_FIST[1],BP_THICK*g)
-    _BP['now']=dict(C=C,w=np.maximum(w,t),stretch=[lam,lam],wide=float(BP_WIDE*g),free=float(free),sole=mid,ends=E_,up=e3,on=len(on)); return bp_band(C,w,t,br_flat(C,l,aR1,aL1,e3))
-def br_flat(C,l,a,b,e3):      # which way the band's width points: up along his feet between the fists, and out to the side where an end hangs
-    T=np.gradient(C,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; st=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); k=st((l-a+2.)/6.)*st((b+2.-l)/6.); A=k[:,None]*e3+(1-k)[:,None]*np.array([.75,0,0]); return A
+    fist=np.maximum(st((l-aR0+4.5)/4.)*(1-st((l-aR1-.3)/wide)),st((aL0+4.5-l)/4.)*(1-st((aL1-.3-l)/wide)))*shut; go=np.where((l>(aR0+aR1)/2)&(l<(aL0+aL1)/2),g,1.); w=(1-fist)*BP_WIDE*go+fist*BP_FIST[0]; t=np.maximum((1-fist)*BP_THICK*go+fist*BP_FIST[1],BP_THICK*g)
+    _BP['now']=dict(C=C,w=np.maximum(w,t),stretch=[lam,lam],wide=float(BP_WIDE*g),free=float(free),sole=mid,ends=E_,up=e3,on=len(on)); return bp_band(C,w,t,br_flat(C,l,aR1,aL1,e3,side))
+def br_flat(C,l,a,b,e3,side=None):      # which way the band's width points: up along his feet between the fists, and out to the side where an end hangs
+    T=np.gradient(C,axis=0); T/=np.linalg.norm(T,axis=1)[:,None]; st=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); k=st((l-a+2.)/6.)*st((b+2.-l)/6.); out=np.array([.75,0,0]) if side is None else np.where((l<(a+b)/2)[:,None],side[0],side[1]); return k[:,None]*e3+(1-k)[:,None]*out
 # ---- his arms
 BR_BEND=40.      # the elbow joint, arms straight but soft, degrees (what looks straight is 32 to 37)
 BR_DOWN=31.      # how far below level his straight arms point: along the band, to his feet, degrees

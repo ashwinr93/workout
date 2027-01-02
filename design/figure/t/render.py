@@ -65,6 +65,7 @@ SET.update({k:(k,(['bqquads','gmax'],[]),{}) for k in BQ_ALL}); CAMS.update({k:(
 SET.update({k:(k,(['lats'],[]),{}) for k in BP_ALL}); CAMS.update({k:((22,-6,0),128,14,560) for k in BP_ALL})      # the kneeling band pulldown (bandpulldown.py)
 SET.update({k:(k,(['calves','shoulders'],[]),{}) for k in LJ_ALL}); CAMS.update({k:((0,25,6),0,5,630) for k in LJ_ALL})      # the low-impact jacks (lowjacks.py)
 SET.update({k:(k,(['lats','upperback'],[]),{}) for k in BR_ALL}); CAMS.update({k:((34,-28,0),112,20,560) for k in BR_ALL})      # the band seated row (bandrow.py)
+SET.update({k:(k,(['reardelts','upperback'],[]),{}) for k in BAP_ALL}); CAMS.update({k:((6,14,0),150,20,560) for k in BAP_ALL})      # the band pull-apart (pullapart.py)
 SET.update({k:(k,(['abs'],[]),{}) for k in CQ_ALL}); CAMS.update({k:((-30,-62,0),90,8,560) for k in CQ_ALL})      # the curl-up (curlup.py)
 SET.update({k:(k,(['chest'],[]),{}) for k in DW_ALL}); CAMS.update({k:((8,-8,0),20,10,640) for k in DW_ALL})      # the doorway chest stretch (doorway.py)
 SET.update({k:(k,(['lats','upperback'],[]),{}) for k in TW_ALL}); CAMS.update({k:((22,-42,0),112,2,600) for k in TW_ALL})      # the table row (tablerow.py)

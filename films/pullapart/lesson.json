@@ -1,0 +1,229 @@
+{
+ "name": "Band Pull-Aparts",
+ "seconds": 55.3,
+ "loop": 18.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.65,
+   "clip": "name",
+   "text": "Band Pull-Aparts."
+  },
+  {
+   "at": 2.8,
+   "until": 5.31,
+   "clip": "works",
+   "text": "This one works your rear delts and upper back."
+  },
+  {
+   "at": 7.15,
+   "until": 8.78,
+   "clip": "kit",
+   "text": "You need a resistance band."
+  },
+  {
+   "at": 8.9,
+   "until": 13.65,
+   "clip": "setup0",
+   "text": "Stand tall, palms down, holding the band with your hands shoulder-width apart."
+  },
+  {
+   "at": 14.1,
+   "until": 17.56,
+   "clip": "setup1",
+   "text": "Raise your arms straight out in front, level with your shoulders."
+  },
+  {
+   "at": 17.85,
+   "until": 22.57,
+   "clip": "setup2",
+   "text": "Brace your stomach, but keep breathing: holding your breath raises your blood pressure."
+  },
+  {
+   "at": 23.1,
+   "until": 27.15,
+   "clip": "move0",
+   "text": "Breathe out and pull your hands apart, out to the sides, arms straight."
+  },
+  {
+   "at": 27.75,
+   "until": 30.28,
+   "clip": "move1",
+   "text": "Stop when your arms line up with your shoulders."
+  },
+  {
+   "at": 31.1,
+   "until": 34.95,
+   "clip": "move2",
+   "text": "Hold a second or two, then breathe in and let the band back slowly."
+  },
+  {
+   "at": 36.1,
+   "until": 39.65,
+   "clip": "feel0",
+   "text": "Feel it between your shoulder blades and in the backs of your shoulders."
+  },
+  {
+   "at": 42.5,
+   "until": 47.54,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging your shoulders up toward your ears. Keep them down and back."
+  },
+  {
+   "at": 48.6,
+   "until": 49.43,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 49.5,
+   "until": 51.8,
+   "clip": "key",
+   "text": "Light band, squeeze your shoulder blades."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.0,
+   "until": 4.0,
+   "title": "Rear delts"
+  },
+  {
+   "at": 4.1,
+   "until": 5.2,
+   "title": "Upper back"
+  },
+  {
+   "at": 7.2,
+   "until": 8.7,
+   "title": "Resistance band",
+   "sub": "a light one"
+  },
+  {
+   "at": 8.9,
+   "until": 9.95,
+   "title": "Stand tall"
+  },
+  {
+   "at": 10.05,
+   "until": 11.3,
+   "title": "Palms down"
+  },
+  {
+   "at": 11.4,
+   "until": 13.8,
+   "title": "Hands apart",
+   "sub": "shoulder-width"
+  },
+  {
+   "at": 14.15,
+   "until": 17.6,
+   "title": "Arms straight out",
+   "sub": "level with shoulders"
+  },
+  {
+   "at": 17.9,
+   "until": 19.25,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 19.4,
+   "until": 22.6,
+   "title": "Keep breathing",
+   "sub": "don\u2019t hold your breath"
+  },
+  {
+   "at": 23.2,
+   "until": 25.7,
+   "title": "Pull apart",
+   "sub": "breathing out"
+  },
+  {
+   "at": 25.85,
+   "until": 27.4,
+   "title": "Arms straight"
+  },
+  {
+   "at": 28.8,
+   "until": 30.85,
+   "title": "Stop here",
+   "sub": "in line with shoulders"
+  },
+  {
+   "at": 31.1,
+   "until": 32.5,
+   "title": "Hold",
+   "sub": "a second or two"
+  },
+  {
+   "at": 32.65,
+   "until": 35.4,
+   "title": "Slowly back",
+   "sub": "breathing in"
+  },
+  {
+   "at": 37.0,
+   "until": 38.1,
+   "title": "Feel it here",
+   "sub": "between the blades"
+  },
+  {
+   "at": 38.2,
+   "until": 40.0,
+   "title": "And here",
+   "sub": "backs of shoulders"
+  },
+  {
+   "at": 43.6,
+   "until": 45.8,
+   "title": "Not this",
+   "sub": "shoulders to the ears",
+   "bad": true
+  },
+  {
+   "at": 46.8,
+   "until": 48.4,
+   "title": "This",
+   "sub": "down and back"
+  },
+  {
+   "at": 49.55,
+   "until": 50.5,
+   "title": "Light band"
+  },
+  {
+   "at": 50.6,
+   "until": 52.25,
+   "title": "Squeeze",
+   "sub": "your shoulder blades"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 2.6,
+   "title": "Arms straight",
+   "line": "move0"
+  },
+  {
+   "at": 7.5,
+   "until": 8.8,
+   "title": "Squeeze",
+   "sub": "your shoulder blades",
+   "line": "key"
+  },
+  {
+   "at": 14.8,
+   "until": 17.4,
+   "title": "Slowly back",
+   "line": "move2"
+  }
+ ]
+}

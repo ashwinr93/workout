@@ -382,7 +382,7 @@ const EX = {
     name: "Band Pull-Aparts", sets: 3, reps: "15–20", unit: "reps", rest: 60,
     muscles: { main: ["reardelts", "upperback"], help: ["traps"] },
     type: "pull", level: "beginner", easyOn: ["shoulders"], loads: [],
-    kit: ["band"],
+    kit: ["band"], film: true,
     key: "Light band; squeeze your shoulder blades",
     // sources for every reason and mistake: docs/sources.md
     setup: [
