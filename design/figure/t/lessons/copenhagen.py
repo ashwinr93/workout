@@ -1,5 +1,5 @@
 # Copenhagen plank with the knee on a bench, a timed hold on each side: the lesson, getting in, and the hold itself. Read by lesson.py, which says what B, C, GETIN, REP, REMIND, SAME and the marks' m are.
-# Parts: 'lie' (on his side, up on to the forearm), 'leg' (the top knee lifted on to the bench), 'press' (the hips up, the bottom knee still on the mat), 'low' (the bottom leg up to the bench), 'work' (one breath in, with the muscle), 'feel' (the same, turned so that the inside of the thigh faces us), 'stack' (the mistake, from above his head: the hips rolled forward), 'in' (all of getting in, at its own pace). A ~ after a name: mirrored, his other side.
+# Parts: 'lie' (on his side, up on to the forearm), 'leg' (the top knee lifted on to the bench), 'press' (the hips up, the bottom knee still on the mat), 'low' (the bottom leg up to the bench), 'work' (one breath in, with the muscle), 'feel' (the same, turned so that the inside of the thigh faces us), 'stack' (the mistake, from his head's end, a little behind him and above: the hips rolled forward), 'in' (all of getting in, at its own pace). A ~ after a name: mirrored, his other side.
 # Only the first of the two mistakes is taught: the app lets a lesson say one.
 EVEN={'lie','leg','press','low','stack','in'}      # their move eases by itself
 BEATS=[
@@ -35,8 +35,8 @@ def kneel(m): m.dot(m.at('cgKneeL'))
 def hand(m): m.dot(m.at('cgHand'))
 def press(m): c=m.at('cgKneeUp'); m.arrow([c-[0,.13],c-[0,.13-.105*max(.3,m.grow(.8))]])      # from above, down on to the top knee
 def up(m): c=m.at('cgLegLow'); m.arrow([c+[0,.13],c+[0,.13-.11*max(.3,m.grow(.7))]])      # under the bottom leg, up, and rising with it
-def stack(m):      # from the lower hip to the upper one: amber as he rolls, white when one is over the other
-    g=sm(m.i/m.last); a,b=m.at('cgHipLow'),m.at('cgHipUp'); m.line([a,b],tuple(round(x+(y-x)*g) for x,y in zip(WHITE,AMBER)),.0095); [m.dot(x,.012,tuple(round(x_+(y-x_)*g) for x_,y in zip(WHITE,AMBER))) for x in(a,b)]
+def stack(m):      # from the lower hip to the upper one (from a little inside it, or its dot stood beside him on the mat): amber as he rolls, white when one is over the other
+    g=sm(m.i/m.last); a,b=m.at('cgHipLow'),m.at('cgHipUp'); a=a+(b-a)*.2; m.line([a,b],tuple(round(x+(y-x)*g) for x,y in zip(WHITE,AMBER)),.0095); [m.dot(x,.012,tuple(round(x_+(y-x_)*g) for x_,y in zip(WHITE,AMBER))) for x in(a,b)]
 def line(m):      # knee, hip and on along his trunk to the shoulder: one straight line, a dot at each as it gets there. On him: over him, his arm would hold it so far off that it says nothing
     a,h=m.at('cgKnee'),m.at('cgHip'); b=h+m.at('cgShoMid')-m.at('cgHipMid'); g=max(.05,m.grow(.8)); m.line([a,a+(b-a)*g]); [m.dot(x,.012) for x in(a,h,b) if (x-a)[0]<=g*(b-a)[0]+1e-6]
 MARKS.update({None:lambda m:None}); MARKS.update(add=add,pad=pad,plumb=plumb,knee=knee,towel=towel,hand=hand,kneel=kneel,press=press,up=up,stack=stack,line=line); ON.update(add='b',pad='k',plumb='b',knee='bk',towel='k',hand='b',kneel='bk',press='bk',up='bk',stack='b',line='b')
