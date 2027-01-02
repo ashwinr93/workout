@@ -496,7 +496,7 @@ Sources:
 |---|---|
 | Set-up: elbows at shoulder height, forearms on the frame | The demo ("place both elbows on each side of the frame"); UMass ("bent at 90°"); ACE, Prehab Guys, Northwestern, Mass General (shoulder height); Umehara 2021, 2017; Higuchi 2021 (90/90). |
 | Set-up: one foot in front: it moves the chest forward while the arms stay put | Hinge ("Step one foot through the doorway to move your hips and chest forward while your forearms stay in place"); UMass, Baylor, ACE (split stance). |
-| Movement: step and lean gently until a stretch across the chest | UMass ("Slowly step forward"); AAOS ("a gentle stretch across your chest"); Mass General; ACE. |
+| Movement: lean gently forward until a stretch across the chest | UMass ("Slowly step forward"); AAOS ("a gentle stretch across your chest"); Mass General; ACE.. The step is the set-up's, so it isn't said twice |
 | Movement: stay upright, looking straight ahead | UMass ("Stand upright and don't lean forward"); Northwestern ("eyes and head looking straight ahead"). |
 | Feel: across the chest, perhaps the front of the shoulder | UMass, Baylor (chest); AAOS ("in the front of your shoulder, your chest, and upper back"); Prehab Guys ("your pecs and the front of your shoulder"). |
 | Watch: shoulders rolling forward → shoulder blades back to stretch the chest | Prehab Guys ("Don't let your shoulder fall forward, keep your shoulder blade back"); Higuchi 2021 (participants told to "avoid having their shoulder protrude forward"). |
@@ -807,6 +807,7 @@ Sources:
 | Movement: breathe in and lower until the upper arms rest on the floor | General principles; ACE and Human Kinetics (inhale lowering); Prehab Guys ("lower your arms all the way down until they touch the ground"). |
 | Movement: elbows tucked in, not flared out: flared wide, they stress the shoulder | Prehab Guys ("Do not excessively flare your elbows"); Bowman (a 45° angle "instead of having the arms right out at the sides at 90 degrees"); Bonilla 2022; demo 2 ("elbows tucked in right by your side"). |
 | Movement: breathe out and press back up over the shoulders | General principles; Prehab Guys. |
+| Rep: after the last rep, rest the upper arms on the floor, then lower the dumbbells beside the hips | FitCraft, "Dumbbell Floor Press" (D. Angelino, read 2027-01-02: "rest your upper arms on the floor close to your sides"; "Straighten your elbows slowly until each dumbbell touches the floor by your hip, then lay it down"); Runna ("place the dumbbells back onto the floor safely and in control"); NFPT ("place your upper arms on the floor and lower them towards your feet"). Coaching sources, no physio. |
 | Feel: chest, fronts of the shoulders, backs of the arms | StrengthLog, Garage Gym Reviews; Fischer 2025 (the shorter range keeps the chest working). |
 | Watch: bouncing the arms off the floor → touch down lightly, press with control | Garage Gym Reviews (bouncing puts you at "higher injury risk and reduce[s] muscle-building tension"; "lightly touch the ground"); ACE ("without bouncing"); Pope (slower or paused lifts mean less load on the shoulder). |
 | Watch: lower back arching off the floor → keep it flat, or go lighter | Prehab Guys ("flatten your low back into the ground"; "Do not let your back excessively arch"). |
@@ -823,9 +824,8 @@ out" is what the physio sources and Bonilla support, and demo 2 tucks them in. T
 don't bounce" is now a mistake under Watch for (no source gives a pause length). The old "press
 straight up over your chest" now finishes over the shoulders, as Prehab Guys and both demos do.
 Trims: demo 1 now ends at 10.3 s (OPEX's white end card at 10.7 s); demo 2 at 17.5 s, before he
-sits up. Unanswered for want of a source: why bend the knees; how to put the dumbbells down after
-the set (NFPT: lower them "forward like a hammer curl in reverse", not shown in either demo, so not
-said); a pause length. Couldn't read: the Prehab Guys library pages (login; the public pages were
+sits up. Unanswered for want of a source: why bend the knees; a pause length. Neither demo shows
+the dumbbells being put down; our own lesson does. Couldn't read: the Prehab Guys library pages (login; the public pages were
 read), bodybuilding.com (redirects to a shop), Fees 1998, Gross 1993 and Kolber 2013 beyond their
 abstracts.
 
@@ -894,7 +894,7 @@ Sources:
 | Floor set-up: ribs down, lower back flat: keeps the movement in the shoulders | Physitrack ("Keep your ribs down and back flat on the floor to focus on movement from your shoulders"). |
 | Movement (both): breathe in as the weight goes back, out as it comes up | General principles (the pull back is the harder half). The sources disagree: Healthline breathes this way, Cleveland Clinic the other. |
 | Movement (both): keep the bend in the elbows the same: bending more makes it a triceps exercise | Healthline (bending them "will change from targeting the pecs to targeting the triceps"); Garage Gym Reviews; Bull 2007. |
-| Floor movement: lower until the weight lightly touches the floor: the floor limits how far the arms go | Healthline ("Lying on the floor will mean there is less range of motion available"); ACE #380 (the weight starts on the ground behind the head); the demo. |
+| Floor movement: lower until the weight lightly touches the floor, or stop sooner if the lower back starts to lift | Healthline ("Lying on the floor will mean there is less range of motion available"); ACE #380 (the weight starts on the ground behind the head); the demo.; stopping sooner: Experience Life ("Don't flare your ribs or arch your back"), Garage Gym Reviews (stop if you're forcing the range) |
 | Movement (both): pull back until it's over the chest | ACE #380 ("directly above the chest"); Experience Life. |
 | Feel (both): chest and down the sides of the back | Marchetti & Uchida 2011; Di Fonza 2026; Healthline ("The pecs are the main muscles", with the lats); demo 2 ("the stretch on the lats"). |
 | Watch (both): lower back arching as the weight goes back → stop lowering there | Experience Life ("Don't flare your ribs or arch your back"); Healthline; Garage Gym Reviews (stop if you're forcing the range). |
@@ -1528,7 +1528,7 @@ Sources:
 | Set-up: brace the stomach: that works the muscles at the sides too | McGill 2009 ("While stiffening the torso with an abdominal brace, both external and internal obliques increased their activation (P=.003)"); Marjon ("Brace the core muscles"). |
 | Movement: curl up until the shoulder blades just leave the floor: any higher stresses the discs in the spine | McGill 2009 ("lift the shoulder blades off of the mat"; "very little motion takes place in an effort to protect the disks"); McGill 2010 ("poor form with too much spine flexion resulting in disc stress"); Marjon ("stop the movement just as they leave the floor"). |
 | Movement: head in line with the shoulders, moving as one piece | Opler ("as though they were all locked together. Lift them up as one unit"); McGill 2009 ("maintaining a neutral neck position"); McGill 2010 ("remove any motion from … the cervical spine"); Kaiser ("Keep your head in line with your body"). |
-| Movement: hold for about eight seconds, breathing normally: short holds keep the muscles from tiring out | McGill 2010 ("Keep the duration of isometric exercises under 10 seconds and build endurance with repetitions … without the muscles cramping from oxygen starvation and acid buildup"); Opler ("no more than eight to 10 seconds"); breathing: Marjon ("maintain normal breathing"), Akuthota ("Normal rhythmic diaphragmatic breathing"). |
+| Movement: hold for about eight seconds, breathing normally: short holds build endurance without cramps | McGill 2010 ("Keep the duration of isometric exercises under 10 seconds and build endurance with repetitions … without the muscles cramping from oxygen starvation and acid buildup"); Opler ("no more than eight to 10 seconds"); breathing: Marjon ("maintain normal breathing"), Akuthota ("Normal rhythmic diaphragmatic breathing"). |
 | Movement: lower, rest a moment, and go again | Opler ("Slowly lower yourself down"); Marjon ("Hold for a few seconds before lowering and repeating"); Sask Blue Cross ("Rest for 2-3 seconds"). |
 | Rep: do the reps for one side, then bend the other knee instead | Opler ("Do half of the repetitions with your left leg bent and half with your right leg bent"). |
 | Feel: the muscles down the front of the stomach | Vera-Garcia 2000 (rectus abdominis 21% MVC, external oblique 5%); Prehab Guys ("the muscles of your core"). |
@@ -1618,7 +1618,7 @@ Sources:
 | Line | Source |
 |---|---|
 | Set-up: check the band for nicks or tears: a damaged band can snap | Thera-Band ("examine the resistive band or tube before use for small nicks, tears, or punctures that may cause the band to break"); TheraBand leaflet; ABUHB; West Herts. |
-| Set-up: anchor it low on a closed door that opens away from you: so the band can't pull it open | Escalade ("ALWAYS STAND SO THAT THE DOOR OPENS AWAY FROM YOU … If you stand on the side where the door opens towards you, the force of the tubes can pull the door open and you can be struck by the door or tube"); GoFit ("Close, latch and lock the door"); Hinge ("Stand on the closing side of the door to make sure the band does not accidentally pull the door open"); Healthline (a sturdy anchor in place of the feet); the demo. |
+| Set-up: fix it low with a door anchor, on a closed door that opens away from you: so the band can't pull it open | Escalade ("ALWAYS STAND SO THAT THE DOOR OPENS AWAY FROM YOU … If you stand on the side where the door opens towards you, the force of the tubes can pull the door open and you can be struck by the door or tube"); GoFit ("Close, latch and lock the door"); Hinge ("Stand on the closing side of the door to make sure the band does not accidentally pull the door open"); Healthline (a sturdy anchor in place of the feet); the demo. |
 | Set-up: sit facing the door, legs out in front, feet against it | Healthline ("Sit on the floor with your legs extended in front of you"); Prehab Guys ("long sitting position"); feet against the door: the demo (no source). |
 | Set-up: an end in each hand, arms straight | Healthline ("hold one end of the band in each hand"); NIA ("extend your arms"); ACE #168 (the return stops "when your arms are fully extended"). |
 | Movement: breathe out and pull the hands toward the lower ribs | NIA ("Breathe out slowly and pull both elbows back"); ACE #168 ("gently exhale and perform a pulling movement"); Hinge ("pulling toward the sides of your ribcage"). |
@@ -1661,7 +1661,7 @@ Sources:
 | Line | Source |
 |---|---|
 | Set-up: check the band for nicks or tears: a damaged band can snap | Thera-Band ("small nicks, tears, or punctures that may cause the band to break"); TheraBand leaflet; West Herts; ABUHB. |
-| Set-up: anchor it high on a closed door that opens away from you: so the band can't pull it open | Escalade ("ALWAYS STAND SO THAT THE DOOR OPENS AWAY FROM YOU … the force of the tubes can pull the door open and you can be struck by the door or tube"; the anchor may go "at the top of the door"); GoFit ("Close, latch and lock the door"); Hinge; Prehab Guys ("Anchor a band very high out in front of you"); the demo. |
+| Set-up: fix it high with a door anchor, on a closed door that opens away from you: so the band can't pull it open | Escalade ("ALWAYS STAND SO THAT THE DOOR OPENS AWAY FROM YOU … the force of the tubes can pull the door open and you can be struck by the door or tube"; the anchor may go "at the top of the door"); GoFit ("Close, latch and lock the door"); Hinge; Prehab Guys ("Anchor a band very high out in front of you"); the demo. |
 | Set-up: kneel upright facing the door, a little way back from it | Prehab Guys ("get into a tall kneeling position by having your knees on the ground, fully extended at the hips, back upright"); Physitrack ("Kneel upright facing a resistance band that is securely attached above head height"); the distance is the demo's. |
 | Set-up: reach up and hold the band, one hand each side, slightly tight | Physitrack ("Raise your arms above head height while gathering any slack in the band"); Prehab Guys ("grab onto the band with both hands"). |
 | Set-up: brace the stomach and squeeze the glutes: that keeps the back upright | Prehab Guys ("Engage your glutes and core"; "back upright"); ACE #158 ("Stiffen (“brace”) your abdominal muscles to stabilize your spine"). |
@@ -1786,7 +1786,7 @@ Sources:
 | Line | Source |
 |---|---|
 | Set-up: set the thigh pads snug on top of the thighs | ACE ("adjusting the thigh pad to fit firmly against the top of your thighs"); PureGym ("so they sit tightly against your thighs"); Healthline; Sussex. Life Fitness and Hammer Strength disagree ("stabilize the body without the use of the thigh pads until necessary"); no reason is given either way, so none is said. |
-| Set-up: grip the handles so the forearms are upright at the bottom: that gives you a full range | Hammer Strength ("hands as far out as possible, but still allows the elbows to contact the sides of the body in the down position … This ensures a full range of motion"); the demo (12 s: "hands wide enough so that when we come to the bottom … the forearms are perpendicular"). Andersen 2014 and Buonsenso 2025: grip width changes lat activity little. |
+| Set-up: stand and take hold wide enough that the forearms are upright at the bottom: that gives you a full range | Hammer Strength ("hands as far out as possible, but still allows the elbows to contact the sides of the body in the down position … This ensures a full range of motion"); the demo (12 s: "hands wide enough so that when we come to the bottom … the forearms are perpendicular"). Andersen 2014 and Buonsenso 2025: grip width changes lat activity little.; standing to take hold: Life Fitness ("Stand and grip bar") |
 | Set-up: sit down, feet flat, arms straight | Healthline ("your feet are flat on the floor"); Life Fitness ("Stand and grip bar …, then pull down and sit with thighs under pads"); Western ("Sit down and allow your arms to fully extend"). |
 | Movement: lean back slightly and breathe out as you drive the elbows down to the sides | ACE ("Lean back slightly (no more than a 30 degree angle)"; "Slowly exhale and initiate the downward pull"; "drives your elbows directly down towards the floor"); NASM ("A slight lean back is fine"); Hammer Strength; Western. Life Fitness Insignia leans "slightly forward" on its own machine (flagged below). |
 | Movement: stop when the elbows start going back: going further strains the shoulders | ACE ("you observe your elbows no longer moving downward, but now beginning to move backwards. Avoid any further pulling as this places additiomnal [sic] stresses into the shoulder joint"). |
@@ -1805,7 +1805,7 @@ shoulder-friendly", without a study), and no pulldown source shortens the top (A
 straight arms); nothing contradicts it. A sourced alternative: "If your shoulders pinch, stop the pull
 higher, before your elbows go back" (ACE). **Flagged:** Life Fitness Insignia leans forward and uses the
 thigh pads only "until necessary", against ACE, PureGym and Healthline. **Demo:** a plate-loaded machine
-with two separate handles, so the text says handles; behind-the-neck isn't possible on it, which shows
+with two separate handles, and our lesson has a bar, so the text names neither; behind-the-neck isn't possible on it, which shows
 the Focus rather than contradicts it. **Trim:** the start moves from 34 s to 15 s (the grip-width advice
 and the first reps); the end from 71 s to 70 s. Unanswered for want of a source: a reason for snug thigh
 pads (only StrengthLog, a coaching site); why 30° is the lean limit; how to get the weight back down at
@@ -1864,7 +1864,7 @@ Sources:
 
 | Line | Source |
 |---|---|
-| Set-up: move the seat so the knees line up with the machine's pivot | Cybex VR2 ("Align the axis of the knees with the pivot point of the machine"); Life Fitness; Cybex VR1; Munson ("the pivot point that is highlighted in yellow"); the demo ("push the handle down take the seat or bring it forward"). No source gives a reason. |
+| Set-up: move the seat so the knees line up with the point the machine's arm turns on | Cybex VR2 ("Align the axis of the knees with the pivot point of the machine"); Life Fitness; Cybex VR1; Munson ("the pivot point that is highlighted in yellow"); the demo ("push the handle down take the seat or bring it forward"). No source gives a reason. |
 | Set-up: set the leg pad so it sits just above the ankles | NASM ("the pad sits just above your ankles"); Cybex VR2 ("behind the ankles"); Life Fitness ("just under the ankles"); the demo ("the calf pad goes out or in depending on the length of your leg"). Sources differ on the exact spot (Western and Prehab Guys: nearer the calf); none gives a reason. |
 | Set-up: lower the thigh pad until it's snug: that stops the thighs lifting as you curl | Cybex VR2 ("Lower the thigh stabilization pad across the quads snugly"; "key to preventing elevation of the knee/thigh which is otherwise inevitable during the initial phase of each repetition"); the demo ("placing the knee pad firmly down"). |
 | Set-up: put the pin fully in at a light weight: a half-in pin can let the weights drop | Life Fitness ("Fully insert weight selector pins. Partial insertion can cause weights to fall unexpectedly."); Cybex VR2 ("never be compromised by excessive weight"); the demo (the pin and the add-on weight wheel). |
@@ -1906,16 +1906,16 @@ Sources:
 
 | Line | Source |
 |---|---|
-| Set-up: move the back pad so the knees line up with the machine's pivot | Cybex VR2 ("Align the axis of the knees and adjust the back pad to maintain that position"); Life Fitness; Cybex VR1; Munson. No source gives a reason. |
+| Set-up: move the back pad so the knees line up with the point the machine's arm turns on | Cybex VR2 ("Align the axis of the knees and adjust the back pad to maintain that position"); Life Fitness; Cybex VR1; Munson. No source gives a reason. |
 | Set-up: set the shin pad just above the ankles | Life Fitness ("a comfortable position above the ankle"); Prehab Guys ("just above your ankle joints"); PureGym ("in front of the top of your ankles"); the demo (4–8 s). No source gives a reason; a higher pad lowers the load on the ACL (Escamilla 2012, Nisell 1989), a rehab choice not used here. |
 | Set-up: hold the handles at the sides: they keep you firmly in the seat | Cybex VR2 ("Grip the handles to remain firmly against the seat and maintain proper posture"); PureGym ("This will increase stability"). |
-| Set-up: point the knees straight up: that's kinder to the knee and works the thighs better | Life Fitness ("Rotate the thighs so the knees are pointing upwards … This position is safer for the knee joint and more effective for the Quadriceps muscles"); Cybex VR2. |
+| Set-up: keep the kneecaps facing the ceiling: that's kinder to the knee and works the thighs better | Life Fitness ("Rotate the thighs so the knees are pointing upwards … This position is safer for the knee joint and more effective for the Quadriceps muscles"); Cybex VR2. |
 | Movement: breathe out and straighten the legs to lift the pad | Cybex VR2 ("straighten the knees as far as possible"); PureGym ("until they are fully straight"); breathing: General principles. |
 | Movement: squeeze the thighs for a moment at the top | PureGym ("Hold this position for a second and squeeze your quads"). |
 | Movement: breathe in and lower the pad | Life Fitness; PureGym ("slowly lowering your legs back to the starting position"). |
 | Movement: stop just before the weights touch | Life Fitness ("without letting the resistance rest on the stack"); Cybex VR2 ("without resting"). |
 | Feel: the front of the thighs: those muscles straighten the knee | Prehab Guys ("You will feel the front of the thigh, the quadriceps"); Hinge ("The quadriceps … contract to extend or straighten the knee"). |
-| Watch: legs turning out → knees pointing up | Prehab Guys ("Do not rotate the leg"); Hinge ("If you turn your leg to the side, you start involving the hip flexors"); Life Fitness. |
+| Watch: legs turning out → kneecaps facing the ceiling | Prehab Guys ("Do not rotate the leg"); Hinge ("If you turn your leg to the side, you start involving the hip flexors"); Life Fitness. |
 | Watch: struggling to straighten the legs → drop the weight | PureGym ("If you are struggling to straighten your legs, drop the weight"). |
 
 The Focus ("Lift and lower slowly, no swinging") is supported: Cybex VR2 ("Do not kick"), PureGym (too
@@ -2003,7 +2003,7 @@ Sources:
 | Set-up: push the hips back and bend the knees to reach the bar | ACE 2024 ("sink back into your glutes"); Sussex. |
 | Set-up: grip just outside the legs, both palms facing you: an underhand grip risks tearing a biceps | Sussex ("just outside the legs"); UNMC; NASM (double overhand or mixed); Kapicioglu 2021 (24 deadlift biceps ruptures: "all ruptures occurred in a supinated extremity … holding the bar with both forearms in pronation may prevent or decrease the risk"). ACE teaches the mixed grip as its default; outweighed on safety. |
 | Set-up: hips a little higher than the knees, shoulders over the bar | NASM guide ("hips slightly higher than your knees, with your shoulders directly over or slightly in front of the bar"); Sussex ("shoulders directly above the bar, hips higher than knees"); UNMC; NASM (mistake: "shoulders behind the bar, which makes the lift mechanically difficult"). The demo differs, see below. |
-| Set-up: lift the chest and pull the shoulders down to take the slack out: that keeps the lower back steady | NASM ("pull the slack out of the bar before initiating the lift"); ACE 2024 ("think about pulling back and down to engage the lats. This will help keep your lower back stable"); the demo ("pull her shoulders back"). |
+| Set-up: lift the chest, shoulders down, and pull gently until you feel the bar's weight: that keeps the lower back steady | NASM ("pull the slack out of the bar before initiating the lift"); ACE 2024 ("think about pulling back and down to engage the lats. This will help keep your lower back stable"); the demo ("pull her shoulders back").; Barbell Logic, "Squeeze the Slack Out of the Bar" (read 2027-01-02: "putting force into the barbell but not enough to lift the barbell and plates up off the floor"; "you will feel the weight in your hands") |
 | Movement: breathe in, brace, and push the floor away | NASM guide ("take a deep diaphragmatic breath … brace your core"); HSS ("Inhale to prepare to lift"; "pressing the ground away from you"). |
 | Movement: hips and shoulders rise together | ACE 2024 ("Your shoulders should rise at the same time as your hips"); UNMC; the demo ("her shoulders and her bum leave the ground at the same time"). |
 | Movement: breathe out as you stand tall and squeeze the glutes | HSS ("Exhale and squeeze your glutes"); NASM guide; the demo ("drive the hips forward, squeeze the bum"). |
@@ -2011,7 +2011,7 @@ Sources:
 | Movement: pause at the bottom and brace again before the next rep | ACE 2024 ("At the bottom, pause, reset your hips and repeat"); the demo ("pause, engage the core, shoulders back, and then drive up"). |
 | Feel: the glutes and the backs of the thighs; the grip: the forearms hold the bar | ACE #6 ("the glutes and the back of the thighs should feel the work, NOT the back"); ACE 2024 ("The forearm flexors help maintain grip on the bar"). |
 | Watch: hips shooting up before the chest → chest and hips together | Sussex (look out for "knee and hip extension not at the same time"); ACE 2024 ("don't lead with your rear end"). |
-| Watch: jerking the bar off the floor → take the slack out first | NASM ("Jerky movements or excessive momentum, which reduces force production and safety"; "pull the slack out of the bar"). |
+| Watch: jerking the bar off the floor → pull gently until you feel its weight, then push | NASM ("Jerky movements or excessive momentum, which reduces force production and safety"; "pull the slack out of the bar").; Barbell Logic ("prevents jerking the bar off the floor") |
 | Watch: leaning back at the top → stand tall, ribs over hips | HSS ("Make sure your ribs stay stacked over your hips and you don't arch your back"); NASM guide ("Avoid rounding or arching your back excessively"). |
 
 The Focus ("Back flat; bar stays close to your legs") is supported: ACE #6 ("Keeping the back flat"),
@@ -2115,6 +2115,7 @@ Sources:
 | Movement: finish with the arms straight and the biceps by the ears | The demo ("biceps in line with your ears"); Eleiko ("align the bicep with the ear"). |
 | Movement: breathe in and lower it slowly to the upper chest | NFPT ("Inhale while bringing the bar back to the chest"); ACE ("Slowly return the weight to the shoulders"); the demo. |
 | Movement: keep the knees still: using the legs turns it into a different lift | NFPT ("Don't bend or bounce the knees. A push-press is a power move that involves a lower body drive force"); the demo ("Using your legs is going to turn it into a different movement like the push press"). |
+| Rep: after the last rep, walk forward and set the bar back in the hooks | UNMC, for the squat ("walking with it forward, and then setting it in"); Progressive Rehabilitation & Strength, "Overhead Press Mistake: The Rack Lean" (read 2027-01-02: "When you lean the bar back into the rack instead of walking it back in, you're increasing your risk"; "a small chance that you could miss the hooks"). No certifying body describes it for this lift. |
 | Feel: the fronts and sides of the shoulders, and the backs of the arms | Sussex (anterior deltoid, triceps; lateral deltoid secondary); NFPT ("especially the middle deltoid"); the demo. |
 | Watch: the bar drifting forward → straight up, head through | The demo ("don't let the bar drift forward"); Flagg; Experience Life. |
 | Watch: elbows pointing at the floor at the start → a little in front of the bar | Experience Life ("Gripping the barbell with the elbows pointing to the floor causes the weight to drift forward"; "allow the elbows to drift in front of the bar"). |
@@ -2225,14 +2226,14 @@ Sources:
 | Line | Source |
 |---|---|
 | Set-up: bottom against a wall, feet a step or so in front | The demos (bottom against the wall, a step out); Hinge ("back against a wall, with your feet about a foot out"); StrengthLog (20–30 cm); Back Muscle Solutions ("one step out"). |
-| Set-up: hinge forward a little, hands on the knees | Both demos ("you'll hinge at those hips, take your hands on your knees"); no written source does this: they keep the back on the wall. |
+| Set-up: hinge forward a little, hands just above the knees | Both demos ("you'll hinge at those hips, take your hands on your knees"); no written source does this: they keep the back on the wall. |
 | Set-up: legs straight or nearly straight | Physitrack and StrengthLog (straight); Back Muscle Solutions (a slight bend: locking "can be uncomfortable"); demo 1 straight, demo 2 slightly bent. |
 | Set-up: feet nearer the wall is easier: further out, they move through a bigger range | Hinge ("Start with your feet further away from the wall so your feet move through a bigger range of motion" to make it harder); StrengthLog, A1, Fitness Volt agree; demo 1 ("walk your feet slightly closer … this is actually easier"). |
 | Movement: heels on the floor, toes up toward the shins | HSS ("Lift your toes while keeping heels down"); Physitrack; StrengthLog; demo 2's caption ("Drive heels into ground and pull toes to nose"). |
 | Movement: only the ankles move | Fitness Volt ("Keeping your knees straight and stationary"); StrengthLog (back and buttocks stay on the wall). |
 | Movement: pause at the top, then back down | StrengthLog ("Squeeze at the top"); A1 (a pause at the top); Physitrack ("Hold this position, and then control the movement"). |
 | Feel: front of the shins and tops of the feet | Hinge ("the tops of your feet and front of your shins working"). |
-| Watch: swinging the toes up → under control, all the way | StrengthLog ("avoid using momentum to lift your toes; and make sure you're using a full range of motion"). |
+| Watch: rocking the hips to swing the toes up → under control, all the way | StrengthLog ("avoid using momentum to lift your toes; and make sure you're using a full range of motion").. Where the momentum comes from (the hips, leaving the wall) is how our lesson shows it |
 | Watch: heels lifting → keep them planted | StrengthLog ("without letting your heels leave the ground"); HSS. |
 
 **Line corrected:** the old text had the wall distance backwards ("farther from the wall makes it
@@ -2312,7 +2313,7 @@ Sources:
 | Movement: when you can't hold it, catch yourself on your hands | U Calgary ("When no longer able to maintain controlled lean … catching themselves with hands"); Prehab Guys; Aspetar; the demo. |
 | Movement: push off with the hands to come back up: keeps the way up light | Krommes 2017 ("forcefully pushing with their hands to minimize loading in the concentric phase"); NSCA ("performing a push-up motion"); Prehab Guys; the demo. |
 | Feel: the backs of the thighs working hard, the core holding you straight | Prehab Guys ("You will feel your hamstring muscles working very hard … your core muscles working to keep your trunk in a good position"); U Calgary. |
-| Watch: bending at the hips → stay tall from head to knees | U Calgary ("Bending at the hips" → "Stay tall from head to knees"); Prehab Guys. |
+| Watch: bending at the hips → straight from the knees to the head | U Calgary ("Bending at the hips" → "Stay tall from head to knees"); Prehab Guys. |
 
 The Focus ("Lower as slowly as you can") is supported: U Calgary ("Lean forward slowly until you cannot
 anymore"), Krommes ("brake the forward fall for as long as possible"). The safety line is kept and
@@ -2434,7 +2435,7 @@ Sources:
 |---|---|
 | Set-up: stand or sit tall, shoulders relaxed down and back | Columbia ("Stand or sit up straight"); Hinge ("seated or standing"); ACE ("roll your shoulders down and back"). |
 | Set-up: reach one arm up, bend the elbow, drop the hand down the upper back | ACE ("Reach your right arm to the ceiling … let your right hand drop to the middle of your back"); Prehab Guys ("leading with your elbow towards the ceiling, reach down the middle of your back"); the demo ("reach your arm straight up … bend right elbow to reach for the top of your back"). |
-| Set-up: hold just above the elbow, not on it | ACE ("just above the elbow"); UHD NHS ("Grasp the arm with your other hand just above the elbow"); Sussex ("taking care not to press on the elbow joint"). |
+| Set-up: hold that arm near the elbow, without pressing on the joint | ACE ("just above the elbow"); UHD NHS ("Grasp the arm with your other hand just above the elbow"); Sussex ("taking care not to press on the elbow joint"). |
 | Movement: pull the elbow gently toward the head: it sends the hand further down the back | Hinge ("pull your elbow towards your head to send your hand further down your back"); Harvard ("Pull the raised right elbow gently toward the left"); the demo ("pull right elbow towards your head"). |
 | Movement: stop at a mild stretch, hold, breathe freely | Harvard ("until you feel a mild stretch"; "Don't hold your breath. Breathe deeply and freely"); ACE ("light pressure"). |
 | Feel: the back of the upper arm, sometimes the shoulder | Columbia ("a stretch at the back of your upper arm and shoulder"); Physitrack ("in the back of your upper arm or shoulder"); MedlinePlus. |
@@ -2443,7 +2444,8 @@ Sources:
 
 **Trim:** the demo now ends at 14.5 s (was the video's end): from about 15 s it side-bends to the left,
 which no source read describes for this stretch. **Demo mismatch fixed:** the old text pushed the elbow
-"back"; the demo pulls it toward the head, as most sources do. The Focus is kept and **flagged**: "gentle
+"back"; the demo pulls it toward the head, as most sources do. The Focus is "Gentle pressure is enough"
+(2027-01-02; it was "Gentle pressure; keep your ribs down"): "gentle
 pressure" is supported (ACE "light pressure", Columbia "gentle pressure"), "keep your ribs down" is not
 in any source; Prehab Guys asks for "head up and chest up", which a newcomer could read against it; the
 supported idea is "don't arch your lower back". The safety line is kept and **flagged**: overhead
@@ -2525,7 +2527,7 @@ Sources:
 | Movement: stop where it still feels comfortable and secure | The demo ("maintain a pain-free range of motion"); East Sussex and Doncaster NHS, active external rotation with the elbow at the side ("Only go as far as you can naturally … This will increase over time and should not be forced"); Kaiser ("until you begin to feel tightness in your shoulder"); Jaggi & Alexander ("a safe zone in which the patient feels confident and happy to move their arm"). The upper limit: AAOS #17 ("raising the weight to a vertical position"); HSS ("just above shoulder height"). |
 | Movement: breathe in and lower it slowly back down | General principles; AAOS #17 ("Slowly lower the weight to the starting position to a count of 5"); HSS ("Lower it slowly back down"); the demo. |
 | Band set-up: check the band for nicks or tears: a damaged band can snap | As `bandrow` (Thera-Band manual and leaflet; ABUHB; West Herts). |
-| Band set-up: anchor the band at elbow height, in a closed door or round a sturdy post | The band demo ("anchored to a doorway or wall even with the arm"); Plymouth ("tie onto a door handle or a stable post at waist height"); MSD ("a secure object at waist level"); Kaiser (a doorknob); Hinge Health ("wrapping one end of the band around the handle on the other side, then closing the door. Make sure the band does not accidentally pull the door open"). Door safety as `bandrow` (Escalade, GoFit). |
+| Band set-up: fix the band at elbow height, round a sturdy post or with a door anchor on a closed door that opens away from you (the door: Escalade and GoFit, under `bandpulldown`) | The band demo ("anchored to a doorway or wall even with the arm"); Plymouth ("tie onto a door handle or a stable post at waist height"); MSD ("a secure object at waist level"); Kaiser (a doorknob); Hinge Health ("wrapping one end of the band around the handle on the other side, then closing the door. Make sure the band does not accidentally pull the door open"). Door safety as `bandrow` (Escalade, GoFit). |
 | Band set-up: stand side-on to it, holding the band in the hand farther away | Hinge Health ("With the door at your side, wrap the other end of the band around your hand that is further from the door"); the band demo. |
 | Band set-up: tuck a folded towel between your elbow and your side, elbow bent to a right angle: it helps your arm turn, not lift away | Kaiser ("Squeeze a rolled towel between your elbow and your body for comfort. This will help keep your arm at your side"); MSD ("Place pillow or towel roll between elbow and body"); E3 (band and side-lying alike); the band demo. |
 | Band set-up: step away until the band is slightly tight, your hand in front of you | Hinge Health ("Take a few side steps away from the door so there is some tension in the band"); the band demo, whose hand starts in front of her, not across the belly as Hinge Health and Kaiser ("Start with your forearm across your belly") have it, so the line follows the demo. |

@@ -304,6 +304,7 @@ const EX = {
       ["Elbows tucked in, not flared out to the sides", "flared wide, they stress the shoulder"],
       "Breathe out and press back up over your shoulders",
     ],
+    rep: "After your last rep, rest your upper arms on the floor, then lower the dumbbells beside your hips",
     feel: [
       "Feel it in your chest, the fronts of your shoulders and the backs of your arms",
     ],
@@ -598,8 +599,8 @@ const EX = {
     key: "Squeeze the glute of your back leg",
     // sources for every reason and mistake: docs/sources.md
     setup: [
-      "Rest the top of one foot on the couch or wall behind you",
       ["Hold a chair or a wall as you get in", "it helps you balance"],
+      "Rest the top of one foot on the couch or wall behind you",
       ["Lower that knee onto a cushion", "padding spares your kneecap"],
       "Step the other foot forward so its knee is over the ankle",
       "Rest your hands on your front thigh, a chair or the floor",
@@ -632,7 +633,7 @@ const EX = {
       ["Put one foot in front of the other", "it moves your chest forward while your arms stay put"],
     ],
     move: [
-      "Step and lean gently forward until you feel a stretch across your chest",
+      "Lean gently forward until you feel a stretch across your chest",
       "Stay upright, looking straight ahead",
     ],
     feel: ["Feel it across your chest, and perhaps the front of your shoulder"],
@@ -654,7 +655,7 @@ const EX = {
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Lean your bottom against a wall, feet a step or so in front of it",
-      "Hinge forward a little and rest your hands on your knees",
+      "Hinge forward a little and rest your hands just above your knees",
       "Keep your legs straight or nearly straight",
       ["Step your feet nearer the wall to make it easier", "further out, they move through a bigger range"],
     ],
@@ -665,7 +666,7 @@ const EX = {
     ],
     feel: ["Feel it in the front of your shins and the tops of your feet"],
     watch: [
-      ["Swinging your toes up with momentum", "lift them under control, all the way up"],
+      ["Rocking your hips to swing your toes up", "lift them under control, all the way up"],
       ["Heels lifting off the floor", "keep them planted"],
     ],
     stop: "If your shins cramp, shorten the set and shake it out.",
@@ -722,7 +723,7 @@ const EX = {
     move: [
       "Breathe in and lower the weight behind your head",
       ["Keep the bend in your elbows the same", "bending them more turns it into a triceps exercise"],
-      ["Lower until the weight lightly touches the floor", "the floor limits how far your arms go"],
+      "Lower until the weight lightly touches the floor, or stop sooner if your lower back starts to lift",
       "Breathe out and pull it back until it's over your chest",
     ],
     feel: [
@@ -906,7 +907,7 @@ const EX = {
         kit: ["band", "door", "towel"], muscles: { main: ["reardelts"], help: [] },
         setup: [
           ["Check the band for nicks or tears", "a damaged band can snap"],
-          "Anchor the band at elbow height, in a closed door or round a sturdy post",
+          "Fix the band at elbow height, round a sturdy post or with a door anchor on a closed door that opens away from you",
           "Stand side-on to it, holding the band in the hand farther away",
           EXTROT.towel,
           "Bend your elbow to a right angle",
@@ -1145,12 +1146,12 @@ const EX = {
     muscles: { main: ["triceps"], help: ["lats"] },
     type: "stretch", level: "beginner", easyOn: [], loads: [],
     kit: [], film: true,
-    key: "Gentle pressure; keep your ribs down",
+    key: "Gentle pressure is enough",
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Stand or sit tall, shoulders relaxed down and back",
       "Reach one arm up, then bend the elbow and drop your hand down your upper back",
-      "Hold that arm with your other hand, just above the elbow, not on it",
+      "Hold that arm near the elbow with your other hand, without pressing on the joint",
     ],
     move: [
       ["Gently pull the elbow toward your head", "that sends your hand further down your back"],
@@ -1471,7 +1472,7 @@ const EX = {
     // sources for every reason and mistake: docs/sources.md
     setup: [
       ["Check the band for nicks or tears", "a damaged band can snap"],
-      ["Anchor it high on a closed door that opens away from you", "so the band can't pull it open"],
+      ["Fix it high with a door anchor, on a closed door that opens away from you", "so the band can't pull it open"],
       "Kneel upright facing the door, a little way back from it",
       "Reach up and hold the band, one hand on each side, so it's slightly tight",
       ["Brace your stomach and squeeze your glutes", "that keeps your back upright"],
@@ -1528,7 +1529,7 @@ const EX = {
       { id: "aafaCFMvDKk", label: "Band on a door", start: 10, end: 44, kit: ["band", "door"],
         setup: [
           ["Check the band for nicks or tears", "a damaged band can snap"],
-          ["Anchor it low on a closed door that opens away from you", "so the band can't pull it open"],
+          ["Fix it low with a door anchor, on a closed door that opens away from you", "so the band can't pull it open"],
           "Sit facing the door, legs out in front, feet against it",
           "Hold an end in each hand, arms straight",
         ],
@@ -1762,7 +1763,7 @@ const EX = {
     // sources for every reason and mistake: docs/sources.md
     setup: [
       "Set the thigh pads snug on top of your thighs",
-      ["Grip the handles so your forearms are upright at the bottom", "that gives you a full range"],
+      ["Stand and take hold wide enough that your forearms are upright at the bottom", "that gives you a full range"],
       "Sit down, feet flat, arms straight",
     ],
     move: [
@@ -1899,7 +1900,7 @@ const EX = {
       "Push your hips back and bend your knees to reach the bar",
       ["Grip it just outside your legs, both palms facing you", "an underhand grip risks tearing a biceps"],
       "Hips a little higher than your knees, shoulders over the bar",
-      ["Lift your chest and pull your shoulders down to take the slack out", "that keeps your lower back steady"],
+      ["Lift your chest, shoulders down, and pull gently until you feel the bar's weight", "that keeps your lower back steady"],
     ],
     move: [
       "Breathe in, brace, and push the floor away",
@@ -1914,7 +1915,7 @@ const EX = {
     ],
     watch: [
       ["Hips shooting up before your chest", "lift your chest and hips together"],
-      ["Jerking the bar off the floor", "take the slack out first, then push"],
+      ["Jerking the bar off the floor", "pull gently until you feel its weight, then push"],
       ["Leaning back at the top", "stand tall with your ribs over your hips"],
     ],
     stop: "If your lower back rounds or hurts, stop and lighten the weight.",
@@ -1979,6 +1980,7 @@ const EX = {
       "Breathe in and lower it slowly to your upper chest",
       ["Keep your knees still", "using your legs turns it into a different lift"],
     ],
+    rep: "After your last rep, walk forward and set the bar back in the hooks",
     feel: [
       "The fronts and sides of your shoulders, and the backs of your arms",
     ],
@@ -2103,7 +2105,7 @@ const EX = {
     move: [
       ["Curl up until your shoulder blades just leave the floor", "any higher stresses the discs in your spine"],
       "Keep your head in line with your shoulders, moving as one piece",
-      ["Hold for about eight seconds, breathing normally", "short holds keep the muscles from tiring out"],
+      ["Hold for about eight seconds, breathing normally", "short holds build endurance without cramps"],
       "Lower, rest a moment, and go again",
     ],
     rep: "Do the reps for one side, then bend the other knee instead",
@@ -2142,7 +2144,7 @@ const EX = {
     ],
     feel: ["Feel the backs of your thighs working hard, and your core holding you straight"],
     watch: [
-      ["Bending at the hips", "stay tall from your head to your knees"],
+      ["Bending at the hips", "stay straight from your knees to your head"],
     ],
     stop: "Stop if you feel a sharp pull or a cramp at the back of your thigh.",
     videos: [
@@ -2187,7 +2189,7 @@ const EX = {
     key: "Slow on the way back up",
     // sources for every reason and mistake: docs/sources.md
     setup: [
-      "Move the seat so your knees line up with the machine's pivot",
+      "Move the seat so your knees line up with the point the machine's arm turns on",
       "Set the leg pad so it sits just above your ankles",
       ["Put the pin fully in at a light weight", "a half-in pin can let the weights drop"],
       ["Lower the thigh pad until it's snug", "that stops your thighs lifting as you curl"],
@@ -2221,10 +2223,10 @@ const EX = {
     key: "Lift and lower slowly, no swinging",
     // sources for every reason and mistake: docs/sources.md
     setup: [
-      "Move the back pad so your knees line up with the machine's pivot",
+      "Move the back pad so your knees line up with the point the machine's arm turns on",
       "Set the shin pad just above your ankles",
       ["Hold the handles at your sides", "they keep you firmly in the seat"],
-      ["Point your knees straight up", "that's kinder to the knee and works your thighs better"],
+      ["Keep your kneecaps facing the ceiling", "that's kinder to the knee and works your thighs better"],
     ],
     move: [
       "Breathe out and straighten your legs to lift the pad",
@@ -2236,7 +2238,7 @@ const EX = {
       ["The front of your thighs", "those muscles straighten your knee"],
     ],
     watch: [
-      ["Legs turning out", "keep your knees pointing up"],
+      ["Legs turning out", "keep your kneecaps facing the ceiling"],
       ["Struggling to straighten your legs", "drop the weight"],
     ],
     stop: "If your kneecaps hurt, use a lighter weight and stop short of straightening your legs fully.",
@@ -2360,7 +2362,7 @@ const KIT = {
   space: { name: "room to walk" },
   anchor: { name: "a partner or heavy anchor for your ankles" },
   band: { name: "a resistance band", gear: "bands" },
-  door: { name: "a door to anchor the band", gear: "bands" },
+  door: { name: "a door with a door anchor", gear: "bands" },
   barbell: { name: "a barbell with plates", gear: "gym" },
   rack: { name: "a rack", gear: "gym" },
   legpress: { name: "a leg press machine", gear: "gym" },
