@@ -3,11 +3,12 @@
 HN_MAT=('mat',-64,100,74)
 HN_W=37.      # each ankle from the middle, cm: his shoulder joints are 18, his hip joints 10.8
 HN_SEAT=9.6      # the hip joint above the floor, his seat flattened under it, cm
-HN_F,HN_B=76.,57.      # how far the knee of the front leg and of the back leg go down, degrees: a hand's breadth of air is left under them
+HN_F,HN_B=81.,76.      # how far the knee of the front leg and of the back leg go down, degrees: almost to the mat, a few fingers of air left under them
+HN_SINK=.6      # and how much further the buttock his knees lean to is flattened, all his weight on it, cm
 HN_LEAN=(22.,20.,18.,8.,2.)      # how far his pelvis, lower back, chest, neck and head lean back, degrees: tall, a little weight on his hands
-HN_TIP=(7.,11.,2.)      # knees down to one side: how far his pelvis tips on to that side and turns that way, and how much of the turn his chest follows, degrees
-HN_TOE=24.      # how far each foot turns on its heel as the knee goes all the way out or in, degrees
-HN_ROLL=.86      # how far the foot rolls on to its edge, as a part of what its shin asks for
+HN_TIP=(17.,23.,4.)      # knees down to one side: how far his pelvis tips on to that side and turns that way, and how much of the turn his chest follows, degrees
+HN_TOE=8.      # how far each foot turns on its heel as the knee goes all the way out or in, degrees: little, or it leaves its place on the mat
+HN_ROLL=.95      # how far the foot rolls on to its edge, as a part of what its shin asks for
 HN_HAND=(150.,.42)      # his hands: which way the fingers point, degrees from straight ahead, outwards; and how far out they are for each cm behind his shoulders
 HN_DROP=(9.,12.)      # how far his collarbones come down as he props himself up, and how much further as his hips tip, so that his hands stay where they are, degrees
 HN_SOFT=2.3      # how much further than an arm that looks straight his elbows are from locked, cm
@@ -42,7 +43,7 @@ def hn_trunk(tip,lean=HN_LEAN,over=0.,round_=0.,look=0.):      # tip: -1..1, his
     R=stand(); g=lambda l,r,t:ry(-t)@rx(r)@rz(l); pe,lu,tx,ne,he=lean; p,y,c=(v*tip for v in HN_TIP)
     turn(R,['pelvis'],g(pe+.5*round_,p,y)); turn(R,['lumbar'],g(lu+.2*round_,.45*p+.35*over,.6*y)); turn(R,['thorax']+ARM('R')+ARM('L'),g(tx-.5*round_,over,c)); turn(R,['neck'],g(ne-.9*round_,.7*over,.6*c+.45*look)); turn(R,['head'],g(he-.8*round_,.5*over,.3*c+look)); return rotations(R,None)
 def hn_body(tip,**k):      # his trunk sat on the floor: the hip on the side his knees are on stays as low, the other comes up
-    D=hn_trunk(tip,**k); P=fk(D,np.zeros(3)); a,b=(P[IDX['upperleg01'+s]] for s in('.R','.L')); m=(a+b)/2; return D,fk(D,P[IDX['root']]+np.array([0,FL+HN_SEAT,2.*tip])-np.array([m[0],min(a[1],b[1]),m[2]]))
+    D=hn_trunk(tip,**k); P=fk(D,np.zeros(3)); a,b=(P[IDX['upperleg01'+s]] for s in('.R','.L')); m=(a+b)/2; return D,fk(D,P[IDX['root']]+np.array([0,FL+HN_SEAT-HN_SINK*abs(tip),2.*tip])-np.array([m[0],min(a[1],b[1]),m[2]]))
 def hn_wrists():      # where his hands stand, from how he sits with his knees up: his arms long
     if 'wr' not in _HN:
         D,P=hn_body(0.); _HN['wr']={}
@@ -52,7 +53,7 @@ def hn_wrists():      # where his hands stand, from how he sits with his knees u
     return _HN['wr']
 def hn_reach(D,P,s,wr,pole,drop):      # an arm to a wrist, the collarbone down a little; a wrist further off than his arm is long slides in along the mat
     sg=1. if s=='.R' else -1.
-    for _ in range(5): H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); q=max(4.,(long_arm(P,s)+.9)**2-(H[1]-wr[1])**2)**.5; v=(wr-H)*[1,0,1]; n=np.linalg.norm(v); wr=wr if n<=q else np.array([H[0],wr[1],H[2]])+v*q/n; k=ik2(H,wr,np.linalg.norm(E_-H),np.linalg.norm(A-E_),pole); P=arm_set(D,P,s,unit(k-H),unit(wr-k)); D['clavicle'+s]=D['spine01']@rx(sg*drop); P=fk(D,P[IDX['root']])
+    for _ in range(5): H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); q=max(4.,(long_arm(P,s)+.9)**2-(H[1]-wr[1])**2)**.5; v=(wr-H)*[1,0,1]; n=np.linalg.norm(v); w=wr if n<=q else np.array([H[0],wr[1],H[2]])+v*q/n; k=ik2(H,w,np.linalg.norm(E_-H),np.linalg.norm(A-E_),pole); P=arm_set(D,P,s,unit(k-H),unit(w-k)); D['clavicle'+s]=D['spine01']@rx(sg*drop); P=fk(D,P[IDX['root']])
     return P
 def hn_arms(D,P,which=('.R','.L'),drop=0.,slide=(0.,0.)):      # slide: how far his left hand has slid forward and out along the mat, cm
     wr=dict(hn_wrists()); wr['.L']=wr['.L']+np.array([slide[0],0,-slide[1]])
@@ -89,19 +90,21 @@ def hn_tall(u): return hn_at(-HN_B,-HN_F,round_=HN_LOW*(1-hn_e(u)))      # knees
 HN_LOW=36.
 HN_SLIDE=(12.,8.)      # his far hand slides beside his hip as he leans away from it: behind him it would hide the arm, cm
 HN_OVER=(17.,46.)      # leaning over, and slumped, degrees
-HN_PUSH=(5.,20.,86.,65.)      # the other mistake: how far he leans over the knee he pushes, how hunched he is as he does, how far each knee is pushed down, degrees
+HN_EASY=.85      # before he pushes, his knees are as far down as is easy, a part of the whole way
+HN_PUSH=(5.,20.,85.,65.)      # the other mistake: how far he leans over the knee he pushes, how hunched he is as he does, how far each knee is pushed down, degrees
 def hn_palm(s,fe):      # his hand on top of his knee, fingers over it: how it is turned as his thigh is, and its wrist from the knee joint, so that the palm just rests on the skin
     if ('palm',s) not in _HN:
         sg=1. if s=='.R' else -1.; H=HAND[s]; W0=basis(unit(np.array([.5,-.5,.8*sg])),np.array([-.2,-1.,-.35*sg]))@basis(H['hd'],H['pn']).T; _HN['palm',s]=(fe.T@W0,None)
-        D,P,_=hn_force(1.); X=deform(D,P); n=RESTB; b=np.argmax(WB,1); own=lambda *q:np.isin(b,[i for m,i in IDX.items() if m.startswith(q) and m.endswith(s)]); h,l=X[own('wrist','meta','finger')],X[own('upperleg','lowerleg')]; gap=60.
-        for v in h: q=l[np.hypot(l[:,0]-v[0],l[:,2]-v[2])<1.3]; gap=min(gap,v[1]-q[:,1].max()) if len(q) else gap
-        K=P[IDX['lowerleg01'+s]]; fe1=D['upperleg02'+s]; _HN['palm',s]=(fe1.T@W0,fe1.T@(P[IDX['wrist'+s]]-np.array([0,gap+.3,0])-K)); print('LOG hip: palm down on his knee by',round(float(gap),1))
+        for _ in range(3):      # settled in three goes: each moves the arm a little, and with it the skin
+            D,P,_=hn_force(1.); X=deform(D,P); b=np.argmax(WB,1); own=lambda *q:np.isin(b,[i for m,i in IDX.items() if m.startswith(q) and m.endswith(s)]); h,l=X[own('wrist','meta','finger')],X[own('upperleg','lowerleg')]; gap=60.
+            for v in h: q=l[np.hypot(l[:,0]-v[0],l[:,2]-v[2])<1.3]; gap=min(gap,v[1]-q[:,1].max()) if len(q) else gap
+            K=P[IDX['lowerleg01'+s]]; fe1=D['upperleg02'+s]; _HN['palm',s]=(fe1.T@W0 if _HN['palm',s][1] is None else _HN['palm',s][0],fe1.T@(P[IDX['wrist'+s]]-np.array([0,gap+.3,0])-K)); print('LOG hip: palm down on his knee by',round(float(gap),1))
     return _HN['palm',s]
 def hn_force(u):      # his hand comes off the floor on to the knee that is turned out (to .5) and pushes it down
-    e,f=hn_e(u/.5),hn_e(u/.5-1); g=e*.6+f*.4; over,hunch,r,l=HN_PUSH; s='.R'
-    D,P=hn_body(1.,over=over*g,round_=hunch*g,look=38.*g); D['hn']=np.ones(1); P=hn_leg(D,P,'.R',HN_F+(r-HN_F)*f); P=hn_leg(D,P,'.L',HN_B+(l-HN_B)*f); P=hn_arms(D,P,('.L',),sum(HN_DROP)+6*g)
+    e,f=hn_e(u/.5),hn_e(u/.5-1); g=e*.6+f*.4; over,hunch,r,l=HN_PUSH; s='.R'; tip=HN_EASY+(1-HN_EASY)*f; r0,l0=HN_F*HN_EASY,HN_B*HN_EASY
+    D,P=hn_body(tip,over=over*g,round_=hunch*g,look=38.*g); D['hn']=np.ones(1); P=hn_leg(D,P,'.R',r0+(r-r0)*f); P=hn_leg(D,P,'.L',l0+(l-l0)*f); P=hn_arms(D,P,('.L',),HN_DROP[0]+HN_DROP[1]*tip+6*g)
     fe=D['upperleg02'+s]; Q,o=hn_palm(s,fe); K=P[IDX['lowerleg01'+s]]; top=K+(np.array([-11.,17.,-11.]) if o is None else fe@o); F,W0,_=bd_flat(s); W0=ry(-HN_HAND[0])@W0; W1=fe@Q; w0=hn_wrists()[s]; w=w0+(top-w0)*e+np.array([-2.,9.,9.])*np.sin(np.pi*e); W_=slerp(W0,W1,e); E1=easy_hand(s,.5)
-    P=hn_reach(D,P,s,w,np.array([-1.,.1-.6*e,.55-.2*e]),HN_DROP[0]+HN_DROP[1]*(1-e))
+    P=hn_reach(D,P,s,w,np.array([-1.,.1-.6*e,.55-.2*e]),HN_DROP[0]+HN_DROP[1]*tip*(1-e))
     for n,m in F.items(): D[n+s]=W_@slerp(m,E1.get(n,E1.get(n+s,m)),.3*e)
     settle(D,P,s); return D,fk(D,P[IDX['root']]),[HN_MAT]
 MOVES.update(hnover=hn_over,hnback=hn_back,hnfall=hn_fall,hnsit=hn_sit,hnslump=hn_slump,hnforce=hn_force,hntall=hn_tall,**{f'hng{i}':hn_grow(i) for i in range(5)})

@@ -6,7 +6,7 @@ BEATS=[
  B([('move0',.2)],[('under','plain',0,0,.4),('under','plain',0,1,3.3),('under','plain',1,1,1.9)],[C(.2,5.4,'Reach under','breathing out'),('reach',.3,3.4)]),
  B([('move1',.2)],[('work','plain',0,0,.2),('work','plain',0,1,2.8),('round','plain',0,1,1.1),('side','plain',1,1,1.7)],[C(.2,2.5,'Hand','behind your head'),C(2.6,5.6,'Elbow up','look up too'),('elbow',1.2,2.8)]),
  B([('move2',.3)],[('round','plain',1,0,1.),('work','plain',1,0,2.4),('work','plain',0,1,2.4),('work','plain',1,1,.2)],[C(.3,1.6,'Move slowly'),C(1.7,5.9,'Stay put','hand and both knees'),('stay',1.8,5.9)]),
- B([('rep',.3)],[('work','plain',1,0,2.),('under','plain',1,0,1.4),('swap','plain',0,1,.75),('swapb~','plain',0,0,.45),('swapb~','plain',0,1,.75),('underb~','plain',0,1,1.55),('other~','plain',0,1,2.1),('other~','plain',1,1,.4)],[C(.3,2.4,'Under, then up','that counts as one'),C(3.9,9.3,'Then switch','to your other side')]),
+ B([('rep',.3)],[('work','plain',1,0,2.),('under','plain',1,0,1.4),('swap','plain',0,1,.75),('swapb~','plain',0,0,.45),('swapb~','plain',0,1,.75),('underb~','plain',0,1,1.55),('other~','plain',0,1,2.1),('other~','plain',1,1,.4)],[C(1.1,3.7,'Under, then up','that counts as one'),C(3.9,8.2,'Then switch','to your other side')]),
  B([('feel0',.4)],[('work','plain',0,0,2.9),('work','plain',0,1,1.9)],[C(.4,3.,'Middle back','most of the turn'),('land',1.,2.8,'mid',-.1,-1.)]),
  B([('watch0',.4)],[('side','plain',1,1,.5),('drift','plain',0,0,.4),('drift','plain',0,1,1.6),('drift','plain',1,1,1.6),('drift','plain',1,0,1.4),('drift','plain',0,0,1.6)],[C(1.2,4.1,'Not this','hips drifting forward',True),('drifted',.9,7.),C(4.3,7.,'This','hips over your knees')]),
  B([('remember',.1),('key',1.)],[('round','plain',1,.4,.6),('hips','plain',1,0,2.3),('hips','plain',0,1,2.1),('round','plain',.4,0,.6),('work','plain',1,0,2.2)],[C(1.,2.4,'Twist','from your upper back'),C(2.5,5.3,'Hips still'),('over',2.5,5.3)]),
@@ -18,7 +18,8 @@ SAME={'Elbow up':'move1','Reach under':'move0','Hips still':'key','Stay put':'mo
 def ahead(m,n,gap,least=.05,far=9.):      # an arrow along what is left of its way
     q=np.array(A(m.p)[n])[m.i:]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q*m.z,axis=0),axis=1))] if len(q)>1 else np.zeros(1)
     if l[-1]-gap<least: return
-    m.arrow([[np.interp(x,l,q[:,j]) for j in(0,1)] for x in np.linspace(max(gap,l[-1]-far),l[-1],24)],a=min(1.,(l[-1]-gap-least)/.03)*sm(np.clip((far+gap+.1-l[-1])/.1,0,1)))
+    x=np.linspace(max(gap,l[-1]-far),l[-1],24); f=[np.polyfit(x-x[0],np.interp(x,l,q[:,j]),2) for j in(0,1)]      # one easy curve: his elbow's own way wavers a little
+    m.arrow([[np.polyval(c,y-x[0]) for c in f] for y in x],a=min(1.,(l[-1]-gap-least)/.03)*sm(np.clip((far+gap+.1-l[-1])/.1,0,1)))
 def reach(m):      # where his fingertips are going: one sweep across under him, not their exact way, and broken where it passes behind his other arm; coming down from behind his head, only once they are low, clear of his face
     if m.p=='work' and m.i>.6*m.last: return
     a,b=m.at('tntip'),m.at('tntip',0 if m.p=='work' else -1); v=(b-a)*m.z; L=np.linalg.norm(v); n=np.array([-v[1],v[0]])/max(L,1e-6)/m.z; n=-n*np.sign(n[1] or 1); g=.05/max(L,1e-6)
