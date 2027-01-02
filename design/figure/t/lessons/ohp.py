@@ -13,7 +13,7 @@ BEATS=[
  B([('move2',.1)],[('top','plain',0,1,1.3),('top','plain',1,1,.5),('ears','plain',0,0,1.8)],[C(.2,1.75,'Arms straight'),('arms',.9,1.75),C(1.85,3.5,'Biceps','by your ears'),('ears',1.9,3.5)]),
  B([('move3',.1)],[('work','plain',1,1,.1),('work','plain',1,0,2.5),('work','plain',0,0,.4)],[C(.2,2.9,'Breathe in','and lower slowly'),('down',.3,2.7)]),
  B([('move4',.1)],[('side','plain',0,1,1.8),('side','plain',1,1,.2),('side','plain',1,0,2.),('side','plain',0,0,.1)],[C(.2,4.,'Knees still','only your arms move'),('still',.3,4.)]),
- B([('rep',.1)],[('off','plain',1,1,.2),('off','plain',1,0,3.6),('off','plain',0,0,.4)],[C(.2,2.5,'When you finish','walk forward'),('ahead',.3,1.5),C(2.7,4.1,'Set the bar','in the hooks'),('down',2.8,4.1)]),
+ B([('rep',.1)],[('off','plain',1,1,.2),('off','plain',1,0,3.6),('off','plain',0,0,.4)],[C(.2,2.5,'When you finish','walk forward'),('ahead',.3,2.4),C(2.7,4.1,'Set the bar','in the hooks'),('down',2.8,4.1)]),
  B([('feel0',.1)],[('front','real',0,0,.4),('front','real',0,1,1.3),('front','real',1,1,.2),('low','real',1,1,.3),('low','real',1,.86,1.5)],[C(.15,1.9,'Shoulders','front and sides'),('land',.3,1.8,'deltF'),C(2.,3.6,'And here','backs of your arms'),('land',2.05,3.5,'tri')]),
  B([('watch0',.1)],[('drift','plain',0,0,.3),('drift','plain',0,1,1.3),('drift','plain',1,1,.9),('drift','plain',1,0,.8),('side','plain',0,1,2.),('side','plain',1,1,.7)],[('path',.15,5.9),C(.5,2.45,'Not this','bar drifting forward',True),C(3.05,4.5,'This','straight up'),C(4.55,5.9,'Head through','under the bar')]),
  B([('remember',.1),('key',1.)],[('tall','real',0,0,.6),('tall','real',0,1,1.3),('tall','real',1,1,1.6),('work','real',0,0,.4)],[C(1.,2.1,'Squeeze','your glutes'),('glute',1.,2.1),C(2.2,3.5,'Stay tall',"don't lean back"),('tall',2.2,3.45)]),
@@ -45,7 +45,7 @@ def shift(m,d):      # the way the bar goes: under the near plate, or beside the
 def up(m): shift(m,-1)
 def down(m): shift(m,1)
 def back(m): c,_=edge(m,'footB',(-1,0),.03); m.arrow([c,c-[.05+.06*m.grow(),0]])      # behind his rear heel
-def ahead(m): a,b=m.at('toeR'),m.at('toeL'); c=np.array([max(a[0],b[0])+.03,max(a[1],b[1])]); m.arrow([c,c+[.05+.06*m.grow(),0]])      # in front of his front toes
+def ahead(m): c,_=edge(m,'footB',(-1,0),.03); m.arrow([c-[.12,0],c-[.07-.06*m.grow(),0]])      # behind his rear heel, the way he walks: the rack's foot is in front of him
 def wide(m):      # each foot under its shoulder
     for s in'RL': a,b=m.at('sho'+s),m.at('ank'+s); m.line([a,a+(b-a)*max(.2,m.grow())]); m.dot(a,.012)
 def brace(m):      # round his middle, like a belt
