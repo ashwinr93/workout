@@ -25,7 +25,7 @@ def push(m):      # behind the pin's knob, the way it goes in
     o=m.at('lcpinin'); v=(m.at('lcpin')-o)*m.z; v=v/np.linalg.norm(v)/m.z; c=o-v*.05; m.arrow([c-v*(.06+.05*m.grow(.4)),c])
 def press(m,off=.15): c=m.at('lcpost')+[-off,0]; m.arrow([c+[0,-.13],c+[0,-.13+.15*max(.3,m.grow(1.))]])      # ahead of the thigh pad, down
 def arc(m,to):      # ahead of his toes, along what is left of their way round
-    q=np.array(A(m.p)['lctoe']); c=np.array(A(m.p)['lcpivot'][0]); q=c+(q-c)*1.19; s=q[m.i:] if to else q[:m.i+1][::-1]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(s,axis=0)*m.z,axis=1))]
+    q=np.array(A(m.p)['lctoe']); c=np.array(A(m.p)['lcpivot'][0]); q=c+(q-c)*1.25; s=q[m.i:] if to else q[:m.i+1][::-1]; L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(s,axis=0)*m.z,axis=1))]
     if L[-1]<.17: return
     t=np.linspace(.1,L[-1],16); m.arrow([(np.interp(x,L,s[:,0]),np.interp(x,L,s[:,1])) for x in t],a=min(1.,(L[-1]-.17)/.05))
 def down(m): arc(m,1)

@@ -1,16 +1,17 @@
 # legcurl.py: the seated leg curl on a machine. Read at the end of moves.py, after legext.py. The machine is put together from gym.py's parts; one leg (lx_leg) is the leg extension's, his trunk against the pad the incline press's. Every name of its own starts with lc.
 # He sits facing +x, the crease between the seat and the back pad at x=0 once the seat is where it should be. The lever turns about a pivot beside his knees; everything hangs from how far it has turned, and his legs follow it: the roller, BEHIND them, always just touches them.
 LC_SEAT=(62.,9.,17.)      # the seat's face at the crease: how high off the floor; how much its front is tipped up, degrees; half its width
-LC_LONG=21.      # how far forward the seat goes: short, so that the backs of his thighs stay in sight ahead of it
+LC_LONG=20.      # how far forward the seat goes: short, so that the backs of his thighs stay in sight ahead of it
+LC_THICK=5.      # how thick its pad is: thin enough for the roller to come back under it, cm
 LC_BACK=72.      # how steep the back pad is, degrees from flat
 LC_HEAD=(9.,4.)      # he looks straight ahead: how far his neck and head lean back, degrees
 LC_GIVE=.7      # how far he settles into the pads, cm
-LC_TURN=(98.,91.,-19.)      # how far the lever is forward of hanging straight down: resting on its stop, the weights down; at the start of a rep, his legs almost straight and the weights just apart; and curled, under the seat, degrees
+LC_TURN=(98.,91.,-24.)      # how far the lever is forward of hanging straight down: resting on its stop, the weights down; at the start of a rep, his legs almost straight and the weights just apart; and curled, under the seat, degrees
 LC_CAM=14.      # the wheel the cable winds on: it lifts the stack this much for each radian the lever turns, cm
-LC_ROLL=(35.5,5.2,34.)      # the roller: how far down the lever from the pivot, its radius and its length
+LC_ROLL=(38.5,5.2,34.)      # the roller: how far down the lever from the pivot (right above his heels: higher up, it looks half way up his calves once they hang), its radius and its length
 LC_OFF=9.4      # how far behind the pivot's line the arm runs, so that the roller sits behind his legs
 LC_ARMZ=21.      # how far from the middle the arm is: beyond the far knee
-LC_PLAN=25.      # his feet hang: how far his toes point down from square to his shins, degrees
+LC_PLAN=17.      # his feet hang: how far his toes point down from square to his shins, degrees
 _LC={}
 lc_seat=lambda:(lambda t:(np.array([0.,FL+LC_SEAT[0],0.]),np.array([np.cos(t),np.sin(t),0.]),np.array([-np.sin(t),np.cos(t),0.])))(np.radians(LC_SEAT[1]))      # its crease, forward along it, straight out of it
 # ---- his body
@@ -58,7 +59,7 @@ def lc_bar(lift): c,e,m=lc_top(); return c+m*(LC_TPAD[3]+2.6)+np.array([0,lift,0
 def lc_grip(s,lift=0.): x,y,t=LC_GRIP; ax=unit(np.array([t,1.,0.])); return lc_bar(lift)+ax*y+np.array([0,0,x if s=='.R' else -x]),ax
 def lc_machine(a,r=None,shift=0.,lift=0.,side=-1.,pin=0.):      # the lever turned so far, the roller so far down it, the seat moved, the thigh pad so far above his thighs; side: which knee the lever is beside (-1 his left); pin: how far out it is drawn
     r=LC_ROLL[0] if r is None else r; c,e,m=lc_seat(); s_=np.array([shift,0,0]); c=c+s_; b,n=ip_dir(LC_BACK); z=np.array([0,0,1.]); y=np.array([0,1.,0]); K=lc_pivot(); ax=z*side; pt=lambda x,h,q=0.: np.array([x,FL+h,q]); o=[]
-    o+=gym_pad(c-e*13.,e,m,LC_LONG+13.,2*LC_SEAT[2],6.5)+gym_pad(c+b*4.,b,n,72.,31.,7.5)
+    o+=gym_pad(c-e*13.,e,m,LC_LONG+13.,2*LC_SEAT[2],LC_THICK)+gym_pad(c+b*4.,b,n,72.,31.,7.5)
     # the seat's carriage: a sleeve on the rail, a post up behind the pad
     q=c+b*30.-n*10.4; o+=gym_beam(c-e*9.-m*8.6,c+e*(LC_LONG-9.)-m*8.6,7.,3.,up=m)+gym_beam(pt(c[0]+3.,LC_RAIL+3.),c+e*3.-m*9.,7.,9.,up=(1.,0,0))+gym_slide(pt(c[0]+3.,LC_RAIL),(1.,0,0),z,(15.,10.,8.))+gym_beam(c-e*8.-m*9.8,q,6.,4.,up=n)+gym_beam(q,c+b*60.-n*10.4,6.,4.,up=n)
     # the frame: a beam along the floor to the tower with a foot at the back, two posts, the rail between them
