@@ -100,11 +100,12 @@ async function runBrowser(name, launcher, opts) {
     await page.evaluate(() => Workout.exit());
 
     // 2. A real workout with real clicks: a talking demo, one of our own films, a silent demo, a talking demo again,
-    // whichever exercises those are by now
+    // whichever exercises those are by now (the demos' own films set aside, if they have one)
     await page.evaluate(() => { Sound.mode = "video"; });                 // left in Video last time…
     await page.evaluate(() => {
-      const of = (want) => Object.keys(EX).filter((k) => !EX[k].time && !WARMUP.includes(k) && want(EX[k])), talks = of((e) => !e.film && e.videos[0].voice);
-      const day = [talks[0], of((e) => e.film)[0], of((e) => !e.film && !e.videos[0].voice)[0], talks[1]];
+      const of = (want) => Object.keys(EX).filter((k) => !EX[k].time && !WARMUP.includes(k) && want(EX[k])), talks = of((e) => e.videos[0].voice), silent = of((e) => !e.videos[0].voice);
+      const film = silent.find((k) => EX[k].film), day = [talks[0], film, silent.find((k) => k !== film), talks[1]];
+      for (const k of day) if (k !== film) delete EX[k].film;
       UI.openDay(parsePlan(`v1/t:T/mon:A:${day.map((k) => `${k}.3x10`).join(",")}`).plan.days[0]);
     });
     await page.click("#wu-toggle");                                         // skip the warm-up

@@ -1,0 +1,234 @@
+{
+ "name": "Chest supported incline row",
+ "seconds": 59.2,
+ "loop": 32.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 3.16,
+   "clip": "name",
+   "text": "Chest supported incline row."
+  },
+  {
+   "at": 3.26,
+   "until": 5.36,
+   "clip": "works",
+   "text": "This one works your upper back and lats."
+  },
+  {
+   "at": 6.85,
+   "until": 11.66,
+   "clip": "kit",
+   "text": "You need dumbbells and an adjustable bench, set to about 45\u00b0."
+  },
+  {
+   "at": 12.0,
+   "until": 17.1,
+   "clip": "setup0",
+   "text": "Lie chest-down, your head above the pad: the bench holds you up, sparing your lower back."
+  },
+  {
+   "at": 17.8,
+   "until": 20.38,
+   "clip": "setup1",
+   "text": "The balls of your feet on the floor behind you."
+  },
+  {
+   "at": 21.4,
+   "until": 25.13,
+   "clip": "setup2",
+   "text": "Let the dumbbells hang at arm's length, handles turned halfway in."
+  },
+  {
+   "at": 26.7,
+   "until": 31.53,
+   "clip": "move0",
+   "text": "Breathe out and drive your elbows back, about 45 degrees out from your sides."
+  },
+  {
+   "at": 32.1,
+   "until": 36.89,
+   "clip": "move1",
+   "text": "Row until your upper arms line up with your body, shoulder blades squeezed together."
+  },
+  {
+   "at": 37.5,
+   "until": 41.13,
+   "clip": "move2",
+   "text": "Breathe in and lower slowly until your arms hang long again."
+  },
+  {
+   "at": 42.0,
+   "until": 45.33,
+   "clip": "feel0",
+   "text": "Feel it across your upper back and the backs of your shoulders."
+  },
+  {
+   "at": 47.7,
+   "until": 53.87,
+   "clip": "watch0",
+   "text": "A common mistake is lifting your chest off the pad to heave the weight. That's momentum: go lighter."
+  },
+  {
+   "at": 54.6,
+   "until": 55.43,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 55.5,
+   "until": 57.3,
+   "clip": "key",
+   "text": "Keep your chest glued to the bench."
+  }
+ ],
+ "words": [
+  {
+   "at": 4.15,
+   "until": 5.2,
+   "title": "Upper back"
+  },
+  {
+   "at": 5.25,
+   "until": 6.5,
+   "title": "Lats"
+  },
+  {
+   "at": 6.85,
+   "until": 8.2,
+   "title": "Two dumbbells"
+  },
+  {
+   "at": 8.25,
+   "until": 11.8,
+   "title": "Bench",
+   "sub": "raised about halfway"
+  },
+  {
+   "at": 12.0,
+   "until": 14.4,
+   "title": "Chest down",
+   "sub": "head above the pad"
+  },
+  {
+   "at": 14.6,
+   "until": 17.1,
+   "title": "The bench",
+   "sub": "holds you up"
+  },
+  {
+   "at": 17.8,
+   "until": 20.6,
+   "title": "Feet behind you",
+   "sub": "heels up"
+  },
+  {
+   "at": 21.4,
+   "until": 23.3,
+   "title": "Arms long",
+   "sub": "straight down"
+  },
+  {
+   "at": 23.7,
+   "until": 26.2,
+   "title": "Handles",
+   "sub": "turned halfway in"
+  },
+  {
+   "at": 26.7,
+   "until": 29.0,
+   "title": "Breathe out",
+   "sub": "elbows back"
+  },
+  {
+   "at": 29.1,
+   "until": 31.7,
+   "title": "Elbows",
+   "sub": "halfway to the side"
+  },
+  {
+   "at": 32.1,
+   "until": 34.35,
+   "title": "Upper arms",
+   "sub": "in line with your body"
+  },
+  {
+   "at": 35.55,
+   "until": 36.9,
+   "title": "Shoulder blades",
+   "sub": "squeezed together"
+  },
+  {
+   "at": 37.5,
+   "until": 41.3,
+   "title": "Lower",
+   "sub": "slowly, breathing in"
+  },
+  {
+   "at": 42.3,
+   "until": 43.85,
+   "title": "Upper back"
+  },
+  {
+   "at": 43.9,
+   "until": 46.3,
+   "title": "Shoulders",
+   "sub": "the backs of them"
+  },
+  {
+   "at": 48.6,
+   "until": 51.9,
+   "title": "Not this",
+   "sub": "chest off the pad",
+   "bad": true
+  },
+  {
+   "at": 52.3,
+   "until": 54.5,
+   "title": "This",
+   "sub": "chest stays down"
+  },
+  {
+   "at": 55.5,
+   "until": 57.7,
+   "title": "Chest",
+   "sub": "glued to the bench"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 1.3,
+   "until": 4.3,
+   "title": "Chest",
+   "sub": "glued to the bench",
+   "line": "key"
+  },
+  {
+   "at": 6.8,
+   "until": 9.6,
+   "title": "Elbows back",
+   "sub": "halfway to the side",
+   "line": "move0"
+  },
+  {
+   "at": 14.4,
+   "until": 16.4,
+   "title": "Shoulder blades",
+   "sub": "squeezed together",
+   "line": "move1"
+  },
+  {
+   "at": 22.2,
+   "until": 25.3,
+   "title": "Lower",
+   "sub": "slowly",
+   "line": "move2"
+  }
+ ]
+}

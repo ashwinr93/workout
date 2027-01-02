@@ -369,13 +369,14 @@ const Film = {
   OPENING: ["next", "name"],                      // the clips the app's coach says itself
   // two for lessons, so one you've moved on from can finish its sentence while the next one starts
   lessons: [$("film-lesson"), $("film-lesson-2")], getin: $("film-getin"), loop: $("film-loop"),
-  held: new Map(),                                // key → { data, lesson, getin, loop, failed }: what's in memory
+  held: new Map(),                                // key → { data, lesson, getin, loop, failed, first }: what's in memory
   key: null, film: null,                          // the one in the demo panel
   run: null,                                      // its lesson under way: { from, going, gate, open, holding, line, heardFrom, endAt }
   getting: false, looping: false,                 // or getting into a hold, or the loop
   tail: null,                                     // the last sentence of a lesson you've moved on from: { el, key, until }
   heard: {},                                      // key → the lines its lesson has said aloud this session
   still: false, hushed: false, refused: false,    // paused by you; the browser refused its sound; or playing at all
+  stuck: false,                                   // the loop or the getting-in has stood still so long that a tap is asked for
   timer: null, since: 0, lastT: 0, movedAt: 0,    // since: when what's next was wanted
 
   get el() { return this.lessons[0]; },
@@ -400,7 +401,9 @@ const Film = {
   need(key) {
     let film = this.held.get(key);
     if (film && !film.failed) return film;
-    this.held.set(key, film = { data: null, lesson: null, getin: null, loop: null, failed: null });
+    // first: the lesson's first frame as a picture, small enough to be there while the film is still on its way
+    const first = Object.assign(new Image(), { alt: "", src: `films/${key}/first.jpg?v=${BUILD}` });
+    this.held.set(key, film = { data: null, lesson: null, getin: null, loop: null, failed: null, first });
     const put = (field, name) => this.get(key, name).then((x) => { film[field] = x; });
     Promise.all([put("data", "lesson.json"), put("lesson", "lesson.mp4"), put("loop", "loop.mp4"), ...(EX[key].time ? [put("getin", "getin.mp4")] : [])])
       .catch((e) => { film.failed = e.message || "not loaded"; });
@@ -425,6 +428,7 @@ const Film = {
   show(key) {
     this.leave();
     this.key = key; this.film = this.need(key); this.since = Date.now();
+    $("film").querySelector("img").replaceWith(this.film.first);
     $("film").hidden = false;
   },
   // Play the lesson: from the first thing after its opening, or (Again) from the movement. Until its first line is
@@ -478,12 +482,12 @@ const Film = {
   silent(el, t) {
     this.source(el, this.film[this.playing]);
     el.classList.toggle("mirror", !!Workout.part()?.second);
-    this.movedAt = Date.now(); el.muted = true;
+    this.stuck = false; this.movedAt = Date.now(); el.muted = true;
     this.seek(el, t); this.play(el);
   },
   // Before a hold the picture gets into position, wherever the clock says it should be: at its end with "Go.". Until
-  // that's due, and through the hold, the loop. With +15s it goes back; with I'm ready the loop starts at once, unless
-  // the getting-in is as good as over
+  // that's due, and through the hold, the loop; on a change of sides it turns round only with the getting-in. With +15s
+  // it goes back; with I'm ready the loop starts at once, unless the getting-in is as good as over
   keepTime() {
     if (this.still) return;
     const left = Workout.toHold(), length = this.film.data?.getin, at = length - left;
@@ -491,7 +495,7 @@ const Film = {
       if (this.getting && Math.abs(this.getin.currentTime - at) < 1) return;
       this.getting = true; this.looping = false;
       this.silent(this.getin, at);
-    } else if (this.getting ? left > 1 || length - this.getin.currentTime > 1.5 : this.loop.classList.contains("mirror") !== !!Workout.part()?.second) this.startLoop();
+    } else if (this.getting ? left > 1 || length - this.getin.currentTime > 1.5 : !(left > 1 && at < 0 && this.film.getin) && this.loop.classList.contains("mirror") !== !!Workout.part()?.second) this.startLoop();
   },
   // A hold's next part has begun
   part() {
@@ -608,8 +612,15 @@ const Film = {
   // Paused by the device (or by a browser that won't let it speak), or standing still: it's asked to play again, and in the end the YouTube demo takes over
   watch(el) {
     const now = Date.now();
-    if (this.still || this.refused || this.run?.holding || document.hidden || el.currentTime !== this.lastT) { this.lastT = el.currentTime; this.movedAt = now; return; }
-    if (now - this.movedAt > this.STUCK * 1000) return this.run ? this.fail("stood still") : Video.hint("Tap the picture to play it");
+    if (this.still || this.refused || this.run?.holding || document.hidden || el.currentTime !== this.lastT) {
+      this.lastT = el.currentTime; this.movedAt = now;
+      if (this.stuck) { this.stuck = false; Video.hint(null); }   // it moves again
+      return;
+    }
+    if (now - this.movedAt > this.STUCK * 1000) {
+      if (this.run) return this.fail("stood still");
+      this.stuck = true; return Video.hint("Tap the picture to play it");
+    }
     if (el.paused && now - this.movedAt > 700) this.play(el);
   },
   coachBusy() { return Voice.playing || !!this.tail || Voice.queue.some((l) => l.opening); },
@@ -636,7 +647,8 @@ const Film = {
       }
       if (r.endAt && t >= r.endAt) return this.over();
     }
-    const list = d[{ lesson: "words", getin: "getinWords", loop: "loopWords" }[this.playing]] || [];
+    // none until that film is the one you see: changing sides, the new words would stand over the old picture
+    const list = (el.classList.contains("now") && d[{ lesson: "words", getin: "getinWords", loop: "loopWords" }[this.playing]]) || [];
     const word = list.find((w) => w.at <= t + 0.02 && t < w.until) || null;
     if (word !== this.shown && !r) this.remind(word);
     this.words(word);
@@ -689,6 +701,7 @@ const Film = {
     if (!this.on() || el !== this.now || el.dataset.film !== this.film[this.playing]) return;
     for (const v of this.players) v.classList.toggle("now", v === el);
     for (const v of [this.getin, this.loop]) if (v !== el) v.pause();
+    this.follow();                                // its words
   },
 
   /* ---------- your taps */
@@ -697,7 +710,7 @@ const Film = {
     const el = this.now, t = Workout.timer;
     if (this.hushed) { this.hushed = false; Video.hint(null); return this.applySound(); }
     if (this.run && !this.run.going) return;
-    if (this.refused) { Video.hint(null); return this.play(el); }   // held back until now
+    if (this.refused || this.stuck) { this.stuck = false; this.movedAt = Date.now(); Video.hint(null); return this.play(el); }   // held back until now
     if (this.still) this.resume(); else this.pause();
     if (t.phase) { t.paused = this.still; UI.pauseButton(); }
   },
@@ -1240,6 +1253,7 @@ const History = {
     const list = this.all().filter((e) => !(e.marked && e.at === at));
     if (TEST_MODE || REVIEW_MODE) this.mem = list; else store.set("log", list);
   },
+  move(change) { const list = this.all().map(change); if (TEST_MODE || REVIEW_MODE) this.mem = list; else store.set("log", list); },
   // workouts finished on any plan (an activity day's warm-up or cool-down isn't one)
   count() { return this.all().filter((e) => !e.part && !/ · (warm-up|cool-down)$/.test(e.day || "")).length; },
 };
@@ -1722,7 +1736,7 @@ const Plans = {
   // Make a plan your week (null: the owner's week, the example)
   use(plan) {
     if (!plan || plan.link === EXAMPLE_PLAN.link) plan = examplePlan();
-    const program = PROGRAMS.find((p) => p.link === plan.link);   // a ready-made plan keeps its proper name
+    const program = PROGRAMS.find((p) => p.link === plan.link) || this.updateOf(plan);   // a ready-made plan keeps its proper name
     if (program?.title) plan.title = program.title;
     this.current = Swaps.apply(plan);
     if (!TEST_MODE && !REVIEW_MODE) {
@@ -1732,6 +1746,24 @@ const Plans = {
     }
     Workout.day = null;
     UI.home(); UI.show("home");
+  },
+  // A plan on a phone is the link it was started with, so a ready-made plan changed since then reaches nobody by
+  // itself (the owner trained from a two-month-old copy, 2026-12-30). The ready-made plan this one is an older copy of:
+  updateOf(plan = this.current) { const id = plan && planId(plan); return PROGRAMS.find((p) => p.versions.split(" ").slice(0, -1).includes(id)); },
+  // the new version to offer on My week, unless you said to keep yours
+  offer() { const p = this.updateOf(); return p && store.get("keptPlan", null) !== planId(p) ? p : null; },
+  keep() { store.set("keptPlan", planId(this.updateOf())); },
+  // Starting a ready-made plan carries on from any older copy of it you followed: the workouts you finished (so your
+  // place in the week), and your easier or harder choices for exercises it still has
+  carryTo(plan) {
+    const olds = [this.current, ...this.recent().map((p) => parsePlan(p.link).plan)].filter((p) => p && this.updateOf(p)?.link === plan.link);
+    const keys = new Set(plan.days.flatMap((d) => (d.planned || d.items || []).map((x) => x.key)));
+    for (const old of olds) {
+      const from = planId(old), to = planId(plan), day = (i) => plan.days.findIndex((d) => d.d === old.days[i]?.d && d.name === old.days[i].name);
+      History.move((e) => (e.plan === from && day(e.i) >= 0 ? { ...e, plan: to, i: day(e.i) } : e));
+      const mine = Object.entries(Swaps.of(old)).filter(([k]) => keys.has(k));
+      if (mine.length) Swaps.save(plan, { ...Object.fromEntries(mine), ...Swaps.of(plan) });
+    }
   },
   // No plan yet: My week says so, and you start on the Plans tab
   none() { this.current = null; UI.home(); UI.tab("plans"); },
@@ -1828,7 +1860,7 @@ const UI = {
   },
   ownPlans() {
     const known = new Set([EXAMPLE_PLAN.link, ...PROGRAMS.map((p) => p.link)]);
-    const links = [Plans.current, ...Plans.recent()].filter((p) => p && !known.has(p.link) && !p.example).map((p) => p.link);
+    const links = [Plans.current, ...Plans.recent()].filter((p) => p && !known.has(p.link) && !p.example && !Plans.updateOf(p)).map((p) => p.link);
     return [...new Set(links)].map((link, i) => this.ownEntry(parsePlan(link).plan, `own-${i}`));
   },
   ownEntry(plan, id) {
@@ -1845,9 +1877,9 @@ const UI = {
   entryOf(plan) { return this.readyPlans().find((e) => e.plan.link === plan.link) || this.ownEntry(plan, "own"); },
   // A card that makes one statement: how many days, what it is, what you need (the whole card opens it)
   planTile(e, eager) {
-    const mine = Plans.current?.link === e.plan.link;
+    const mine = Plans.current?.link === e.plan.link, newer = Plans.updateOf()?.link === e.plan.link;
     return `<button class="plan-tile" data-id="${e.id}"><img class="plan-photo" src="${photoUrl(e)}" alt=""${eager ? "" : ' loading="lazy"'}>
-      ${mine ? '<span class="mine">Your week</span>' : ""}
+      ${mine || newer ? `<span class="mine">${mine ? "Your week" : "Your plan, updated"}</span>` : ""}
       ${this.planDays(e.plan)}
       <span class="plan-name">${esc(e.plan.title)}</span>
       <span class="plan-meta"><span class="plan-level">${this.levelLabel(e)}</span>${esc(this.planFacts(e, false))}</span>
@@ -1908,7 +1940,7 @@ const UI = {
     $("plan-view-body").onclick = (ev) => { const b = ev.target.closest("button[data-day]"); if (b) this.openDay(plan.days[+b.dataset.day], "plan-view", plan, when(+b.dataset.day)); };
     $("plan-adjust").onclick = () => this.create(true, plan.link);
     if ($("plan-forget")) $("plan-forget").onclick = () => { Plans.forget(plan.link); this.tab("plans"); };
-    $("plan-start").textContent = mine ? "This is your week" : "Start this plan";
+    $("plan-start").textContent = mine ? "This is your week" : Plans.updateOf()?.link === plan.link ? "Use the new version" : "Start this plan";
     $("plan-start").disabled = mine;
     $("plan-start").onclick = () => (Plans.current ? this.confirmPlan(plan) : this.startPlan(plan));
     $("plan-view-back").onclick = () => this.tab("plans");
@@ -1924,14 +1956,23 @@ const UI = {
     return `This plan keeps its weekdays, because ${fixed.name} is on ${DAY_NAMES[fixed.d]}s. To begin with ${first.name}, start ${start}.`;
   },
   confirmPlan(plan) {
-    $("plan-confirm-title").textContent = `Switch to ${plan.title}?`;
-    $("plan-confirm-text").textContent = `It replaces ${Plans.current.title} as your week. You can switch back anytime from Plans.`;
-    $("plan-confirm-no").textContent = `Keep ${Plans.current.title}`;
+    const newer = Plans.updateOf()?.link === plan.link;
+    $("plan-confirm-title").textContent = newer ? `${plan.title} has a new version` : `Switch to ${plan.title}?`;
+    $("plan-confirm-text").textContent = newer ? `${this.planChanges(Plans.current, plan)} Your finished workouts and your place in the week stay.`
+      : `It replaces ${Plans.current.title} as your week. You can switch back anytime from Plans.`;
+    $("plan-confirm-yes").textContent = newer ? "Use the new version" : "Start this plan";
+    $("plan-confirm-no").textContent = newer ? "Keep my version" : `Keep ${Plans.current.title}`;
     $("plan-confirm").hidden = false;
     $("plan-confirm-yes").onclick = () => { $("plan-confirm").hidden = true; this.startPlan(plan); };
-    $("plan-confirm-no").onclick = () => { $("plan-confirm").hidden = true; };
+    $("plan-confirm-no").onclick = () => { $("plan-confirm").hidden = true; if (newer) { Plans.keep(); this.planCard(); } };
   },
-  startPlan(plan) { log("start plan:", plan.title); Analytics.event("plan-start", { plan: Analytics.plan(plan) }); Plans.use(plan.example ? null : plan); },
+  // "New: Wall Slides and Dead Bug. Gone: Pullovers."
+  planChanges(from, to) {
+    const keys = (p) => [...new Set(p.days.flatMap((d) => (d.planned || d.items || []).map((x) => x.key)))], a = keys(from), b = keys(to);
+    const list = (label, ks) => (ks.length ? `${label}: ${listText(ks.map((k) => EX[k].name))}.` : "");
+    return [list("New", b.filter((k) => !a.includes(k))), list("Gone", a.filter((k) => !b.includes(k)))].filter(Boolean).join(" ") || "Its sets, order or days have changed.";
+  },
+  startPlan(plan) { log("start plan:", plan.title); Plans.carryTo(plan); Analytics.event("plan-start", { plan: Analytics.plan(plan) }); Plans.use(plan.example ? null : plan); },
 
   /* ---------- Exercises: the library, searchable and filterable */
   exFilter: { q: "", gear: null, area: null },
@@ -1983,7 +2024,7 @@ const UI = {
   home() {
     const plan = Plans.current;
     $("week-empty").hidden = !!plan;
-    for (const id of ["week-hero", "days", "plan-card"]) $(id).hidden = !plan;
+    for (const id of ["week-hero", "plan-update", "days", "plan-card"]) $(id).hidden = !plan;
     $("week-browse").onclick = () => this.tab("plans");
     $("week-create").onclick = () => this.create(false);
     $("home").classList.toggle("no-plan", !plan);
@@ -2091,6 +2132,10 @@ const UI = {
   },
   // Under the days: one row that opens a sheet to change your week with AI, share it, or switch plan
   planCard() {
+    const update = Plans.offer();
+    $("plan-update").innerHTML = update ? `<button class="menu-row" id="pu-open">${MENU_ICONS.ai}<span><b>This plan has a new version</b>
+      <small>See what's changed and switch to it</small></span><span class="chev">›</span></button>` : "";
+    if (update) $("pu-open").onclick = () => this.confirmPlan(this.programPlan(update));
     $("plan-card").innerHTML = (HomeScreen.offer() ? `<button class="menu-row" id="pc-home">${MENU_ICONS.home}<span><b>Add to your Home Screen</b>
       <small>Opens like an app, one tap away</small></span><span class="chev">›</span></button>` : "")
       + `<button class="menu-row" id="pc-open">${MENU_ICONS.adjust}<span><b>Change or share this plan</b>
@@ -2420,7 +2465,7 @@ const UI = {
       joints: [v.easyOn.length ? `Easy on ${joints(v.easyOn)}` : "", v.loads.length ? `Loads ${joints(v.loads)}` : ""].filter(Boolean).join(" · ") };
   },
   target(d) {
-    return d.time ? `<b>${fmt(d.time)}</b> ${d.perSide ? "each side" : "hold"}`
+    return d.time ? `<b>${fmt(d.time)}</b>${d.perSide ? " each side" : d.moving ? "" : " hold"}`
       : `<b>${esc(d.reps)}${d.measure === "m" ? " m" : ""}</b> ${esc(d.unit)}`;
   },
   // the whole amount: "3 sets · 10–12 reps each side"
@@ -2570,7 +2615,7 @@ const UI = {
     if (t.phase === "next") return;
     const p = Workout.part(), getIn = variant(Workout.step().key, Workout.variantOf(Workout.step().key)).getIn;
     $("hold").classList.toggle("ready", t.phase !== "hold");
-    const state = t.paused ? "Paused" : t.phase === "hold" ? "Hold" : t.phase === "swap" ? "Change sides" : t.left > getIn ? "Rest" : "Get in position";
+    const state = t.paused ? "Paused" : t.phase === "hold" ? (Workout.step().dose.moving ? "Keep going" : "Hold") : t.phase === "swap" ? "Change sides" : t.left > getIn ? "Rest" : "Get in position";
     if ($("hold-state").textContent !== state) $("hold-state").textContent = state;
     this.holdButtons(p);
   },

@@ -1,0 +1,291 @@
+{
+ "name": "Suitcase carries",
+ "seconds": 62.7,
+ "loop": 28.8,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.51,
+   "clip": "name",
+   "text": "Suitcase carries."
+  },
+  {
+   "at": 2.65,
+   "until": 4.96,
+   "clip": "works",
+   "text": "This one works your obliques and forearms."
+  },
+  {
+   "at": 6.7,
+   "until": 8.74,
+   "clip": "kit",
+   "text": "You need a dumbbell and room to walk."
+  },
+  {
+   "at": 9.0,
+   "until": 13.63,
+   "clip": "setup0",
+   "text": "Squat down beside the dumbbell, back flat, and stand up with it in one hand."
+  },
+  {
+   "at": 14.5,
+   "until": 18.0,
+   "clip": "setup1",
+   "text": "Stand tall, shoulders level, the weight hanging at your side."
+  },
+  {
+   "at": 18.4,
+   "until": 21.28,
+   "clip": "setup2",
+   "text": "Let your other arm hang, or hold it out to the side."
+  },
+  {
+   "at": 21.9,
+   "until": 24.62,
+   "clip": "setup3",
+   "text": "Brace your stomach and keep breathing as you walk."
+  },
+  {
+   "at": 25.1,
+   "until": 29.66,
+   "clip": "move0",
+   "text": "Walk slowly with small, even steps: that makes it easier to stay tall."
+  },
+  {
+   "at": 29.9,
+   "until": 31.31,
+   "clip": "move1",
+   "text": "Walk in a straight line."
+  },
+  {
+   "at": 32.4,
+   "until": 35.37,
+   "clip": "move2",
+   "text": "Halfway, squat to set the weight down and switch hands."
+  },
+  {
+   "at": 39.2,
+   "until": 42.31,
+   "clip": "rep",
+   "text": "One carry is the whole distance, half with each hand."
+  },
+  {
+   "at": 43.6,
+   "until": 48.85,
+   "clip": "feel0",
+   "text": "Feel the side of your waist opposite the weight working: it holds you upright against the pull."
+  },
+  {
+   "at": 49.3,
+   "until": 50.91,
+   "clip": "feel1",
+   "text": "Your grip works hard too."
+  },
+  {
+   "at": 51.7,
+   "until": 57.4,
+   "clip": "watch0",
+   "text": "A common mistake is shrugging the shoulder that holds the weight. Keep it down, away from your ear."
+  },
+  {
+   "at": 58.2,
+   "until": 59.03,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 59.2,
+   "until": 60.73,
+   "clip": "key",
+   "text": "Walk tall without leaning."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.2,
+   "until": 4.3,
+   "title": "Obliques",
+   "sub": "the side of your waist"
+  },
+  {
+   "at": 4.35,
+   "until": 5.9,
+   "title": "Forearms",
+   "sub": "to grip the weight"
+  },
+  {
+   "at": 6.75,
+   "until": 8.8,
+   "title": "A dumbbell",
+   "sub": "and room to walk"
+  },
+  {
+   "at": 9.0,
+   "until": 11.9,
+   "title": "Squat beside it",
+   "sub": "back flat"
+  },
+  {
+   "at": 12.0,
+   "until": 14.2,
+   "title": "Stand up",
+   "sub": "weight in one hand"
+  },
+  {
+   "at": 14.5,
+   "until": 16.4,
+   "title": "Stand tall",
+   "sub": "shoulders level"
+  },
+  {
+   "at": 16.45,
+   "until": 18.15,
+   "title": "Weight hanging",
+   "sub": "at your side"
+  },
+  {
+   "at": 18.4,
+   "until": 19.5,
+   "title": "Other arm",
+   "sub": "hanging"
+  },
+  {
+   "at": 19.6,
+   "until": 21.6,
+   "title": "Or held out",
+   "sub": "to the side"
+  },
+  {
+   "at": 21.9,
+   "until": 23.2,
+   "title": "Brace",
+   "sub": "your stomach"
+  },
+  {
+   "at": 23.25,
+   "until": 24.8,
+   "title": "Breathe",
+   "sub": "as you walk"
+  },
+  {
+   "at": 25.1,
+   "until": 27.6,
+   "title": "Walk slowly",
+   "sub": "small, even steps"
+  },
+  {
+   "at": 27.7,
+   "until": 29.65,
+   "title": "Small steps",
+   "sub": "help you stay tall"
+  },
+  {
+   "at": 29.9,
+   "until": 32.0,
+   "title": "Straight line"
+  },
+  {
+   "at": 32.4,
+   "until": 34.7,
+   "title": "Halfway",
+   "sub": "put it down"
+  },
+  {
+   "at": 34.8,
+   "until": 38.5,
+   "title": "Switch hands"
+  },
+  {
+   "at": 39.2,
+   "until": 40.9,
+   "title": "One carry",
+   "sub": "the whole distance"
+  },
+  {
+   "at": 41.0,
+   "until": 43.1,
+   "title": "Half",
+   "sub": "with each hand"
+  },
+  {
+   "at": 43.7,
+   "until": 46.4,
+   "title": "Your waist",
+   "sub": "opposite the weight"
+  },
+  {
+   "at": 46.5,
+   "until": 49.0,
+   "title": "Holds you up",
+   "sub": "against the pull"
+  },
+  {
+   "at": 49.3,
+   "until": 51.2,
+   "title": "Your grip",
+   "sub": "works hard too"
+  },
+  {
+   "at": 53.0,
+   "until": 55.25,
+   "title": "Not this",
+   "sub": "shoulder shrugged",
+   "bad": true
+  },
+  {
+   "at": 55.9,
+   "until": 57.8,
+   "title": "This",
+   "sub": "shoulder down"
+  },
+  {
+   "at": 59.2,
+   "until": 62.5,
+   "title": "Walk tall",
+   "sub": "without leaning"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.5,
+   "until": 4.3,
+   "title": "Walk tall",
+   "sub": "without leaning",
+   "line": "key"
+  },
+  {
+   "at": 5.3,
+   "until": 9.1,
+   "title": "Small steps",
+   "sub": "slow and even",
+   "line": "move0"
+  },
+  {
+   "at": 10.1,
+   "until": 13.9,
+   "title": "Don't shrug",
+   "sub": "shoulder down",
+   "line": "watch0"
+  },
+  {
+   "at": 14.9,
+   "until": 18.7,
+   "title": "Switch hands",
+   "sub": "halfway",
+   "line": "move2"
+  },
+  {
+   "at": 19.7,
+   "until": 23.5,
+   "title": "Brace",
+   "sub": "and keep breathing",
+   "line": "setup3"
+  }
+ ]
+}

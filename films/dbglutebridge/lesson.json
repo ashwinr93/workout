@@ -1,6 +1,6 @@
 {
  "name": "Dumbbell glute bridge",
- "seconds": 63.75,
+ "seconds": 63.95,
  "loop": 37.0,
  "lines": [
   {
@@ -88,14 +88,14 @@
    "text": "A common mistake is arching your lower back to push higher. Stop at the straight line and let your glutes lift you."
   },
   {
-   "at": 57.55,
-   "until": 58.38,
+   "at": 57.75,
+   "until": 58.58,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 58.45,
-   "until": 60.09,
+   "at": 58.65,
+   "until": 60.29,
    "clip": "key",
    "text": "Squeeze your glutes at the top."
   }
@@ -113,9 +113,9 @@
   },
   {
    "at": 7.7,
-   "until": 10.3,
+   "until": 10.1,
    "title": "Across your hips",
-   "sub": "not on your stomach"
+   "sub": "not your stomach"
   },
   {
    "at": 10.45,
@@ -143,15 +143,15 @@
   },
   {
    "at": 27.75,
-   "until": 30.25,
+   "until": 31.25,
    "title": "Brace",
    "sub": "your stomach"
   },
   {
    "at": 31.95,
    "until": 34.55,
-   "title": "Press",
-   "sub": "through your feet, breathing out"
+   "title": "Breathe out",
+   "sub": "press through your feet"
   },
   {
    "at": 34.75,
@@ -162,31 +162,31 @@
   {
    "at": 38.75,
    "until": 41.95,
-   "title": "Lower",
-   "sub": "slowly, breathing in"
+   "title": "Breathe in",
+   "sub": "lower slowly"
   },
   {
    "at": 42.95,
    "until": 46.35,
    "title": "Glutes",
-   "sub": "working as they shorten"
+   "sub": "the main muscle"
   },
   {
    "at": 51.55,
-   "until": 54.45,
+   "until": 54.15,
    "title": "Not this",
    "sub": "lower back arched",
    "bad": true
   },
   {
-   "at": 54.85,
-   "until": 56.55,
+   "at": 55.35,
+   "until": 57.55,
    "title": "This",
    "sub": "hips on the line"
   },
   {
-   "at": 58.45,
-   "until": 60.65,
+   "at": 58.65,
+   "until": 60.85,
    "title": "Squeeze",
    "sub": "your glutes at the top"
   }

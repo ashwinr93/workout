@@ -1,6 +1,6 @@
 {
  "name": "Glute bridge",
- "seconds": 62.8,
+ "seconds": 57.7,
  "loop": 37.0,
  "lines": [
   {
@@ -58,32 +58,32 @@
    "text": "Lift until your shoulders, hips and knees are in a straight line."
   },
   {
-   "at": 37.5,
-   "until": 39.76,
+   "at": 32.0,
+   "until": 34.26,
    "clip": "move2",
    "text": "Breathe in and lower slowly to the floor."
   },
   {
-   "at": 41.7,
-   "until": 44.66,
+   "at": 36.2,
+   "until": 39.16,
    "clip": "feel0",
    "text": "Feel it in your glutes: they're the main muscle working."
   },
   {
-   "at": 47.7,
-   "until": 54.0,
+   "at": 42.2,
+   "until": 48.5,
    "clip": "watch0",
    "text": "A common mistake is feeling it mostly in the backs of your thighs. Walk your feet a little closer to your hips."
   },
   {
-   "at": 54.9,
-   "until": 55.73,
+   "at": 49.8,
+   "until": 50.63,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 55.8,
-   "until": 58.63,
+   "at": 50.7,
+   "until": 53.53,
    "clip": "key",
    "text": "Squeeze your glutes at the top, don't arch your back."
   }
@@ -96,12 +96,12 @@
   },
   {
    "at": 7.0,
-   "until": 8.75,
+   "until": 8.8,
    "title": "Lie back",
    "sub": "knees bent"
   },
   {
-   "at": 8.9,
+   "at": 8.95,
    "until": 11.3,
    "title": "Feet flat",
    "sub": "hip-width apart"
@@ -109,8 +109,8 @@
   {
    "at": 11.7,
    "until": 15.3,
-   "title": "Arms",
-   "sub": "by your sides, palms down"
+   "title": "Palms down",
+   "sub": "arms by your sides"
   },
   {
    "at": 15.9,
@@ -120,15 +120,15 @@
   },
   {
    "at": 21.0,
-   "until": 23.5,
+   "until": 24.5,
    "title": "Brace",
    "sub": "your stomach"
   },
   {
    "at": 25.2,
    "until": 27.8,
-   "title": "Press",
-   "sub": "through your feet, breathing out"
+   "title": "Breathe out",
+   "sub": "press through your feet"
   },
   {
    "at": 28.0,
@@ -137,54 +137,41 @@
    "sub": "in a straight line"
   },
   {
-   "at": 32.7,
-   "until": 34.8,
-   "title": "Not this",
-   "sub": "lower back arched",
-   "bad": true
+   "at": 32.0,
+   "until": 35.2,
+   "title": "Breathe in",
+   "sub": "lower slowly"
   },
   {
-   "at": 35.3,
-   "until": 36.8,
-   "title": "This",
-   "sub": "hips on the line"
-  },
-  {
-   "at": 37.5,
-   "until": 40.7,
-   "title": "Lower",
-   "sub": "slowly, breathing in"
-  },
-  {
-   "at": 41.7,
-   "until": 45.1,
+   "at": 36.2,
+   "until": 39.6,
    "title": "Glutes",
-   "sub": "working as they shorten"
+   "sub": "the main muscle"
   },
   {
-   "at": 49.5,
-   "until": 51.7,
-   "title": "Feet too far",
-   "sub": "felt in the backs of your thighs",
+   "at": 42.1,
+   "until": 46.9,
+   "title": "Not this",
+   "sub": "feet too far away",
    "bad": true
   },
   {
-   "at": 52.3,
-   "until": 54.6,
-   "title": "Closer",
-   "sub": "to your hips"
+   "at": 47.0,
+   "until": 49.6,
+   "title": "This",
+   "sub": "feet closer"
   },
   {
-   "at": 55.8,
-   "until": 57.4,
+   "at": 50.7,
+   "until": 52.3,
    "title": "Squeeze",
    "sub": "your glutes at the top"
   },
   {
-   "at": 57.45,
-   "until": 59.3,
-   "title": "Don't arch",
-   "sub": "your back"
+   "at": 52.35,
+   "until": 54.2,
+   "title": "Back straight",
+   "sub": "don't arch it"
   }
  ],
  "loopWords": [

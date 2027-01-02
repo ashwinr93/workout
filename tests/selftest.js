@@ -179,10 +179,11 @@
     try { return await f(); } finally { T.onTick = null; Workout.exit(); had.forEach(([k, film, data]) => { delete EX[k].film; delete FM.data[k]; if (film) { EX[k].film = film; FM.data[k] = data; } }); FM.reset(); }
   };
   // The other way round: f runs on the YouTube demos alone, whichever exercises have films by now
-  const withoutFilms = async (f) => {
-    const had = Object.keys(EX).filter((k) => EX[k].film).map((k) => [k, EX[k].film]);
+  const filmed = () => Object.keys(EX).filter((k) => EX[k].film);
+  const withoutFilms = async (f, keys = filmed()) => {    // these exercises with their YouTube demo only
+    const had = keys.map((k) => [k, EX[k].film]);
     had.forEach(([k]) => { delete EX[k].film; }); Workout.exit(); Video.key = null;
-    try { return await f(); } finally { Workout.exit(); had.forEach(([k, film]) => { EX[k].film = film; }); Video.key = null; }
+    try { return await f(); } finally { Workout.exit(); had.forEach(([k, film]) => { if (film) EX[k].film = film; }); Video.key = null; }
   };
   const realTick = Workout.tick;
   Workout.tick = function () { realTick.call(this); if (this.tickId) T.onTick?.(); };
@@ -393,6 +394,9 @@
     const what = $("panel").querySelector(".context.next .what");
     if (what && !$("clock").textContent) $("clock").textContent = "1:28";      // no clock runs here: its width counts
     if (what && what.getBoundingClientRect().height > 1.9 * parseFloat(getComputedStyle(what).fontSize)) out.push(`${label}: "${what.textContent}" takes two lines`);
+    // the amount stays whole beside the figure (a carry's long one ran under it on an upright phone)
+    const pill = $("panel").querySelector(".target-row .target"), row = pill?.closest(".target-row");
+    if (pill?.offsetParent && pill.getBoundingClientRect().right > row.getBoundingClientRect().right + 1) out.push(`${label}: the amount "${pill.textContent}" runs past its row`);
     if (controls.scrollWidth > controls.clientWidth + 1) out.push(`${label}: the buttons don't fit side by side`);
     if ($("player").getBoundingClientRect().bottom - controls.getBoundingClientRect().bottom > 40) out.push(`${label}: buttons aren't at the bottom of the screen`);
     return out;
@@ -610,7 +614,9 @@
       const rows = [UI.libraryRow(k), UI.exRow({ key: k, dose: dose(k, {}) })].map(pic); UI.rows.pop();
       check(rows.every((src) => src.startsWith(`films/${k}/thumb.jpg`)), `${k}: a list shows ${rows.join(" and ")}, not its lesson's picture`);
       const im = new Image(); im.src = rows[0]; await im.decode().catch(() => {});
-      check(im.naturalWidth === 384 && im.naturalHeight === 216, `films/${k}/thumb.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
+      check(im.naturalWidth === 288 && im.naturalHeight === 288, `films/${k}/thumb.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
+      const first = new Image(); first.src = `films/${k}/first.jpg`; await first.decode().catch(() => {});
+      check(first.naturalWidth === 904 && first.naturalHeight === 832, `films/${k}/first.jpg is missing or the wrong size (tools/film_thumbs.py makes it)`);
     }
     const noFilm = store.get("noFilm", {}); store.set("noFilm", { [filmed[0]]: true });
     check(/ytimg/.test(pic(UI.libraryRow(filmed[0]))), "a list shows the lesson's picture for someone who chose a YouTube demo over it");
@@ -667,7 +673,7 @@
           for (const [pi, p] of Workout.step().seq.entries()) {
             if (pi) Workout.nextPart();
             const state = text("#hold-state"), sub = text("#hold-sub").replaceAll("\u00a0", " ");
-            const want = { hold: "Hold", swap: "Change sides", rest: Workout.timer.left > variant(st.key).getIn ? "Rest" : "Get in position" }[p.kind];
+            const want = { hold: ["planktaps", "lowjacks"].includes(st.key) ? "Keep going" : "Hold", swap: "Change sides", rest: Workout.timer.left > variant(st.key).getIn ? "Rest" : "Get in position" }[p.kind];
             check(state === want && sub === [p.side, z.sets > 1 && `Set ${p.set} of ${z.sets}`].filter(Boolean).join(" · "), `${at} part ${pi + 1}: says "${state}" / "${sub}"`);
           }
         }
@@ -690,13 +696,14 @@
     for (const p of PROGRAMS) {
       const r = parsePlan(p.link);
       check(!r.problems.length && !r.fixes.length && r.plan?.link === p.link, `${p.id}: plan link isn't clean (${[...r.problems, ...r.fixes].join("; ")})`);
+      check(p.versions.split(" ").at(-1) === planId(p), `${p.id}: its link changed: add ${planId(p)} to the end of its versions, so phones following the old one are offered the new`);
       check(p.goals.every((g) => GOALS[g]) && ["beginner", "intermediate"].includes(p.level), `${p.id}: goals or level missing`);
       check(p.photo?.img && p.photo.by && p.photo.page, `${p.id}: no card photo (with its photographer, for the README credits)`);
     }
     for (const k of [...Object.keys(GEAR), "stretch"]) {
       check(OWN_PHOTOS[k]?.img && OWN_PHOTOS[k].by && OWN_PHOTOS[k].page, `no photo for your own plans that use ${k}`);
     }
-    const mine = Plans.current;
+    const mine = Plans.current, recentWas = Plans.recent;
     Plans.none();
     check(!$("plans").hidden && !$("tabbar").hidden, "with no plan, the app didn't start on Plans");
     UI.show("home"); check(!$("week-empty").hidden, "My week with no plan doesn't say so");
@@ -768,6 +775,33 @@
     check(own?.querySelector(".mine") && /\/photos\/[\w-]+\.jpg$/.test(own.querySelector(".plan-photo")?.src), "your own plan has no card (with a photo) under Your plans");
     own?.click();
     check(!$("plan-view").hidden && $("plan-start").disabled, "your own plan's card doesn't open its preview");
+    // an older copy of a ready-made plan (the owner's phone still had this one, with its pullovers, 2026-12-30): My week
+    // offers the new version, Plans lists it once, and switching keeps your workouts, your place and your choices
+    const ids = PROGRAMS.flatMap((p) => p.versions.split(" ")), kept = store.get("keptPlan", null), log = History.mem;
+    check(new Set(ids).size === ids.length, "two plans share a version");
+    const old = parsePlan("v1/t:Build-Muscle-Dumbbells/mon:Upper-A:inclinepress.3x8-10,sarow.3x10-12,seatedohp.3x10-12,csrow.3x10-12,hammercurl.3x10-12,triceps.3x10-12/tue:Lower-A:gobletsquat.3x8-10,rdl.3x8-10,splitsquat.3x8,calfraise.3x12-15,planktaps.3x30s/thu:Upper-B:floorpress.3x8-10,csrow.3x10-12,pullover.3x12,facepull.3x15-20,hammercurl.2x12,triceps.2x12/fri:Lower-B:sumodl.3x10-12,dbrevlunge.3x10,stepup.3x10,slbridge.3x12,suitcase.3x40").plan, latest = PROGRAMS.find((p) => p.id === "muscle-db"), day = (plan, name) => plan.days.findIndex((d) => d.name === name);
+    const follow = () => { store.set("keptPlan", null); Swaps.mem = { [planId(old)]: { rdl: { key: "rdl", reps: "10–12" }, pullover: { key: "pullover", reps: "10" } } }; Plans.use(old);
+      History.mem = [{ day: "Lower A", at: Date.now() - 864e5, mins: 40, plan: planId(old), i: day(old, "Lower A") }]; };
+    follow();
+    check(Plans.current.title === latest.title && !!$("pu-open"), "My week doesn't offer an old copy its new version");
+    UI.tab("plans");
+    const same = [...$("plans-list").querySelectorAll(".plan-tile")].filter((t) => t.textContent.includes(latest.title));
+    check(same.length === 1 && same[0].dataset.id === "muscle-db" && /updated/.test(same[0].querySelector(".mine")?.textContent), "Plans lists the old copy too, or doesn't say yours is updated");
+    UI.tab("home"); $("pu-open")?.click();
+    check(!$("plan-confirm").hidden && /New: .*Dead Bug.*Gone: .*Pullover/.test($("plan-confirm-text").textContent), `the new version's sheet says "${$("plan-confirm-text").textContent}"`);
+    $("plan-confirm-no").click();
+    check($("plan-confirm").hidden && Plans.current.link === old.link && !$("pu-open"), "Keep my version didn't keep it, or My week still offers the new one");
+    follow(); $("pu-open").click(); $("plan-confirm-yes").click();
+    check(Plans.current.link === latest.link && !$("home").hidden && !$("pu-open"), "Use the new version didn't make it your week");
+    const upper = () => schedule(Plans.current, History.all()).upcoming.find((u) => u.day.kind !== "activity")?.day.name;
+    check(upper() === "Upper B" && schedule(Plans.current, History.all()).done.length === 1, `after the new version the next workout is ${upper()}, not Upper B, or the finished one is gone`);
+    check(Swaps.of(Plans.current).rdl?.reps === "10–12" && !Swaps.of(Plans.current).pullover, "your easier or harder choices didn't come along");
+    // by way of another plan, from Plans, it's the same
+    follow(); Plans.recent = () => [{ link: old.link, title: old.title }]; Plans.use(null); UI.tab("plans");
+    check(!$("plans-list").querySelector('[data-id^="own-"]'), "an old copy is listed under Your plans");
+    UI.planView("muscle-db"); $("plan-start").click(); $("plan-confirm-yes").click(); Plans.recent = recentWas;
+    check(Plans.current.link === latest.link && upper() === "Upper B", "starting the plan again from Plans lost your place in it");
+    Swaps.mem = {}; History.mem = log; store.set("keptPlan", kept);
     if (mine) Plans.use(mine.example ? null : mine); else Plans.use(null);
     return { name: "Plans tab", steps: PROGRAMS.length, lines: 0, fails: fails.filter(Boolean) };
   }
@@ -1069,8 +1103,11 @@
   /* ---------- our own films: the lesson in Up next, the loop beside the exercise, and what happens when a person,
      a slow network or the browser gets in the way (docs/decisions.md, Our own lessons) */
   async function lessonsCheck() {
-    const fails = [], K = "rdl", check = (ok, msg) => { if (!ok) fails.push(msg); };
-    const films = Object.keys(EX).filter((k) => EX[k].film), W = Workout;
+    const films = filmed(), K = "rdl", plain = Object.keys(EX).find((k) => k !== K && EX[k].reps && EX[k].rest && !EX[k].videos[0].voice);    // what comes next: a silent demo, no film for now
+    return withoutFilms(() => filmsCheck(films, K, plain), [plain]);
+  }
+  async function filmsCheck(films, K, plain) {
+    const fails = [], W = Workout, check = (ok, msg) => { if (!ok) fails.push(msg); };
     // the films say what the library says now, in order, in recorded clips
     for (const key of films) {
       const f = FM.data[key], at = `${key}'s film`, from = f.lines.findIndex((l) => !Film.OPENING.includes(l.clip)), d = describe(key, 0);
@@ -1106,7 +1143,6 @@
       check(cut || !T.cuts.length, `${name}: cut off ${T.cuts.join("; ")}`);
       check(!T.overlaps.length && !T.overVideo.length && !T.beepsOver.length, `${name}: ${[...T.overlaps, ...T.overVideo, ...T.beepsOver].join("; ")}`);
     };
-    const plain = Object.keys(EX).find((k) => !EX[k].film && EX[k].reps && EX[k].rest && !EX[k].videos[0].voice);    // what comes next: no film, a silent demo
     const open = async (o = {}, plan = `${K}.4x6-8,${plain}.3x10`, mode = "coach") => {
       W.exit(); await settle(1);
       demoIs(); FY.reset(); FM.reset(o); useSound("coach");
@@ -1247,13 +1283,26 @@
       check($("film").hidden && FY.state === 1, `${name}: the YouTube demo isn't on`);
       whole(name, { twice: !!during, cut: !!during });
     }
-    name = "a film a little late"; await open({ delay: 6000 }); await until(() => W.step().type === "work", 200); check(filmOn(), `${name}: given up on`); whole(name);
+    // until it's there its first frame is on screen, as a picture; then the film itself
+    name = "a film a little late"; await open({ delay: 6000 }); await settle(1);
+    const first = $("film").querySelector("img"), playing = () => !!$("film").querySelector("video.now");
+    check(filmOn() && !playing() && first.src.includes(`films/${K}/first.jpg`) && getComputedStyle(first).opacity === "1", `${name}: nothing to see meanwhile`);
+    await until(playing, 20); check(playing(), `${name}: the picture stays`);
+    await until(() => W.step().type === "work", 200); check(filmOn(), `${name}: given up on`); whole(name);
     // slow clips: the film waits for the coach to finish its opening
     name = "slow clips"; await open(); T.delay = 2500; W.render(); T.said = []; T.cuts = []; await until(() => W.step().type === "work", 300); T.delay = 0; whole(name);
     // the browser refuses its sound: it plays on without, and a tap on the picture brings it
     name = "sound refused"; await open({ refuse: true }); await settle(15);
     check(!Film.el.paused && Film.el.muted && !$("video-hint").hidden, `${name}: no silent film, or no hint`);
     FM.refuse = false; $("film-tap").click(); await settle(12); check(T.said.some((x) => x.film) && $("video-hint").hidden, `${name}: a tap didn't bring it`);
+
+    // the loop stands still: it asks for a tap, a tap plays it (never pauses it), and the hint goes once the picture moves
+    name = "a loop that stands still"; await open(); await until(() => W.step().type === "work" && looping() && !Film.run, 300); await settle(2);
+    const hinted = () => !$("video-hint").hidden;
+    Film.loop.frozen = true; await settle(8); check(hinted(), `${name}: it doesn't ask for a tap`);
+    Film.loop.frozen = false; await settle(2); check(!hinted() && filmOn(), `${name}: the hint stays although it plays again`);
+    Film.loop.frozen = true; await settle(8); $("film-tap").click(); Film.loop.frozen = false; await settle(2);
+    check(!hinted() && !Film.still && !Film.loop.paused, `${name}: a tap paused it, or left the hint`);
 
     // 8. words over the picture, when the film leaves them to the app
     name = "words";
@@ -1317,7 +1366,8 @@
         const want = left > 1.3 && left <= n - 0.3 ? "getin" : left > n + 0.3 || left == null ? "loop" : null;
         if (want) check(shows() === want, `${at}: the picture is the ${shows()}, not the ${want}`);
         if (want === "getin") check(Math.abs(Film.getin.currentTime - (n - left)) < 1.3, `${at}: ${Film.getin.currentTime.toFixed(1)} s into getting in, not ${(n - left).toFixed(1)}`);
-        if (want) check(moving() && mirrored() === !!W.part()?.second, `${at}: it's ${moving() ? "on the wrong side" : "standing still"}`);
+        const waits = want === "loop" && left > 1;           // the side it was on, until getting in is due
+        if (want) check(moving() && (waits || mirrored() === !!W.part()?.second), `${at}: it's ${moving() ? "on the wrong side" : "standing still"}`);
       };
       let name;
       const open = async (o = {}, plan = `${K}.2x60s,sarow.3x10`, mode = "coach") => {
@@ -1348,6 +1398,8 @@
       name = "words on the second side"; await open({}, `${K}.1x60s`, "off"); await phase("hold", 1, "First side"); await inHold(3);
       check($("film-words").textContent === "Breathe" && !$("film-words").classList.contains("mirror"), `${name}: not shown on the first`);
       await phase("hold", 1, "Second side"); await inHold(3); check($("film-words").classList.contains("on") && $("film-words").classList.contains("mirror"), `${name}: they stayed where the picture now is`);
+      Film.loop.classList.remove("now"); Film.getin.classList.add("now"); Film.follow(); check(!$("film-words").classList.contains("on"), `${name}: its words stand over the picture before it`);
+      Film.appear(Film.loop); check($("film-words").classList.contains("on"), `${name}: its words didn't come with its picture`);
 
       // getting in, the panel shows the line its words stand for; the set-up is on the exercise's screen only while a film shows it
       name = "the getting-in's words";
@@ -1373,7 +1425,8 @@
       name = "I'm ready in the opening"; await open(); await settle(2); $("c-done").click(); await until(() => W.step().key === "sarow", 600); once(walkthrough(K, 0), "the"); clean();
       name = "I'm ready while it gets in"; await open(); await until(() => !Film.run && W.timer.left < 12, 200); check(shows() === "getin", `${name}: it isn't`);
       $("c-done").click(); await settle(0.5); check(shows() === "loop" && moving(), `${name}: not straight to the hold`);
-      await phase("swap"); await settle(3); check(shows() === "getin" && mirrored(), `${name}: changing sides isn't shown on the second side`); $("c-done").click(); await settle(0.5); check(shows() === "loop" && mirrored(), `${name}: the second side's hold isn't mirrored`); clean();
+      const n0 = f.getin; f.getin = 15; await phase("swap"); await settle(2); check(shows() === "loop" && !mirrored(), `${name}: it's on the other side before it has got there`); f.getin = n0;
+      await settle(1); check(shows() === "getin" && mirrored(), `${name}: changing sides isn't shown on the second side`); $("c-done").click(); await settle(0.5); check(shows() === "loop" && mirrored(), `${name}: the second side's hold isn't mirrored`); clean();
 
       // 3. +15s: more time, and the picture gets in later
       name = "+15s"; await open(); await until(() => !Film.run && W.timer.left < 12, 200); $("c-add").click(); await settle(1.2); check(shows() === "loop", `${name}: it didn't wait`);

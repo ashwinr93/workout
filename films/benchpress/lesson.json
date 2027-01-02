@@ -1,0 +1,294 @@
+{
+ "name": "Barbell bench press",
+ "seconds": 59.2,
+ "loop": 28.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.73,
+   "clip": "name",
+   "text": "Barbell bench press."
+  },
+  {
+   "at": 2.85,
+   "until": 5.14,
+   "clip": "works",
+   "text": "This one works your chest and triceps."
+  },
+  {
+   "at": 5.65,
+   "until": 8.46,
+   "clip": "kit",
+   "text": "You need a bench, a barbell with plates and a rack."
+  },
+  {
+   "at": 8.75,
+   "until": 13.63,
+   "clip": "setup0",
+   "text": "Set the hooks just below your reach lying down: so you can unrack without sitting up."
+  },
+  {
+   "at": 14.0,
+   "until": 19.66,
+   "clip": "setup1",
+   "text": "Set the safety arms just below your chest: if you get stuck, you can set the bar down on them."
+  },
+  {
+   "at": 19.85,
+   "until": 23.1,
+   "clip": "setup2",
+   "text": "Lie with your eyes under the bar, feet flat on the floor."
+  },
+  {
+   "at": 23.45,
+   "until": 28.39,
+   "clip": "setup3",
+   "text": "Grip a little wider than your shoulders, thumbs wrapped round: that braces your wrists."
+  },
+  {
+   "at": 28.6,
+   "until": 32.59,
+   "clip": "setup4",
+   "text": "Straighten your arms to lift the bar off, and bring it over your shoulders."
+  },
+  {
+   "at": 32.8,
+   "until": 36.22,
+   "clip": "move0",
+   "text": "Breathe in and lower the bar slowly to the middle of your chest."
+  },
+  {
+   "at": 36.45,
+   "until": 39.18,
+   "clip": "move1",
+   "text": "Breathe out and press it back up over your shoulders."
+  },
+  {
+   "at": 39.5,
+   "until": 44.94,
+   "clip": "rep",
+   "text": "After your last rep, move the bar back to touch the uprights, then lower it onto the hooks."
+  },
+  {
+   "at": 45.35,
+   "until": 47.86,
+   "clip": "feel0",
+   "text": "Across your chest and the backs of your arms."
+  },
+  {
+   "at": 48.4,
+   "until": 54.11,
+   "clip": "watch0",
+   "text": "A common mistake is elbows flaring straight out to the sides. Angle them in toward your body."
+  },
+  {
+   "at": 54.5,
+   "until": 55.33,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 55.4,
+   "until": 58.16,
+   "clip": "key",
+   "text": "Shoulder blades squeezed together, feet planted."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.75,
+   "until": 4.55,
+   "title": "Chest"
+  },
+  {
+   "at": 4.6,
+   "until": 5.45,
+   "title": "Triceps",
+   "sub": "backs of your arms"
+  },
+  {
+   "at": 5.7,
+   "until": 6.45,
+   "title": "A bench"
+  },
+  {
+   "at": 6.5,
+   "until": 7.45,
+   "title": "A barbell",
+   "sub": "with plates"
+  },
+  {
+   "at": 7.5,
+   "until": 8.55,
+   "title": "A rack",
+   "sub": "to hold the bar"
+  },
+  {
+   "at": 8.8,
+   "until": 11.4,
+   "title": "Hooks",
+   "sub": "just below your reach"
+  },
+  {
+   "at": 11.55,
+   "until": 13.8,
+   "title": "So it lifts off",
+   "sub": "without sitting up"
+  },
+  {
+   "at": 14.05,
+   "until": 16.6,
+   "title": "Safety arms",
+   "sub": "just below your chest"
+  },
+  {
+   "at": 16.7,
+   "until": 19.7,
+   "title": "They catch it",
+   "sub": "if you get stuck"
+  },
+  {
+   "at": 19.9,
+   "until": 21.9,
+   "title": "Eyes",
+   "sub": "under the bar"
+  },
+  {
+   "at": 22.0,
+   "until": 23.25,
+   "title": "Feet flat",
+   "sub": "on the floor"
+  },
+  {
+   "at": 23.5,
+   "until": 25.75,
+   "title": "Grip",
+   "sub": "just past shoulders"
+  },
+  {
+   "at": 25.85,
+   "until": 28.45,
+   "title": "Thumbs round",
+   "sub": "braces your wrists"
+  },
+  {
+   "at": 28.65,
+   "until": 30.4,
+   "title": "Straight arms",
+   "sub": "lift the bar off"
+  },
+  {
+   "at": 30.5,
+   "until": 32.65,
+   "title": "Over",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 32.85,
+   "until": 34.45,
+   "title": "Breathe in",
+   "sub": "and lower slowly"
+  },
+  {
+   "at": 34.55,
+   "until": 36.3,
+   "title": "Touch",
+   "sub": "mid-chest"
+  },
+  {
+   "at": 36.5,
+   "until": 37.85,
+   "title": "Breathe out",
+   "sub": "and press up"
+  },
+  {
+   "at": 37.95,
+   "until": 39.3,
+   "title": "Over",
+   "sub": "your shoulders"
+  },
+  {
+   "at": 39.55,
+   "until": 43.1,
+   "title": "At the end",
+   "sub": "back to the uprights"
+  },
+  {
+   "at": 43.2,
+   "until": 45.15,
+   "title": "Then down",
+   "sub": "onto the hooks"
+  },
+  {
+   "at": 45.4,
+   "until": 46.55,
+   "title": "Feel it here",
+   "sub": "across your chest"
+  },
+  {
+   "at": 46.65,
+   "until": 48.15,
+   "title": "And here",
+   "sub": "backs of your arms"
+  },
+  {
+   "at": 48.85,
+   "until": 51.65,
+   "title": "Not this",
+   "sub": "elbows straight out",
+   "bad": true
+  },
+  {
+   "at": 51.85,
+   "until": 54.35,
+   "title": "This",
+   "sub": "elbows angled in"
+  },
+  {
+   "at": 55.1,
+   "until": 56.85,
+   "title": "Squeeze",
+   "sub": "your shoulder blades"
+  },
+  {
+   "at": 56.95,
+   "until": 58.4,
+   "title": "Feet planted"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.4,
+   "until": 3.1,
+   "title": "Lower slowly",
+   "sub": "breathing in",
+   "line": "move0"
+  },
+  {
+   "at": 7.4,
+   "until": 9.6,
+   "title": "Touch",
+   "sub": "mid-chest",
+   "line": "move0"
+  },
+  {
+   "at": 14.3,
+   "until": 16.5,
+   "title": "Breathe out",
+   "sub": "and press up",
+   "line": "move1"
+  },
+  {
+   "at": 17.1,
+   "until": 19.8,
+   "title": "Feet planted",
+   "line": "key"
+  }
+ ]
+}

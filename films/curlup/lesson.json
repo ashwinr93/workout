@@ -1,0 +1,230 @@
+{
+ "name": "McGill curl up",
+ "seconds": 61.7,
+ "loop": 36.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.53,
+   "clip": "name",
+   "text": "McGill curl up."
+  },
+  {
+   "at": 2.9,
+   "until": 4.45,
+   "clip": "works",
+   "text": "This one works your abs."
+  },
+  {
+   "at": 6.6,
+   "until": 10.78,
+   "clip": "setup0",
+   "text": "Lie on your back, one knee bent with the foot flat, the other leg straight."
+  },
+  {
+   "at": 11.4,
+   "until": 15.33,
+   "clip": "setup1",
+   "text": "Slide your hands under your lower back: they keep its natural curve."
+  },
+  {
+   "at": 16.0,
+   "until": 19.37,
+   "clip": "setup2",
+   "text": "Brace your stomach: that works the muscles at your sides too."
+  },
+  {
+   "at": 20.1,
+   "until": 25.61,
+   "clip": "move0",
+   "text": "Curl up until your shoulder blades just leave the floor: any higher stresses the discs in your spine."
+  },
+  {
+   "at": 26.3,
+   "until": 29.86,
+   "clip": "move1",
+   "text": "Keep your head in line with your shoulders, moving as one piece."
+  },
+  {
+   "at": 30.5,
+   "until": 36.16,
+   "clip": "move2",
+   "text": "Hold for about eight seconds, breathing normally: short holds keep the muscles from tiring out."
+  },
+  {
+   "at": 36.6,
+   "until": 38.86,
+   "clip": "move3",
+   "text": "Lower, rest a moment, and go again."
+  },
+  {
+   "at": 39.5,
+   "until": 42.85,
+   "clip": "rep",
+   "text": "Do the reps for one side, then bend the other knee instead."
+  },
+  {
+   "at": 45.0,
+   "until": 47.92,
+   "clip": "feel0",
+   "text": "Feel it in the muscles down the front of your stomach."
+  },
+  {
+   "at": 48.6,
+   "until": 53.15,
+   "clip": "watch0",
+   "text": "A common mistake is pushing up with your elbows. Let your stomach do the lifting."
+  },
+  {
+   "at": 55.5,
+   "until": 56.33,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 56.5,
+   "until": 58.52,
+   "clip": "key",
+   "text": "Lift only your head and shoulders."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.9,
+   "until": 4.7,
+   "title": "Abs",
+   "sub": "the front of your stomach"
+  },
+  {
+   "at": 7.1,
+   "until": 9.3,
+   "title": "One knee bent",
+   "sub": "foot flat on the mat"
+  },
+  {
+   "at": 9.4,
+   "until": 11.15,
+   "title": "Other leg straight"
+  },
+  {
+   "at": 11.5,
+   "until": 13.3,
+   "title": "Palms down",
+   "sub": "flat on the mat"
+  },
+  {
+   "at": 13.4,
+   "until": 15.75,
+   "title": "Hands under",
+   "sub": "your lower back"
+  },
+  {
+   "at": 16.2,
+   "until": 19.6,
+   "title": "Brace",
+   "sub": "tighten your stomach"
+  },
+  {
+   "at": 20.1,
+   "until": 22.7,
+   "title": "Curl up",
+   "sub": "head and shoulders only"
+  },
+  {
+   "at": 22.8,
+   "until": 25.9,
+   "title": "Only this high",
+   "sub": "shoulder blades just off the mat"
+  },
+  {
+   "at": 26.3,
+   "until": 30.1,
+   "title": "Head in line",
+   "sub": "with your shoulders"
+  },
+  {
+   "at": 30.5,
+   "until": 33.2,
+   "title": "Hold",
+   "sub": "and keep breathing"
+  },
+  {
+   "at": 33.3,
+   "until": 36.3,
+   "title": "Keep holds short",
+   "sub": "so muscles don\u2019t tire"
+  },
+  {
+   "at": 36.6,
+   "until": 39.1,
+   "title": "Lower",
+   "sub": "and rest a moment"
+  },
+  {
+   "at": 39.5,
+   "until": 41.6,
+   "title": "Same side",
+   "sub": "until you finish"
+  },
+  {
+   "at": 41.9,
+   "until": 44.7,
+   "title": "Then switch",
+   "sub": "bend the other knee"
+  },
+  {
+   "at": 45.0,
+   "until": 48.1,
+   "title": "Feel it here",
+   "sub": "the front of your stomach"
+  },
+  {
+   "at": 49.2,
+   "until": 51.2,
+   "title": "Not this",
+   "sub": "pushing up on your elbows",
+   "bad": true
+  },
+  {
+   "at": 52.3,
+   "until": 55.3,
+   "title": "This",
+   "sub": "your stomach lifts you"
+  },
+  {
+   "at": 56.4,
+   "until": 59.6,
+   "title": "Lift only",
+   "sub": "your head and shoulders"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 5.2,
+   "title": "Lift only",
+   "sub": "your head and shoulders",
+   "line": "key"
+  },
+  {
+   "at": 14.5,
+   "until": 17.9,
+   "title": "Then switch",
+   "sub": "bend the other knee",
+   "line": "rep"
+  },
+  {
+   "at": 19.5,
+   "until": 23.3,
+   "title": "Keep breathing",
+   "sub": "while you hold",
+   "line": "move2"
+  }
+ ]
+}

@@ -1,0 +1,226 @@
+{
+ "name": "Band seated row",
+ "seconds": 60.4,
+ "loop": 30.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.58,
+   "clip": "name",
+   "text": "Band seated row."
+  },
+  {
+   "at": 2.7,
+   "until": 4.8,
+   "clip": "works",
+   "text": "This one works your upper back and lats."
+  },
+  {
+   "at": 5.9,
+   "until": 7.53,
+   "clip": "kit",
+   "text": "You need a resistance band."
+  },
+  {
+   "at": 7.9,
+   "until": 11.79,
+   "clip": "setup0",
+   "text": "Check the band for nicks or tears: a damaged band can snap."
+  },
+  {
+   "at": 12.5,
+   "until": 14.68,
+   "clip": "setup1",
+   "text": "Sit on the floor, legs out in front."
+  },
+  {
+   "at": 15.6,
+   "until": 19.06,
+   "clip": "setup2",
+   "text": "Fold the band in half and loop it round the arches of your feet."
+  },
+  {
+   "at": 23.4,
+   "until": 25.71,
+   "clip": "setup3",
+   "text": "Hold an end in each hand, arms straight."
+  },
+  {
+   "at": 26.6,
+   "until": 29.43,
+   "clip": "move0",
+   "text": "Breathe out and pull your hands toward your lower ribs."
+  },
+  {
+   "at": 29.9,
+   "until": 31.84,
+   "clip": "move1",
+   "text": "Keep your elbows close to your sides."
+  },
+  {
+   "at": 33.3,
+   "until": 35.88,
+   "clip": "move2",
+   "text": "Squeeze your shoulder blades together at the end."
+  },
+  {
+   "at": 37.1,
+   "until": 41.6,
+   "clip": "move3",
+   "text": "Breathe in and let your arms straighten slowly: so the band can't snap back."
+  },
+  {
+   "at": 42.3,
+   "until": 45.78,
+   "clip": "feel0",
+   "text": "Feel it in your upper back, the backs of your shoulders and your biceps."
+  },
+  {
+   "at": 47.3,
+   "until": 51.5,
+   "clip": "watch0",
+   "text": "A common mistake is rounding your back. Lift your chest and sit up tall."
+  },
+  {
+   "at": 54.2,
+   "until": 55.03,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 55.1,
+   "until": 57.16,
+   "clip": "key",
+   "text": "Sit tall, don't lean back to pull."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.7,
+   "until": 4.0,
+   "title": "Upper back"
+  },
+  {
+   "at": 4.05,
+   "until": 5.5,
+   "title": "And lats",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 6.0,
+   "until": 7.6,
+   "title": "A band"
+  },
+  {
+   "at": 8.0,
+   "until": 12.0,
+   "title": "Check it",
+   "sub": "for nicks or tears"
+  },
+  {
+   "at": 12.6,
+   "until": 15.2,
+   "title": "Legs out in front"
+  },
+  {
+   "at": 15.7,
+   "until": 18.8,
+   "title": "Fold it in half",
+   "sub": "loop it over your feet"
+  },
+  {
+   "at": 20.6,
+   "until": 22.9,
+   "title": "Round the arches",
+   "sub": "not the toes"
+  },
+  {
+   "at": 23.5,
+   "until": 26.1,
+   "title": "Arms straight",
+   "sub": "an end in each hand"
+  },
+  {
+   "at": 26.6,
+   "until": 29.5,
+   "title": "Pull to your ribs",
+   "sub": "breathing out"
+  },
+  {
+   "at": 30.0,
+   "until": 32.9,
+   "title": "Elbows close",
+   "sub": "to your sides"
+  },
+  {
+   "at": 33.4,
+   "until": 36.8,
+   "title": "Squeeze",
+   "sub": "your shoulder blades"
+  },
+  {
+   "at": 37.2,
+   "until": 41.5,
+   "title": "Slowly back",
+   "sub": "breathing in"
+  },
+  {
+   "at": 42.6,
+   "until": 46.3,
+   "title": "Feel it here",
+   "sub": "across your upper back"
+  },
+  {
+   "at": 47.3,
+   "until": 49.85,
+   "title": "Not this",
+   "sub": "a round back",
+   "bad": true
+  },
+  {
+   "at": 51.2,
+   "until": 54.0,
+   "title": "This",
+   "sub": "sitting tall"
+  },
+  {
+   "at": 55.1,
+   "until": 59.5,
+   "title": "Sit tall",
+   "sub": "don't lean back"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 5.4,
+   "title": "Sit tall",
+   "sub": "don't lean back",
+   "line": "key"
+  },
+  {
+   "at": 6.3,
+   "until": 8.7,
+   "title": "Pull to your ribs",
+   "line": "move0"
+  },
+  {
+   "at": 14.8,
+   "until": 17.4,
+   "title": "Slowly back",
+   "line": "move3"
+  },
+  {
+   "at": 18.3,
+   "until": 23.4,
+   "title": "Sit tall",
+   "line": "key"
+  }
+ ]
+}

@@ -1,0 +1,225 @@
+{
+ "name": "Lat pulldown",
+ "seconds": 52.1,
+ "loop": 31.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.38,
+   "clip": "name",
+   "text": "Lat pulldown."
+  },
+  {
+   "at": 2.65,
+   "until": 4.15,
+   "clip": "works",
+   "text": "This one works your lats."
+  },
+  {
+   "at": 6.15,
+   "until": 7.85,
+   "clip": "kit",
+   "text": "You need a lat pulldown machine."
+  },
+  {
+   "at": 8.25,
+   "until": 10.8,
+   "clip": "setup0",
+   "text": "Set the thigh pads snug on top of your thighs."
+  },
+  {
+   "at": 11.7,
+   "until": 16.81,
+   "clip": "setup1",
+   "text": "Grip the handles so your forearms are upright at the bottom: that gives you a full range."
+  },
+  {
+   "at": 18.2,
+   "until": 20.52,
+   "clip": "setup2",
+   "text": "Sit down, feet flat, arms straight."
+  },
+  {
+   "at": 21.4,
+   "until": 25.89,
+   "clip": "move0",
+   "text": "Lean back slightly and breathe out as you drive your elbows down to your sides."
+  },
+  {
+   "at": 26.3,
+   "until": 30.67,
+   "clip": "move1",
+   "text": "Stop when your elbows start going back: going further strains your shoulders."
+  },
+  {
+   "at": 31.1,
+   "until": 33.01,
+   "clip": "move2",
+   "text": "Hold for a count at the bottom."
+  },
+  {
+   "at": 33.3,
+   "until": 36.9,
+   "clip": "move3",
+   "text": "Breathe in and let your arms rise slowly until they're straight."
+  },
+  {
+   "at": 37.4,
+   "until": 40.9,
+   "clip": "feel0",
+   "text": "Down the sides of your back: those muscles do most of the work."
+  },
+  {
+   "at": 41.7,
+   "until": 47.09,
+   "clip": "watch0",
+   "text": "A common mistake is swinging your body to pull. Use a lighter weight and keep your body still."
+  },
+  {
+   "at": 47.8,
+   "until": 48.63,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 48.7,
+   "until": 51.25,
+   "clip": "key",
+   "text": "Pull to your chest, never behind your neck."
+  }
+ ],
+ "words": [
+  {
+   "at": 2.75,
+   "until": 5.6,
+   "title": "Lats",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 6.2,
+   "until": 7.9,
+   "title": "The machine",
+   "sub": "a lat pulldown"
+  },
+  {
+   "at": 8.2,
+   "until": 11.2,
+   "title": "Thigh pads",
+   "sub": "snug on your thighs"
+  },
+  {
+   "at": 11.7,
+   "until": 13.9,
+   "title": "Take the bar",
+   "sub": "hands wide apart"
+  },
+  {
+   "at": 14.2,
+   "until": 17.7,
+   "title": "Forearms upright",
+   "sub": "when the bar is down"
+  },
+  {
+   "at": 18.2,
+   "until": 19.7,
+   "title": "Sit down",
+   "sub": "feet flat"
+  },
+  {
+   "at": 19.9,
+   "until": 21.0,
+   "title": "Arms straight"
+  },
+  {
+   "at": 21.4,
+   "until": 22.9,
+   "title": "Lean back",
+   "sub": "just a little"
+  },
+  {
+   "at": 23.1,
+   "until": 25.9,
+   "title": "Elbows down",
+   "sub": "as you breathe out"
+  },
+  {
+   "at": 26.4,
+   "until": 30.8,
+   "title": "Stop here",
+   "sub": "elbows at your sides"
+  },
+  {
+   "at": 31.1,
+   "until": 33.1,
+   "title": "Hold",
+   "sub": "for a count"
+  },
+  {
+   "at": 33.35,
+   "until": 37.0,
+   "title": "Breathe in",
+   "sub": "let your arms rise"
+  },
+  {
+   "at": 37.4,
+   "until": 41.2,
+   "title": "Feel it here",
+   "sub": "sides of your back"
+  },
+  {
+   "at": 41.7,
+   "until": 44.3,
+   "title": "Not this",
+   "sub": "swinging your body",
+   "bad": true
+  },
+  {
+   "at": 44.5,
+   "until": 47.5,
+   "title": "This",
+   "sub": "body stays still"
+  },
+  {
+   "at": 48.65,
+   "until": 52.0,
+   "title": "To your chest",
+   "sub": "not behind your neck"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.2,
+   "until": 2.1,
+   "title": "Elbows down",
+   "sub": "as you breathe out",
+   "line": "move0"
+  },
+  {
+   "at": 8.1,
+   "until": 9.5,
+   "title": "Hold",
+   "sub": "for a count",
+   "line": "move2"
+  },
+  {
+   "at": 15.4,
+   "until": 18.6,
+   "title": "Breathe in",
+   "sub": "let your arms rise",
+   "line": "move3"
+  },
+  {
+   "at": 19.1,
+   "until": 21.9,
+   "title": "Body still",
+   "sub": "only your arms move",
+   "line": "watch0"
+  }
+ ]
+}

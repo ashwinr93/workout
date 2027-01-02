@@ -1,0 +1,241 @@
+{
+ "name": "Step ups",
+ "seconds": 61.65,
+ "loop": 35.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.24,
+   "clip": "name",
+   "text": "Step ups."
+  },
+  {
+   "at": 2.6,
+   "until": 4.66,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 6.9,
+   "until": 10.19,
+   "clip": "kit",
+   "text": "You need a step or sturdy bench, and dumbbells if you like."
+  },
+  {
+   "at": 10.5,
+   "until": 12.68,
+   "clip": "setup0",
+   "text": "Face a stable step that won't slide."
+  },
+  {
+   "at": 13.15,
+   "until": 17.32,
+   "clip": "setup1",
+   "text": "Hold the dumbbells at your sides, palms in, shoulders down and back."
+  },
+  {
+   "at": 19.05,
+   "until": 20.78,
+   "clip": "move0",
+   "text": "Place your whole foot on the step."
+  },
+  {
+   "at": 22.45,
+   "until": 25.74,
+   "clip": "move1",
+   "text": "Breathe out and push through that foot to stand up on the step."
+  },
+  {
+   "at": 26.0,
+   "until": 28.45,
+   "clip": "move2",
+   "text": "Bring your back foot up beside it and stand tall."
+  },
+  {
+   "at": 29.05,
+   "until": 32.4,
+   "clip": "move3",
+   "text": "Step down slowly and with control, back foot first."
+  },
+  {
+   "at": 33.65,
+   "until": 36.53,
+   "clip": "rep",
+   "text": "Do all your reps leading with one leg, then switch."
+  },
+  {
+   "at": 40.15,
+   "until": 45.56,
+   "clip": "feel0",
+   "text": "Feel it in the glute and front of the thigh of the leg on the step: step-ups work the glutes hard."
+  },
+  {
+   "at": 46.35,
+   "until": 51.19,
+   "clip": "watch0",
+   "text": "A common mistake is pushing off with your back foot. Let the leg on the step lift you."
+  },
+  {
+   "at": 54.75,
+   "until": 55.58,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 55.75,
+   "until": 59.6,
+   "clip": "key",
+   "text": "Use a step low enough that your knee is at 90 degrees or less."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.05,
+   "until": 4.05,
+   "title": "Quads"
+  },
+  {
+   "at": 4.1,
+   "until": 5.3,
+   "title": "Glutes"
+  },
+  {
+   "at": 6.95,
+   "until": 8.75,
+   "title": "A low, solid step",
+   "sub": "or a sturdy bench"
+  },
+  {
+   "at": 8.8,
+   "until": 10.35,
+   "title": "Dumbbells",
+   "sub": "only if you like"
+  },
+  {
+   "at": 10.45,
+   "until": 12.85,
+   "title": "Face the step",
+   "sub": "it must not slide"
+  },
+  {
+   "at": 13.2,
+   "until": 15.05,
+   "title": "Palms in",
+   "sub": "arms by your sides"
+  },
+  {
+   "at": 15.15,
+   "until": 17.35,
+   "title": "Shoulders",
+   "sub": "down and back"
+  },
+  {
+   "at": 18.95,
+   "until": 22.15,
+   "title": "Whole foot",
+   "sub": "heel and toes down"
+  },
+  {
+   "at": 22.55,
+   "until": 25.75,
+   "title": "Push",
+   "sub": "through the front foot"
+  },
+  {
+   "at": 25.85,
+   "until": 28.55,
+   "title": "Back foot up",
+   "sub": "then stand tall"
+  },
+  {
+   "at": 29.15,
+   "until": 33.15,
+   "title": "Step down slowly",
+   "sub": "back foot first"
+  },
+  {
+   "at": 33.75,
+   "until": 37.35,
+   "title": "Same leg",
+   "sub": "until you finish"
+  },
+  {
+   "at": 37.5,
+   "until": 39.75,
+   "title": "Then switch",
+   "sub": "to the other leg"
+  },
+  {
+   "at": 40.95,
+   "until": 42.85,
+   "title": "Glute",
+   "sub": "of the leg on the step"
+  },
+  {
+   "at": 43.0,
+   "until": 45.55,
+   "title": "Front thigh",
+   "sub": "of the same leg"
+  },
+  {
+   "at": 46.55,
+   "until": 49.65,
+   "title": "Not this",
+   "sub": "the back foot pushes",
+   "bad": true
+  },
+  {
+   "at": 49.95,
+   "until": 54.15,
+   "title": "This",
+   "sub": "the front leg lifts"
+  },
+  {
+   "at": 55.75,
+   "until": 57.25,
+   "title": "A low step"
+  },
+  {
+   "at": 57.35,
+   "until": 59.55,
+   "title": "Front knee",
+   "sub": "a right angle at most"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 1.0,
+   "until": 2.9,
+   "title": "Push",
+   "sub": "through the front foot",
+   "line": "move1"
+  },
+  {
+   "at": 10.0,
+   "until": 12.3,
+   "title": "Step down slowly",
+   "sub": "back foot first",
+   "line": "move3"
+  },
+  {
+   "at": 15.2,
+   "until": 17.4,
+   "title": "Front knee",
+   "sub": "a right angle at most",
+   "line": "key"
+  },
+  {
+   "at": 24.5,
+   "until": 27.2,
+   "title": "Then switch",
+   "sub": "to the other leg",
+   "line": "rep"
+  }
+ ]
+}

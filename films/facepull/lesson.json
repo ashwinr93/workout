@@ -1,0 +1,194 @@
+{
+ "name": "Face Pulls",
+ "seconds": 53.9,
+ "loop": 18.0,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.35,
+   "clip": "name",
+   "text": "Face Pulls."
+  },
+  {
+   "at": 2.8,
+   "until": 5.31,
+   "clip": "works",
+   "text": "This one works your rear delts and upper back."
+  },
+  {
+   "at": 7.15,
+   "until": 8.42,
+   "clip": "kit",
+   "text": "You need dumbbells."
+  },
+  {
+   "at": 8.9,
+   "until": 11.75,
+   "clip": "setup0",
+   "text": "Stand with your feet hip-width apart, knees soft."
+  },
+  {
+   "at": 13.9,
+   "until": 17.93,
+   "clip": "setup1",
+   "text": "Hinge forward at your hips, back straight, a dumbbell hanging in each hand."
+  },
+  {
+   "at": 19.6,
+   "until": 23.3,
+   "clip": "move0",
+   "text": "Breathe out and pull the dumbbells up and out, elbows high and wide."
+  },
+  {
+   "at": 24.5,
+   "until": 27.94,
+   "clip": "move1",
+   "text": "Breathe in and lower them slowly until your arms hang again."
+  },
+  {
+   "at": 29.1,
+   "until": 32.75,
+   "clip": "feel0",
+   "text": "Feel it in the backs of your shoulders and between your shoulder blades."
+  },
+  {
+   "at": 36.9,
+   "until": 42.32,
+   "clip": "watch0",
+   "text": "A common mistake is pulling the dumbbells back past your ears. That moves the work to your back."
+  },
+  {
+   "at": 43.9,
+   "until": 44.73,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 44.8,
+   "until": 46.86,
+   "clip": "key",
+   "text": "Light weight, stop at eye level."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.0,
+   "until": 4.0,
+   "title": "Rear delts"
+  },
+  {
+   "at": 4.1,
+   "until": 5.2,
+   "title": "Upper back"
+  },
+  {
+   "at": 7.2,
+   "until": 8.7,
+   "title": "Dumbbells",
+   "sub": "light ones"
+  },
+  {
+   "at": 9.0,
+   "until": 10.9,
+   "title": "Feet apart",
+   "sub": "as wide as your hips"
+  },
+  {
+   "at": 11.2,
+   "until": 13.5,
+   "title": "Knees soft"
+  },
+  {
+   "at": 14.0,
+   "until": 16.7,
+   "title": "Hinge forward",
+   "sub": "from your hips"
+  },
+  {
+   "at": 16.8,
+   "until": 19.1,
+   "title": "Back straight",
+   "sub": "arms hanging"
+  },
+  {
+   "at": 19.7,
+   "until": 22.0,
+   "title": "Up and out",
+   "sub": "breathing out"
+  },
+  {
+   "at": 22.15,
+   "until": 24.3,
+   "title": "Elbows high",
+   "sub": "and wide"
+  },
+  {
+   "at": 24.6,
+   "until": 28.6,
+   "title": "Lower slowly",
+   "sub": "until your arms hang"
+  },
+  {
+   "at": 30.8,
+   "until": 32.0,
+   "title": "Feel it here",
+   "sub": "backs of shoulders"
+  },
+  {
+   "at": 32.1,
+   "until": 33.5,
+   "title": "And here",
+   "sub": "between the blades"
+  },
+  {
+   "at": 37.9,
+   "until": 40.7,
+   "title": "Not this",
+   "sub": "up past the ears",
+   "bad": true
+  },
+  {
+   "at": 41.9,
+   "until": 43.7,
+   "title": "This",
+   "sub": "level with your eyes"
+  },
+  {
+   "at": 44.9,
+   "until": 46.0,
+   "title": "Light weight"
+  },
+  {
+   "at": 46.2,
+   "until": 49.5,
+   "title": "Stop at eye level"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.4,
+   "until": 2.6,
+   "title": "Elbows high",
+   "sub": "and wide",
+   "line": "move0"
+  },
+  {
+   "at": 6.6,
+   "until": 9.0,
+   "title": "Stop at eye level",
+   "line": "key"
+  },
+  {
+   "at": 14.6,
+   "until": 17.4,
+   "title": "Lower slowly",
+   "line": "move1"
+  }
+ ]
+}

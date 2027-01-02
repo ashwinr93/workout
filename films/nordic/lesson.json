@@ -1,0 +1,244 @@
+{
+ "name": "Nordic hamstring curl",
+ "seconds": 61.6,
+ "loop": 46.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.78,
+   "clip": "name",
+   "text": "Nordic hamstring curl."
+  },
+  {
+   "at": 2.95,
+   "until": 4.7,
+   "clip": "works",
+   "text": "This one works your hamstrings."
+  },
+  {
+   "at": 6.3,
+   "until": 9.97,
+   "clip": "kit",
+   "text": "You need a cushion and a partner or heavy anchor for your ankles."
+  },
+  {
+   "at": 10.9,
+   "until": 13.71,
+   "clip": "setup0",
+   "text": "Kneel on a cushion: it's for your knees' comfort."
+  },
+  {
+   "at": 14.3,
+   "until": 17.87,
+   "clip": "setup1",
+   "text": "A partner holds your lower legs down, leaning their weight on them."
+  },
+  {
+   "at": 18.5,
+   "until": 22.33,
+   "clip": "setup2",
+   "text": "Without a partner, fix your ankles under something heavy and padded."
+  },
+  {
+   "at": 22.9,
+   "until": 28.22,
+   "clip": "setup3",
+   "text": "Hold a straight line from your knees to your head: bending at the hips takes work off your hamstrings."
+  },
+  {
+   "at": 28.7,
+   "until": 31.57,
+   "clip": "setup4",
+   "text": "Hands in front of your chest, ready to catch yourself."
+  },
+  {
+   "at": 32.0,
+   "until": 35.78,
+   "clip": "move0",
+   "text": "Lean forward from your knees, resisting the fall with your hamstrings."
+  },
+  {
+   "at": 36.6,
+   "until": 39.92,
+   "clip": "move1",
+   "text": "When you can't hold it any longer, catch yourself on your hands."
+  },
+  {
+   "at": 40.8,
+   "until": 44.59,
+   "clip": "move2",
+   "text": "Push off with your hands to come back up: that keeps the way up light."
+  },
+  {
+   "at": 45.1,
+   "until": 49.27,
+   "clip": "feel0",
+   "text": "Feel the backs of your thighs working hard, and your core holding you straight."
+  },
+  {
+   "at": 49.9,
+   "until": 54.47,
+   "clip": "watch0",
+   "text": "A common mistake is bending at the hips. Stay tall from your head to your knees."
+  },
+  {
+   "at": 55.0,
+   "until": 55.83,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 55.9,
+   "until": 57.71,
+   "clip": "key",
+   "text": "Lower as slowly as you can."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.1,
+   "until": 4.8,
+   "title": "Hamstrings",
+   "sub": "the backs of your thighs"
+  },
+  {
+   "at": 6.7,
+   "until": 8.1,
+   "title": "A cushion",
+   "sub": "under your knees"
+  },
+  {
+   "at": 8.2,
+   "until": 10.3,
+   "title": "A heavy anchor",
+   "sub": "or a partner"
+  },
+  {
+   "at": 11.0,
+   "until": 13.7,
+   "title": "Kneel",
+   "sub": "on a cushion"
+  },
+  {
+   "at": 14.4,
+   "until": 17.9,
+   "title": "A partner",
+   "sub": "holds you here"
+  },
+  {
+   "at": 19.0,
+   "until": 22.4,
+   "title": "No partner?",
+   "sub": "a heavy, padded bar"
+  },
+  {
+   "at": 23.0,
+   "until": 25.5,
+   "title": "One straight line",
+   "sub": "from knees to head"
+  },
+  {
+   "at": 25.6,
+   "until": 28.1,
+   "title": "No bend",
+   "sub": "at the hips"
+  },
+  {
+   "at": 28.8,
+   "until": 31.5,
+   "title": "Hands ready",
+   "sub": "in front of your chest"
+  },
+  {
+   "at": 32.1,
+   "until": 36.0,
+   "title": "Lean slowly",
+   "sub": "only your knees bend"
+  },
+  {
+   "at": 36.7,
+   "until": 38.15,
+   "title": "Keep resisting",
+   "sub": "as long as you can"
+  },
+  {
+   "at": 38.25,
+   "until": 40.3,
+   "title": "Catch yourself",
+   "sub": "on your hands"
+  },
+  {
+   "at": 40.9,
+   "until": 43.4,
+   "title": "Push off",
+   "sub": "for an easier way up"
+  },
+  {
+   "at": 45.2,
+   "until": 47.3,
+   "title": "Hamstrings",
+   "sub": "working hard"
+  },
+  {
+   "at": 47.4,
+   "until": 49.2,
+   "title": "Core",
+   "sub": "holding you straight"
+  },
+  {
+   "at": 50.7,
+   "until": 52.4,
+   "title": "Not this",
+   "sub": "bending at the hips",
+   "bad": true
+  },
+  {
+   "at": 53.1,
+   "until": 54.7,
+   "title": "This",
+   "sub": "straight, head to knees"
+  },
+  {
+   "at": 55.9,
+   "until": 59.8,
+   "title": "Lower",
+   "sub": "as slowly as you can"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.4,
+   "until": 4.8,
+   "title": "Lower",
+   "sub": "as slowly as you can",
+   "line": "key"
+  },
+  {
+   "at": 9.7,
+   "until": 13.4,
+   "title": "Stay straight",
+   "sub": "from knees to head",
+   "line": "setup3"
+  },
+  {
+   "at": 23.8,
+   "until": 25.6,
+   "title": "Catch yourself",
+   "sub": "on your hands",
+   "line": "move1"
+  },
+  {
+   "at": 34.0,
+   "until": 36.7,
+   "title": "Push off",
+   "sub": "for an easier way up",
+   "line": "move2"
+  }
+ ]
+}

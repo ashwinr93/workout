@@ -159,7 +159,7 @@ h1, h2, h3, p { margin: 0; }
   display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
   background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
 }
-.ex-row img { width: 96px; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: var(--panel-2); flex: none; }
+.ex-row img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--panel-2); flex: none; }
 .ex-row .ex-title { font-weight: 600; }
 .ex-row .ex-meta { color: var(--muted); font-size: 13px; }
 .ex-row > div { flex: 1; min-width: 0; }
@@ -278,6 +278,7 @@ h1, h2, h3, p { margin: 0; }
 .menu-row, .menu-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
 .menu-row { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 18px; }
 .menu-row + .menu-row { margin-top: 10px; }
+#plan-update .menu-row { margin: 0 0 14px; }
 .menu-row > span:nth-child(2), .menu-opt > span:last-child { flex: 1; min-width: 0; }
 .menu-row b, .menu-opt b { display: block; font-size: 15px; font-weight: 650; }
 .menu-row small, .menu-opt small { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
@@ -342,10 +343,11 @@ h1, h2, h3, p { margin: 0; }
 /* our own film: whole, never cropped, as big as the height allows. Its studio carries on into the space beside it (the
    films' own edge colours, top to bottom, and an edge that melts into them) */
 .film { position: absolute; inset: 0; container-type: size; background: linear-gradient(#0f1319, #10141a 25%, #13181d 54%, #14181d 68%, #171c21 82%, #191e24 93%, #161b21); }
-.film video { --w: min(100cqw, 100cqh * 904 / 832); position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 832 / 904);
-  transform: translate(-50%, -50%); opacity: 0; transition: opacity .3s;
+.film video, .film img { --w: min(100cqw, 100cqh * 904 / 832); position: absolute; left: 50%; top: 50%; width: var(--w); height: calc(var(--w) * 832 / 904);
+  transform: translate(-50%, -50%); transition: opacity .3s;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.film video.now { opacity: 1; }
+.film video:not(.now) { opacity: 0; }
+.film:has(video.now) img { opacity: 0; transition: opacity 0s .3s; }     /* covered by the film's own first frame by then */
 .film video.mirror { transform: translate(-50%, -50%) scaleX(-1); }     /* the second side */
 /* the words over it, top left where the picture is empty: real text, sized with the picture */
 .film-words { position: absolute; left: max(12px, 3cqw); top: max(10px, 4cqh); max-width: 46cqw; display: flex; flex-direction: column; gap: .15em;
@@ -382,9 +384,9 @@ h1, h2, h3, p { margin: 0; }
 .context .starts b { font-size: clamp(18px, 4.4vh, 26px); color: var(--text); font-variant-numeric: tabular-nums; margin-left: 4px; }
 .context .rest-line { text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--muted); }
 .name { font-size: clamp(22px, 6vh, 38px); font-weight: 750; line-height: 1.1; letter-spacing: -0.015em; }
-.target { align-self: flex-start; display: inline-flex; align-items: baseline; gap: 6px; border-radius: 999px;
+.target { align-self: flex-start; border-radius: 20px; line-height: 1.35;
   padding: clamp(4px, 1vh, 7px) clamp(12px, 1.4vw, 16px); background: var(--panel-2); font-size: clamp(14px, 3vh, 18px); color: var(--muted); }
-.target b { color: var(--text); font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.target b { white-space: nowrap; color: var(--text); font-size: 1.15em; line-height: 1; font-variant-numeric: tabular-nums; }
 .hold-side { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }   /* beside the countdown: Hold / Change sides / Rest, then the side and set */
 .hold .sub { color: var(--text); font-weight: 650; font-size: clamp(13px, 2.8vh, 16px); }
 .hold { display: flex; align-items: center; gap: 12px; }
@@ -420,7 +422,7 @@ h1, h2, h3, p { margin: 0; }
 .safety { font-size: clamp(12px, 2.5vh, 14px); color: var(--caution); line-height: 1.3; }
 /* a preview's quick facts: equipment beside the target, joints with the safety line */
 .target-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; align-self: stretch; }
-.target-row .target { flex: none; }
+.target-row .target { flex: none; max-width: 100%; }   /* a long amount (a carry's) takes a second line rather than run under the figure */
 .target-row .equip { flex: 1 1 9em; }   /* too little room beside the target: it goes under it */
 .equip, .joints { font-size: clamp(12px, 2.5vh, 14px); color: var(--muted); line-height: 1.3; }
 .panel-body > .joints { margin-top: calc(-0.5 * var(--gap)); }   /* one group with the safety line */

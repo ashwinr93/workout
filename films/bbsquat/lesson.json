@@ -1,0 +1,362 @@
+{
+ "name": "Barbell back squat",
+ "seconds": 77.45,
+ "loop": 27.5,
+ "lines": [
+  {
+   "at": 0.3,
+   "until": 1.24,
+   "clip": "next",
+   "text": "Next up,"
+  },
+  {
+   "at": 1.3,
+   "until": 2.7,
+   "clip": "name",
+   "text": "Barbell back squat."
+  },
+  {
+   "at": 2.75,
+   "until": 4.81,
+   "clip": "works",
+   "text": "This one works your quads and glutes."
+  },
+  {
+   "at": 5.5,
+   "until": 7.61,
+   "clip": "kit",
+   "text": "You need a barbell with plates and a rack."
+  },
+  {
+   "at": 7.85,
+   "until": 13.01,
+   "clip": "setup0",
+   "text": "Set the hooks so the bar sits just below your shoulders: so you lift it off by standing up."
+  },
+  {
+   "at": 13.25,
+   "until": 18.32,
+   "clip": "setup1",
+   "text": "Set the safety arms just below your lowest squat: to catch the bar if you get stuck."
+  },
+  {
+   "at": 18.55,
+   "until": 23.2,
+   "clip": "setup2",
+   "text": "Load both sides evenly and put collars on: they keep the plates from sliding."
+  },
+  {
+   "at": 23.4,
+   "until": 25.59,
+   "clip": "setup3",
+   "text": "Grip a little wider than your shoulders."
+  },
+  {
+   "at": 25.95,
+   "until": 30.01,
+   "clip": "setup4",
+   "text": "Squeeze your shoulder blades together: that makes a firm shelf for the bar."
+  },
+  {
+   "at": 30.15,
+   "until": 35.4,
+   "clip": "setup5",
+   "text": "Duck under, rest the bar on that shelf, stand up and take a couple of small steps back."
+  },
+  {
+   "at": 36.5,
+   "until": 39.81,
+   "clip": "setup6",
+   "text": "Feet about shoulder-width apart, toes turned slightly out."
+  },
+  {
+   "at": 40.1,
+   "until": 43.01,
+   "clip": "move0",
+   "text": "Breathe in, brace, and send your hips back and down."
+  },
+  {
+   "at": 43.25,
+   "until": 48.62,
+   "clip": "move1",
+   "text": "Eyes ahead or slightly up, head in line with your back: looking down tips your chest forward."
+  },
+  {
+   "at": 48.75,
+   "until": 53.53,
+   "clip": "move2",
+   "text": "Lower until your thighs are level with the floor: going deeper works your glutes more."
+  },
+  {
+   "at": 53.65,
+   "until": 56.46,
+   "clip": "move3",
+   "text": "Breathe out and push through your whole foot to stand up."
+  },
+  {
+   "at": 56.65,
+   "until": 60.51,
+   "clip": "rep",
+   "text": "After your last rep, walk forward and set the bar back in the hooks."
+  },
+  {
+   "at": 60.7,
+   "until": 62.78,
+   "clip": "feel0",
+   "text": "The front of your thighs and your glutes."
+  },
+  {
+   "at": 62.95,
+   "until": 65.28,
+   "clip": "feel1",
+   "text": "Your inner thighs too, the deeper you go."
+  },
+  {
+   "at": 65.55,
+   "until": 71.74,
+   "clip": "watch0",
+   "text": "A common mistake is hips rising before your chest as you stand. Lift your hips and shoulders together."
+  },
+  {
+   "at": 72.05,
+   "until": 72.88,
+   "clip": "remember",
+   "text": "Remember,"
+  },
+  {
+   "at": 72.95,
+   "until": 75.08,
+   "clip": "key",
+   "text": "Chest up, knees out over your toes."
+  }
+ ],
+ "words": [
+  {
+   "at": 3.45,
+   "until": 4.25,
+   "title": "Quads"
+  },
+  {
+   "at": 4.3,
+   "until": 5.2,
+   "title": "Glutes"
+  },
+  {
+   "at": 5.6,
+   "until": 7.6,
+   "title": "A barbell",
+   "sub": "with plates, on a rack"
+  },
+  {
+   "at": 7.95,
+   "until": 10.6,
+   "title": "Hooks",
+   "sub": "just below shoulders"
+  },
+  {
+   "at": 10.75,
+   "until": 13.0,
+   "title": "So you lift off",
+   "sub": "by standing up"
+  },
+  {
+   "at": 13.35,
+   "until": 15.8,
+   "title": "Safety arms",
+   "sub": "just below the bar"
+  },
+  {
+   "at": 15.9,
+   "until": 18.2,
+   "title": "They catch it",
+   "sub": "if you get stuck"
+  },
+  {
+   "at": 18.65,
+   "until": 20.55,
+   "title": "Load both sides",
+   "sub": "evenly"
+  },
+  {
+   "at": 20.7,
+   "until": 23.1,
+   "title": "Then collars",
+   "sub": "to hold the plates"
+  },
+  {
+   "at": 23.45,
+   "until": 25.65,
+   "title": "Hands",
+   "sub": "just past shoulders"
+  },
+  {
+   "at": 26.05,
+   "until": 27.8,
+   "title": "Squeeze",
+   "sub": "your shoulder blades"
+  },
+  {
+   "at": 27.9,
+   "until": 29.9,
+   "title": "A firm shelf",
+   "sub": "for the bar"
+  },
+  {
+   "at": 30.25,
+   "until": 31.45,
+   "title": "Duck under"
+  },
+  {
+   "at": 31.65,
+   "until": 33.4,
+   "title": "On the shelf",
+   "sub": "not on your neck"
+  },
+  {
+   "at": 33.5,
+   "until": 34.35,
+   "title": "Stand up"
+  },
+  {
+   "at": 34.4,
+   "until": 36.25,
+   "title": "Small steps back"
+  },
+  {
+   "at": 36.55,
+   "until": 38.35,
+   "title": "Feet",
+   "sub": "shoulder-width apart"
+  },
+  {
+   "at": 38.45,
+   "until": 39.85,
+   "title": "Toes",
+   "sub": "slightly out"
+  },
+  {
+   "at": 40.15,
+   "until": 41.35,
+   "title": "Breathe in, brace"
+  },
+  {
+   "at": 41.45,
+   "until": 43.05,
+   "title": "Hips back",
+   "sub": "and down"
+  },
+  {
+   "at": 43.35,
+   "until": 45.55,
+   "title": "Eyes ahead",
+   "sub": "or slightly up"
+  },
+  {
+   "at": 45.65,
+   "until": 48.55,
+   "title": "Head in line",
+   "sub": "with your back"
+  },
+  {
+   "at": 48.85,
+   "until": 50.95,
+   "title": "Thighs level",
+   "sub": "with the floor"
+  },
+  {
+   "at": 51.05,
+   "until": 53.45,
+   "title": "Any deeper",
+   "sub": "works your glutes more"
+  },
+  {
+   "at": 53.75,
+   "until": 56.45,
+   "title": "Push",
+   "sub": "with your whole foot"
+  },
+  {
+   "at": 56.75,
+   "until": 58.75,
+   "title": "When you finish",
+   "sub": "walk forward"
+  },
+  {
+   "at": 58.85,
+   "until": 60.45,
+   "title": "Set the bar",
+   "sub": "in the hooks"
+  },
+  {
+   "at": 60.75,
+   "until": 61.7,
+   "title": "Front thighs",
+   "sub": "your quads"
+  },
+  {
+   "at": 61.75,
+   "until": 62.85,
+   "title": "Glutes"
+  },
+  {
+   "at": 63.0,
+   "until": 65.25,
+   "title": "Inner thighs",
+   "sub": "the deeper you go"
+  },
+  {
+   "at": 66.05,
+   "until": 68.45,
+   "title": "Not this",
+   "sub": "hips rising first",
+   "bad": true
+  },
+  {
+   "at": 69.25,
+   "until": 71.85,
+   "title": "This",
+   "sub": "hips and chest together"
+  },
+  {
+   "at": 72.95,
+   "until": 73.7,
+   "title": "Chest up"
+  },
+  {
+   "at": 73.8,
+   "until": 76.65,
+   "title": "Knees out",
+   "sub": "over your toes"
+  }
+ ],
+ "loopWords": [
+  {
+   "at": 0.3,
+   "until": 2.6,
+   "title": "Chest up",
+   "sub": "eyes ahead",
+   "line": "key"
+  },
+  {
+   "at": 7.1,
+   "until": 8.9,
+   "title": "Thighs level",
+   "sub": "with the floor",
+   "line": "move2"
+  },
+  {
+   "at": 13.7,
+   "until": 15.6,
+   "title": "Push",
+   "sub": "with your whole foot",
+   "line": "move3"
+  },
+  {
+   "at": 19.2,
+   "until": 21.3,
+   "title": "Rise together",
+   "sub": "hips and chest",
+   "line": "watch0"
+  }
+ ]
+}
