@@ -69,8 +69,8 @@ def lj_even(x):      # how far the arm is along when its fingertips have gone x 
     return float(np.interp(x,*_LJ['even']))
 def lj_hips(D,P,arch):      # hands on the hips, further back as his lower back arches: his pelvis tips, and the far hand showed in front of his belly from the side
     at=SS_HAND['at']; SS_HAND['at']=tuple(np.array(at)-[4.*arch,0,0]); P=ss_hips(D,P); SS_HAND['at']=at; return P
-def lj_at(u,side=1,arch=0.,arm=None,foot=None,hands=None,feet=None,sway=None):      # arm, foot: each its own way along, when they don't go together
-    a=u if arm is None else arm; f=u if foot is None else foot; F=lj_feet(f,side) if feet is None else feet; want=np.array([LJ_X,lj_sway(f,side) if sway is None else sway]); h=np.array([2.,want[1]]); s='.L' if side>0 else '.R'
+def lj_at(u,side=1,arch=0.,arm=None,foot=None,hands=None,feet=None,sway=None,ahead=LJ_X):      # arm, foot: each its own way along, when they don't go together
+    a=u if arm is None else arm; f=u if foot is None else foot; F=lj_feet(f,side) if feet is None else feet; want=np.array([ahead,lj_sway(f,side) if sway is None else sway]); h=np.array([2.,want[1]]); s='.L' if side>0 else '.R'
     for _ in range(3):      # his hips go where they put his weight where it should be
         D,P=lj_body(F,h[0],h[1],arch); P=(lj_hips(D,P,arch) if arch else ss_hips(D,P)) if hands is None else ss_arms(D,P,hands); P=lj_arm(D,P,s,lj_even(lj_start((a-LJ_ARM[0])/(1-LJ_ARM[0])))) if a>0 else P; c=bd_weight(P)[0]; h=h+want-c[[0,2]]
     return D,P,[]
@@ -81,8 +81,10 @@ def lj_pace(x):      # how far out he is, x seconds after stood together: even o
     a,b,c,d=LJ_T; r=lambda y:(lambda y,k:(y*y/(2*k*(1-k)) if y<k else 1-(1-y)**2/(2*k*(1-k)) if y>1-k else (y-k/2)/(1-k)))(min(1.,max(0.,y)),.34); return r(x/a) if x<a+b else 1-r((x-a-b)/c)
 def ljgo(u):      # the exercise itself, both sides once: it ends where it starts
     T=sum(LJ_T); t=(u%1.)*2*T; return lj_at(lj_pace(t%T),1 if t<T else -1)
-def ljarch(u): return lj_at(u,-1,arch=lj_ez((u-.12)/.8))      # the mistake: his lower back arches as his arm goes up. His right arm, the near one from his right side
-def ljfix(u): return lj_at(1.,-1,arch=1-lj_ez(u))      # and with the arm still up his stomach draws his ribs back down over his hips
+LJ_EVEN,LJ_BACK_=15.7,2.5      # in the mistake and its fix: his weight ends midway between his feet, this far from the middle, cm, or his near knee bends as his back arches and two things change; and arched, his weight goes back towards his heels this much, so that his hips stay nearer over his feet
+def lj_mid(u): return LJ_OVER*lj_ez(u/LJ_GO)-(LJ_OVER+LJ_EVEN)*lj_ez((u-.6)/.4)
+def ljarch(u): a=lj_ez((u-.12)/.8); return lj_at(u,-1,arch=a,sway=lj_mid(u),ahead=LJ_X-LJ_BACK_*a)      # the mistake: his lower back arches as his arm goes up, his legs as straight as they are without it. His right arm, the near one from his right side
+def ljfix(u): a=1-lj_ez(u); return lj_at(1.,-1,arch=a,sway=lj_mid(1.),ahead=LJ_X-LJ_BACK_*a)      # and with the arm still up his stomach draws his ribs back down over his hips
 LJ_APART=11.5      # before he has brought his feet together, each ankle from the middle, cm
 def ljset(u):      # stood easy, arms by his sides (0); one foot in, then the other, then both hands on his hips (1): where the exercise starts
     g={'.R':lj_ez((u-.06)/.22),'.L':lj_ez((u-.34)/.22)}; up=lambda s:np.sin(np.pi*g[s])**1.3 if 0<g[s]<1 else 0.; f={s:(SS_BALL,LJ_APART+(LJ_IN-LJ_APART)*g[s],2.2*up(s),7.*up(s),LJ_TOE[0]) for s in g}

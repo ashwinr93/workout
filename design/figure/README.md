@@ -549,7 +549,7 @@ Each film goes: how to do it, with how far to go; the main muscles, named; then,
   - The loop is the exercise at its own pace, both sides once in 4.4 s; the parts `go` and `back` keep that pace (`EVEN` in the lesson).
   - The arm is set by numbers (how far the upper arm is from hanging, the elbow's bend, which way it folds) read off the hand on the hip, and `lj_even` keeps the hand at one pace. The elbow has to open as the upper arm sets off: raised first, the forearm hung from it like a puppet's, which two fresh viewers both saw.
   - The stepping knee folds the way the toes point (`lj_leg`): held over the toes, as in a squat, it swung out to the side.
-  - The mistake is seen a touch in front of his right side: from there the far elbow stays behind him, and `lj_hips` keeps the far hand from showing in front of his belly.
+  - The mistake is seen a touch in front of his right side: from there the far elbow stays behind him, and `lj_hips` keeps the far hand from showing in front of his belly. His hips stay midway between his feet for it (`lj_mid`, `LJ_BACK_`): further forward, his near knee bent as he arched, and two things changed at once.
   - Best small list picture: 5.5 s into its `loop.mp4`, one foot out and the other arm up, no words or marks.
 - **The McGill curl-up** (not yet seen by the owner). The poses are in `t/curlup.py` (every name starts with `cq`), on the lying body of `t/lying.py`.
   - Only the chest, shoulders and head turn: the curl is shared over the upper back (`CQ_WHERE`), and the hips, lower back, hands and feet have one place for the whole film. How far he curls is measured, not set: until the lowest place of his shoulder blades is `CQ_UP` (2.4 cm) off the mat.
