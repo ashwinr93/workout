@@ -26,14 +26,14 @@ const OWN_PHOTOS = {
 };
 
 const PROGRAMS = [
-  { id: "start", versions: "1c6y1ch", photo: { img: "1758599880618-3f03f2a401b4", by: "Vitaly Gariev", page: "funsezUxxe4" }, title: "Start Here: Full Body", goals: ["strong"], level: "beginner", gear: "Bodyweight and a sturdy table", mins: 30,
+  { id: "start", versions: "1c6y1ch", photo: { img: "1758599880618-3f03f2a401b4", by: "Vitaly Gariev", page: "funsezUxxe4" }, title: "Start Here: Full Body", goals: ["strong"], level: "beginner", gear: "Bodyweight and a sturdy table", mins: 35,
     about: "Your first plan: three short full-body sessions with just your body weight, plus a weekend walk.",
     link: "v1/t:Start-Here-Full-Body"
       + "/mon:Full-Body-A:bwsquat.2x10-12,inclinepushup.2x8-10,tablerow.2x8-10,glutebridge.2x12,deadbug.2x8"
       + "/wed:Full-Body-B:splitsquat.2x8,inclinepushup.2x10-12,tablerow.2x8-10,birddog.2x8,sideplank.2x20s"
       + "/fri:Full-Body-C:bwsquat.3x10-12,inclinepushup.3x8-10,tablerow.3x8-10,glutebridge.3x12,curlup.2x6"
       + "/sat:Walk:walk.30m" },
-  { id: "lose", versions: "18eezvf 12cierv", photo: { img: "1518609571773-39b7d303a87b", by: "bruce mars", page: "oLStrTTMz2s" }, title: "Lose Weight at Home", goals: ["lose"], level: "beginner", gear: "Resistance bands", mins: 35,
+  { id: "lose", versions: "18eezvf 12cierv", photo: { img: "1518609571773-39b7d303a87b", by: "bruce mars", page: "oLStrTTMz2s" }, title: "Lose Weight at Home", goals: ["lose"], level: "beginner", gear: "Resistance bands", mins: 45,
     about: "Three strength sessions keep your muscle while you lose fat, and walks add the activity. What you eat still does most of the work.",
     link: "v1/t:Lose-Weight-at-Home"
       + "/mon:Strength-A:bwsquat.3x12,inclinepushup.3x10-12,bandrow.3x12-15,glutebridge.3x12,lowjacks.3x30s"
@@ -42,7 +42,7 @@ const PROGRAMS = [
       + "/thu:Brisk-Walk:walk.40m"
       + "/fri:Strength-C:bwsquat.3x12,inclinepushup.3x10-12,bandrow.3x12-15,birddog.3x8,lowjacks.3x45s"
       + "/sat:Long-Walk:walk.60m" },
-  { id: "lose-db", versions: "13szl13", photo: OWN_PHOTOS.dumbbells, title: "Lose Weight: Dumbbells", goals: ["lose"], level: "beginner", gear: "Dumbbells and a bench", mins: 40,
+  { id: "lose-db", versions: "13szl13", photo: OWN_PHOTOS.dumbbells, title: "Lose Weight: Dumbbells", goals: ["lose"], level: "beginner", gear: "Dumbbells and a bench", mins: 45,
     about: "Three full-body dumbbell sessions keep your muscle while you lose fat, and walks add the activity. Do two sets of everything for the first two weeks. What you eat still does most of the work.",
     link: "v1/t:Lose-Weight-Dumbbells"
       + "/mon:Full-Body-A:boxsquat.3x10-12,sarow.3x10-12,floorpress.3x10-12,glutebridge.3x12-15,deadbug.2x8"
@@ -77,7 +77,7 @@ const PROGRAMS = [
       + "/thu:Upper-B:inclinepress.3x8-10,bbrow.3x8-10,latpulldown.3x10-12,facepull.3x15-20,chestpress.2x10-12,hammercurl.2x12,triceps.2x12,extrot.2x12-15"
       + "/fri:Lower-B:gobletsquat.3x8-10,splitsquat.3x8,legcurl.3x10-12,slbridge.3x12,planktaps.3x30s"
       + "/sat:Walk:walk.30m" },
-  { id: "barbell", versions: "14cgcmn 19ucpva", photo: { img: "1761839258420-5c3e2f2e2a74", by: "Land O'Lakes, Inc.", page: "IYLLF511aOY" }, title: "Barbell Strength Basics", goals: ["strong"], level: "intermediate", gear: "Barbell and rack", mins: 55,
+  { id: "barbell", versions: "14cgcmn 19ucpva", photo: { img: "1761839258420-5c3e2f2e2a74", by: "Land O'Lakes, Inc.", page: "IYLLF511aOY" }, title: "Barbell Strength Basics", goals: ["strong"], level: "intermediate", gear: "Gym with a barbell and rack", mins: 55,
     about: "Get stronger on the big barbell lifts with heavier sets of five, after a lighter set or two of each. Best if you've lifted a barbell before.",
     dayGoals: { mon: "Squat, bench and row. Do a lighter set or two of each lift first", wed: "Deadlift and overhead press. Do a lighter set or two of each lift first",
       fri: "Squat, bench and row. Do a lighter set or two of each lift first" },
@@ -86,7 +86,7 @@ const PROGRAMS = [
       + "/wed:Day-B:deadlift.3x5,ohp.3x5,latpulldown.3x8-10,curlup.2x6"
       + "/fri:Day-A:bbsquat.3x5,benchpress.3x5,bbrow.3x6-8,suitcase.3x40"
       + "/sat:Walk:walk.30m" },
-  { id: "posture", versions: "oour23", photo: { img: "1758611971431-c876c0a21346", by: "Vitaly Gariev", page: "07mA-tEIJ6A" }, title: "Desk Worker: Posture and Back", goals: ["move"], level: "beginner", gear: "Resistance bands", mins: 25,
+  { id: "posture", versions: "oour23", photo: { img: "1758611971431-c876c0a21346", by: "Vitaly Gariev", page: "07mA-tEIJ6A" }, title: "Desk Worker: Posture and Back", goals: ["move"], level: "beginner", gear: "Resistance bands", mins: 40,
     about: "For desk days, a stiff back and rounded shoulders: upper-back and core work that's kind to your spine.",
     link: "v1/t:Desk-Worker-Posture-and-Back"
       + "/mon:Upper-Back:bandrow.3x12-15,facepull.3x15-20,wallslide.2x10,curlup.2x6,birddog.2x8,doorway.2x45s"

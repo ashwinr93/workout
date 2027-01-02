@@ -28,7 +28,7 @@ async function open(viewport) {
   const page = await browser.newPage({ viewport, ...phone });
   await page.addInitScript(() => localStorage.setItem("plan", "null"));   // the owner's week, not a newcomer's Plans tab
   await page.goto(BASE);
-  await page.waitForFunction(() => typeof Video !== "undefined" && Video.ready, null, { timeout: 20000 });
+  await page.waitForFunction(() => typeof Video !== "undefined" && (Video.load(), Video.ready), null, { timeout: 20000 });
   return page;
 }
 // Start a day's workout (no warm-up) and wait until its first demo is playing

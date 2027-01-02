@@ -48,6 +48,10 @@ Buttons: ‹ (previous step; Up next is a step) appears only when there's a step
 
 Getting into a hold (session A, 2026-11-30): every hold has `getIn` (seconds to get into position from standing or the last stretch) and, with sides, `swap` (to change sides), pictured from each stretch's set-up. Up next lasts at least `getIn`; the second side gets `swap`; a rest between sets lasts at least `getIn` and reads "Get in position" for its last `getIn` seconds. Before, every hold had the same 5 s, too short to lie down for pigeon or set up a couch stretch.
 
+**The main button rests for half a second after it changes** (2027-01-02). It keeps its place while its meaning changes (All sets done, I'm ready, Skip ›), so a double tap on All sets done also pressed I'm ready and skipped the next exercise's Up next and lesson. For 500 ms after its label changes it ignores a tap.
+
+**A count waits while the phone has the app stopped** (2027-01-02). A call, a locked screen or another app stops the page, and the first tick afterwards used to take the whole gap off the clock: a hold was over when you came back. A gap of more than 5 seconds between two ticks isn't counted.
+
 ## Easier or harder
 Someone following a plan couldn't do the Incline Push-Ups in Lose Weight at Home, and all the app let her do was skip them (2026-12-27). A quiz about your level was ruled out: beginners can't judge it beforehand, and it differs from one movement to the next. The owner: both directions, at once; harder never waits for a few good sessions first.
 - **Easier or harder** is in the button bar of Up next and of every exercise of a workout (not the warm-up, the cool-down, stretch days or a preview). It opens a sheet with the clock paused: the library's next step down and up (`easier`/`harder`), fewer or more reps (a shorter or longer hold), and a reminder that a lighter or heavier weight does it too. An exercise the day already has isn't offered.
@@ -198,6 +202,8 @@ A plan's preview opens on its photo with the card's "3 days a week" and the titl
 
 Exercises: search, equipment chips (Bodyweight · Bands · Dumbbells · Gym; none selected = all; a chip also shows what needs less kit) and body-area chips (areas and exercises A to Z), with a line saying exactly what's shown.
 
+**The phone's Back** (2027-01-02, `Back` in `app.js`). The app is one page, so Back (the button, or the swipe from the edge) left it altogether, mid-workout too, and the session was gone. Now Back does what the screen's own way back does: in a workout it asks first, as ✕ does; on an open question or sheet it closes it; from a day, a plan's preview or Create your own plan it goes back a screen. From a tab it leaves the app, as a phone's user expects. It works by keeping one extra step in the browser's history under those screens; a tap outside closes every sheet too, and so does Escape on a computer.
+
 ## My week
 Opens on the plan's photo (the same one its card uses) with the title and subtitle on it, then the days, then (on a phone in a browser) "Add to your Home Screen", then one "Change or share this plan" row that opens a sheet: Change it with AI · Share (the phone's share sheet; copies the link where there isn't one) · Switch plan (opens Plans).
 
@@ -226,6 +232,8 @@ What's in them and in what order (reviewed 2026-11-16). Both lists are the same 
 
 Kit before you start (2026-11-30): under the day's title, "You'll need dumbbells and an adjustable bench" (or "No equipment needed"), added up from the day's own exercises and the demos chosen for them, with " · dumbbells optional" for kit that only adds load; a bench covers "a bench or sturdy chair" and the like (`KIT[k].by`). The warm-up and cool-down headers add only what they need beyond that ("5 stretches · about 15 min · a wall and a cushion"). Not on activity days. Why: finding out mid-workout that you need a bench or a band breaks the session.
 
+The TV tip (2027-01-02) is in the phone's own words: Rotation Lock and Control Center → Screen Mirroring on an iPhone; Auto-rotate and Cast (Smart View on a Samsung) on Android, which used to get the iPhone's. A computer gets none.
+
 ## Ready-made plans
 Reviewed as a whole on 2026-11-16; what changed and why, so it isn't undone by accident.
 - **Getting harder over time.** No plan said when to add weight, which matters more than the exercise choice. The finish screen of a workout (not a stretch, mobility or preview session) says so in one quiet line; it is on-screen only, never spoken.
@@ -247,8 +255,12 @@ Reviewed as a whole on 2026-11-16; what changed and why, so it isn't undone by a
   - *Copenhagen, kept:* one cluster-randomised trial (Harøy et al., BJSM 2019; 35 semi-professional teams, 652 players) found groin problems at 13.5% against 21.3% (OR 0.59, 95% CI 0.40–0.86) with only about 46% of players doing it; a 2025 meta-analysis found no significant pooled effect on groin injuries (RR 0.83, 0.41–1.68) but consistent strength gains. The trial used a progressive programme three times a week pre-season, then weekly; the week has the easy version (knee on the bench, 2 × 20 s, once a week), which has no injury trial of its own. It stays because it costs two minutes and the bench the owner has: groin strengthening with a plausible, unproven injury benefit at this dose. Don't describe it as proven.
   - *Nordic, taken out of the week:* a trial in male amateur footballers (van der Horst et al., AJSM 2015; 579 players) found 0.25 against 0.8 hamstring injuries per 1,000 hours, but with 25 sessions in 13 weeks; pooled randomised trials give RR 0.52 (0.32–0.85) with a prediction interval of 0.06–5.14 and mostly high risk of bias (Impellizzeri et al. 2021; the original authors replied). A token 2 × 5 once a week isn't the tested dose, and it needs the ankles held down by a partner or a heavy anchor, the same kind of awkward set-up as the doorway hamstring stretch. The week's Romanian deadlifts and single-leg bridges already load the hamstrings at long lengths. It stays in the library for someone with a partner or a gym anchor.
 
+**A card's minutes** (2027-01-02) are the plan's average day with the warm-up and cool-down on and the lessons skipped, to the nearest 5. Four said less than their days take: Start Here 30 → 35, Lose Weight at Home 35 → 45, Lose Weight: Dumbbells 40 → 45, Desk Worker 25 → 40. Watching every lesson adds about 8 minutes, in the first week or so. Barbell Strength Basics says "Gym with a barbell and rack", since one of its days uses a pulldown machine.
+
 ## Nimble screens
 Don't rebuild a screen to change one thing. The warm-up/cool-down switches show or hide their list; the figure swap redraws only the figure card; Plans and the Exercises list rebuild only when what they show has changed. Images paint in the first frame (no async decoding or fade-ins; the first plan cards load eagerly), on a calm placeholder colour while loading. The self-test checks the rows survive the switches.
+
+**YouTube comes only when it's wanted** (2027-01-02). Every exercise has its own films, so YouTube's player is needed only for a demo chosen with ‹ › or one standing in for a film that can't play. It used to load on every opening: over a megabyte, more than the app itself, and calls to Google's advertising servers. `Video.load()` now runs with the first demo that needs it (or as a workout starts, if you chose a YouTube demo in it). The cost is a second or two's wait ("Loading the video…") the first time. `real-browsers.mjs` checks that opening the app asks YouTube for nothing.
 
 ## Home Screen
 On a phone in a browser, My week shows "Add to your Home Screen" above "Change or share this plan"; its sheet shows three pictures in the app's style (iPhone: Share, then Add to Home Screen, then open from the icon; Android without Chrome's prompt: ⋮, then Add to Home screen, then the icon), or Chrome's own Install button when Chrome offers one (`beforeinstallprompt`). "Got it" puts the row away for good (`store "homeSeen"`); never shown on a computer or in the Home Screen app (`HomeScreen.standalone()`).

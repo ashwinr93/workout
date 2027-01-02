@@ -11,6 +11,7 @@
  *   Narration  what the coach says on each step, and when
  *   Workout    the session: steps, timer, moving between steps
  *   Figure     the muscle map: badges and front/back figures, male or female
+ *   Back       the phone's own back button: a step back in the app, never out of a workout
  *   Plans      which plan is your week: from a link, the last one used on this device, or none yet
  *   UI         rendering the screens (tabs: My week, Plans, Exercises; a plan's preview)
  * Data lives in library.js (exercises), plan.js (plan links), speech.js (what the coach says)
@@ -764,11 +765,18 @@ const Video = {
   blocked: false, lastMuteCall: 0, stallTimer: null, soundTimer: null,
   span: null, led: {}, seekAt: 0, seeking: false, retriedAt: 0,
 
+  // YouTube's player is over a megabyte and calls Google's servers, so it's fetched the first time one of its demos is
+  // wanted (chosen with ‹ ›, or in a film's place), never just for opening the app. docs/decisions.md, Nimble screens
+  asked: false,
   load() {
-    if (TEST_MODE) return;                        // the self-test supplies its own player
+    if (TEST_MODE || this.asked) return;          // the self-test supplies its own player
+    this.asked = true;
     window.onYouTubeIframeAPIReady = () => this.create();
-    const s = document.createElement("script");
-    s.src = "https://www.youtube.com/iframe_api";
+    const s = Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api" });
+    s.onerror = () => {                           // asked for again with the next demo
+      log("YouTube didn't load"); this.asked = false; s.remove();
+      if (this.pending && this.active) this.hint("YouTube didn't load. Check your connection, then tap ↺");
+    };
     document.head.appendChild(s);
   },
   create() {
@@ -845,7 +853,7 @@ const Video = {
       return Film.show(v.film);
     }
     Film.leave();
-    if (!this.ready) { this.pending = v; return; }
+    if (!this.ready) { this.pending = v; this.hint("Loading the video…"); return this.load(); }
     $("video-fallback").hidden = true;
     this.cue(v);
     this.applySound();
@@ -859,7 +867,8 @@ const Video = {
   restart() {
     const v = this.current();
     if (v?.film) return Film.restart();
-    if (this.ready && v) { this.seekAt = Date.now(); this.yt.seekTo((this.span || this.home())[0], true); this.yt.playVideo(); }
+    if (!this.ready) return v && this.play(v);    // YouTube hasn't come yet
+    if (v) { this.seekAt = Date.now(); this.yt.seekTo((this.span || this.home())[0], true); this.yt.playVideo(); }
   },
 
   /* Picture and coach together (docs/decisions.md, same name). A demo with `sync` marks (library.js) says where its
@@ -935,6 +944,7 @@ const Video = {
   // Every tick: past the end of the part that's playing (or outside it), back to its start. Trimmed demos too:
   // YouTube forgets endSeconds once it has been sent to another second.
   keepIn(now = false) {
+    if (!this.ready) return;
     const t = this.yt.getCurrentTime?.(), v = this.current();
     if (t == null || !v || v.film || (!now && Date.now() - this.seekAt < 1000)) return;
     if (!Sound.coachSpeaks() || Workout.holding()) this.span = null;
@@ -1053,7 +1063,7 @@ const Sound = {
     if (!fromVideo) Video.applySound();          // inside the tap, which browsers need for sound
     UI.soundButtons();
     if (this.coachSpeaks()) Narration.resume();
-    if (this.videoSounds() && !fromVideo && Video.active) { Video.yt.playVideo(); Video.watchSound(); }
+    if (this.videoSounds() && !fromVideo && Video.active && Video.ready) { Video.yt.playVideo(); Video.watchSound(); }
   },
   sessionDefault() { if (this.mode === "video") { this.mode = "coach"; store.set("audioMode", "coach"); } },
 };
@@ -1332,6 +1342,7 @@ const Swaps = {
      work  a counted exercise stays until All sets done (no rest timer); a hold runs its parts on
            its own (st.seq): hold → change sides → hold → rest → … for every set */
 const SETUP_SEC = 15;
+const ASLEEP = 5;                                 // seconds between two ticks that mean the phone had stopped the app
 const WARN_AT = 10.5;                             // seconds left when "Ten seconds. Get ready." is due
 const Workout = {
   day: null, plan: null, warm: true, cool: true, recorded: false,
@@ -1453,7 +1464,7 @@ const Workout = {
   start({ warm, cool, label }) {
     this.begin(this.build(this.day, warm, cool), label, false);
     log("start workout:", label, "sound:", Sound.mode);
-    Analytics.event("workout-start", { plan: Analytics.plan(Plans.current), warmup: !!warm, cooldown: !!cool });
+    Analytics.event("workout-start", { plan: Analytics.plan(this.plan), warmup: !!warm, cooldown: !!cool });
   },
   startPreview(key, d = dose(key)) {
     this.begin([{ type: "work", key, section: "main", group: "main", n: 1, of: 1, sets: d.sets, dose: d, preview: true }], "Preview", true);
@@ -1461,6 +1472,7 @@ const Workout = {
   begin(steps, label, preview) {
     Sound.sessionDefault();
     Voice.unlock(); Film.unlock(steps);          // inside the tap that started the session
+    if (steps.some((st) => !Video.filmFirst(st.key))) Video.load();   // a YouTube demo you chose is coming up
     Film.heard = {};
     Link.open();
     Voice.forget(); Voice.prefetch([{ texts: [SAY.done()] }]);
@@ -1537,7 +1549,7 @@ const Workout = {
     Video.stop(); UI.stopCues();
     const mins = Math.round((Date.now() - this.startedAt) / 60000);
     UI.finished(mins);
-    if (!this.preview) Analytics.event("workout-finish", { plan: Analytics.plan(Plans.current), mins, sound: Sound.mode, from: HomeScreen.standalone() ? "home screen" : "browser" });
+    if (!this.preview) Analytics.event("workout-finish", { plan: Analytics.plan(this.plan), mins, sound: Sound.mode, from: HomeScreen.standalone() ? "home screen" : "browser" });
     Voice.sayNow([SAY.done()]);
     setTimeout(() => { if (!this.tickId) Link.close(); }, 10000);   // the coach's last line is over by then
     this.record();
@@ -1557,8 +1569,10 @@ const Workout = {
     Voice.tick();
     const t = this.timer, now = Date.now();
     if (!t.phase || t.paused) { t.t0 = now; return; }
-    const before = Math.ceil(t.left);
-    t.left -= (now - t.t0) / 1000; t.t0 = now;
+    const before = Math.ceil(t.left), passed = (now - t.t0) / 1000;
+    t.t0 = now;
+    if (passed > ASLEEP) return;                  // a call, or another app: the count waits for you, and a hold isn't over
+    t.left -= passed;
     // Up next never ends on the coach: while it talks, its count holds above what's still to be said and the tail
     // after it (a line that started late, lines planned after the count was set)
     const lesson = t.phase === "next" && Film.owed(), owed = lesson || (t.phase === "next" && Sound.coachSpeaks() ? Voice.owed() : 0);
@@ -1742,7 +1756,7 @@ const Plans = {
     if (!TEST_MODE && !REVIEW_MODE) {
       store.set("plan", plan.link);
       store.set("plans", [{ link: plan.link, title: plan.title }, ...this.recent().filter((p) => p.link !== plan.link)].slice(0, this.MAX_RECENT));
-      history.replaceState(null, "", this.url());
+      history.replaceState(history.state, "", this.url());
     }
     Workout.day = null;
     UI.home(); UI.show("home");
@@ -1781,6 +1795,44 @@ window.addEventListener("hashchange", () => {
   if (hash && hash !== Plans.current?.link && !Video.active) Plans.open(hash);
 });
 
+/* ============================================================ Back: the phone's own back button or swipe
+   The app is one page, so Back used to leave it, mid-workout too, and the session was gone. Under any screen with a way
+   back, and under a sheet, there's one extra step in the browser's history. Back uses it up and does what the
+   screen's own button does (in a workout: asks first); then it's put there again if there's still somewhere to go.
+   From a tab, Back leaves as ever. */
+const Back = {
+  armed: false,
+  SHEETS: ["swap-sheet", "exit-sheet", "plan-confirm", "home-sheet", "plan-menu"],
+  arm() {
+    if (this.armed) return;
+    this.armed = true;
+    history.replaceState({ app: "base" }, ""); history.pushState({ app: "guard" }, "");
+  },
+  // Close the sheet that's open, as its Keep or Cancel does; false when there's none
+  closeSheet() {
+    const id = this.SHEETS.find((x) => $(x).getClientRects().length);   // showing
+    if (!id) return false;
+    const keep = { "swap-sheet": "swap-keep", "exit-sheet": "exit-keep" }[id];
+    if (keep) $(keep).click(); else $(id).hidden = true;
+    return true;
+  },
+  go() {
+    if (this.closeSheet()) return true;
+    const button = { player: "exit-btn", day: "day-back", "plan-view": "plan-view-back", create: "create-back", fix: "fix-home" }[UI.screen];
+    if (button) $(button).click();
+    return !!button;
+  },
+};
+window.addEventListener("popstate", (e) => {
+  if (e.state?.app === "guard") { Back.armed = true; return; }   // forward again
+  Back.armed = false;
+  if (e.state?.app !== "base") return;                           // a new plan link: hashchange opens it
+  if (Plans.current) history.replaceState(e.state, "", Plans.url());   // the step below may hold the plan from before
+  if (!Back.go()) return history.back();
+  if (!UI.TABS.includes(UI.screen)) Back.arm();
+});
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") Back.closeSheet(); });
+
 /* ============================================================ HomeScreen: the app one tap away
    Phones in a browser get a quiet row on My week (gone once its sheet is closed with Got it) that
    explains adding the app to the Home Screen: three small pictures (iPhone Safari can't add it for
@@ -1810,13 +1862,14 @@ addEventListener("appinstalled", () => { store.set("homeSeen", true); HomeScreen
 
 /* ============================================================ UI */
 const UI = {
-  cueIdx: 0, cueTimer: null, pickedAt: 0, rows: [],
+  cueIdx: 0, cueTimer: null, pickedAt: 0, doneNew: 0, rows: [],   // doneNew: when the player's main button last changed
   TABS: ["home", "plans", "exercises"],
 
   show(screen) {
     for (const id of ["home", "plans", "plan-view", "exercises", "day", "player", "create", "fix"]) $(id).hidden = id !== screen;
     this.screen = screen;
     const tabbed = this.TABS.includes(screen);
+    if (!tabbed) Back.arm();
     $("tabbar").hidden = !tabbed;
     if (tabbed) this.tabNow = screen;
     for (const b of $("tabbar").querySelectorAll("button")) b.setAttribute("aria-current", b.dataset.tab === screen ? "page" : "false");
@@ -1962,8 +2015,9 @@ const UI = {
       : `It replaces ${Plans.current.title} as your week. You can switch back anytime from Plans.`;
     $("plan-confirm-yes").textContent = newer ? "Use the new version" : "Start this plan";
     $("plan-confirm-no").textContent = newer ? "Keep my version" : `Keep ${Plans.current.title}`;
-    $("plan-confirm").hidden = false;
+    $("plan-confirm").hidden = false; Back.arm();
     $("plan-confirm-yes").onclick = () => { $("plan-confirm").hidden = true; this.startPlan(plan); };
+    $("plan-confirm").onclick = (e) => { if (e.target === $("plan-confirm")) $("plan-confirm").hidden = true; };   // tap outside the sheet
     $("plan-confirm-no").onclick = () => { $("plan-confirm").hidden = true; if (newer) { Plans.keep(); this.planCard(); } };
   },
   // "New: Wall Slides and Dead Bug. Gone: Pullovers."
@@ -2163,7 +2217,7 @@ const UI = {
     $("home-done").textContent = install ? "Not now" : "Got it";
     $("home-done").onclick = () => { close(); if (!install) { store.set("homeSeen", true); this.planCard(); } };
     $("home-sheet").onclick = (e) => { if (e.target === $("home-sheet")) close(); };   // tap outside the sheet
-    $("home-sheet").hidden = false;
+    $("home-sheet").hidden = false; Back.arm();
   },
   planMenu() {
     const opt = (id, icon, title, sub) => `<button class="menu-opt" id="${id}">${MENU_ICONS[icon]}<span><b>${title}</b><small>${sub}</small></span></button>`;
@@ -2187,7 +2241,7 @@ const UI = {
     };
     $("plan-menu-cancel").onclick = close;
     $("plan-menu").onclick = (e) => { if (e.target === $("plan-menu")) close(); };   // tap outside the sheet
-    $("plan-menu").hidden = false;
+    $("plan-menu").hidden = false; Back.arm();
   },
 
   /* ---------- create or change a plan with an AI */
@@ -2275,7 +2329,7 @@ const UI = {
     $("fix-copy").onclick = async () => { $("fix-status").textContent = (await copyText(message)) ? "Copied. Paste it into your AI chat." : "Couldn't copy; select the message and copy it."; };
     $("fix-anyway").hidden = !r.plan;
     $("fix-anyway").onclick = () => Plans.use(r.plan);
-    $("fix-home").onclick = () => { history.replaceState(null, "", location.pathname + location.search); Plans.boot(); };
+    $("fix-home").onclick = () => { history.replaceState(history.state, "", location.pathname + location.search); Plans.boot(); };
     this.show("fix");
   },
 
@@ -2372,9 +2426,10 @@ const UI = {
       if ($("wu-toggle")) $("wu-toggle").onclick = () => flip("wu-toggle", "warm");
       if ($("cd-toggle")) $("cd-toggle").onclick = () => flip("cd-toggle", "cool");
     }
-    // Only phones mirror to a TV; the tip sits where you're about to start
-    if (matchMedia("(pointer: coarse)").matches)
-      $("day-body").insertAdjacentHTML("beforeend", `<p class="note tv-tip">Want it bigger? Mirror your phone to a TV: turn off Rotation Lock, hold the phone sideways, then Control Center → Screen Mirroring.</p>`);
+    // Only phones mirror to a TV; the tip sits where you're about to start, in that phone's own words
+    const tv = HomeScreen.ios() ? "turn off Rotation Lock, hold the phone sideways, then Control Center → Screen Mirroring"
+      : HomeScreen.android() ? "turn on Auto-rotate, hold the phone sideways, then swipe down from the top and tap Cast (Smart View on a Samsung)" : "";
+    if (tv) $("day-body").insertAdjacentHTML("beforeend", `<p class="note tv-tip">Want it bigger? Mirror your phone to a TV: ${tv}.</p>`);
     this.markDone(label);
     $("day-body").onclick = (e) => {
       const f = e.target.closest(".fig-toggle");
@@ -2413,7 +2468,7 @@ const UI = {
     const main = kit(all.main), line = $("day-kit");
     line.hidden = day.kind === "activity";
     line.textContent = [main.need.length ? `You'll need ${names(main.need)}` : "No equipment needed",
-      main.optional.length ? `${names(main.optional)} optional` : ""].filter(Boolean).join(" · ");
+      main.optional.length ? `${listText(main.optional.map((k) => (k === "dumbbells" && main.need.includes("dumbbell") ? "a second dumbbell" : KIT[k].name)))} optional` : ""].filter(Boolean).join(" · ");
     for (const [id, part] of [["wu-toggle", all.warm], ["cd-toggle", all.cool]]) {
       const el = $(`${id}-sub`), adds = kit(part, main.need).need;
       if (el) el.textContent = [el.dataset.sub, adds.length ? names(adds) : ""].filter(Boolean).join(" · ");
@@ -2596,8 +2651,12 @@ const UI = {
     on("c-again", () => { if (Film.on() && !Workout.holding()) return Film.again(); Voice.plan(Narration.again(st)); this.showPart("move", 0, true); });
     // a hold: while you change sides or rest, +15s and I'm ready; while you hold, Pause and Skip
     on("c-pause", () => (Workout.timer.phase === "hold" ? Workout.togglePause() : Workout.addTime(15)));
-    on("c-done", st.preview ? () => Workout.exit() : st.type === "next" || st.seq ? () => (Workout.timer.phase === "hold" ? Workout.skipPart() : Workout.ready())
-      : () => { Beep.done(); Workout.go(1); });
+    const done = st.preview ? () => Workout.exit() : st.type === "next" || st.seq ? () => (Workout.timer.phase === "hold" ? Workout.skipPart() : Workout.ready())
+      : () => { Beep.done(); Workout.go(1); };
+    // The main button stays in place as its meaning changes, so the second half of a double tap, or a tap just as a
+    // count runs out, would skip what has only just come up: for half a moment after a change it doesn't listen
+    on("c-done", (e) => { if (!e.isTrusted || performance.now() - this.doneNew > 500) done(); });
+    this.doneNew = performance.now();
     this.wireSections();
     Figure.paint($("panel"));
   },
@@ -2625,7 +2684,7 @@ const UI = {
     if (!b) return;
     const [left, right] = t.phase === "hold" ? [t.paused ? "Resume" : "Pause", "Skip ›"] : ["+15s", "I'm ready"];
     if (b.textContent !== left) b.textContent = left;
-    if (done.textContent !== right) done.textContent = right;
+    if (done.textContent !== right) { done.textContent = right; this.doneNew = performance.now(); }
   },
   pauseButton() { this.timer(); },
 
@@ -2730,6 +2789,8 @@ const Diagnostics = {
     const beep = await Promise.resolve(Beep.play(880, 0.2)).then(() => "", (e) => e.name);
     note(!beep, `beep plays${beep ? ` (no: ${beep})` : ""}`);
 
+    Video.load();
+    for (const until = performance.now() + 10000; !window.YT?.Player && performance.now() < until;) await wait(250);
     if (!window.YT?.Player) note(false, "YouTube player didn't load");
     else {
       $("diag-video").hidden = false;
@@ -2805,7 +2866,6 @@ $("diag-check").onclick = () => Diagnostics.phoneCheck();
 
 log("--- page loaded", navigator.userAgent.replace(/^Mozilla\/5.0 /, ""), "standalone:", !!navigator.standalone);
 Voice.load();
-Video.load();
 Plans.boot();
 Analytics.event("open", { from: HomeScreen.standalone() ? "home screen" : "browser", plan: Plans.current ? Analytics.plan(Plans.current) : "none" });
 Figure.load();

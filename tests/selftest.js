@@ -590,8 +590,19 @@
     $("c-skipwarm")?.click(); await settle(1);
     check(Workout.step().type === "next" && Workout.step().section === "main" && !$("c-skipwarm"), "Skip warm-up didn't land on Up next for the first main exercise");
     check(!!$("c-prev"), "no ‹ once there's a step to go back to");
+    // the phone's Back: asks first, as ✕ does; again, it keeps going; from the day screen it's the screen's own way back
+    check(Back.go() && !$("exit-sheet").hidden && !$("player").hidden, "Back in a workout didn't ask before leaving");
+    check(Back.go() && $("exit-sheet").hidden && !$("player").hidden, "Back on the leave question didn't keep the workout going");
     $("exit-btn").click(); $("exit-leave").click(); await settle(0.5);
     check($("player").hidden && $("exit-sheet").hidden, "Leave workout didn't leave");
+    check(UI.screen === "day" && Back.go() && UI.TABS.includes(UI.screen), `Back from a day's screen didn't go to a tab (${UI.screen})`);
+    check(!Back.go(), "Back on a tab should leave the app, but found something to do");
+    // the TV tip speaks the phone's own language, and only on a phone
+    const hsWas = { ...HomeScreen }, tip = (ios, android) => { Object.assign(HomeScreen, { ios: () => ios, android: () => android }); openDay(0); return document.querySelector(".tv-tip")?.textContent || ""; };
+    check(/Screen Mirroring/.test(tip(true, false)), "no Screen Mirroring tip on an iPhone");
+    check(/Cast/.test(tip(false, true)) && !/Control Center/.test(tip(false, true)), "an Android phone gets the iPhone's way to mirror to a TV");
+    check(!tip(false, false), "a computer is told how to mirror a phone");
+    Object.assign(HomeScreen, hsWas);
     Workout.startPreview("catcow"); await settle(1);
     check(!$("c-skipwarm"), "a preview offers Skip warm-up");
     Workout.exit(); await settle(0.5);
@@ -818,6 +829,7 @@
       const at = `${p.id} ${day.name}`, line = $("day-kit").textContent, parts = Workout.parts(day);
       const m = line.match(/^(?:You'll need (.+?)|No equipment needed)(?: · (.+) optional)?$/);
       if (!m) { check(false, `${at}: the kit line reads "${line}"`); continue; }
+      check(!/\ba dumbbell\b.*· dumbbells optional/.test(line), `${at}: a dumbbell is both needed and optional: "${line}"`);
       const listed = names(m[1] || "").map(kitNamed), has = (k) => listed.includes(k) || (KIT[k].by || []).some((b) => listed.includes(b));
       check(!listed.includes(undefined), `${at}: the kit line names something that isn't in KIT: "${line}"`);
       for (const e of parts.main) for (const k of variant(e.key).kit) check(has(k), `${at}: the kit line leaves out ${KIT[k].name} (${e.key}): "${line}"`);
@@ -846,6 +858,9 @@
     check(t().left > swapLeft + 14.5, "+15s while changing sides didn't add 15 s");
     $("c-done").click();
     check(t().phase === "hold" && Workout.part().side === "Second side", "I'm ready while changing sides didn't start the second side");
+    // a call, or another app: the phone stops the page, and the hold is still there when you're back
+    const heldFor = t().left; vnow += 90000; await settle(1);
+    check(t().phase === "hold" && Workout.part().side === "Second side" && t().left > heldFor - 2, `a hold ran on while the phone had stopped the app (${heldFor.toFixed(0)} s left, then ${t().left.toFixed(0)})`);
     Workout.exit(); await settle(0.5);
     // All sets done during "Remember," lets the Focus finish, and Up next's first line waits for it
     Object.assign(T, { said: [], overlaps: [], cuts: [] });

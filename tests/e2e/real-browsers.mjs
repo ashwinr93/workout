@@ -53,13 +53,33 @@ async function runBrowser(name, launcher, opts) {
   // a page that stops answering would hold the run for ever: after LIMIT the browser is closed, which ends the wait
   const limit = setTimeout(() => { fail(`gave up after ${LIMIT / 60000} minutes`); browser.close().catch(() => {}); }, LIMIT);
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  const errors = [];
+  const errors = [], asked = [];                                           // asked: what it fetched from YouTube and Google
+  page.on("request", (r) => { const host = new URL(r.url()).hostname; if (/youtube|ytimg|google|doubleclick/.test(host)) asked.push(host); });
   page.on("pageerror", (e) => { if (!/doubleclick|googleads|pagead|youtube/i.test(e.message)) errors.push(e.message); });
   try {
     await page.goto(BASE);
     // a returning user on the owner's week (a newcomer would land on Plans)
     await page.evaluate(() => { localStorage.clear(); localStorage.setItem("audioMode", '"coach"'); localStorage.setItem("plan", "null"); });
     await page.goto(BASE);
+    // 0. Opening the app fetches nothing from YouTube: its player comes with the first demo that needs it
+    await sleep(2000);
+    asked.length ? fail(`opening the app fetched from ${[...new Set(asked)].join(", ")}`) : pass("opening the app fetches nothing from YouTube");
+
+    // 0b. The phone's Back in a workout asks first; Back again keeps going. Two quick clicks on the main button do one
+    // thing, not two (Up next comes up under the second)
+    await page.evaluate(() => UI.openDay(parsePlan("v1/t:T/mon:A:gobletsquat.3x10,inclinepress.3x10").plan.days[0]));
+    await page.click("#wu-toggle"); await page.click("#start-btn");
+    await page.goBack().catch(() => {}); await sleep(400);
+    const asks = await page.evaluate(() => UI.screen === "player" && !$("exit-sheet").hidden);
+    await page.goBack().catch(() => {}); await sleep(400);
+    const back = await page.evaluate(() => UI.screen === "player" && $("exit-sheet").hidden);
+    asks && back ? pass("Back in a workout asks before leaving, and Back again keeps going") : fail(`Back in a workout: ${asks ? "left its question up, or left" : "didn't ask before leaving"}`);
+    await sleep(300); await page.click("#c-done"); await sleep(900);
+    const from = await page.evaluate(() => Workout.cur);
+    await page.dblclick("#c-done", { delay: 40 }); await sleep(200);
+    const moved = (await page.evaluate(() => Workout.cur)) - from;
+    moved === 1 ? pass("a double tap on All sets done moves on once") : fail(`a double tap on All sets done moved on ${moved} times`);
+    await page.evaluate(() => { Workout.exit(); Video.load(); });
     if (!(await waitFor(page, () => Video.ready, 20000))) throw new Error("YouTube player never loaded");
     let aac = true; // set after the first voice clip is tried
 

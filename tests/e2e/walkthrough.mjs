@@ -57,7 +57,7 @@ for (const [name, viewport] of [["portrait", { width: 393, height: 852 }], ["lan
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await page.addInitScript((plan) => localStorage.setItem("plan", JSON.stringify(plan)), PLAN);   // null: the owner's week
   await page.goto(BASE);
-  await page.waitForFunction(() => typeof Video !== "undefined" && Video.ready, null, { timeout: 20000 });
+  await page.waitForFunction(() => typeof Video !== "undefined" && (Video.load(), Video.ready), null, { timeout: 20000 });
   const shots = [];
   const shot = async (label, settle = 2500) => {
     await sleep(settle);                                 // the demo loads, the screen settles

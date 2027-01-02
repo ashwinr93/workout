@@ -39,7 +39,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function film(d) {
   const page = await (await browser.newContext({ viewport: { width: 852, height: 393 } })).newPage();
   await page.goto(base);
-  for (let i = 0; i < 100 && !(await page.evaluate(() => Video.ready && Object.keys(Voice.manifest).length > 0)); i++) await sleep(200);
+  for (let i = 0; i < 100 && !(await page.evaluate(() => (Video.load(), Video.ready) && Object.keys(Voice.manifest).length > 0)); i++) await sleep(200);
   const amount = !d.timed ? "3x10" : app.EX[d.key].perSide ? "1x30s" : "2x30s";
   await page.evaluate(({ key, vi, amount }) => {
     store.set("demos", { [key]: vi });
