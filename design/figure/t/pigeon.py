@@ -7,18 +7,18 @@ PG_SEAT,PG_HIP=9.6,15.      # the middle of his hip joints above the floor: sat 
 PG_SIT=(24.,24.,20.,8.,2.)      # how far his pelvis, lower back, chest, neck and head lean, degrees (- forward): sat, a little weight on the hands behind him
 PG_UPRIGHT=(6.,4.,2.,-2.,-4.)      # sat up while the other leg goes out to his side
 PG_OVER=(-40.,-32.,-26.,-14.,-6.)      # over his hands while the leg goes back
-PG_LEAN=(-34.,-20.,-12.,-5.,0.)      # the hold, tall: as tall as his arms let him (pg_bow)
+PG_LEAN=(-34.,-20.,-6.,0.,0.)      # the hold, tall: as tall as his arms let him (pg_bow)
 PG_FOLD=(-64.,-66.,-62.,-52.,-42.)      # folded over the front leg
 PG_ANK=(24.,-16.)      # the front ankle from the middle of his hips: ahead, and across (- to his left), cm
 PG_FOOT=(38.,6.)      # the front foot: how far it points, and how far its sole turns up, degrees
 PG_STAND=((45.,17.),(48.,-26.))      # sat with both knees up: where the two ankles stand
 PG_BZ=-12.      # the back leg's line on the mat, cm from the middle
 PG_SIDE=(76.,0.,92.)      # the back leg half way round, lying out to his side: which way its thigh points (0 ahead, 90 out, 180 behind), how far the leg is turned (-90 kneecap up, 0 inner side down, 90 kneecap down), and its knee's bend, degrees
-PG_BEHIND=((-19.,29.,40.,1.),(-19.,-29.,40.,1.))      # his hands, right and left, sat: each wrist ahead of the middle of his hips, across, and how far its fingers point out, degrees
-PG_HANDS=((25.,36.,6.,1.),(32.8,-29.6,3.,1.))      # the hold, tall: either side of the front leg
-PG_FAR=((84.,25.,3.,0.),(86.,-23.,3.,0.))      # folded: walked forward
+PG_BEHIND=((-18.,27.,40.),(-18.,-27.,40.))      # his hands, right and left, sat: each wrist ahead of the middle of his hips, across, and how far its fingers point out, degrees
+PG_HANDS=((24.,35.,12.),(38.,-25.,6.))      # the hold, tall: flat, one beside the front knee, the other just ahead of the front foot; any further from his shoulders and he could not sit tall on them
+PG_FAR=((84.,25.,3.),(86.,-23.,3.))      # folded: walked forward
 PG_ELB=30.      # how far out his elbows point, degrees
-PG_DROP=8.; PG_LONG=1.      # propped on straight arms: how far his collarbones come down, degrees, and how much further than an arm that looks straight his elbows are from locked, cm
+PG_DROP=16.; PG_LONG=1.      # propped on straight arms: how far his collarbones come down, degrees, and how much further than an arm that looks straight his elbows are from locked, cm
 _PG={}
 pg_e=lambda x:(lambda x:x*x*(3-2*x))(min(1.,max(0.,x)))
 pg_mix=lambda a,b,t:tuple((1-t)*np.array(a,float)+t*np.array(b,float))
@@ -84,37 +84,13 @@ def pg_back(D,P,w=2.,slope=None):      # the other leg: knee up, foot flat (0); 
         Q=pg_turned(D,P,s,*q,rel); g=pg_low(D,Q,low)+PG_GIVE-up; Q=pg_turned(D,P,s,q[0],q[1]+1.,*q[2:],rel); k=pg_low(D,Q,low)+PG_GIVE-up-g; q[1]-=max(-9.,min(9.,g/(k if k>.15 else .5)))
     _PG['slope']=q[1]; return pg_turned(D,P,s,*q,rel)
 # ---- the hands
-PG_TENT=(22.,(6.,16.,4.),4.)      # a hand up on its fingertips, the palm off the mat: how far it slopes down from the wrist, how much each joint of the middle finger bends, and how far the hand tips to its little finger's side, degrees
-PG_SHORT={2:(4.,-6.,0.),3:(0.,0.,0.),4:(2.,-3.,0.),5:(8.,-10.,0.)}      # and how the other fingers' joints differ: the shorter ones bend more at the knuckle and stay straighter
-def pg_tent(s):      # that hand, worked out once, as bd_flat gives the flat one: each bone's turn, the hand's own turn, how high the wrist is. The other fingers bend until their tips are as low as the middle one's, the thumb swings down to the mat too
-    if ('tent',s) in _PG: return _PG['tent',s]
-    H=HAND[s]; a=np.radians(PG_TENT[0]); W_=basis((np.cos(a),-np.sin(a),0),(-np.sin(a),-np.cos(a),0))@basis(H['hd'],H['pn']).T; W_=rx(PG_TENT[2]*(1. if s=='.R' else -1.))@W_; ax=np.cross(H['hd'],H['pn']); D=rotations(stand(),None); E=easy_hand(s,.4); w=IDX['wrist'+s]; f=su_spread(s); F=su_skin(s); own=F['W'].argmax(1); tm=pg_own(s,'finger1')
-    for n,m in E.items(): D[n+s]=W_@m
-    P=fk(D,np.zeros(3)); X0=skin(D,P); tr=lambda d:min((about(H['pn'],d),about(H['pn'],-d)),key=lambda q:abs(np.degrees(np.arctan2((q@H['hd'])@ax,(q@H['hd'])@H['hd']))+d)); c={i:np.cumsum(np.add(PG_TENT[1],PG_SHORT[i])) for i in PG_SHORT}
-    def low(i,e):
-        for k in range(3): D[f'finger{i}-{k+1}{s}']=W_@about(ax,c[i][k]+e)@tr(.15*f[i])
-        return P[w][1]-su_fingers(D,P,X0)[F['v'][own==i-2]][:,1].min()
-    y=low(3,0.)
-    for i in(2,4,5):      # how far down each finger points
-        g=np.array([low(i,e) for e in range(-40,41,4)]); e=np.arange(-40,41,4)[:g.argmax()+1]; e=float(np.interp(y,g[:len(e)],e)); print('LOG pigeon finger',i,s,'bends by',round(e),'more, and is off the mat by',round(float(y-low(i,e)),2))
-    th=[D[f'finger1-{k}{s}'].copy() for k in(1,2,3)]
-    def thumb(e):
-        for k in(1,2,3): D[f'finger1-{k}{s}']=about(np.array([0,0,-1.]),e)@th[k-1]
-        Q=fk(D,np.zeros(3)); return Q[w][1]-skin(D,Q)[tm][:,1].min()
-    g=np.array([thumb(e) for e in range(0,61,4)]); e=min(45.,float(np.interp(y-.3,g[:g.argmax()+1],np.arange(0,61,4)[:g.argmax()+1]))); z=thumb(e); print('LOG pigeon fingertips',s,'wrist up',round(float(y),1),'thumb swings',round(e),'and is off the mat by',round(float(y-z),1))
-    _PG['tent',s]=({n:W_.T@D[n+s] for n in SUHA},W_,y); return _PG['tent',s]
-def pg_hand(s,v):      # a hand between flat on the mat (0) and up on its fingertips (1)
-    if v<=0: return bd_flat(s)
-    if v>=1: return pg_tent(s)
-    (F,W,y),(G,V,z)=bd_flat(s),pg_tent(s); return {n:slerp(F[n],G[n],v) for n in F},slerp(W,V,v),(1-v)*y+v*z
-pg_v=lambda wr:wr[3] if len(wr)>3 else 0.
 def pg_reach(D,P,s,wr,pole):      # his arm to a wrist, the shoulder blade going with it: from propped up on it, the collarbone down, to reaching far ahead; never longer than an arm that looks straight
     sg=1. if s=='.R' else -1.; L=long_arm(P,s)-PG_LONG
     for _ in range(6):
         H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); v=wr-H; n=np.linalg.norm(v); w=wr if n<=L else H+v*L/n; f=pg_e((v[0]-10.)/30.); k=ik2(H,w,np.linalg.norm(E_-H),np.linalg.norm(A-E_),pole); P=arm_set(D,P,s,unit(k-H),unit(w-k),.3*f+.05); D['clavicle'+s]=D['spine01']@rx(sg*PG_DROP*(1-f)); P=fk(D,P[IDX['root']])
     return P
-def pg_arm(D,P,s,wr,up=0.,ease=0.):      # a hand on the mat, flat, its wrist at (ahead, across), its fingers pointing out by the third number, up on its fingertips by the fourth (0 to 1); up: off the mat, cm; ease: how far it has let go of being flat. Lifted, its fingers hang a little, never into the mat
-    sg=1. if s=='.R' else -1.; F,W0,y=pg_hand(s,pg_v(wr)); ax=unit(ry(-sg*wr[2])@np.array([0,0,1.])); W0=about(ax,-np.degrees(np.arcsin(min(.42,max(0.,up)/30.))))@ry(-sg*wr[2])@W0; E=easy_hand(s,.4); a=np.radians(PG_ELB); p=unit(np.array([-np.cos(a),-.25,sg*np.sin(a)])); P=pg_reach(D,P,s,np.array([wr[0],FL+y-BD_HGIVE+up,wr[1]]),p)
+def pg_arm(D,P,s,wr,up=0.,ease=0.,on=0.):      # a hand on the mat, flat, its wrist at (ahead, across), its fingers pointing out by the third number; on: how high what it lies on is, cm; up: off that, cm; ease: how far it has let go of being flat. Lifted, its fingers hang a little, never into the mat
+    sg=1. if s=='.R' else -1.; F,W0,y=bd_flat(s); ax=unit(ry(-sg*wr[2])@np.array([0,0,1.])); W0=about(ax,-np.degrees(np.arcsin(min(.42,max(0.,up)/30.)))-PG_HEEL*min(1.,on/6.))@ry(-sg*wr[2])@W0; E=easy_hand(s,.4); a=np.radians(PG_ELB); p=unit(np.array([-np.cos(a),-.25,sg*np.sin(a)])); P=pg_reach(D,P,s,np.array([wr[0],FL+y-BD_HGIVE+up+on,wr[1]]),p)
     for n,m in F.items(): D[n+s]=W0@(slerp(m,E.get(n,m),ease) if ease>0 else m)
     settle(D,P,s); return fk(D,P[IDX['root']])
 def pg_carry(a,b,w,high,out=0.,wait=0.,land=1.):      # a hand on its way from a to b: lifted, let go, set down again; before wait, and after land, parts of its time, it only goes up or down
@@ -127,7 +103,7 @@ def pg_bow(hip,lean,hands,**k):      # his back leaned on as far as it takes for
     lean=np.array(lean,float); q=[h if isinstance(h,dict) else dict(wr=h) for h in hands]; b=0.; way=np.array([0,-.75,-1.,-.35,0.])
     def short(b):
         D,P=pg_body(hip,lean+way*b,**k); m=-9.
-        for s,h in zip(('.R','.L'),q): w=np.array([h['wr'][0],FL+pg_hand(s,pg_v(h['wr']))[2]-BD_HGIVE+h.get('up',0.),h['wr'][1]]); P=pg_reach(D,P,s,w,np.array([-.9,-.25,0])); S=P[IDX['upperarm01'+s]]; f=min(1.,max(0.,(h['wr'][0]-4.)/12.)); m=max(m,(np.linalg.norm(w-S)-long_arm(P,s)+PG_LONG+PG_SLACK+9.)*f-9.)
+        for s,h in zip(('.R','.L'),q): w=np.array([h['wr'][0],FL+bd_flat(s)[2]-BD_HGIVE+h.get('up',0.)+h.get('on',0.),h['wr'][1]]); P=pg_reach(D,P,s,w,np.array([-.9,-.25,0])); S=P[IDX['upperarm01'+s]]; f=min(1.,max(0.,(h['wr'][0]-4.)/12.)); m=max(m,(np.linalg.norm(w-S)-long_arm(P,s)+PG_LONG+PG_SLACK+9.)*f-9.)
         return m
     m0=short(0.)
     if m0<=0: return tuple(lean)
@@ -145,7 +121,7 @@ PG_T=13.
 PG_GO=3.3      # when the back leg sets off
 PG_UP=20.      # his hips lifted a little on his hands while the leg goes back, before they sink
 def pg_clock(t):      # where everything is at t: his hips' height and tip, his lean, and how far each leg has got
-    g=lambda a,b:pg_e((t-a)/(b-a)); lean=pg_mix(pg_mix(pg_mix(PG_SIT,PG_UPRIGHT,g(3.,5.3)),PG_OVER,g(4.8,7.2)),PG_LEAN,g(9.,12.2)); roll=10.*g(3.,5.4)-10.*g(6.4,8.8)
+    g=lambda a,b:pg_e((t-a)/(b-a)); lean=pg_mix(pg_mix(pg_mix(PG_SIT,PG_UPRIGHT,g(3.3,5.4)),PG_OVER,g(4.8,7.2)),PG_LEAN,g(9.,12.2)); roll=10.*g(3.,5.4)-10.*g(6.4,8.8)
     h=PG_SEAT+10.8*np.sin(np.radians(roll))+(PG_UP-PG_SEAT)*g(5.6,8.4)-(PG_UP-PG_HIP)*g(9.2,11.6); return h,roll,lean,min(1.,max(0.,(t-.3)/2.6)),min(1.,max(0.,(t-PG_GO)/2.6))+min(1.,max(0.,(t-5.9)/3.1))
 def pg_slope(t):      # how the back thigh slopes on its way round, worked out once and smoothed: as the leg's lowest point passes from foot to knee it would jerk
     if 'slopes' not in _PG:
@@ -154,7 +130,9 @@ def pg_slope(t):      # how the back thigh slopes on its way round, worked out o
         r=np.array(r); k=np.exp(-.5*(np.arange(-9,10)/PG_SMOOTH)**2); k/=k.sum(); q=np.pad(r,9,mode='reflect',reflect_type='odd'); _PG['slopes']=(T,np.convolve(q,k,'valid')); _PG['raw']=r
     return float(np.interp(t,*_PG['slopes']))
 PG_SMOOTH=3.
-def pg_inhands(t): return pg_carry(PG_BEHIND[0],PG_HANDS[0],(t-3.)/1.9,9.,5.),pg_carry(PG_BEHIND[1],PG_HANDS[1],(t-4.2)/2.7,27.,-4.,.2,.88)
+PG_OFF=(3.,3.7)      # when each hand, right and left, leaves the mat behind him
+PG_OVERLEG=(40.,-18.,.25,.88)      # his left hand's way ahead, over the leg going round: how high, how far out, and when it only goes up or down (pg_carry)
+def pg_inhands(t): return pg_carry(PG_BEHIND[0],PG_HANDS[0],(t-PG_OFF[0])/1.9,9.,5.),pg_carry(PG_BEHIND[1],PG_HANDS[1],(t-PG_OFF[1])/(6.9-PG_OFF[1]),*PG_OVERLEG)
 def pg_in(t):
     h,roll,_,f,b=pg_clock(t); k=dict(roll=roll,side=.3)
     def lean(u): q=pg_clock(PG_T*u); return pg_bow((0.,q[0],0.),q[2],pg_inhands(PG_T*u),roll=q[1],side=.3)
@@ -173,24 +151,27 @@ def pg_walkers(u):
     for a,b,s,f,t in PG_STEPS:
         if u>=b: at[s]=t
         elif u>a: up[s]=(f,t,(u-a)/(b-a))
-    w=lambda p,q,x:(*pg_mix(p,q,x)[:3],1. if x<=0 else 0.)      # the first step already sets the hand down flat
-    return [pg_carry(w(p,q,up[s][0]),w(p,q,up[s][1]),up[s][2],6.,9. if s=='.R' else 0.) if s in up else np.array(w(p,q,at[s])) for s,p,q in(('.R',PG_HANDS[0],PG_FAR[0]),('.L',PG_HANDS[1],PG_FAR[1]))]
+    return [pg_carry(pg_mix(p,q,up[s][0]),pg_mix(p,q,up[s][1]),up[s][2],7.,9. if s=='.R' else 0.) if s in up else np.array(pg_mix(p,q,at[s])) for s,p,q in(('.R',PG_HANDS[0],PG_FAR[0]),('.L',PG_HANDS[1],PG_FAR[1]))]
 def pgwalk(u): return pg_at(lean=pg_even('walk',lambda x:pg_bow((0.,PG_HIP,0.),pg_mix(PG_LEAN,PG_FOLD,pg_e(x)*.6+x*.4),pg_walkers(x)),u,.06),hands=pg_walkers(u),bow=False)      # from tall to folded
 PG_TIP=(9.,-4.)      # tipped: how much higher the front hip is, cm; and how far he leans over to the other side, cm
-PG_PAD=(7.5,1.4)      # the cushion's height, and how much higher his hips are once he sits level on it, cm
-PG_PADAT=((-6.,37.),(3.5,17.))      # where it lies beside him, and where it goes: ahead, across
-PG_PUSH=(3.,13.,-70.); PG_TURN=24.      # his hand on it as he slides it in: its wrist from the cushion's middle, ahead and out, and which way its fingers point (as PG_BEHIND); how far he turns to do it, degrees
-pg_onpad=lambda c:dict(wr=np.array([c[0]+PG_PUSH[0],c[1]+PG_PUSH[1],PG_PUSH[2],0.]),up=PG_PAD[0])
+PG_PAD=(8.,1.2)      # the cushion's height, and how much higher his hips are once he sits level on it, cm
+PG_PADAT=((0.,34.),(7.,14.))      # where it lies beside him, and where it goes: ahead, across
+PG_PADHALF=(13.5,12.5)      # half its length, ahead, and half its width, cm: as big as one buttock needs, so that he covers it
+PG_AWAY=(7.,16.)      # and as it comes away: how high it goes, and how far out round his thigh, cm
+PG_SIDEWAYS=-.5      # reaching for it he bends over to that side: how much of his pelvis's tip his chest goes the other way
+PG_HEEL=12.      # his hand on something soft: how much its heel is up, degrees, or his wrist would be bent further than a wrist goes
+PG_PUSH=((-4.,14.,-25.),(-11.,13.,6.)); PG_TURN=24.      # his hand on it as he slides it in: its wrist from the cushion's middle, ahead and out, and which way its fingers point (as PG_BEHIND); how far he turns to do it, degrees
+pg_onpad=lambda c,e=0.:(lambda q:dict(wr=np.array([c[0]+q[0],c[1]+q[1],q[2]]),on=PG_PAD[0]+.8))(pg_mix(*PG_PUSH,e))      # e: how far it is in: his hand comes round to its outer edge, clear of the thigh
 def pg_tipped(key,u,f):      # f: how much higher the front hip is, how much higher both, how far over to the other side, the hands, the twist
-    def at(u): h,l,z,hd,t=f(u); return (0.,PG_HIP+h/2+l,z),pg_mix(PG_LEAN,(-40.,-27.,-19.,-8.,0.),h/PG_TIP[0]),hd,dict(roll=-np.degrees(np.arcsin(h/21.6)),twist=t)
+    def at(u): h,l,z,hd,t=f(u); return (0.,PG_HIP+h/2+l,z),pg_mix(PG_LEAN,(-40.,-27.,-19.,-8.,0.),h/PG_TIP[0]),hd,dict(roll=-np.degrees(np.arcsin(h/21.6)),twist=t,side=PG_SIDEWAYS*t/PG_TURN)
     def lean(x): p,l,hd,k=at(x); return pg_bow(p,l,hd,**k)
     p,_,hd,k=at(u); return pg_at(p,pg_even(key,lean,u,.05),hd,bow=False,**k)
 def pgtip(u):      # the mistake: he tips over to one side, the front hip in the air; that hand comes off the mat and on to the cushion beside him
-    def f(u): e=pg_e(u); w=pg_e((u-.15)/.85); q=pg_onpad(PG_PADAT[0]); r=pg_carry(PG_HANDS[0],q['wr'],(u-.15)/.85,9.,3.); r['up']+=q['up']*w; return PG_TIP[0]*e,0.,PG_TIP[1]*e,(r,PG_HANDS[1]),PG_TURN*w
+    def f(u): e=pg_e(u); w=pg_e((u-.15)/.85); q=pg_onpad(PG_PADAT[0]); r=pg_carry(PG_HANDS[0],q['wr'],(u-.15)/.85,9.,3.); r['on']=q['on']*w; return PG_TIP[0]*e,0.,PG_TIP[1]*e,(r,PG_HANDS[1]),PG_TURN*w
     D,P,k=pg_tipped('tip',u,f); return D,P,k+[('pgpad',*PG_PADAT[0])]
 def pgpad(u):      # he slides it in under the raised hip, takes the hand away and settles on it, level
     g=lambda u,a,b:pg_e((u-a)/(b-a)); c=lambda u:pg_mix(*PG_PADAT,g(u,.04,.36))
-    def f(u): q=pg_onpad(c(u)); s=g(u,.54,.9); w=(u-.38)/.42; r=pg_carry(q['wr'],PG_HANDS[0],w,7.,12.); r['up']+=q['up']*(1-pg_e(w)); return PG_TIP[0]*(1-s),PG_PAD[1]*s,PG_TIP[1]*(1-s),(r,PG_HANDS[1]),PG_TURN*(1-g(u,.42,.8))
+    def f(u): q=pg_onpad(c(u),g(u,.04,.36)); s=g(u,.54,.9); w=(u-.38)/.42; r=pg_carry(q['wr'],PG_HANDS[0],w,*PG_AWAY); r['on']=q['on']*(1-pg_e(w)); return PG_TIP[0]*(1-s),PG_PAD[1]*s,PG_TIP[1]*(1-s),(r,PG_HANDS[1]),PG_TURN*(1-g(u,.42,.8))
     D,P,k=pg_tipped('pad',u,f); return D,P,k+[('pgpad',*c(u))]
 MOVES.update(pgin=pgin,pghold=pghold,pgrest=pgrest,pgsink=pgsink,pgwalk=pgwalk,pgtip=pgtip,pgpad=pgpad)
 PG_ALL=('pgin','pghold','pgrest','pgsink','pgwalk','pgtip','pgpad')
@@ -198,7 +179,7 @@ _pg_make=make
 def make(pr,*a):
     out=_pg_make([q for q in pr if q[0]!='pgpad'],*a)
     for q in pr:
-        if q[0]=='pgpad': out+=softbox((q[1]-15.,FL+.1,q[2]-14.),(q[1]+15.,FL+PG_PAD[0]-1.3,q[2]+14.),a[0],3.,1.3,6.5,44)
+        if q[0]=='pgpad': out+=softbox((q[1]-PG_PADHALF[0],FL+.1,q[2]-PG_PADHALF[1]),(q[1]+PG_PADHALF[0],FL+PG_PAD[0]-1.3,q[2]+PG_PADHALF[1]),a[0],3.,1.3,6.5,44)
     return out
 _pg_df=deform
 PG_EASED=np.exp(-(np.maximum(0,np.abs(RESTB[:,0]+1.)-7.)/3.5)**2-(np.maximum(0,np.abs(RESTB[:,2])-2.5)/2.2)**2-(np.maximum(0,np.abs(RESTB[:,1]+1.)-3.)/2.8)**2)[:,None]*.8      # the skin between his legs: with one thigh far forward and the other far back it pinches into a fold, which shows when that hip is up, so it is eased smooth
@@ -208,7 +189,8 @@ def deform(D,P):
     X=su_hips(D,P,X)
     for _ in range(14): X=X+PG_EASED*(nbr(X)-X)
     X=su_fingers(D,P,X); return np.stack([X[:,0],np.maximum(X[:,1],FL+.12),X[:,2]],1)
-def pg_spots(D,P):      # places the marks need: the front knee, shin and heel; a line across his hips, just clear of him in front and behind; the buttock and outer hip of the front leg, the front of the back hip, on the skin; the floor under each hip; the back foot
-    X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; hr,hl=P[IDX['upperleg01.R']],P[IDX['upperleg01.L']]; h=HEADS[IDX['upperleg01.R']]; a=unit(hr-hl); m=(hr+hl)/2; on=lambda x:np.array([x[0],FL,x[2]])
-    r={'pgKnee':P[IDX['lowerleg01.R']],'pgAnk':P[IDX['foot.R']],'pgHipR':hr,'pgHipL':hl,'pgHipRF':on(hr),'pgHipLF':on(hl),'pgLevR':m+a*27.,'pgLevL':m-a*27.,'pgGlute':near(h+np.array([-11.,0.,2.])),'pgMid':near(h+np.array([-11.,3.,3.])),'pgOuter':near(h+np.array([-4.,8.,9.])),'pgFront':near(HEADS[IDX['upperleg01.L']]+np.array([6.,0.,-7.])),'pgThigh':near(HEADS[IDX['upperleg01.L']]+np.array([6.,-22.,-7.])),'pgAnkL':P[IDX['foot.L']],'pgKneeL':P[IDX['lowerleg01.L']],'pgHandR':P[IDX['finger3-1.R']],'pgHandL':P[IDX['finger3-1.L']],'pgCrown':P[IDX['head']]+D['head']@np.array([0,20.,0])}
+PG_BACK=(-12.,5.,0.)      # where the line of his hips lies, from between his hip joints, as his pelvis is turned: across the back of it
+def pg_spots(D,P):      # places the marks need: the front knee, shin and heel; a line across the back of his pelvis, as wide as it is; the buttock and outer hip of the front leg, the front of the back hip, on the skin; the floor under each hip; the back foot
+    X=POSED['X']; near=lambda q:X[np.argmin(((RESTB-q)**2).sum(1))]; hr,hl=P[IDX['upperleg01.R']],P[IDX['upperleg01.L']]; h=HEADS[IDX['upperleg01.R']]; a=unit(hr-hl); m=(hr+hl)/2+D['root']@np.array(PG_BACK); on=lambda x:np.array([x[0],FL,x[2]])
+    r={'pgKnee':P[IDX['lowerleg01.R']],'pgAnk':P[IDX['foot.R']],'pgHipR':hr,'pgHipL':hl,'pgHipRF':on(hr),'pgHipLF':on(hl),'pgLevR':m+a*18.,'pgLevL':m-a*18.,'pgGlute':near(h+np.array([-11.,0.,2.])),'pgMid':near(h+np.array([-11.,3.,3.])),'pgOuter':near(h+np.array([-4.,8.,9.])),'pgFront':near(HEADS[IDX['upperleg01.L']]+np.array([6.,9.,-8.])),'pgThigh':near(HEADS[IDX['upperleg01.L']]+np.array([5.,-32.,-8.])),'pgAnkL':P[IDX['foot.L']],'pgKneeL':P[IDX['lowerleg01.L']],'pgHandR':P[IDX['finger3-1.R']],'pgHandL':P[IDX['finger3-1.L']],'pgCrown':P[IDX['head']]+D['head']@np.array([0,20.,0])}
     r['pgKneeTop']=near(HEADS[IDX['lowerleg01.R']]+np.array([8.,.3,-3.5])); r['pgShin']=r['pgKnee']*.5+r['pgAnk']*.5; return {k:np.asarray(v,float) for k,v in r.items()}
