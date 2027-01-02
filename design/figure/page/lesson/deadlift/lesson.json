@@ -1,6 +1,6 @@
 {
  "name": "Barbell deadlift",
- "seconds": 68.7,
+ "seconds": 69.85,
  "loop": 30.0,
  "lines": [
   {
@@ -59,67 +59,67 @@
   },
   {
    "at": 29.15,
-   "until": 34.66,
+   "until": 35.91,
    "clip": "setup5",
-   "text": "Lift your chest and pull your shoulders down to take the slack out: that keeps your lower back steady."
+   "text": "Lift your chest, shoulders down, and pull gently until you feel the bar's weight: that keeps your lower back steady."
   },
   {
-   "at": 35.2,
-   "until": 37.76,
+   "at": 36.35,
+   "until": 38.91,
    "clip": "move0",
    "text": "Breathe in, brace, and push the floor away."
   },
   {
-   "at": 37.95,
-   "until": 39.97,
+   "at": 39.1,
+   "until": 41.12,
    "clip": "move1",
    "text": "Hips and shoulders rise together."
   },
   {
-   "at": 40.25,
-   "until": 43.0,
+   "at": 41.4,
+   "until": 44.15,
    "clip": "move2",
    "text": "Breathe out as you stand tall and squeeze your glutes."
   },
   {
-   "at": 43.35,
-   "until": 47.15,
+   "at": 44.5,
+   "until": 48.3,
    "clip": "move3",
    "text": "Lower it by pushing your hips back first, then bending your knees."
   },
   {
-   "at": 47.45,
-   "until": 50.81,
+   "at": 48.6,
+   "until": 51.96,
    "clip": "move4",
    "text": "Pause at the bottom and brace again before the next rep."
   },
   {
-   "at": 51.4,
-   "until": 53.53,
+   "at": 52.55,
+   "until": 54.68,
    "clip": "feel0",
    "text": "Your glutes and the backs of your thighs."
   },
   {
-   "at": 54.35,
-   "until": 56.69,
+   "at": 55.5,
+   "until": 57.84,
    "clip": "feel1",
    "text": "Your grip: your forearms hold the bar."
   },
   {
-   "at": 57.2,
-   "until": 62.48,
+   "at": 58.35,
+   "until": 63.63,
    "clip": "watch0",
    "text": "A common mistake is hips shooting up before your chest. Lift your chest and hips together."
   },
   {
-   "at": 63.8,
-   "until": 64.63,
+   "at": 64.95,
+   "until": 65.78,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 64.75,
-   "until": 67.18,
+   "at": 65.9,
+   "until": 68.33,
    "clip": "key",
    "text": "Back flat, bar stays close to your legs."
   }
@@ -214,100 +214,100 @@
   },
   {
    "at": 31.2,
-   "until": 32.6,
-   "title": "Arms pulled tight",
+   "until": 33.7,
+   "title": "Pull gently",
    "sub": "the bar stays down"
   },
   {
-   "at": 32.7,
-   "until": 34.8,
+   "at": 33.8,
+   "until": 35.9,
    "title": "Back held firm",
    "sub": "before you lift"
   },
   {
-   "at": 35.25,
-   "until": 36.25,
+   "at": 36.4,
+   "until": 37.4,
    "title": "Breathe in, brace"
   },
   {
-   "at": 36.35,
-   "until": 37.85,
+   "at": 37.5,
+   "until": 39.0,
    "title": "Push",
    "sub": "the floor away"
   },
   {
-   "at": 37.95,
-   "until": 40.1,
+   "at": 39.1,
+   "until": 41.25,
    "title": "Rise together",
    "sub": "hips and shoulders"
   },
   {
-   "at": 40.25,
-   "until": 41.4,
+   "at": 41.4,
+   "until": 42.55,
    "title": "Breathe out"
   },
   {
-   "at": 41.5,
-   "until": 43.1,
+   "at": 42.65,
+   "until": 44.25,
    "title": "Stand tall",
    "sub": "squeeze your glutes"
   },
   {
-   "at": 43.4,
-   "until": 45.5,
+   "at": 44.55,
+   "until": 46.65,
    "title": "Hips back first"
   },
   {
-   "at": 45.6,
-   "until": 47.25,
+   "at": 46.75,
+   "until": 48.4,
    "title": "Then bend",
    "sub": "your knees"
   },
   {
-   "at": 47.5,
-   "until": 48.7,
+   "at": 48.65,
+   "until": 49.85,
    "title": "Pause",
    "sub": "plates on the floor"
   },
   {
-   "at": 48.8,
-   "until": 50.9,
+   "at": 49.95,
+   "until": 52.05,
    "title": "Brace again",
    "sub": "before you lift again"
   },
   {
-   "at": 51.45,
-   "until": 53.9,
+   "at": 52.6,
+   "until": 55.05,
    "title": "Glutes",
    "sub": "and backs of thighs"
   },
   {
-   "at": 54.3,
-   "until": 56.8,
+   "at": 55.45,
+   "until": 57.95,
    "title": "Your grip",
    "sub": "forearms hold the bar"
   },
   {
-   "at": 58.0,
-   "until": 60.3,
+   "at": 59.15,
+   "until": 61.45,
    "title": "Not this",
    "sub": "hips shooting up first",
    "bad": true
   },
   {
-   "at": 61.0,
-   "until": 63.5,
+   "at": 62.15,
+   "until": 64.65,
    "title": "This",
    "sub": "chest and hips together"
   },
   {
-   "at": 64.75,
-   "until": 65.85,
+   "at": 65.9,
+   "until": 67.0,
    "title": "Back flat"
   },
   {
-   "at": 65.95,
-   "until": 68.5,
+   "at": 67.1,
+   "until": 69.65,
    "title": "Bar close",
    "sub": "to your legs"
   }

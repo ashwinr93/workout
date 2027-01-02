@@ -8,7 +8,7 @@ BEATS=[
  B([('setup2',.2)],[('work~','plain',0,0,.8),('work~','real',0,0,2.4),('work~','plain',0,0,.8)],[C(.4,3.8,'Brace','tighten your stomach'),('land',1.1,3.2)]),
  B([('move0',.3)],[('gap~','plain',0,0,.6),('gap~','plain',0,1,2.4),('gap~','plain',1,1,3.2)],[C(.3,2.9,'Curl up','head and shoulders only'),C(3.,6.1,'Only this high','shoulder blades just off the mat'),('gap',3.1,6.1)]),
  B([('move1',.3)],[('side~','plain',0,0,.4),('side~','plain',0,1,2.2),('side~','plain',1,1,1.6)],[C(.3,4.1,'Head in line','with your shoulders'),('line',.5,4.1)]),
- B([('move2',.3)],[('hold~','real',0,1,1.7),('hold~','real',1,0,1.7),('hold~','real',0,1,1.5),('hold~','real',1,0,1.4)],[C(.3,3.,'Hold','and keep breathing'),C(3.1,6.1,'Keep holds short','so muscles don’t tire')]),
+ B([('move2',.3)],[('hold~','real',0,1,1.7),('hold~','real',1,0,1.7),('hold~','real',0,1,1.5),('hold~','real',1,0,1.4)],[C(.3,3.,'Hold','and keep breathing'),C(3.1,6.1,'Keep holds short','so nothing cramps')]),
  B([('move3',.1)],[('work~','plain',1,0,1.8),('work~','plain',0,0,1.)],[C(.1,2.6,'Lower','and rest a moment')]),
  B([('rep',.2)],[('work~','real',0,1,1.1),('work~','real',1,0,1.),('swap~','real',0,1,2.2),('other~','real',0,1,1.2)],[C(.2,2.3,'Same side','until you finish'),C(2.6,5.4,'Then switch','bend the other knee')]),
  B([('feel0',.2)],[('holdb~','real',0,1,1.6),('holdb~','real',1,0,1.8)],[C(.2,3.3,'Feel it here','the front of your stomach'),('land',.4,3.3)]),

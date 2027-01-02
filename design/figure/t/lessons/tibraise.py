@@ -4,7 +4,7 @@ FLING=[(0,1,.3),(1,0,.3),(0,1,.3),(1,0,.3),(0,1,.3),(1,1,.9),(1,0,.35)]
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.95)],[('work','real',0,0,.5),('work','real',0,1,1.6),('work','real',1,1,1.4),('work','real',1,0,1.9),('work','real',0,0,.5)],[C(3.1,5.5,'Shins'),('point',3.2,5.4,'tbshinL',-1.,-.35)]),
  B([('kit',.3),('setup0',2.)],[('set','plain',0,0,1.8),('set','plain',0,1,2.2),('set','plain',1,1,2.8)],[C(.4,1.8,'A wall','behind you'),C(2.1,4.2,'Bottom back','against the wall'),('back',3.2,4.2),C(4.4,6.6,'Feet a step out','from the wall'),('out',4.5,6.6)]),
- B([('setup1',.3)],[('hinge','plain',0,1,2.8),('hinge','plain',1,1,1.1)],[C(.5,2.,'Hinge','forward a little'),C(2.2,3.9,'Hands rest','above the knees'),('point',2.7,3.8,'tbhandL',-1.,.35)]),
+ B([('setup1',.3)],[('hinge','plain',0,1,2.8),('hinge','plain',1,1,1.3)],[C(.5,2.,'Hinge','forward a little'),C(2.2,4.,'Hands rest','above your knees'),('point',2.7,4.,'tbhandL',-1.,.35)]),
  B([('setup2',.3)],[('hinge','plain',1,1,2.6)],[C(.4,2.5,'Legs straight','or nearly'),('point',.6,2.5,'tbknee',-1.,.45)]),
  B([('setup3',1.)],[('into','plain',0,1,1.2),('step','plain',0,1,2.2),('step','plain',1,1,.7),('step','plain',1,0,2.2),('step','plain',0,0,.7)],[C(1.2,3.8,'Nearer','is easier'),('out',1.4,3.8),C(4.1,6.7,'Further out','is a bigger range'),('out',4.3,6.7)]),
  B([('move0',.9)],[('turn','plain',0,1,1.3),('near','plain',0,0,1.4),('near','plain',0,1,1.9),('near','plain',1,1,.9)],[C(1.3,2.6,'Heels down'),('point',1.4,2.5,'tbheel',1.,-.6),C(2.8,5.4,'Toes up','toward your shins'),('path',2.7,4.5,1)]),

@@ -6,12 +6,12 @@ BEATS=[
  B([('next',.3),('name',1.3),('works',3.2)],[('into~','real',0,1,3.2),('work~','real',0,1,2.2)],[C(3.3,5.2,'Triceps','back of your upper arm'),('onto',3.5,5.2)]),
  B([('setup0',.4)],[('stand~','plain',0,0,1.),('stand~','plain',0,1,1.3),('stand~','plain',1,1,1.7)],[C(.4,3.8,'Stand or sit tall','shoulders relaxed'),('letgo',1.2,3.8)]),
  B([('setup1',.3)],[('raise~','plain',0,1,1.6),('turn~','plain',0,1,1.3),('drop~','plain',0,1,1.7),('drop~','plain',1,1,.9)],[C(.2,2.,'Reach one arm up'),C(2.8,5.3,'Drop your hand','down your upper back')]),
- B([('setup2',.3)],[('take~','plain',0,1,2.),('in~','plain',0,1,.9),('in~','plain',1,1,1.9)],[C(.3,4.6,'Hold that arm','near the elbow, not on it'),('grip',.5,2.)]),
+ B([('setup2',.3)],[('take~','plain',0,1,2.),('in~','plain',0,1,.9),('in~','plain',1,1,2.2)],[C(.3,4.9,'Hold that arm','near the elbow, not on it'),('grip',.5,2.)]),
  B([('move0',.3)],[('pull~','plain',0,0,.5),('pull~','plain',0,1,1.7),('pull~','plain',1,1,.4),('slide~','plain',0,0,.2),('slide~','plain',0,1,1.5),('slide~','plain',1,1,.9)],[C(.3,2.4,'Gently pull','toward your head'),('pull',.5,2.4),C(2.7,5.,'The hand slides','down your back'),('slid',3.,5.)]),
  B([('move1',.3)],[('work~','real',0,1,1.9),('work~','real',1,0,2.2)],[C(.3,3.9,'Mild stretch','and breathe freely')]),
  B([('feel0',.4)],[('close~','real',0,1,2.),('close~','real',1,0,2.5)],[C(.5,4.3,'Feel it here','back of your upper arm'),('along',.6,4.3)]),
  B([('watch0',.5)],[('shrug~','plain',0,0,.8),('shrug~','plain',0,1,1.5),('shrug~','plain',1,1,1.4),('shrug~','plain',1,0,1.3),('shrug~','plain',0,0,1.6)],[C(1.2,3.6,'Not this','shoulder by your ear',True),('shrugs',1.4,3.6),C(3.8,6.4,'This','away from your ear'),('lowered',4.,6.4)]),
- B([('remember',.3),('key',1.3)],[('ribs~','plain',0,0,1.4),('ribs~','plain',0,1,1.6),('ribs~','plain',1,1,1.8)],[C(1.3,4.3,'Gentle pressure','and ribs down'),('ribs',1.6,4.3)]),
+ B([('remember',.3),('key',1.3)],[('pull~','plain',0,0,1.3),('pull~','plain',0,1,1.7),('pull~','plain',1,1,.9)],[C(1.3,3.6,'Gentle pressure','is enough'),('pull',1.4,3.6)]),
  B([],[('work~','real',0,1,2.1),('work~','real',1,0,2.6)]),
 ]
 # getting in, silent: from standing with his arms by his sides to the first picture of the hold; no marks, since the app mirrors it

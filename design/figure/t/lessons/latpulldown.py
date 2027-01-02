@@ -3,7 +3,7 @@
 BEATS=[
  B([('next',.3),('name',1.3),('works',2.65)],[('work','real',0,0,.4),('work','real',0,1,1.9),('work','real',1,1,.7),('work','real',1,0,2.1),('work','real',0,0,.8)],[C(2.75,5.6,'Lats','sides of your back')]),
  B([('kit',.25),('setup0',2.35)],[('work','plain',0,0,2.1),('set','plain',0,0,.6),('set','plain',0,1,1.6),('set','plain',1,1,1.2)],[C(.3,2.,'The machine','a lat pulldown'),C(2.3,5.3,'Thigh pads','snug on your thighs'),('lower',2.5,4.6)]),
- B([('setup1',.3)],[('grip','plain',0,1,2.2),('grip','plain',1,1,.4),('arms','plain',0,1,1.6),('arms','plain',1,1,2.3)],[C(.3,2.5,'Take the bar','hands wide apart'),C(2.8,6.3,'Forearms upright','when the bar is down'),('plumb',3.9,6.3)]),
+ B([('setup1',.3)],[('grip','plain',0,1,2.2),('grip','plain',1,1,.4),('arms','plain',0,1,1.6),('arms','plain',1,1,2.5)],[C(.3,2.5,'Take the bar','hands wide apart'),C(2.8,6.3,'Forearms upright','when the bar is down'),('plumb',3.9,6.3)]),
  B([('setup2',.3)],[('sit','plain',0,1,2.2),('sit','plain',1,1,1.)],[C(.3,1.8,'Sit down','feet flat'),('floor',.4,1.8),C(2.,3.1,'Arms straight')]),
  B([('move0',.3)],[('lean','plain',0,0,.2),('lean','plain',0,1,1.2),('work','plain',0,0,.4),('work','plain',0,1,2.2),('work','plain',1,1,.9)],[C(.3,1.8,'Lean back','just a little'),('tilt',.4,1.8),C(2.,4.8,'Elbows down','as you breathe out'),('elbow',2.1,4.)]),
  B([('move1',.3)],[('stop','plain',0,0,.3),('stop','plain',0,1,1.6),('stop','plain',1,1,3.)],[C(.4,4.8,'Stop here','elbows at your sides'),('held',1.6,4.8)]),

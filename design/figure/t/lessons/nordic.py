@@ -12,7 +12,7 @@ BEATS=[
  B([('move1',.3)],[('tip~','plain',0,1,1.9),('land~','plain',0,1,1.1),('land~','plain',1,1,1.2)],[C(.4,1.85,'Keep resisting','as long as you can'),C(1.95,4.,'Catch yourself','on your hands'),('hands',2.6,4.)]),
  B([('move2',.3)],[('push~','plain',0,0,.4),('push~','plain',0,1,2.6),('push~','plain',1,1,1.3)],[C(.4,2.9,'Push off','for an easier way up'),('rise',.45,1.9)]),
  B([('feel0',.3)],[('work~','real',0,0,.3),('work~','real',0,1,4.4)],[C(.4,2.5,'Hamstrings','working hard'),('land',.45,2.5,'hamR',.75,-.66),C(2.6,4.4,'Core','holding you straight'),('core',2.65,4.4)]),
- B([('watch0',.4)],[('bend~','plain',0,0,.6),('bend~','plain',0,1,1.1),('bend~','plain',1,1,1.),('bend~','plain',1,0,1.1),('bend~','plain',0,0,1.6)],[('bending',.3,5.2),C(1.2,2.9,'Not this','bending at the hips',True),C(3.6,5.2,'This','straight, head to knees')]),
+ B([('watch0',.4)],[('bend~','plain',0,0,.6),('bend~','plain',0,1,1.1),('bend~','plain',1,1,1.),('bend~','plain',1,0,1.1),('bend~','plain',0,0,1.6)],[('bending',.3,5.2),C(1.2,2.9,'Not this','bending at the hips',True),C(3.6,5.2,'This','straight, knees to head')]),
  B([('remember',.1),('key',1.)],[('work~','real',0,0,.3),('work~','real',0,1,4.8),('catch~','real',0,1,1.1),('catch~','real',1,1,.5)],[C(1.,4.9,'Lower','as slowly as you can')]),
 ]
 REP=[('work~','real',0,0,.5),*rep('real',.35),('up~','real',1,1,.45)]      # starts and ends kneeling tall, so it joins the lesson and itself

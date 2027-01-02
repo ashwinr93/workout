@@ -7,7 +7,7 @@ BEATS=[
  B([('setup2',.4)],[('flat~','bone',0,0,.9),('flat~','bone',0,1,1.7),('flat~','bone',1,1,3.3)],[C(.4,2.5,'Ribs down'),('ribs',.6,2.5),C(2.7,5.8,'Lower back','flat on the floor'),('ground',2.8,5.8)]),
  B([('move0',.4)],[('work~','plain',0,0,.5),('work~','plain',0,1,3.),('work~','plain',1,1,.4)],[C(.4,3.8,'Lower it','behind your head'),('path',.4,3.1,1)]),
  B([('move1',.4)],[('side~','plain',0,0,.5),('side~','plain',0,1,2.8),('side~','plain',1,0,2.7),('side~','plain',0,0,.3)],[C(.4,6.1,'Elbows','keep the same bend'),('bend',.6,6.1)]),
- B([('move2',.4)],[('touch~','plain',0,0,.3),('touch~','plain',0,1,2.1),('touch~','plain',1,1,3.6)],[C(1.3,5.8,'Touch the floor','lightly'),('touch',2.2,5.8)]),
+ B([('move2',.4)],[('touch~','plain',0,0,.3),('touch~','plain',0,1,2.1),('touch~','plain',1,1,4.1)],[C(1.3,3.3,'Touch the floor','lightly'),('touch',2.2,3.3),C(3.4,6.4,'Or stop sooner','if your back lifts')]),
  B([('move3',.4)],[('work~','plain',1,1,.5),('work~','plain',1,0,2.3),('work~','plain',0,0,.7)],[C(.4,3.3,'Pull it back','over your chest'),('path',.5,2.5,0)]),
  B([('feel0',.5)],[('near~','real',0,0,.3),('near~','real',0,1,1.9),('near~','real',1,1,.5),('near~','real',1,0,1.7)],[C(.9,2.2,'Chest'),('land',1.,2.2,'pulchest',-.5,-.85),C(2.3,4.2,'Lats','sides of your back'),('land',2.4,4.2,'pullat',.25,.97)]),
  B([('watch0',.4)],[('fault~','bone',0,0,.6),('fault~','bone',0,1,2.4),('fault~','bone',1,1,1.2),('fault~','bone',1,0,1.5),('fault~','bone',0,0,1.7)],[C(1.2,4.2,'Not this','lower back arches',True),('gap',1.4,4.2),C(5.,7.3,'This','stop before it lifts'),('ground',5.2,7.3)]),

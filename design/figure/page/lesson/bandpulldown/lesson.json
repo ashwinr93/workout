@@ -1,6 +1,6 @@
 {
  "name": "Band pulldown",
- "seconds": 68.7,
+ "seconds": 69.3,
  "loop": 30.0,
  "lines": [
   {
@@ -23,9 +23,9 @@
   },
   {
    "at": 5.4,
-   "until": 8.82,
+   "until": 8.83,
    "clip": "kit",
-   "text": "You need a resistance band and a door to anchor the band."
+   "text": "You need a resistance band and a door with a door anchor."
   },
   {
    "at": 9.1,
@@ -35,73 +35,73 @@
   },
   {
    "at": 13.4,
-   "until": 18.61,
+   "until": 19.83,
    "clip": "setup1",
-   "text": "Anchor it high on a closed door that opens away from you: so the band can't pull it open."
+   "text": "Fix it high with a door anchor, on a closed door that opens away from you: so the band can't pull it open."
   },
   {
-   "at": 19.7,
-   "until": 22.97,
+   "at": 20.3,
+   "until": 23.57,
    "clip": "setup2",
    "text": "Kneel upright facing the door, a little way back from it."
   },
   {
-   "at": 23.6,
-   "until": 28.0,
+   "at": 24.2,
+   "until": 28.6,
    "clip": "setup3",
    "text": "Reach up and hold the band, one hand on each side, so it's slightly tight."
   },
   {
-   "at": 28.7,
-   "until": 32.52,
+   "at": 29.3,
+   "until": 33.12,
    "clip": "setup4",
    "text": "Brace your stomach and squeeze your glutes: that keeps your back upright."
   },
   {
-   "at": 33.2,
-   "until": 35.63,
+   "at": 33.8,
+   "until": 36.23,
    "clip": "move0",
    "text": "Breathe out and pull straight down, chest up."
   },
   {
-   "at": 36.2,
-   "until": 40.87,
+   "at": 36.8,
+   "until": 41.47,
    "clip": "move1",
    "text": "Stop before your elbows go behind you: going further stresses the shoulder joint."
   },
   {
-   "at": 41.4,
-   "until": 44.73,
+   "at": 42.0,
+   "until": 45.33,
    "clip": "move2",
    "text": "Squeeze your shoulder blades down and together at the bottom."
   },
   {
-   "at": 45.2,
-   "until": 48.23,
+   "at": 45.8,
+   "until": 48.83,
    "clip": "move3",
    "text": "Breathe in and let your arms rise slowly back up."
   },
   {
-   "at": 48.8,
-   "until": 52.67,
+   "at": 49.4,
+   "until": 53.27,
    "clip": "feel0",
    "text": "Feel it down the sides of your back: those muscles do most of the work."
   },
   {
-   "at": 54.2,
-   "until": 59.02,
+   "at": 54.8,
+   "until": 59.62,
    "clip": "watch0",
    "text": "A common mistake is leaning back to help the pull. Keep your body upright and still."
   },
   {
-   "at": 61.5,
-   "until": 62.33,
+   "at": 62.1,
+   "until": 62.93,
    "clip": "remember",
    "text": "Remember,"
   },
   {
-   "at": 62.4,
-   "until": 65.78,
+   "at": 63.0,
+   "until": 66.38,
    "clip": "key",
    "text": "Elbows down to your sides, shoulders away from your ears."
   }
@@ -122,7 +122,7 @@
    "at": 7.2,
    "until": 8.8,
    "title": "And a door",
-   "sub": "to anchor it"
+   "sub": "with a door anchor"
   },
   {
    "at": 9.2,
@@ -133,8 +133,8 @@
   {
    "at": 13.4,
    "until": 16.3,
-   "title": "Anchor it high",
-   "sub": "stopper behind it"
+   "title": "A door anchor",
+   "sub": "fixed up high"
   },
   {
    "at": 16.6,
@@ -143,91 +143,91 @@
    "sub": "from you"
   },
   {
-   "at": 19.8,
-   "until": 21.7,
+   "at": 20.4,
+   "until": 22.3,
    "title": "Kneel upright",
    "sub": "facing the door"
   },
   {
-   "at": 21.85,
-   "until": 23.2,
+   "at": 22.45,
+   "until": 23.8,
    "title": "A little way back"
   },
   {
-   "at": 23.7,
-   "until": 26.0,
+   "at": 24.3,
+   "until": 26.6,
    "title": "Reach up",
    "sub": "a hand on each side"
   },
   {
-   "at": 26.2,
-   "until": 28.3,
+   "at": 26.8,
+   "until": 28.9,
    "title": "Slightly tight",
    "sub": "as you come upright"
   },
   {
-   "at": 28.8,
-   "until": 30.7,
+   "at": 29.4,
+   "until": 31.3,
    "title": "Stomach braced",
    "sub": "glutes squeezed"
   },
   {
-   "at": 30.9,
-   "until": 32.7,
+   "at": 31.5,
+   "until": 33.3,
    "title": "Back upright"
   },
   {
-   "at": 33.2,
-   "until": 35.9,
+   "at": 33.8,
+   "until": 36.5,
    "title": "Straight down",
    "sub": "chest up"
   },
   {
-   "at": 37.6,
-   "until": 41.0,
+   "at": 38.2,
+   "until": 41.6,
    "title": "Elbows stop here",
    "sub": "at your sides"
   },
   {
-   "at": 41.5,
-   "until": 44.9,
+   "at": 42.1,
+   "until": 45.5,
    "title": "Shoulder blades",
    "sub": "down and together"
   },
   {
-   "at": 45.3,
-   "until": 48.3,
+   "at": 45.9,
+   "until": 48.9,
    "title": "Rise slowly",
    "sub": "breathing in"
   },
   {
-   "at": 49.2,
-   "until": 53.0,
+   "at": 49.8,
+   "until": 53.6,
    "title": "Feel it here",
    "sub": "sides of your back"
   },
   {
-   "at": 54.1,
-   "until": 57.1,
+   "at": 54.7,
+   "until": 57.7,
    "title": "Not this",
    "sub": "leaning back",
    "bad": true
   },
   {
-   "at": 58.2,
-   "until": 61.3,
+   "at": 58.8,
+   "until": 61.9,
    "title": "This",
    "sub": "upright and still"
   },
   {
-   "at": 62.4,
-   "until": 64.1,
+   "at": 63.0,
+   "until": 64.7,
    "title": "Elbows down",
    "sub": "to your sides"
   },
   {
-   "at": 64.3,
-   "until": 66.1,
+   "at": 64.9,
+   "until": 66.7,
    "title": "Shoulders down",
    "sub": "away from your ears"
   }
