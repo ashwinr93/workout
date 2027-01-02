@@ -19,7 +19,8 @@ def pair(m):      # a ring round each dumbbell
     for s in'RL': c=m.at('w'+s); m.line([c+np.array([np.cos(g),np.sin(g)])*.062*(1.25-.25*m.grow(.4))/m.z for g in np.linspace(0,2*np.pi,50)])
 def feet(m):      # how far apart his feet are, measured under them
     a,b=m.at('footR'),m.at('footL'); y=max(a[1],b[1])+.045; g=.15+.85*m.grow(.5); c=np.array([(a[0]+b[0])/2,y]); a,b=(c+[(q[0]-c[0])*g,0] for q in(a,b)); m.line([a,b]); [m.line([q-[0,.012],q+[0,.012]]) for q in(a,b)]
-def knee(m): c=m.reach(m.at('kneeR'),(1.,0.)); m.arrow([c,c+[.035+.055*m.grow(.4),0]])      # the way a soft knee goes: forward, from the front of it
+def knee(m):      # the bend itself: a line behind his leg, along the thigh, round the knee and down the shin
+    h,k,f=(m.at(n+'R') for n in('hip','knee','ankle')); g=.25+.75*m.grow(.5); o=np.array([-.075,0])/m.z; m.line([k+(h-k)*.62*g+o,k+o,k+(f-k)*.72*g+o])
 def path(m,s):      # the elbow's own way through a rep, stood off him to the outside
     q=np.array(A(m.p)['elb'+s]); c=np.array(A(m.p)['mid'])[0]; r=q-c; return c+r*(1+.105/np.linalg.norm(r*m.z,axis=1))[:,None]
 def way(m):      # what is left of the elbows' way up
