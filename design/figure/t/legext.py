@@ -69,10 +69,10 @@ def lx_machine(a,r=None,shift=0.,side=-1.):      # the lever turned so far, the 
     rise=np.radians(max(0.,a-LX_TURN[0]))*LX_CAM; o+=gym_stack(pt(LX_TOWER,0.),rise)+gym_cable(pt(LX_TOWER+18,22.),pt(12.,22.)); return('gym',o)
 # ---- his hands
 LX_POLE=(-1.,-.25,.42)
-def lx_arm(D,P,s,wr,W_,g,shut):      # one arm: the wrist at a place, the hand turned so and this far shut; g: 0 on his thigh, 1 at the handle
+def lx_arm(D,P,s,wr,W_,g,shut,lap=None):      # one arm: the wrist at a place, the hand turned so and this far shut; g: 0 on his thigh, 1 at the handle; lap: the hand's shape on his thigh, and how much of it is left
     sg=1. if s=='.R' else -1.
     for _ in range(4): H,E_,A=(P[IDX[b+s]] for b in('upperarm01','lowerarm01','wrist')); k=ik2(H,wr,np.linalg.norm(E_-H),np.linalg.norm(A-E_),np.array(LX_POLE)*[1,1,sg]); P=arm_set(D,P,s,unit(k-H),unit(wr-k),.12); P=yt_girdle(D,P,s,2.,-2.)
-    for n,q in tr_hand(s,shut).items(): D[n+s]=W_@q
+    for n,q in tr_hand(s,shut).items(): D[n+s]=W_@(q if lap is None else slerp(q,lap[0][n],lap[1]))
     settle(D,P,s); return fk(D,P[IDX['root']])
 def lx_shut(D,P,s):      # where the wrist is and how the hand is turned when it is shut round its handle, the wrist as straight as that allows
     if ('shut',s) not in _LX:
@@ -81,16 +81,46 @@ def lx_shut(D,P,s):      # where the wrist is and how the hand is turned when it
         _LX['shut',s]=(wr,W_)
     return _LX['shut',s]
 LX_LAP=(27.,1.5,14.)      # his hands before he takes the handles, resting on his thighs: how far from the hip joint the middle of the palm is, how far out from the thigh's middle, and how far the fingers point in, degrees
-def lx_lap(D,P,s):      # the same for a hand lying on its thigh, given from the hip joint (both move together when the back pad is moved)
+def lx_lap(D,P,s):      # the same for a hand resting on its thigh: the wrist from the hip joint (both move together when the back pad is moved), the hand's turn, and each bone's turn from the wrist. Worked out once: the palm turned and lifted from inside the thigh until it just lies on it, then each finger and the thumb bent until they lie along it (cross.py's way), and all of it a good millimetre up, since the thigh fills a little as the knee bends
+    if ('lap',s) not in _LX and s=='.L': M=np.diag([1.,1.,-1.]); lx_lap(D,P,'.R'); w,W_,G_=_LX['lap','.R']; _LX['lap',s]=(M@w,M@W_@M,{k:M@v@M for k,v in G_.items()})      # his left hand lies as his right does, mirrored
     if ('lap',s) not in _LX:
-        sg=1. if s=='.R' else -1.; D,P=({k:v.copy() for k,v in D.items()},P.copy()); H,K=P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]]; t=unit(K-H); y=np.array([0,1.,0]); x,o,i=LX_LAP; hd=unit(about(y,sg*i)@t-.12*y); W_=basis(hd,np.array([0,-1.,-.12*sg]))@basis(HAND[s]['hd'],HAND[s]['pn']).T
-        T=quick(D,P,np.isin(np.argmax(WB,1),[IDX[b+s] for b in('upperleg01','upperleg02','lowerleg01')])); T=T[T[:,1]>H[1]]; wr=H+t*x-W_@HAND[s]['hd']*HAND[s]['len']*.8+np.array([0,12.,sg*o]); P=lx_arm(D,P,s,wr,W_,0.,0.); h=quick(D,P,np.isin(np.argmax(WB,1),[i for n,i in IDX.items() if n.endswith(s) and n.startswith(('wrist','meta','finger'))]))[::3]
-        d=np.hypot(h[:,None,0]-T[None,:,0],h[:,None,2]-T[None,:,2]); near=d.argmin(1); gap=h[:,1]-T[near,1]; gap=gap[d.min(1)<1.5]; _LX['lap',s]=(wr-H-np.array([0,float(gap.min())-.05,0]),W_); print('LOG leg extension: hand on the thigh',s,'wrist from the hip',_LX['lap',s][0].round(1))
-    w,W_=_LX['lap',s]; return w+P[IDX['upperleg01'+s]],W_
+        sg=1. if s=='.R' else -1.; H,K=P[IDX['upperleg01'+s]],P[IDX['lowerleg01'+s]]; t=unit(K-H); z=np.array([0,0,1.]); y=unit(np.cross(z,t)); y=y*np.sign(y[1]); x,o,i=LX_LAP; h=HAND[s]; h0,p0=h['hd'],h['pn']; ax=np.cross(h0,p0); w=IDX['wrist'+s]; big=np.argmax(WB,1)
+        X=skin(D,P); leg=np.isin(big,[IDX[b+s] for b in('upperleg01','upperleg02','lowerleg01')]); T=BVHTree.FromPolygons([tuple(q) for q in X],[f for f in quadsB.tolist() if leg[f].all()]); c=H+t*x+z*sg*o
+        metas=[f'metacarpal{k}' for k in range(1,5)]; mc=[np.isin(big,[IDX[m+s]]) for m in metas]; pal=np.any(mc,0); Q={k:EYE3.copy() for k in KEEP}
+        def put(W_): [Q.__setitem__(m+s,W_) for m in('wrist',*metas)]
+        def rise(Y,m): return halve(0.,24.,14,lambda q:xb_near(T,Y[m]+y*q).min()>-.25)
+        def face(a,b):      # the fingers' end tipped down by a, the palm rolled by b about the hand's own length
+            hd=about(z,-a)@about(y,sg*i)@t; W_=basis(hd,about(hd,b)@-y)@basis(h0,p0).T; put(W_); P_=fk(Q,np.zeros(3)); Y=skin(Q,P_)-P_[w]+c-W_@h0*h['len']*.72; q=rise(Y,pal); return sum(np.sort(xb_near(T,Y[m]+y*q))[:6].mean() for m in mc)+.004*(abs(a)+abs(b)),a,b,W_
+        _,fa,fb,W_=min((face(a,b) for a in range(-12,25,4) for b in range(-28,29,4)),key=lambda v:v[0]); put(W_); f=su_spread(s); tr=lambda g:min((about(p0,g),about(p0,-g)),key=lambda m:abs(np.degrees(np.arctan2((m@h0)@ax,(m@h0)@h0))+g)); off={k:np.zeros(3) for k in range(2,6)}; m0=np.array([6.,10.,6.]); B={}
+        def bend():
+            for k in off:
+                B[k]=np.maximum(m0+off[k],[-12.,2.,2.])
+                for j,q in enumerate(np.cumsum(B[k])): Q[f'finger{k}-{j+1}{s}']=W_@about(ax,q)@tr(.8*f[k])
+        O_=easy_hand(s); [Q.__setitem__(f'finger1-{j}{s}',W_@O_[f'finger1-{j}']) for j in(1,2,3)]; seg=xb_seg(s); bend(); base=c-W_@h0*h['len']*.72
+        def hand_(wr): P_=fk(Q,np.zeros(3)); return su_fingers(Q,P_,skin(Q,P_))-P_[w]+wr
+        wr=base+y*rise(hand_(base),pal)
+        def tot(): bend(); Y=hand_(wr); g={k:np.array([np.sort(xb_near(T,Y[v]))[:3].mean() for v in seg[k]]) for k in off}; return sum(np.abs(v).sum()+6*np.maximum(0,-.25-v).sum() for v in g.values())+.02*sum(np.abs(v).sum() for v in off.values()),g
+        v=tot()
+        for step in(12.,6.,6.,3.,3.,1.5):
+            for who in([m0],[m0,*off.values()])[step<12]:
+                for j in range(3):
+                    for e in(step,-step):
+                        was=who[j]; who[j]+=e; n=tot()
+                        if n[0]<v[0]-1e-6: v=n
+                        else: who[j]=was
+        v=tot(); th=np.isin(big,[IDX[f'finger1-{j}{s}'] for j in(2,3)]); own={j:Q[f'finger1-{j}{s}'] for j in(1,2,3)}; l=W_@h0; best=None
+        for a in range(-30,31,3):      # the thumb turned about the hand's length, until it lies on the thigh too
+            for j in own: Q[f'finger1-{j}{s}']=about(l,a*(.5 if j==1 else 1.))@own[j]
+            g=xb_near(T,hand_(wr)[th]).min(); n=abs(g)+4*max(0,-.2-g)+.01*abs(a)
+            if best is None or n<best[0]: best=(n,a,round(float(g),2))
+        for j in own: Q[f'finger1-{j}{s}']=about(l,best[1]*(.5 if j==1 else 1.))@own[j]
+        _LX['lap',s]=(wr-H+y*.14,W_,{k:W_.T@Q[k+s] for k in('wrist',*metas,*(f'finger{k}-{j}' for k in range(1,6) for j in(1,2,3)))}); print('LOG leg extension: hand on the thigh',s,'wrist from the hip',(wr-H).round(1),'palm turned',fa,fb,'off the thigh',{k:(B[k].round().tolist(),q.round(1).tolist()) for k,q in v[1].items()},'thumb',best[1:])
+    w,W_,G_=_LX['lap',s]; return w+P[IDX['upperleg01'+s]],W_,G_
 def lx_hand(D,P,s,g):      # from his thigh (0) out, down and shut round the handle (1)
     if g>=1: return lx_arm(D,P,s,*lx_shut(D,P,s),1.,1.)
-    if g<=0: return lx_arm(D,P,s,*lx_lap(D,P,s),0.,0.)
-    sg=1. if s=='.R' else -1.; w1,W1=lx_shut(D,P,s); w0,W0=lx_lap(D,P,s); go=lx_e(g,0.,.8); a,h=np.sin(np.pi*go**1.3),np.sin(np.pi*go**.62); return lx_arm(D,P,s,w0+(w1-w0)*go+np.array([-3.*a,6.5*h,sg*8.*a]),slerp(W0,W1,lx_e(g,.05,.8)),go,lx_e(g,.76,1.))
+    w0,W0,G0=lx_lap(D,P,s)
+    if g<=0: return lx_arm(D,P,s,w0,W0,0.,0.,(G0,1.))
+    sg=1. if s=='.R' else -1.; w1,W1=lx_shut(D,P,s); go=lx_e(g,0.,.8); a,h=np.sin(np.pi*go**1.3),np.sin(np.pi*go**.62); return lx_arm(D,P,s,w0+(w1-w0)*go+np.array([-3.*a,6.5*h,sg*8.*a]),slerp(W0,W1,lx_e(g,.05,.8)),go,lx_e(g,.76,1.),(G0,1-lx_e(g,.02,.45)))
 def lx_at(a,r=None,shift=0.,out=0.,side=-1.,hands=1.):
     D,P=lx_legs(a,r,shift,out); h=hands if isinstance(hands,dict) else {'.R':hands,'.L':hands}
     for s in('.R','.L'): P=lx_hand(D,P,s,h[s])

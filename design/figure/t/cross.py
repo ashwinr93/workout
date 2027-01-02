@@ -92,7 +92,7 @@ def xbinto(u): return xb_at(xb_e(u/.5),min(1.,max(0.,(u-.42)/.42)),xb_e((u-.78)/
 XB_EASE=2.6      # each breath in lets the arm out this much, degrees; each breath out eases it back in
 def xbhold(u):      # the hold: breath out (0) to breath in (1)
     D,P,q=xb_at(1.,1.,1.-XB_EASE*u/(XB_AZ[1]-XB_AZ[0]),u); D['breath']=np.array(.7*u); return D,P,q
-XB_ROLL=(34.,-4.,.8,(3.,5.,5.,2.,-2.,-6.))      # the mistake at its worst: that collarbone forward and up, the shoulder blade's share, degrees; and how far his upper back rounds after it, joint by joint from spine02 to the head
+XB_ROLL=(38.,13.,.9,(6.,9.,9.,5.,0.,-10.))      # the mistake at its worst: that collarbone forward and up, the shoulder blade's share, degrees; and how far his upper back rounds after it, joint by joint from spine02 to the head
 def xb_mix(a,b,u): return tuple(p+(q-p)*u for p,q in zip(a,b))
 def xbroll(u):      # held, the shoulder kept back (0); let roll forward (1)
     k=xb_e(u); return xb_at(1.,1.,1.,bow=k,coll=xb_mix(XB_COLL,XB_ROLL[:2],k),gird=XB_GIRD+(XB_ROLL[2]-XB_GIRD)*k)
